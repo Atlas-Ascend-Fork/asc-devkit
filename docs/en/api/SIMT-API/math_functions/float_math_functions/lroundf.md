@@ -49,7 +49,7 @@ inline long int lroundf(float x)
 
 Returns the integer after rounding the input. Special scenarios are described as follows:
 
--   When x is nan, the return value is 0.
+- When x is nan, the return value is 0.
 
 ## Constraints
 
@@ -94,7 +94,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0, 1, 1, 2
 ```

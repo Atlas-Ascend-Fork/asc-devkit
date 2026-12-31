@@ -1,6 +1,6 @@
 # On-the-Fly Quantization<a name="ZH-CN_TOPIC_0000002568950983"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T04:21:46.781Z pushedAt=2026-11-18T01:25:06.784Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:07:15.022Z pushedAt=2026-12-29T08:12:45.936Z nl=2 -->
 
 ## Description
 
@@ -70,8 +70,8 @@ The bit meanings of the quantization parameter are shown in the following table:
 | &bull;(V)REQ8<br>&bull;(V)QF322B8_PRE<br>&bull;(V)DEQF16<br>&bull;(V)QF322FP8_PRE<br>&bull;(V)QF322HIF8_PRE<br>&bull;(V)QF322HIF8_PRE_HYBRID<br>&bull;(V)QS322BF16_PRE<br>&bull;(V)QF322F16_PRE<br>&bull;(V)QF322BF16_PRE<br>&bull;(V)QF322F32_PRE | 0~12 | - | Invalid bits. The user does not need to pay attention to them. |
 | same as the first row | 13~31 | M1 | The data type is treated as float. The hardware uses the (1, 8, 10) format, that is, 1 sign bit, 8 exponent bits, and 10 mantissa bits, as the value to be multiplied in quantization computation. Bit 31 is the sign bit, bits 23 to 30 are the exponent bits, and bits 13 to 22 are the mantissa bits. Its value cannot be inf/NaN. |
 | same as the first row | 32~36 | - | Invalid bits. The user does not need to pay attention to them. |
-| same as the first row | 37~45 | Offset | 9-bit integer data. The result of multiplying the source data by the quantization coefficient or the on-the-fly coefficient can be added to the integer value represented by Offset. If offset is not used, set it to 0. When the mode is (V)REQ8 or (V)QF322B8_PRE, this variable takes effect. |
-| same as the first row | 46 | Sign flag bit | If set to 1, it indicates that the quantization result is signed (int8); if set to 0, it indicates that the quantization result is unsigned (uint8). It is used only in (V)REQ8 and (V)QF322B8_PRE. |
+| Same as the first row | 37~45 | Offset | A 9-bit integer. The result of multiplying the source data by the quantize coefficient or the real-time coefficient can be added to the integer value represented by Offset. If offset is not used, set it to 0. This variable takes effect when the mode is (V)REQ8 or (V)QF322B8_PRE. |
+| Same as the first row | 46 | Sign flag bit | If set to 1, the quantization result is signed (int8). If set to 0, the quantization result is unsigned (uint8). It is used only in (V)REQ8 and (V)QF322B8_PRE. |
 | same as the first row | 47~63 | - | Invalid bits. The user does not need to pay attention to them. |
 
 <!-- end id4 -->
@@ -81,6 +81,6 @@ The bit meanings of the quantization parameter are shown in the following table:
 
 The quantization parameter cannot be inf/nan or a denormalized number.
 
-## Example
+## Examples
 
 For the complete sample, see [fixpipe\_l0c2gm sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/fixpipe_l0c2gm).

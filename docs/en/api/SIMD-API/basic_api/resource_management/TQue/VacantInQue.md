@@ -1,6 +1,6 @@
 # VacantInQue<a name="ZH-CN_TOPIC_0000001426049506"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:28:19.962Z pushedAt=2026-11-18T01:25:31.055Z nl=2 -->
+<!-- md-trans-meta sourceCommit=276d821514c636612961a54674849428e40df4fb translatedAt=2026-12-09T06:34:46.289Z pushedAt=2026-12-28T11:34:27.483Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQue/VacantInQue_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -55,10 +49,10 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   **true** - The queue is not full, and **EnQue** operations can continue.
--   **false** - The queue is full, and no more enqueue operations are allowed.
+- **true** - Indicates that the queue is not full and EnQue operations can continue.
+- **false** - The queue is full, and no more enqueue operations are allowed.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // Determine whether the current queue is full based on VacantInQue, and set the current queue depth to 4.
@@ -77,5 +71,5 @@ que.EnQue(tensor1);// Add tensor1 to the VECOUT queue.
 que.EnQue(tensor2);// Add tensor2 to the VECOUT queue.
 que.EnQue(tensor3);// Add tensor3 to the VECOUT queue.
 que.EnQue(tensor4);// Add tensor4 to the VECOUT queue.
-ret = que.VacantInQue(); // Returns false. Continuing to enqueue will cause an error.
+ret = que.VacantInQue(); // If false is returned, continue to enqueue (EnQue) will report an error.
 ```

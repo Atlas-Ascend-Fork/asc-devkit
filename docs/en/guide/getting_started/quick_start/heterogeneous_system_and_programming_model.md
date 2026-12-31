@@ -1,6 +1,6 @@
 # Heterogeneous System and Programming Model
 
-<!-- md-trans-meta sourceCommit=7abcff75ad98971a899dd6e039f86e2bafd5dc59 translatedAt=2026-11-09T10:24:43.415Z pushedAt=2026-11-19T06:32:19.700Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T11:52:25.987Z pushedAt=2026-12-29T02:20:27.143Z nl=2 -->
 
 > As a quick-start section for operator programming, this document starts with the fundamentals of the Ascend heterogeneous system and gradually breaks down the core elements of the programming model, helping you quickly build an overall understanding of Ascend operator programming and lay a foundation for subsequent hands-on development.
 
@@ -111,8 +111,9 @@ To improve the programming flexibility of vector computation in scenarios such a
 | **SIMT (secondary)** | Vector computation only | Scattered access, complex branching, sparse computation | <!-- npu="950" id2 -->Ascend 950PR&950DT products only<!-- end id2 --> |
 | **SIMD+SIMT hybrid** | Vector, cube, and fusion computation | Use SIMT to handle irregular logic and SIMD for efficient batch computation | <!-- npu="950" id3 -->Ascend 950PR&950DT products only<!-- end id3 --> |
 
->[!NOTE] Note 
->**Quick selection suggestions**:
+> [!NOTE] Note 
+> **Quick selection suggestions**:
+>
 > - When developing conventional high-performance operators (such as cube multiplication and element-wise operators), use the SIMD programming model. This model supports all Ascend products and offers a high energy efficiency ratio.
 > - For operators involving scattered data or complex branching logic, use the SIMT programming model.
 

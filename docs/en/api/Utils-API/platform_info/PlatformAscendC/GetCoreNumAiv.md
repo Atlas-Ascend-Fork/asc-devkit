@@ -8,7 +8,7 @@ Obtains the number of Vector cores in the AI Core on the current hardware platfo
 
 ## Prototype<a name="zh-cn_topic_0000001675101185_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetCoreNumAiv(void) const
 ```
 

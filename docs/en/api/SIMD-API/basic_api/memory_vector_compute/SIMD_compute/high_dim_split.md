@@ -47,8 +47,8 @@ The vector computation unit also supports vector computation with intervals, con
 
     dataBlockStride is the address step between different DataBlocks within a single iteration. Its value cannot exceed the UB size limit.
 
-    - For continuous computation, set dataBlockStride to 1 to process the 8 DataBlocks within the same iteration continuously.
-    - For non-continuous computation, when dataBlockStride is greater than 1 (for example, 2), an interval of one DataBlock appears between different DataBlocks within the same iteration when reading data, as shown in the following figure.
+  - For continuous computation, set dataBlockStride to 1 to process the 8 DataBlocks within the same iteration continuously.
+  - For non-continuous computation, when dataBlockStride is greater than 1 (for example, 2), an interval of one DataBlock appears between different DataBlocks within the same iteration when reading data, as shown in the following figure.
 
     **Figure 4**  Example of different dataBlockStride values  
     ![](../../../../figures/data_block_stride.png)<a id="figure-4-example-of-different-datablockstride-values"></a>
@@ -64,21 +64,21 @@ The vector computation unit also supports vector computation with intervals, con
 
     repeatStride is the address step between the same DataBlock in adjacent iterations.
 
-    - **Continuous computation scenario:** Assume that a Tensor is defined for both the destination operand and the source operand (that is, the addresses overlap), and repeatStride is set to 8. In this case, the vector computation unit reads eight consecutive DataBlocks in the first iteration and the next eight consecutive DataBlocks in the second iteration. After multiple iterations, computation of all input data is completed.
+  - **Continuous computation scenario:** Assume that a Tensor is defined for both the destination operand and the source operand (that is, the addresses overlap), and repeatStride is set to 8. In this case, the vector computation unit reads eight consecutive DataBlocks in the first iteration and the next eight consecutive DataBlocks in the second iteration. After multiple iterations, computation of all input data is completed.
 
-        ![](../../../../figures/repeat_stride1.png)
+      ![](../../../../figures/repeat_stride1.png)
 
-    - **Non-continuous computation scenario:** When repeatStride is greater than 8 (for example, 10), the data read by the vector computation unit in adjacent iterations is non-contiguous in address, with an interval of two DataBlocks.
+  - **Non-continuous computation scenario:** When repeatStride is greater than 8 (for example, 10), the data read by the vector computation unit in adjacent iterations is non-contiguous in address, with an interval of two DataBlocks.
 
-        ![](../../../../figures/repeat_stride2.png)
+      ![](../../../../figures/repeat_stride2.png)
 
-    - **Repeated computation scenario:** When repeatStride is set to 0, the vector computation unit repeatedly reads and computes the first eight consecutive DataBlocks.
+  - **Repeated computation scenario:** When repeatStride is set to 0, the vector computation unit repeatedly reads and computes the first eight consecutive DataBlocks.
 
-        ![](../../../../figures/repeat_stride3.png)
+      ![](../../../../figures/repeat_stride3.png)
 
-    - **Partially repeated computation:** When repeatStride is greater than 0 and less than 8, part of the data in adjacent iterations is repeatedly read and computed by the vector computation unit. This scenario is generally not involved.
+  - **Partially repeated computation:** When repeatStride is greater than 0 and less than 8, part of the data in adjacent iterations is repeatedly read and computed by the vector computation unit. This scenario is generally not involved.
 
-        ![](../../../../figures/repeat_stride4.png)
+      ![](../../../../figures/repeat_stride4.png)
 
     When repeatTime is greater than 1 and multiple iterations are required to complete the vector computation, you can set repeatStride appropriately based on different usage scenarios. The following figure shows a diagram of a non-contiguous scenario across multiple iterations. In this example, **repeatStride** of both the source operand and the destination operand is set to 9, indicating that the interval between the start addresses of the same DataBlock in adjacent iterations is 9 DataBlocks. The same DataBlock refers to a DataBlock at the same position within an iteration. For example, src1 and src9 in the following figure are in adjacent iterations and are both the first DataBlock in their respective iterations, so the interval between them is the value of **repeatStride**.
 

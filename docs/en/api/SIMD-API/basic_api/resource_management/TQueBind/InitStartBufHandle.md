@@ -1,6 +1,6 @@
 # InitStartBufHandle<a name="ZH-CN_TOPIC_0000002053982944"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:34:57.932Z pushedAt=2026-11-18T01:25:31.073Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a91f6d994f9757422da48c8401b1c2989a640d2 translatedAt=2026-12-09T06:36:07.310Z pushedAt=2026-12-28T11:34:27.485Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -78,16 +78,16 @@ __aicore__ inline void InitStartBufHandle(TBufHandle startBufhandle, uint8_t num
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   The **TQue** and **TBuf** classes inherit from the **TQueBind** class, so **TQue** and **TBuf** objects can also use this API.
+- The **TQue** and **TBuf** classes inherit from the **TQueBind** class, so **TQue** and **TBuf** objects can also use this API.
 
--   This API is currently provided only for [custom TBufPool](../custom_TBufPool/custom_TBufPool.md) to initialize the memory blocks of **TQue** and **TBuf**.
--   When a **TBuf** object is used to call this API, the input parameter **num** must be 1.
+- This API is currently provided only for [custom TBufPool](../custom_TBufPool/custom_TBufPool.md) to initialize the memory blocks of **TQue** and **TBuf**.
+- When a **TBuf** object is used to call this API, the input parameter **num** must be 1.
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For the complete example, see [Example](../custom_TBufPool/EXTERN_IMPL_BUFPOOL.md#section1234017553610).
 
@@ -101,7 +101,7 @@ __aicore__ inline bool MyBufPool::InitBuffer(T& que, uint8_t num, uint32_t len)
    // Initialize the memory blocks of TQue.
    uint32_t curPoolAddr  = 0;  // Start address of the memory block.
    auto bufhandle = xxx; // Specific memory block, which can be obtained from the custom tbufpool.
-   srcQue0.InitStartBufHandle(bufhandle, num, len);
+   que.InitStartBufHandle(bufhandle, num, len);
    for (uint8_t i = 0; i < num; i++) {
       que.InitBufHandle(this, i, bufhandle , curPoolAddr + i * len, len);
    }
@@ -109,17 +109,20 @@ __aicore__ inline bool MyBufPool::InitBuffer(T& que, uint8_t num, uint32_t len)
 }
 
 // InitBuffer function for TBuf initialization inside the custom tbufpool class:
-template<class T> 
+template<AscendC::TPosition bufPos> 
 __aicore__ inline bool MyBufPool::InitBuffer(AscendC::TBuf<bufPos>& buf, uint32_t len)
 {
    ...
    // Initialize the memory block of TBuf.
    uint32_t curPoolAddr  = 0;  // Start address of the memory block.
    auto bufhandle = xxx; // The specific memory block. This variable can be obtained from the custom tbufpool.
-   srcBuf1.InitStartBufHandle(bufhandle, 1, len);
-   srcBuf1.InitBufHandle(this, 0, bufhandle , curPoolAddr, len);
+   buf.InitStartBufHandle(bufhandle, 1, len);
+   buf.InitBufHandle(this, 0, bufhandle , curPoolAddr, len);
    ...
 }
+```
+
+```cpp
 AscendC::TPipe pipe;
 AscendC::TQue<AscendC::TPosition::VECIN, 1> srcQue0;
 AscendC::TBuf<AscendC::TPosition::VECIN> srcBuf1;

@@ -8,7 +8,7 @@ Sets a fixed Matmul computation direction, prioritizing the M axis or the N axis
 
 ## Prototype
 
-```
+```cpp
 int32_t SetTraverse(MatrixTraverse traverse)
 ```
 
@@ -30,7 +30,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetTraverse(MatrixTraverse::FIRSTM); // Set the traversal mode.

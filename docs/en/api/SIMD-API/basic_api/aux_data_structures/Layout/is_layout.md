@@ -1,11 +1,11 @@
 # is\_layout<a name="ZH-CN_TOPIC_0000002332197501"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:24:30.750Z pushedAt=2026-11-18T01:25:06.607Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:39:00.396Z pushedAt=2026-12-29T08:12:45.906Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: not supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3 products: supported
@@ -27,12 +27,11 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/is_layout_res.md#id1 -->
 
-
 ## Description<a name="section530317554214"></a>
 
 Determines whether the input data structure is a **Layout** data structure by checking the value of its member constant **value**. When **value** is true, the input data structure is of the **Layout** type; otherwise, it is not of the **Layout** type.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 template <typename T> struct is_layout
@@ -40,7 +39,7 @@ template <typename T> struct is_layout
 
 ## Parameters<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section75395119104"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_table111938719446"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_row6223476444"><th class="cellrowborder" valign="top" width="20.34%" id="mcps1.2.3.1.1"><p id="p1085176175119"><a name="p1085176175119"></a><a name="p1085176175119"></a>Parameter</p>
@@ -65,7 +64,7 @@ None
 
 None
 
-## Example<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
 
 ```cpp
 // Initialize the Layout data structure and determine its type.

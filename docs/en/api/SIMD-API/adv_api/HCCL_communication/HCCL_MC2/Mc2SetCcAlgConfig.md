@@ -46,13 +46,13 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2SetCcAlgConfig(void* 
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates that the setting failed, for example, because a parameter is a null pointer or the algorithm configuration length is invalid.
+- 0 indicates success.
+- A non-zero value indicates that the setting failed, for example, because a parameter is a null pointer or the algorithm configuration length is invalid.
 
 ## Constraints
 
--   The algorithm configuration length must be less than 128 bytes.
--   The communication algorithm set through this API must match the specified communication task type. For details, see the description of the `algConfig` parameter in [SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md).
+- The algorithm configuration length must be less than 128 bytes.
+- The communication algorithm set through this API must match the specified communication task type. For details, see the description of the `algConfig` parameter in [SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md).
 
 ## Examples
 

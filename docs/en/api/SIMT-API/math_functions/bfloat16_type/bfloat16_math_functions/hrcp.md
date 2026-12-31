@@ -1,6 +1,6 @@
 # hrcp
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-23T13:30:29.252Z pushedAt=2026-10-26T06:23:22.781Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:48:28.308Z pushedAt=2026-12-28T11:35:01.063Z nl=2 -->
 
 ## Applicable Products
 
@@ -62,8 +62,10 @@ Returns the reciprocal of the input data. This API is affected by the global sat
 ## Constraints
 
 <!-- npu="950" id7 -->
-For the Ascend 950PR&950DT products, this API does not support the Subnormal scenario: the internal implementation of this API uses the division operator. Because the division operator does not support the Subnormal scenario, when the input x is Subnormal data, the final result of this API is ±inf. When the computation result falls within the Subnormal range (for example, when x is a large normal number), the output is flushed to a signed zero.
+- For Ascend 950PR&950DT products, this API does not support the Subnormal scenario: the internal implementation of this API uses the division operator, which does not support the Subnormal scenario. When the input x is Subnormal data, the final result of this API is ±inf; when the computation result falls within the Subnormal range (for example, when x is a large normal number), the output is flushed to 0 with the sign preserved.
 <!-- end id7 -->
+
+- The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API executes in non-saturation mode. To set the saturation mode, set it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

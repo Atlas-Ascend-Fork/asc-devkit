@@ -1,6 +1,6 @@
 # asc_set_ndim_loop_stride
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.135922+00:00 pushedAt=2026-11-16T02:10:59.590Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:45:33.595Z pushedAt=2026-12-28T11:33:31.076Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,15 +30,15 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-This API sets the source operand stride and destination operand stride of each loop dimension from `loop0` to `loop4` when [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) performs NDDMA multi-dimensional data movement.
+This API is used to set the source operand stride and destination operand stride of each loop dimension from `loop0` to `loop4` when [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) performs NDDMA multi-dimensional data transfer.
 
-This API contains 5 functions for configuring the strides of `loop0` to `loop4`, where `loop0` is the innermost loop and `loop4` is the outermost loop.
+This API contains five functions, which are used to configure the strides of `loop0` to `loop4` respectively, where `loop0` is the innermost loop and `loop4` is the outermost loop.
 
-The source operand stride and destination operand stride respectively represent the offset between the start addresses of source operand elements and the offset between the start addresses of destination operand elements processed in two adjacent iterations within the same loop dimension, in units of elements.
+The source operand stride and destination operand stride respectively represent, within the same loop dimension, the offset between the start addresses of the source operand elements processed by two adjacent iterations and the offset between the start addresses of the destination operand elements, in units of elements.
 
-The number of padding elements for each dimension from `loop1` to `loop4` is configured through [asc_set_ndim_pad_count](asc_set_ndim_pad_count.md); when using the constant padding mode, also use [asc_set_ndim_pad_value](asc_set_ndim_pad_value.md) to set the padding value.
+The number of padding elements in each dimension from `loop1` to `loop4` is configured through [asc_set_ndim_pad_count](asc_set_ndim_pad_count.md); when the constant padding mode is used, the padding value must also be set through [asc_set_ndim_pad_value](asc_set_ndim_pad_value.md).
 
-This API is effective only when executed on AIV; calling it on AIC is a no-op.
+This API is only effective when executed on the AIV, and calling it on the AIC is a no-op.
 
 ## Prototype
 
@@ -57,12 +57,12 @@ __aicore__ inline void asc_set_ndim_loop4_stride(uint64_t dst_stride,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst_stride | Input | Offset between the start addresses of destination operand elements processed by two adjacent iterations within the same loop dimension, in units of elements. Value range: [0, $2^{20}−1$]. |
-| src_stride | Input | Offset between the start addresses of source operand elements processed by two adjacent iterations within the same loop dimension, in units of elements. Value range: [0, $2^{40}−1$]. |
+| dst_stride | Input | Offset between the start addresses of the destination operand elements processed by two adjacent iterations within the same loop dimension, in units of elements. The value range is [0, $2^{20}−1$]. |
+| src_stride | Input | Offset between the start addresses of the source operand elements processed by two adjacent iterations within the same loop dimension, in units of elements. The value range is [0, $2^{40}−1$]. |
 
 ## Return Value
 
@@ -74,16 +74,16 @@ PIPE_S
 
 ## Constraints
 
-- This API takes effect only on AIV. Calls from non-AIV cores return directly.
-- Before calling `asc_ndim_copy_gm2ub`, you must first call this API to complete the configuration of the source operand stride and destination operand stride for each loop dimension from `loop0` to `loop4`.
-- The stride configuration of each loop dimension remains in effect until it is reconfigured. If a subsequent data movement task uses different strides, call this API to reconfigure them before calling `asc_ndim_copy_gm2ub`.
+- This API takes effect only on the AIV. Calls on non-AIV devices return directly.
+- Before calling `asc_ndim_copy_gm2ub`, you must call this API to complete the source operand stride and destination operand stride configuration of each loop dimension from `loop0` to `loop4`.
+- The stride configuration of each loop dimension remains in effect until it is reconfigured. If a subsequent transfer task uses different strides, call this API to reconfigure them before calling `asc_ndim_copy_gm2ub`.
 
 ## Examples
 
-Save the following code as `example.asc` and then run the corresponding compilation and execution command.
+Save the following code as `example.asc`, and then execute the corresponding compile and run command.
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

@@ -1,6 +1,6 @@
 # meta_group_size
 
-<!-- md-trans-meta sourceCommit=9e88a90fcdb188f1c617d6165494ce195fe2a52b translatedAt=2026-10-23T12:23:16.374Z pushedAt=2026-10-26T06:23:22.613Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:42:00.416Z pushedAt=2026-12-28T11:35:01.050Z nl=2 -->
 
 ## Applicable Products
 

@@ -1,12 +1,13 @@
-# Reg Data Load
+# Reg Data Move-In
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.441538+00:00 pushedAt=2026-11-16T02:10:55.603Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T15:16:31.026Z pushedAt=2026-12-29T08:12:46.153Z nl=2 -->
 
-- **[Reg Data Load Overview](reg_load_overview.md)**
+- **[Overview](overview.md)**
 
-## Reg Aligned Load
+## Reg Aligned Move-in
 
 - **[asc_loadalign](asc_loadalign.md)**
+- **[asc_loadalign (Non-Contiguous Aligned Move-In)](asc_loadalign_uncontinue.md)**
 - **[asc_loadalign_datablock_strided](asc_loadalign_datablock_strided.md)**
 - **[asc_loadalign_mask](asc_loadalign_mask.md)**
 - **[asc_loadalign_brc_datablock](asc_loadalign_brc_datablock.md)**
@@ -21,6 +22,7 @@
 - **[asc_loadalign_mask_downsample](asc_loadalign_mask_downsample.md)**
 - **[asc_loadalign_downsample_postupdate](asc_loadalign_downsample_postupdate.md)**
 - **[asc_loadalign_postupdate](asc_loadalign_postupdate.md)**
+- **[asc_loadalign_postupdate (Non-Contiguous Aligned Move-In)](asc_loadalign_postupdate_uncontinue.md)**
 - **[asc_loadalign_unpack](asc_loadalign_unpack.md)**
 - **[asc_loadalign_unpack4](asc_loadalign_unpack4.md)**
 - **[asc_loadalign_unpack4_postupdate](asc_loadalign_unpack4_postupdate.md)**
@@ -29,7 +31,7 @@
 - **[asc_loadalign_mask_upsample](asc_loadalign_mask_upsample.md)**
 - **[asc_loadalign_upsample_postupdate](asc_loadalign_upsample_postupdate.md)**
 
-## Reg Unaligned Load
+## Reg Unaligned Move-in
 
 - **[asc_load](asc_load.md)**
 - **[asc_loadunalign](asc_loadunalign.md)**

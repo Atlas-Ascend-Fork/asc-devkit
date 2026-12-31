@@ -1,6 +1,6 @@
 # Quantize
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:38:37.637Z pushedAt=2026-11-18T11:07:26.927Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:43:03.040Z pushedAt=2026-12-28T11:34:27.192Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,61 +31,61 @@ Performs element-wise quantization to convert high-precision data to low-precisi
 
 Quantize is similar to [AscendQuant](AscendQuant.md) in functionality. Quantize extends the capability to configure rounding modes in the PER\_TENSOR and PER\_CHANNEL quantization scenarios, so this API is recommended.
 
--   PER\_TENSOR quantization: The entire srcTensor corresponds to one quantization parameter, and the shape of scale and offset is \[1\].
+- PER\_TENSOR quantization: The entire srcTensor corresponds to one quantization parameter, and the shape of scale and offset is \[1\].
 
     ![](../../../figures/formulaimage_0000002292405593.png)
 
--   PER\_CHANNEL quantization: The shape of srcTensor is \[m, n\], and each channel dimension corresponds to one quantization parameter. The shape of scale and offset is \[1, n\].
+- PER\_CHANNEL quantization: The shape of srcTensor is \[m, n\], and each channel dimension corresponds to one quantization parameter. The shape of scale and offset is \[1, n\].
 
     ![](../../../figures/formulaimage_0000002257766684.png)
 
--   PER\_TOKEN quantization: Elements in each token group of srcTensor (tokens are in the n direction, with m token groups in total) share one quantization parameter. When the shape of srcTensor is \[m, n\], the shape of scale and offset is \[m, 1\].
+- PER\_TOKEN quantization: Elements in each token group of srcTensor (tokens are in the n direction, with m token groups in total) share one quantization parameter. When the shape of srcTensor is \[m, n\], the shape of scale and offset is \[m, 1\].
 
     ![](../../../figures/formulaimage_0000002257767428.png)
 
--   PER\_GROUP quantization: The computation direction of a group is defined as the k direction, and every groupSize elements of srcTensor in the k direction share one set of scale and offset. When the shape of srcTensor is \[m, n\], if kDim=0, k is the m direction, and the shape of scale and offset is \[\(m + groupSize - 1\) / groupSize, n\]; if kDim=1, k is the n direction, and the shape of scale and offset is \[m, \(n + groupSize - 1\) / groupSize\].
+- PER\_GROUP quantization: The computation direction of a group is defined as the k direction, and every groupSize elements of srcTensor in the k direction share one set of scale and offset. When the shape of srcTensor is \[m, n\], if kDim=0, k is the m direction, and the shape of scale and offset is \[\(m + groupSize - 1\) / groupSize, n\]; if kDim=1, k is the n direction, and the shape of scale and offset is \[m, \(n + groupSize - 1\) / groupSize\].
 
     Depending on the output data type, PER\_GROUP quantize is divided into two scenarios: the fp4x2\_e2m1\_t/fp4x2\_e1m2\_t scenario (hereinafter referred to as the float4 scenario) and the int8\_t/hifloat8\_t/fp8\_e5m2\_t/fp8\_e4m3fn\_t scenario (hereinafter referred to as the b8 scenario).
 
-    -   fp4x2\_e2m1\_t/fp4x2\_e1m2\_t scenario (float4 scenario)
-        -   kDim = 0:
+  - fp4x2\_e2m1\_t/fp4x2\_e1m2\_t scenario (float4 scenario)
+    - kDim = 0:
 
-            ![](../../../figures/formulaimage_0000002257871838.png)
+        ![](../../../figures/formulaimage_0000002257871838.png)
 
-        -   kDim = 1:
+    - kDim = 1:
 
-            ![](../../../figures/formulaimage_0000002292420797.png)
+        ![](../../../figures/formulaimage_0000002292420797.png)
 
-    -   int8\_t/hifloat8\_t/fp8\_e5m2\_t/fp8\_e4m3fn\_t scenario (b8 scenario)
-        -   kDim = 0:
+  - int8\_t/hifloat8\_t/fp8\_e5m2\_t/fp8\_e4m3fn\_t scenario (b8 scenario)
+    - kDim = 0:
 
-            ![](../../../figures/formulaimage_0000002292412281.png)
+        ![](../../../figures/formulaimage_0000002292412281.png)
 
-        -   kDim = 1:
+    - kDim = 1:
 
-            ![](../../../figures/formulaimage_0000002292420789.png)
+        ![](../../../figures/formulaimage_0000002292420789.png)
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <const QuantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void Quantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const ScaleT& scale, const OffsetT& offset, const QuantizeParams& params)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <const QuantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void Quantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor,const ScaleT& scale, const OffsetT& offset, const QuantizeParams& params)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed by you through the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 When the temporary space is allocated by the API framework, you need to reserve the temporary space. When it is passed through sharedTmpBuffer, you need to allocate space for sharedTmpBuffer. The temporary space size BufferSize is obtained as follows: use the API provided in [GetQuantizeMaxMinTmpSize](GetQuantizeMaxMinTmpSize.md) to obtain the size range of the space to be reserved.
 
@@ -101,7 +101,7 @@ When the temporary space is allocated by the API framework, you need to reserve 
 | ScaleT | Data type of the scaling factor scale. The API automatically infers the data type based on the scale input parameter. You do not need to configure this parameter. ScaleT can be a scalar data type or a LocalTensor type.<br><br>Note:<br>For the PER_TENSOR quantization strategy, scale is a scalar, and ScaleT can only be a scalar data type.<br>For the PER_CHANNEL, PER_TOKEN, and PER_GROUP quantization strategies, scale is a vector, and ScaleT can only be a LocalTensor type. |
 | OffsetT | Data type of offset. The API automatically infers the data type based on the offset input parameter. You do not need to configure this parameter. OffsetT can be a scalar data type or a LocalTensor type.<br><br>Note:<br>For the PER_TENSOR quantization strategy, offset is a scalar, and OffsetT can only be a scalar data type.<br>For the PER_CHANNEL, PER_TOKEN, and PER_GROUP quantization strategies, offset can be a scalar or a vector, and OffsetT can be a scalar data type or a LocalTensor type. |
 
-```
+```cpp
 struct QuantizeConfig {
     QuantizePolicy policy;
     bool hasOffset;
@@ -122,7 +122,7 @@ enum class QuantizePolicy : int32_t { PER_TENSOR, PER_CHANNEL, PER_TOKEN, PER_GR
 | sharedTmpBuffer | Input | Temporary buffer.<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>For how to obtain the temporary space size BufferSize, see [GetQuantizeMaxMinTmpSize](GetQuantizeMaxMinTmpSize.md). |
 | params | Input | Parameters of the quantization API. The type is QuantizeParams, and its definition is shown in the following code. The meanings of its parameters are as follows.<br>m: Number of elements in the m direction.<br>n: Number of elements in the n direction. The data size corresponding to the n value must meet the 32-byte alignment requirement, that is, both the input and output whose last dimension of the shape is n must meet the 32-byte alignment requirement on this dimension.<br>groupSize: Valid in the PER_GROUP scenario. Indicates that groupSize rows/columns of data share one scale/offset. The value of groupSize must be greater than 0 and an integer multiple of 32. |
 
-```
+```cpp
 struct QuantizeParams {
     uint32_t m;
     uint32_t n;
@@ -178,17 +178,17 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   The data length of the input and output operands involved in computation must be 32-byte aligned.
--   The data volume in the continuous computation direction (that is, the n direction) must be 32-byte aligned.
--   PER\_GROUP Offset is not supported in the float4 quantization scenario. In this scenario, the hasOffset parameter in the template parameter config must be set to false.
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- The data length of the input and output operands involved in computation must be 32-byte aligned.
+- The data volume in the continuous computation direction (that is, the n direction) must be 32-byte aligned.
+- PER\_GROUP Offset is not supported in the float4 quantization scenario. In this scenario, the hasOffset parameter in the template parameter config must be set to false.
 
 ## Examples
 
--   PER\_CHANNEL, PER\_TOKEN, and PER\_GROUP modes
+- PER\_CHANNEL, PER\_TOKEN, and PER\_GROUP modes
 
-    ```
+    ```cpp
     constexpr static QuantizePolicy tokenPolicy = QuantizePolicy::PER_TOKEN;
     constexpr static QuantizePolicy channelPolicy = QuantizePolicy::PER_CHANNEL;
     constexpr static QuantizePolicy groupPolicy = QuantizePolicy::PER_GROUP;
@@ -203,9 +203,9 @@ None
     Quantize<config>(dstLocal, srcLocal, scale, offset, params);
     ```
 
--   PER\_TENSOR mode
+- PER\_TENSOR mode
 
-    ```
+    ```cpp
     constexpr static QuantizePolicy tensorPolicy = QuantizePolicy::PER_TENSOR;
     // Enable offset, with the rounding mode set to CAST_ROUND.
     constexpr static QuantizeConfig config = {tensorPolicy, true, RoundMode::CAST_ROUND, -1};
@@ -220,7 +220,7 @@ None
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [-4.4, 2.5, -2.9, -3.1, -1.5, -4.8, 1.8, 3.5, 4.5, 1.1, -2.7, 0.5, ... 1.6]
 Input data (scale vector):

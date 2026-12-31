@@ -1,6 +1,6 @@
 # MulAddRelu<a name="ZH-CN_TOPIC_0000001787851724"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:38:55.494Z pushedAt=2026-11-18T01:25:07.082Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:13:16.713Z pushedAt=2026-12-28T11:34:27.352Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -108,6 +108,7 @@ Atlas 200I/500 A2 inference products: the supported data types are half and floa
 <!-- npu="310p" id12 -->
 Atlas inference products AI Core: the supported data types are half and float.
 <!-- end id12 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulAddRelu_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -116,8 +117,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 <!-- npu="A3,910b,950" id13 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id14 -->
@@ -133,7 +134,7 @@ None
   - For Ascend 950PR&950DT products, the API implements compatibility by calling the [Reg vector compute API](../../reg_vector_compute/reg_vector_compute.md) through VF. When the count or repeatTime parameter is set to 0, it is not guaranteed that the API is treated as a NOP (no operation).
   <!-- end id17 -->
 <!-- end id13 -->
-- The actual use of the MulAddRelu instruction is affected by bank conflicts.
+- The actual use of the MulAddRelu instruction is affected by [bank conflict](../../../../../guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md).
 
     In the non-overlapping address scenario, data at three different addresses (dst, src0, and src1) cannot be read in a single cycle, so only half of the theoretical parallelism can be achieved, and the theoretical parallelism is halved. In the overlapping address scenario, the original theoretical parallelism is maintained.
 <!-- npu="950" id18 -->
@@ -143,9 +144,9 @@ None
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulAddRelu_res.md#id3 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
-- High-dimensional split computation interface example - mask continuous mode.
+- High-dimensional split computation API example - mask continuous mode.
 
   ```cpp
   uint64_t mask = 128;
@@ -155,7 +156,7 @@ None
   AscendC::MulAddRelu(dstLocal, src0Local, src1Local, mask, 2, { 1, 1, 1, 8, 8, 8 });
   ```
 
-- High-dimensional split computation interface example - mask bit-by-bit mode.
+- High-dimensional split computation API example - mask bit-by-bit mode.
 
   ```cpp
   uint64_t mask[2] = { UINT64_MAX, UINT64_MAX };

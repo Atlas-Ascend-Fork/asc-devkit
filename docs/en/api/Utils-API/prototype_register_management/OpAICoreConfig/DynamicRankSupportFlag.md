@@ -1,14 +1,14 @@
 # DynamicRankSupportFlag<a name="ZH-CN_TOPIC_0000002114097089"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T10:41:20.621Z pushedAt=2026-11-13T08:46:49.303Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:12:39.833Z pushedAt=2026-12-29T08:12:46.264Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001575612432_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-Whether the operator supports dynamicRank (dynamic dimensions).
+Indicates whether the operator supports dynamic rank.
 
 ## Prototype<a name="zh-cn_topic_0000001575612432_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICoreConfig &DynamicRankSupportFlag(bool flag)
 ```
 
@@ -40,4 +40,3 @@ OpAICoreConfig class. For details, see [OpAICoreConfig](OpAICoreConfig.md).
 ## Constraints<a name="zh-cn_topic_0000001575612432_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

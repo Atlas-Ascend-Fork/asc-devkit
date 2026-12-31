@@ -1,6 +1,6 @@
 # FusedMulAdd<a name="ZH-CN_TOPIC_0000001834610937"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:36:50.254Z pushedAt=2026-11-18T01:25:07.080Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:12:44.030Z pushedAt=2026-12-28T11:34:27.352Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/FusedMulAdd_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -109,13 +103,6 @@ Atlas 200I/500 A2 inference products: the supported data types are half and floa
 Atlas inference products AI Core: the supported data types are half and float.
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-Kirin X90 processor products support the following data types: half and float.
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-Kirin 9030 processor products support the following data types: half and float.
-<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/FusedMulAdd_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -124,8 +111,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 <!-- npu="A3,910b,950" id17 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id18 -->
@@ -141,7 +128,7 @@ None
   - For Ascend 950PR&950DT products, the API implements compatibility by calling the [Reg vector compute API](../../reg_vector_compute/reg_vector_compute.md) through VF. When the count or repeatTime parameter is set to 0, it is not guaranteed that the API is treated as a NOP (no operation).
   <!-- end id21 -->
 <!-- end id17 -->
-- The actual use of the FusedMulAdd instruction is affected by bank conflicts.
+- The actual use of the FusedMulAdd API is affected by [bank conflicts](../../../../../guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md).
 
     In the non-overlapping address scenario, data at three different addresses (dst, src0, and src1) cannot be read in a single cycle, so only half of the theoretical parallelism can be achieved, and the theoretical parallelism is halved. In the overlapping address scenario, the original theoretical parallelism is maintained.
 <!-- npu="950" id22 -->
@@ -151,9 +138,9 @@ None
 <!-- end id22 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/FusedMulAdd_res.md#id3 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
-- High-dimensional split computation interface example - mask continuous mode (half type input).
+- High-dimensional split computation API example - mask continuous mode (half type input).
 
   ```cpp
   uint64_t mask = 128;
@@ -163,7 +150,7 @@ None
   AscendC::FusedMulAdd(dstLocal, src0Local, src1Local, mask, 2, { 1, 1, 1, 8, 8, 8 });
   ```
 
-- High-dimensional split computation interface example - mask bit-by-bit mode (half type input).
+- High-dimensional split computation API example - mask bit-by-bit mode (half type input).
 
   ```cpp
   uint64_t mask[2] = { UINT64_MAX, UINT64_MAX };

@@ -1,6 +1,6 @@
-# Constructor and Destructor<a name="ZH-CN_TOPIC_0000002078498898"></a>
+# Constructors and Destructors<a name="ZH-CN_TOPIC_0000002078498898"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T10:31:14.670Z pushedAt=2026-11-13T08:46:49.261Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T16:11:56.934Z pushedAt=2026-12-29T08:12:46.263Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_section36583473819"></a>
 
@@ -8,7 +8,7 @@ When implementing the Tiling function on the host side, you may need to obtain s
 
 ## Prototype<a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```cpp
 PlatformAscendC() = delete
 ~PlatformAscendC() = default
 explicit PlatformAscendC(fe::PlatFormInfos *platformInfo): platformInfo_(platformInfo) {}
@@ -25,7 +25,7 @@ explicit PlatformAscendC(fe::PlatFormInfos *platformInfo): platformInfo_(platfor
 </th>
 </tr>
 </thead>
-<tbody><tr id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_row152234713443"><td class="cellrowborder" valign="top" width="17.22%" headers="mcps1.1.4.1.1 "><p id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a>platformlnfo</p>
+<tbody><tr id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_row152234713443"><td class="cellrowborder" valign="top" width="17.22%" headers="mcps1.1.4.1.1 "><p id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p17770136956"></a>platformInfo</p>
 </td>
 <td class="cellrowborder" valign="top" width="15.340000000000002%" headers="mcps1.1.4.1.2 "><p id="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p167701536957"><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p167701536957"></a><a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_p167701536957"></a>Input</p>
 </td>
@@ -45,7 +45,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001674924029_zh-cn_topic_0000001442758437_section320753512363"></a>
 
-```
+```cpp
 ge::graphStatus TilingXXX(gert::TilingContext* context) {
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     uint64_t ub_size, l1_size;
@@ -53,9 +53,8 @@ ge::graphStatus TilingXXX(gert::TilingContext* context) {
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::L1, l1_size);
     auto aicNum = ascendcPlatform.GetCoreNumAic();
     auto aivNum = ascendcPlatform.GetCoreNumAiv();
-    // Split by aivNum.
+    // ... Split by aivNum.
     context->SetSimdNumBlocks(ascendcPlatform.CalcTschNumBlocks(aivNum, aicNum, aivNum));
     return ret;
 }
 ```
-

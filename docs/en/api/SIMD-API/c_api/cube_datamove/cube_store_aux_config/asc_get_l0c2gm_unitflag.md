@@ -1,6 +1,6 @@
 # asc_get_l0c2gm_unitflag
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:47:17.421Z pushedAt=2026-11-18T08:15:34.349Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:35:15.198Z pushedAt=2026-12-28T11:33:30.594Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-When performing in-transit quantization during data movement, call this API to obtain the unit_flag setting.
+When quantization is performed along with data movement, call this API to obtain the unit_flag setting.
 
 This state is configured by [asc_set_l0c_copy_config](asc_set_l0c_copy_config.md). For the meaning of its `is_clean_unit_flag` parameter and the configuration override behavior, see the corresponding API. For how UnitFlag works with compute and move-out instructions, see [UnitFlag Feature Description](../../cube_compute/mmad_compute_key_features/UnitFlag.md).
 
@@ -46,7 +46,7 @@ None
 
 ## Return Value
 
-unit_flag setting. unit_flag is a fine-grained parallelism between cube compute instructions and cube move instructions. When this feature is enabled, the hardware moves out the compute result as soon as each fractal is computed. This feature is not applicable to L0C Buffer accumulation scenarios.
+unit_flag setting. unit_flag enables fine-grained parallelism between matrix compute instructions and matrix move instructions. When this feature is enabled, the hardware moves out the computation result each time a fractal is computed. This feature does not apply to L0C Buffer accumulation scenarios.
 
 ## Pipeline Type
 

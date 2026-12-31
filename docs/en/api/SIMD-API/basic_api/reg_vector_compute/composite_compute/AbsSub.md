@@ -1,6 +1,6 @@
 # AbsSub<a name="ZH-CN_TOPIC_0000002044605805"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T02:44:58.676Z pushedAt=2026-11-18T01:25:30.846Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:53:24.219Z pushedAt=2026-12-28T11:34:27.416Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -54,15 +54,15 @@ __simd_callee__ inline void AbsSub(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& m
 | :----- | :--- |
 | T | Data type of the destination operand and source operand. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| U | `RegTensor` type of the destination operand and source operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand and source operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg1 | Input | Source operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -81,9 +81,7 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-None
-
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

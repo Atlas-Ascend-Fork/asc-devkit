@@ -64,7 +64,7 @@ This API is not supported in SIMT programming scenarios.
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp8.h"

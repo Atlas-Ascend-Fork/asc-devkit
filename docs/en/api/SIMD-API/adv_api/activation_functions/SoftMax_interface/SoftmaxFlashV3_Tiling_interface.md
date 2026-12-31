@@ -8,24 +8,24 @@ Used to obtain the Tiling parameters required by the SoftmaxFlashV3 API.
 
 ## Prototype
 
--   API for obtaining the minimum/maximum temporary space required for the kernel-side API computation
+- API for obtaining the minimum/maximum temporary space required for the kernel-side API computation
 
-    ```
+    ```cpp
     void GetSoftMaxFlashV3MaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize1, const uint32_t dataTypeSize2, uint32_t& maxValue, uint32_t& minValue, const bool isUpdate, const bool isBasicBlock = false)
     ```
 
--   Tiling computation API
-    -   Computation API in the AscendC::optiling namespace
+- Tiling computation API
+  - Computation API in the AscendC::optiling namespace
 
-        ```
-        void SoftMaxFlashV3TilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize1, const uint32_t dataTypeSize2,const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxFlashV3Tiling, const bool isUpdate,const bool isBasicBlock = false)
-        ```
+      ```cpp
+      void SoftMaxFlashV3TilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize1, const uint32_t dataTypeSize2,const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxFlashV3Tiling, const bool isUpdate,const bool isBasicBlock = false)
+      ```
 
-    -   Computation API in the AscendC namespace
+  - Computation API in the AscendC namespace
 
-        ```
-        void SoftMaxFlashV3TilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize1, const uint32_t dataTypeSize2,const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxFlashV3Tiling, const bool isUpdate,const bool isBasicBlock = false)
-        ```
+      ```cpp
+      void SoftMaxFlashV3TilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize1, const uint32_t dataTypeSize2,const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxFlashV3Tiling, const bool isUpdate,const bool isBasicBlock = false)
+      ```
 
 ## Parameters
 

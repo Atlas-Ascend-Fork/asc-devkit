@@ -1,6 +1,6 @@
 # Frac
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:11:01.508Z pushedAt=2026-11-18T08:54:29.436Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:11:30.735Z pushedAt=2026-12-28T11:34:27.129Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,41 +41,41 @@ Frac\(5592.625\) = 0.625
 
 ## Prototype
 
--   The API framework allocates temporary space.
-    -   The entire source operand Tensor participates in the computation
+- The API framework allocates temporary space.
+  - The entire source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
+      ```
 
-    -   All or part of the source operand Tensor participates in the computation
+  - All or part of the source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+      ```
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
-    -   The entire source operand Tensor participates in the computation
+- Pass temporary space through the sharedTmpBuffer input parameter.
+  - The entire source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
-    -   All or part of the source operand Tensor participates in the computation
+  - All or part of the source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Frac(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 When the API framework allocates the temporary space, you need to reserve the temporary space. When the temporary space is passed through sharedTmpBuffer, you need to allocate space for the tensor. The temporary space size BufferSize is obtained as follows: use the **GetFracMaxMinTmpSize** API provided in [GetFracMaxMinTmpSize](GetFracMaxMinTmpSize.md) to obtain the upper and lower limits of the space size to be reserved.
 
@@ -104,16 +104,16 @@ None
 ## Constraints
 
 <!-- npu="310p" id8 -->
--   For the Atlas inference products AI Core, the input data is limited to the range of \[-2147483647.0, 2147483647.0\].
+- For the Atlas inference products AI Core, the input data is limited to the range of \[-2147483647.0, 2147483647.0\].
 <!-- end id8 -->
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
 For the complete call example, see [Frac Examples](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/frac).
 
-```
+```cpp
 // dstLocal: Tensor that stores the computation result.
 // srcLocal: Input tensor that participates in the computation.
 AscendC::Frac<srcType, false>(dstLocal, srcLocal);
@@ -121,7 +121,7 @@ AscendC::Frac<srcType, false>(dstLocal, srcLocal);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal): [9.33 -8.07 -6.38 8.45 5.83 6.46 4.18 1.93]
 Output data (dstLocal): [0.33 -0.07 -0.38 0.45 0.83 0.46 0.18 0.93]
 ```

@@ -49,6 +49,7 @@ Performance improvement: The end-to-end latency is reduced from 1239689.1 μs to
 ### Optimization Strategy 2: Multi-core Partitioning + Bulk Data Movement
 
 **Principle analysis:**
+
 - **Multi-core parallelism**: Evenly partition the data across multiple AIV Cores to implement parallel computation. Use an even partitioning strategy (the remainder is assigned to the first few cores) to ensure load balancing.
 - **Bulk data movement**: Increase `dataCopyLen` within the space allowed by the Unified Buffer (UB) to reduce the number of data movement operations, amortize the startup overhead, and better utilize the memory bandwidth.
 

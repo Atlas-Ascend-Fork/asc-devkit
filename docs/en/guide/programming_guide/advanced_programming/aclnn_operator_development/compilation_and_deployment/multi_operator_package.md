@@ -1,12 +1,12 @@
 # Multi-Operator Package Organization
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:46:37.581Z pushedAt=2026-11-19T06:32:19.859Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:29:10.857Z pushedAt=2026-12-29T02:20:27.186Z nl=2 -->
 
 This document is supplementary content that describes how to decide the release and deployment method for multiple custom operators — whether to place all of them in a single operator package or split them into multiple operator packages.
 
 In this document, "operator package" refers to the custom operator installation package `custom_opp_*.run` generated after compilation. An operator package can contain one or more OpTypes and, after deployment, is usually located in the `vendors/<vendor_name>` directory. OpType is the operator type used when registering the operator prototype, for example, `AddCustom` in `OP_ADD(AddCustom)`.
 
-This document mainly discusses "how to split multiple operators into one or more operator packages." To learn how to compile multiple operators into a single operator package and how to organize the host, kernel, and tiling files of multiple operators, see "Operator-Based Directory Structure" in [Basic Compilation and Deployment Process](./basic_process.md#compilation-organization).
+This document mainly discusses "how to split multiple operators into one or more operator packages." To learn how to compile multiple operators into a single operator package and how to organize the host, kernel, and tiling files of multiple operators, see "Operator-Based Directory Structure" in [Basic Compilation and Deployment Process](./basic_process.md#build-organization).
 
 ## Default Recommendation
 
@@ -30,7 +30,6 @@ By default, it is recommended to place them in the same operator package. Only w
 | Applicable scenario | A batch of operators released together. | Operators with different lifecycles, priorities, or maintenance boundaries. |
 
 A single operator package does not mean that it can contain only one operator. It means that these operators are packaged into the same installation package, deployed to the same vendor directory, and released as a whole.
-
 
 ## Scenarios Suitable for Splitting into Multiple Operator Packages
 

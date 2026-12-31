@@ -1,6 +1,6 @@
 # asc\_mark\_stamp
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-13T09:02:09.633Z pushedAt=2026-11-16T07:07:41.591Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:11:33.743Z pushedAt=2026-12-28T11:35:01.207Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,11 +27,11 @@
 
 ## Description
 
-In SIMD scenarios, you can call the API to mark specific positions during operator execution, facilitating later analysis of code execution paths and performance hotspots through the pipeline graph.
+In SIMD scenarios, the user calls this API to mark a specific position during operator execution, facilitating later analysis of the code execution path and performance hotspots through the pipeline graph.
 
 ## Prototype
 
-```
+```cpp
 template<pipe_t pipe = PIPE_S>
 __aicore__ inline void asc_mark_stamp(uint16_t idx)
 
@@ -52,14 +52,14 @@ None
 
 ## Constraints
 
--   The value range of idx is \[0,4095\]. To make it easier to locate the corresponding code in the mark graph, avoid reusing the same idx.
--   On the AIV side, only the PIPE_S, PIPE_V, PIPE_MTE2, and PIPE_MTE3 pipeline types are supported. On the AIC side, only the PIPE_S, PIPE_MTE1, PIPE_MTE2, PIPE_FIX, and PIPE_M pipeline types are supported.
--   If an asc_mark_stamp instruction is added inside a loop, a mark is output each time the instruction is executed, and the idx remains the same.
--   If you place marks in two adjacent VFs, the compiler may fuse VF A and VF B, causing asc_mark_stamp1 and asc_mark_stamp2 to be optimized out, and no marks will be output.
+- The value range of idx is \[0,4095\]. To make it easier to locate the corresponding code in the mark graph, avoid reusing the same idx.
+- On the AIV side, only the PIPE_S, PIPE_V, PIPE_MTE2, and PIPE_MTE3 pipeline types are supported. On the AIC side, only the PIPE_S, PIPE_MTE1, PIPE_MTE2, PIPE_FIX, and PIPE_M pipeline types are supported.
+- If an asc_mark_stamp instruction is added inside a loop, a mark is output each time the instruction is executed, and the idx remains the same.
+- If you place marks in two adjacent VFs, the compiler may fuse VF A and VF B, causing asc_mark_stamp1 and asc_mark_stamp2 to be optimized out, and no marks will be output.
 
 ## Examples
 
-```
+```cpp
 mte2_opt();
 // Logging at the start of operator execution.
 asc_mark_stamp<PIPE_V, 0>();

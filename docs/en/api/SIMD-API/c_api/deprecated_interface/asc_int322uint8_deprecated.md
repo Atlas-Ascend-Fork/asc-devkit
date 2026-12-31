@@ -1,6 +1,6 @@
 # asc_int322uint8 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:52:12.777Z pushedAt=2026-11-18T03:12:16.562Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:10:43.548Z pushedAt=2026-12-29T08:12:46.140Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,34 +28,34 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this API without explicit position parameters are deprecated. Use the explicit position parameter overloads of [asc_int322uint8](../reg_compute/reg_convert/asc_int322uint8.md) instead.**
+**The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_int322uint8](../reg_compute/reg_convert/asc_int322uint8.md) instead.**
 
-Converts the int32_t type to the uint8_t type, supporting saturating/non-saturating modes.
+Converts int32_t data to uint8_t data, supporting saturation/non-saturation modes.
 
-For details about rounding modes and saturating/non-saturating modes, see [Rounding Modes and Saturating Modes](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Modes and Saturation Modes](../reg_compute/reg_convert/rounding_mode.md).
 
-Because the bit-width ratio between the source operand and the destination operand is 4:1, when writing data, the data of one VL size must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to different APIs.
+Because the bit-width ratio between the source operand and the destination operand is 4:1, when writing data, one VL of data is divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the API used.
 
 ## Prototype
 
 ```cpp
-// Non-saturating mode, data is written to the position of index 0.
+// Non-saturation mode, write data to the position of index 0.
 __simd_callee__ inline void asc_int322uint8(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Saturating mode, data is written to the position of index 0.
+// Saturation mode, write data to the position of index 0.
 __simd_callee__ inline void asc_int322uint8_sat(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Non-saturating mode, data is written to the position of index 1.
+// Non-saturation mode, write data to the position of index 1.
 __simd_callee__ inline void asc_int322uint8_v2(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Saturating mode, data is written to the position of index 1.
+// Saturation mode, write data to the position of index 1.
 __simd_callee__ inline void asc_int322uint8_sat_v2(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Non-saturating mode, data is written to index 2.
+// Non-saturation mode, write data to the position of index 2.
 __simd_callee__ inline void asc_int322uint8_v3(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Saturating mode, data is written to index 2.
+// Saturation mode, write data to the position of index 2.
 __simd_callee__ inline void asc_int322uint8_sat_v3(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Non-saturating mode, data is written to index 3.
+// Non-saturation mode, write data to the position of index 3.
 __simd_callee__ inline void asc_int322uint8_v4(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
-// Saturating mode, data is written to index 3.
+// Saturation mode, write data to the position of index 3.
 __simd_callee__ inline void asc_int322uint8_sat_v4(vector_uint8_t& dst, vector_int32_t src, vector_bool mask)
 ```
 
@@ -63,13 +63,13 @@ __simd_callee__ inline void asc_int322uint8_sat_v4(vector_uint8_t& dst, vector_i
 
 **Table 1** Parameter description
 
-| Parameter | Input/Output | Description |
+| Parameter    | Input/Output | Description                |
 | :------ | :----- | :----------------- |
-| dst    | Output    | Destination operand (vector data register). |
-| src    | Input    | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not filtered by `mask` are set to zero in the output. |
+| dst    | Output    | Destination operand (vector data register).            |
+| src    | Input    | Source operand (vector data register).             |
+| mask | Input | Source operand mask (mask register), which indicates which elements participate in the computation. Elements at positions with a value of 1 participate in the computation, and those with a value of 0 do not. Elements not selected by `mask` are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -89,6 +89,6 @@ None
 vector_int32_t src;
 vector_uint8_t dst;
 vector_bool mask = asc_create_mask_b32(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
+asc_loadalign(src, src_addr); // src_addr is the address of the externally input Unified Buffer (UB) memory space.
 asc_int322uint8(dst, src, mask);
 ```

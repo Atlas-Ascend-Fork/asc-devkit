@@ -114,6 +114,7 @@ None
   | `location::l0scaleb` | Not supported |
   | `location::fixbuf` | Not supported |
   | `location::ssbuf` | Not supported |
+
 - Printing increases the operator execution time and the amount of debug output. Before printing a Tensor, control the number of logical elements in the Tensor. When multiple cores or multiple threads print simultaneously, logs may interleave or be limited by the output buffer size.
 - When using the `print_tensor` API, the total amount of data printed on each core must not exceed 30KB. Developers must control the amount of content data to be printed.
 - The `print_tensor` API supports printing the following element data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, and uint64_t.

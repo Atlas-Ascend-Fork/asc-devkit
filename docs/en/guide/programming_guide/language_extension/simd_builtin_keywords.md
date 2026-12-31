@@ -1,37 +1,37 @@
 # SIMD Built-In Keywords<a name="ZH-CN_TOPIC_0000002509863893"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:01:34.774Z pushedAt=2026-11-19T06:32:19.944Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:59:20.387Z pushedAt=2026-12-29T02:20:27.222Z nl=2 -->
 
 ## Predefined Macros<a name="section2035104120360"></a>
 
 As with other languages, some built-in macros are provided to facilitate program development. This section on predefined macros focuses on the macros frequently used in heterogeneous programming and explains their meanings.
 
--   <a id="npu-arch"></a>**\_\_NPU\_ARCH\_\_**
+- <a id="npu-arch"></a>**\_\_NPU\_ARCH\_\_**
 
     \_\_NPU\_ARCH\_\_ is a preprocessing macro in the device-side AI Core code, used to identify the architecture version of the AI processor. With this macro, developers can adapt and optimize code differently for different AI processors. The mapping between product models and NPU architecture versions is as follows:
 
-    <!-- npu="950" id1 -->
-    - Ascend 950PR&950DT products: 3510
-    <!-- end id1 -->
-    <!-- npu="A3" id2 -->
-    - Atlas A3 products: 2201
-    <!-- end id2 -->
-    <!-- npu="910b" id3 -->
-    - Atlas A2 products: 2201
-    <!-- end id3 -->
-    <!-- npu="310b" id4 -->
-    - Atlas 200I/500 A2 inference products: 3002
-    <!-- end id4 -->
-    <!-- npu="310p" id5 -->
-    - Atlas inference products: 2002
-    <!-- end id5 -->
-    <!-- npu="910" id6 -->
-    - Atlas training products: 1001
-    <!-- end id6 -->
+  <!-- npu="950" id1 -->
+  - Ascend 950PR&950DT products: 3510
+  <!-- end id1 -->
+  <!-- npu="A3" id2 -->
+  - Atlas A3 products: 2201
+  <!-- end id2 -->
+  <!-- npu="910b" id3 -->
+  - Atlas A2 products: 2201
+  <!-- end id3 -->
+  <!-- npu="310b" id4 -->
+  - Atlas 200I/500 A2 inference products: 3002
+  <!-- end id4 -->
+  <!-- npu="310p" id5 -->
+  - Atlas inference products: 2002
+  <!-- end id5 -->
+  <!-- npu="910" id6 -->
+  - Atlas training products: 1001
+  <!-- end id6 -->
 
     The following is an example of using \_\_NPU\_ARCH\_\_ to control the rounding mode of operator output values on different AI processors.
 
-    ```
+    ```cpp
     __aicore__ static inline void CopyOut(uint64_t mulLen)
     {
     #if __NPU_ARCH__ == 2002
@@ -46,7 +46,7 @@ As with other languages, some built-in macros are provided to facilitate program
     }
     ```
 
--   <a name="li19530175294118"></a>**ASCEND\_IS\_AIV, ASCEND\_IS\_AIC**
+- <a name="li19530175294118"></a>**ASCEND\_IS\_AIV, ASCEND\_IS\_AIC**
 
     **ASCEND\_IS\_AIV** and **ASCEND\_IS\_AIC** are conditional judgment statements implemented through C++ macros, used to implement conditional compilation of code in functions modified by **\_\_aicore\_\_**. When developing a fusion operator based on the decoupled mode (AIC core and AIV core decoupled), the operator logic involves the processing logic of both the AIV core and the AIC core, and inter-core synchronization is required. In this case, **ASCEND\_IS\_AIV**/**ASCEND\_IS\_AIC** must be used to isolate the AIV and AIC core code.
 
@@ -57,7 +57,7 @@ As with other languages, some built-in macros are provided to facilitate program
 
     The example pseudocode is as follows:
 
-    ```
+    ```cpp
     template <typename AType, typename BType, typename CType, typename BiasType>
     __aicore__ inline void MatmulKernel<AType, BType, CType, BiasType>::Process(AscendC::TPipe *pipe)
     {
@@ -94,7 +94,7 @@ As with other languages, some built-in macros are provided to facilitate program
     }
     ```
 
--   **ASCENDC\_CUBE\_ONLY**
+- **ASCENDC\_CUBE\_ONLY**
 
     **ASCENDC\_CUBE\_ONLY** is a conditional statement implemented through a C++ macro, used for conditional compilation of code in functions modified by **\_\_aicore\_\_**.
 
@@ -107,7 +107,7 @@ As with other languages, some built-in macros are provided to facilitate program
 
     The example pseudocode is as follows:
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
 
@@ -122,25 +122,25 @@ As with other languages, some built-in macros are provided to facilitate program
 
 The function execution space qualifier indicates whether a function is executed on the host side or the device side, and whether it can be called from the host side or the device side.
 
--   **\_\_global\_\_**
+- **\_\_global\_\_**
 
     The \_\_global\_\_ execution space qualifier is used to declare a kernel function and has the following attributes:
 
-    -   Executed on the device side and can only be called by host-side functions.
-    -   A function modified by \_\_global\_\_ must return the void type and cannot be a member function of a class.
-    -   It must be used together with \_\_aicore\_\_ / \_\_aicpu\_\_ / \_\_cube\_\_ / \_\_vector\_\_ / \_\_mix\_\_\(cube, vec\).
-    -   When calling a function modified by \_\_global\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
-    -   Calling a function modified by \_\_global\_\_ is an asynchronous operation, that is, the call returns before the function finishes executing on the device side. If synchronization is required, call a Runtime synchronization API to explicitly synchronize, such as the **aclrtSynchronizeStream** API.
+  - Executed on the device side and can only be called by host-side functions.
+  - A function modified by \_\_global\_\_ must return the void type and cannot be a member function of a class.
+  - It must be used together with \_\_aicore\_\_ / \_\_aicpu\_\_ / \_\_cube\_\_ / \_\_vector\_\_ / \_\_mix\_\_\(cube, vec\).
+  - When calling a function modified by \_\_global\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
+  - Calling a function modified by \_\_global\_\_ is an asynchronous operation, that is, the call returns before the function finishes executing on the device side. If synchronization is required, call a Runtime synchronization API to explicitly synchronize, such as the **aclrtSynchronizeStream** API.
 
--   **\_\_aicore\_\_**
+- **\_\_aicore\_\_**
 
     The \_\_aicore\_\_ execution space qualifier declares a function, and it has the following attributes:
 
-    -   Executed on the device side.
-    -   On the device side, can only be called by functions modified with \_\_global\_\_ or other functions modified with \_\_aicore\_\_.
-    -   When a host-side function calls a function modified with \_\_global\_\_ \_\_aicore\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
+  - Executed on the device side.
+  - On the device side, can only be called by functions modified with \_\_global\_\_ or other functions modified with \_\_aicore\_\_.
+  - When a host-side function calls a function modified with \_\_global\_\_ \_\_aicore\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
 
-    ```
+    ```cpp
     // Can be called only by Device functions with the same execution space type.
     __aicore__ void bar() {}
 
@@ -150,16 +150,16 @@ The function execution space qualifier indicates whether a function is executed 
     }
     ```
 
--   **\_\_host\_\_**
+- **\_\_host\_\_**
 
     The \_\_host\_\_ execution space qualifier declares a function, and it has the following attributes:
 
-    -   Executed only on the host side.
-    -   Can only be called by host-side functions.
-    -   \_\_global\_\_ and \_\_host\_\_ cannot be used together.
-    -   The \_\_host\_\_ qualifier is optional. A function not modified with any function execution space qualifier is a host function by default. 
+  - Executed only on the host side.
+  - Can only be called by host-side functions.
+  - \_\_global\_\_ and \_\_host\_\_ cannot be used together.
+  - The \_\_host\_\_ qualifier is optional. A function not modified with any function execution space qualifier is a host function by default. 
 
-    ```
+    ```cpp
     __aicore__ int f() {}
 
     // Define the Host-side function.
@@ -175,17 +175,17 @@ The function execution space qualifier indicates whether a function is executed 
     __global__ __host__ void kfunc() {}
     ```
 
--   **\_\_aicpu\_\_**
+- **\_\_aicpu\_\_**
 
     The AI CPU function execution space qualifier \_\_aicpu\_\_ is used to indicate whether a function is an AI CPU kernel function, and it has the following attributes:
 
-    -   Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
-    -   A function modified by \_\_global\_\_ \_\_aicpu\_\_ cannot have a void return type, and its input parameter can only be a pointer.
-    -   A function modified by \_\_global\_\_ \_\_aicpu\_\_ can only be declared with **extern** in the .asc file and cannot be defined in that file.
-    -   When the host side calls a function modified by \_\_global\_\_ \_\_aicpu\_\_, the <<<\>\>\> heterogeneous call syntax must be used. When calling, in addition to passing the parameter pointer, you must also specify the size of the data to be read from that pointer.
-    -   Calling a function modified by \_\_global\_\_ is an asynchronous operation, that is, the call returns before the function finishes executing on the device side. If synchronization is required, call a Runtime synchronization API to explicitly synchronize, such as the **aclrtSynchronizeStream** API.
+  - Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
+  - A function modified by \_\_global\_\_ \_\_aicpu\_\_ cannot have a void return type, and its input parameter can only be a pointer.
+  - A function modified by \_\_global\_\_ \_\_aicpu\_\_ can only be declared with **extern** in the .asc file and cannot be defined in that file.
+  - When the host side calls a function modified by \_\_global\_\_ \_\_aicpu\_\_, the <<<\>\>\> heterogeneous call syntax must be used. When calling, in addition to passing the parameter pointer, you must also specify the size of the data to be read from that pointer.
+  - Calling a function modified by \_\_global\_\_ is an asynchronous operation, that is, the call returns before the function finishes executing on the device side. If synchronization is required, call a Runtime synchronization API to explicitly synchronize, such as the **aclrtSynchronizeStream** API.
 
-    ```
+    ```cpp
     // Define an AI CPU kernel function in the AI CPU Device file.
     __aicpu__ void foo() {} // Incorrect: only the __aicpu__ identifier is used, and the __global__ identifier is missing
     __global__ void foo() {} // Incorrect: only the __global__ identifier is used, and the __aicpu__ identifier is missing
@@ -195,108 +195,108 @@ The function execution space qualifier indicates whether a function is executed 
     __global__ __aicpu__  int foo(void *a, void *b) {} // Error: the number of input parameters is not 1
     ```
 
-    ```
+    ```cpp
     // Declare the AI CPU kernel in the .asc file.
     extern __global__ __aicpu__ uint32_t hello_world(void *args); // Correct
     ```
 
--   **\_\_cube\_\_**
+- **\_\_cube\_\_**
 
     \_\_cube\_\_ is used to identify a kernel function that executes only on the Cube core. It has the following properties:
 
-    -   For the hardware architecture in coupled mode, this modifier does not take effect.
-    -   Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
-    -   When the host side calls a function modified by \_\_global\_\_ \_\_cube\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
+  - For the hardware architecture in coupled mode, this modifier does not take effect.
+  - Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
+  - When the host side calls a function modified by \_\_global\_\_ \_\_cube\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
 
-    ```
+    ```cpp
     __global__ __cube__ void mmad_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias, __gm__ uint8_t* c){...}
     ```
 
--   **\_\_vector\_\_**
+- **\_\_vector\_\_**
 
     \_\_vector\_\_ is used to identify a kernel function that executes only on the Vector core. It has the following properties:
     
-    -   For the hardware architecture in coupled mode, this modifier does not take effect.
-    -   Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
-    -   When the host side calls a function modified by \_\_global\_\_ \_\_vector\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
+  - For the hardware architecture in coupled mode, this modifier does not take effect.
+  - Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
+  - When the host side calls a function modified by \_\_global\_\_ \_\_vector\_\_, the <<<\>\>\> heterogeneous call syntax must be used.
 
-    ```
+    ```cpp
     __global__ __vector__ void kernel(__gm__ float* x, __gm__ float* y){...}
     ```
 
--   **\_\_mix\_\_\(cube, vec\)**
+- **\_\_mix\_\_\(cube, vec\)**
 
     \_\_mix\_\_\(cube, vec\) is used to identify a kernel function that executes on both the Cube core and the Vector core. It has the following properties:
     
-    -   \(cube, vec\) respectively indicate the ratio of Cube cores and Vector cores started by the kernel function, supporting \(1, 0\), \(0, 1\), \(1, 1\), and \(1, 2\).
-    -   On the non-coupled architecture where this modifier takes effect, `__mix__(1, 0)` is equivalent to `__cube__`, and `__mix__(0, 1)` is equivalent to `__vector__`. They can be replaced by `__cube__` and `__vector__` respectively.
-    -   For the hardware architecture in coupled mode, this modifier does not take effect.
-    -   Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
-    -   When the host side calls a function modified by \_\_global\_\_ \_\_mix\_\_\(cube, vec\), the <<<\>\>\> heterogeneous call syntax must be used.
+  - \(cube, vec\) respectively indicate the ratio of Cube cores and Vector cores started by the kernel function, supporting \(1, 0\), \(0, 1\), \(1, 1\), and \(1, 2\).
+  - On the non-coupled architecture where this modifier takes effect, `__mix__(1, 0)` is equivalent to `__cube__`, and `__mix__(0, 1)` is equivalent to `__vector__`. They can be replaced by `__cube__` and `__vector__` respectively.
+  - For the hardware architecture in coupled mode, this modifier does not take effect.
+  - Executed on the device side and can only be called by host-side functions, so it must be declared together with \_\_global\_\_
+  - When the host side calls a function modified by \_\_global\_\_ \_\_mix\_\_\(cube, vec\), the <<<\>\>\> heterogeneous call syntax must be used.
 
-    ```
+    ```cpp
     __global__ __mix__(1,2) void kernel(__gm__ float* x, __gm__ float* y){...}
     ```
 
 ## Function Marker Macros<a name="section192521344610"></a>
 
--   \_\_simd\_vf\_\_
+- \_\_simd\_vf\_\_
 
     Function marking macro, used to mark the SIMD VF entrypoint function. The function has no return value. Use [asc\_vf\_call](../../../api/SIMD-API/basic_api/reg_vector_compute/vf_call/asc_vf_call.md) to call the SIMD VF entrypoint function and start the VF subtask.
 
-    ```
+    ```cpp
     __simd_vf__ inline void KernelAdd(__ubuf__ float* x, __ubuf__ float* y, __ubuf__ float* z)
     ```
 
     A SIMD VF marked with \_\_simd\_vf\_\_ has the following input parameter constraints:
 
-    -   Pass-by-Pointer is supported. The pointer variable must be modified with the \_\_ubuf\_\_ address space qualifier.
-    -   Pass-by-Reference is not supported.
-    -   Passing a function pointer is not supported.
+  - Pass-by-Pointer is supported. The pointer variable must be modified with the \_\_ubuf\_\_ address space qualifier.
+  - Pass-by-Reference is not supported.
+  - Passing a function pointer is not supported.
 
-        An example of using \_\_simd\_vf\_\_ is as follows:
+      An example of using \_\_simd\_vf\_\_ is as follows:
 
-        ```
-        __simd_vf__ inline void simd_adds(__ubuf__ float *output, __ubuf__ float *input,
-            uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
-        {
-            AscendC::Reg::RegTensor<float> srcReg;
-            AscendC::Reg::RegTensor<float> dstReg;
-            // asc_update_mask() will be supported later.
-            // init MaskReg with the count of all numbers.
-            AscendC::Reg::MaskReg maskReg = AscendC::Reg::UpdateMask<float>(count);
-            for (uint16_t i = 0; i < repeatTimes; i++) {
-                // asc_load, asc_adds and asc_store will be supported later.
-                // load data from UB to RegTensor.
-                AscendC::Reg::LoadAlign(srcReg, input + i * oneRepeatSize);
-                AscendC::Reg::Adds(dstReg, srcReg, 1.0f, maskReg);
-                // store data from RegTensor to UB.
-                AscendC::Reg::StoreAlign(output + i * oneRepeatSize, dstReg, maskReg);
-            }
-        }
-        ```
+      ```cpp
+      __simd_vf__ inline void simd_adds(__ubuf__ float *output, __ubuf__ float *input,
+          uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
+      {
+          AscendC::Reg::RegTensor<float> srcReg;
+          AscendC::Reg::RegTensor<float> dstReg;
+          // asc_update_mask() will be supported later.
+          // init MaskReg with the count of all numbers.
+          AscendC::Reg::MaskReg maskReg = AscendC::Reg::UpdateMask<float>(count);
+          for (uint16_t i = 0; i < repeatTimes; i++) {
+              // asc_load, asc_adds and asc_store will be supported later.
+              // load data from UB to RegTensor.
+              AscendC::Reg::LoadAlign(srcReg, input + i * oneRepeatSize);
+              AscendC::Reg::Adds(dstReg, srcReg, 1.0f, maskReg);
+              // store data from RegTensor to UB.
+              AscendC::Reg::StoreAlign(output + i * oneRepeatSize, dstReg, maskReg);
+          }
+      }
+      ```
 
--   \_\_simd\_callee\_\_
+- \_\_simd\_callee\_\_
 
     Function marker macro. The function can have a return value and can be called by a SIMD VF entrypoint function or other non-entrypoint functions.
 
-    ```
+    ```cpp
     __simd_callee__ inline float add(float x, float y)
     ```
 
--   \_\_schedmode\_\_\(mode\)
+- \_\_schedmode\_\_\(mode\)
 
     \_\_schedmode\_\_\(mode\) is used to identify the execution scheduling mode of the kernel function. As shown in the following figure:
 
-    -   mode = 0 : normal mode, which dispatches the kernel function to as many idle physical cores as possible. If the number of idle physical cores cannot meet the requirement of the current kernel function, the undispatched part waits until cores become idle before execution. In this case, OP1 and OP2 may overlap during execution.
+  - mode = 0 : normal mode, which dispatches the kernel function to as many idle physical cores as possible. If the number of idle physical cores cannot meet the requirement of the current kernel function, the undispatched part waits until cores become idle before execution. In this case, OP1 and OP2 may overlap during execution.
 
-    -   mode = 1 : batch mode, which checks before dispatching the core function (Kernel). If the number of idle physical cores cannot meet the requirement of the current core function (Kernel), it waits until the number of idle physical cores satisfies all physical cores required by the core function (Kernel), and then dispatches them simultaneously. The execution of OP1 and OP2 is split, and no overlap occurs.
+  - mode = 1 : batch mode, which checks before dispatching the core function (Kernel). If the number of idle physical cores cannot meet the requirement of the current core function (Kernel), it waits until the number of idle physical cores satisfies all physical cores required by the core function (Kernel), and then dispatches them simultaneously. The execution of OP1 and OP2 is split, and no overlap occurs.
 
     <img src="../../figures/batchmode.png" alt="" width="600px" height="626px">
 
     In multi-stream concurrency scenarios where multiple operators execute in parallel, if the total number of cores to be executed exceeds the maximum number of physical cores and multiple operators use inter-core synchronization APIs such as SyncAll, it is recommended to set mode to 1 to prevent multiple operators from waiting for idle core scheduling and causing a deadlock. The default value of mode is 0.
 
-    ```
+    ```cpp
      __schedmode__(1) __global__ __mix__(1, 2) void OP1() // OP1 uses the SyncAll API and may have concurrent multi-stream execution, so batch mode (mode 1) needs to be set.
     {
         AscendC::SyncAll();
@@ -312,17 +312,17 @@ The function execution space qualifier indicates whether a function is executed 
     __global__ __vector__ void OP3() {...} // If __schedmode__ is not set, normal mode is used by default.
     ```
 
--   \_\_inline\_\_
+- \_\_inline\_\_
 
     The \_\_inline\_\_ qualifier declares a function, and it has the following attributes:
 
-    -   It identifies a device-side function for forced inlining, which can reduce the overhead of instruction push and pop caused by frequent function calls, but may increase the size of the operator binary.
-    -   The main difference from the C++ function modifier inline is that the device-side \_\_inline\_\_ forces inlining, whereas the C++ `inline` performs selective inlining based on compiler optimization.
-    -   The AI Core has a limit on the function nesting depth, and a nesting depth of no more than 4 levels is generally recommended. Using forced inlining can reduce the call hierarchy.
+  - It identifies a device-side function for forced inlining, which can reduce the overhead of instruction push and pop caused by frequent function calls, but may increase the size of the operator binary.
+  - The main difference from the C++ function modifier inline is that the device-side \_\_inline\_\_ forces inlining, whereas the C++ `inline` performs selective inlining based on compiler optimization.
+  - The AI Core has a limit on the function nesting depth, and a nesting depth of no more than 4 levels is generally recommended. Using forced inlining can reduce the call hierarchy.
 
 ## Function Parameter Marker<a name="function-parameter-annotations"></a>
 
--   \_\_kfc\_workspace\_\_
+- \_\_kfc\_workspace\_\_
 
     KFC (Kernel Function Call) indicates an inter-core communication call. In a mix operator that uses the Matmul advanced API, when the Vector core initiates communication with the Cube core, the KFC system workspace is required. `__kfc_workspace__` is used to qualify the workspace pointer parameter at the entry of a kernel function, so that the compiler can identify and initialize the KFC system workspace address. The usage example is as follows:
 
@@ -332,8 +332,8 @@ The function execution space qualifier indicates whether a function is executed 
         __gm__ uint8_t* tilingGm);
     ```
 
-    -   The workspace parameter is qualified with `__kfc_workspace__`, indicating the system workspace allocated and passed in by the host side. When the Kernel side registers a Matmul object, this workspace is passed to `REGIST_MATMUL_OBJ` through `GetSysWorkSpacePtr()`.
-    -   `__kfc_workspace__` applies only to scenarios that use the Matmul advanced API, and to operators declared with `__mix__(1, 2)` or `__mix__(1, 1)`, that is, the ratio of Cube cores to Vector cores is 1:2 or 1:1.
+  - The workspace parameter is qualified with `__kfc_workspace__`, indicating the system workspace allocated and passed in by the host side. When the Kernel side registers a Matmul object, this workspace is passed to `REGIST_MATMUL_OBJ` through `GetSysWorkSpacePtr()`.
+  - `__kfc_workspace__` applies only to scenarios that use the Matmul advanced API, and to operators declared with `__mix__(1, 2)` or `__mix__(1, 1)`, that is, the ratio of Cube cores to Vector cores is 1:2 or 1:1.
 
 ## Address Space Qualifiers<a name="section1624210295308"></a>
 
@@ -354,7 +354,7 @@ The AI Core has multiple levels of independent on-chip storage. Each address spa
 
 Address space qualifiers can be used in variable declarations to specify the region where an object is allocated. If the type of an object is qualified by an address space name, the object is allocated in the specified address space. Similarly, for pointers, the pointed-to type can be qualified by an address space to indicate the address space where the pointed-to object resides.
 
-```
+```cpp
 // declares a pointer p in the __gm__ address space that
 // points to an object(has int type) in the __gm__ address space
 __gm__ int *p;
@@ -368,7 +368,7 @@ __global__ __aicore__ void foo(...)
 
 Address space qualifiers cannot be used for non-pointer return types, non-pointer function parameters, or function types. Multiple address space qualifiers are not allowed on the same type.
 
-```
+```cpp
 // OK.
 __aicore__ int f() {...}
 
@@ -389,11 +389,11 @@ __ubuf__ int * __gm__ ptr;
 >[!NOTE] Note
 >**Important**: The sizes of pointers in different address spaces may differ. For example, you cannot assume that sizeof(\_\_gm\_\_ int \*) is always equal to sizeof(\_\_ubuf\_\_ int \*). For instance, the compiler may store \_\_ubuf\_\_ pointers as 32-bit on some systems.
 
--   **Private address space**
+- **Private address space**
 
     The private address space is the default address space for most variables, especially local variables.
 
-    ```
+    ```cpp
     // m is in a specific kernel parameter address space,
     // it's physical location is implementation determined.
     __global__ __vector__ void foo(int m) {
@@ -407,11 +407,11 @@ __ubuf__ int * __gm__ ptr;
     }
     ```
 
--   **\_\_gm\_\_ address space**
+- **\_\_gm\_\_ address space**
 
     The \_\_gm\_\_ address space qualifier is used to indicate objects allocated in the device-side global memory. Global memory objects can be declared as pointers to scalars or user-defined structures.
 
-    ```
+    ```cpp
     __gm__ int *var; // var point to an array of int elements
 
     typedef struct {
@@ -422,22 +422,22 @@ __ubuf__ int * __gm__ ptr;
     __gm__ foo_t *info; // info point to an array of foo_t elements
     ```
 
--   **\_\_ubuf\_\_ address space**
+- **\_\_ubuf\_\_ address space**
 
     The \_\_ubuf\_\_ address space is used to describe variables stored in the UB storage space on the AI Core.
 
-    ```
+    ```cpp
     __global__ __aicore__ void foo() {
       // ptr is in private address space, point to __ubuf__
       __ubuf__ int *ptr;
     }
     ```
 
--   **\_\_ca\_\_, \_\_cb\_\_, \_\_cc\_\_, \_\_cbuf\_\_ address spaces**
+- **\_\_ca\_\_, \_\_cb\_\_, \_\_cc\_\_, \_\_cbuf\_\_ address spaces**
 
     The preceding address spaces are mainly used for access by specific DMA instructions and do not support direct scalar access.
 
-    ```
+    ```cpp
     class ObjTy{
       ObjTy(){...}
       void print(){...}
@@ -461,7 +461,7 @@ __ubuf__ int * __gm__ ptr;
 
 | Constant Name | Value | Function |
 |--------|------|------|
-| constexpr int32_t g_coreType | AscendC::AIC<br>AscendC::AIV | The constant value is automatically set by the framework. On an AIC core, it is configured as AscendC::AIC; on an AIV core, it is configured as AscendC::AIV. By checking this constant value, you can distinguish and isolate AIV and AIC core code. Its function is equivalent to directly using ASCEND_IS_AIV and ASCEND_IS_AIC. |
+| constexpr int32_t g_coreType | AscendC::AIC<br>AscendC::AIV | The constant value is automatically set by the framework. On an AIC core, it is configured as AscendC::AIC; on an AIV core, it is configured as AscendC::AIV. By checking this constant value, you can distinguish and isolate AIV and AIC kernel code. Its function is equivalent to directly using ASCEND_IS_AIV and ASCEND_IS_AIC. |
 | constexpr uint64_t ASC_UB_SIZE | The value is determined by the current AI processor. If the AI processor does not have this space, the default value is 0. | Indicates the UB capacity under the current AI processor architecture. It can be used to obtain the UB resource size at compile time. |
 | constexpr uint64_t ASC_L1_SIZE | The value is determined by the current AI processor. If the AI processor does not have this space, the default value is 0. | Indicates the L1 Buffer capacity under the current AI processor architecture, and can be used to obtain the L1 Buffer size at compile time. |
 | constexpr uint64_t ASC_L0A_SIZE | The value is determined by the current AI processor. If the AI processor does not have this space, the default value is 0. | Indicates the L0A Buffer capacity under the current AI processor architecture, and can be used to obtain the L0A Buffer size at compile time. |
@@ -482,14 +482,11 @@ Built-in variables are automatically set by the framework and can be directly re
 | sub_block_num | Number of cores of the current type in the combination. | Non-built-in variable, obtained through [GetSubBlockNum](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSubBlockNum_ISASI.md) or [asc_get_sub_block_num](../../../api/SIMD-API/c_api/utils/sys_var/asc_get_sub_block_num.md). |
 | sub_block_idx | Position of the current core within the combination. | Non-built-in variable, obtained through [GetSubBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSubBlockIdx_ISASI.md) or [asc_get_sub_block_id](../../../api/SIMD-API/c_api/utils/sys_var/asc_get_sub_block_id.md). |
 
-
-
 In multi-core splitting scenarios, you need to obtain the real logical position (logic_idx) of each core. The values of the above variables differ across execution scenarios, and the corresponding logic_idx compute methods also differ. In the Mix scenario, a combination consists of one Cube Core (AIC) and several Vector Cores (AIV). All AIVs within a combination share the same block_idx. Therefore, when a combination contains multiple AIV cores, they cannot be located by block_idx alone; sub_block_idx must also be used. The compute formula is as follows:
 
 $$
 \text{logic\_idx} = \text{block\_idx} \times \text{sub\_block\_num} + \text{sub\_block\_idx}
 $$
-
 
 The following table uses $\text{block\_num} = 4$ as an example to describe the values of each variable and the logic_idx compute method in different scenarios (the basic API [GetBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md) can be used to directly obtain logic_idx):
 
@@ -505,13 +502,13 @@ The following table uses $\text{block\_num} = 4$ as an example to describe the v
 
 **Usage recommendations**
 
--   When using the **basic API**, use **GetBlockIdx** to obtain the logical position of the core instead of directly using the built-in variable.
+- When using the **basic API**, use **GetBlockIdx** to obtain the logical position of the core instead of directly using the built-in variable.
 
     <!-- npu="310p" id7 -->
     In Atlas inference products, when **KERNEL_TYPE_MIX_VECTOR_CORE** is enabled, the operator runs on both AI Core and Vector Core. In this case, block_idx starts counting from 0 on both types of cores, so users cannot directly use block_idx to split data and control multi-core logic. However, **GetBlockIdx** adds an offset (the block_num of AI Core) to block_idx on Vector Core, ensuring that the returned value correctly reflects the actual logic in the multi-core environment.
     <!-- end id7 -->
 
--   When using the **C API**, for cube-only/vector-only/Mix (1,1) scenarios, use the built-in variable block_idx to obtain the logical position of the current core; for Mix (1,2) scenarios, use the built-in variables block_idx, asc_get_sub_block_num, and asc_get_sub_block_id to compute logic_idx based on the formula.
+- When using the **C API**, for cube-only/vector-only/Mix (1,1) scenarios, use the built-in variable block_idx to obtain the logical position of the current core; for Mix (1,2) scenarios, use the built-in variables block_idx, asc_get_sub_block_num, and asc_get_sub_block_id to compute logic_idx based on the formula.
 
 ## Built-In Data Types
 
@@ -561,12 +558,13 @@ To use the built-in data types, import the corresponding header file:
 
 When calling a function modified by the \_\_global\_\_ qualifier, the execution configuration must be specified. The execution configuration is specified by inserting an expression in the following form between the function name and the parenthesized argument list:
 
-```
+```text
 <<<numBlocks, dynUBufSize, stream>>>
 ```
 
 Where:
--   **numBlocks**: specifies on how many cores the kernel will be executed. Each core that executes the kernel is assigned a logical ID, namely block\_idx, which can be obtained in the kernel implementation using the built-in variable [block_idx](../language_extension/simd_builtin_keywords.md#built-in-variables);
+
+- **numBlocks**: specifies on how many cores the kernel will be executed. Each core that executes the kernel is assigned a logical ID, namely block\_idx, which can be obtained in the kernel implementation using the built-in variable [block_idx](../language_extension/simd_builtin_keywords.md#built-in-variables);
 
     >[!NOTE] Note 
     >**numBlocks** is a logical core concept, and its value range is \[1,65535\]. To fully utilize hardware resources, it is generally set to the number of physical cores or a multiple thereof.
@@ -579,12 +577,12 @@ Where:
     >        - The number of AIC/AIV cores can be obtained through the [GetCoreNumAic](../../../api/Utils-API/platform_info/PlatformAscendC/GetCoreNumAic.md) and [GetCoreNumAiv](../../../api/Utils-API/platform_info/PlatformAscendC/GetCoreNumAiv.md) APIs, respectively.
     >- If the developer uses the device resource limiting feature, the numBlocks set for the operator must not exceed the number of cores returned by the APIs provided by [PlatformAscendC](../../../api/Utils-API/platform_info/PlatformAscendC/PlatformAscendC.md) for obtaining the number of cores (**GetCoreNum**/**GetCoreNumAic**/**GetCoreNumAiv**, etc.). For example, if **aclrtSetStreamResLimit** is used to set the number of Vector cores at the Stream level to 8, then the **GetCoreNumAiv** API returns 8, and the **numBlocks** set for a vector operator must not exceed 8. Otherwise, resources of other streams will be preempted, causing resource limiting to become ineffective.
 
--   **dynUBufSize**: Dynamic UB Size, which configures the size of the space for UB dynamic memory allocation (UB only, excluding L1 and others), in bytes. The default value is 0;
--   **stream**: of the aclrtStream type. stream is used to maintain the execution order of some asynchronous operations, ensuring that they are executed on the device in the order in which they are called in the application code. The default value is nullptr. For stream creation and other management APIs, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+- **dynUBufSize**: Dynamic UB Size, which configures the size of the space for UB dynamic memory allocation (UB only, excluding L1 and others), in bytes. The default value is 0;
+- **stream**: of the aclrtStream type. stream is used to maintain the execution order of some asynchronous operations, ensuring that they are executed on the device in the order in which they are called in the application code. The default value is nullptr. For stream creation and other management APIs, see [Runtime APIs](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).
 
 The following example shows how to declare and call a kernel function.
 
-```
+```cpp
 // Declaration
 __global__ __vector__ void add_custom(float* x, float* y, float* z);
 // Call

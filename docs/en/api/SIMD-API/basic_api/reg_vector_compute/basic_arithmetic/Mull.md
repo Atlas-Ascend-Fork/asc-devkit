@@ -1,6 +1,6 @@
 # Mull<a name="ZH-CN_TOPIC_0000001929827664"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:33:45.475Z pushedAt=2026-11-18T01:25:30.820Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:46:39.465Z pushedAt=2026-12-28T11:34:27.404Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Mull_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -71,16 +59,16 @@ __simd_callee__ inline void Mull(U& dstReg0, U& dstReg1, U& srcReg0, U& srcReg1,
 | Parameter | Description |
 | --- | --- |
 | T | Operand data type. For supported data types, see [Data Type](#data-type). |
-| U | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the Destination Operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not require you to specify it. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg0 | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| dstReg1 | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg0 | Output | Destination operand.<br>Type: RegTensor. |
+| dstReg1 | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -95,7 +83,7 @@ None
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

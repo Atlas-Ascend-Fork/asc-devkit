@@ -1,6 +1,6 @@
 # GetLogTmpBufferFactorSize
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T11:13:19.405Z pushedAt=2026-11-18T08:54:29.508Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:15:57.223Z pushedAt=2026-12-28T11:34:27.140Z nl=2 -->
 
 ## Description
 
@@ -8,11 +8,11 @@ This API is used to obtain maxLiveNodeCount and extraBuf. Given a fixed space si
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the Log API. You reserve a buffer of currBuff size for it. By using the GetLogTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf, you can derive the maximum number of elements that can be computed in a single pass as follows:
+- The operator implementation needs to call the Log API. You reserve a buffer of currBuff size for it. By using the GetLogTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf, you can derive the maximum number of elements that can be computed in a single pass as follows:
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-order APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
+- The operator implementation needs to call two kernel function-side APIs **KernelIntf1** and **KernelIntf2**. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx is the two advanced APIs to be called) and the current temporary space, the maximum number of elements currentShapeSize that can be computed at a time is derived as follows:
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
 
@@ -24,15 +24,15 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetLogTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
-```
+```cpp
 void GetLog2TmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
-```
+```cpp
 void GetLog10TmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -52,14 +52,14 @@ None
 
 ## Constraints
 
--   The current Log APIs (including Log2/Log10) do not require extraBuf. maxLiveNodeCount is currently required only when the src type of the Log2 API is half.
--   When the currentShapeSize * typeSize derived from extraBuf is less than 256B, currentShapeSize is rounded up to 256B/typeSize.
+- The current Log APIs (including Log2/Log10) do not require extraBuf. maxLiveNodeCount is currently required only when the src type of the Log2 API is half.
+- When the currentShapeSize * typeSize derived from extraBuf is less than 256B, currentShapeSize is rounded up to 256B/typeSize.
 
 ## Examples
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;
 uint32_t typeSize = sizeof(half);

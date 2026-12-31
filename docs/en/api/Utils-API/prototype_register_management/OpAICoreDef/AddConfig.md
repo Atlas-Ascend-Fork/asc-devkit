@@ -1,6 +1,6 @@
 # AddConfig<a name="ZH-CN_TOPIC_0000002114052057"></a>
 
-<!-- md-trans-meta sourceCommit=f0cd7d0161844aa7595c9afb4b13ff5f89f7a7e7 translatedAt=2026-11-10T10:46:30.236Z pushedAt=2026-11-13T08:46:49.321Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:13:40.208Z pushedAt=2026-12-29T08:12:46.267Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,7 +8,7 @@ Registers the AI processor models supported by the operator and the [OpAICoreCon
 
 ## Prototype<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 void AddConfig(const char *soc)
 void AddConfig(const char *soc, OpAICoreConfig &aicore_config)
 ```
@@ -47,7 +47,7 @@ None
 
 ## Constraints<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
-If no aicore\_config parameter is passed, some parameters in the OpAICoreConfig structure are set to default values. The specific parameters and their default values are listed in the following table:
+When the **aicore\_config** parameter is not passed in, some parameters in the **OpAICoreConfig** structure are set to their default values. The specific parameters and their default values are listed in the following table:
 
 **Table 1**  Default OpAICoreConfig configuration when no aicore\_config parameter is passed
 

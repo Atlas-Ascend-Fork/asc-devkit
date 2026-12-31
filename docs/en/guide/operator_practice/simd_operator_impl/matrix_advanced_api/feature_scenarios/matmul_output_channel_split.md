@@ -19,16 +19,16 @@ For an NZ-format, float-type cube C that needs to be stored in 16\*8 fractals, u
 
 To enable ChannelSplit, the following conditions must be met:
 
--   The data layout of the cube C is CubeFormat::NZ.
--   The data type of the cube C is float.
--   The logical memory location of the cube C is Global Memory.
--   The data type of the cube multiplication result L0C Buffer (CO1) is float.
+- The data layout of the cube C is CubeFormat::NZ.
+- The data type of the cube C is float.
+- The logical memory location of the cube C is Global Memory.
+- The data type of the cube multiplication result L0C Buffer (CO1) is float.
 
 ## Example<a name="zh-cn_topic_0000002264134832_section15486294368"></a>
 
 For the complete operator sample, see the [matmul\_channelsplit operator sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_channelsplit_output).
 
-```
+```cpp
 // Specify the MatmulConfig template to obtain and modify.
 constexpr static MatmulConfigMode configMode = MatmulConfigMode::CONFIG_NORM;
 // Set the template parameter isEnableChannelSplit to true to enable the ChannelSplit function of this MatmulConfig template.

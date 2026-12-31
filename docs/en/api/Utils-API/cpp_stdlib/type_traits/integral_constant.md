@@ -31,21 +31,21 @@ integral\_constant is a struct with template parameters, defined in the <type\_t
 
 integral\_constant provides the following functions:
 
-1.  Encapsulates a compile-time constant by wrapping an int or bool value into a specific type, so that the value can be manipulated and passed at compile time.
-2.  Type identification: each distinct integral\_constant instance is a unique type, which can be used for template specialization or overload resolution.
-3.  Supports implicit conversion to the wrapped value type, making it convenient to use directly in contexts where the value is required.
-4.  The function call operator allows an instance to be invoked like a function to obtain its value.
+1. Encapsulates a compile-time constant by wrapping an int or bool value into a specific type, so that the value can be manipulated and passed at compile time.
+2. Type identification: each distinct integral\_constant instance is a unique type, which can be used for template specialization or overload resolution.
+3. Supports implicit conversion to the wrapped value type, making it convenient to use directly in contexts where the value is required.
+4. The function call operator allows an instance to be invoked like a function to obtain its value.
 
 integral\_constant provides several commonly used specializations, as follows:
 
--   Std::true\_type: an alias of integral\_constant<bool, true\>.
--   Std::false\_type: an alias of integral\_constant<bool, false\>.
--   Numeric constant: for example, Std::integral\_constant<int, 42\>.
--   Simplified form of a numeric constant, Std::Int, whose numeric type is size\_t: for example, Std::Int<42\>.
+- Std::true\_type: an alias of integral\_constant<bool, true\>.
+- Std::false\_type: an alias of integral\_constant<bool, false\>.
+- Numeric constant: for example, Std::integral\_constant<int, 42\>.
+- Simplified form of a numeric constant, Std::Int, whose numeric type is size\_t: for example, Std::Int<42\>.
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp, Tp v>
 struct integral_constant
 {
@@ -71,8 +71,8 @@ using Int = integral_constant<size_t, v>;
 
 ## Constraints
 
--   The Int type is a shorthand alias for the integral\_constant numeric structure, and its numeric type must be of type size\_t.
--   The template parameter Tp does not support floating-point types such as float, because template parameters must be determined at compile time, and floating-point precision issues may prevent accurate representation at compile time.
+- The Int type is a shorthand alias for the integral\_constant numeric structure, and its numeric type must be of type size\_t.
+- The template parameter Tp does not support floating-point types such as float, because template parameters must be determined at compile time, and floating-point precision issues may prevent accurate representation at compile time.
 
 ## Return Value
 
@@ -80,9 +80,9 @@ None
 
 ## Examples
 
--   Numeric type encapsulation
+- Numeric type encapsulation
 
-    ```
+    ```cpp
     // The following example is a googletest-based UT example.
     using IntTrue = AscendC::Std::integral_constant<int, 1>;
     using IntFalse = AscendC::Std::integral_constant<int, 0>;
@@ -97,9 +97,9 @@ None
     EXPECT_TRUE((AscendC::Std::is_same<typename IntTrue::type, IntTrue>::value));
     ```
 
--   Specialized type: bool
+- Specialized type: bool
 
-    ```
+    ```cpp
     // The following example is a googletest-based UT example.
     using TrueType = AscendC::Std::true_type;
     using FalseType = AscendC::Std::false_type;
@@ -115,9 +115,9 @@ None
     EXPECT_TRUE((AscendC::Std::is_same<typename FalseType::type, FalseType>::value));
     ```
 
--   Specialized type: Int
+- Specialized type: Int
 
-    ```
+    ```cpp
     // The following example is a googletest-based UT example.
     using Zero = AscendC::Std::Int<0>;
     using One = AscendC::Std::Int<1>;
@@ -136,9 +136,9 @@ None
     EXPECT_EQ(Large()(), 0xFFFFFFFF);
     ```
 
--   Operations on the Int specialized type
+- Operations on the Int specialized type
 
-    ```
+    ```cpp
     // Addition.
     static_assert((AscendC::Std::Int<5>::value + AscendC::Std::Int<3>::value) == 8, "Addition failed");
     // Multiplication.

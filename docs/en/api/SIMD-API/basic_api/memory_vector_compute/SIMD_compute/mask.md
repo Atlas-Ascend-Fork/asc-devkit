@@ -1,6 +1,6 @@
 # Mask
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T01:56:19.341Z pushedAt=2026-11-18T01:25:30.756Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T05:34:14.521Z pushedAt=2026-12-28T11:34:27.385Z nl=2 -->
 
 ## Overview
 
@@ -23,10 +23,10 @@ The mask application mechanism based on the first-n-data computation and high-di
 **Figure 1**  Mask mechanism description  
 ![](../../../../figures/mask_mechanism.png)<a id="figure 1-mask mechanism description"></a>
 
-> [!NOTE]Note
+> [!NOTE] Note
 >
 > <!-- npu="A3,910b" id1 -->
-> - For the following products, Mask is a hardware-native capability. When you call the Tensor first n data calculation API, the API internally sets Mask to Counter mode and restores it to the system default Normal mode after the calculation is complete.
+> - For the following models, Mask is a hardware-native capability. When the API for computing the first n data elements of a tensor is called, the API internally sets Mask to [Counter mode](#mask-mode), and restores the system default [Normal mode](#mask-mode) after the computation is complete.
 >   <!-- npu="A3" id2 -->
 >   - Atlas A3 products
 >   <!-- end id2 -->
@@ -35,7 +35,7 @@ The mask application mechanism based on the first-n-data computation and high-di
 >   <!-- end id3 -->
 > <!-- end id1 -->
 > <!-- npu="950" id4 -->
-> - On Ascend 950PR&950DT products, Mask is implemented through software emulation to ensure compatibility, and the capabilities provided by its underlying hardware differ to some extent from those of Atlas A2 products and Atlas A3 products. It is recommended to use the Tensor first n data calculation API, which achieves compatibility by calling the [Reg vector calculation API](../../reg_vector_compute/reg_vector_compute.md) through VF. The Tensor first n data calculation API does not switch the Mask mode to Normal mode internally. If you have already set Counter mode through [SetMaskCount](../mask_operations/SetMaskCount.md) before calling this API, the mode remains Counter mode after the API call. When subsequent calculations require Normal mode, you need to manually call [SetMaskNorm](../mask_operations/SetMaskNorm.md) to set it.
+> - On Ascend 950PR&950DT products, Mask is implemented through software emulation to ensure compatibility, and the capability provided by its underlying hardware differs from that of Atlas A2 products and Atlas A3 products. It is recommended to use the API for computing the first n data elements of a tensor, which achieves compatibility by calling the [Reg vector computation API](../../reg_vector_compute/reg_vector_compute.md) through VF. The API for computing the first n data elements of a tensor does not switch Mask mode to Normal mode internally. If Mask has been set to Counter mode through [SetMaskCount](../mask_operations/SetMaskCount.md) before this API is called, it remains in Counter mode after the API call. When Normal mode is required for subsequent computation, call [SetMaskNorm](../mask_operations/SetMaskNorm.md) manually to set it.
 > <!-- end id4 -->
 
 ### Mask Configuration Method
@@ -272,19 +272,19 @@ When the API requires mask operations, common parameters must be passed in. Thes
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Adds(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Adds(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Adds(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Adds(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 **Table 4** Template parameter description
 

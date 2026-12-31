@@ -1,10 +1,10 @@
 # Programming Model
 
-<!-- md-trans-meta sourceCommit=57ffc0e98dc1ae7768d3eaadf217e1d94fdb6424 translatedAt=2026-10-27T03:48:04.930Z pushedAt=2026-10-27T09:21:55.729Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:56:09.436Z pushedAt=2026-12-28T11:35:01.176Z nl=2 -->
 
 ## Applicable Scenarios
 
-SIMT programming is suitable for operator scenarios with complex control flow and irregular memory access patterns. Because each thread has independent control flow and address computation capabilities, SIMT can naturally handle conditional branch logic and access memory randomly without being restricted to contiguous memory access patterns. In addition, SIMT provides mechanisms such as atomic operations and inter-thread memory barriers to support safe concurrent access to the same memory region by multiple threads, making it suitable for data structure operations such as hash tables that require conflict resolution and data synchronization. The advantage of SIMT lies in using the thread as the smallest scheduling unit to give each execution path sufficient independence, thereby achieving higher development efficiency and execution performance in scenarios with complex control flow and irregular memory access patterns.
+SIMT programming is applicable to operator scenarios with complex control flow and irregular memory access patterns. Because each thread has an independent control flow and address calculation capability, SIMT can naturally handle conditional branch logic and access memory randomly without being restricted to contiguous access patterns. In addition, SIMT provides mechanisms such as atomic operations and inter-thread memory barriers to support safe concurrent access to the same memory region by multiple threads. It is applicable to data structure operations such as hash tables that require conflict resolution and data synchronization. The advantage of SIMT is that it uses the warp as the minimum scheduling unit, giving each execution path sufficient independence. This achieves higher development efficiency and execution performance in scenarios with complex control flow and irregular memory access patterns.
 
 ## Thread Architecture
 
@@ -22,20 +22,16 @@ The thread is the smallest unit in the entire structure. Each thread independent
 
 A Thread Block is the building block of the Grid and consists of several threads (up to 2048 threads). The built-in variable [blockDim](extended_syntax/builtin_variables.md#blockdim) represents the number of threads enabled in a Thread Block. In SIMT programming scenarios, a Thread Block has the following characteristics:
 
--   Threads within the same Thread Block can access shared memory, that is, the Unified Buffer (UB), to exchange data; threads within a Thread Block can cooperate through synchronization mechanisms;
--   When defining a SIMT function, [\_\_launch\_bounds\_\_\(\)](extended_syntax/kernel_function_config.md#__launch_bounds__n) can be used to configure the maximum number of threads.
+- Threads within the same Thread Block can access shared memory, that is, the Unified Buffer (UB), to exchange data; threads within a Thread Block can cooperate through synchronization mechanisms;
+- When defining a SIMT function, [\_\_launch\_bounds\_\_\(\)](extended_syntax/kernel_function_config.md#__launch_bounds__n) can be used to configure the maximum number of threads.
 
 **Grid (Thread Block Grid)**
 
 The Grid is the top level of the SIMT thread hierarchy and consists of multiple Thread Blocks. The built-in variable [gridDim](extended_syntax/builtin_variables.md#griddim) represents the number of thread blocks enabled in the Grid. In SIMT programming scenarios, the Grid has the following characteristics:
 
--   The dimension configuration of the Grid is determined by the number of AIV cores configured by the user at launch and cannot be changed during kernel execution;
--   All thread blocks in the Grid have the same size and dimension configuration;
--   Thread blocks within the same Grid are independent of each other and execute in arbitrary order;
-
-The constraints are as follows:
-
--   The total number of thread blocks in a Grid cannot exceed 65535.
+- The dimension configuration of the Grid is determined by the number of AIV cores configured by the user at launch and cannot be changed during kernel execution;
+- All thread blocks in the Grid have the same size and dimension configuration;
+- Thread blocks within the same Grid are independent of each other and execute in arbitrary order;
 
 **Thread Index**
 
@@ -43,8 +39,8 @@ Each thread has a unique identifier. Developers can obtain thread information th
 
 | Built-in Variable | Description | Data Type | Constraint |
 | --- | --- | --- | --- |
-| gridDim | Dimension size of the Grid | dim3 | gridDim.x * gridDim.y * gridDim.z <= 65535 |
-| blockDim | Dimension size of the Thread Block | dim3 | blockDim.x * blockDim.y * blockDim.z <= 2048 |
+| gridDim | Dimension size of the Grid. | dim3 | gridDim.x \* gridDim.y \* gridDim.z <= UINT64_MAX |
+| blockDim | Dimension size of the Thread Block. | dim3 | blockDim.x \* blockDim.y \* blockDim.z <= 2048 |
 | blockIdx | Index of the current Thread Block in the Grid | dim3 | None |
 | threadIdx | Index of the current thread within the Thread Block | dim3 | None |
 
@@ -78,25 +74,25 @@ UB (Unified Buffer) is a memory space accessible to all threads within the same 
 
 ### UB Memory Space Description
 
-1.  Static memory: A memory space of a specified size is allocated from the start address of the memory. Its size is determined at compile time and cannot be modified dynamically.
+1. Static memory: A memory space of a specified size is allocated from the start address of the memory. Its size is determined at compile time and cannot be modified dynamically.
 
     ```cpp
     // Static memory is allocated through arrays.
     __ubuf__ char static_buf[1024];
     ```
 
-2.  Dynamic memory: located after static memory, a dynamic memory space whose size is specified by the parameter dyn\_ubuf\_size in the [<<<...\>\>\>](extended_syntax/kernel_function_config.md#-call), which can be allocated and used in the following ways:
+2. Dynamic memory: located after static memory, a dynamic memory space whose size is specified by the parameter dyn\_ubuf\_size in the [<<<...\>\>\>](extended_syntax/kernel_function_config.md#-call), which can be allocated and used in the following ways:
 
     ```cpp
     // Dynamic memory is requested through dynamic arrays.
     extern __ubuf__ char dynamic_buf[];
     ```
 
-3.  Reserved space: System-reserved space with a fixed size of 8 KB.
-4.  Data Cache: A Data Cache space dedicated to SIMT. After deducting the static memory, dynamic memory, and reserved space from the UB, the remaining memory is the Data Cache. The Data Cache is at least 32 KB. When the remaining space exceeds 128 KB, the Data Cache size is fixed at 128 KB. The specific calculation formula is as follows:
+3. Reserved space: System-reserved space with a fixed size of 8 KB.
+4. Data Cache: A Data Cache space dedicated to SIMT. After deducting the static memory, dynamic memory, and reserved space from the UB, the remaining memory is the Data Cache. The Data Cache is at least 32 KB. When the remaining space exceeds 128 KB, the Data Cache size is fixed at 128 KB. The specific calculation formula is as follows:
 
-    ```
+    ```text
     DataCache = min(total UB size (256KB) - static memory - dynamic memory - reserved space (8KB), 128KB)
     ```
 
-    If DataCache is less than 32 KB, a verification error occurs.
+    If the Data Cache is smaller than 32KB, a verification error is reported.

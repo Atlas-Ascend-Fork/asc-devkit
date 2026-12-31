@@ -67,4 +67,3 @@ __global__ __vector__ void get_squeeze_status_kernel(__gm__ int64_t* output)
     output[0] = get_squeeze_status();
 }
 ```
-

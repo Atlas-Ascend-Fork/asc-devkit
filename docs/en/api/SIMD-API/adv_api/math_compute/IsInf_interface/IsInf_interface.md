@@ -1,10 +1,9 @@
 # IsInf APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:12:11.958Z pushedAt=2026-11-18T08:54:29.472Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:13:45.551Z pushedAt=2026-12-28T11:34:27.134Z nl=2 -->
 
--   **[IsInf](IsInf.md)**
+- **[IsInf](IsInf.md)**
 
--   **[GetIsInfMaxMinTmpSize](GetIsInfMaxMinTmpSize.md)**
+- **[GetIsInfMaxMinTmpSize](GetIsInfMaxMinTmpSize.md)**
 
--   **[GetIsInfTmpBufferFactorSize](GetIsInfTmpBufferFactorSize.md)**
-
+- **[GetIsInfTmpBufferFactorSize](GetIsInfTmpBufferFactorSize.md)**

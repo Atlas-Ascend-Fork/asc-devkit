@@ -1,6 +1,6 @@
 # \_\_hmin
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T11:53:35.177Z pushedAt=2026-10-27T02:14:53.864Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:17:07.720Z pushedAt=2026-12-28T11:35:01.116Z nl=2 -->
 
 ## Applicable Products
 
@@ -43,7 +43,7 @@ inline half __hmin(half x, half y)
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Source operand. |
 | y | Input | Source operand. |
@@ -64,7 +64,7 @@ The minimum of the two input data. This API is affected by the global saturation
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, the CTRL register cannot be set, so this API executes in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

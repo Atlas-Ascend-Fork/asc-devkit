@@ -1,6 +1,6 @@
 # asc_float2half (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:07:45.424Z pushedAt=2026-11-18T03:12:16.492Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:37:36.188Z pushedAt=2026-12-28T11:33:30.707Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface that control the destination operand write position through interface suffixes (including only the three parameters: source operand, destination operand, and mask register) are deprecated. Use the explicit position parameter overloads of [asc_float2half](../reg_compute/reg_convert/asc_float2half.md) instead.**
+**The prototype of this API, which controls the destination operand write position through the API suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_float2half](../reg_compute/reg_convert/asc_float2half.md) instead.**
 
-Converts float type data to half type, and supports multiple rounding modes and saturation modes.
+Converts float data to half type and supports multiple rounding modes and saturation modes.
 
-For detailed descriptions of rounding modes and saturation/non-saturation modes, see [Rounding Modes and Saturation Modes](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Mode and Saturation Mode](../reg_compute/reg_convert/rounding_mode.md).
 
-Because the bit-width ratio of the source operand to the destination operand is 2:1, when writing data, one VL-sized data block must be divided into two parts, and data is written to either odd-indexed positions or even-indexed positions depending on the interface.
+Because the bit width ratio of the source operand to the destination operand is 2:1, data of one VL size must be split into two parts when written. Depending on the API, data is written to odd-indexed positions or even positions.
 
 ## Prototype
 
@@ -49,45 +49,45 @@ __simd_callee__ inline void asc_float2half_rn_sat(vector_half& dst, vector_float
 __simd_callee__ inline void asc_float2half_rn_v2(vector_half& dst, vector_float src, vector_bool mask)
 // RINT rounding mode, saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rn_sat_v2(vector_half& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturating mode, write data to even-indexed positions.
+// ROUND rounding mode, non-saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_rna(vector_half& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturating mode, write data to even-indexed positions.
+// ROUND rounding mode, saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_rna_sat(vector_half& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturating mode, write data to odd-indexed positions.
+// ROUND rounding mode, non-saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rna_v2(vector_half& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturating mode, write data to odd-indexed positions.
+// ROUND rounding mode, saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rna_sat_v2(vector_half& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, non-saturating mode, write data to even-indexed positions.
+// FLOOR rounding mode, non-saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_rd(vector_half& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, saturating mode, write data to even-indexed positions.
+// FLOOR rounding mode, saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_rd_sat(vector_half& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, non-saturating mode, write data to odd-indexed positions.
+// FLOOR rounding mode, non-saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rd_v2(vector_half& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, saturating mode, write data to odd-indexed positions.
+// FLOOR rounding mode, saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rd_sat_v2(vector_half& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, non-saturating mode, write data to even-indexed positions.
+// CEIL rounding mode, non-saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_ru(vector_half& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, saturating mode, write data to even-indexed positions.
+// CEIL rounding mode, saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_ru_sat(vector_half& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, non-saturating mode, data written to odd-indexed positions.
+// CEIL rounding mode, non-saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_ru_v2(vector_half& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, saturating mode, data written to odd-indexed positions.
+// CEIL rounding mode, saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_ru_sat_v2(vector_half& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, non-saturating mode, data written to even-indexed positions.
+// TRUNC rounding mode, non-saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_rz(vector_half& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, saturating mode, data written to even-indexed positions.
+// TRUNC rounding mode, saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_rz_sat(vector_half& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, non-saturating mode, data written to odd-indexed positions.
+// TRUNC rounding mode, non-saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rz_v2(vector_half& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, saturating mode, data written to odd-indexed positions.
+// TRUNC rounding mode, saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_rz_sat_v2(vector_half& dst, vector_float src, vector_bool mask)
-// ODD rounding mode, non-saturating mode, data written to even-indexed positions.
+// ODD rounding mode, non-saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_ro(vector_half& dst, vector_float src, vector_bool mask)
-// ODD rounding mode, saturating mode, data written to even-indexed positions.
+// ODD rounding mode, saturation mode, data written to even-indexed positions.
 __simd_callee__ inline void asc_float2half_ro_sat(vector_half& dst, vector_float src, vector_bool mask)
-// ODD rounding mode, non-saturating mode, data written to odd-indexed positions.
+// ODD rounding mode, non-saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_ro_v2(vector_half& dst, vector_float src, vector_bool mask)
-// ODD rounding mode, saturating mode, data written to odd-indexed positions.
+// ODD rounding mode, saturation mode, data written to odd-indexed positions.
 __simd_callee__ inline void asc_float2half_ro_sat_v2(vector_half& dst, vector_float src, vector_bool mask)
 ```
 
@@ -99,9 +99,9 @@ __simd_callee__ inline void asc_float2half_ro_sat_v2(vector_half& dst, vector_fl
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates which elements are involved in the calculation. Elements at positions with a value of 1 are involved in the calculation, and elements at positions with a value of 0 are not involved. Elements not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -109,9 +109,9 @@ None
 
 ## Constraints
 
-- mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
-- When data is written to odd-indexed positions of the destination operand, the values at even-indexed positions are set to zero. The reverse also applies.
-- When saturation mode and non-saturation mode are enabled, the ctrl register must be configured. For details about the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
+- mask controls whether the source operand is involved in the calculation. Elements of the source operand that are not involved in the calculation are set to zero at the corresponding positions in the output.
+- When data is written to odd-indexed positions of the destination operand, the values at even-indexed positions are set to zero, and vice versa.
+- When saturation mode and non-saturation mode are enabled, the ctrl register must be configured. For a detailed description of the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
 
 ## Examples
 
@@ -119,6 +119,6 @@ None
 vector_float src;
 vector_half dst;
 vector_bool mask = asc_create_mask_b32(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the address of the Unified Buffer (UB) memory space input externally.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_float2half_rn(dst, src, mask);
 ```

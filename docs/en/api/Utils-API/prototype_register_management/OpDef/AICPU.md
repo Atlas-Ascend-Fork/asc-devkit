@@ -8,7 +8,7 @@ Sets the AI CPU configuration information, including the names of operator input
 
 ## Prototype<a name="zh-cn_topic_0000001626208081_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICPUDef &AICPU(void)
 ```
 
@@ -23,4 +23,3 @@ For details about OpAICPUDef, see [OpAICPUDef](../OpAICPUDef/OpAICPUDef.md).
 ## Constraints<a name="zh-cn_topic_0000001626208081_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

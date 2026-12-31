@@ -1,6 +1,6 @@
 # asc_copy_l12fb_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:04:55.834Z pushedAt=2026-11-18T03:12:16.422Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:17:29.687Z pushedAt=2026-12-28T11:33:30.670Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12fb_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_2201.md) together with the synchronization interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12fb_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_2201.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves data from the L1 Buffer to the Fixpipe Buffer. The Fixpipe Buffer is used to store quantization parameters.
+Copies data from the L1 Buffer to the Fixpipe Buffer, which is used to store quantization parameters.
 
 ## Prototype
 
@@ -50,7 +50,7 @@ Moves data from the L1 Buffer to the Fixpipe Buffer. The Fixpipe Buffer is used 
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand. |
 | src | Input | Start address of the source operand. |
-| size | Input | Size of the data to be moved (in bytes). |
+| size | Input | Copy data size (in bytes). |
 
 ## Return Value
 
@@ -62,14 +62,14 @@ PIPE_MTE1
 
 ## Constraints
 
-- For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
+- For the size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- When the first n data movement interfaces are used, the size of the data to be moved must be 32-byte aligned.
+- When the first n data copy APIs are used, the copy data size must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// The synchronous interface moves data continuously by byte count. Here a 32-byte data block is moved.
+// The synchronous API copies data continuously by byte count. Here, a 32-byte data block is copied.
 constexpr uint32_t copy_size = 32;
 __cbuf__ half src[256];
 __fbuf__ half dst[256];

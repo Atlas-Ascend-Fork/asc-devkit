@@ -34,7 +34,7 @@
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void Init(GM_ADDR context, __gm__ void* initTiling = nullptr)
 ```
 
@@ -53,7 +53,7 @@ None
 
 ## Constraints
 
--   If the **initTiling** parameter is passed when calling this API, it must be used together with the [SetCcTiling](SetCcTiling_deprecated.md) API.
--   In the same program, APIs that pass the optional **initTiling** parameter and APIs that do not pass the optional **initTiling** parameter cannot be called at the same time. It is recommended to use the calling method that passes the **initTiling** parameter.
--   If the **initTiling** parameter is passed when calling this API, you must use the development method of defining the TilingData structure using standard C++ syntax.
--   This API does not support initializing multiple HCCL objects with the same context. Each HCCL object should obtain its own communication context.
+- If the **initTiling** parameter is passed when calling this API, it must be used together with the [SetCcTiling](SetCcTiling_deprecated.md) API.
+- In the same program, APIs that pass the optional **initTiling** parameter and APIs that do not pass the optional **initTiling** parameter cannot be called at the same time. It is recommended to use the calling method that passes the **initTiling** parameter.
+- If the **initTiling** parameter is passed when calling this API, you must use the development method of defining the TilingData structure using standard C++ syntax.
+- This API does not support initializing multiple HCCL objects with the same context. Each HCCL object should obtain its own communication context.

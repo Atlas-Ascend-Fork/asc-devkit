@@ -1,6 +1,6 @@
 # Intra-core Synchronization Overview<a name="ZH-CN_TOPIC_0000002555621170"></a>
 
-<!-- md-trans-meta sourceCommit=c14730e9a76fabd38b673e588b8c2e8f65f06fc8 translatedAt=2026-11-05T05:20:12.167Z pushedAt=2026-11-18T01:25:31.165Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T06:49:28.016Z pushedAt=2026-12-28T11:34:27.506Z nl=2 -->
 
 ## Why Is Intra-Core Synchronization Needed<a name="zh-cn_topic_0000002542725361_section199075142046"></a>
 
@@ -97,4 +97,4 @@ Take [NPU architecture 2201](../../../../../guide/programming_guide/language_ext
 
 ## When Do Developers Need to Manually Insert Synchronization
 
-Both the TPipe-TQue framework programming paradigm and the Bisheng Compiler support automatic synchronization, which reduces the workload of manually inserting synchronization for developers. However, in some scenarios, developers still need to complete synchronization manually. For details, see [Automatic Synchronization](key_features.md).
+The [TPipe-TQue framework programming paradigm](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md) and the BiSheng Compiler both support [automatic synchronization](key_features.md), which reduces the workload of developers manually inserting synchronization. However, in some scenarios, developers still need to complete it manually.

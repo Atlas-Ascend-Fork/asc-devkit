@@ -1,6 +1,6 @@
 # asc_half2int32
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.811163+00:00 pushedAt=2026-11-16T02:10:56.169Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:15:41.893Z pushedAt=2026-12-28T11:33:30.873Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,14 +30,14 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-Converts each `half` element in `src` that participates in the computation to the `int32_t` type according to `mask`, and writes the results to `dst`. Because the bit-width ratio of the source operand type to the destination operand type is 1:2, when reading data, one `VL`-sized data block must be divided into two parts. The `src_pos` parameter selects whether to read the even-indexed or odd-indexed positions of `src`.
+Converts each `half`-type element in `src` that participates in computation to the `int32_t` type according to `mask`, and writes the result to `dst`. Because the bit-width ratio between the source operand and the destination operand is 1:2, data of one `VL` size must be split into two parts when reading. According to the `src_pos` parameter, the API selectively reads the even-indexed positions or the odd-indexed positions of `src`.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_half2int32_<round_mode>(vector_int32_t& dst,
                                                         vector_half src,
                                                         vector_bool mask,
@@ -48,7 +48,7 @@ __simd_callee__ inline void asc_half2int32_<round_mode>(vector_int32_t& dst,
                                                         vector_bool mask,
                                                         std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
 
-// Return the result through the function return value (placeholder form).
+// Return the result via function returns (placeholder form).
 __simd_callee__ inline vector_int32_t asc_half2int32_<round_mode>(vector_half src,
                                                                   vector_bool mask,
                                                                   std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
@@ -60,16 +60,16 @@ __simd_callee__ inline vector_int32_t asc_half2int32_<round_mode>(vector_half sr
 
 **The placeholders are described as follows:** `<round_mode>` supports `rd` (FLOOR), `rn` (RINT), `rna` (ROUND), `ru` (CEIL), and `rz` (TRUNC).
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_half2int32_rd(vector_int32_t& dst,
                                               vector_half src,
                                               vector_bool mask,
                                               std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
 
-// Return the result through the function return value.
+// Return the result via function returns.
 __simd_callee__ inline vector_int32_t asc_half2int32_rd(vector_half src,
                                                         vector_bool mask,
                                                         std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
@@ -77,34 +77,34 @@ __simd_callee__ inline vector_int32_t asc_half2int32_rd(vector_half src,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
-| src_pos | Input | Position selection tag (compile-time tag dispatch; the corresponding implementation is selected through compile-time overloading), with the type std::integral_constant<asc_position_mode, asc_position_mode::EVEN> or std::integral_constant<asc_position_mode, asc_position_mode::ODD>. When `ASC_POSITION_EVEN` is used, the even-indexed positions of the source data are selected for reading; when `ASC_POSITION_ODD` is used, the odd-indexed positions of the source data are selected for reading. |
+| mask | Input | Mask register that controls whether each element participates in computation. When the bit corresponding to an element in `mask` is 1, the element participates in computation; when it is 0, the element does not participate in computation. |
+| src_pos | Input | Position selection label (compile-time tag dispatch, which selects the corresponding implementation via compile-time overload). The type is std::integral_constant<asc_position_mode, asc_position_mode::EVEN> or std::integral_constant<asc_position_mode, asc_position_mode::ODD>. When `ASC_POSITION_EVEN` is used, the even-indexed positions of the source data are selected for reading; when `ASC_POSITION_ODD` is used, the odd-indexed positions of the source data are selected for reading. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the function return value returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs the result via a reference parameter has no return value.
+- The function prototype that outputs the result via function returns returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The position selection tag parameter can only use compile-time constants. The compiler dispatches to the corresponding overload at compile time based on this parameter.
-- When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- The position selection label parameter can only use a compile-time constant, based on which the compiler dispatches to the corresponding overload at compile time.
+- When the `mask` bit is 0, the corresponding element in `dst` is set to 0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -138,23 +138,23 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 260;
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly to compute the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capability to ensure that the tail block of a non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint16_t);
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

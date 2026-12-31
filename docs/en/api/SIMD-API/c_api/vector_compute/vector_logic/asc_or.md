@@ -1,6 +1,6 @@
 # asc_or
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.914061+00:00 pushedAt=2026-11-16T02:10:59.006Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:35:40.088Z pushedAt=2026-12-28T11:33:31.051Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,23 +28,23 @@
 
 ## Description
 
-The header file path is `"c_api/vector_compute/compute/vector_logic.h"`.
+The header file path is: `"c_api/vector_compute/compute/vector_logic.h"`.
 
-Performs a bitwise OR operation on each pair of elements. The calculation formula is as follows:
+Each pair of elements undergoes a bitwise OR operation. The formula is as follows:
 $$
 dst_i = src0_i | src1_i
 $$
 
 ## Prototype
 
-- Computation on the first n elements
+- Compute the first n elements
 
   ```cpp
   __aicore__ inline void asc_or(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint32_t count)
   __aicore__ inline void asc_or(__ubuf__ uint16_t* dst, __ubuf__ uint16_t* src0, __ubuf__ uint16_t* src1, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
   __aicore__ inline void asc_or(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
@@ -53,13 +53,13 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description                |
 | --------- | ----- | ----------------- |
-| dst       | Output    | Start address of the destination operand (vector). |
-| src0      | Input    | Start address of the source operand (vector). |
-| src1      | Input    | Start address of the source operand (vector). |
+| dst       | Output    | Starting address of the destination operand (vector). |
+| src0      | Input    | Starting address of the source operand (vector). |
+| src1      | Input    | Starting address of the source operand (vector). |
 | count     | Input    | Number of elements involved in the computation.        |
 | repeat | Input    | Number of iterations. |
 | dst_block_stride | Input    | Address stride between different DataBlocks of the destination operand within a single iteration. |
@@ -80,7 +80,7 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 

@@ -8,15 +8,15 @@ Used to obtain Pad tiling parameters.
 
 ## Prototype
 
-```
+```cpp
 void GetPadMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void PadTilingFunc(const AscendC::TensorShape srcShape, const AscendC::TensorShape oriSrcShape, const uint32_t stackBufferSize, const uint32_t typeSize, optiling::PadTiling& tiling)
 ```
 
-```
+```cpp
 void PadTilingFunc(const AscendC::TensorShape srcShape, const AscendC::TensorShape oriSrcShape, const uint32_t stackBufferSize, const uint32_t typeSize, AscendC::tiling::PadTiling& tiling)
 ```
 
@@ -53,9 +53,9 @@ None
 
 The following example describes the process of obtaining tiling parameters on the host side when using the Pad high-level API, and how these parameters are used on the kernel function side. In the example, the shape information and original shape information of the input tensor are \[320, 63\], and the input data type is half.
 
-1.  Add the PadTiling structure parameter to the TilingData structure as a field of the TilingData structure.
+1. Add the PadTiling structure parameter to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // Add a tiling field for the total amount of data to compute.
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // Add a tiling field for the number of data blocks on each core.
@@ -64,9 +64,9 @@ The following example describes the process of obtaining tiling parameters on th
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the **GetPadMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the Pad API to complete computation, and set an appropriate space size based on this range and the actual memory usage. Then, obtain the tiling parameters required by the Pad kernel function side API based on the input shape, the remaining space available for computation, and other information.
+2. In the Tiling implementation function, first call the **GetPadMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the Pad API to complete computation, and set an appropriate space size based on this range and the actual memory usage. Then, obtain the tiling parameters required by the Pad kernel function side API based on the input shape, the remaining space available for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -100,9 +100,9 @@ The following example describes the process of obtaining tiling parameters on th
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel function (Kernel) side, obtain the TilingData by calling GET\_TILING\_DATA in the kernel function (Kernel), and then pass the Pad Tiling information in the TilingData to the Pad API for computation. For the complete kernel function (Kernel) side sample, see [Examples](Pad.md#examples).
+3. On the corresponding kernel function (Kernel) side, obtain the TilingData by calling GET\_TILING\_DATA in the kernel function (Kernel), and then pass the Pad Tiling information in the TilingData to the Pad API for computation. For the complete kernel function (Kernel) side sample, see [Examples](Pad.md#examples).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);

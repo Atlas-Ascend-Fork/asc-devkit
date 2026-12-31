@@ -5,7 +5,7 @@
 >[!NOTE] Note 
 >This performance optimization suggestion applies to the following models:
      <!-- npu="950" id1 -->
->-   Ascend 950PR&950DT products
+>- Ascend 950PR&950DT products
      <!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/guide/operator_practice/simd_simt_hybrid_optimization/compute_optimization/simt_branch_judgment_res.md#id1 -->
 
@@ -53,8 +53,8 @@
 
 The SIMT thread hierarchy is as follows:
 
--   Core count started by the kernel function: 64
--   Number of threads per SIMT VF call: 1024
+- Core count started by the kernel function: 64
+- Number of threads per SIMT VF call: 1024
 
 [Negative example]
 

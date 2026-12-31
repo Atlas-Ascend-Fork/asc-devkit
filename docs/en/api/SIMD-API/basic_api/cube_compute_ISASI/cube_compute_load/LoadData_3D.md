@@ -1,6 +1,6 @@
 # LoadData (convolution data movement)<a id="ZH-CN_TOPIC_0000002538071224"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T03:23:12.053Z pushedAt=2026-11-18T01:25:06.719Z nl=2 -->
+<!-- md-trans-meta sourceCommit=14a3ed0760d235509a13e2cef6a4afa686531087 translatedAt=2026-12-09T04:15:01.427Z pushedAt=2026-12-28T11:34:27.260Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002512171652_section796754519912"></a>
 
@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_res.md#id1 -->
 
 ### LoadData (convolution data movement) v2 API and LoadData (convolution data movement) v2 Pro API
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_res.md#id2 -->
 
 ## Description<a id="zh-cn_topic_0000002512171652_section106841136114319"></a>
@@ -112,7 +100,7 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | Parameter | Meaning |
 | ---------- | ------ |
 | T | Data type of the source operand and destination operand. For supported data types, see [Data Types](#zh-cn_topic_0000002512171652_section4219135304818). |
-| defaultConfig | Controls whether to set related attributes inside the LoadData (convolution data movement) v1/LoadData (convolution data movement) v2 API. Type: IsResetLoad3dConfig. The IsResetLoad3dConfig structure is defined as follows:<br>struct IsResetLoad3dConfig {<br>   bool isSetFMatrix = true;<br>   bool isSetPadding = true;<br>};<br>When **isSetFMatrix** is set to **true**, the attribute description of the Feature Map (including **l1H**, **l1W**, and **padList**; see [Table 3](#zh-cn_topic_0000002512171652_table679014222918) and [Table 4](#zh-cn_topic_0000002512171652_table193501032193419) for parameter introduction) is set inside the API. When set to **false**, the attribute description of the Feature Map passed to this API does not take effect, and developers need to set it through **SetFmatrix**.<br>When **isSetPadding** is set to **true**, the Pad attribute description (that is, the **padValue** parameter; see [Table 3](#zh-cn_topic_0000002512171652_table679014222918) and [Table 4](#zh-cn_topic_0000002512171652_table193501032193419) for parameter introduction) is set inside the API. When set to **false**, the Pad attribute passed to this API does not take effect, and developers need to set it through **SetLoadDataPaddingValue**. For details, see the **SetFmatrix** call example.<br>The default value of this parameter is as follows:<br>constexpr IsResetLoad3dConfig IS_RESER_LOAD3D_DEFAULT_CONFIG = {true, true};<br>For feature details, see [Feature Map and Pad Attribute Description Register Settings](#zh-cn_topic_0000002512171652_section1881795134015). |
+| defaultConfig | Controls whether to set related attributes inside the LoadData (convolution data movement) v1/LoadData (convolution data movement) v2 API. Type: IsResetLoad3dConfig. The IsResetLoad3dConfig structure is defined as follows:<br>struct IsResetLoad3dConfig {<br>   bool isSetFMatrix = true;<br>   bool isSetPadding = true;<br>};<br>When isSetFMatrix is configured as true, it indicates setting the FeatureMap attribute description inside the API (including l1H, l1W, and padList; for parameter description reference, see [Table 3](#zh-cn_topic_0000002512171652_table679014222918) and [Table 4](#zh-cn_topic_0000002512171652_table193501032193419)); when set to false, it indicates that the FeatureMap attribute description passed in through the API does not take effect, and you need to set it through [SetFmatrix](../cube_load_aux_config/SetFmatrix.md).<br>When isSetPadding is configured as true, it indicates setting the Pad attribute description inside the API (that is, the padValue parameter; for parameter description reference, see [Table 3](#zh-cn_topic_0000002512171652_table679014222918) and [Table 4](#zh-cn_topic_0000002512171652_table193501032193419)); when set to false, it indicates that the Pad attribute passed in through the API does not take effect, and you need to set it through [SetLoadDataPaddingValue](../cube_load_aux_config/SetLoadDataPaddingValue.md). For details, see the SetFmatrix call example.<br>The default value of this parameter is as follows:<br>constexpr IsResetLoad3dConfig IS_RESER_LOAD3D_DEFAULT_CONFIG = {true, true};<br>For feature details, see [Feature Map and Pad Attribute Description Register Setting](#zh-cn_topic_0000002512171652_section1881795134015). |
 | U | Data type of **padValue** in LoadData3DParamsV1/LoadData3DParamsV2.<br>&nbsp;&nbsp;&bull;When **dst** and **src** use basic data types, **U** must be consistent with the data type **T** of **dst** and **src**; otherwise, compilation fails.<br>&nbsp;&nbsp;&bull;When **dst** and **src** use the TensorTrait type, the LiteType of **U** must be consistent with the data type **T** of **dst** and **src**; otherwise, compilation fails.<br>The last template parameter is used only for the data type check described above, and users do not need to pay attention to it. |
 
 **Table 2** General parameter description
@@ -122,7 +110,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | dst | Output | Destination operand, of the LocalTensor type.<br>The data contiguous arrangement order is determined by the physical storage location of the destination operand. For the specific format constraints of different product models, see [Constraints](#zh-cn_topic_0000002512171652_dst_layout). |
 | src | Input | Source operand, of the LocalTensor type.<br>The contiguous data arrangement order is determined by the physical storage location of the source operand:<br>&nbsp;&nbsp;&bull; L1 Buffer (TPosition: A1/B1): NC1HWC0 format. |
 | loadDataParams | Input | LoadData parameter structure, of the following types:<br>&nbsp;&nbsp;&bull; LoadData3DParamsV1. For details, see [Table 3](#zh-cn_topic_0000002512171652_table679014222918).<br>&nbsp;&nbsp;&bull; LoadData3DParamsV2. For details, see [Table 4](#zh-cn_topic_0000002512171652_table193501032193419).<br>&nbsp;&nbsp;&bull; LoadData3DParamsV2Pro. For details, see [Table 5](#zh-cn_topic_0000002512171652_table118027314415).<br>For the definitions of the preceding structure parameters, see `${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`. Replace `${INSTALL_DIR}` with the file storage path after the CANN software is installed. |
-
 
 **Table 3** Parameter description in the LoadData3DParamsV1 structure<a id="zh-cn_topic_0000002512171652_table679014222918"></a>
 
@@ -147,7 +134,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | repeatTime | Number of iterations. In each iteration, the addresses of the source operand and destination operand change. Value range: repeatTime∈[1, 255]. |
 | cSize | Configures whether to enable the cSize = 4 (b16) / cSize = 8 (b8) optimization. Value range: cSize∈[0, 1]. Default value: 0. |
 | padValue | Value of the Pad padding. The data type must be consistent with **src**. Default value: 0. If padding is not required, set **padList** to all zeros. |
-
 
 **Table 4** Parameter description in the LoadData3DParamsV2 structure<a id="zh-cn_topic_0000002512171652_table193501032193419"></a>
 
@@ -189,7 +175,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 ## Data Type<a id="zh-cn_topic_0000002512171652_section4219135304818"></a>
 
-<!-- npu="310p,910" id19 -->
 **LoadData (convolution data movement) v1 API:**
 
 <!-- npu="310p" id20 -->
@@ -199,9 +184,7 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 <!-- npu="910" id21 -->
 - Atlas training products support the following data types: **int8_t**, **uint8_t**, **half**.
 <!-- end id21 -->
-<!-- end id19 -->
 
-<!-- npu="950,A3,910b,310b,310p,x90" id22 -->
 **LoadData (convolution data movement) v2 API and LoadData (convolution data movement) v2 Pro API:**
 
 <!-- npu="950" id23 -->
@@ -210,32 +193,25 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 <!-- npu="A3" id24 -->
 - Atlas A3 products:
-    - When **TPosition** is A1/A2, the supported data types are: **int4b_t**, **int8_t**, **uint8_t**, **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
-    - When **TPosition** is B1/B2, the supported data types are: **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
+  - When **TPosition** is A1/A2, the supported data types are: **int4b_t**, **int8_t**, **uint8_t**, **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
+  - When **TPosition** is B1/B2, the supported data types are: **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
 <!-- end id24 -->
 
 <!-- npu="910b" id25 -->
 - Atlas A2 products:
-    - When **TPosition** is A1/A2, the supported data types are: **int4b_t**, **int8_t**, **uint8_t**, **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
-    - When **TPosition** is B1/B2, the supported data types are: **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
+  - When **TPosition** is A1/A2, the supported data types are: **int4b_t**, **int8_t**, **uint8_t**, **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
+  - When **TPosition** is B1/B2, the supported data types are: **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
 <!-- end id25 -->
 
 <!-- npu="310b" id26 -->
 - Atlas 200I/500 A2 inference product:
-    - When **TPosition** is A1/A2, the supported data types are: **int4b_t**, **int8_t**, **uint8_t**, **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
-    - When **TPosition** is B1/B2, the supported data types are: **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
+  - When **TPosition** is A1/A2, the supported data types are: **int4b_t**, **int8_t**, **uint8_t**, **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
+  - When **TPosition** is B1/B2, the supported data types are: **half**, **bfloat16_t**, **int32_t**, **uint32_t**, **float**.
 <!-- end id26 -->
 
 <!-- npu="310p" id27 -->
 - Atlas inference products AI Core supports the following data types: int4b_t, int8_t, uint8_t, half.
 <!-- end id27 -->
-
-<!-- npu="x90" id28 -->
-- Kirin X90 processor products:
-    - When TPosition is A1/A2, the supported data types are int8_t and half.
-    - When TPosition is B1/B2, the supported data types are int8_t and half.
-<!-- end id28 -->
-<!-- end id22 -->
 
 ## Return Value<a id="zh-cn_topic_0000002512171652_section640mcpsimp"></a>
 
@@ -244,10 +220,6 @@ None
 ## Constraints<a id="zh-cn_topic_0000002512171652_section2045914466492"></a>
 
 - In non-transpose scenarios, the L1 Buffer->L0B Buffer path is not supported. The L1 Buffer->L0B Buffer path automatically performs transposition, so **enTranspose** does not need to be configured and is invalid in this case.
-
-<!-- npu="950" id29 -->
-- For Ascend 950PR&950DT products: The **dstStride** parameter must be configured using the auxiliary configuration API **SetLoadDataRepeat**. If repeat mode is not enabled, the repeat-related parameters in the API use their default constructed values.
-<!-- end id29 -->
 
 <!-- npu="A3,910b" id30 -->
 - For the following product models:
@@ -271,37 +243,37 @@ None
 
 - The contiguous data arrangement order is determined by the physical storage location of the destination operand. The specific constraints are as follows:<a id="zh-cn_topic_0000002512171652_dst_layout"></a>
 
-    <!-- npu="A3,910b" id34 -->
-    - For Atlas A3 products and Atlas A2 products:
-        - L0A Buffer (TPosition: A2): ZZ format.
-        - L0B Buffer (TPosition: B2): ZN format.
-    <!-- end id34 -->
+  <!-- npu="A3,910b" id34 -->
+  - For Atlas A3 products and Atlas A2 products:
+    - L0A Buffer (TPosition: A2): ZZ format.
+    - L0B Buffer (TPosition: B2): ZN format.
+  <!-- end id34 -->
 
-    <!-- npu="950" id35 -->
-    - For Ascend 950PR&950DT products:
-        - L0A Buffer (TPosition: A2): NZ format.
-        - L0B Buffer (TPosition: B2): ZN format.
-    <!-- end id35 -->
+  <!-- npu="950" id35 -->
+  - For Ascend 950PR&950DT products:
+    - L0A Buffer (TPosition: A2): NZ format.
+    - L0B Buffer (TPosition: B2): ZN format.
+  <!-- end id35 -->
 
 - The value range constraints of **channelSize** in the **LoadData3DParamsV2** structure are as follows:<a id="zh-cn_topic_0000002512171652_channelsize_constraint"></a>
 
-    <!-- npu="310p" id36 -->
-    - For the AI Core of Atlas inference products: for **half**, **channelSize** can be 4, 8, 16, N\*16+4, N\*16+8; for **int8_t**/**uint8_t**, **channelSize** can be 4, 8, 16, 32, N\*32+4, N\*32+8, N\*32+16; for **int4b_t**, **channelSize** can be 8, 16, 32, N\*64, N\*64+8, N\*64+16, N\*64+32. N is a positive integer.
-    <!-- end id36 -->
+  <!-- npu="310p" id36 -->
+  - For the AI Core of Atlas inference products: for **half**, **channelSize** can be 4, 8, 16, N\*16+4, N\*16+8; for **int8_t**/**uint8_t**, **channelSize** can be 4, 8, 16, 32, N\*32+4, N\*32+8, N\*32+16; for **int4b_t**, **channelSize** can be 8, 16, 32, N\*64, N\*64+8, N\*64+16, N\*64+32. N is a positive integer.
+  <!-- end id36 -->
 
-    <!-- npu="950,A3,910b,310b,x90" id37 -->
-    - For Ascend 950PR&950DT products, Atlas A3 products, Atlas A2 products, Atlas 200I/500 A2 inference products, and Kirin X90 processor products: for uint32_t/int32_t/float, channelSize can be 4, N\*8, N\*8+4; for half/bfloat16, channelSize can be 4, 8, N\*16, N\*16 + 4, N\*16+8; for int8_t/uint8_t, channelSize can be 4, 8, 16, 32\*N, N\*32+4, N\*32+8, N\*32+16; for int4b_t, channelSize can be 8, 16, 32, N\*64, N\*64+8, N\*64+16, N\*64+32. N is a positive integer.
-    <!-- end id37 -->
+  <!-- npu="950,A3,910b,310b" id37 -->
+  - For Ascend 950PR&950DT products, Atlas A3 products, Atlas A2 products, and Atlas 200I/500 A2 inference products: for uint32_t/int32_t/float, channelSize can be 4, N\*8, N\*8+4; for half/bfloat16, channelSize can be 4, 8, N\*16, N\*16 + 4, N\*16+8; for int8_t/uint8_t, channelSize can be 4, 8, 16, 32\*N, N\*32+4, N\*32+8, N\*32+16; for int4b_t, channelSize can be 8, 16, 32, N\*64, N\*64+8, N\*64+16, N\*64+32. N is a positive integer.
+  <!-- end id37 -->
 
 - The valid conditions for **enTranspose** in the **LoadData3DParamsV2** structure are as follows:<a id="zh-cn_topic_0000002512171652_entranspose_constraint"></a>
 
-    <!-- npu="A3,910b" id38 -->
-    - For Atlas A3 products and Atlas A2 products: valid when the physical storage location of the destination operand is L0A Buffer (**TPosition**: A2) and the source operand is of b16/b32 type.
-    <!-- end id38 -->
+  <!-- npu="A3,910b" id38 -->
+  - For Atlas A3 products and Atlas A2 products: valid when the physical storage location of the destination operand is L0A Buffer (**TPosition**: A2) and the source operand is of b16/b32 type.
+  <!-- end id38 -->
 
-    <!-- npu="950" id39 -->
-    - For Ascend 950PR&950DT products: valid when the physical storage location of the destination operand is L0A Buffer (**TPosition**: A2) and the source operand is of b8/b16/b32 type.
-    <!-- end id39 -->
+  <!-- npu="950" id39 -->
+  - For Ascend 950PR&950DT products: valid when the physical storage location of the destination operand is L0A Buffer (**TPosition**: A2) and the source operand is of b8/b16/b32 type.
+  <!-- end id39 -->
 
 ## Key Features<a id="zh-cn_topic_0000002512171652_section102629572045"></a>
 
@@ -338,25 +310,25 @@ First, the L1 Buffer -> L0B Buffer path does not support the non-transpose scena
 
     **LoadData** (convolution data movement) supports transpose (**enTranspose**=**True**) only for the b16/b32 data types. The details by type are as follows:
 
-    - For the b16 scenario: Each fractal size is 16×16.
+  - For the b16 scenario: Each fractal size is 16×16.
 
-        On the L1 Buffer->L0A Buffer path, in the transpose scenario, in addition to each fractal matrix itself being transposed, the position of each fractal matrix in the entire 2D feature map is also transposed. The transpose diagram is as follows:
+      On the L1 Buffer->L0A Buffer path, in the transpose scenario, in addition to each fractal matrix itself being transposed, the position of each fractal matrix in the entire 2D feature map is also transposed. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0a_b16_trans.png)
+      ![](../../../../figures/load3d_l1tol0a_b16_trans.png)
 
-        On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
+      On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0b_b16_trans.png)
+      ![](../../../../figures/load3d_l1tol0b_b16_trans.png)
 
-    - For the b32 scenario: Each fractal size is 16×8.
+  - For the b32 scenario: Each fractal size is 16×8.
 
-        On the L1 Buffer->L0A Buffer path, you need to configure the **enTranspose** parameter to enable the transpose function. The transpose diagram is as follows:
+      On the L1 Buffer->L0A Buffer path, you need to configure the **enTranspose** parameter to enable the transpose function. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0a_b32_trans.png)
+      ![](../../../../figures/load3d_l1tol0a_b32_trans.png)
 
-        On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
+      On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0b_b32_trans.png)
+      ![](../../../../figures/load3d_l1tol0b_b32_trans.png)
 <!-- end id42 -->
 
 <!-- npu="950" id43 -->
@@ -364,35 +336,35 @@ First, the L1 Buffer -> L0B Buffer path does not support the non-transpose scena
 
     LoadData (convolution data movement) supports transpose for the b8/b16/b32 data types. On the L1 Buffer->L0A Buffer path, transpose is enabled by turning on the **enTranspose** parameter. On the L1 Buffer->L0B Buffer path, transpose is performed automatically, so the **enTranspose** parameter does not need to be configured and is invalid in this case. The details are described by type below.
 
-    - For the b8 scenario: each fractal is 16×32 in size.
+  - For the b8 scenario: each fractal is 16×32 in size.
 
-        On the L1 Buffer->L0A Buffer path, in the transpose scenario, two consecutive 16×32 fractals are concatenated into a 32×32 square matrix, which is then transposed and split back into two 16×32 fractals. The transpose diagram is as follows:
+      On the L1 Buffer->L0A Buffer path, in the transpose scenario, two consecutive 16×32 fractals are concatenated into a 32×32 square matrix, which is then transposed and split back into two 16×32 fractals. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0a_b8_trans_950.png)
+      ![](../../../../figures/load3d_l1tol0a_b8_trans_950.png)
 
-        On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
+      On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0b_b8_trans_950.png)
+      ![](../../../../figures/load3d_l1tol0b_b8_trans_950.png)
 
-    - For the b16 scenario: Each fractal size is 16×16.
+  - For the b16 scenario: Each fractal size is 16×16.
 
-        On the L1 Buffer->L0A Buffer path, in the transpose scenario, in addition to each fractal matrix itself being transposed, the position of each fractal matrix in the entire 2D feature map is also transposed. The transpose diagram is as follows:
+      On the L1 Buffer->L0A Buffer path, in the transpose scenario, in addition to each fractal matrix itself being transposed, the position of each fractal matrix in the entire 2D feature map is also transposed. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0a_b16_trans_950.png)
+      ![](../../../../figures/load3d_l1tol0a_b16_trans_950.png)
 
-        On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
+      On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0b_b16_trans_950.png)
+      ![](../../../../figures/load3d_l1tol0b_b16_trans_950.png)
 
-    - For the b32 scenario: Each fractal size is 16×8.
+  - For the b32 scenario: Each fractal size is 16×8.
 
-        Under the L1 Buffer->L0A Buffer path, the transpose scenario diagram is as follows:
+      Under the L1 Buffer->L0A Buffer path, the transpose scenario diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0a_b32_trans_950.png)
+      ![](../../../../figures/load3d_l1tol0a_b32_trans_950.png)
 
-        On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
+      On the L1 Buffer->L0B Buffer path, the **LoadData** (convolution data movement) API automatically completes the transpose, so there is no need to configure the **enTranspose** parameter. The **enTranspose** parameter is invalid in this case. The transpose diagram is as follows:
 
-        ![](../../../../figures/load3d_l1tol0b_b32_trans_950.png)
+      ![](../../../../figures/load3d_l1tol0b_b32_trans_950.png)
 <!-- end id43 -->
 
 ### Repeat Mode<a id="zh-cn_topic_0000002512171652_section131671145123912"></a>
@@ -508,7 +480,7 @@ When **repeatMode** = 1, the position of the data read in the filter window rema
 
 ![](../../../../figures/repeatmode_1_filter_window.png "Filter window when repeatMode = 1")
 
-## Example<a id="zh-cn_topic_0000002512171652_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002512171652_section088124295117"></a>
 
 In the following example, matrix A is transposed with shape [k, m]. Under the b32 data type, the data layouts from GM to L1 Buffer to L0A Buffer are ND, NZ, and ZZ, respectively. However, when moving data from L1 Buffer to L0A Buffer, the LoadDataWithTranspose instruction cannot be used for transposition, because two consecutive fractals along the K axis cannot be merged into a single 16\*16 block. The following figure illustrates this:
 

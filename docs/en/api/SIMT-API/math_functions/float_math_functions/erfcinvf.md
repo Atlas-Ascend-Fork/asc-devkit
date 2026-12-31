@@ -49,10 +49,10 @@ inline float erfcinvf(float x)
 
 ## Return Value
 
--   When x is 0, the return value is inf.
--   When x is nan, the return value is nan.
--   When x is 2, the return value is -inf.
--   When x∉\[0,2\], the return value is nan.
+- When x is 0, the return value is inf.
+- When x is nan, the return value is nan.
+- When x is 2, the return value is -inf.
+- When x∉\[0,2\], the return value is nan.
 
 ## Constraints
 
@@ -97,7 +97,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.5, 0.75, 1
 result: 0.8134198, 0.4769363, 0.2253121, 0
 ```

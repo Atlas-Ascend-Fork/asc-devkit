@@ -49,10 +49,10 @@ float __saturatef(float x)
 
 The result of converting the input data to the \[0.0, 1.0\] range.
 
--   When `x` ≤ 0, the return value is 0.
--   When `x` ≥ 1, the return value is 1.
--   When 0 < `x` < 1, the return value is `x`.
--   When `x` is nan, the return value is 0.
+- When `x` ≤ 0, the return value is 0.
+- When `x` ≥ 1, the return value is 1.
+- When 0 < `x` < 1, the return value is `x`.
+- When `x` is nan, the return value is 0.
 
 ## Constraints
 
@@ -97,7 +97,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.25, 0.75, 1, 1
 ```

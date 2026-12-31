@@ -1,6 +1,6 @@
 # LoadDataWithSparse<a name="ZH-CN_TOPIC_0000002568950935"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:29:00.361Z pushedAt=2026-11-18T01:25:06.717Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:15:43.466Z pushedAt=2026-12-28T11:34:27.261Z nl=2 -->
 
 ## Product Support<a name="zh-cn_topic_0000002512171654_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithSparse_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002512171654_section106841136114319"></a>
@@ -69,9 +63,9 @@ __aicore__ inline void LoadDataWithSparse(const LocalTensor<T>& dst, const Local
 
 | Parameter | Input/Output | Meaning |
 | ---------- | ----------- | ------ |
-| dst | Output | Destination operand, of type **LocalTensor**.<br>For the fractal constraint, see [matrix computation input move constraint](cube_compute_input_move_constraint.md).<br>For the start address alignment constraint, see [alignment constraint](cube_compute_input_move_constraint.md).<br>The supported data type is **int8_t**.<br>For Atlas A2 training products, the supported physical storage location is L0B Buffer (TPosition: B2).<br>For Atlas A3 training products, the supported physical storage location is L0B Buffer (TPosition: B2). |
-| src | Input | Source operand, of type **LocalTensor**.<br>For the fractal constraint, see [matrix computation input move constraint](cube_compute_input_move_constraint.md).<br>For the start address alignment constraint, see [alignment constraint](cube_compute_input_move_constraint.md).<br>The supported data type is **int8_t**.<br>For Atlas A2 training products, the supported physical storage location is L1 Buffer (TPosition: B1).<br>For Atlas A3 training products, the supported physical storage location is L1 Buffer (TPosition: B1). |
-| idx | Input | Source operand, of type **LocalTensor**.<br>The data fractal size is 128 bytes, and the shape of each data fractal is 16 \* 32 \* 2bit.<br>For the start address alignment constraint, see [alignment constraint](cube_compute_input_move_constraint.md).<br>The supported data type is **uint8_t**.<br>For Atlas A2 training products, the supported physical storage location is L1 Buffer (TPosition: B1).<br>For Atlas A3 training products, the supported physical storage location is L1 Buffer (TPosition: B1). |
+| dst | Output | Destination operand, of type LocalTensor.<br>For fractal constraints, refer to [Cube Compute Input Transfer Constraints](cube_compute_input_move_constraint.md).<br>For start address alignment constraints, refer to [Alignment Constraints](cube_compute_input_move_constraint.md).<br>The supported data type is int8_t.<br>The supported physical storage location is L0B Buffer (TPosition: B2). |
+| src | Input | Source operand, of type LocalTensor.<br>For fractal constraints, refer to [Cube Compute Input Transfer Constraints](cube_compute_input_move_constraint.md).<br>For start address alignment constraints, refer to [Alignment Constraints](cube_compute_input_move_constraint.md).<br>The supported data type is int8_t.<br>The supported physical storage location is L1 Buffer (TPosition: B1). |
+| idx | Input | Source operand, of type LocalTensor.<br>The data fractal size is 128 bytes, and each data fractal shape is 16 \* 32 \* 2bit.<br>For start address alignment constraints, refer to [Alignment Constraints](cube_compute_input_move_constraint.md).<br>The supported data type is uint8_t.<br>The supported physical storage location is L1 Buffer (TPosition: B1). |
 | loadDataParam | Input | LoadData parameter structure, of type:<br>&nbsp;&nbsp;&bull; **LoadData2dParams**. For details, see [LoadData2dParams structure parameter description](LoadData_2D.md#table_load2d_params).<br>Note that this API supports only continuous data fractal movement and does not support stride skipping. Therefore, only the **startIndex** and **repeatTimes** parameters in **loadDataParam** can be configured. The remaining parameters are unused and do not need to be configured. |
 
 ## Data Type<a name="zh-cn_topic_0000002512171654_section4219135304818"></a>
@@ -90,6 +84,6 @@ None
 - Only the L1 Buffer -> L0B Buffer path is supported, and the fractal on the L1 Buffer is Zn.
 - The **startIndex** in each iteration cannot be less than zero.
 
-## Example<a name="zh-cn_topic_0000002512171654_section088124295117"></a>
+## Examples<a name="zh-cn_topic_0000002512171654_section088124295117"></a>
 
 This API is used together with Sparse Mmad. For a complete example, see [MmadWithSparse example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/mmad_with_sparse).

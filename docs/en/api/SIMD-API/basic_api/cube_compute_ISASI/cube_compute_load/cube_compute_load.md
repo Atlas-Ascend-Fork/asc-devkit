@@ -1,12 +1,12 @@
 # Loading for Matrix Computation
 
-<!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-02T02:52:47.352Z pushedAt=2026-11-18T01:25:06.678Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:57:55.279Z pushedAt=2026-12-29T08:12:45.926Z nl=2 -->
 
 - **[Overview](overall_description.md)**
 
 - **[Input Transfer Constraints for Matrix Computation](cube_compute_input_move_constraint.md)**
 
-- **[L1 Buffer-L0A Buffer/L0B Buffer Memory Structure Introduction](L1_L0A_B_memory_structure_intro.md)**
+- **[L1 Buffer, L0A Buffer/L0B Buffer Memory Structure Introduction](L1_L0A_B_memory_structure_intro.md)**
 
 - **[LoadData (GMToL1-2D Matrix Transfer)](LoadData_GMToL1_2D.md)**
 
@@ -50,6 +50,6 @@
 
 - **[BroadCastVecToMM(ISASI)](BroadCastVecToMM_ISASI.md)**
 
-- **[DataCopy (L1ToBiasTable-Buffer data transfer)](DataCopy_L1ToBiasTable.md)**
+- **[DataCopy (L1ToBiasTable Buffer Data Movement)](DataCopy_L1ToBiasTable.md)**
 
 - **[DataCopy (L1ToFixpipe-Buffer data transfer)](DataCopy_L1ToFixpipe.md)**

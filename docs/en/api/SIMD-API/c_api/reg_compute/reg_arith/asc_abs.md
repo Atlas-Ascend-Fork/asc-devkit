@@ -1,6 +1,6 @@
 # asc_abs
 
-<!-- md-trans-meta sourceCommit=b6d299af52cd9016f303f8fab15badf94e2ceb7d translatedAt=2026-11-16T01:40:02.477131+00:00 pushedAt=2026-11-16T02:10:55.642Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:44:33.943Z pushedAt=2026-12-28T11:33:30.829Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,35 +30,35 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_arith.h"`.
 
-Takes the element-wise absolute value of the source operand `src` based on `mask` to obtain the computation result. The calculation formula is as follows:
+Computes the element-wise absolute value of the source operand `src` according to `mask` to obtain the computation result. The computation formula is as follows:
 
 $$
 dst_i = \lvert src_i \rvert
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return results via function returns (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_abs(vector_<dtype> src,
                                               vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output results via reference parameters (placeholder form).
 __simd_callee__ inline void asc_abs(vector_<dtype>& dst,
                                     vector_<dtype> src,
                                     vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values are `int8_t`, `int16_t`, `half`, `int32_t`, and `float`.
+`dtype` can be `int8_t`, `int16_t`, `half`, `int32_t`, or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: Take the element-wise absolute value of a half vector data register.
+// Example: Compute the element-wise absolute value of a half vector data register.
 __simd_callee__ inline void asc_abs(vector_half& dst,
                                     vector_half src,
                                     vector_bool mask)
@@ -66,34 +66,34 @@ __simd_callee__ inline void asc_abs(vector_half& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--------------------------------------------------------------------------------------------------------------- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask | Input | Mask register that controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- Outputting the result through a reference parameter: the computation result is written to `dst`.
-- Returning the result through the function return value: returns the computation result as a vector data register with the same data type as `src`. Elements whose `mask` bit is 0 are set to 0 in the return value.
+- Output results via reference parameters: The computation result is written to `dst`.
+- Return results via function returns: Returns the computation result, whose type is a vector data register and is consistent with the data type of `src`. Elements whose `mask` bit is 0 are set to 0 in the return value.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - The data types of `dst` and `src` must be consistent.
 - When the `mask` bit is 0, the corresponding element of the result is set to 0.
-- When `src` is the minimum negative value of a signed integer type, the result retains the original value.
+- When `src` is the minimum negative value of a signed integer type, the result retains the original value unchanged.
 
 ## Examples
 
-Save the following code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the following code as `example.asc` and compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -121,26 +121,26 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail loop.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-loop processing capability to ensure that tail blocks of non-whole-register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by whole register blocks to avoid out-of-bounds whole-register access in the tail loop; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_float dst_reg;
     vector_float src_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

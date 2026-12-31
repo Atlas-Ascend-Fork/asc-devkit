@@ -8,7 +8,7 @@ In graph mode, call the API to register a shape inference function.
 
 ## Prototype<a name="zh-cn_topic_0000001600267337_zh-cn_topic_0000001526112350_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpDef &SetInferShape(gert::OpImplRegisterV2::InferShapeKernelFunc func)
 ```
 
@@ -41,4 +41,3 @@ OpDef operator definition. For details about OpDef, see [OpDef](OpDef.md).
 ## Constraints<a name="zh-cn_topic_0000001600267337_zh-cn_topic_0000001526112350_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

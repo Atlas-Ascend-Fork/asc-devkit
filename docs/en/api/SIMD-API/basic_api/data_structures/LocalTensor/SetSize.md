@@ -1,36 +1,35 @@
 # SetSize<a name="ZH-CN_TOPIC_0000002364845729"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:40:01.191Z pushedAt=2026-11-18T01:25:06.933Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:30:43.736Z pushedAt=2026-12-29T08:12:45.969Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
-- Atlas A3 products: supported
+- Atlas A3 products: Supported
 <!-- end id2 -->
 <!-- npu="910b" id3 -->
-- Atlas A2 products: supported
+- Atlas A2 products: Supported
 <!-- end id3 -->
 <!-- npu="310b" id4 -->
-- Atlas 200I/500 A2 inference products: supported
+- Atlas 200I/500 A2 inference products: Supported
 <!-- end id4 -->
 <!-- npu="310p" id5 -->
-- Atlas inference products AI Core: supported
+- Atlas inference products AI Core: Supported
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas inference products Vector Core: supported
+- Atlas inference products Vector Core: Supported
 <!-- end id6 -->
 <!-- npu="910" id7 -->
-- Atlas training products: supported
+- Atlas training products: Supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/SetSize_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
-Sets the size of the current **LocalTensor**. The unit is element. When a local tensor variable is reused and its length changes, use this API to reset the **Size**.
+Sets the size of the current LocalTensor. The unit is element. When a local tensor variable is reused and its length changes, use this API to reset the Size.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -55,7 +54,7 @@ __aicore__ inline void SetSize(const uint32_t size)
 </td>
 <td class="cellrowborder" valign="top" width="12.98%" headers="mcps1.2.4.1.2 "><p id="p158449584436"><a name="p158449584436"></a><a name="p158449584436"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="73.08%" headers="mcps1.2.4.1.3 "><p id="p358962315587"><a name="p358962315587"></a><a name="p358962315587"></a>Number of elements, in elements.</p>
+<td class="cellrowborder" valign="top" width="73.08%" headers="mcps1.2.4.1.3 "><p id="p358962315587"><a name="p358962315587"></a><a name="p358962315587"></a>Element count.</p>
 </td>
 </tr>
 </tbody>
@@ -69,10 +68,10 @@ None
 
 None
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
-// Example 1: SetSize changes the length of the applied tensor to 256 (in elements).
+// Modify the length of the allocated tensor to 256 (unit is element).
 AscendC::LocalTensor<float> tmpBuffer3 = tempBmm2Queue.AllocTensor<float>();
 tmpBuffer3.SetSize(256);
 ```

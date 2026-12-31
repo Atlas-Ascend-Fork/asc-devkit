@@ -1,6 +1,6 @@
 # asc_set_deq_scale
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.890028+00:00 pushedAt=2026-11-16T02:10:58.887Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:33:31.723Z pushedAt=2026-12-28T11:33:31.044Z nl=2 -->
 
 ## Applicable Products
 
@@ -42,14 +42,14 @@ __aicore__ inline void asc_set_deq_scale(half scale)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |
 |tmp|Input|A temporary memory area used to store a set of 16 quantization parameters.|
-|scale_arr|Input|float array type with a size of 16, used to store a set of quantization parameters.|
-|offset_arr|Input|int16_t array type with a size of 16, used to store a set of quantization parameters.|
-|sign_mode_arr|Input|bool array type with a size of 16, used to store a set of quantization parameters.|
+|scale_arr|Input|A float array of size 16, used to store a set of quantization parameters.|
+|offset_arr|Input|An int16_t array of size 16, used to store a set of quantization parameters.|
+|sign_mode_arr|Input|A bool array of size 16, used to store a set of quantization parameters.|
 |scale (half)|Input|Quantization parameter of the half type. Applies to scenarios where int32_t is converted to half in APIs such as cast_deq.|
 |scale (float)|Input|Quantization parameter of the float type. Sets the value of the DEQSCALE register.|
 |offset|Input|Quantization parameter of the int16_t type, where only the first 9 bits are valid.|

@@ -50,8 +50,8 @@ bool __hbequx2(bfloat16x2_t x, bfloat16x2_t y)
 
 Returns the result of comparing whether all components of the input data are equal.
 
--   **true**: All components are equal.
--   **false**: Any component is unequal.
+- **true**: All components are equal.
+- **false**: Any component is unequal.
 
 The special values are as follows:
 
@@ -107,7 +107,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -126,7 +126,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

@@ -1,6 +1,6 @@
 # MmadBitMode<a name="ZH-CN_TOPIC_000000253823118101"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T04:32:08.535Z pushedAt=2026-11-18T01:25:06.801Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:36:46.767Z pushedAt=2026-12-28T11:34:27.290Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadBitMode_res.md#id1 -->
 
 ### Prototype with bias passed in
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Not supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadBitMode_res.md#id2 -->
 
 ## Description
@@ -186,6 +174,6 @@ None
 - The start address of the scale matrix corresponding to the left matrix A/B is: the corresponding start address of matrix A/B divided by 16.
 - For constraints on other special scenarios, see [Mmad API constraints](Mmad.md#constraints).
 
-## Example
+## Examples
 
 For samples, see [Mmad samples](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/mmad).

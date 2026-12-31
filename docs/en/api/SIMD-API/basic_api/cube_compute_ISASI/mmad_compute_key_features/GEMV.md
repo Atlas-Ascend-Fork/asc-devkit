@@ -52,7 +52,7 @@ When M=1, the GEMV mode is automatically enabled, and the matrix multiplication 
 
 Matrix A is a vector of 1\* 4096, which can be regarded from the software side as 64\*64 data (NZ fractal for Ascend 950PR&950DT products), and is moved to the L0A Buffer through LoadData;
 
-Matrix C is a 1 * 256 vector, which can be divided into 16 sub-vectors of size 1 * 16, occupying 16 * 1024B = 16384B (f162f32), where the valid data is only 16 * 64B = 1024B.
+Matrix C is a 1 \* 256 vector, which can be divided into 16 sub-vectors of size 1 \* 16, occupying 16 \* 1024B = 16384B (f162f32), where the valid data is only 16 \* 64B = 1024B.
 
 **Figure 4** GEMV mode matrix multiplication illustration
 

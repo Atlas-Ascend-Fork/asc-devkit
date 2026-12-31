@@ -1,6 +1,6 @@
 # Using SSBuffer for Inter-Core Communication
 
-<!-- md-trans-meta sourceCommit=31a38264724303fd61aceda1dcc05c8407b0c930 translatedAt=2026-11-09T10:54:21.073Z pushedAt=2026-11-19T06:32:19.904Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a5710bf3f79bd344e7d43939c591ad06eba17605 translatedAt=2026-12-28T12:40:21.871Z pushedAt=2026-12-29T02:20:27.196Z nl=2 -->
 
 This document describes the storage scope, address space, and access methods of SSBuffer, as well as the programming method for message exchange in coordination with inter-core synchronization. For the specific design of the message queue, Host-side verification, and the complete operator implementation, see [SSBuffer-Based Inter-Core Communication Feature](../../../operator_practice/simd_operator_impl/fusion_operator_programming/cv_fusion/ssbuffer_feature_scenarios.md).
 
@@ -95,7 +95,7 @@ Before use, confirm the following specifications and constraints:
 
 ### Kernel Function and Compilation Configuration
 
-Use the [function execution space qualifier](../../language_extension/simd_builtin_keywords.md#section1074418132518) to specify the execution mode of the kernel function. `__mix__(1, 2)` indicates that each AIC/AIV group runs at a 1:2 ratio. When multiple groups run, each group accesses its own SSBuffer. For engineering operators, configure the [kernel function type](../../../../api/SIMD-API/basic_api/Kernel-Tiling/set_Kernel_type.md) corresponding to `__mix__(1, 2)`, that is, `KERNEL_TYPE_MIX_AIC_1_2`.
+Use the [function execution space qualifier](../../language_extension/simd_builtin_keywords.md#section1074418132518) to specify the execution mode of the kernel function. `__mix__(1, 2)` indicates that each AIC/AIV group runs at a 1:2 ratio. When multiple groups run, each group accesses its own SSBuffer. For engineering operators, configure the [kernel function type](../../../../api/SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md) corresponding to `__mix__(1, 2)`, that is, `KERNEL_TYPE_MIX_AIC_1_2`.
 
 Under the preceding kernel function configuration, determine whether to set the compilation macro [ENABLE_CV_COMM_VIA_SSBUF](../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#section57020345148) based on the communication implementation mode:
 
@@ -241,14 +241,14 @@ if ASCEND_IS_AIC {
 }
 ```
 
-This snippet only expresses the message handover; a complete kernel also requires control state initialization, output region allocation, and necessary final synchronization. For the complete project organization and multi-message communication, see [SSBuffer AIV/AIC Communication Basic API Sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm/README.md). For the implementation using the C API, see [SSBuffer AIV/AIC Communication C API Sample](../../../../../../examples/02_simd_c_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm).
+This snippet only expresses the message handover; a complete kernel also requires control state initialization, output region allocation, and necessary final synchronization. For the complete project organization and multi-message communication, see [SSBuffer AIV/AIC Communication Basic API Sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm/README_en.md). For the implementation using the C API, see [SSBuffer AIV/AIC Communication C API Sample](../../../../../../examples/02_simd_c_api/05_best_practices/03_fusion_compute/ssbuf_aiv_aic_comm).
 
 ### Initializing, Publishing, and Acknowledging Consecutive Messages
 
 For operators that use message headers and ring queues, implement the following steps:
 
 1. **Plan the space**: Allocate non-overlapping queues for the two AIVs, and unify the message type, queue depth, message count, synchronization ID, and output offset.
-2. **Initialize the state**: Have the AIC act as the sole initializer to clear the message headers, preventing old valid bits from being mistaken for new messages. Restoring the control state through [InitSocState](../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md) or the C API [asc_init](../../../../api/SIMD-API/c_api/utils/sys_init/asc_init.md) cannot replace custom SSBuffer queue initialization.
+2. **Initialize the state**: Have the AIC act as the sole initializer to clear the message headers, preventing old valid bits from being mistaken for new messages. Initializing the control state through [InitSocState](../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md) or the C API [asc_init](../../../../api/SIMD-API/c_api/utils/sys_init/asc_init.md) cannot replace custom SSBuffer queue initialization.
 3. **Establish the startup order**: After the AIC finishes clearing, it notifies AIV0 and AIV1 separately. Only after the two AIVs receive their respective startup notifications can they begin writing to the queues, preventing initialization from overwriting new messages.
 4. **Publish messages**: The producer first ensures that the current position is writable, writes the message body, then sets the valid flag in the message header, and finally sends the message-ready notification.
 5. **Consume messages**: The AIC waits for the notification from the selected AIV, reads the message header and message body, verifies the computation mode, sender, and sequence number, and then processes the message. It must not ignore the notification required by the protocol just because the valid flag is observed.

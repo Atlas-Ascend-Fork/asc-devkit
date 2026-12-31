@@ -1,6 +1,6 @@
 # InitBufPool<a name="ZH-CN_TOPIC_0000001912722601"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:14:43.328Z pushedAt=2026-11-18T01:25:31.026Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:31:32.571Z pushedAt=2026-12-28T11:34:27.473Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,23 +25,17 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/InitBufPool_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
 The header file path is: `"basic_api/kernel_tpipe.h"`.
 
-Initializes the **TBufPool** memory resource pool. This API applies to scenarios where memory resources are limited and you want to manually specify the reuse of **Unified Buffer** (UB)/L1 memory resources. After initialization, this API divides a **sub-resource pool** from the overall memory resources. The divided **TBufPool** sub-resource pool provides the following methods for resource management:
+Initializes the [TBufPool](../TBufPool/TBufPool.md) memory resource pool. This API applies to the scenario where you want to manually specify Unified Buffer (UB)/L1 memory resource reuse when memory resources are limited. After initialization, this API partitions a sub-resource pool from the overall memory resources. The partitioned TBufPool sub-resource pool provides the following methods for resource management:
 
--   The overloaded **TPipe::InitBufPool** API specifies reuse with other **TBufPool** sub-resource pools.
--   The TBufPool::[InitBufPool](../TBufPool/InitBufPool.md) API further divides the sub-resource pool.
--   The TBufPool::[InitBuffer](../TBufPool/InitBuffer.md) API allocates buffers.
+- The overloaded **TPipe::InitBufPool** API specifies reuse with other **TBufPool** sub-resource pools.
+- The TBufPool::[InitBufPool](../TBufPool/InitBufPool.md) API further divides the sub-resource pool.
+- The TBufPool::[InitBuffer](../TBufPool/InitBuffer.md) API allocates buffers.
 
 For details about **TBufPool** and the resource division diagram, see [TBufPool](../TBufPool/TBufPool.md).
 
@@ -115,15 +109,15 @@ __aicore__ inline bool InitBufPool(T& bufPool, uint32_t len, U& shareBuf)
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   The hardware attributes of the newly divided resource pool and the reused resource pool must be consistent, and the two share the start address and length.
--   The input length must be less than or equal to the length of the reused resource pool.
--   For other general constraints, see [TBufPool](../TBufPool/TBufPool.md).
+- The hardware attributes of the newly divided resource pool and the reused resource pool must be consistent, and the two share the start address and length.
+- The input length must be less than or equal to the length of the reused resource pool.
+- For other general constraints, see [TBufPool](../TBufPool/TBufPool.md).
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 Because the size of physical memory is limited, in scenarios where there is no data dependency during computation or where data dependencies are serial, you can specify memory reuse to resolve the problem of insufficient resources. For a complete operator sample, see: [tbufpool\_management sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/04_memory_management/tbufpool_management).
 

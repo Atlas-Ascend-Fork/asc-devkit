@@ -1,30 +1,31 @@
 # OpDef<a name="ZH-CN_TOPIC_0000002114052017"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T10:58:55.780Z pushedAt=2026-11-13T08:46:49.383Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f0e647a45ae881d1c4dae5824a00287aae61cfb7 translatedAt=2026-12-09T04:07:00.982Z pushedAt=2026-12-28T11:35:01.197Z nl=2 -->
 
--   **[Input](Input.md)**  
+- **[Input](Input.md)**  
 
--   **[Output](Output.md)**  
+- **[Output](Output.md)**  
 
--   **[Attr](Attr.md)**  
+- **[Attr](Attr.md)**  
 
--   **[SetInferShape](SetInferShape.md)**  
+- **[SetInferShape](SetInferShape.md)**  
 
--   **[SetInferShapeRange](SetInferShapeRange.md)**  
+- **[SetInferShapeRange](SetInferShapeRange.md)**  
 
--   **[SetInferDataType](SetInferDataType.md)**  
+- **[SetInferDataType](SetInferDataType.md)**  
 
--   **[AICore](AICore.md)**  
+- **[SetInferSymbol](SetInferSymbol.md)**
 
--   **[AICPU](AICPU.md)**  
+- **[AICore](AICore.md)**  
 
--   **[HostCPU](HostCPU.md)**  
+- **[AICPU](AICPU.md)**  
 
--   **[MC2](MC2.md)**  
+- **[HostCPU](HostCPU.md)**  
 
--   **[EnableFallBack](EnableFallBack.md)**  
+- **[MC2](MC2.md)**  
 
--   **[Comment](Comment.md)**  
+- **[EnableFallBack](EnableFallBack.md)**  
 
--   **[FormatMatchMode](FormatMatchMode.md)**  
+- **[Comment](Comment.md)**  
 
+- **[FormatMatchMode](FormatMatchMode.md)**  

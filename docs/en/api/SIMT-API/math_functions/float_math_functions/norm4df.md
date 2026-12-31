@@ -54,9 +54,9 @@ inline float norm4df(float a, float b, float c, float d)
 
 Returns the square root of a^2 + b^2 + c^2 + d^2.
 
--   If the square root of a^2 + b^2 + c^2 + d^2 exceeds the maximum float range, the return value is inf.
--   If any one or more of a, b, c, and d are ±inf, the return value is inf.
--   If any one or more of a, b, c, and d are nan but not ±inf, the return value is nan.
+- If the square root of a^2 + b^2 + c^2 + d^2 exceeds the maximum float range, the return value is inf.
+- If any one or more of a, b, c, and d are ±inf, the return value is inf.
+- If any one or more of a, b, c, and d are nan but not ±inf, the return value is nan.
 
 ## Constraints
 
@@ -101,7 +101,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 z: -0.5, 0.5, 1.5, 2.5

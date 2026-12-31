@@ -1,6 +1,6 @@
 # asc_set_mmad_direction_m
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:17:38.781Z pushedAt=2026-11-18T08:15:34.226Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T14:42:02.305Z pushedAt=2026-12-29T08:12:46.080Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,17 +28,17 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_compute/cube_compute.h"`.
+The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This interface is used to generate the cube computation result fractal column by column during cube multiply-accumulate (Mmad) computation. This configuration only changes the generation order of the result fractal on the L0C Buffer, and does not change the computation result, the number of multiply-accumulate operations, or the output format.
+This API is used to set the column-by-column generation of the matrix computation result fractal during matrix multiplication and addition computation (Mmad). This configuration only changes the generation order of the result fractal on the L0C Buffer, without changing the computation result, the number of multiplication and addition operations, or the output format.
 
-When UnitFlag is enabled, better performance can be achieved when the generation order of the result fractal on the L0C Buffer is consistent with the move-out order of the data move-out instruction. Therefore, this interface can be used in the following scenarios:
+When UnitFlag is enabled, better performance can be achieved if the generation order of the result fractal on the L0C Buffer is consistent with the move-out order of the data move-out instruction. Therefore, this API can be used in the following scenarios:
 
-- As the default configuration for all move-out scenarios when UnitFlag is disabled (in this case, different result generation directions usually have no substantial performance difference).
-- When UnitFlag is enabled, no in-transit format conversion is performed during move-out, and Channel Merge is not triggered by enabling B8/B4 quantization.
-- Nz2DN in-transit format conversion is enabled when UnitFlag is enabled and during move-out.
+- As the default configuration for all move-out scenarios when UnitFlag is disabled (in this case, different result generation directions generally have no substantial performance difference).
+- When UnitFlag is enabled and moving out without real-time format conversion, and the Channel Merge function is not triggered by enabling B8/B4 quantization.
+- When UnitFlag is enabled and moving out with Nz2DN real-time format conversion enabled.
 
-For the coordination between the computation direction and the result move-out order, see [UnitFlag feature description](../mmad_compute_key_features/UnitFlag.md); for the difference in output layouts, see [NZ2NZ](../../cube_datamove/cube_store_key_features/NZ2NZ.md), [NZ2ND](../../cube_datamove/cube_store_key_features/NZ2ND.md), and [NZ2DN](../../cube_datamove/cube_store_key_features/NZ2DN.md). The specific applicable scenarios are subject to the move-out interface of the current architecture.
+For the coordination between the computation direction and the result move-out order, see [UnitFlag feature description](../mmad_compute_key_features/UnitFlag.md). For the differences in output layout, see [Nz2Nz](../../cube_datamove/cube_store_key_features/NZ2NZ.md), [Nz2ND](../../cube_datamove/cube_store_key_features/NZ2ND.md), and [Nz2DN](../../cube_datamove/cube_store_key_features/NZ2DN.md). The specific applicable scenarios are subject to the move-out API of the current architecture.
 
 ## Prototype
 
@@ -60,15 +60,15 @@ PIPE_S
 
 ## Constraints
 
-- This interface must be called before the multiply-accumulate instruction ([asc_mmad](../mmad_compute/asc_mmad.md), [asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)) is executed, to ensure that the mode configuration takes effect during the cube multiply-accumulate computation.
-- Once written, the direction configuration remains in effect. Subsequent multiply-accumulate instructions will continue to use the current direction configuration unless explicitly reconfigured. To switch to generating the cube computation result fractal row by row, call the [asc_set_mmad_direction_n](asc_set_mmad_direction_n.md) interface again.
+- This API must be called before the matrix multiplication and addition instruction ([asc_mmad](../mmad_compute/asc_mmad.md), [asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)) is executed, to ensure that the mode configuration takes effect during the matrix multiplication and addition computation.
+- Once written, the direction configuration remains in effect. Subsequent matrix multiplication and addition instructions will continue to use the current direction configuration unless it is explicitly reconfigured. To switch to row-by-row generation of the matrix computation result fractal, call the [asc_set_mmad_direction_n](asc_set_mmad_direction_n.md) API again.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

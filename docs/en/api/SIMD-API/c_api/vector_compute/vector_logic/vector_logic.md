@@ -1,6 +1,6 @@
 # Logical Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.923576+00:00 pushedAt=2026-11-16T02:10:59.041Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:35:33.727Z pushedAt=2026-12-28T11:33:31.051Z nl=2 -->
 
 - **[asc_and](asc_and.md)**
 - **[asc_not](asc_not.md)**

@@ -1,6 +1,6 @@
 # asc_set_l0c2gm_quant_post (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:53:17.122Z pushedAt=2026-11-18T03:12:16.665Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:13:05.969Z pushedAt=2026-12-29T08:12:46.147Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,16 +28,15 @@
 
 ## Description
 
-**The `asc_set_l0c2gm_quant_post` API is deprecated, and no replacement API is available.**
+**`asc_set_l0c2gm_quant_post` API is deprecated, and no replacement API is available.**
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Sets the value in the QUANT_POST register. QUANT_POST is a 64-bit register that stores the quantization information of the Fixpipe post-processing stage.
-The meaning of each bit is as follows. For descriptions of the various quantization modes, see the descriptions of the quantization modes in [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md):
+Sets the value in the QUANT_POST register. QUANT_POST is a 64-bit register that stores the quantization information of the Fixpipe post-processing stage. The meaning of each bit is as follows. For the description of each quantization mode, see the description of each quantization mode in [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md):
 
 **Table 1** QUANT_POST register bit description
 
-| Bit range |                                                           Meaning                                                           |
+| Bit Range |                                                           Meaning                                                           |
 | :-----------|:----------------------------------------------------------------------------------------------------------------------:|
 | 4:0 |                                In the QS162S4_POST, QF162S4_POST, and SHIFT2S4_POST quantization modes, indicates the offset in s5.                                |
 | 8:0 | In the QS162B8_POST, QF162B8_POST, and SHIFT2B8_POST quantization modes, indicates the offset in s9, or in the QS162S16_POST, QF162S16_POST, and SHIFT2S16_POST quantization modes, indicates the lower 9 bits of the s17 offset. |
@@ -54,11 +53,11 @@ __aicore__ inline void asc_set_l0c2gm_quant_post(uint64_t config)
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
-|Parameter|Input/Output| Description        |
+| Parameter | Input/Output | Description        |
 | :------ | :---  |:----------|
-|config   |Input   | Register value to be set. |
+| config   | Input   | Register value to be set. |
 
 ## Return Value
 

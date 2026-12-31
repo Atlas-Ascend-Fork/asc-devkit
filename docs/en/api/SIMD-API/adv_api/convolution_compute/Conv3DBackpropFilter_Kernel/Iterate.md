@@ -31,7 +31,7 @@ Each call to Iterate computes a baseM \* baseN result matrix and writes it to th
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline bool Iterate(bool enPartialSum = false)
 ```
@@ -58,9 +58,9 @@ true: The data is still being iteratively computed.
 
 ## Constraints
 
--   The Iterate API must be called after the initialization API and the input/output configuration API to complete the convolution backward implementation. The calling sequence is as follows.
+- The Iterate API must be called after the initialization API and the input/output configuration API to complete the convolution backward implementation. The calling sequence is as follows.
 
-    ```
+    ```cpp
     Init(...);
     ... // Input/output configuration.
     while (Iterate()) {
@@ -69,11 +69,11 @@ true: The data is still being iteratively computed.
     End();
     ```
 
--   In a multi-round loop computation scenario, the data size set by SetSingleShape for a single core is computed in a single loop. After each single-core computation is completed, the ctx.isFirstIter\_ of the Conv3DBackpropFilter object must be set to true to ensure that the single-core computation in the next loop can proceed correctly.
+- In a multi-round loop computation scenario, the data size set by SetSingleShape for a single core is computed in a single loop. After each single-core computation is completed, the ctx.isFirstIter\_ of the Conv3DBackpropFilter object must be set to true to ensure that the single-core computation in the next loop can proceed correctly.
 
 ## Examples
 
-```
+```cpp
 while (gradWeight_.Iterate()) {
     gradWeight_.GetTensorC(output);
 }

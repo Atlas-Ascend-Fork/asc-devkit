@@ -1,10 +1,10 @@
 # merge_mode
 
-<!-- md-trans-meta sourceCommit=dc9f009438d2a4868c62d066ed76526a6e83e20c translatedAt=2026-11-19T02:43:13.780Z pushedAt=2026-11-19T05:54:06.653Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6259b3363dcccaf0810ce22252d27cfe29c75ad translatedAt=2026-12-09T01:21:01.598Z pushedAt=2026-12-28T11:35:00.979Z nl=2 -->
 
-## Function Description
+## Description
 
-Header file path: `"tensor_api/experimental/utils/reg_enum.h"`.
+Header file path: `"tensor_api/experimental/arch/vector/defs/reg_enum.h"`.
 
 `merge_mode` specifies how elements in the destination register that are not selected by the mask are handled in a register write operation with a mask.
 
@@ -26,7 +26,7 @@ enum class merge_mode {
 
 ## Usage
 
-`merge_mode` is used as a template parameter. Using the [fill](../data_padding/fill.md) API as an example, `merge_mode::zeroing` is used by default. To retain the elements in the destination register that are not selected by the mask, specify `merge_mode::merging` as follows:
+`merge_mode` is used as a template parameter. Using the [fill](../register_broadcast/fill.md) API as an example, `merge_mode::zeroing` is used by default. To retain the elements in the destination register that are not selected by the mask, specify `merge_mode::merging` as follows:
 
 ```cpp
 dst = asc::te::experimental::fill<asc::te::experimental::merge_mode::merging>(dst, value, mask);

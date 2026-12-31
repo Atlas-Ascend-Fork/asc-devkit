@@ -1,6 +1,6 @@
 # AllocTensor<a name="ZH-CN_TOPIC_0000001475776125"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:21:52.858Z pushedAt=2026-11-18T01:25:31.043Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:33:00.746Z pushedAt=2026-12-28T11:34:27.477Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQue/AllocTensor_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,14 +35,14 @@ Allocates a Tensor from the Que. The size occupied by the Tensor is the per-bloc
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   non-inplace API: Constructs a new Tensor as the memory-managed object.
+- non-inplace API: Constructs a new Tensor as the memory management object.
 
     ```cpp
     template <typename T>
     __aicore__ inline LocalTensor<T> AllocTensor()
     ```
 
--   inplace API: Directly uses the passed-in Tensor as the memory-managed object, reducing the overhead of repeatedly creating tensors. For usage guidance, see [Tensor in-place operations](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
+- inplace API: Directly uses the passed-in Tensor as the memory management object, reducing the overhead of repeatedly creating tensors. For usage guidance, see [Tensor in-place operations](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
 
     ```cpp
     template <typename T>
@@ -97,44 +91,39 @@ Allocates a Tensor from the Que. The size occupied by the Tensor is the per-bloc
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   For all queues on the same TPosition, the number of tensors applied for by consecutively calling the AllocTensor API is subject to a quantity constraint that varies with the AI processor model. This constraint must be satisfied when applying for buffers.
-    <!-- npu="950" id10 -->
-    - Ascend 950PR&950DT products: not exceeding 8.
-    <!-- end id10 -->
-    <!-- npu="A3" id11 -->
-    - Atlas A3 products, not exceeding 8.
-    <!-- end id11 -->
-    <!-- npu="910b" id12 -->
-    - Atlas A2 products, not exceeding 8.
-    <!-- end id12 -->
-    <!-- npu="310b" id13 -->
-    - Atlas 200I/500 A2 inference products, not exceeding 8.
-    <!-- end id13 -->
-    <!-- npu="310p" id14 -->
-    - Atlas inference products, not exceeding 8 on the AI Core.
-    <!-- end id14 -->
-    <!-- npu="310p" id15 -->
-    - Atlas inference products, not exceeding 8 on the Vector Core.
-    <!-- end id15 -->
-    <!-- npu="910" id16 -->
-    - Atlas training products, not exceeding 4.
-    <!-- end id16 -->
-    <!-- npu="x90" id17 -->
-    - Kirin X90 processor products, not exceeding 8.
-    <!-- end id17 -->
-    <!-- npu="9030" id18 -->
-    - Kirin 9030 processor products, not exceeding 8.
-    <!-- end id18 -->    
--   The Tensor content allocated by the non-inplace API may contain random values.
--   For the non-inplace API, set the depth template parameter of TQueBind to a non-zero value; for the inplace API, set the depth template parameter of TQueBind to 0.
+- For all queues on the same TPosition, the number of tensors applied for by consecutively calling the AllocTensor API is subject to a quantity constraint that varies with the AI processor model. This constraint must be satisfied when applying for buffers.
+  <!-- npu="950" id10 -->
+  - Ascend 950PR&950DT products: not exceeding 8.
+  <!-- end id10 -->
+  <!-- npu="A3" id11 -->
+  - Atlas A3 products, not exceeding 8.
+  <!-- end id11 -->
+  <!-- npu="910b" id12 -->
+  - Atlas A2 products, not exceeding 8.
+  <!-- end id12 -->
+  <!-- npu="310b" id13 -->
+  - Atlas 200I/500 A2 inference products, not exceeding 8.
+  <!-- end id13 -->
+  <!-- npu="310p" id14 -->
+  - Atlas inference products, not exceeding 8 on the AI Core.
+  <!-- end id14 -->
+  <!-- npu="310p" id15 -->
+  - Atlas inference products, not exceeding 8 on the Vector Core.
+  <!-- end id15 -->
+  <!-- npu="910" id16 -->
+  - Atlas training products, not exceeding 4.
+  <!-- end id16 -->
+    
+- The Tensor content allocated by the non-inplace API may contain random values.
+- For the non-inplace API, the depth template parameter of TQue needs to be set to a non-zero value. For the inplace API, the depth template parameter of TQue needs to be set to 0.
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 The non-inplace API returns a LocalTensor object, while the inplace API has no return value.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
--   Example 1
+- Example 1
 
     ```cpp
     // Allocate a tensor using AllocTensor.
@@ -146,7 +135,7 @@ The non-inplace API returns a LocalTensor object, while the inplace API has no r
     AscendC::LocalTensor<half> tensor1 = que.AllocTensor<half>(); // AllocTensor allocates a tensor of 1024 bytes.
     ```
 
--   Example 2
+- Example 2
 
     ```cpp
     // Example of a restricted scenario for consecutive use of AllocTensor:
@@ -191,7 +180,7 @@ The non-inplace API returns a LocalTensor object, while the inplace API has no r
     AscendC::LocalTensor<T> local3 = local1[offset2];
     ```
 
--   Example 3: inplace API
+- Example 3: inplace API
 
     ```cpp
     AscendC::TPipe pipe;

@@ -85,21 +85,21 @@ The following provides configuration examples for the following scenarios:
 
     As shown in [Figure 1 UB->L1 Buffer (VECIN/VECOUT->TSCM) copy illustration](#fig9329040132719), the process of copying from UB to GM and then to the L1 Buffer is illustrated: in the example, the data type is half, a single datablock (32 bytes) contains 16 half-type data elements, and A1\~A6, B1\~B6, and C1\~C6 in the source operand are the data to be copied.
 
-    - For the copy from UB-\>GM, the data storage format does not change and remains ND.
-        - **blockCount** is the number of consecutive transferred data blocks to be copied, set to 3.
-        - **blockLen** is the size of one consecutive transferred data block (in bytes), set to 6 \* 32 = 192.
-        - **srcStride** is the interval between adjacent contiguous data blocks of the source operand (the interval between the tail of the preceding data block and the head of the following data block). The physical location of the source operand is UB, and its unit is datablock. The two consecutive transferred data blocks (A1\~A6 and B1\~B6) are separated by 1 A7, so **srcStride** is set to 1.
-        - **dstStride** is the interval between adjacent contiguous data blocks of the destination operand (the interval between the tail of the preceding data block and the head of the following data block). The logical location of the destination operand is GM, and its unit is bytes. The two consecutive transferred data blocks (A1\~A6 and B1\~B6) are separated by 2 blank datablocks, so **dstStride** is set to 64 bytes.
+  - For the copy from UB-\>GM, the data storage format does not change and remains ND.
+    - **blockCount** is the number of consecutive transferred data blocks to be copied, set to 3.
+    - **blockLen** is the size of one consecutive transferred data block (in bytes), set to 6 \* 32 = 192.
+    - **srcStride** is the interval between adjacent contiguous data blocks of the source operand (the interval between the tail of the preceding data block and the head of the following data block). The physical location of the source operand is UB, and its unit is datablock. The two consecutive transferred data blocks (A1\~A6 and B1\~B6) are separated by 1 A7, so **srcStride** is set to 1.
+    - **dstStride** is the interval between adjacent contiguous data blocks of the destination operand (the interval between the tail of the preceding data block and the head of the following data block). The logical location of the destination operand is GM, and its unit is bytes. The two consecutive transferred data blocks (A1\~A6 and B1\~B6) are separated by 2 blank datablocks, so **dstStride** is set to 64 bytes.
 
-    - For the copy from GM-\>L1 Buffer, the data storage format is converted from ND to NZ.
-        - **ndNum** is fixed to 1, that is, A1\~A6, B1\~B6, and C1\~C6 are treated as a single ndMatrix;
-        - **nValue** is the number of rows in the ndMatrix, that is, 3 rows;
-        - **dValue** is the number of elements in one row of the ndMatrix, that is, 6 \* 16 = 96 elements;
-        - **srcNdMatrixStride** is the distance between adjacent ndMatrices. Since only one ndMatrix is involved, it can be set to 0;
-        - **srcDValue** indicates the number of elements between row x and row x+1 of the ndMatrix, such as the distance between A1 and B1, that is, 8 datablocks, 8 \* 16 = 128 elements;
-        - **dstNzC0Stride** is the number of datablocks between adjacent datablocks in the same row of src in the NZ matrix, such as the distance between A1 and A2, that is, 7 datablocks (A1 + blank + B1 + blank + C1 + blank \* 2);
-        - **dstNzNStride** is the number of datablocks between adjacent rows of the ndMatrix in src in the NZ matrix, such as the distance of A1\~B1, that is, 2 datablocks (A1 + blank);
-        - **dstNzMatrixStride** is the number of elements between adjacent NZ matrices. Since only one NZ matrix is involved, it can be set to 0.
+  - For the copy from GM-\>L1 Buffer, the data storage format is converted from ND to NZ.
+    - **ndNum** is fixed to 1, that is, A1\~A6, B1\~B6, and C1\~C6 are treated as a single ndMatrix;
+    - **nValue** is the number of rows in the ndMatrix, that is, 3 rows;
+    - **dValue** is the number of elements in one row of the ndMatrix, that is, 6 \* 16 = 96 elements;
+    - **srcNdMatrixStride** is the distance between adjacent ndMatrices. Since only one ndMatrix is involved, it can be set to 0;
+    - **srcDValue** indicates the number of elements between row x and row x+1 of the ndMatrix, such as the distance between A1 and B1, that is, 8 datablocks, 8 \* 16 = 128 elements;
+    - **dstNzC0Stride** is the number of datablocks between adjacent datablocks in the same row of src in the NZ matrix, such as the distance between A1 and A2, that is, 7 datablocks (A1 + blank + B1 + blank + C1 + blank \* 2);
+    - **dstNzNStride** is the number of datablocks between adjacent rows of the ndMatrix in src in the NZ matrix, such as the distance of A1\~B1, that is, 2 datablocks (A1 + blank);
+    - **dstNzMatrixStride** is the number of elements between adjacent NZ matrices. Since only one NZ matrix is involved, it can be set to 0.
 
     **Figure 1** UB->L1 Buffer (VECIN/VECOUT->TSCM) copy illustration<a name="fig9329040132719"></a>  
 

@@ -1,6 +1,6 @@
 # asc_half2bfloat16
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.789101+00:00 pushedAt=2026-11-16T02:10:56.130Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:14:09.870Z pushedAt=2026-12-28T11:33:30.871Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-Converts each `half` element in `src` that participates in the computation to the `bfloat16_t` type according to `mask`, and writes the results to `dst`.
+Converts each `half` type element in `src` that participates in the computation to the `bfloat16_t` type according to `mask`, and writes the result to `dst`.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -42,14 +42,14 @@ __simd_callee__ inline void asc_half2bfloat16_<round_mode>(vector_bfloat16_t& ds
                                                            vector_half src,
                                                            vector_bool mask)
 
-// Return the result through the function return value (placeholder form).
+// Return the result through the function returns (placeholder form).
 __simd_callee__ inline vector_bfloat16_t asc_half2bfloat16_<round_mode>(vector_half src,
                                                                         vector_bool mask)
 ```
 
-**The placeholders are described as follows:** `<round_mode>` supports `rd` (FLOOR), `rn` (RINT), `rna` (ROUND), `ru` (CEIL), and `rz` (TRUNC).
+**The placeholder is described as follows:** `<round_mode>` supports `rd` (FLOOR), `rn` (RINT), `rna` (ROUND), `ru` (CEIL), and `rz` (TRUNC).
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Output the result through a reference parameter.
@@ -57,39 +57,39 @@ __simd_callee__ inline void asc_half2bfloat16_rna(vector_bfloat16_t& dst,
                                                   vector_half src,
                                                   vector_bool mask)
 
-// Return the result through the function return value.
+// Return the result through the function returns.
 __simd_callee__ inline vector_bfloat16_t asc_half2bfloat16_rna(vector_half src,
                                                                vector_bool mask)
 ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask | Input | Mask register, used to control whether each element participates in the computation. When the bit in `mask` corresponding to an element is 1, the element participates in the computation; when it is 0, the element does not participate in the computation. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the function return value returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs the result through a reference parameter has no return value.
+- The function prototype that outputs the result through the function returns returns the computation result, and the return value type is the same as the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- When the `mask` bit is 0, the corresponding element in `dst` is set to 0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -123,23 +123,23 @@ bool CompareData(const std::vector<T>& actual, const std::vector<T>& expected, d
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 260;
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to compute the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up by the per-round processing capacity to ensure that tail blocks of non-integral register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void Convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint8_t);
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

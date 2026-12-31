@@ -1,6 +1,6 @@
 # asc_set_cmp_mask
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.763848+00:00 pushedAt=2026-11-16T02:10:58.460Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:27:29.143Z pushedAt=2026-12-28T11:33:31.024Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_compare.h"`.
 
-Sets the Mask used for selection in the [asc_select](../vector_permute_sel/asc_select.md) operation.
+Sets the selection mask for the [asc_select](../vector_permute_sel/asc_select.md) operation.
 
 ## Prototype
 
@@ -40,11 +40,11 @@ __aicore__ inline void asc_set_cmp_mask(__ubuf__ void* sel_mask)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |
-|sel_mask|Input|Start address of the Mask used for selection.|
+|sel_mask|Input|Start address of the selection mask.|
 
 ## Return Value
 

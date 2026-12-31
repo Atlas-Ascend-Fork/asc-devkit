@@ -6,13 +6,13 @@
 
 This case demonstrates the performance improvement achieved by using the Matmul advanced API for cube multiplication and enabling IBShare for cube B in a cube multiplication operator scenario. The IBShare feature reduces redundant MTE2 data movement overhead and improves operator performance by sharing the same cube A or cube B data on the L1 Buffer. This feature supports enabling IBShare for either cube A or cube B, and also supports enabling IBShare for both cube A and cube B simultaneously.
 
--   Scenarios for enabling IBShare
+- Scenarios for enabling IBShare
 
     In the MIX scenario (which includes both cube computation and vector computation), the GM addresses of cube A or cube B of multiple AIVs are the same, and cube A or cube B reused by multiple AIVs is fully loaded on the L1 Buffer.
 
--   Constraints for enabling IBShare
-    -   When IBShare is enabled for both cube A and cube B, cube A and cube B of other Matmul objects in the same operator must also have IBShare enabled simultaneously.
-    -   When IBShare is enabled for both cube A and cube B, only the **IterateAll** API is supported for obtaining the cube computation result, and the result can only be output to Global Memory.
+- Constraints for enabling IBShare
+  - When IBShare is enabled for both cube A and cube B, cube A and cube B of other Matmul objects in the same operator must also have IBShare enabled simultaneously.
+  - When IBShare is enabled for both cube A and cube B, only the **IterateAll** API is supported for obtaining the cube computation result, and the result can only be output to Global Memory.
 
 The operator specifications in this case are as follows:
 
@@ -51,10 +51,10 @@ The operator specifications in this case are as follows:
 
 The AI processor used in this case has 20 cores in total, each containing one AIC core and two AIV cores. Because the input shape is small, this case uses a single core as an example. Referring to the use of the **SetDim** API in MIX mode, the number of cores participating in the computation is set to 2 in the tiling program. The tiling parameters are as follows:
 
--   Original shape: M=64, N=256, K=384.
--   Single-core shape: singleCoreM=32, singleCoreN=256, singleCoreK=384. Cube A is split into two halves, one processed on AIV0 and the other on AIV1. AIV0 and AIV1 use the same cube B data.
--   Base block shape: baseM=32, baseN=256, baseK=64.
--   L1 cache-related tiling parameters: stepM=1, stepN=1, stepKa=6, stepKb=6.
+- Original shape: M=64, N=256, K=384.
+- Single-core shape: singleCoreM=32, singleCoreN=256, singleCoreK=384. Cube A is split into two halves, one processed on AIV0 and the other on AIV1. AIV0 and AIV1 use the same cube B data.
+- Base block shape: baseM=32, baseN=256, baseK=64.
+- L1 cache-related tiling parameters: stepM=1, stepN=1, stepKa=6, stepKb=6.
 
 ## Obtaining Performance Data<a name="section851404010469"></a>
 
@@ -62,11 +62,11 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section221431704714"></a>
 
--   The pipeline diagram before optimization is as follows. The IBShare template is not enabled, and the Norm template is used by default. The black box marks the MTE2 movement pipeline initiated by AIV0: MTE2 performs 12 movements in total, of which cube A is moved 6 times (stepM\*stepKa=6) and cube B is moved 6 times (stepN\*stepKb=6). The red box marks the MTE2 movement pipeline initiated by AIV1, which is basically the same as that of AIV0. In this case, because cube B data used by AIV1 is the same as that used by AIV0, and singleCoreN=baseN\*stepN, singleCoreK=baseK\*stepKb, that is, cube B can be fully loaded into L1. Consider caching cube B data in the L1 Buffer after AIV0 moves cube B into the L1 Buffer, so that AIV1 can reuse it, thereby saving the repeated MTE2 movement overhead of cube B.
+- The pipeline diagram before optimization is as follows. The IBShare template is not enabled, and the Norm template is used by default. The black box marks the MTE2 movement pipeline initiated by AIV0: MTE2 performs 12 movements in total, of which cube A is moved 6 times (stepM\*stepKa=6) and cube B is moved 6 times (stepN\*stepKb=6). The red box marks the MTE2 movement pipeline initiated by AIV1, which is basically the same as that of AIV0. In this case, because cube B data used by AIV1 is the same as that used by AIV0, and singleCoreN=baseN\*stepN, singleCoreK=baseK\*stepKb, that is, cube B can be fully loaded into L1. Consider caching cube B data in the L1 Buffer after AIV0 moves cube B into the L1 Buffer, so that AIV1 can reuse it, thereby saving the repeated MTE2 movement overhead of cube B.
 
     ![](../../../figures/image_0000002404199037.png)
 
--   The Profiling data before optimization is as follows. The **aic\_time** in column C is 10.29 us, and the **aic\_mte2\_time** in column K is 5.56 us.
+- The Profiling data before optimization is as follows. The **aic\_time** in column C is 10.29 us, and the **aic\_mte2\_time** in column K is 5.56 us.
 
     ![](../../../figures/image_0000002411076626.png)
 
@@ -84,9 +84,9 @@ The following figure shows the Matmul computation pipeline diagram when the IBSh
 
 For a complete example of enabling the IBShare template to share cube B through the Matmul API, see [Example of Enabling IBShare for Cube B Only](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_ibshareB). The main steps for enabling IBShare are as follows:
 
-1.  Create a Matmul object.
+1. Create a Matmul object.
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
     
@@ -99,11 +99,11 @@ For a complete example of enabling the IBShare template to share cube B through 
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section19022397498"></a>
 
--   The optimized pipeline diagram is as follows. The MTE2 movement pipeline initiated by AIV0, marked by the black box, is the same as before optimization. The MTE2 movement pipeline initiated by AIV1, marked by the red box, is reduced from a total of 12 MTE2 data movements for cubes A and B before optimization to only 6 MTE2 data movements for cube A, eliminating the overhead of 6 MTE2 data movements for cube B.
+- The optimized pipeline diagram is as follows. The MTE2 movement pipeline initiated by AIV0, marked by the black box, is the same as before optimization. The MTE2 movement pipeline initiated by AIV1, marked by the red box, is reduced from a total of 12 MTE2 data movements for cubes A and B before optimization to only 6 MTE2 data movements for cube A, eliminating the overhead of 6 MTE2 data movements for cube B.
 
     ![](../../../figures/image_0000002404200417.png)
 
--   The optimized Profiling data is as follows. The value in column C, **aic\_time**, is 9.93 us, an improvement of 3.55% over the 10.29 us before optimization. The value in column K, **aic\_mte2\_time**, is 4.71 us, an improvement of 15.46% over the 5.56 us before optimization.
+- The optimized Profiling data is as follows. The value in column C, **aic\_time**, is 9.93 us, an improvement of 3.55% over the 10.29 us before optimization. The value in column K, **aic\_mte2\_time**, is 4.71 us, an improvement of 15.46% over the 5.56 us before optimization.
 
     ![](../../../figures/image_0000002444817149.png)
 

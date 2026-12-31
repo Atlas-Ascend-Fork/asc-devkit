@@ -1,15 +1,15 @@
 # 2201 to 3510 Architecture Changes<a name="ZH-CN_TOPIC_0000002503428217"></a>
 
-<!-- md-trans-meta sourceCommit=ca3b72f6b4f376702407e982cf2cc174087341f5 translatedAt=2026-11-09T10:22:42.188Z pushedAt=2026-11-19T06:32:19.686Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:32:57.099Z pushedAt=2026-12-28T11:32:46.784Z nl=2 -->
 
 The architecture diagram of [NPU architecture version 3510](../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch) is shown in [Figure 1](#fig1097417534526). Overall, the 3510 architecture adds the following features:
 
--   Multiple data paths are added.
--   The number of AI Cores is increased.
--   The Unified Buffer (UB) capacity is increased.
--   The SSBuffer intra-core storage unit is added, which supports access by AIC cores and AIV cores through scalar.
--   On the basis of SIMD programming, SIMT programming and mixed SIMD and SIMT programming are supported.
--   AIV cores adopt the Regbase architecture. Compared with the Membase architecture of [NPU architecture version 2201](../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch), the Regbase architecture allows direct operations on the vector registers of the chip, achieving greater flexibility and better performance.
+- Multiple data paths are added.
+- The number of AI Cores is increased.
+- The Unified Buffer (UB) capacity is increased.
+- The SSBuffer intra-core storage unit is added, which supports access by AIC cores and AIV cores through scalar.
+- On the basis of SIMD programming, SIMT programming and mixed SIMD and SIMT programming are supported.
+- AIV cores adopt the Regbase architecture. Compared with the Membase architecture of [NPU architecture version 2201](../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch), the Regbase architecture allows direct operations on the vector registers of the chip, achieving greater flexibility and better performance.
 
 **Figure 1**  3510 architecture diagram<a name="fig1097417534526"></a>  
 ![](../../figures/npu_3510_hw_arch.png "Hardware architecture")
@@ -28,7 +28,7 @@ Specifically, the major changes in the 3510 architecture are listed in the follo
     | The ND-DMA instruction is added. | The capability of the DataCopy data movement API is extended. Compared with the base data movement API, the dimension information and stride of the data to be moved in can be configured more flexibly. For usage, see [DataCopy (GMToUB multi-dimensional data movement NDDMA)](../../../api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA.md). | DataCopy |
     | The unidirectional data path from L0C Buffer to UB is added. | Data can be moved directly from L0C Buffer to UB without first moving from L0C Buffer to GM and then from GM to UB. For usage, see [Fixpipe (L0C to GM data movement)](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md). | Fixpipe |
     | The LoadData movement instruction is extended. | Data movement in MicroScaling (MX) scenarios is added. For usage, see [LoadData](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md). | LoadData |
-    | The DN fractal is added, and transpose is no longer supported for L1Buffer to L0A Buffer. | For the new feature, see [LoadDataWithTranspose](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose.md). | LoadDataWithTranspose |
+    | The DN fractal is added, and transpose is no longer supported for L1 Buffer to L0A Buffer. | For the new feature, see [LoadDataWithTranspose](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose.md). | LoadDataWithTranspose |
     | Fixpipe adds NZ2DN in-path conversion (implementing in-path conversion from NZ to DN data format). | For usage, see [Fixpipe (L0C to GM data movement)](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md). | Fixpipe |
     | The DataCopy movement dimension is enhanced. | DataCopy supports loop-mode movement on the paths between L1 Buffer and GM, and between GM and UB. For usage, see [SetLoopModePara](../../../api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/SetLoopModePara.md). | DataCopy |
     | In the 3510 architecture version, the hardware instructions related to L0A Buffer and L0B Buffer initialization are deleted. | Use the base API [Fill](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/Fill.md) to initialize the LocalTensor at a specific storage location to a specific value. Direct initialization of LocalTensor on L0A Buffer and L0B Buffer is not supported. | Fill |
@@ -53,7 +53,6 @@ Specifically, the major changes in the 3510 architecture are listed in the follo
     |----------|------------|---------------|
     | The boundary value setting of the L1 Buffer space is deleted. | In the 3510 architecture, the hardware deletes the registers related to the L1 Buffer boundary value setting, and the **SetLoadDataBoundary** API is no longer supported. For details, see [Basic API migration guide](./2201_to_3510_guide/basic_api_migration.md). | SetLoadDataBoundary |
     | The UB structure changes. For comparison between the UB structure of the 2201 architecture and that of the 3510 architecture, see [bank structure comparison](../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md). | In the 2201 architecture, UB is divided into 16 bank groups, each bank group contains 3 banks, and each bank is 4 KB in size. In the 3510 architecture, UB is divided into 8 bank groups, each bank group contains 2 banks, and each bank is 16 KB in size. If a UB conflict occurs, developers can refer to [avoiding UB bank conflicts](../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md) to resolve the UB conflict. | / |
-
 
 - Synchronization
 

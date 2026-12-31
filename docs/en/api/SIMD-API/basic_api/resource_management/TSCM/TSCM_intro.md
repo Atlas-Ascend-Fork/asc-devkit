@@ -1,6 +1,6 @@
 # TSCM Introduction<a name="ZH-CN_TOPIC_0000002161314637"></a>
 
-<!-- md-trans-meta sourceCommit=b5af9c3c096d05d4b5351438b866f2318efe6aca translatedAt=2026-11-05T04:39:40.584Z pushedAt=2026-11-18T01:25:31.086Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:23:45.547Z pushedAt=2026-12-29T08:12:46.037Z nl=2 -->
 
 Vector and Cube complete inter-task communication and synchronization through queues. TSCM is a data structure used to manage queue-related operations and resources when the destination of the data path is at the TSCM Position. TSCM, TQueBind, and TQue are structures of the same type. TSCM is defined as follows:
 
@@ -9,7 +9,7 @@ template <TPosition pos, int32_t depth, auto mask = 0>
 using TSCM = TQueBind<pos, TPosition::TSCM, depth, mask>;
 ```
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table1550165916920"></a>
 <table><thead align="left"><tr id="row115015591391"><th class="cellrowborder" valign="top" width="13.63%" id="mcps1.2.3.1.1"><p id="p12501159099"><a name="p12501159099"></a><a name="p12501159099"></a>Parameter</p>
@@ -65,14 +65,15 @@ que.FreeTensor(a2);</pre>
 </tbody>
 </table>
 
-> [!NOTE]Description 
->-   TSCM is defined via using as an alias for TQueBind when the destination address is the TSCM Position.
->    -   The AllocTensor/EnQue/DeQue/FreeTensor APIs are supported. You must strictly follow the operations in AllocTensor->EnQue->DeQue->FreeTensor to execute the complete lifecycle, and use them in pairs.
->    -   However, TSCM does not need to support all APIs of TQueBind. VacantInQue/HasTensorInQue/GetTensorCountInQue/HasIdleBuffer are not supported.
->Because the Buffer allocated by TSCM stores the synchronization event eventID, and this structure is used together with Cube high-level APIs (such as the Matmul high-level API, in macro function call mode), the number of TSCM Buffers on the same TPosition is related to the hardware synchronization event eventID and the number of Matmul objects.
->    **The sum of the number of Buffer blocks initiated from the Unified Buffer (UB, VECIN) for the L1 Buffer (TSCM) and the number of Matmul objects is at most 10.**
->    **Applying for a TSCM Buffer that exceeds the specification limit is not allowed. Exceeding the specification may cause undefined behavior.**
->-   The internal implementation of the L1 Buffer (TSCM) queue initiated from UB occupies the inter-core synchronization flagId. If it is used together with CrossCoreSetFlag/CrossCoreWaitFlag, avoid flagId conflicts. For details, see [Inter-Core Synchronization flagId Usage](../../sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage).
+> [!NOTE] Note 
+>
+> - TSCM is defined as an alias of TQueBind when the destination address is TSCM Position by using the using keyword.
+> - The AllocTensor/EnQue/DeQue/FreeTensor APIs are supported. The complete lifecycle must be executed strictly in the order of AllocTensor-\>EnQue-\>DeQue-\>FreeTensor, and the APIs must be used in pairs.
+> - However, TSCM does not need to support all APIs of TQueBind. VacantInQue/HasTensorInQue/GetTensorCountInQue/HasIdleBuffer are not supported.
+> - Because the Buffer allocated by TSCM stores the synchronization event eventID, and this structure is used together with Cube high-level APIs such as the Matmul high-level API in the macro function call mode \), the number of TSCM Buffers on the same TPosition is related to the hardware synchronization event eventID and the number of Matmul objects.
+>    **The sum of the number of Buffer blocks initiated from the Unified Buffer (UB, VECIN) by the L1 Buffer (TSCM) and the number of Matmul objects is at most 10.**
+>    **Applying for TSCM Buffers beyond the specification limit is not allowed, as exceeding the specification may cause undefined behavior.**
+> - The internal implementation of the L1 Buffer (TSCM) queue initiated from the UB occupies the inter-core synchronization flagId. If it is used together with CrossCoreSetFlag/CrossCoreWaitFlag, avoid flagId conflicts. For details, see [Inter-core Synchronization flagId Usage](../../sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage).
 
 The following is a simple usage example:
 

@@ -1,6 +1,6 @@
 # BroadCastVecToMM\(ISASI\)<a name="ZH-CN_TOPIC_0000001860143713"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:52:08.180Z pushedAt=2026-11-18T01:25:06.677Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T04:09:03.192Z pushedAt=2026-12-28T11:34:27.247Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -62,15 +62,17 @@ __aicore__ inline void BroadCastVecToMM(const LocalTensor<T> &dst, const LocalTe
 | srcGap | Input | Source operand, the gap between adjacent contiguous data blocks (the gap between the end of the preceding data block and the start of the following data block). Unit: datablock (32 bytes). |
 | dstGap | Input | Destination operand, the gap between adjacent contiguous data blocks (the gap between the end of the preceding data block and the start of the following data block). Unit: 256 elements. |
 
+<!-- npu="310p" id8 -->
 ## Data Types
 
 Atlas inference products AI Core: the supported data types are half, int32_t, and float.
+<!-- end id8 -->
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 In this example, the input bias has a shape of \[1, 32\], and the output c has a shape of \[32, 32\], in Nz format. The example diagram is as follows:
 

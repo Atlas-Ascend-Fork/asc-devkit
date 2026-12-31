@@ -1,6 +1,6 @@
 # Fill<a name="ZH-CN_TOPIC_0000001834660669"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T04:02:28.318Z pushedAt=2026-11-18T01:25:06.748Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:28:09.176Z pushedAt=2026-12-28T11:34:27.273Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/Fill_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -90,40 +84,41 @@ __aicore__ inline void Fill(const LocalTensor<T>& dst, const InitConstValueParam
 <!-- npu="A3" id13 -->Atlas A3 products support the following data types: int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id13 --><br>
 <!-- npu="310b" id14 -->Atlas 200I/500 A2 inference products support the following data types: int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id14 --><br>
 <!-- npu="950" id15 -->Ascend 950PR&950DT products support the following data types: int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id15 --><br>
-<!-- npu="x90" id16 -->Kirin X90 processor products support the following data types: int8_t, half.<!-- end id16 --><br>
-<!-- npu="9030" id17 -->Kirin 9030 processor products support the following data types: half.<!-- end id17 -->
-
+<br>
+<br>
+<br>
+<br>
 ## Return Value
 
 None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - When the destination operand is in L0A Buffer/L0B Buffer, the instruction occupies the PIPE\_MTE1 pipeline, and the destination operand address must be 512-byte aligned. When the destination operand is in L1 Buffer, the instruction occupies the PIPE\_MTE2 pipeline, and the destination address must be 32-byte aligned.
 - When **repeatTimes** is 0 or **blockNum** is 0, the instruction performs no operation.
 - Different models support different configurable parameters when setting the **InitConstValueParams** parameter.
-    - In the scenario where only the iteration count and initialization value can be configured, other parameter configurations are invalid. Each iteration processes a fixed amount of data (512 bytes), with no interval between iterations.
-    - In the scenario where all parameters can be configured, the iteration count, initialization value, number of data blocks processed per iteration, and interval between iterations are supported.
-    <!-- npu="910,310p" id21 -->
-    - In particular, for the following models, only the iteration count and initialization value can be configured.
+  - In the scenario where only the iteration count and initialization value can be configured, other parameter configurations are invalid. Each iteration processes a fixed amount of data (512 bytes), with no interval between iterations.
+  - In the scenario where all parameters can be configured, the iteration count, initialization value, number of data blocks processed per iteration, and interval between iterations are supported.
+  <!-- npu="910,310p" id21 -->
+  - In particular, for the following models, only the iteration count and initialization value can be configured.
         
-        <!-- npu="910" id18 -->
-        - Atlas training products.
-        <!-- end id18 -->
-        <!-- npu="310p" id19 -->
-        - Atlas inference products AI Core.
-        <!-- end id19 -->
-    <!-- end id21 -->
+    <!-- npu="910" id18 -->
+    - Atlas training products.
+    <!-- end id18 -->
+    <!-- npu="310p" id19 -->
+    - Atlas inference products AI Core.
+    <!-- end id19 -->
+  <!-- end id21 -->
 
 - Supported physical storage locations: L1 Buffer (TPosition: A1/B1), L0A Buffer (TPosition: A2), and L0B Buffer (TPosition: B2).
-    <!-- npu="950" id20 -->
-    - Specifically for the Ascend 950PR&950DT products, the supported physical storage location is: L1 Buffer (TPosition: A1/B1).
-    <!-- end id20 -->
-    - If the physical storage location is L1 Buffer (TPosition: A1/B1), the start address must be 32B-aligned.
-    - If the physical storage location is L0A Buffer (TPosition: A2) or L0B Buffer (TPosition: B2), the start address must be 512B-aligned.
+  <!-- npu="950" id20 -->
+  - Specifically for the Ascend 950PR&950DT products, the supported physical storage location is: L1 Buffer (TPosition: A1/B1).
+  <!-- end id20 -->
+  - If the physical storage location is L1 Buffer (TPosition: A1/B1), the start address must be 32B-aligned.
+  - If the physical storage location is L0A Buffer (TPosition: A2) or L0B Buffer (TPosition: B2), the start address must be 512B-aligned.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 uint32_t mLength = 16;

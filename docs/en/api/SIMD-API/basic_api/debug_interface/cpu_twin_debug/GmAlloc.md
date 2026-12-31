@@ -1,6 +1,6 @@
 # GmAlloc<a name="ZH-CN_TOPIC_0000002044684566"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T05:44:32.586Z pushedAt=2026-11-18T01:25:06.943Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:47:39.256Z pushedAt=2026-12-28T11:34:27.307Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,19 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/debug_interface/cpu_twin_debug/GmAlloc_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000001963639306_zh-cn_topic_0000001541764188_section259105813316"></a>
 
 The header file path is `"tools/cpudebug/include/stub_def.h"`.
 
-Used to create shared memory when performing CPU-side execution verification of the kernel function (Kernel): creates a shared file in the /tmp directory and returns the mapping pointer of the file.
+Used to create shared memory when performing CPU-side execution verification of the kernel function: creates a shared file in the /tmp directory and returns the mapping pointer of the file.
 
 ## Prototype<a name="zh-cn_topic_0000001963639306_zh-cn_topic_0000001541764188_section2067518173415"></a>
 
@@ -63,7 +57,7 @@ Returns the base address of the shared memory space.
 - This API generates temporary files in the /tmp directory of the system, so sufficient disk space is required to generate shared memory properly.
 - It must be used together with [GmFree](GmFree.md) for release.
 
-## Example<a name="zh-cn_topic_0000001963639306_zh-cn_topic_0000001541764188_section82241477610"></a>
+## Examples<a name="zh-cn_topic_0000001963639306_zh-cn_topic_0000001541764188_section82241477610"></a>
 
 ```cpp
 uint32_t numBlocks = 8;    // Total number of cores.

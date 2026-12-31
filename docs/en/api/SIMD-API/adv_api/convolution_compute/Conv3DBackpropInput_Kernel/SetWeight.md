@@ -31,7 +31,7 @@ Sets the input matrix Weight for convolution backward computation.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetWeight(const AscendC::GlobalTensor<SrcT>& weight)
 ```
 
@@ -53,7 +53,7 @@ None
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropInputTilingData* tilingData;
 // ...Initialize tilingData.
 ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;

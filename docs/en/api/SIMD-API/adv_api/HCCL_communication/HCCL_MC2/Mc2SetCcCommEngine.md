@@ -46,12 +46,12 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2SetCcCommEngine(void*
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates that the setting failed, for example, the parameter is a null pointer or the communication engine is not supported.
+- 0 indicates success.
+- A non-zero value indicates that the setting failed, for example, the parameter is a null pointer or the communication engine is not supported.
 
 ## Constraints
 
--   Currently, only the three communication engine values above are supported. Other values return an error.
+- Currently, only the three communication engine values above are supported. Other values return an error.
 
 ## Examples
 

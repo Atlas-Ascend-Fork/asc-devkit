@@ -1,6 +1,6 @@
 # ShiftLeft (Left Shift Count as Tensor)<a name="ZH-CN_TOPIC_0000002158548560"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:38:43.717Z pushedAt=2026-11-18T01:25:07.150Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:59:30.504Z pushedAt=2026-12-29T08:12:46.004Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,8 +31,8 @@
 
 Performs a left shift operation on each element in the source operand. Depending on the data type of the source operand, the left shift operation falls into the following two cases:
 
--   When the data type is an unsigned type: a logical left shift is performed. A logical left shift moves the entire binary number to the left by the specified number of bits, discarding the most significant bit and filling the least significant bit with 0. For example, after the binary number 1010101010101010 (uint16\_t type) is logically shifted left by 1 bit, the result is 0101010101010100.
--   When the data type is a signed type: an arithmetic left shift is performed. An arithmetic left shift moves the entire binary number to the left by the specified number of bits, discarding the most significant bit (the sign bit is discarded) and filling the least significant bit with 0. For example, after the binary number 1010101010101010 (int16\_t type) is arithmetically shifted left by 1 bit, the result is 0101010101010100; after it is arithmetically shifted left by 3 bits, the result is 0101010101010000.
+- When the data type is an unsigned type: a logical left shift is performed. A logical left shift moves the entire binary number to the left by the specified number of bits, discarding the most significant bit and filling the least significant bit with 0. For example, after the binary number 1010101010101010 (uint16\_t type) is logically shifted left by 1 bit, the result is 0101010101010100.
+- When the data type is a signed type: an arithmetic left shift is performed. An arithmetic left shift moves the entire binary number to the left by the specified number of bits, discarding the most significant bit (the sign bit is discarded) and filling the least significant bit with 0. For example, after the binary number 1010101010101010 (int16\_t type) is arithmetically shifted left by 1 bit, the result is 0101010101010100; after it is arithmetically shifted left by 3 bits, the result is 0101010101010000.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -43,7 +43,7 @@ __aicore__ inline void ShiftLeft(const LocalTensor<T>& dst, const LocalTensor<T>
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -72,10 +72,10 @@ None
 
 ## Constraints<a name="section15109150164412"></a>
 
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
--   For a logical shift (unsigned data type), if the shift amount is greater than the data type bit width, the output is 0.
--   For an arithmetic shift (signed data type), if src0 is less than 0, src1 is less than 0, and the shift amount is greater than the data type bit width, the output is -1; if src0 is greater than 0 and the shift amount is greater than the data type bit width, the output is 0.
+- For a logical shift (unsigned data type), if the shift amount is greater than the data type bit width, the output is 0.
+- For an arithmetic shift (signed data type), if src0 is less than 0, src1 is less than 0, and the shift amount is greater than the data type bit width, the output is -1; if src0 is greater than 0 and the shift amount is greater than the data type bit width, the output is 0.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftLeft_shift_amount_tensor_res.md#id3 -->
 
 ## Examples<a name="section132384819392"></a>

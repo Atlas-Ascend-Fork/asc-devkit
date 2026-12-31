@@ -1,6 +1,6 @@
 # asc_repeat_reduce_max
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.022153+00:00 pushedAt=2026-11-16T02:10:59.299Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:41:00.499Z pushedAt=2026-12-28T11:33:31.066Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_reduce.h"`.
 
-Computes the maximum value of all elements within each Repeat, as well as the index of the first maximum element within the current Repeat. One Repeat computation processes 256 bytes.
+Computes the maximum value of all elements in each Repeat and the index of the first maximum value element within the current Repeat. One Repeat computes 256 bytes.
 
-index_value API: Indicates that the index is in the lower half, and the return result storage order is [index, value]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
-value_index API: Indicates that the value is in the lower half, and the return result storage order is [value, index]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
-only_value API: Indicates that only the extreme value is returned, and the return result storage order is [value].
-only_index API: Indicates that only the index of the extreme value is returned, and the return result storage order is [index]. The index data type is fixed to uint32.
+index_value API: Indicates that index is in the lower half, and the returned result is stored in the order [index, value]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
+value_index API: Indicates that value is in the lower half, and the returned result is stored in the order [value, index]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
+only_value API: Indicates that only the maximum value is returned, and the returned result is stored in the order [value].
+only_index API: Indicates that only the maximum value index is returned, and the returned result is stored in the order [index]. The index data type is fixed to uint32.
 
-After executing this API, you can continue to execute [asc_get_reduce_max_cnt](asc_get_reduce_max_cnt.md) to obtain the maximum value across all repeats and the index of the first maximum value.
+After this API is executed, [asc_get_reduce_max_cnt](asc_get_reduce_max_cnt.md) can be executed to obtain the maximum value across all repeats and the index of the first maximum value.
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_repeat_reduce_max_index_value(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
@@ -54,7 +54,7 @@ After executing this API, you can continue to execute [asc_get_reduce_max_cnt](a
     __aicore__ inline void asc_repeat_reduce_max_only_index(__ubuf__ float* dst, __ubuf__ float* src, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_repeat_reduce_max_index_value(__ubuf__ half* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_repeat_stride, uint16_t src_block_stride, uint16_t src_repeat_stride)
@@ -69,17 +69,17 @@ After executing this API, you can continue to execute [asc_get_reduce_max_cnt](a
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |----|-----|-----|
-| dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| dst | Output | Starting address of the destination operand (vector). |
+| src  | Input | Starting address of the source operand (vector). |
+| count | Input | Number of elements participating in computation. |
 | repeat | Input | Number of iterations.|
-| dst_repeat_stride | Input | Address stride between adjacent iterations of the destination operand, in units of the length computed by one repeat, as follows:<br>When both the extreme value and index are returned, if the output data type is T, the unit is sizeof(T)*2.<br>When only the extreme value is returned and the input type is T, the unit is sizeof(T).<br>When only the index is returned, the unit is 4 bytes (sizeof(uint32)).|
-| src_block_stride | Input | Address stride between different DataBlocks of the source operand within a single iteration.|
-| src_repeat_stride | Input | Address stride of the same DataBlock of the source operand between adjacent iterations.|
+| dst_repeat_stride | Input | Address stride between adjacent iterations of the destination operand, in units of the length computed by one repeat, as follows:<br>When both the maximum value and index are returned, if the output data type is T, the unit is sizeof(T)*2.<br>When only the maximum value is returned and the input type is T, the unit is sizeof(T).<br>When only the index is returned, the unit is 4 bytes (sizeof(uint32)).|
+| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand.|
+| src_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the source operand.|
 
 ## Return Value
 
@@ -91,23 +91,23 @@ PIPE_V
 
 ## Constraints
 
-- The index data in the output is stored according to the data type of dst. For example, the index data of a float output should be uint32, so when reading it, the float must be reinterpreted as uint32.
+- The index data in the output is stored according to the data type of dst. For example, the index data of a float output should be uint32, so the float must be reinterpreted as uint32 when read.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start address of dst requires 4-byte alignment when the input type is half, and 8-byte alignment when the input type is float.
-- The start address of src must be 32-byte aligned.
+- The starting address of dst requires 4-byte alignment when the input type is half and 8-byte alignment when the input type is float.
+- The starting address of src requires 32-byte alignment.
 
 ## Examples
 
 ```cpp
-// Example: Compute the maximum value and index of 256 half values in 2 iterations, producing 2 groups of value_index.
+// Compute the maximum value and index of 256 half elements in two iterations, producing two value_index groups.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 constexpr uint32_t dst_length = 4;
 __ubuf__ half dst[dst_length];
 
-// When using the high-dimensional slicing computation API, set the mask.
+// Use the high-dimensional slicing computation API, which requires setting the mask.
 asc_set_mask_norm();
-asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements in each iteration to participate in the computation.
+asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements in each iteration to participate in computation.
 
 uint8_t repeat = 2;
 // The unit is sizeof(half)*2 = 4 bytes, stored contiguously.
@@ -119,8 +119,8 @@ asc_repeat_reduce_max_value_index(dst, src, repeat, dst_repeat_stride, src_block
 
 Result example:
 
-```
+```text
 Input data src: [1, 2, 3, ..., 128, 129, ..., 256]
 Output data dst: [128, 7.6e-6, 256, 7.6e-6]
-Output description: The binary representation of the half value 7.6e-6 is 0x007F. When reinterpreted as uint32, it is the maximum value index 127.
+Output description: The binary representation of the half value 7.6e-6 is 0x007F, which is the maximum value index 127 when reinterpreted as uint32.
 ```

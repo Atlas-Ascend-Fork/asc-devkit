@@ -1,6 +1,6 @@
 # LogicalXor
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:16:04.732Z pushedAt=2026-11-18T08:54:29.593Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-12-09T03:21:31.952Z pushedAt=2026-12-28T11:34:27.153Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ Performs element-wise logical XOR operation. When the input data type is not boo
 
 ## Prototype
 
-```
+```cpp
 template <const LogicalXorConfig& config = DEFAULT_LOGICAL_XOR_CONFIG, typename T, typename U>
 __aicore__ inline void LogicalXor(const LocalTensor<T>& dst, const LocalTensor<U>& src0, const LocalTensor<U>& src1, const uint32_t count)
 ```
@@ -48,7 +48,7 @@ __aicore__ inline void LogicalXor(const LocalTensor<T>& dst, const LocalTensor<U
 | T | Data type of the destination operand. Supported data type: bool. |
 | U | Data type of the source operands. Supported data types: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t. |
 
-```
+```cpp
 struct LogicalXorConfig {
     bool isReuseSource;
 };
@@ -68,12 +68,12 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<uint32_t> src0, src1;
 AscendC::LocalTensor<bool> dst;
 uint32_t count = 512; // Number of elements involved in the computation.
@@ -82,7 +82,7 @@ AscendC::LogicalXor(dst, src0, src1, count);
 
 The result is as follows:
 
-```
+```text
 Input data (src0):
 [-4, 4, 1, -8, 0, ... 3]
 Input data (src1):

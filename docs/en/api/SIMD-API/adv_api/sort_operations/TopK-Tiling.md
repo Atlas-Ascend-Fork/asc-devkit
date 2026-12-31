@@ -10,12 +10,12 @@ Ascend C provides the TopK Tiling API to help you obtain the tiling parameters r
 
 Obtaining tiling parameters mainly involves the following two steps:
 
-1.  Obtain the minimum and maximum temporary space sizes required for TopK API computation. Note that this step is not mandatory; it only serves as a reference for reasonably allocating computation space.
-2.  Obtain the tiling parameters required by the TopK kernel-side API.
+1. Obtain the minimum and maximum temporary space sizes required for TopK API computation. Note that this step is not mandatory; it only serves as a reference for reasonably allocating computation space.
+2. Obtain the tiling parameters required by the TopK kernel-side API.
 
     The TopK Tiling structure is defined as follows. You do not need to care about the specific information of this tiling structure; you only need to pass it to the kernel side and then to the TopK high-level API for direct use.
 
-    ```
+    ```cpp
     struct TopkTiling {
         int32_t tmpLocalSize = 0;
         int32_t allDataSize = 0;
@@ -54,19 +54,19 @@ Obtaining tiling parameters mainly involves the following two steps:
 
 ## Prototype
 
-```
+```cpp
 bool GetTopKMaxMinTmpSize(const platform_ascendc::PlatformAscendC& ascendcPlatform, const int32_t inner, const int32_t outter, const bool isReuseSource, const bool isInitIndex, enum TopKMode mode, const bool isLargest, const uint32_t dataTypeSize, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 bool GetTopKMaxMinTmpSize(const int32_t inner, const int32_t outter, const int32_t k, const bool isReuseSource, const bool isInitIndex, enum TopKMode mode, const bool isLargest, AscendC::TensorDataType dataType, const TopKConfig& config, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 bool TopKTilingFunc(const platform_ascendc::PlatformAscendC& ascendcPlatform, const int32_t inner, const int32_t outter, const int32_t k, const uint32_t dataTypeSize, const bool isInitIndex, enum TopKMode mode, const bool isLargest, optiling::TopkTiling& topKTiling)
 ```
 
-```
+```cpp
 bool TopKTilingFunc(const platform_ascendc::PlatformAscendC& ascendcPlatform, const int32_t inner, const int32_t outter, const int32_t k, const uint32_t dataTypeSize, const bool isInitIndex, enum TopKMode mode, const bool isLargest, AscendC::tiling::TopkTiling& topKTiling)
 ```
 
@@ -90,7 +90,7 @@ bool TopKTilingFunc(const platform_ascendc::PlatformAscendC& ascendcPlatform, co
 | maxValue | Output | Maximum temporary space size required internally for the TopK API to complete the computation, in bytes.<br> Note: maxValue is only a reference value and may be larger than the remaining UB space. In this scenario, you need to select an appropriate temporary space size based on the remaining UB space. |
 | minValue | Output | Minimum temporary space size required internally for the TopK API to complete the computation, in bytes. |
 
-```
+```cpp
 struct TopKConfig {
     TopKAlgo algo = TopKAlgo::MERGE_SORT;
     TopKOrder order = TopKOrder::UNSET;
@@ -128,9 +128,9 @@ None
 
 The following sample describes the process of obtaining tiling parameters on the host side when using the TopK high-level API, and how these parameters are used on the kernel side.
 
-1.  Add the TopK Tiling structure parameters to the **TilingData** structure as a field of the **TilingData** structure.
+1. Add the TopK Tiling structure parameters to the **TilingData** structure as a field of the **TilingData** structure.
 
-    ```
+    ```cpp
     namespace optiling {
     BEGIN_TILING_DATA_DEF(TilingData)
         TILING_DATA_FIELD_DEF(uint32_t, totalLength);
@@ -153,9 +153,9 @@ The following sample describes the process of obtaining tiling parameters on the
     } // namespace optiling
     ```
 
-2.  In the Tiling implementation function, first call the GetTopKMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the TopK API to complete the computation, and set an appropriate space size based on this range and the actual memory usage. Then obtain the tiling parameters required by the TopK kernel-side API based on the input shape and other information. For the MERGE\_SORT algorithm, see the following call example.
+2. In the Tiling implementation function, first call the GetTopKMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the TopK API to complete the computation, and set an appropriate space size based on this range and the actual memory usage. Then obtain the tiling parameters required by the TopK kernel-side API based on the input shape and other information. For the MERGE\_SORT algorithm, see the following call example.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -205,7 +205,7 @@ The following sample describes the process of obtaining tiling parameters on the
 
     For the RADIX\_SELECT algorithm, refer to the following call example.
 
-    ```
+    ```cpp
     namespace optiling {
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -275,9 +275,9 @@ The following sample describes the process of obtaining tiling parameters on the
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel function side, call GET\_TILING\_DATA in the kernel function to obtain the TilingData, and then pass the TopK Tiling information in the TilingData to the TopK API for computation. For the complete kernel function side sample, see [Examples](TopK.md#section94691236101419).
+3. On the corresponding kernel function side, call GET\_TILING\_DATA in the kernel function to obtain the TilingData, and then pass the TopK Tiling information in the TilingData to the TopK API for computation. For the complete kernel function side sample, see [Examples](TopK.md#section94691236101419).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void topk_custom(
         GM_ADDR srcVal, GM_ADDR srcIdx, GM_ADDR finishLocal, GM_ADDR dstVal, GM_ADDR dstIdx, GM_ADDR tiling)
     {

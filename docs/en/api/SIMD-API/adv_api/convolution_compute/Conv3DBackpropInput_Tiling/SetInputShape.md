@@ -8,7 +8,7 @@ Sets the shape of the feature matrix Input: Batch, Channel, Depth, Height, and W
 
 ## Prototype
 
-```
+```cpp
 bool SetInputShape(int64_t n, int64_t c, int64_t d, int64_t h, int64_t w)
 ```
 
@@ -34,7 +34,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3DBpInputTiling conv3DBpDxTiling(*ascendcPlatform);
 conv3DBpDxTiling.SetInputShape(n, c, d, h, w);

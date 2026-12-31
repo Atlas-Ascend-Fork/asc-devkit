@@ -1,6 +1,6 @@
 # Unsqueeze<a name="ZH-CN_TOPIC_0000002009161778"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T02:52:32.798Z pushedAt=2026-11-18T01:25:30.860Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:57:19.396Z pushedAt=2026-12-28T11:34:27.422Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -26,7 +26,6 @@
 - Atlas training products: not supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_compression/Unsqueeze_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -54,13 +53,13 @@ __simd_callee__ inline void Unsqueeze(U& dstReg, MaskReg& mask)
 | Parameter | Description |
 | ------ | ------ |
 | T | Data type of the destination operand. |
-| U | RegTensor type of the destination operand, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, automatically inferred by the compiler and does not need to be specified by the user. |
 
 **Table 2** Function parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | ------ | ------ |
-| dstReg | Input/Output | Source operand and destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Input/Output | Source operand and destination operand.<br>Of type RegTensor. |
 | mask | Input | Provides the unsqueeze information for **dstReg**.<br>The type is [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value
@@ -75,7 +74,7 @@ Supported data types: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t.
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

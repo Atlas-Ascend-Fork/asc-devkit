@@ -1,6 +1,6 @@
 # EXTERN\_IMPL\_BUFPOOL Macro<a name="ZH-CN_TOPIC_0000002087922321"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T03:55:08.329Z pushedAt=2026-11-18T01:25:30.976Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:26:11.030Z pushedAt=2026-12-28T11:34:27.457Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/custom_TBufPool/EXTERN_IMPL_BUFPOOL_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -43,8 +37,8 @@ The memory blocks divided by the TBufPool class are all contiguous. Developers m
 
 To simplify the custom implementation for developers, the EXTERN\_IMPL\_BUFPOOL macro is provided to help users customize TBufPool. When using the custom TBufPool feature, note the following:
 
--   Before customizing TBufPool, you must initialize the TBufPool memory resource pool through the [TPipe::InitBufPool](../TPipe/InitBufPool.md) API.
--   For a custom TBufPool, developers need to implement the allocation, initialization, and release of TQue/TBuf memory blocks on their own.
+- Before customizing TBufPool, you must initialize the TBufPool memory resource pool through the [TPipe::InitBufPool](../TPipe/InitBufPool.md) API.
+- For a custom TBufPool, developers need to implement the allocation, initialization, and release of TQue/TBuf memory blocks on their own.
 
 For the Reset, Init, GetBufHandle, SetCurAddr, GetCurAddr, SetCurBufSize, and GetCurBufSize APIs defined inside the EXTERN\_IMPL\_BUFPOOL macro, see the descriptions in the subsequent sections. After using this macro, you can use the preceding APIs to implement the custom TBufPool feature.
 
@@ -126,7 +120,7 @@ public:
     __aicore__ inline bool InitBuffer(AscendC::TBuf<bufPos>& buf, uint32_t len) {
     }
     
-    // MyBufPool, custom TBufPool class name. Select VECCALC as the custom TBufPool logic position.
+    // MyBufPool, custom TBufPool class name. Select VECCALC as the custom TBufPool logical position.
     // The number of Buffer blocks allocated by the custom TBufPool is 16.
     EXTERN_IMPL_BUFPOOL(MyBufPool, AscendC::TPosition::VECCALC, 16);
 };

@@ -8,7 +8,7 @@ Overloads the assignment operator to implement deep copy of OpMC2Def objects.
 
 ## Prototype<a name="zh-cn_topic_0000001962610381_zh-cn_topic_0000001339105488_section13230182415108"></a>
 
-```
+```text
 OpMC2Def &operator=(const OpMC2Def &def)
 ```
 
@@ -40,4 +40,3 @@ Returns a reference to the copied result object.
 ## Constraints<a name="zh-cn_topic_0000001962610381_zh-cn_topic_0000001339105488_section19165124931511"></a>
 
 None
-

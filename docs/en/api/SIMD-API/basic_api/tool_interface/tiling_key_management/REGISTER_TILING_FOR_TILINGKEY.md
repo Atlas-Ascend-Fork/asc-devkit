@@ -1,8 +1,8 @@
 # REGISTER\_TILING\_FOR\_TILINGKEY<a name="ZH-CN_TOPIC_0000002087702626"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:09:54.541Z pushedAt=2026-11-19T05:58:49.126Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:33:25.362Z pushedAt=2026-12-29T08:12:46.060Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_TILING_FOR_TILINGKEY_res.md#id1 -->
 
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
-
-Used to register the custom TilingData structure matching the TilingKey on the kernel function (Kernel) side. This API requires a logic expression, in which the string "TILING\_KEY\_VAR" represents the actual TilingKey and expresses the range satisfied by the TilingKey.
+Used to register the custom TilingData structure matching the TilingKey on the kernel function side. This API requires a logic expression, in which the string "TILING\_KEY\_VAR" represents the actual TilingKey and expresses the range satisfied by the TilingKey.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```cpp
 REGISTER_TILING_FOR_TILINGKEY(EXPRESSION, TILING_STRUCT)
 ```
 
@@ -68,15 +67,15 @@ REGISTER_TILING_FOR_TILINGKEY(EXPRESSION, TILING_STRUCT)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   When using this API, ensure that REGISTER\_TILING\_DEFAULT has been used to register the default user-defined TilingData structure, to inform the framework side that the user defines TilingData using standard C++ syntax.
--   EXPRESSION currently supports bitwise operations: &, |, \~, ^; shift operators: <<, \>\>; arithmetic operations: +, -, \*, /, %; conditional operators: ==, !=, \>, <, \>=, <=; logical AND &&, OR ||, and \(\). The precedence is the same as in C++.
--   If the TilingData structure is within a namespace, the corresponding namespace scope qualifier must be carried during registration.
--   The same TilingKey pointing to different TilingData structures is not supported, and an interception error is reported.
--   The kernel function (Kernel) direct invocation project is not supported yet.
+- When using this API, ensure that REGISTER\_TILING\_DEFAULT has been used to register the default user-defined TilingData structure, to inform the framework side that the user defines TilingData using standard C++ syntax.
+- EXPRESSION currently supports bitwise operations: &, |, \~, ^; shift operators: <<, \>\>; arithmetic operations: +, -, \*, /, %; conditional operators: ==, !=, \>, <, \>=, <=; logical AND &&, OR ||, and \(\). The precedence is the same as in C++.
+- If the TilingData structure is within a namespace, the corresponding namespace scope qualifier must be carried during registration.
+- The same TilingKey pointing to different TilingData structures is not supported, and an interception error is reported.
+- The kernel function direct invocation project is not supported yet.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
     REGISTER_TILING_DEFAULT(optiling::TilingData);  // Register the default user-defined TilingData structure.
@@ -104,7 +103,7 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
 
 Register the tiling structure using standard C++ syntax:
 
-```
+```cpp
 class TilingDataA{
 public:
     ...
@@ -121,7 +120,7 @@ public:
 
 Example of the matching tiling function on the host side:
 
-```
+```cpp
 ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
     // Other code logic
@@ -147,4 +146,3 @@ ge::graphStatus TilingFunc(gert::TilingContext* context)
     // Other code logic
 }
 ```
-

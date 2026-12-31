@@ -1,6 +1,6 @@
 # SetStartPosition
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:25:58.604Z pushedAt=2026-11-18T11:07:26.614Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:51:41.377Z pushedAt=2026-12-28T11:34:27.002Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Sets the start position for loading GradOutput data on a single core.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetStartPosition(uint32_t hoStartIdx)
 ```
 
@@ -51,10 +51,9 @@ None
 
 ## Examples
 
-```
+```cpp
 ...
 gradWeight_.SetSingleShape(singleShapeM, singleShapeN, singleShapeK);
 gradWeight_.SetStartPosition(hoStartIdx); // Set the start position for loading GradOutput on a single core.
 ...
 ```
-

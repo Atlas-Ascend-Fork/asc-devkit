@@ -1,6 +1,6 @@
 # asc_int82int16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:01:52.581Z pushedAt=2026-11-18T03:12:16.581Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:58:23.146Z pushedAt=2026-12-28T11:33:30.744Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,20 +28,20 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface that control the destination operand write position through the interface suffix (including only the three parameters: source operand, destination operand, and mask register) are deprecated. Use the explicit position parameter overload of [asc_int82int16](../reg_compute/reg_convert/asc_int82int16.md) instead.**
+**The prototype of this API, which controls the source operand read position through the API suffix (including only the three parameters: source operand, destination operand, and mask register), has been deprecated. Use the explicit position parameter overload of [asc_int82int16](../reg_compute/reg_convert/asc_int82int16.md) instead.**
 
-Converts int8_t data to int16_t data.
+Converts int8_t data to int16_t.
 
-Because the bit-width ratio between the source operand and the destination operand is 1:2, when reading data, one VL-sized data block must be divided into two parts. Depending on the interface, the input data at odd indexes or even indexes is selected.
+Because the bit-width ratio between the source operand and the destination operand is 1:2, when reading data, one VL-sized data block is divided into two parts. Depending on the API, the position with an even index or the position with an odd index of the input data is selected.
 
 ## Prototype
 
 ```cpp
-// Read data at even indices.
+// Data read index is the position with an even index.
 __simd_callee__ inline void asc_int82int16(vector_int16_t& dst, vector_int8_t src, vector_bool mask)
-// Read data at odd indices.
+// Data read index is the position with an odd index.
 __simd_callee__ inline void asc_int82int16_v2(vector_int16_t& dst, vector_int8_t src, vector_bool mask)
 ```
 
@@ -51,11 +51,11 @@ __simd_callee__ inline void asc_int82int16_v2(vector_int16_t& dst, vector_int8_t
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination operand  (vector data register). |
+| dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates which elements participate in the calculation. Elements at positions where the mask is 1 participate in the calculation, and elements at positions where the mask is 0 do not. Elements of the source operand that are not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -63,7 +63,7 @@ None
 
 ## Constraints
 
-- mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
+- mask controls whether the source operand participates in the calculation. Elements of the source operand that do not participate in the calculation are set to zero at the corresponding positions in the output.
 
 ## Examples
 
@@ -71,6 +71,6 @@ None
 vector_int16_t dst;
 vector_int8_t src;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_int82int16(dst, src, mask);
 ```

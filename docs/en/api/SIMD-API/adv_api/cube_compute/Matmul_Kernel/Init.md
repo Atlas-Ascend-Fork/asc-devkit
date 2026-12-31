@@ -1,6 +1,6 @@
 # Init
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:20:37.546Z pushedAt=2026-11-18T04:52:48.635Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:09:24.805Z pushedAt=2026-12-28T11:34:27.025Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Init_res.md#id2 -->
 
 ### API for Passing Tiling Parameters via GM Address
@@ -54,12 +48,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Not supported
 <!-- end id16 -->
-<!-- npu="x90" id3 -->
-- Kirin X90 processor products: Supported
-<!-- end id3 -->
-<!-- npu="9030" id4 -->
-- Kirin 9030 processor products: Supported
-<!-- end id4 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Init_res.md#id1 -->
 
 ## Description
@@ -72,15 +60,15 @@ In scenarios where Tiling changes are not required, it is recommended to use [RE
 
 ## Prototype
 
--   Tiling parameters are passed through the stack address.
+- Tiling parameters are passed through the stack address.
 
-    ```
+    ```cpp
     __aicore__ inline void Init(const TCubeTiling* __restrict cubeTiling, TPipe* tpipe = nullptr)
     ```
 
--   Tiling parameters are passed through the GM address.
+- Tiling parameters are passed through the GM address.
 
-    ```
+    ```cpp
     __aicore__ inline void Init(const __gm__ TCubeTiling* gmCubeTiling, TPipe* tpipe = nullptr)
     ```
 
@@ -90,14 +78,14 @@ In scenarios where Tiling changes are not required, it is recommended to use [RE
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| cubeTiling | Input | Matmul Tiling parameters. For the definition of the TCubeTiling structure, see [Table 1 TCubeTiling structure description](../Matmul_Tiling/TCubeTiling_struct.md#tcubetiling-struct).<br><br>The Tiling parameters can be obtained through the host-side [GetTiling](../Matmul_Tiling/GetTiling.md) API and passed to the kernel side for use. On the kernel side, call [GET_TILING_DATA](../../../basic_api/Kernel-Tiling/GET_TILING_DATA.md) to move the Tiling parameters to the stack space in the AI Core. This API passes the stack address of the TCubeTiling structure in the Tiling parameters. |
+| cubeTiling | Input | Matmul Tiling parameter. For the TCubeTiling structure definition, see [Table 1 TCubeTiling structure description](../Matmul_Tiling/TCubeTiling_struct.md#tcubetiling-struct).<br><br>The Tiling parameter can be obtained via the host-side [GetTiling](../Matmul_Tiling/GetTiling.md) API and passed to the kernel function side for use. On the kernel function side, call [GET_TILING_DATA](../../../basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA.md) to move the Tiling parameter into the stack space of the AI Core. This API passes in the stack address of the TCubeTiling structure in the Tiling parameter. |
 | tpipe | Input | Tpipe object. |
 
 **Table 2** Parameter description of the API for passing Tiling parameters through the GM address
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| gmCubeTiling | Input | Matmul Tiling parameters. This parameter points to a memory address on the GM, and the data type at that address is the TCubeTiling structure. For the definition of the TCubeTiling structure, see [Table 1 TCubeTiling structure description](../Matmul_Tiling/TCubeTiling_struct.md#tcubetiling-struct).<br><br>The Tiling parameters can be obtained through the host-side [GetTiling](../Matmul_Tiling/GetTiling.md) API and passed to the kernel side for use. On the kernel side, call [GET_TILING_DATA_PTR_WITH_STRUCT](../../../basic_api/Kernel-Tiling/GET_TILING_DATA_PTR_WITH_STRUCT.md) to obtain the pointer to the Tiling parameters on the GM. This API passes the GM address of the TCubeTiling structure in the Tiling parameters. |
+| gmCubeTiling | Input | Matmul Tiling parameter, which points to a memory address on the GM. The data type at this address is the TCubeTiling structure. For the definition of the TCubeTiling structure, see [Table 1 TCubeTiling structure description](../Matmul_Tiling/TCubeTiling_struct.md#tcubetiling-struct).<br><br>The Tiling parameter can be obtained via the host-side [GetTiling](../Matmul_Tiling/GetTiling.md) API and passed in to the kernel function side for use. On the kernel function side, call [GET_TILING_DATA_PTR_WITH_STRUCT](../../../basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_PTR_WITH_STRUCT.md) to obtain the pointer to the Tiling parameter on the GM. This API passes in the GM address of the TCubeTiling structure in the Tiling parameter. |
 | tpipe | Input | Tpipe object. |
 
 ## Return Value
@@ -106,44 +94,44 @@ None
 
 ## Constraints
 
--   API for passing Tiling parameters through the stack address:
+- API for passing Tiling parameters through the stack address:
 
     None
 
--   API for passing Tiling parameters through the GM address:
-    -   Only the [partial constantization](GetMatmulApiTiling.md#description) scenario of Matmul Tiling parameters is supported.
-    -   CPU domain debugging is not supported.
+- API for passing Tiling parameters through the GM address:
+  - Only the [partial constantization](GetMatmulApiTiling.md#description) scenario of Matmul Tiling parameters is supported.
+  - CPU domain debugging is not supported.
 
 ## Examples
 
--   Tiling parameters are passed through the stack address.
+- Tiling parameters are passed through the stack address.
 
-    ```
+    ```cpp
     GET_TILING_DATA(tilingData, tiling);
     // ...
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm);
     mm.Init(&(tiling.cubeTilingData));
     ```
 
--   Tiling parameters are passed through the GM address.
-    -   Pure Cube mode
+- Tiling parameters are passed through the GM address.
+  - Pure Cube mode
 
-        ```
-        #define ASCENDC_CUBE_ONLY
+      ```cpp
+      #define ASCENDC_CUBE_ONLY
 
-        GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
-        KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
-        // ...
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm);
-        mm.Init(&(tilingDataPtr->cubeTilingData));
-        ```
+      GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
+      KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
+      // ...
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm);
+      mm.Init(&(tilingDataPtr->cubeTilingData));
+      ```
 
-    -   MIX mode
+  - MIX mode
 
-        ```
-        GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
-        KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
-        // ...
-        // In MIX mode, call only the REGIST_MATMUL_OBJ API, passing the GM address of the Tiling parameters. There is no need to call the Init API.
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &(tilingDataPtr->cubeTilingData));
-        ```
+      ```cpp
+      GET_TILING_DATA_PTR_WITH_STRUCT(MatmulCustomTilingData, tilingDataPtr, tiling);
+      KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
+      // ...
+      // In MIX mode, call only the REGIST_MATMUL_OBJ API, passing the GM address of the Tiling parameters. There is no need to call the Init API.
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &(tilingDataPtr->cubeTilingData));
+      ```

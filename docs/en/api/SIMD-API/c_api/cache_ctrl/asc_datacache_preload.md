@@ -1,6 +1,6 @@
 # asc_datacache_preload
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:47:30.601Z pushedAt=2026-11-18T08:15:34.190Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:50:07.935Z pushedAt=2026-12-28T11:33:30.520Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cache_ctrl/cache_ctrl.h"`.
+The header file path is `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-Preloads one Cache Line (64 bytes) of data from a specified address in Global Memory into the DCache, filling the cache in advance for subsequent read operations on that address by the Scalar unit to reduce first-access latency.
+Prefetches one Cache Line (64 bytes) of data from the specified address in Global Memory into the DCache, filling the cache in advance for subsequent read operations on that address by the Scalar unit to reduce first-access latency.
 
 The prefetch address is obtained by adding `address` and `offset`, in bytes.
 
-This interface must be used together with subsequent instructions that read Global Memory through the Scalar unit for the prefetch to yield a hit benefit.
+This API must be used together with subsequent instructions that read Global Memory via the Scalar unit for the prefetch to yield hit benefits.
 
 ## Prototype
 
@@ -48,8 +48,8 @@ __aicore__ inline void asc_datacache_preload(__gm__ uint64_t* address, int64_t o
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| address | Input | Address of the source operand in Global Memory, in bytes. |
-| offset | Input | Signed byte offset relative to `address`. The prefetch start address = `address` + `offset`, in bytes. |
+| address | Input | Address of the source operand in Global Memory, unit: byte. |
+| offset | Input | Signed byte offset relative to `address`. The prefetch start address = `address` + `offset`, unit: byte. |
 
 ## Return Value
 
@@ -61,14 +61,14 @@ PIPE_S
 
 ## Constraints
 
-Frequently calling this interface may cause congestion in the Reservation Station (the hardware queue used to temporarily hold instructions pending execution). In this case, the instruction is treated as a NOP instruction, which in turn blocks the Scalar pipeline. Therefore, it is recommended not to call this interface more than 4 times consecutively.
+Frequent calls to this API may cause congestion in the Reservation Station (a hardware queue that temporarily stores instructions pending execution). In this case, the instruction is treated as a NOP instruction, which in turn blocks the Scalar pipeline. Therefore, it is recommended that this API be called no more than four times consecutively.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run via the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -76,8 +76,8 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 <!-- end id8 -->
 
 ```cpp
-// This example is for functional verification and does not represent an actual operator implementation.
-// It simulates the Scalar unit reading scattered data in GM through indirect indexing, and prefetches the Cache Line of the next access to DCache in advance,
+// This example is for function verification and does not represent the actual operator implementation.
+// It simulates the Scalar unit reading scattered data in GM via indirect indexing, and prefetches the Cache Line of the next access to the DCache in advance,
 // to reduce the memory access wait of subsequent Scalar reads.
 #include <cstdint>
 #include <iostream>
@@ -101,12 +101,12 @@ __global__ __vector__ void AscDatacachePreloadKernel(__gm__ uint8_t* data, __gm_
         return;
     }
 
-    // indices stores the byte offsets of the data to be accessed. In this example, first prefetch the 64B Cache Line where the first index resides,
-    // then prefetch the Cache Line where the next index resides while reading the current data. This makes the next round of Scalar reads
-    // more likely to hit DCache; the offset is aligned down to 64B to ensure that the prefetch range covers the target data.
+    // indices saves the byte offsets of the data to be accessed. This example first prefetches the 64B Cache Line where the first index is located,
+    // and then prefetches the Cache Line where the next index is located while reading the current data. This makes the next round of Scalar reads
+    // more likely to hit the DCache; the offset is aligned down to 64B to ensure that the prefetch range covers the target data.
     uint32_t current_index = indices[0];
     int64_t cache_offset = static_cast<int64_t>(current_index & ~63ULL);
-    // Prefetch the Cache Line where the current index resides in the first round, and prefetch the data to be read in the next round in advance in subsequent loops.
+    // The first round prefetches the Cache Line where the current index is located, and subsequent loops prefetch in advance the data to be read in the next round.
     asc_datacache_preload(reinterpret_cast<__gm__ uint64_t*>(data), cache_offset);
 
     uint32_t sum = 0;

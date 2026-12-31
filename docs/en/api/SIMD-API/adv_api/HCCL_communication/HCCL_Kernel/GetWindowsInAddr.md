@@ -31,7 +31,7 @@ Obtains the WindowsIn start address of inter-card communication data, which can 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline GM_ADDR GetWindowsInAddr(uint32_t rankId)
 ```
 
@@ -53,7 +53,7 @@ None
 
 ## Examples
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData is the structure defined in the corresponding operator header file.
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

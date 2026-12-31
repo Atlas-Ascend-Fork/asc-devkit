@@ -31,7 +31,7 @@ Adds the const and volatile qualifiers to a specified type at compile time, whic
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct add_cv;
 ```
@@ -54,7 +54,7 @@ add\_cv is a struct that provides a nested type named type, which represents the
 
 ## Examples
 
-```
+```cpp
 // Test non-const and non-volatile type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_cv<int>::type, const volatile int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_cv<double>::type, const volatile double>));

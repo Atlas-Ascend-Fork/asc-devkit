@@ -1,6 +1,6 @@
 # End
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:06:13.400Z pushedAt=2026-11-18T04:52:20.311Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:03:04.624Z pushedAt=2026-12-28T11:34:27.017Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,21 +23,15 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/End_res.md#id1 -->
 
 ## Description
 
-When switching computation between multiple **Matmul** objects, the **End** function must be called once to release the Matmul computation resources and prevent computation resource conflicts among multiple Matmul objects.
+End is used to release Matmul compute resources to prevent compute resource conflicts among multiple Matmul objects. When switching computation among multiple Matmul objects, the End function must be called once.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void End()
 ```
 
@@ -55,7 +49,7 @@ None
 
 ## Examples
 
-```
+```cpp
 mm1.IterateAll(gm_c1);
 mm1.End();
 mm2.IterateAll(gm_c2);

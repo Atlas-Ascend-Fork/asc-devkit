@@ -1,6 +1,6 @@
 # TQueSync
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:26:09.023Z pushedAt=2026-11-18T01:25:31.176Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:29:36.288Z pushedAt=2026-12-29T08:12:46.049Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,13 +33,13 @@ The header file path is `"basic_api/kernel_operator_block_sync_intf.h"`.
 
 The **TQueSync** class is used for synchronization between multiple intra-core pipelines. The template parameters of the **TQueSync** class specify the source pipeline and the destination pipeline, where the destination pipeline waits for the source pipeline, thereby resolving data access dependencies between multiple pipelines. The **SetFlag**/**WaitFlag** member functions of the **TQueSync** class are used to perform the specific synchronization operations. These are synchronization instructions between different pipelines within the same core, and they must be inserted between instructions of different pipelines that have data dependencies. Their functions are described as follows:
 
-- **SetFlag**: After all read and write operations of the preceding instructions are completed, the current instruction starts to execute and sets the corresponding flag in the hardware to 1.
+- **SetFlag**: After all read and write operations of the preceding instructions in the source pipeline are completed, the current instruction starts executing and sets the corresponding flag bit in the hardware to 1.
 - **WaitFlag**: When this instruction is executed, if the corresponding flag is found to be 0, the subsequent instructions of this queue are blocked; if the corresponding flag is found to be 1, the corresponding flag is set to 0 and the subsequent instructions start to execute.
 
-> [!NOTE]Note
+> [!NOTE] Note
 > This API and the [SetFlag/WaitFlag(ISASI)](SetFlag_WaitFlag_ISASI.md) API can achieve the same functionality. The difference between the two is that the **TQueSync** class API guarantees cross-hardware-version compatibility, whereas the APIs in [SetFlag/WaitFlag(ISASI)](SetFlag_WaitFlag_ISASI.md) are marked as the ISASI category and cannot guarantee cross-hardware-version compatibility.
 
-## Function Prototype
+## Prototype
 
 ```cpp
 using TEventID = int8_t;
@@ -117,7 +117,7 @@ None
     sync.WaitFlag(0);
     ```
 
-## Example
+## Examples
 
 If **DataCopy** needs to wait for **SetValue** to complete before it can execute, synchronization from PIPE\_S to PIPE\_MTE3 must be inserted.
 

@@ -70,4 +70,3 @@ __global__ __vector__ void get_sys_virtual_base_kernel(__gm__ int64_t* output)
     output[0] = get_sys_virtual_base();
 }
 ```
-

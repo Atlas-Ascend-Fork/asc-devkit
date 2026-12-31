@@ -1,6 +1,6 @@
 # Intermediate Performance Optimization
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T10:44:40.131Z pushedAt=2026-11-19T06:32:19.849Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:23:39.198Z pushedAt=2026-12-29T02:20:27.179Z nl=2 -->
 
 This section describes the performance tuning method for the Matmul basic API operator based on the C++ tensor programming paradigm. Through four progressive optimization steps (L1/L0 double buffering, fine-grained flow synchronization, multi-core parallel partitioning, and **DataCopyIn** priority transfer of cube B), it presents the complete tuning path from basic implementation to high-performance optimization.
 

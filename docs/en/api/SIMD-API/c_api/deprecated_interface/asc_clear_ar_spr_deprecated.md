@@ -1,6 +1,6 @@
 # asc_clear_ar_spr (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:24:14.057Z pushedAt=2026-11-18T03:12:16.375Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:04:47.689Z pushedAt=2026-12-28T11:33:30.647Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/compute/reg_permute_sel.h"`.
+The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
 **This API is deprecated. Use [asc_squeeze_and_storeunalign_init](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_init.md) to implement this function.**
 
 Clears the AR special register. The AR register is used together with [asc_squeeze_with_status](asc_squeeze_with_status_deprecated.md): when asc_squeeze_with_status is called, the total number of bytes of valid elements is stored in the AR register. Before calling asc_squeeze_with_status, call this API to clear the AR register.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector compute API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -52,15 +52,15 @@ None
 
 ## Constraints
 
-- This API takes effect only on AIV. Calls on non-AIV return directly.
-- This API is called within a Vector Function (a function marked with `__simd_vf__`).
+- This API takes effect only on the AIV. Calls from non-AIV contexts return directly.
+- This API must be called within a Vector Function (a function marked with `__simd_vf__`).
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510&& ./main
@@ -92,7 +92,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

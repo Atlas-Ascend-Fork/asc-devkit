@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=63bf0ce4379c8555ca9af9ecde65b638815937ab translatedAt=2026-11-09T10:36:14.492Z pushedAt=2026-11-19T06:32:19.776Z nl=2 -->
 
-[Priority]: High
+[Priority] High
 
 [Description] Assume that the L2 cache of an AI processor is 192 MB, the mixed read/write bandwidth of the L2 cache is about 7 TB/s, and the bandwidth of GM is about 1.6 TB/s. There is a large gap between the two. When loading or storing the same amount of data, accessing the L2 cache to read and write data is faster than accessing GM. If the data cannot hit the L2 cache, that is, the data to be accessed is not in the L2 cache, the data must be read from or written to GM, resulting in low bandwidth utilization. Eventually, loading or storing data becomes the performance bottleneck of the entire operator running process. Splitting strategy recommendation: When the amount of input and output data exceeds the L2 cache size, enable the L2 cache splitting strategy in tiling.
 

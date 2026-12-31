@@ -10,12 +10,12 @@ Specifically, GetNormalizeMaxMinTmpSize is used to obtain the maximum and minimu
 
 The Normalize API on the kernel-side requires you to reserve/allocate temporary space for computation. GetNormalizeMaxMinTmpSize is used on the host side to obtain the maximum and minimum temporary space sizes to be reserved/allocated. Based on this range, you can select an appropriate space size and pass it to the kernel-side as a Tiling parameter.
 
--   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+- To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
 ## Prototype
 
-```
+```cpp
 void GetNormalizeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSizeU, const uint32_t typeSizeT, const bool isReuseSource, const bool isComputeRstd, const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -44,9 +44,9 @@ None
 
 ## Examples
 
-1.  Add the parameters required by the Normalize API to the TilingData structure as a field of the TilingData structure.
+1. Add the parameters required by the Normalize API to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(NormalizeCustomTilingData)
         TILING_DATA_FIELD_DEF(float, epsilon);
         TILING_DATA_FIELD_DEF(uint32_t, isNoBeta);
@@ -59,9 +59,9 @@ None
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the **GetNormalizeMaxMinTmpSize** API to obtain the maximum/minimum temporary space sizes required by the Normalize API to complete the computation. Based on this range and the actual memory usage, set an appropriate space size. Then, based on the input shape, the remaining space available for computation, and other information, obtain the Tiling parameters required by the Normalize API on the kernel-side.
+2. In the Tiling implementation function, first call the **GetNormalizeMaxMinTmpSize** API to obtain the maximum/minimum temporary space sizes required by the Normalize API to complete the computation. Based on this range and the actual memory usage, set an appropriate space size. Then, based on the input shape, the remaining space available for computation, and other information, obtain the Tiling parameters required by the Normalize API on the kernel-side.
 
-    ```
+    ```cpp
     namespace optiling {
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -100,9 +100,9 @@ None
     } // namespace optiling
     ```
 
-3.  The corresponding kernel-side obtains the TilingData by calling GET\_TILING\_DATA in the kernel-side API, and then passes the Normalize Tiling information in the TilingData to the Normalize API for computation. For the complete kernel-side sample, see [Normalize](Normalize.md).
+3. The corresponding kernel-side obtains the TilingData by calling GET\_TILING\_DATA in the kernel-side API, and then passes the Normalize Tiling information in the TilingData to the Normalize API for computation. For the complete kernel-side sample, see [Normalize](Normalize.md).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void normalize_custom(
         GM_ADDR x, GM_ADDR mean, GM_ADDR variance, GM_ADDR gamma, GM_ADDR beta, GM_ADDR rstd, GM_ADDR y, GM_ADDR workspace,
         GM_ADDR tiling)

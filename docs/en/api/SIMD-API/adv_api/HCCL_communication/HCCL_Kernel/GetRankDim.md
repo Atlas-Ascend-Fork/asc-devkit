@@ -1,6 +1,6 @@
 # GetRankDim
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:29:06.535Z pushedAt=2026-11-18T04:56:33.421Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:35:21.335Z pushedAt=2026-12-28T11:34:27.061Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Obtains the number of cards in the communicator. This API works on all cores by 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline uint32_t GetRankDim()
 ```
 
@@ -50,4 +50,3 @@ None
 ## Examples
 
 See the example in [GetWindowsInAddr](GetWindowsInAddr.md).
-

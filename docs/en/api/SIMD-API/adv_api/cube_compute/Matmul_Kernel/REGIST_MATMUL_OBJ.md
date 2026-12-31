@@ -8,7 +8,7 @@ Initializes a Matmul object.
 
 ## Prototype
 
-```
+```cpp
 REGIST_MATMUL_OBJ(tpipe, workspace, ...)
 ```
 
@@ -28,18 +28,18 @@ None
 
 ## Constraints
 
--   In split mode, this API must be called before the [InitBuffer](../../../basic_api/resource_management/TPipe/InitBuffer.md) API.
--   A maximum of four Matmul objects can be defined in a program.
--   The internal implementation of Matmul uses [CrossCoreSetFlag](../../../basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](../../../basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md) for inter-core synchronization control. Therefore, when developers use CrossCoreSetFlag (or CrossCoreWaitFlag) together with Matmul, they must avoid flagId conflicts. For the complete description of the flagId occupied by each API (including differences across NPU architecture versions), see [Inter-Core Synchronization flagId Usage](../../../basic_api/sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage).
--   When there is only one Matmul object in the code, this API can be called without passing the tiling parameter, and the tiling parameter can be passed separately through the [Init](Init.md) API.
--   When there are multiple Matmul objects in the code, each Matmul object must correspond one-to-one with its tiling parameter and be passed in sequence. For details, see the call example.
--   In split mode, after this API is called, the AIC core does not actively execute the API. The AIC core is triggered to execute only after the AIV core executes the following APIs. Other APIs are not executed on the AIC core.
-    -   [Matmul Kernel-Side APIs](Matmul_Kernel.md).
-    -   [DataCopy (GMToL1 continuous data copy)](../../../basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md), [DataCopy (GMToL1 high-dimensional split data copy)](../../../basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split.md), [DataCopy (GMToL1 in-path conversion - ND2NZ copy)](../../../basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md).
+- In split mode, this API must be called before the [InitBuffer](../../../basic_api/resource_management/TPipe/InitBuffer.md) API.
+- A maximum of four Matmul objects can be defined in a program.
+- The internal implementation of Matmul uses [CrossCoreSetFlag](../../../basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](../../../basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md) for inter-core synchronization control. Therefore, when developers use CrossCoreSetFlag (or CrossCoreWaitFlag) together with Matmul, they must avoid flagId conflicts. For the complete description of the flagId occupied by each API (including differences across NPU architecture versions), see [Inter-Core Synchronization flagId Usage](../../../basic_api/sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage).
+- When there is only one Matmul object in the code, this API can be called without passing the tiling parameter, and the tiling parameter can be passed separately through the [Init](Init.md) API.
+- When there are multiple Matmul objects in the code, each Matmul object must correspond one-to-one with its tiling parameter and be passed in sequence. For details, see the call example.
+- In split mode, after this API is called, the AIC core does not actively execute the API. The AIC core is triggered to execute only after the AIV core executes the following APIs. Other APIs are not executed on the AIC core.
+  - [Matmul Kernel-Side APIs](Matmul_Kernel.md).
+  - [DataCopy (GMToL1 continuous data copy)](../../../basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md), [DataCopy (GMToL1 high-dimensional split data copy)](../../../basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split.md), [DataCopy (GMToL1 in-path conversion - ND2NZ copy)](../../../basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md).
 
 ## Examples
 
-```
+```cpp
 Tpipe pipe;
 // Recommended: Initialize a single matmul object and pass the tiling parameters.
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);

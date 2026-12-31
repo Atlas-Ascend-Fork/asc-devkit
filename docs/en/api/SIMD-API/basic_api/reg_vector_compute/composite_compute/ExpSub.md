@@ -1,6 +1,6 @@
 # ExpSub<a name="ZH-CN_TOPIC_0000002008646072"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:47:29.095Z pushedAt=2026-11-18T01:25:30.851Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:55:06.753Z pushedAt=2026-12-28T11:34:27.417Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/composite_compute/ExpSub_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -72,18 +60,18 @@ __simd_callee__ inline void ExpSub(S& dstReg, V& srcReg0, V& srcReg1, MaskReg& m
 | :----- | :--- |
 | T | Data type of the destination operand. |
 | U | Data type of the source operand. |
-| layout | [RegLayout](../aux_data_types/RegLayout.md) enumeration type.<br>• When the src type is **half**, **RegLayout::ZERO** and **RegLayout::ONE** are supported. For details, see [RegLayout](../aux_data_types/RegLayout.md).<br>• When the src type is **float**, the configuration does not take effect. |
+| layout | [RegLayout](../aux_data_types/RegLayout.md) enumeration type.<br>• When the src type is half, RegLayout::ZERO and RegLayout::ONE are supported.<br>• When the src type is float, the configuration does not take effect. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| S | `RegTensor` type of the destination operand, for example, `RegTensor<float>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, `RegTensor<float>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
 | V | `RegTensor` type of the source operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -112,7 +100,7 @@ None
 
 Precision improvement. When the source operand data type is half and the destination operand data type is float, the source operand is promoted to float before computation.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T, typename U>

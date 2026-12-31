@@ -1,6 +1,6 @@
 # h2floor
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-26T06:32:31.680Z pushedAt=2026-10-26T11:03:37.166Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:01:28.288Z pushedAt=2026-12-28T11:35:01.086Z nl=2 -->
 
 ## Applicable Products
 
@@ -59,11 +59,11 @@ Returns the maximum integer value less than or equal to each element of the inpu
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API runs in non-saturation mode. To set the saturation mode, configure it in the mixed SIMD and SIMT programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -75,7 +75,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

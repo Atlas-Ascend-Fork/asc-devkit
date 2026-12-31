@@ -1,6 +1,6 @@
 # Atan
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-09T11:03:27.084Z pushedAt=2026-11-18T08:54:29.195Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:53:07.309Z pushedAt=2026-12-28T11:34:27.090Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/math_compute/Atan_interface/Atan_res.md#id1 -->
 
 ## Description
@@ -41,40 +35,40 @@ Performs the inverse tangent (arctangent) operation element by element. The comp
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
-    -   All or part of the source operand Tensor participates in the computation
+- Pass temporary space through the sharedTmpBuffer input parameter.
+  - All or part of the source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
-        __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
+      __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
-    -   The entire source operand Tensor participates in the computation
+  - The entire source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
-        __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
+      __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
--   The API framework allocates temporary space.
-    -   All or part of the source operand Tensor participates in the computation
+- The API framework allocates temporary space.
+  - All or part of the source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
-        __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
+      __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+      ```
 
-    -   The entire source operand Tensor participates in the computation
+  - The entire source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
-        __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, const AtanConfig& config = defaultAtanConfig>
+      __aicore__ inline void Atan(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
+      ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When sharedTmpBuffer is passed in, you need to allocate space for the tensor; when the API framework allocates it, you need to reserve temporary space. The temporary space size BufferSize is obtained as follows: use the API provided in [GetAtanMaxMinTmpSize](GetAtanMaxMinTmpSize.md) to obtain the size of the space range to be reserved.
 
@@ -88,7 +82,7 @@ When sharedTmpBuffer is passed in, you need to allocate space for the tensor; wh
 | isReuseSource | Whether the source operand is allowed to be modified. This parameter is reserved. Pass the default value false. |
 | config | <!-- npu="950" id9 -->This parameter is supported only on Ascend 950PR&950DT products.<br><br><!-- end id9 -->Atan algorithm configuration. This parameter is optional and of the AtanConfig type. Its definition is shown in the following code, where the parameters mean:<br>algo: Algorithm used by the Atan internal implementation. AtanAlgo type. Supported values: TAYLOR_EXPANSION: Default value. This algorithm implements Atan using a 6th-order Taylor expansion and supports the half and float data types. POLYNOMIAL_APPROXIMATION: This algorithm is a 17th-order polynomial approximation and supports the float data type. |
 
-```
+```cpp
 enum class AtanAlgo {
     TAYLOR_EXPANSION = 0,
     POLYNOMIAL_APPROXIMATION,
@@ -114,19 +108,19 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 <!-- npu="950" id10 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id10 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the Atan computation result.
 // srcLocal: Tensor that stores the Atan computation input.
 // sharedTmpBuffer: Tensor that stores the temporary buffer during the Atan computation.
@@ -148,7 +142,7 @@ AscendC::Atan<float, false, atanConfig>(dstLocal, srcLocal, sharedTmpBuffer, 512
 
 The sample data is as follows:
 
-```
+```text
 Input data (srcLocal):
 [-2.56 -2.55 -2.54 ... 0. ... 2.53  2.54  2.55]
 Output data (dstLocal):

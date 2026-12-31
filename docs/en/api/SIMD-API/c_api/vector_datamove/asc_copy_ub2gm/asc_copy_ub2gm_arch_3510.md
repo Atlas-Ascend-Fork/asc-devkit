@@ -1,6 +1,6 @@
 # asc_copy_ub2gm (NPU architecture version 3510)
 
-<!-- md-trans-meta sourceCommit=1398d4baddf82d4b412922bb4a32a05abf2ada8a translatedAt=2026-11-16T01:40:04.079966+00:00 pushedAt=2026-11-16T02:10:59.467Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:41:26.215Z pushedAt=2026-12-29T08:12:46.203Z nl=2 -->
 
 ## Applicable Products
 
@@ -105,6 +105,12 @@ PIPE_MTE3
 - Calling this API on a non-AIV returns directly.
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
 - If there is a data dependency between this instruction and other instructions, you must insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API supports accessing Host end memory through PCIe (Peripheral Component Interconnect Express). When PCIe through is enabled, the L2 Cache mode set by [asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md) is ignored.
+
+- For Ascend 950PR&950DT products, when writing to Host end memory accessed through PCIe over the UB->GM path, only normal write is supported, and atomic write is not supported. Therefore, this API cannot be used together with data movement in-band atomic operation APIs, such as [asc_set_atomic_add](../../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../../atomic/datamove_atomic/asc_set_atomic_max.md), and [asc_set_atomic_min](../../atomic/datamove_atomic/asc_set_atomic_min.md).
+<!-- end id9 -->
 
 ### Contiguous Data Movement Constraints
 

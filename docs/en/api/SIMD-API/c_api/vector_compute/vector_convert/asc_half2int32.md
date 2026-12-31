@@ -1,6 +1,6 @@
 # asc_half2int32
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.804393+00:00 pushedAt=2026-11-16T02:10:58.588Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:38:11.885Z pushedAt=2026-12-29T08:12:46.195Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,58 +32,58 @@ The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
 Converts the half type to the int32_t type and supports multiple rounding modes:
 
-* RINT rounding mode: round to nearest, ties to even.
-* ROUND rounding mode: round half up.
-* FLOOR rounding mode: round toward negative infinity.
-* CEIL rounding mode: round toward positive infinity.
-* TRUNC rounding mode: round toward zero.
+* RINT rounding mode: round to nearest even (ties to even)
+* ROUND rounding mode: round half away from zero
+* FLOOR rounding mode: round toward negative infinity
+* CEIL rounding mode: round toward positive infinity
+* TRUNC rounding mode: round toward zero
 
 ## Prototype
 
-* Computation on the first n elements
+* Compute the first n elements
 
   ```cpp
-  //RINT rounding mode.
+  //RINT rounding mode
   __aicore__ inline void asc_half2int32_rn(__ubuf__ int32_t* dst, __ubuf__ half* src, uint32_t count)
-  //ROUND rounding mode.
+  //ROUND rounding mode
   __aicore__ inline void asc_half2int32_rna(__ubuf__ int32_t* dst, __ubuf__ half* src, uint32_t count)
-  //FLOOR rounding mode.
+  //FLOOR rounding mode
   __aicore__ inline void asc_half2int32_rd(__ubuf__ int32_t* dst, __ubuf__ half* src, uint32_t count)
-  //CEIL rounding mode.
+  //CEIL rounding mode
   __aicore__ inline void asc_half2int32_ru(__ubuf__ int32_t* dst, __ubuf__ half* src, uint32_t count)
-  //TRUNC rounding mode: round toward zero.
+  //TRUNC rounding mode
   __aicore__ inline void asc_half2int32_rz(__ubuf__ int32_t* dst, __ubuf__ half* src, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
-  //RINT rounding mode.
+  //RINT rounding mode
   __aicore__ inline void asc_half2int32_rn(__ubuf__ int32_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  //ROUND rounding mode.
+  //ROUND rounding mode
   __aicore__ inline void asc_half2int32_rna(__ubuf__ int32_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  //FLOOR rounding mode.
+  //FLOOR rounding mode
   __aicore__ inline void asc_half2int32_rd(__ubuf__ int32_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  //CEIL rounding mode.
+  //CEIL rounding mode
   __aicore__ inline void asc_half2int32_ru(__ubuf__ int32_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  //TRUNC rounding mode: round toward zero.
+  //TRUNC rounding mode
   __aicore__ inline void asc_half2int32_rz(__ubuf__ int32_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
   ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter    | Input/Output | Description                |
 | ------ | ----- | ----------------- |
-| dst    |Output| Start address of the destination operand (vector).            |
-| src    |Input| Start address of the source operand (vector).             |
-| count  |Input| Number of contiguous elements involved in computation.      |
+| dst    |Output| The starting address of the destination operand (vector).            |
+| src    |Input| The starting address of the source operand (vector).             |
+| count  |Input| Number of elements involved in continuous computation.      |
 | repeat |Input    | Number of iterations. |
-| dst_block_stride |Input| Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input| Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input| Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input| Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| dst_block_stride |Input| Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride |Input| Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the source operand. |
 
 ## Return Value
 
@@ -96,7 +96,7 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 

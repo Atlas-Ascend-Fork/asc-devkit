@@ -1,6 +1,6 @@
 # sync
 
-<!-- md-trans-meta sourceCommit=9e88a90fcdb188f1c617d6165494ce195fe2a52b translatedAt=2026-10-23T12:38:28.279Z pushedAt=2026-10-26T06:23:22.658Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:42:26.517Z pushedAt=2026-12-28T11:35:01.051Z nl=2 -->
 
 ## Applicable Products
 
@@ -49,7 +49,7 @@ None
 
 - Only the SIMT programming scenario is supported. The mixed SIMD and SIMT programming scenario is not supported.
 - Ensure that all threads in the grid can reach the same `sync()` call; otherwise, the behavior is undefined.
-- Ensure that the total number of thread blocks in the grid does not exceed the number of AIV physical cores of the device to avoid program hang. You can query the number of AIV physical cores of the device through the [aclrtGetDeviceInfo](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/04_device_management.md#aclrtGetDeviceInfo) API.
+- Ensure that the total number of thread blocks in the grid does not exceed the number of AIV physical cores of the device to avoid program hang. You can query the number of AIV physical cores of the device by calling the [aclrtGetDeviceInfo](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/04_device_management.md#aclrtGetDeviceInfo) API.
 - The `sync()` API only ensures synchronization of thread instruction execution. It does not ensure [cache coherence](../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md) between the Data Cache and Global Memory of each thread block.
 
 ## Examples

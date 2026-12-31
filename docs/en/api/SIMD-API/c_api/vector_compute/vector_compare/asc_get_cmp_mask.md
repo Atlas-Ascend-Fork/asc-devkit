@@ -1,6 +1,6 @@
 # asc_get_cmp_mask
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.730656+00:00 pushedAt=2026-11-16T02:10:58.364Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:25:58.209Z pushedAt=2026-12-28T11:33:31.017Z nl=2 -->
 
 ## Applicable Products
 
@@ -40,7 +40,7 @@ __aicore__ inline void asc_get_cmp_mask(__ubuf__ void* dst)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |

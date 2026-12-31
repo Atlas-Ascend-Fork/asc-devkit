@@ -1,6 +1,6 @@
 # asc_eq_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:54:00.478Z pushedAt=2026-11-18T03:12:16.474Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:33:20.986Z pushedAt=2026-12-28T11:33:30.696Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_eq_scalar_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_compare/asc_eq_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_eq_scalar_sync` API is deprecated. Use the [corresponding non-synchronized API](../vector_compute/vector_compare/asc_eq_scalar.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Determines element by element whether src = value holds. If it holds, the corresponding bit of the output result is set to 1; otherwise, it is set to 0.
+Determines element by element whether src = value holds. If it holds, the corresponding bit of the output result is 1; otherwise, it is 0.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronized computation
 
     ```cpp
     __aicore__ inline void asc_eq_scalar_sync(__ubuf__ uint8_t* dst, __ubuf__ half* src, half value, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -50,8 +50,8 @@ Determines element by element whether src = value holds. If it holds, the corres
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | value | Input | Source operand (scalar). |
 | repeat | Input | Number of iterations. |
 | dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
@@ -70,7 +70,7 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 - dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
 - When the result is output to the destination address, the mask parameter does not take effect.
 
@@ -87,7 +87,7 @@ uint16_t dst_block_stride = 1;
 uint16_t src_block_stride = 1;
 uint16_t dst_repeat_stride = 8;
 uint16_t src_repeat_stride = 8;
-…… // Data movement and synchronization operations
+…… // Data movement and synchronization operation
 asc_eq_scalar_sync(dst, src, scalar, repeat, dst_block_stride, src_block_stride, dst_repeat_stride, src_repeat_stride);
 // src [1, 2, 3, ..., 128], scalar = 20, src[19] = scalar
 // dst [0, 0, 8, ..., 0], dst[2] = 0b00001000

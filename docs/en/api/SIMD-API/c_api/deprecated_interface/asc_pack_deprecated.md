@@ -1,6 +1,6 @@
 # asc_pack (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:34:33.254Z pushedAt=2026-11-18T03:12:16.634Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:10:58.459Z pushedAt=2026-12-28T11:33:30.767Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/compute/reg_permute_sel.h"`.
+The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
 **This API is deprecated. Use [asc_pack_to_low](../reg_compute/reg_permute_sel/asc_pack_to_low.md) and [asc_pack_to_high](../reg_compute/reg_permute_sel/asc_pack_to_high.md) instead.**
 
-Selects the low 8 bits (b16), low 16 bits (b32), or low 32 bits (b64) of the elements in the source operand and writes them to the lower half or upper half of the destination operand.
+Selects the lower 8 bits (b16), lower 16 bits (b32), or lower 32 bits (b64) of the elements in the source operand and writes them to the lower half or upper half of the destination operand.
 
 - asc_pack: Writes the source operand to the lower half of the destination operand.
 
@@ -81,6 +81,6 @@ None
 ```cpp
 vector_uint8_t dst;
 vector_uint16_t src;
-asc_pack(dst, src);    // Write the low 8 bits of src to the lower half of dst.
-asc_pack_v2(dst, src);    // Write the low 8 bits of src to the upper half of dst.
+asc_pack(dst, src);    // Write the lower 8 bits of src to the lower half of dst.
+asc_pack_v2(dst, src);    // Write the lower 8 bits of src to the upper half of dst.
 ```

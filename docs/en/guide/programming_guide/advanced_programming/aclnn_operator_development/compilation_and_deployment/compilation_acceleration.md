@@ -1,6 +1,6 @@
 # Compilation Acceleration
 
-<!-- md-trans-meta sourceCommit=b67a9b629e8b6a1dc9b5de159bf0dc1837676e55 translatedAt=2026-11-09T10:45:54.428Z pushedAt=2026-11-19T06:32:19.855Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:27:01.002Z pushedAt=2026-12-29T02:20:27.184Z nl=2 -->
 
 This document is an extension that describes how to reduce the compilation time of an operator project. The compilation time of an operator project mainly comes from the per-chip and per-TilingKey compilation of the kernel function code. This document provides acceleration strategies from four dimensions: cache reuse, selective compilation, parallelism, and incremental build.
 
@@ -35,11 +35,11 @@ ccache -Cz         # Clear both the cached content and the statistics.
 During development and debugging, it is recommended to enable Ccache via the command line at the CMake configuration stage, without modifying the project files:
 
 ```bash
-cmake -S . -B build_out --preset=default \
+cmake -S . -B build \
     -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
 ```
 
-This command writes the Ccache configuration into `build_out/CMakeCache.txt`. When you continue to use the same `build_out` build directory later, this configuration is retained.
+This command writes the Ccache configuration into `build/CMakeCache.txt`. When you continue to use the same `build_out` build directory later, this configuration is retained.
 
 **Writing into the top-level CMakeLists.txt**
 
@@ -62,8 +62,8 @@ Note the following when verifying: the first build usually writes to the cache, 
 
 ```bash
 ccache -Cz
-cmake -S . -B build_out --preset=default -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
+cmake --build build --target binary package -j$(nproc)
 ccache --show-stats -v
 ```
 
@@ -75,8 +75,8 @@ If the source code is unchanged and you directly run `cmake --build` again, CMak
 
 ```bash
 ccache -z
-cmake --build build_out --target clean
-cmake --build build_out --target binary package -j$(nproc)
+cmake --build build --target clean
+cmake --build build --target binary package -j$(nproc)
 ccache --show-stats -v
 ```
 
@@ -93,7 +93,6 @@ For more `ccache` configuration and cache behavior details, see the [official Cc
 This applies to the multi-machine shared cache scenario: after machine A compiles, it pushes the results to Redis. Machine B can hit the cache from Redis under the same source code, the same compilation options, and the same toolchain version, reducing repeated compilation.
 
 In the distributed scenario, `ccache` uses the local cache of each machine as the level-1 cache and Redis as the shared level-2 cache. When machine A compiles for the first time, it invokes the actual compiler and writes the results to both the local cache and Redis. When machine B compiles again under the same source code, the same compilation command, the same compiler, and the same build directory path, it can directly hit the shared cache from Redis, reducing repeated compilation actions. If the two machines have different compiler paths but identical compiler content, it is recommended to set `compiler_check=content`.
-
 
 Networking requirements:
 
@@ -135,8 +134,8 @@ The build on machine A writes to both the local cache and Redis:
 
 ```bash
 ccache -Cz
-cmake -S . -B build_out --preset=default -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
+cmake --build build --target binary package -j$(nproc)
 ccache --show-stats -v
 ```
 
@@ -144,13 +143,12 @@ The local cache on machine B is empty, so it can read the shared cache from Redi
 
 ```bash
 ccache -z
-cmake --build build_out --target clean
-cmake --build build_out --target binary package -j$(nproc)
+cmake --build build --target clean
+cmake --build build --target binary package -j$(nproc)
 ccache --show-stats -v
 ```
 
 By comparing the results of the two `ccache --show-stats -v` runs, you can see that the remote cache hit rate `Remote storage Hits` on machine B increases significantly.
-
 
 ## Selective Compilation<a id="selective-compilation"></a>
 
@@ -160,7 +158,7 @@ The core idea of selective compilation is to compile only the parts that actuall
 |------|---------|---------|------|
 | `--tiling_key=1,2` | TilingKey programming operators, for debugging only specific branches. | The **OPTIONS** parameter of `npu_op_kernel_options`. | Compiles only the kernel functions of the specified TilingKey and skips the rest. |
 | `--kernel-template-input="D_T_X=float"` | Template programming operators, for debugging only specific template parameter combinations. | The **OPTIONS** parameter of `npu_op_kernel_options`. | Compiles only the kernel functions of the specified template parameter combination. |
-| Narrowing `ASCEND_SOC_SERIES` or `ASCEND_COMPUTE_UNIT` | Running only the current SoC during the development phase. | Modify `CMakePresets.json` or the CMake configuration parameters; choose either one. | Skips the compilation of kernel functions for other chips. |
+| Narrowing `ASCEND_SOC_SERIES` | Running only the current SoC during the development phase. | CMakeLists.txt or CMake command. | Skips the compilation of kernel functions for other chips. |
 | `ENABLE_BINARY_PACKAGE=False` | Source code release mode, where kernel function binaries are not required. | **CMakeLists.txt** or cmake parameters. | Skips the generation of kernel function `.o` files while retaining the kernel function source code and necessary configuration. |
 
 ### TilingKey Selective Compilation
@@ -253,13 +251,13 @@ In the logs, `Parameter "kernel-template-input" has been set to` records the pas
 
 ### Narrowing the Chip Range
 
-The number of chip models configured by `ASCEND_SOC_SERIES` or `ASCEND_COMPUTE_UNIT` determines how many chip models the kernel function is compiled for. During the development phase, if you only verify on the current machine, you can modify either configuration in **CMakeLists.txt** to keep only the current SoC, or temporarily build only a specific SoC during the CMake configuration phase. The following example builds only the ascendxxx SoC:
+The number of chip models configured by `ASCEND_SOC_SERIES` determines how many chip models the kernel function is compiled for. During the development phase, if you only verify on the current machine, you can modify either configuration in **CMakeLists.txt** to keep only the current SoC, or temporarily build only a specific SoC during the CMake configuration phase. The following example builds only the ascendxxx SoC:
 
 ```bash
-cmake -S . -B build_out --preset=default -DASCEND_SOC_SERIES=ascendxxx
+cmake -S . -B build -DASCEND_SOC_SERIES=ascendxxx
 ```
 
-You can also use the parameter `-DASCEND_COMPUTE_UNIT=ascendxxxyy`; the two parameters cannot be passed at the same time.
+**Existing project description**: You can also use the parameter `-DASCEND_COMPUTE_UNIT=ascendxxx`; the two parameters cannot be passed at the same time.
 
 ### Skipping Kernel Function Binary Compilation
 
@@ -278,8 +276,8 @@ npu_op_package(${package_name}
 Then disable binary compilation during the configure phase:
 
 ```bash
-cmake -S . -B build_out --preset=default -DENABLE_BINARY_PACKAGE=False
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build -DENABLE_BINARY_PACKAGE=False
+cmake --build build --target binary package -j$(nproc)
 ```
 
 In this mode, the host-side library, tiling library, and configuration file generation are still performed, but the `--enable-binary` passed to the kernel function compilation script is `False`, so no kernel function `.o` binary files are generated. The kernel function source code and other files are retained under `op_kernel/ascendc_kernels/binary/dynamic/`.
@@ -298,47 +296,47 @@ In this mode, the host-side library, tiling library, and configuration file gene
 - If the machine has limited memory, or if the kernel function compilation phase shows obvious stalling or an excessively high system load, change it to `nproc / 2` or a fixed smaller value.
 
 ```bash
-cmake --build build_out --target binary package -j$(nproc)
-cmake --build build_out --target binary package -j8
+cmake --build build --target binary package -j$(nproc)
+cmake --build build --target binary package -j8
 ```
 
 ## Incremental Compilation
 
-Incremental compilation means that you do not delete `build_out` and continue to use the same build directory. CMake reuses the build rules, intermediate files, and some compiled artifacts generated by the previous configure. This avoids starting from scratch for every build and speeds up the build and compilation process.
+Incremental compilation means that you do not delete `build` and continue to use the same build directory. CMake reuses the build rules, intermediate files, and some compiled artifacts generated by the previous configure. This avoids starting from scratch for every build and speeds up the build and compilation process.
 
 For the first build, you need to execute configuration first and then build:
 
 ```bash
-cmake -S . -B build_out --preset=default
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build
+cmake --build build --target binary package -j$(nproc)
 ```
 
 **Incremental compilation**: If you only modify existing source files afterward, you usually only need to execute build again. For targets whose dependencies can be tracked by CMake, such as host-side C++ files and tiling implementations, the corresponding targets are generally recompiled on demand based on file changes.
 
 ```bash
-cmake --build build_out --target binary package -j$(nproc)
+cmake --build build --target binary package -j$(nproc)
 ```
 
 **Full compilation**: However, if you modify the project structure, CMake configuration, or content that affects code generation, such as modifying the operator prototype, modifying the **CMakeLists.txt** configuration, or adding/deleting operator files, you need to execute configuration again first and then build:
 
 ```bash
-cmake -S . -B build_out --preset=default
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build
+cmake --build build --target binary package -j$(nproc)
 ```
 
-Most minor source code changes do not require clearing `build_out`. Only when you suspect that the build directory contains residual error states do you need to recreate a clean build directory:
+Most minor source code changes do not require clearing `build`. Only when you suspect that the build directory contains residual error states do you need to recreate a clean build directory:
 
 ```bash
-rm -rf build_out
-cmake -S . -B build_out --preset=default
-cmake --build build_out --target binary package -j$(nproc)
+rm -rf build
+cmake -S . -B build
+cmake --build build --target binary package -j$(nproc)
 ```
 
 **Incremental compilation and Ccache** can be used together. Incremental compilation reduces the targets that need to be reprocessed. When some files are still triggered for recompilation, Ccache can reuse the cache when the source code, compilation command, and compiler are identical:
 
 ```bash
-cmake -S . -B build_out --preset=default -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build -DCMAKE_CXX_COMPILER_LAUNCHER=$(command -v ccache)
+cmake --build build --target binary package -j$(nproc)
 ```
 
-When you continue to use the same `build_out`, `CMAKE_CXX_COMPILER_LAUNCHER` is saved in `build_out/CMakeCache.txt`, so you do not need to pass it again for every build.
+When you continue to use the same `build`, `CMAKE_CXX_COMPILER_LAUNCHER` is saved in `build/CMakeCache.txt`, so you do not need to pass it again for every build.

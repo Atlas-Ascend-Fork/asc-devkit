@@ -1,6 +1,6 @@
 # Compares (Flexible Scalar Position)<a name="ZH-CN_TOPIC_0000002136591178"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:11:05.694Z pushedAt=2026-11-18T01:25:07.052Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T05:07:26.830Z pushedAt=2026-12-28T11:34:27.340Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -29,7 +29,7 @@
 
 ## Description<a name="section618mcpsimp"></a>
 
-Provides an API with a flexible scalar position, supporting two scenarios: scalar first and scalar last. The scalar input supports configuring a LocalTensor single-point element. The calculation formulas are as follows, where idx indicates the position coefficient of the LocalTensor single-point element.
+Provides an API for flexible scalar position, supporting both scalar first and scalar last scenarios. The scalar input supports configuring a [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) single-point element. The computation formula is as follows, where idx indicates the position coefficient of the LocalTensor single-point element.
 
 $dst_i = Compares(src_i, scalar)$
 
@@ -41,37 +41,37 @@ $dst_i = Compares(scalar_{idx}, src_i)$
 
 Supports multiple comparison modes:
 
--   LT: Less than
--   GT: Greater than
+- LT: Less than
+- GT: Greater than
 
--   GE: Greater than or equal to
--   EQ: Equal to
--   NE: Not equal to
--   LE: Less than or equal to
+- GE: Greater than or equal to
+- EQ: Equal to
+- NE: Not equal to
+- LE: Less than or equal to
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Tensor first n elements computation
+- Tensor first n elements computation
 
     ```cpp
     template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
     __aicore__ inline void Compares(const T2& dst, const T3& src0, const T4& src1, CMPMODE cmpMode, uint32_t count)
     ```
 
--   Tensor high-dimensional slicing computation
-    -   **mask** bit-by-bit mode
+- Tensor high-dimensional slicing computation
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
-        __aicore__ inline void Compares(const T2& dst, const T3& src0, const T4& src1, CMPMODE cmpMode, const uint64_t mask[], uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+      __aicore__ inline void Compares(const T2& dst, const T3& src0, const T4& src1, CMPMODE cmpMode, const uint64_t mask[], uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    -   **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
-        __aicore__ inline void Compares(const T2& dst, const T3& src0, const T4& src1, CMPMODE cmpMode, const uint64_t mask, uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+      __aicore__ inline void Compares(const T2& dst, const T3& src0, const T4& src1, CMPMODE cmpMode, const uint64_t mask, uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -112,22 +112,22 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   In the scenario where the flexible scalar position API is called and the source operand is a LocalTensor single-point element, address overlap between the source operand and the destination operand is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- In the scenario where the flexible scalar position API is called and the source operand is a LocalTensor single-point element, address overlap between the source operand and the destination operand is not supported.
 
--   dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
--   For APIs that use the first n data of a tensor for computation, when setting count, ensure that the space occupied by count elements is 256-byte aligned.
--   At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
--   When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
+- dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- For APIs that use the first n data of a tensor for computation, when setting count, ensure that the space occupied by count elements is 256-byte aligned.
+- At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
+- When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_flexible_scalar_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For the flexible scalar position API, you can pass an immediate value or a single-point LocalTensor directly as the scalar, and both call forms with the scalar at the front and at the end are supported.
 
 For a complete call example, see scenario 4 of [Compare class examples](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/compare).
 
--   example of the API for computing the first n data of a tensor
+- example of the API for computing the first n data of a tensor
 
     ```cpp
     // Scalar at the end, with src1Local[0] as the scalar.
@@ -138,7 +138,7 @@ For a complete call example, see scenario 4 of [Compare class examples](../../..
     AscendC::Compares<BinaryDefaultType, BinaryDefaultType, true, config>(dstLocal, src0Local[0], src1Local, AscendC::CMPMODE::LT, srcDataSize);
     ```
 
--   Tensor high-dimensional splitting computation - mask continuous mode
+- Tensor high-dimensional splitting computation - mask continuous mode
 
     ```cpp
     uint64_t mask = 256 / sizeof(float); // 256 is the number of bytes processed per iteration.
@@ -155,7 +155,7 @@ For a complete call example, see scenario 4 of [Compare class examples](../../..
     AscendC::Compares<BinaryDefaultType, BinaryDefaultType, true, config>(dstLocal, src0Local[0], src1Local, AscendC::CMPMODE::LT, mask, repeat, repeatParams);
     ```
 
--   Tensor high-dimensional splitting computation - mask bit-by-bit mode
+- Tensor high-dimensional splitting computation - mask bit-by-bit mode
 
     ```cpp
     uint64_t mask[2] = { UINT64_MAX, 0};

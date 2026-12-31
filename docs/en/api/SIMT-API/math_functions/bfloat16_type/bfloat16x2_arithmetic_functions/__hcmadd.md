@@ -51,8 +51,8 @@ bfloat16x2_t __hcmadd(const bfloat16x2_t x, const bfloat16x2_t y, const bfloat16
 
 Returns the result of the complex multiply-add operation, where the input data is treated as complex numbers. For inputs a, b, and c:
 
--   The real part of the result is: \_\_hfma\(-a.y, b.y, \_\_hfma\(a.x, b.x, c.x\)\).
--   The imaginary part of the result is: \_\_hfma\( a.y, b.x, \_\_hfma\(a.x, b.y, c.y\)\).
+- The real part of the result is: \_\_hfma\(-a.y, b.y, \_\_hfma\(a.x, b.x, c.x\)\).
+- The imaginary part of the result is: \_\_hfma\( a.y, b.x, \_\_hfma\(a.x, b.y, c.y\)\).
 
 ## Constraints
 
@@ -60,7 +60,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -81,7 +81,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

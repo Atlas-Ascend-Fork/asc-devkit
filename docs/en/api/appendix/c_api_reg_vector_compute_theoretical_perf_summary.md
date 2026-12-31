@@ -1,8 +1,8 @@
-# C-API-Reg Vector Computation API Theoretical Performance Summary
+# Summary of Theoretical Performance of C API Reg Vector Computation APIs
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-17T03:07:38.218Z pushedAt=2026-11-17T09:52:41.738Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:12:28.205Z pushedAt=2026-12-29T08:12:45.880Z nl=2 -->
 
-This section summarizes the theoretical performance of the C-API Reg vector computation APIs. The content in this section applies only to the following models:
+This section provides a summary of the theoretical performance of the C API Reg vector computation APIs. The content of this section applies only to the following products:
 
 <!-- npu="950" id1 -->
 Ascend 950PR & 950DT products

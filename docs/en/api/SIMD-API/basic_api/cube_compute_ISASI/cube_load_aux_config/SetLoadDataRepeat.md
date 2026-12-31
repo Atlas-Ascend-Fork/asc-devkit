@@ -1,6 +1,6 @@
 # SetLoadDataRepeat<a name="ZH-CN_TOPIC_0000001788021082"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:13:14.057Z pushedAt=2026-11-18T01:25:06.765Z nl=2 -->
+<!-- md-trans-meta sourceCommit=14a3ed0760d235509a13e2cef6a4afa686531087 translatedAt=2026-12-09T04:31:24.814Z pushedAt=2026-12-28T11:34:27.279Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -57,25 +57,6 @@ __aicore__ inline void SetLoadDataRepeat(const LoadDataRepeatParam& repeatParams
 | repeatStride | Distance between the start addresses of the previous iteration and the next iteration in the height/width direction. Value range: repeatStride∈[0, 65535]. Default value: 0.<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; When **repeatMode** is 0, the unit of **repeatStride** is 16 elements.<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; When **repeatMode** is 1, the unit of **repeatStride** depends on the specific model. In the following, **data_type** refers to the data type of the source operand in LoadData (convolution data movement) v2. |
 | repeatTime | Number of iterations in the height/width direction. Value range: repeatTime∈[0, 255]. Default value: 1. |
 | repeatMode | Controls the direction of **repeat** iteration. Value range: repeatMode∈[0, 1]. Default value: 0.<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; 0: Iteration along the height direction.<br>&nbsp;&nbsp;&nbsp;&nbsp;&bull; 1: Iteration along the width direction. |
-| dstStride | Offset of the output matrix along the K axis, in units of 512B fractal. The support for **dstStride** varies by model. See [dstStride Parameter Support Description](#dststride-parameter-support-description). |
-
-### dstStride Parameter Support Description
-
-<!-- npu="950" id8 -->
-- For Ascend 950PR&950DT products, the **dstStride** parameter is added. You must configure the **dstStride** parameter when calling this API.
-<!-- end id8 -->
-
-<!-- npu="910b" id9 -->
-- For Atlas A2 products, this parameter is not supported.
-<!-- end id9 -->
-
-<!-- npu="A3" id10 -->
-- For Atlas A3 products, this parameter is not supported.
-<!-- end id10 -->
-
-<!-- npu="310b" id11 -->
-- For Atlas 200I/500 A2 inference products, this parameter is not supported.
-<!-- end id11 -->
 
 ## Return Value
 
@@ -86,29 +67,25 @@ None
 - When iterating along the height direction, the unit of **repeatStride** is 16 elements; when iterating along the width direction, the unit of **repeatStride** is 32/sizeof\(data\_type\) elements.
 - When **repeatTime** is 0, **LoadData** (convolution data movement) does not perform any transfer, and the **LoadData** (convolution data movement) API is treated as a NOP (no operation).
 
-<!-- npu="950" id12 -->
-- For Ascend 950PR&950DT products, the **dstStride** parameter in this API must be configured when calling the **LoadData** (convolution data movement) instruction.
-<!-- end id12 -->
-
 - The unit of **repeatStride** varies by chip model. For details, see the following:
     
-    <!-- npu="950" id13 -->
-    - For Ascend 950PR&950DT products, the unit of **repeatStride** is 32/sizeof(data_type) elements.
-    <!-- end id13 -->
+  <!-- npu="950" id13 -->
+  - For Ascend 950PR&950DT products, the unit of **repeatStride** is 32/sizeof(data_type) elements.
+  <!-- end id13 -->
 
-    <!-- npu="910b" id14 -->
-    - For Atlas A2 products, the unit of **repeatStride** is 32/sizeof(data_type) elements.
-    <!-- end id14 -->
+  <!-- npu="910b" id14 -->
+  - For Atlas A2 products, the unit of **repeatStride** is 32/sizeof(data_type) elements.
+  <!-- end id14 -->
 
-    <!-- npu="A3" id15 -->
-    - For Atlas A3 products, the unit of **repeatStride** is 32/sizeof(data_type) elements.
-    <!-- end id15 -->
+  <!-- npu="A3" id15 -->
+  - For Atlas A3 products, the unit of **repeatStride** is 32/sizeof(data_type) elements.
+  <!-- end id15 -->
 
-    <!-- npu="310b" id16 -->
-    - For Atlas 200I/500 A2 inference products, the unit of **repeatStride** is 64/sizeof(data_type) elements.
-    <!-- end id16 -->
+  <!-- npu="310b" id16 -->
+  - For Atlas 200I/500 A2 inference products, the unit of **repeatStride** is 64/sizeof(data_type) elements.
+  <!-- end id16 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 The following code snippet is provided as an example:
 
@@ -125,7 +102,6 @@ AscendC::LoadDataRepeatParam repeatParams;
 repeatParams.repeatTime = 1;  // Number of iterations in the height/width direction.
 repeatParams.repeatStride = 1;  // Distance between the start positions of consecutive iterations in the height/width direction.
 repeatParams.repeatMode = 0;  // Iteration direction. 0: iterate along height; 1: iterate along width.
-repeatParams.dstStride = CeilDivision(m, fractalShape[0]);  // Offset of the output matrix along the K axis.
 AscendC::SetLoadDataRepeat(repeatParams);
 
 AscendC::LoadData(a2Local, a1Local, loadDataParams);

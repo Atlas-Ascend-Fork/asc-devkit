@@ -1,6 +1,6 @@
-# asc_int642int32_sync (Deprecated)
+# asc_int642int32_sync (deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:58:18.662Z pushedAt=2026-11-18T03:12:16.575Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:57:33.506Z pushedAt=2026-12-28T11:33:30.742Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_int642int32_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_convert/asc_int642int32.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_int642int32_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_int642int32.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts int64_t data to int32_t.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous compute
 
     ```cpp
     __aicore__ inline void asc_int642int32_sync(__ubuf__ int32_t* dst, __ubuf__ int64_t* src, uint32_t count)
@@ -48,8 +48,8 @@ Converts int64_t data to int32_t.
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | count | Input | Number of elements involved in the computation. |
 
 ## Return Value
@@ -62,14 +62,14 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the data length involved in the computation
+constexpr uint64_t total_length = 128;    // total_length is the data length involved in the computation.
 __ubuf__ int64_t src[total_length];
 __ubuf__ int32_t dst[total_length];
-asc_int642int32_sync(dst, src, total_length);    // Convert src to int32_t and store the result in dst
+asc_int642int32_sync(dst, src, total_length);    // Convert src to int32_t and store the result in dst.
 ```

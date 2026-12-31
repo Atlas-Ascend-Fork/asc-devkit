@@ -1,6 +1,6 @@
 # h2exp2
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T06:32:08.099Z pushedAt=2026-10-26T11:03:37.164Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:01:21.671Z pushedAt=2026-12-28T11:35:01.085Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,11 +61,11 @@ Returns 2 raised to the power of each input element. This API is affected by the
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -77,7 +77,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

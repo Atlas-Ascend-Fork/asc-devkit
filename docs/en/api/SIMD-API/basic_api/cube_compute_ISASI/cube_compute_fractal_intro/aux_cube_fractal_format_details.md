@@ -29,19 +29,19 @@ MXMmad is matrix multiplication with quantized coefficient X, that is, both the 
 
 - **Introduction to MX scaleA Coefficient Matrix Fractal**<a name="section_mx_scalea_fractal_format"></a>
 
-    - **Physical location:** Global Memory/L1 Buffer/Unified Buffer (UB): stores offline/online generated left matrix quantization coefficient data.
+  - **Physical location:** Global Memory/L1 Buffer/Unified Buffer (UB): stores offline/online generated left matrix quantization coefficient data.
 
-    - **Design principle:** In MX matrix multiplication, matrix A and the scaleA matrix have a one-to-one mapping in physical addresses. The LoadData (MX matrix movement) API requires that the scaleA matrix in the L1 Buffer satisfies the row reading requirement. Therefore, in the L1 Buffer, the scaleA matrix is arranged in a small-z large-Z layout stored by row (Zz).
+  - **Design principle:** In MX matrix multiplication, matrix A and the scaleA matrix have a one-to-one mapping in physical addresses. The LoadData (MX matrix movement) API requires that the scaleA matrix in the L1 Buffer satisfies the row reading requirement. Therefore, in the L1 Buffer, the scaleA matrix is arranged in a small-z large-Z layout stored by row (Zz).
 
-    - **Format conversion process:** Assume the original A matrix size is (M, K), then the corresponding scaleA matrix size is (M, K/32). The scaleA matrix is divided into M1 \* K1 fractals, arranged in row-major order, in a Z-shaped pattern; each fractal block internally has M0 \* K0 elements, arranged in row-major order and in a Z-shaped pattern, so this data format is called the Zz format. Here, \(M0, K0\) represents the shape of a fractal block; the fractal needs to be consistent with the physical memory arrangement of the L0A_MX Buffer, and the data type must be fp8_e8m0_t, with a shape of 16x2.
+  - **Format conversion process:** Assume the original A matrix size is (M, K), then the corresponding scaleA matrix size is (M, K/32). The scaleA matrix is divided into M1 \* K1 fractals, arranged in row-major order, in a Z-shaped pattern; each fractal block internally has M0 \* K0 elements, arranged in row-major order and in a Z-shaped pattern, so this data format is called the Zz format. Here, \(M0, K0\) represents the shape of a fractal block; the fractal needs to be consistent with the physical memory arrangement of the L0A_MX Buffer, and the data type must be fp8_e8m0_t, with a shape of 16x2.
 
-        The conversion process is expressed by the following formulas:
+      The conversion process is expressed by the following formulas:
 
-        ```py
-        (…, B, M, K/32)->pad->(…, B, M1 * M0, K1 * K0)->reshape->(…, B, M1, M0, K1, K0)->transpose->(…, B, M1, K1, M0, K0)
-        ```
+      ```py
+      (…, B, M, K/32)->pad->(…, B, M1 * M0, K1 * K0)->reshape->(…, B, M1, M0, K1, K0)->transpose->(…, B, M1, K1, M0, K0)
+      ```
 
-    - **Fractal size constraint:** The data type is fp8\_e8m0\_t, and the fractal size is 16x2 (M0, K0).
+  - **Fractal size constraint:** The data type is fp8\_e8m0\_t, and the fractal size is 16x2 (M0, K0).
 
     As shown in the following figure, if the scaleA matrix on GM is in ND arrangement, it can be moved to the L1 Buffer through the ND2NZ.b16/DN2NZ.b16 instruction to ensure that the fractal on the L1 Buffer is in Zz arrangement, satisfying the LoadData (MX matrix movement) API requirement.
 
@@ -50,19 +50,19 @@ MXMmad is matrix multiplication with quantized coefficient X, that is, both the 
 
 - **Introduction to the MX scaleB Coefficient Matrix Fractal**<a name="section_mx_scaleb_fractal_format"></a>
 
-    - **Physical location:** Global Memory/L1 Buffer/UB: stores the right matrix quantization coefficient data generated offline/online
+  - **Physical location:** Global Memory/L1 Buffer/UB: stores the right matrix quantization coefficient data generated offline/online
 
-    - **Design principle:** In MX matrix multiplication, the B matrix and the scaleB matrix have a one-to-one mapping in physical addresses. The LoadData (MX matrix movement) API requires that the scaleB matrix on the L1 Buffer satisfy the column reading requirement. Therefore, on the L1 Buffer, the scaleB matrix is arranged in column-major storage with a large N and small n layout (Nn).
+  - **Design principle:** In MX matrix multiplication, the B matrix and the scaleB matrix have a one-to-one mapping in physical addresses. The LoadData (MX matrix movement) API requires that the scaleB matrix on the L1 Buffer satisfy the column reading requirement. Therefore, on the L1 Buffer, the scaleB matrix is arranged in column-major storage with a large N and small n layout (Nn).
 
-    - **Format conversion process:** Assume the original B matrix size is (K, N). Then the corresponding scaleB matrix size is (K/32, N). The scaleB matrix is divided into K1 \* N1 fractals, arranged in column-major order, forming an N-like shape. Each fractal internally has K0 \* N0 elements, arranged in column-major order, forming an n-like shape. Therefore, this kind of data format is called the Nn format. Here, (K0, N0) represents the shape of a fractal. The fractal needs to be consistent with the physical memory layout of the L0B_MX Buffer, and the data type must be fp8_e8m0_t, with a shape of 2x16.
+  - **Format conversion process:** Assume the original B matrix size is (K, N). Then the corresponding scaleB matrix size is (K/32, N). The scaleB matrix is divided into K1 \* N1 fractals, arranged in column-major order, forming an N-like shape. Each fractal internally has K0 \* N0 elements, arranged in column-major order, forming an n-like shape. Therefore, this kind of data format is called the Nn format. Here, (K0, N0) represents the shape of a fractal. The fractal needs to be consistent with the physical memory layout of the L0B_MX Buffer, and the data type must be fp8_e8m0_t, with a shape of 2x16.
 
-        The conversion process is expressed by the following formulas:
+      The conversion process is expressed by the following formulas:
 
-        ```py
-        (…, B, K/32, N)->pad->(…, B, K1 * K0, N1 * N0)->reshape->(…, B, K1, K0, N1, N0)->transpose->(…, B, N1, K1, N0, K0)
-        ```
+      ```py
+      (…, B, K/32, N)->pad->(…, B, K1 * K0, N1 * N0)->reshape->(…, B, K1, K0, N1, N0)->transpose->(…, B, N1, K1, N0, K0)
+      ```
 
-    - **Fractal size constraint:** The data type is fp8\_e8m0\_t, and the fractal size is 2x16 (K0, N0).
+  - **Fractal size constraint:** The data type is fp8\_e8m0\_t, and the fractal size is 2x16 (K0, N0).
 
     As shown in the following figure, if the scaleB matrix on Global Memory (GM) is in ND layout, it can be moved to the L1 Buffer through the ND2NZ.b16/DN2NZ.b16 instructions to ensure that the fractal on the L1 Buffer is in Nn layout, satisfying the LoadData (MX matrix movement) API requirement.
 
@@ -83,9 +83,9 @@ For Atlas A2 products and Atlas A3 products:
 - Generation process: As shown in the following figure, for every 4 elements in the original matrix B, 2 2-bit indices are generated in the index matrix and encoded according to the following rules. The indices must be within the range of \{0, 1, 2\}.
 **Figure 5** Index generation diagram<a name="zh-cn_topic_0000002563445163_fig1423214854720"></a>  
 ![](../../../../figures/index_generation.png "Index generation diagram")
-    - The first index indicates the relative position of the first non-zero element among the first 3 elements.
-    - The second index indicates the relative position of the second non-zero element among the last 3 elements.
-    - A uint8 element in the index matrix is composed of 4 uint2\_t. For example, in the figure above: the generated index data is 1 2 0 1, and in the Global Memory (GM) address, the index data is arranged from high-order bits to low-order bits as 1 0 2 1, where 1 0 2 1 (corresponding to the first four bits 1 2 0 1 of the index matrix) is a uint8\_t.
+  - The first index indicates the relative position of the first non-zero element among the first 3 elements.
+  - The second index indicates the relative position of the second non-zero element among the last 3 elements.
+  - A uint8 element in the index matrix is composed of 4 uint2\_t. For example, in the figure above: the generated index data is 1 2 0 1, and in the Global Memory (GM) address, the index data is arranged from high-order bits to low-order bits as 1 0 2 1, where 1 0 2 1 (corresponding to the first four bits 1 2 0 1 of the index matrix) is a uint8\_t.
 
 **Figure 6** Densified B matrix diagram<a name="zh-cn_topic_0000002563445163_fig1115556103916"></a>  
 ![](../../../../figures/density_B_matrix_demo.png "Densified B matrix diagram")

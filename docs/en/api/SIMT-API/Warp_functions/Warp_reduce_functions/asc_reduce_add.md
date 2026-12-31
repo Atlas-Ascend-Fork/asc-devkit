@@ -1,6 +1,6 @@
 # asc\_reduce\_add
 
-<!-- md-trans-meta sourceCommit=56b07178c51cb72b1f00ec589e17bd88b63f2540 translatedAt=2026-10-27T04:03:07.088Z pushedAt=2026-10-27T09:21:55.768Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:59:17.249Z pushedAt=2026-12-28T11:35:01.183Z nl=2 -->
 
 ## Applicable Products
 
@@ -63,14 +63,14 @@ Returns the sum of the val values of all threads in the warp.
 
 ## Constraints
 
--   When the summation result overflows, this API does not guarantee computation precision.
--   The underlying implementation of this API uses a binary algorithm. In some scenarios, the computation result may differ from that of sequential computation. In short, \(\(\(a + b\) + c\) + d\) and \(\(a + b\) + \(c + d\)\) follow different computation orders, which may lead to different final results. This is because, during floating-point computation, each addition involves a finite-precision numerical representation, and the rounding operations in this process cause precision loss. Therefore, different addition orders may produce different intermediate results, which in turn affects the precision of the final computation result.
+- When the summation result overflows, this API does not guarantee computation precision.
+- The underlying implementation of this API uses a binary algorithm. In some scenarios, the calculation result differs from that of sequential calculation. In simple terms, the calculation order of \(\(\(a + b\) + c\) + d\) differs from that of \(\(a + b\) + \(c + d\)\), which may lead to a different final result. This is because, during floating-point calculation, each addition operation involves a finite-precision numerical representation, and the rounding in this process causes precision loss. Therefore, different addition orders may produce different intermediate results, which in turn affects the precision of the final calculation result.
 
 ## Examples
 
 For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_simt_api/02_features/01_api_features/01_sync_instruction/memory_fence/README.md).
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -88,7 +88,7 @@ For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

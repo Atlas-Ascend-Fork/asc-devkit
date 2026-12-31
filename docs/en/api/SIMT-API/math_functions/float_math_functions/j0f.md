@@ -51,8 +51,8 @@ inline float j0f(float x)
 
 Returns the value of the Bessel function of the first kind of order 0, j0, for the input data.
 
--   When x is inf or -inf, the return value is 0.
--   When x is nan, the return value is nan.
+- When x is inf or -inf, the return value is 0.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
@@ -97,7 +97,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.9844361, 0.8642423, 0.6459062, 0.3690326
 ```

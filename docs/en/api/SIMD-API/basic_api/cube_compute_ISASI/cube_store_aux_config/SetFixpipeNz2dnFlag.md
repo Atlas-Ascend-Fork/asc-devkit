@@ -1,8 +1,8 @@
 # SetFixpipeNz2dnFlag
 
-<!-- md-trans-meta sourceCommit=d1c6d885aaa504b2fae9a963830336c6fe119808 translatedAt=2026-11-19T06:05:46.978Z pushedAt=2026-11-19T06:14:22.738Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T13:06:18.351Z pushedAt=2026-12-29T08:12:45.934Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,7 +27,7 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixpipeNz2dnFlag_res.md#id1 -->
 
-## Function Description
+## Description
 
 The header file path is `"basic_api/kernel_operator_fixpipe_intf.h"`.
 
@@ -47,7 +47,7 @@ __aicore__ inline void SetFixpipeNz2dnFlag(uint16_t dnNum, uint16_t srcNzMatrixS
 | ---------- | ---------- | ---------- |
 | dnNum | Input | Number of DN matrices to transfer, with a value range of dnNum∈[0, 65535]. Note: dnNum=0 means no transfer is performed, and this API is treated as a NOP (no operation). |
 | srcNzMatrixStride | Input | Offset between different source Nz matrices (head to head), with a value range of srcNzMatrixStride∈[0, 65535], in C0_SIZE. When dnNum is set to 1, set srcNzMatrixStride to 0, which does not take effect. |
-| dstDnMatrixStride | Input | Offset between the start addresses of adjacent destination ND matrices, with a value range of dstDnMatrixStride∈[0, 2^32 -1], in elements. When dnNum is set to 1, set dstDnMatrixStride to 0, which does not take effect. |
+| dstDnMatrixStride | Input | Offset between the start addresses of adjacent destination DN matrices, with a value range of dstDnMatrixStride∈[0, 2^32 -1], in elements. When dnNum is set to 1, set dstDnMatrixStride to 0, which does not take effect. |
 | srcNzC0Stride | Input | Address offset between adjacent rows in the Nz fractal of the source matrix (head to head), with a value range of srcNzC0Stride∈[0, 65535], in C0_SIZE. When NZ2DN is enabled, srcNzC0Stride cannot be 0. |
 
 ## Return Value
@@ -58,7 +58,7 @@ None
 
 - Before calling the DataCopy API to transfer data from the L0C Buffer to UB and performing real-time Nz format conversion to DN format, SetFixpipeNz2dnFlag must be called first to set the format conversion configuration.
 
-## Example
+## Examples
 
 ```cpp
 uint16_t dnNum = 1;

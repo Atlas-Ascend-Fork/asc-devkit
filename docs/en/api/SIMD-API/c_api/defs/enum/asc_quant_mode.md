@@ -1,10 +1,10 @@
 # asc_quant_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:12:47.132Z pushedAt=2026-11-18T08:15:34.398Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:55:54.751Z pushedAt=2026-12-28T11:33:30.626Z nl=2 -->
 
-`asc_quant_mode` is used to represent the type conversion or quantization mode when L0C Buffer data is moved out, serving as the type of the `quant_pre_mode` parameter in the cube move-out interface.
+`asc_quant_mode` indicates the type conversion or quantization mode used when moving L0C Buffer data out, and serves as the type of the `quant_pre_mode` parameter in the cube move-out API.
 
-The header file path is: `"c_api/defs/enum.h"`.
+The header file path is `"c_api/defs/enum.h"`.
 
 ## Type Alias Definition
 
@@ -12,17 +12,17 @@ The header file path is: `"c_api/defs/enum.h"`.
 using asc_quant_mode = QuantMode_t;
 ```
 
-`asc_quant_mode` has the same enum values as `QuantMode_t`. `QuantMode_t` is provided by the compiler environment, and its enumerators do not explicitly specify underlying integer values.
+`asc_quant_mode` has the same enum values as `QuantMode_t`. `QuantMode_t` is provided by the compiler environment, and its enum items do not explicitly specify underlying integer values.
 
 ## Enum Value Details
 
-Different product models support different quantization modes, and the range of enum values supported by a specific interface may also differ. When using them, refer to the description of the `quant_pre_mode` parameter in the corresponding interface. The current product support is as follows:
+Different product models support different quantization modes, and the range of enum values supported by a specific API may also differ. When using them, refer to the description of the `quant_pre_mode` parameter in the corresponding API. The current product support is as follows:
 
 <!-- npu="910b" id1 -->
-- For Atlas A2 products, the supported enum values are: `NoQuant`, `F322F16`, `F322BF16`, `DEQF16`, `VDEQF16`, `QF322B8_PRE`, `VQF322B8_PRE`, `REQ8`, `VREQ8`. Some cube move-out interfaces also support `REQ4`, `VREQ4`, `QF322S4_PRE`, and `VQF322S4_PRE`.
+- For Atlas A2 products, the supported enum values are `NoQuant`, `F322F16`, `F322BF16`, `DEQF16`, `VDEQF16`, `QF322B8_PRE`, `VQF322B8_PRE`, `REQ8`, and `VREQ8`. Some cube move-out APIs also support `REQ4`, `VREQ4`, `QF322S4_PRE`, and `VQF322S4_PRE`.
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
-- For Atlas A3 products, the supported enum values are: `NoQuant`, `F322F16`, `F322BF16`, `DEQF16`, `VDEQF16`, `QF322B8_PRE`, `VQF322B8_PRE`, `REQ8`, `VREQ8`. Some cube move-out interfaces also support `REQ4`, `VREQ4`, `QF322S4_PRE`, and `VQF322S4_PRE`.
+- For Atlas A3 products, the supported enum values are `NoQuant`, `F322F16`, `F322BF16`, `DEQF16`, `VDEQF16`, `QF322B8_PRE`, `VQF322B8_PRE`, `REQ8`, and `VREQ8`. Some cube move-out APIs also support `REQ4`, `VREQ4`, `QF322S4_PRE`, and `VQF322S4_PRE`.
 <!-- end id2 -->
 <!-- npu="950" id3 -->
 - For Ascend 950PR&950DT products, all enum values listed in the following table are supported.
@@ -31,7 +31,7 @@ Different product models support different quantization modes, and the range of 
 
     | Enum Value | Description |
     | --- | --- |
-    | NoQuant | Quantization is not enabled. |
+    | NoQuant | Quantization is disabled. |
     | F322F16 | Converts `float` to `half`. |
     | F322BF16 | Converts `float` to `bfloat16_t`. |
     | DEQF16 | Quantizes `int32_t` to `half` using Scalar quantization parameters. |

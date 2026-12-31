@@ -1,14 +1,14 @@
 # operator =<a name="ZH-CN_TOPIC_0000002114052069"></a>
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T10:44:50.080Z pushedAt=2026-11-13T08:46:49.316Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T16:13:25.685Z pushedAt=2026-12-29T08:12:46.266Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001921572893_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-Overloaded assignment operator that implements a deep copy of an OpAICoreConfig object.
+Overloads the assignment operator to implement a deep copy of an OpAICoreConfig object.
 
 ## Prototype<a name="zh-cn_topic_0000001921572893_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICoreConfig &operator=(const OpAICoreConfig &aicore_config)
 ```
 
@@ -35,9 +35,8 @@ OpAICoreConfig &operator=(const OpAICoreConfig &aicore_config)
 
 ## Return Value<a name="zh-cn_topic_0000001921572893_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section25791320141317"></a>
 
-Returns a reference to the copied result object.
+Returns a reference to the copied object.
 
 ## Constraints<a name="zh-cn_topic_0000001921572893_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

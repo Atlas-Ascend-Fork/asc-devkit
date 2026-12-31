@@ -1,6 +1,6 @@
 # asc_get_saturation_strategy
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.472308+00:00 pushedAt=2026-11-16T02:10:57.590Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:10:08.637Z pushedAt=2026-12-28T11:33:30.972Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/spr/spr.h"`.
 
-Reads the current saturation control strategy. Global saturation configuration is enabled by default:
+Reads the current saturation control strategy. By default, the global saturation configuration is enabled:
 
-- When the current configuration is per-instruction/API path, this API returns `asc_override_strategy::USE_API`.
-- When the current configuration is global saturation, this API returns `asc_override_strategy::USE_GLOBAL`.
+- When the current configuration is set through the single-instruction/API path, `asc_override_strategy::USE_API` is returned.
+- When the current configuration is the global saturation configuration, `asc_override_strategy::USE_GLOBAL` is returned.
 
-Commonly used to save the original configuration before temporarily switching strategies, or to perform readback verification together with [asc_set_saturation_strategy](asc_set_saturation_strategy.md).
+It is commonly used to save the original configuration before temporarily switching the strategy, or to perform readback verification in conjunction with [asc_set_saturation_strategy](asc_set_saturation_strategy.md).
 
 ## Prototype
 
@@ -61,10 +61,10 @@ None
 
 ## Examples
 
-Scenario: dynamic quantization, where overflow must be saturated to ±MAX instead of truncated. Set the strategy to `USE_GLOBAL` and enable CAST saturation first.
+Scenario: In a dynamic quantize scenario, overflow must saturate to ±MAX instead of being truncated. The strategy must first be set to `USE_GLOBAL` and CAST saturation enabled.
 
 ```cpp
-// Outside SIMD_VF: save and switch the saturation strategy (before the dynamic quantization section starts).
+// Outside SIMD_VF: Save and switch the saturation strategy (before the dynamic quantize segment starts).
 asc_override_strategy old_strategy = asc_get_saturation_strategy();
 bool old_cast_sat = asc_get_saturation_flag(asc_saturation_mode::CAST);
 asc_set_saturation_strategy(asc_override_strategy::USE_GLOBAL);
@@ -75,9 +75,9 @@ asc_copy_gm2ub_align(bias_ub, bias_gm, bias_burst_bytes);
 asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
 asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
 
-// Inside the vector computation loop: after activation + bias addition, float → int32 (global CAST saturation takes effect).
+// Inside the vector computation loop: float to int32 after activation + bias addition (global CAST saturation takes effect).
 
-// Outside SIMD_VF: restore the configuration from before entering this section.
+// Outside SIMD_VF: Restore the configuration saved before entering this segment.
 asc_set_saturation_flag(asc_saturation_mode::CAST, old_cast_sat);
 asc_set_saturation_strategy(old_strategy);
 ```

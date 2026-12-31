@@ -1,6 +1,6 @@
 # AtomicCas<a name="ZH-CN_TOPIC_0000002568264812"></a>
 
-<!-- md-trans-meta sourceCommit=31e15c96d4fa90cec815bd3bfbf516d0d108b231 translatedAt=2026-11-02T02:08:56.265Z pushedAt=2026-11-18T01:25:06.564Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T04:00:02.942Z pushedAt=2026-12-28T11:34:27.226Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_operator_atomic_intf.h"`.
 
-After this API is called, an atomic comparison operation is performed on the specified GM address. The old value (`old_value`) at the GM address pointed to by `address` is read and compared with the input scalar value `value1`:
+CAS is short for Compare and Swap. After this API is called, an atomic compare-and-swap operation can be performed on a specified GM address. The old value (`old_value`) at the GM address pointed to by `address` is read and compared with the input scalar value `value1`:
 
 - If they are equal, the input scalar value `value2` is written to the GM address.
 - If they are not equal, the value at the GM address remains unchanged.
@@ -75,10 +75,11 @@ Data at the GM address before the atomic operation.
 
 ## Constraints<a name="section24727811123"></a>
 
+- This API does not support performing scalar atomic operations on Host memory accessed through PCIe (Peripheral Component Interconnect Express).
 - The Bisheng Compiler can automatically insert synchronization between some APIs belonging to **PIPE_S** and APIs belonging to **PIPE_V**, **PIPE_MTE2**, and **PIPE_MTE3** (for details, see [Usage Constraints](../sync_control/intra_core_sync/key_features.md#usage-constraints-1)). However, scalar atomic operation APIs are not within this scope. Therefore, when **AtomicCas** and data movement APIs (belonging to **PIPE_MTE2** and **PIPE_MTE3**) have data dependencies in reading from and writing to GM, the Bisheng Compiler cannot automatically insert synchronization, and developers need to manually insert synchronization based on the actual situation.
 - Scalar atomic operations bypass DCache. You need to call [DataCacheCleanAndInvalid](../cache_control/DataCacheCleanAndInvalid.md) to ensure consistency between GM and DCache.
 
-## Example<a name="section191505489122"></a>
+## Examples<a name="section191505489122"></a>
 
 ```cpp
 AscendC::LocalMemAllocator<AscendC::Hardware::UB> ubAllocator;

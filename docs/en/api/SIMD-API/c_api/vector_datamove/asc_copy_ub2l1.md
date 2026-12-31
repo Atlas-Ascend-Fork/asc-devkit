@@ -1,6 +1,6 @@
 # asc_copy_ub2l1
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.098484+00:00 pushedAt=2026-11-16T02:10:59.510Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:43:01.793Z pushedAt=2026-12-28T11:33:31.069Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,29 +30,29 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-Provides data movement functionality to copy data from Unified Buffer (UB) to the L1 Buffer.
+Provides data movement functionality to move data from the Unified Buffer (UB) to the L1 Buffer.
 
 This API supports the following two data movement modes:
 
-- Contiguous data movement
+- Continuous data movement
 
-    Copies a segment of consecutive data from UB to the L1 Buffer, as shown in Figure 1.
+    Moves a segment of continuous data from the UB to the L1 Buffer, as shown in Figure 1.
 
-    **Figure 1** Contiguous data movement diagram
-    ![](../../../figures/asc_copy_ub2l1_continuous.png "Contiguous data movement diagram")
+    **Figure 1** Continuous movement diagram
+    ![](../../../figures/asc_copy_ub2l1_continuous.png "Continuous movement diagram")
 
-- High-dimensional slicing data movement
+- High-dimensional split data movement
 
-    Copies multiple consecutive data chunks from UB to the L1 Buffer. The length of each data chunk and the gap between adjacent data chunks are specified in units of DataBlock (32 bytes), as shown in Figure 2.
+    Moves multiple continuous transmission data blocks from the UB to the L1 Buffer. The length of each data block and the interval between adjacent data blocks are specified in units of DataBlock (32 bytes), as shown in Figure 2.
 
-    **Figure 2** High-dimensional slicing data movement diagram
-    ![](../../../figures/asc_copy_ub2l1_highdim_split.png "Contiguous data movement diagram")
+    **Figure 2** High-dimensional split movement diagram
+    ![](../../../figures/asc_copy_ub2l1_highdim_split.png "High-dimensional split movement diagram")
 
-This API takes effect only on AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
-### Contiguous Data Movement
+### Continuous Data Movement
 
 ```c
 __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst,
@@ -60,7 +60,7 @@ __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst,
                                       uint32_t size)
 ```
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Split Data Movement
 
 ```c
 __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst,
@@ -73,28 +73,28 @@ __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst,
 
 ## Parameters
 
-### Contiguous Data Movement
+### Continuous Data Movement
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination L1 Buffer. It must be 32-byte aligned. |
-| src | Input | Start address of the source UB. Must be 32-byte aligned. |
-| size | Input | Size of the data to be copied, in bytes. Value range: [32, 4095×32], and it must be an integer multiple of 32. |
+| dst | Output | Starting address of the destination L1 Buffer. Requires 32-byte alignment. |
+| src | Input | Starting address of the source UB. Requires 32-byte alignment. |
+| size | Input | Size of the data to move, in bytes. Value range: [32, 4095×32], and must be a multiple of 32. |
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Split Data Movement
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination L1 Buffer. It must be 32-byte aligned. |
-| src | Input | Start address of the source UB. Must be 32-byte aligned. |
-| burst_count | Input | Number of consecutive data blocks to be copied. Value range: [1, 4095]. |
-| burst_len | Input | Length of each consecutive data chunk to be copied. The unit is DataBlock (32 bytes). Value range: [1, $2^{16}−1$]. |
-| src_gap | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the tail of the preceding data block and the head of the following data block). The unit is DataBlock (32 bytes). Value range: [0, $2^{16}−1$]. |
-| dst_gap | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the tail of the preceding data block and the head of the following data block). The unit is DataBlock (32 bytes). Value range: [0, $2^{16}−1$]. |
+| dst | Output | Starting address of the destination L1 Buffer. Requires 32-byte alignment. |
+| src | Input | Starting address of the source UB. Requires 32-byte alignment. |
+| burst_count | Input | Number of continuous transmission data blocks to move. Value range: [1, 4095]. |
+| burst_len | Input | Length of each continuous transmission data block to move, in units of DataBlock (32 bytes). Value range: [1, $2^{16}−1$]. |
+| src_gap | Input | Interval between adjacent continuous data blocks of the source operand (the interval between the end of the preceding data block and the start of the following data block), in units of DataBlock (32 bytes). Value range: [0, $2^{16}−1$]. |
+| dst_gap | Input | Interval between adjacent continuous data blocks of the destination operand (the interval between the end of the preceding data block and the start of the following data block), in units of DataBlock (32 bytes). Value range: [0, $2^{16}−1$]. |
 
 ## Return Value
 
@@ -108,21 +108,21 @@ PIPE_MTE3
 
 ### General Constraints
 
-- Calling this API on a non-AIV returns directly.
-- This API applies only to Mix operators and supports only a Cube-to-Vector core count ratio of 1:2.
-- For the capacity and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- If there is a data dependency between this instruction and other instructions, you must insert a [synchronization instruction](../sync/overview.md#synchronization-control-overview) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- When this API is called on a non-AIV, it returns directly.
+- This API only applies to the Mix operator scenario and supports only the configuration where the ratio of Cube cores to Vector cores is 1:2.
+- For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
+- If this instruction has data dependencies with other instructions, insert a [synchronization instruction](../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
 
-### Consecutive Copy Mode Constraints
+### Constraints for Continuous Movement Mode
 
-- `size` must be a multiple of 32; otherwise, truncating `size/32` results in fewer bytes being copied, and the trailing bytes that do not form a complete 32-byte block are discarded.
+- `size` must be a multiple of 32. Otherwise, after `size/32` is truncated, the actual number of bytes moved is insufficient, and the remaining non-multiple-of-32 bytes are discarded.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

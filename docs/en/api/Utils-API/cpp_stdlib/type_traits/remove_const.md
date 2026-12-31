@@ -31,7 +31,7 @@ At compile time, removes the const qualifier from the type passed as the templat
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct remove_const;
 ```
@@ -54,7 +54,7 @@ remove\_const is a struct that provides a nested type named type, which represen
 
 ## Examples
 
-```
+```cpp
 // Test non-const type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_const<int>::type, int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_const<double>::type, double>));

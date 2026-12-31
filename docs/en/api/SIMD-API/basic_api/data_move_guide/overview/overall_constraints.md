@@ -1,6 +1,6 @@
 # Overall Constraints<a name="ZH-CN_TOPIC_0000002565840545"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T05:03:34.833Z pushedAt=2026-11-18T01:25:06.869Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:11:52.447Z pushedAt=2026-12-29T08:12:45.944Z nl=2 -->
 
 All data movement APIs share several common constraint rules. Before performing any transfer operation, ensure that these constraints are satisfied; otherwise, undefined behavior or data anomalies may occur.
 
@@ -20,9 +20,10 @@ Different storage units on the AI Core have different address alignment requirem
 | BiasTable Buffer | 64-byte alignment | Bias data buffer. |
 | Fixpipe Buffer | 128-byte alignment | Temporary storage area for quantization parameters. |
 
-> [!NOTE]Note
-  > - Note that if the constraint description of a specific API explicitly specifies an alignment requirement different from the table above, the description of that API prevails.
-  > - For scenarios that do not satisfy the alignment requirement, use the non-aligned data movement capability of the **DataCopyPad** API.
+> [!NOTE] Note
+  >
+  > - Note that if a specific API's constraint description explicitly specifies an alignment requirement different from the table above, the description of that API prevails.
+  > - For scenarios that do not satisfy the alignment requirement, use the non-aligned move capability of the DataCopyPad API.
 
 ## Multi-Instruction Synchronization<a name="section711085812111"></a>
 

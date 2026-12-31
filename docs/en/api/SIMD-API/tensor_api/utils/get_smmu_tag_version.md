@@ -78,4 +78,3 @@ __global__ __vector__ void get_smmu_tag_version_kernel(__gm__ int64_t* output)
     output[0] = get_smmu_tag_version();
 }
 ```
-

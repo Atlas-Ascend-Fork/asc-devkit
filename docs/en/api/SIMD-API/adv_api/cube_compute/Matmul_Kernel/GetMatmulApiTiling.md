@@ -1,6 +1,6 @@
 # GetMatmulApiTiling
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:12:12.442Z pushedAt=2026-11-18T04:52:32.342Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:04:47.953Z pushedAt=2026-12-28T11:34:27.020Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetMatmulApiTiling_res.md#id1 -->
 
 ## Description
@@ -36,11 +33,11 @@ The Matmul Tiling constantization feature obtains constantized Matmul Tiling par
 
 When calling the [API for obtaining the MatmulConfig template](MatmulConfig.md), if only \(baseM, baseN, baseK\) are set to constant values, it is called partial constantization. In this case, \(singleCoreM, singleCoreN, singleCoreK\) all keep their default value of 0. In the partial constantization scenario, when using [REGIST\_MATMUL\_OBJ](REGIST_MATMUL_OBJ.md) to initialize the Matmul object on the kernel side, Tiling is still required. If \(baseM, baseN, baseK, singleCoreM, singleCoreN, singleCoreK\) are all set to constant values, it is called full constantization. In this case, you can pass a null pointer in place of the Tiling parameter in the input parameters of [REGIST\_MATMUL\_OBJ](REGIST_MATMUL_OBJ.md).
 
-After the above partial constantization or full constantization, a MatmulConfig template with constantized parameters is obtained. Then, use this API to constantize the Tiling parameters. The return value of this API contains the constantized Matmul Tiling parameters and the MatmulConfig template.
+After the preceding partial constantization or full constantization, a MatmulConfig template with constantized parameters is obtained. Then use this API to constantize the Tiling parameters. The returns of this API include the constantized Matmul Tiling parameters and the MatmulConfig template.
 
 ## Prototype
 
-```
+```cpp
 template<class A_TYPE, class B_TYPE, class C_TYPE, class BIAS_TYPE>
 __aicore__ constexpr MatmulApiStaticTiling GetMatmulApiTiling(const MatmulConfig& mmCFG, int32_t l1Size = Impl::L1_SIZE)
 ```
@@ -60,7 +57,7 @@ __aicore__ constexpr MatmulApiStaticTiling GetMatmulApiTiling(const MatmulConfig
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| mmCFG | Input | The obtained [MatmulConfig](MatmulConfig.md#matmulconfig-params) template. <!-- npu="950" id8 --><br><br>For Ascend 950PR&950DT products, all templates support constantization: Norm, IBShare, and MDL templates. <!-- end id8 --><!-- npu="A3" id9 --><br><br>For Atlas A3 products, the templates that support constantization are: Norm and MDL templates. <!-- end id9 --><!-- npu="910b" id10 --><br><br>For Atlas A2 products, the templates that support constantization are: Norm and MDL templates. <!-- end id10 --><!-- npu="x90" id11 --><br><br>For Kirin X90 processor products, the templates that support constantization are: Norm and MDL templates. <!-- end id11 --> |
+| mmCFG | Input | Obtained [MatmulConfig](MatmulConfig.md#matmulconfig-params) template.<!-- npu="950" id8 --><br><br>For Ascend 950PR&950DT products, all templates support constantization: Norm, IBShare, and MDL templates.<!-- end id8 --><!-- npu="A3" id9 --><br><br>For Atlas A3 products, the templates that support constantization are: Norm and MDL templates.<!-- end id9 --><!-- npu="910b" id10 --><br><br>For Atlas A2 products, the templates that support constantization are: Norm and MDL templates.<!-- end id10 --> |
 | l1Size | Input | Available L1 size. The default value is L1_SIZE. |
 
 ## Return Value
@@ -69,14 +66,14 @@ __aicore__ constexpr MatmulApiStaticTiling GetMatmulApiTiling(const MatmulConfig
 
 ## Constraints
 
--   Input parameter mmCFG: When calling the API for obtaining the MatmulConfig template, you need to specify \(baseM, baseN, baseK\) or \(baseM, baseN, baseK, singleCoreM, singleCoreN, singleCoreK\) with constant values, and the specified parameter values must be consistent with the values calculated by Tiling.
--   The Batch Matmul scenario supports full constantization, but does not support using a null pointer in place of the Tiling input parameter of REGIST\_MATMUL\_OBJ.
+- For the input parameter mmCFG, when calling the API for obtaining the MatmulConfig template, you need to use constant values to specify \(baseM, baseN, baseK\) or specify \(baseM, baseN, baseK, singleCoreM, singleCoreN, singleCoreK\), and the specified parameter values need to keep consistent with the values computed by Tiling.
+- The Batch Matmul scenario supports full constantization, but does not support using a null pointer in place of the Tiling input parameter of REGIST\_MATMUL\_OBJ.
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetMatmulApiTiling_res.md#id2 -->
 
 ## Examples
 
-```
+```cpp
 // Define the Matmul object.
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType;
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType;

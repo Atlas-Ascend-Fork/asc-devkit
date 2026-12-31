@@ -72,7 +72,7 @@ Returns the [pair structure](pair.md) `asc_<dtype>_<dtype>_pair`, whose two memb
 
 ## Constraints
 
-- For the general constraints of Reg vector compute C APIs, see [General Constraints](../reg_compute/overview.md#general-constraints).
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../reg_compute/overview.md#constraints).
 - The actual read address must be 32-byte aligned, and the actual read range must be within the UB address space without going out of bounds; otherwise, an error is reported.
 - The UB capacity upper limit is 256 KB. The user-available capacity varies with compilation options and programming scenarios (by default, 6 KB SIMD VF stack + 2 KB Ascend C reserved, leaving 248 KB available; in SIMD+SIMT mixed programming, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity). After the UB address offset, the offset must not exceed the actual available capacity; otherwise, an error is reported.
 - If this instruction overlaps with other instructions in UB addresses, a synchronization instruction [asc_mem_bar](../reg_compute/reg_sync/asc_mem_bar.md) must be inserted to serialize multiple instructions and prevent abnormal data.

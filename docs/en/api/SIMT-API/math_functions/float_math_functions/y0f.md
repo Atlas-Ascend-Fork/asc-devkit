@@ -51,10 +51,10 @@ inline float y0f(float x)
 
 Returns the value of the zero-order Bessel function of the second kind, y0, for the input data x.
 
--   When x < 0, the return value is nan.
--   When x = 0, the return value is -inf.
--   When x = inf, the return value is 0.
--   When x = nan, the return value is nan.
+- When x < 0, the return value is nan.
+- When x = 0, the return value is -inf.
+- When x = inf, the return value is 0.
+- When x = nan, the return value is nan.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 1, 2, 3, 4
 result: 0.08825697, 0.5103757, 0.37685, -0.01694074
 ```

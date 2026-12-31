@@ -1,6 +1,6 @@
 # asc_loadalign_brc_elem
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.318945+00:00 pushedAt=2026-11-16T02:10:55.443Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:31:53.911Z pushedAt=2026-12-28T11:33:30.809Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,17 +30,17 @@
 
 The header file path is `"c_api/reg_compute/load/loadalign.h"`.
 
-Reads one element from the Unified Buffer (UB) at a dtype-aligned start address and broadcasts the element to the entire vector data register. The result is returned through the function return value or written to the destination vector data register. The data format and content remain unchanged during the load. This API provides three function modes:
+Reads one element from the Unified Buffer (UB) at a start address aligned by dtype, and broadcasts the element to the entire vector data register. The result is returned through the function return value or written to the destination vector data register. The data format and content remain unchanged during the transfer. This API provides three function modes:
 
-- **Aligned load mode**: Loads data from the UB source address into the vector data register, with the source address updated by the user.
-- **Immediate offset load mode**: Loads data from a position offset by a specified distance from the source start address. This API does not automatically update the source address.
-- **Address register offset load mode**: Specifies the offset relative to the source start address through an address register. This is commonly used in aligned load scenarios within a hardware loop where the offset changes with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
+- **Aligned load mode**: Loads data from the UB source address into the vector data register. The source address is updated by the user.
+- **Immediate offset load mode**: Loads data from a position offset by a specified distance relative to the source start address. This API does not automatically update the source address.
+- **Address register offset load mode**: Specifies the offset relative to the source start address through an address register. It is commonly used in aligned load scenarios within a Hardware Loop where the offset varies with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
 
-**Figure 1** Broadcast load into a vector data register
+**Figure 1** Broadcast load to a vector data register
 
 ![](../../../../figures/capi_loadalign_brc_elem.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -55,11 +55,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
                                                    __ubuf__ <dtype>* src)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 // Example: int8_t type.
@@ -77,11 +77,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
                                                    int32_t offset)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 // Example: float type.
@@ -98,11 +98,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_<dtype>& dst,
                                                    addr_reg offset)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 // Example: half type.
@@ -115,12 +115,12 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst,
 
 ### Aligned Load Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination vector data register. Only the void-returning API contains this parameter. The dtype must be the same as `src`, and VL bytes of data are loaded. |
-| src | Input | Source UB address. The actual read address must be aligned to dtype. |
+| dst | Output | Destination vector data register. This parameter is included only in APIs without a return value. dtype must be consistent with `src`. Data of VL length is loaded. |
+| src | Input | Source UB address. The actual read address must be aligned by dtype. |
 
 ### Immediate Offset Load Mode
 
@@ -128,9 +128,9 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst,
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination vector data register. The dtype must be the same as `src`, and VL bytes of data are loaded. |
-| src | Input | Source UB address. The actual read address must be aligned to dtype. |
-| offset | Input | Offset relative to the `src` start address, in elements. |
+| dst | Output | Destination vector data register. dtype must be consistent with `src`. Data of VL length is loaded. |
+| src | Input | Source UB address. The actual read address must be aligned by dtype. |
+| offset | Input | Offset from the start address of `src`, in the number of elements. |
 
 ### Address Register Offset Load Mode
 
@@ -138,35 +138,35 @@ __simd_callee__ inline void asc_loadalign_brc_elem(vector_half& dst,
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination vector data register. The dtype must be the same as `src`, and VL bytes of data are loaded. |
-| src | Input | Source UB address. The actual read address must be aligned to dtype. |
-| offset | Input | Address register of type `addr_reg`, which must be generated by `asc_update_addr_reg`. This register records the offset relative to the `src` start address, in elements. The b8, b16, and b32 modes indicate that each element occupies 1 byte, 2 bytes, and 4 bytes, respectively. |
+| dst | Output | Destination vector data register. dtype must be consistent with `src`. Data of VL length is loaded. |
+| src | Input | Source UB address. The actual read address must be aligned by dtype. |
+| offset | Input | Address register of type `addr_reg`, which must be generated by `asc_update_addr_reg`. This register records the offset from the start address of `src`, in the number of elements. The b8, b16, and b32 modes indicate that each element occupies 1 byte, 2 bytes, and 4 bytes, respectively. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register that stores the broadcast load result is returned, and its data type is consistent with `src`.
+For APIs with a return value, returns the vector data register that stores the broadcast load result, with the data type consistent with `src`.
 
 ## Constraints
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The actual read address in each function mode must be aligned to dtype, and the actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The UB address after applying the offset must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The actual read address in each function mode must be aligned by dtype, and the actual read range must be within the UB address space without exceeding the boundary. Otherwise, an error is reported.
+- The UB capacity upper limit is 256KB. The available capacity varies with compilation options and programming scenarios (by default, 6KB SIMD VF stack + 2KB Ascend C reserved, leaving 248KB available; in SIMD+SIMT mixed programming, 32KB to 128KB is further allocated as Data Cache, further reducing the available capacity). After the UB address offset, the actual available capacity must not be exceeded. Otherwise, an error is reported.
+- If this instruction has data dependencies with other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Address Register Offset Load Mode
 
-`asc_update_addr_reg` must be called first.
+The `asc_update_addr_reg` API must be called first.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run commands are as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -193,13 +193,13 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t OUTPUT_STORAGE_ELEMENTS = REPEAT_TIME * ELEMENTS_PER_REGISTER;
 constexpr uint32_t INPUT_STORAGE_ELEMENTS = REPEAT_TIME;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly, to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = OUTPUT_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadalign_brc_elem_vf(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
                                                   uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = OUTPUT_ELEMENTS;
     vector_uint8_t dst_reg;
     for (uint16_t i = 0; i < repeat_time; ++i) {

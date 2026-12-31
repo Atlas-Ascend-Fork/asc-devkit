@@ -1,6 +1,6 @@
 # Cube Computation Programming<a name="ZH-CN_TOPIC_0000002600000003"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:06:30.220Z pushedAt=2026-11-19T06:32:19.966Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:08:22.729Z pushedAt=2026-12-29T02:20:27.237Z nl=2 -->
 
 This document describes how to use the C++ Tensor programming API in Ascend C to write **cube computation code** based on on-chip storage such as the L1 Buffer and L0A Buffer.
 
@@ -51,8 +51,9 @@ The cube compute unit adopts a block-based computation logic, where 16×16 is th
 To solve the preceding problem, the cube fractal storage format is introduced. This format rearranges data at the software layer so that each 16×16 computation block is stored contiguously in physical memory. The hardware only needs to initiate a single contiguous read to load the entire data block into on-chip registers, avoiding the overhead of multi-address addressing and thereby greatly improving the data throughput of the cube compute unit. For the half data type, 16×16 is the basic fractalization granularity of the cube compute unit. The product models that currently support cube computation include [NPU architecture version 2201](../../../language_extension/simd_builtin_keywords.md) and [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md).
 To pursue extremely high data throughput and computation density, the cube compute unit of the Ascend AI processor adopts a proprietary hardware architecture design. Unlike the contiguous linear storage commonly used by general-purpose CPUs, this unit requires that the input and output data conform to a specific fractal storage format. When developing operators using the Mmad-class APIs of Ascend C, a deep understanding of these data formats is crucial for implementing correct data movement, blocking, and performance optimization.
 For ease of understanding and memorization, this document adopts the intuitive "large Y small x" naming convention:
- - Large Y (Z/N): indicates the arrangement order among fractal cubes (Z is row-major, N is column-major).
- - Small x (z/n): indicates the arrangement order of elements within a fractal cube (z is row-major, n is column-major).
+
+- Large Y (Z/N): indicates the arrangement order among fractal cubes (Z is row-major, N is column-major).
+- Small x (z/n): indicates the arrangement order of elements within a fractal cube (z is row-major, n is column-major).
 
 ### Key Fractal Formats in Detail
 
@@ -76,10 +77,11 @@ The Nz format is mainly used to store data in the L1 Buffer and L0C Buffer. For 
 
 Nz is an intermediate format of the Ascend architecture, between linear data (ND) and computation-specific data (Zz/Zn), which facilitates format conversion. The large N layout (column-major block) is designed to facilitate multi-core parallelism or the convenience of subsequent operators (such as Vector computation) when processing data in the Channel dimension.
 
-> 📌 Application scenarios of the Nz format in different buffers:
-> - **L0C Buffer**: Stores the cube multiplication result. The fractal shape is 16×16 (256 elements for the half data type), suitable for efficient computation by the cube compute unit.
-> - **L1 Buffer**: Stores intermediate data. The fractal shape is 16×(32B/sizeof(DataType)), with a size of 512 bytes, facilitating conversion to the Zz and Zn formats.
-> - **L0A Buffer (only for [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md))**: Stores the left cube.
+> 📌 Application scenarios of the Nz format in different Buffers:
+>
+> - **L0C Buffer**: Stores the matrix multiplication result. The fractal shape is 16×16 (256 elements for the half data type), which is suitable for efficient operation by the Cube compute unit.
+> - **L1 Buffer**: Stores intermediate data. The fractal shape is 16×(32B/sizeof(DataType)), with a size of 512 bytes, which facilitates conversion to the Zz and Zn formats.
+> - **L0A Buffer ([NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) only)**: Stores the left cube.
 
 #### Zz Format
 
@@ -104,6 +106,7 @@ Based on the preceding information, Global Memory uses the ND format and L1 Buff
 <img src="../../../../figures/nd2nz_conv.png" alt="ND2NZ format conversion" width="920px" height="427px">
 
 Using the preceding figure as an example, the figure shows the memory layout changes of a specific cube with M=40 and K=56 (data type: half) when it is moved from GM to L1 Buffer and converted to the Nz format:
+
 - Original data (ND format): The left GM stores the original cube with a shape of 40×56. The data is laid out linearly and contiguously (as indicated by the long arrow in the figure), following the row-major rule.
 - Alignment and padding: Due to the fractalization requirement of the Cube unit, the target cube must be divisible by a 16×16 Block (assuming the data type is half, that is, 32/sizeof(half)=16). M-axis padding: The original M=40 is not divisible by 16 and must be padded upward to 48 (16×3). K-axis padding: The original K=56 is not divisible by 16 and must be padded upward to 64 (16×4). In the figure, the gray area is the invalid data generated by padding, and the white area is the original valid data.
 - Relayout (Nz format): In the right L1 Buffer, the data is reorganized into 3×4 fractal blocks. Z-shaped flow: Within each 16×16 small block and between blocks, the data is stored in a specific Z-shaped order (as indicated by the polyline arrows in the figure), completing the physical mapping from "linear" to "fractal" and preparing the data for cube computation.
@@ -431,9 +434,9 @@ By combining the move and computation capabilities of cube computation described
 [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) introduces the Layout concept on top of Tensor, moving Shape and Stride to compile time to achieve type safety and automatic fractal layout generation. Developers only need to define the Layout of a Tensor, and the move and computation APIs automatically infer the underlying parameters, greatly reducing the difficulty of cube operator development.
 
 > 📌 The extended Tensor (with Layout) capability is supported starting from [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md).
-
+>
 > [!NOTE] Note
-> The extended Tensor examples in this section use the Tensor API. For the Nz layout used in this section, the type template parameter of `asc::te::make_frame_layout` can be omitted as needed; the examples explicitly pass `half` to ensure that the Layout type and C0 deduction are consistent with the Tensor data type, not because the API adds a mandatory parameter. When using `asc::te::make_tensor` to wrap a raw pointer and when calling move APIs, follow these rules: the raw memory pointer must be wrapped through `asc::te::make_mem_ptr`, and passing a raw pointer directly to `make_tensor` is prohibited; when performing data movement, first construct a `copy_atom` object matching the movement path through `asc::te::make_copy`, and then complete the move in the form of `asc::te::copy(atom, dst, src)`.
+> The extended Tensor examples in this section use the Tensor API. For the Nz layout used in this section, the type template parameter of `asc::te::make_frame_layout` can be omitted as needed. The example explicitly passes in `half` to ensure that the Layout type and C0 derivation are consistent with the Tensor data type. This is not a newly added mandatory parameter of the API. When using `asc::te::make_tensor` to encapsulate an original pointer and when calling movement APIs, the following rules must be followed: the original memory pointer must be encapsulated through `asc::te::make_mem_ptr`, and passing a raw pointer directly to `make_tensor` is prohibited. During data movement, first construct a `copy_atom` object that matches the movement path through `asc::te::make_copy`, and then complete the movement in the form of `asc::te::copy(atom, dst, src)`.
 
 ### Hierarchical Layout Expression
 

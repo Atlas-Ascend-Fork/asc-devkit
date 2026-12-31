@@ -8,7 +8,7 @@ During multi-core splitting, sets the alignment values of **singleCoreM**/**sing
 
 ## Prototype
 
-```
+```cpp
 int32_t SetAlignSplit(int32_t alignM, int32_t alignN, int32_t alignK)
 ```
 
@@ -32,7 +32,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 tiling.SetDim(1);

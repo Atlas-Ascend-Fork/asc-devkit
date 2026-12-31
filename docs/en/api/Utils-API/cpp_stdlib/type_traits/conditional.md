@@ -33,7 +33,7 @@ conditional has a nested type member whose value depends on the value of Bp: if 
 
 ## Prototype
 
-```
+```cpp
 template <bool Bp, typename If, typename Then>
 struct conditional;
 ```
@@ -56,12 +56,12 @@ None
 
 The static constant member type of conditional is used to obtain the return value. The value of conditional<Bp, If, Then\>::type is as follows:
 
--   If: Bp is true.
--   Then: Bp is false.
+- If: Bp is true.
+- Then: Bp is false.
 
 ## Examples
 
-```
+```cpp
 // Define two different types.
 struct TypeA {
     __aicore__ inline static void print() {
@@ -104,7 +104,7 @@ selectOtherType<true>();
 selectOtherType<false>();
 ```
 
-```
+```text
 // Execution result:
 This is TypeA..
 This is TypeB..

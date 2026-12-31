@@ -52,9 +52,9 @@ inline float hypotf(float x, float y)
 
 Returns the square root of x^2 + y^2.
 
--   If the square root of x^2 + y^2 exceeds the maximum range of float, the return value is inf.
--   If either x or y is ±inf, the return value is inf.
--   If either x or y is nan and the other is not ±inf, the return value is nan.
+- If the square root of x^2 + y^2 exceeds the maximum range of float, the return value is inf.
+- If either x or y is ±inf, the return value is inf.
+- If either x or y is nan and the other is not ±inf, the return value is nan.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 result: 1.520691, 2.610077, 3.716517, 4.828302

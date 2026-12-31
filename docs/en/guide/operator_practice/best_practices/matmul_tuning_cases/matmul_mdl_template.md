@@ -6,11 +6,11 @@
 
 This case demonstrates the performance improvement achieved by using the Matmul advanced API for cube multiplication and enabling the MDL template in a cube multiplication operator scenario. In the MDL template, the MTE2 pipeline moves data from Global Memory to the L1 Buffer (A1/B1) in a single large-packet transfer, meaning that one MTE2 operation can move multiple base blocks for Matmul computation at once, thereby improving bandwidth utilization, allowing the subsequent MTE1 pipeline to reuse the cached data of the base blocks in A1/B1 as much as possible, and reducing the number of MTE2 data movements. For details about the MDL template, see [MatmulConfig](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
 
--   Scenarios of the MDL template
+- Scenarios of the MDL template
 
     The MDL template is generally suitable for large-shape scenarios with a large number of MTE2 loop data movements. It caches the data required for multiple computations in the L1 Buffer (A1/B1), avoiding frequent MTE2 data movements.
 
--   Constraints of the MDL template
+- Constraints of the MDL template
 
     The **TCubeTiling** structure of the MDL template must satisfy the **TCubeTiling** constraints and the supplementary constraints of the MDL template. For details, see [TCubeTiling structure](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/TCubeTiling_struct.md).
 
@@ -53,13 +53,13 @@ The AI processor used in this case has 24 cores in total, each containing one AI
 
 The tiling parameters are as follows:
 
--   Original shape: M=128, N=30720, K=1024.
--   Single-core shape: split across 24 AIC cores, with singleCoreM=128, singleCoreN=1280, and singleCoreK=1024.
+- Original shape: M=128, N=30720, K=1024.
+- Single-core shape: split across 24 AIC cores, with singleCoreM=128, singleCoreN=1280, and singleCoreK=1024.
 
     For cube B, it is split along the N axis into 24 singleCoreN parts, and each core processes data of size K \* singleCoreN. For cube A, the M axis is not split, that is, singleCoreM=M, and each core processes data of size singleCoreM \* K. A total of 24 cores participate in the computation.
 
--   Base block shape: baseM=128, baseN=256, baseK=64.
--   L1-related Tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
+- Base block shape: baseM=128, baseN=256, baseK=64.
+- L1-related Tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
 
 ## Obtaining Performance Data<a name="section443613301436"></a>
 
@@ -67,11 +67,11 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section10759361232"></a>
 
--   The profiling data before optimization is as follows. Matmul uses the Norm template by default. As shown by the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 83.68us. As shown by the **aic\_time** data in column C, the **aic\_mte2\_time** data in column L, and the **aic\_mte2\_ratio** data in column M, the average MTE2 time is 75.64 us, accounting for more than 92% of the total time. Therefore, the MTE2 pipeline time needs to be optimized.
+- The profiling data before optimization is as follows. Matmul uses the Norm template by default. As shown by the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 83.68us. As shown by the **aic\_time** data in column C, the **aic\_mte2\_time** data in column L, and the **aic\_mte2\_ratio** data in column M, the average MTE2 time is 75.64 us, accounting for more than 92% of the total time. Therefore, the MTE2 pipeline time needs to be optimized.
 
     ![](../../../figures/image_0000002444614021.png)
 
--   The pipeline diagram before optimization is as follows. MTE2 moves base blocks from Global Memory to the L1 Buffer (A1/B1) in multiple passes. Because the input cube shape is large, MTE2 performs a large number of data movements in a loop, but only one base block is moved each time, resulting in low bandwidth utilization and a long overall MTE2 data movement time. This in turn affects the subsequent MTE1 and MMAD pipelines, causing long synchronization wait times between pipelines. As shown in the red box, the computation of the first base block (baseM\*baseN) requires 16 MMAD instruction calls (singleCoreK/baseK=16). From the first MMAD instruction call on the left to the 16th MMAD instruction call on the right, the elapsed time is 10.899us, most of which is pipeline synchronization wait time.
+- The pipeline diagram before optimization is as follows. MTE2 moves base blocks from Global Memory to the L1 Buffer (A1/B1) in multiple passes. Because the input cube shape is large, MTE2 performs a large number of data movements in a loop, but only one base block is moved each time, resulting in low bandwidth utilization and a long overall MTE2 data movement time. This in turn affects the subsequent MTE1 and MMAD pipelines, causing long synchronization wait times between pipelines. As shown in the red box, the computation of the first base block (baseM\*baseN) requires 16 MMAD instruction calls (singleCoreK/baseK=16). From the first MMAD instruction call on the left to the 16th MMAD instruction call on the right, the elapsed time is 10.899us, most of which is pipeline synchronization wait time.
 
     ![](../../../figures/image_0000002411385581.png)
 
@@ -84,9 +84,9 @@ The following figure shows the Matmul computation pipeline schematic diagram of 
 
 The specific steps to implement the Norm template are as follows:
 
-1.  Create a Matmul object using the default Norm template parameters **CFG\_NORM**.
+1. Create a Matmul object using the default Norm template parameters **CFG\_NORM**.
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
     
@@ -104,9 +104,9 @@ The following figure shows the Matmul computation pipeline schematic diagram of 
 
 For a complete example of enabling the MDL template for the Matmul API, see [Matmul example with UnitFlag and MDL template enabled](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_unitflag). The main steps for enabling the MDL template are as follows:
 
-1.  Create a Matmul object using the default MDL template parameters **CFG\_MDL**.
+1. Create a Matmul object using the default MDL template parameters **CFG\_MDL**.
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY
     #include "lib/matmul_intf.h"
     
@@ -119,11 +119,11 @@ For a complete example of enabling the MDL template for the Matmul API, see [Mat
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section36229589310"></a>
 
--   The optimized profiling data is as follows. As shown in the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 53.4 us, a significant improvement over the 83.68 us before optimization. As shown in the **aic\_mte2\_time** data in column L, the average MTE2 time decreases considerably, from 75.64 us before optimization to 46.24 us.
+- The optimized profiling data is as follows. As shown in the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 53.4 us, a significant improvement over the 83.68 us before optimization. As shown in the **aic\_mte2\_time** data in column L, the average MTE2 time decreases considerably, from 75.64 us before optimization to 46.24 us.
 
     ![](../../../figures/image_0000002444614873.png)
 
--   The optimized pipeline diagram is as follows. Compared with the default Norm template, the MDL template allows MTE2 to move multiple base blocks at a time, reducing the overall number of MTE2 data movements. In addition, because MTE2 moves multiple base blocks to the L1 Buffer (A1/B1) at a time, the subsequent MTE1 pipeline can reuse the cached data in A1/B1 as much as possible, which reduces pipeline synchronization waits and improves the overall operator performance. As shown in the red box, the computation of the first base block (baseM\*baseN) requires 16 MMAD instruction calls (singleCoreK/baseK=16). From the first MMAD instruction call on the left to the 16th MMAD instruction call on the right, it takes about 5.198 us, a significant improvement over the 10.899 us before optimization, with the pipeline synchronization wait time greatly reduced.
+- The optimized pipeline diagram is as follows. Compared with the default Norm template, the MDL template allows MTE2 to move multiple base blocks at a time, reducing the overall number of MTE2 data movements. In addition, because MTE2 moves multiple base blocks to the L1 Buffer (A1/B1) at a time, the subsequent MTE1 pipeline can reuse the cached data in A1/B1 as much as possible, which reduces pipeline synchronization waits and improves the overall operator performance. As shown in the red box, the computation of the first base block (baseM\*baseN) requires 16 MMAD instruction calls (singleCoreK/baseK=16). From the first MMAD instruction call on the left to the 16th MMAD instruction call on the right, it takes about 5.198 us, a significant improvement over the 10.899 us before optimization, with the pipeline synchronization wait time greatly reduced.
 
     ![](../../../figures/image_0000002411385293.png)
 

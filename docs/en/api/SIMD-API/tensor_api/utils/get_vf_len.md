@@ -66,4 +66,3 @@ __global__ __vector__ void get_vf_len_example()
     const int64_t vf_len = get_vf_len();
 }
 ```
-

@@ -1,6 +1,6 @@
 # ReduceXorSum
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:25:06.476Z pushedAt=2026-11-18T08:54:29.840Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:52:57.402Z pushedAt=2026-12-28T11:34:27.213Z nl=2 -->
 
 ## Applicable Products
 
@@ -34,24 +34,24 @@ Performs an Xor (bitwise exclusive OR) operation element-wise, and then performs
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void ReduceXorSum(LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void ReduceXorSum(LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const uint32_t calCount);
     ```
 
 Because the internal implementation of this API needs to save the XOR result and perform other operations, additional temporary space is required to store intermediate variables during computation. Temporary space supports two methods: **passing the sharedTmpBuffer as an input parameter** and **allocation by the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When temporary space is passed through sharedTmpBuffer, you need to allocate space for the tensor. When the API framework allocates temporary space, you need to reserve the temporary space. The temporary space size BufferSize is obtained as follows: obtain the size of the space range to be reserved through the API provided in [GetReduceXorSumMaxMinTmpSize](GetReduceXorSumMaxMinTmpSize.md).
 
@@ -80,19 +80,19 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For the operand address alignment requirement, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   calCount must be less than or equal to the element range of src0Tensor and src1Tensor.
--   When the final computation result exceeds the int16 range \[-32768, 32767\], -32768 or 32767 is output.
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- calCount must be less than or equal to the element range of src0Tensor and src1Tensor.
+- When the final computation result exceeds the int16 range \[-32768, 32767\], -32768 or 32767 is output.
 <!-- npu="310p" id7 -->
--   For the AI Core of Atlas inference products, intermediate computation data is stored in the half type, and the error of the final computation result is larger than that on other processors.
+- For the AI Core of Atlas inference products, intermediate computation data is stored in the half type, and the error of the final computation result is larger than that on other processors.
 <!-- end id7 -->
 
 ## Examples
 
-```
+```cpp
 // Template parameter: the data type of the operand is int16, and false indicates that the source operand cannot be modified.
 // dstLocal is the tensor for output data, src0Local is source operand 0, and src1Local is source operand 1.
 // sharedTmpBuffer is the temporary buffer, and 32 elements participate in the computation.
@@ -101,7 +101,7 @@ AscendC::ReduceXorSum<int16_t, false>(dstLocal, src0Local, src1Local, sharedTmpB
 
 The result is as follows:
 
-```
+```cpp
 The input and output data type is int16_t.
 Input data (src0Local): [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
 Input data (src1Local): [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1]

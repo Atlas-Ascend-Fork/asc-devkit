@@ -1,6 +1,6 @@
 # Operator Basic Concepts<a name="ZH-CN_TOPIC_0000001704079692"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:11:18.634Z pushedAt=2026-11-19T06:32:19.994Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:11:20.988Z pushedAt=2026-12-29T02:20:27.241Z nl=2 -->
 
 An operator (OP) is the basic unit that performs a specific mathematical operation in a deep learning algorithm, such as an activation function (for example, ReLU), convolution (Conv), pooling, and normalization (for example, Softmax). A neural network model can be built by combining these operators.
 
@@ -31,19 +31,19 @@ A tensor is a container for operator computation data and contains the following
 </thead>
 <tbody><tr id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_rdecd2ad5c69c483dab9157c02f68a7d7"><td class="cellrowborder" valign="top" width="28.199999999999996%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p5400422325"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p5400422325"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p5400422325"></a>Shape</p>
 </td>
-<td class="cellrowborder" valign="top" width="71.8%" headers="mcps1.2.3.1.2 "><p id="p41638258576"><a name="p41638258576"></a><a name="p41638258576"></a>The shape of a Tensor, for example, (10, ), (1024, 1024), or (2, 3, 4). A shape of (3, 4) indicates that the first dimension has 3 elements and the second dimension has 4 elements. (3, 4) represents a cube array with 3 rows and 4 columns.</p>
-<p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p114681417191116"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p114681417191116"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p114681417191116"></a>Format: (i1, i2, ..., in), where i1 to in are all positive integers.</p>
+<td class="cellrowborder" valign="top" width="71.8%" headers="mcps1.2.3.1.2 "><p id="p41638258576"><a name="p41638258576"></a><a name="p41638258576"></a>The shape of a tensor, such as (10, ), (1024, 1024), or (2, 3, 4). For example, shape (3, 4) indicates that the first dimension has 3 elements and the second dimension has 4 elements. (3, 4) represents a cube array of 3 rows and 4 columns.</p>
+<p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p114681417191116"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p114681417191116"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p114681417191116"></a>Form: (i1, i2, ..., in), where i1 to in are all positive integers.</p>
 </td>
 </tr>
-<tr id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_r1318f6b9bdfc45e58964cdf1bce95537"><td class="cellrowborder" valign="top" width="28.199999999999996%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p240018213215"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p240018213215"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p240018213215"></a>Data Type</p>
+<tr id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_r1318f6b9bdfc45e58964cdf1bce95537"><td class="cellrowborder" valign="top" width="28.199999999999996%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p240018213215"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p240018213215"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_zh-cn_topic_0160787607_zh-cn_topic_0116955499_p240018213215"></a>Data type</p>
 </td>
 <td class="cellrowborder" valign="top" width="71.8%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p12467181714116"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p12467181714116"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p12467181714116"></a>Specifies the data type of the Tensor object.</p>
 <p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p146721701116"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p146721701116"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p146721701116"></a>Value range: float16, float32, int8, int16, int32, uint8, uint16, bfloat16, bool, etc.</p>
 </td>
 </tr>
-<tr id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_row1721553016508"><td class="cellrowborder" valign="top" width="28.199999999999996%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p2021623017509"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p2021623017509"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p2021623017509"></a>Data layout format</p>
+<tr id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_row1721553016508"><td class="cellrowborder" valign="top" width="28.199999999999996%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p2021623017509"><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p2021623017509"></a><a name="zh-cn_topic_0000001265237154_zh-cn_topic_0228422146_zh-cn_topic_0187054064_p2021623017509"></a>Data format</p>
 </td>
-<td class="cellrowborder" valign="top" width="71.8%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001265237154_p1445413288586"><a name="zh-cn_topic_0000001265237154_p1445413288586"></a><a name="zh-cn_topic_0000001265237154_p1445413288586"></a>The physical layout format of the data. For details, see <a href="data_layout.md">Data Layout Format</a>.</p>
+<td class="cellrowborder" valign="top" width="71.8%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001265237154_p1445413288586"><a name="zh-cn_topic_0000001265237154_p1445413288586"></a><a name="zh-cn_topic_0000001265237154_p1445413288586"></a>The physical data format of the data. For details, see <a href="data_layout.md">Data Format</a>.</p>
 </td>
 </tr>
 </tbody>
@@ -69,7 +69,7 @@ The first element of the shape corresponds to the number of elements in the oute
 </thead>
 <tbody><tr id="row1482216942017"><td class="cellrowborder" valign="top" width="27.339999999999996%" headers="mcps1.2.4.1.1 "><p id="p1182211962011"><a name="p1182211962011"></a><a name="p1182211962011"></a>1</p>
 </td>
-<td class="cellrowborder" valign="top" width="34.4%" headers="mcps1.2.4.1.2 "><p id="p158221962016"><a name="p158221962016"></a><a name="p158221962016"></a>(0,)</p>
+<td class="cellrowborder" valign="top" width="34.4%" headers="mcps1.2.4.1.2 "><p id="p158221962016"><a name="p158221962016"></a><a name="p158221962016"></a>()</p>
 </td>
 <td class="cellrowborder" valign="top" width="38.26%" headers="mcps1.2.4.1.3 "><p id="p22591314182"><a name="p22591314182"></a><a name="p22591314182"></a>0-dimensional tensor, also a scalar</p>
 </td>
@@ -85,14 +85,14 @@ The first element of the shape corresponds to the number of elements in the oute
 </td>
 <td class="cellrowborder" valign="top" width="34.4%" headers="mcps1.2.4.1.2 "><p id="p168224972017"><a name="p168224972017"></a><a name="p168224972017"></a>(2, 2)</p>
 </td>
-<td class="cellrowborder" valign="top" width="38.26%" headers="mcps1.2.4.1.3 "><p id="p12259538182"><a name="p12259538182"></a><a name="p12259538182"></a>2D tensor</p>
+<td class="cellrowborder" valign="top" width="38.26%" headers="mcps1.2.4.1.3 "><p id="p12259538182"><a name="p12259538182"></a><a name="p12259538182"></a>2-dimensional tensor</p>
 </td>
 </tr>
 <tr id="row13822109132010"><td class="cellrowborder" valign="top" width="27.339999999999996%" headers="mcps1.2.4.1.1 "><p id="p3822591201"><a name="p3822591201"></a><a name="p3822591201"></a>[[[1,2],[3,4]], [[5,6],[7,8]]]</p>
 </td>
 <td class="cellrowborder" valign="top" width="34.4%" headers="mcps1.2.4.1.2 "><p id="p1282229142013"><a name="p1282229142013"></a><a name="p1282229142013"></a>(2, 2, 2)</p>
 </td>
-<td class="cellrowborder" valign="top" width="38.26%" headers="mcps1.2.4.1.3 "><p id="p152591631182"><a name="p152591631182"></a><a name="p152591631182"></a>3D tensor</p>
+<td class="cellrowborder" valign="top" width="38.26%" headers="mcps1.2.4.1.3 "><p id="p152591631182"><a name="p152591631182"></a><a name="p152591631182"></a>3-dimensional tensor</p>
 </td>
 </tr>
 </tbody>
@@ -100,14 +100,14 @@ The first element of the shape corresponds to the number of elements in the oute
 
 How should we understand its physical meaning? Suppose we have a shape of \(4, 20, 20, 3\).
 
-Suppose there are some photos, and each pixel consists of three colors: red, green, and blue. This is the meaning of the 3 in the shape. The width and height of each photo are both 20, that is, 20*20 = 400 pixels. There are four photos in total. This is the physical meaning of shape = \(4, 20, 20, 3\).
+Suppose there are some photos, and each pixel consists of three colors: red, green, and blue. This is the meaning of the 3 in the shape. The width and height of each photo are both 20, that is, 20\*20=400 pixels. There are four photos in total. This is the physical meaning of shape = shape=\(4, 20, 20, 3\).
 
 **Figure 2**  Schematic diagram<a name="fig2036333061811"></a>  
 <img src="../../../figures/diagram.png" alt="Schematic diagram" width="300px" height="303px">
 
 In terms of programming, the shape can be simply understood as the loops for operating each layer of the tensor. For example, to operate on tensor A with shape = \(4, 20, 20, 3\), the loop statements are as follows:
 
-```
+```text
 produce A {
   for (i, 0, 4) {
     for (j, 0, 20) {

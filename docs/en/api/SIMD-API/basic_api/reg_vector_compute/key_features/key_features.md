@@ -1,6 +1,6 @@
 # Key Features
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-05T03:00:28.138Z pushedAt=2026-11-18T01:25:30.885Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:15:53.522Z pushedAt=2026-12-29T08:12:46.024Z nl=2 -->
 
 ## Hardware Loop
 
@@ -11,7 +11,7 @@ In the Reg vector computation architecture, the Vector Function (VF) is the core
 - Hardware Loop supports up to four nested levels and supports serial Hardware Loop loops.
 - Iteration variable type<br>The iteration variables of all loops in a VF must be of the uint16_t type.
 - Start value and step<br>The loop start value must be 0.<br>The step of each iteration must increment by 1.
-- Jump instructions are not allowed inside a loop, such as conditional jumps like if/else and the ternary operator ?:.<br>if/else inside a loop in a VF prevents Hardware Loop generation. Although the compiler attempts to eliminate if/else as much as possible, complete elimination is not guaranteed.
+- Jump instructions are not allowed within the loop, such as conditional jump instructions like if/else and the ternary operator ?:. if/else inside a VF hinders Hardware Loop generation within the loop. The compiler performs if/else elimination optimization as much as possible, but completeness is not guaranteed.
 - Once execution starts, the loop count/boundary must not be modified.
 - To use the count of an outer loop as the loop boundary, assign the outer loop counter to a scalar and then use it as the inner loop boundary.
 
@@ -29,7 +29,7 @@ Without changing the program logic, this mechanism improves the processor's inst
 
 ### Reasonably Splitting VF Loops
 
-A VF is not necessarily better when written longer with all operations placed in a single for loop. You should move intermediate results out to the Unified Buffer (UB) as appropriate to reduce data dependencies. When there are too many instructions, an Icache Miss may be triggered, and dual-issue cannot be performed even if there are no dependencies between loops. When a loop contains synchronization, you can split the loop to hoist the synchronization out and reduce the number of synchronization operations.
+A longer VF is not always better, and placing all operations in a single for loop is not recommended. Intermediate results should be moved out to the Unified Buffer (UB) as appropriate to reduce data dependency. When there are too many instructions, an Icache Miss may be triggered, and dual-issue cannot be performed even if no dependency exists between loops. When the loop contains synchronization, the loop can be split to hoist the synchronization and reduce the number of synchronization operations.
 
 ### Manually Controlled Loop Splitting
 
@@ -46,10 +46,10 @@ For details on VF fusion performance optimization, see [Operator Practice Refere
 The Reg vector computation API provides various load instructions as shown in the following table. Select the appropriate load API and leverage its capabilities for optimization. For details about performance optimization in non-contiguous scenarios, see [Operator Practice Reference - Non-contiguous Scenario Optimization](../../../../../guide/operator_practice/simd_operator_optimization/vector_compute/vf_optimization/continuous_unaligned_optimization.md).
 
 | Scenario | Description |
-| :-- | :-- | 
+| :-- | :-- |
 | Contiguous aligned load (LoadAlign) | Loads data contiguously from a UB whose start address is 32B-aligned into RegTensor. |
 | Non-contiguous aligned load (LoadAlign) | Loads data non-contiguously from a UB whose start address is 32B-aligned into RegTensor.|
-| Contiguous non-aligned load (LoadUnAlign) | Loads data contiguously from a UB whose start address is not 32B-aligned into RegTensor.|
+| Continuous non-aligned move in (LoadUnalign) | Enables continuous move-in of data from a UB whose start address is not 32B-aligned into RegTensor. |
 | MaskReg load (LoadAlign) | Loads data contiguously from a UB whose start address is 32B-aligned into MaskReg.|
 | MaskReg load (MaskGenWithRegTensor) | Loads data from RegTensor into MaskReg.|
 | Scatter load (Gather) | Collects source operands element-wise into the destination RegTensor based on the index value.|

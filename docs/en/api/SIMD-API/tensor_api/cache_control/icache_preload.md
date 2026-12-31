@@ -80,4 +80,3 @@ __global__ __vector__ void icache_preload_kernel()
     icache_preload(reinterpret_cast<const void*>(pc), 1);
 }
 ```
-

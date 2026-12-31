@@ -1,6 +1,6 @@
 # asc_int642int32
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.842777+00:00 pushedAt=2026-11-16T02:10:58.723Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:31:32.271Z pushedAt=2026-12-28T11:33:31.038Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,17 +30,17 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
-Converts int64_t data to int32_t data.
+Converts int64_t type data to int32_t type.
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation on the first n data
 
     ```cpp
     __aicore__ inline void asc_int642int32(__ubuf__ int32_t* dst, __ubuf__ int64_t* src, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_int642int32(__ubuf__ int32_t* dst, __ubuf__ int64_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -48,12 +48,12 @@ Converts int64_t data to int32_t data.
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | count | Input | Number of elements involved in the computation. |
 | repeat | Input | Number of iterations. |
 | dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
@@ -71,14 +71,14 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length refers to the data length involved in the computation.
 __ubuf__ int64_t src[total_length];
 __ubuf__ int32_t dst[total_length];
-asc_int642int32(dst, src, total_length);    // Converts src to the int32_t type and stores the result in dst.
+asc_int642int32(dst, src, total_length);    // Convert src to int32_t type and store the result in dst.
 ```

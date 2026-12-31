@@ -1,6 +1,6 @@
 # DeepNorm
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:32:17.475Z pushedAt=2026-11-18T11:07:26.805Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:34:04.395Z pushedAt=2026-12-28T11:34:27.179Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,7 +27,7 @@
 
 ## Description
 
-During deep neural network training, when performing LayerNorm normalization on a layer, you can use DeepNorm instead to improve the stability of the Transformer by enlarging the residual connection.
+During the training of deep neural networks, DeepNorm can be used to replace LayerNorm when performing normalization, improving the stability of the Transformer by enlarging the residual connection.
 
 This API implements DeepNorm normalization on input data with a shape of \[B, S, H\]. The computation formula is as follows:
 
@@ -39,16 +39,16 @@ For the computation formula of LayerNorm, see [LayerNorm](LayerNorm.md#descripti
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSrc = false, bool isBasicBlock = false>
     __aicore__ inline void DeepNorm(const LocalTensor<T>& dstLocal, const LocalTensor<T>& meanLocal, const LocalTensor<T>& rstdLocal, const LocalTensor<T>& srcLocal, const LocalTensor<T>& gxLocal, const LocalTensor<T>& betaLocal, const LocalTensor<T>& gammaLocal, const LocalTensor<uint8_t>& sharedTmpBuffer, const T alpha, const T epsilon, DeepNormTiling& tiling)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSrc = false, bool isBasicBlock = false>
     __aicore__ inline void DeepNorm(const LocalTensor<T>& dstLocal, const LocalTensor<T>& meanLocal, const LocalTensor<T>& rstdLocal, const LocalTensor<T>& srcLocal, const LocalTensor<T>& gxLocal, const LocalTensor<T>& betaLocal, const LocalTensor<T>& gammaLocal, const T alpha, const T epsilon, DeepNormTiling& tiling)
     ```
@@ -85,21 +85,21 @@ None
 
 ## Constraints
 
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
+- For the operand address alignment requirement, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
 
--   When the isReuseSrc template parameter is false, the tensor space of srcLocal and dstLocal does not support reuse.
--   Only ND-format input shapes are supported.
--   When the input data does not meet the alignment requirements, you need to pad it. The padded data must be set to 0 to prevent abnormal values from affecting network computation.
+- When the isReuseSrc template parameter is false, the tensor space of srcLocal and dstLocal does not support reuse.
+- Only ND-format input shapes are supported.
+- When the input data does not meet the alignment requirements, you need to pad it. The padded data must be set to 0 to prevent abnormal values from affecting network computation.
 
 <!-- npu="950" id7 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id7 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the DeepNorm computation result.
 // meanLocal: Tensor that outputs the mean.
 // rstdLocal: Tensor that outputs the reciprocal standard deviation.
@@ -130,7 +130,7 @@ AscendC::DeepNorm<T, isReuseSrc, isBasicBlock>(
 
 The example result is as follows:
 
-```
+```text
 Input data (srcLocal, shape:[4, 2, 8]):
 [  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
   16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31

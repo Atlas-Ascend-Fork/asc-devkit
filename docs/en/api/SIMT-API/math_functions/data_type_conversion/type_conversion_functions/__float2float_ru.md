@@ -1,6 +1,6 @@
 # \_\_float2float\_ru
 
-<!-- md-trans-meta sourceCommit=71583672fcec81fb360e34fa8e07523eec804851 translatedAt=2026-10-26T06:45:25.487Z pushedAt=2026-10-26T11:03:37.189Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f03f9d015a5c92310c569a94cf6284046c59b8cf translatedAt=2026-12-09T03:06:06.499Z pushedAt=2026-12-28T11:35:01.094Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/device_functions.h"`.
 
-Rounds a floating-point number to an integer, following the CAST\_CEIL mode.
+Rounds a floating-point number up and follows the CAST\_CEIL mode.
 
 ## Prototype
 
@@ -63,7 +63,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -75,7 +75,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

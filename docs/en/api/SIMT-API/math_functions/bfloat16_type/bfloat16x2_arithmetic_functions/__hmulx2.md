@@ -1,6 +1,6 @@
 # \_\_hmulx2
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-23T15:20:55.422Z pushedAt=2026-10-26T06:23:22.984Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:56:42.643Z pushedAt=2026-12-28T11:35:01.080Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,7 +41,7 @@ bfloat16x2_t __hmulx2(const bfloat16x2_t x, const bfloat16x2_t y)
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Source operand. |
 | y | Input | Source operand. |
@@ -55,7 +55,7 @@ Returns the result of multiplying each component of the input data. The multipli
     <tr>
       <th>x Component Value</th>
       <th>y Component Value</th>
-      <th>Return value</th>
+      <th>Return Value</th>
     </tr>
   </thead>
   <tbody>
@@ -96,14 +96,13 @@ Returns the result of multiplying each component of the input data. The multipli
   </tbody>
 </table>
 
-
 ## Constraints
 
 None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -123,7 +122,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

@@ -1,6 +1,6 @@
 # GetBlockIdx
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T05:39:19.510Z pushedAt=2026-11-18T01:25:31.207Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:54:07.867Z pushedAt=2026-12-28T11:34:27.514Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx_res.md#id1 -->
 
 ## Description
@@ -55,14 +49,14 @@ Returns the index of the current logical AI Core.
 
 - In the scenario where only AIC or AIV is started, the index range is \[0, numBlocks\). **numBlocks** is configured by the user when calling <<<\>\>\> and can be obtained through [GetBlockNum](GetBlockNum.md).
 - In the scenario where AIC and AIV are started simultaneously, the index value ranges on AIC and AIV are different. The value ranges can be calculated from [GetTaskRatio\(\)](GetTaskRatio.md) \* **numBlocks**. Under the currently supported configurations:
-    - When the AIC-to-AIV ratio is 1:2, the value range on AIC is \[0, numBlocks\), and the value range on AIV is \[0, 2 \* numBlocks\).
-    - When the AIC-to-AIV ratio is 1:1, the value range on AIC is \[0, numBlocks\), and the value range on AIV is \[0, numBlocks\).
+  - When the AIC-to-AIV ratio is 1:2, the value range on AIC is \[0, numBlocks\), and the value range on AIV is \[0, 2 \* numBlocks\).
+  - When the AIC-to-AIV ratio is 1:1, the value range on AIC is \[0, numBlocks\), and the value range on AIV is \[0, numBlocks\).
 
 ## Constraints
 
 None
 
-## Example
+## Examples
 
 ```cpp
 // srcGm and dstGm are the GM spaces passed in from outside.

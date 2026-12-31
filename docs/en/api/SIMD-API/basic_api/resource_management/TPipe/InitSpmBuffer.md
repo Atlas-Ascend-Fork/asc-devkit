@@ -1,6 +1,6 @@
 # InitSpmBuffer<a name="ZH-CN_TOPIC_0000001560400104"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:15:46.753Z pushedAt=2026-11-18T01:25:31.030Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:31:37.305Z pushedAt=2026-12-28T11:34:27.473Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/InitSpmBuffer_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,14 +35,14 @@ Initializes the SPM Buffer. The SPM Buffer is a space in GM where overflow data 
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Stage to workspace for initialization, which requires specifying the GM address as the SPM Buffer:
+- Stage to workspace for initialization, which requires specifying the GM address as the SPM Buffer:
 
     ```cpp
     template <typename T>
     __aicore__ inline void InitSpmBuffer(const GlobalTensor<T>& workspace, const int32_t bufferSize)
     ```
 
--   Stage to L1 Buffer for initialization, which does not require specifying an address. Data is staged to L1 Buffer by default, and only the required SPM Buffer size needs to be passed in:
+- Stage to L1 Buffer for initialization, which does not require specifying an address. Data is staged to L1 Buffer by default, and only the required SPM Buffer size needs to be passed in:
 
     ```cpp
     __aicore__ inline void InitSpmBuffer(const int32_t bufferSize)
@@ -108,9 +102,9 @@ SPM Buffer is intended for special scenarios where UB space is insufficient. It 
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
--   Initialize by staging to workspace
+- Initialize by staging to workspace
 
     ```cpp
     AscendC::TPipe pipe;
@@ -120,7 +114,7 @@ None
     pipe.InitSpmBuffer(gm, len * sizeof(T));
     ```
 
--   Stage to L1 Buffer for initialization.
+- Stage to L1 Buffer for initialization.
 
     ```cpp
     AscendC::TPipe pipe;

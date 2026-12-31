@@ -1,18 +1,18 @@
 # Conv3DBackpropInput Tiling Usage Guidelines
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-10T06:28:37.437Z pushedAt=2026-11-18T11:07:26.696Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:58:13.228Z pushedAt=2026-12-28T11:34:27.011Z nl=2 -->
 
 Ascend C provides a set of Conv3DBackpropInput Tiling APIs for obtaining the Tiling parameters required by the Conv3DBackpropInput kernel during computation. You only need to pass the Position, Format, and DType information of Input/GradOutput/Weight, along with other related parameters, and call the API to obtain the relevant parameters in the TConv3DBackpropInputTiling structure described in [Init](../Conv3DBackpropInput_Kernel/Init.md).
 
 The Conv3DBackpropInput Tiling API provides a GetTiling API for obtaining Tiling parameters. The process of obtaining Tiling parameters is as follows:
 
-1.  Create a single-core Tiling object.
-2.  Set the parameter type information and Shape information of Input, GradOutput, and Weight. If Padding and Stride parameters exist, set them through the [SetPadding](SetPadding.md) and [SetStride](SetStride.md) APIs.
-3.  Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
+1. Create a single-core Tiling object.
+2. Set the parameter type information and Shape information of Input, GradOutput, and Weight. If Padding and Stride parameters exist, set them through the [SetPadding](SetPadding.md) and [SetStride](SetStride.md) APIs.
+3. Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
 
 The following is an example of using the Conv3DBackpropInput Tiling API to obtain Tiling parameters:
 
-```
+```cpp
 #include "tiling/conv_backprop/conv3d_bp_input_tiling.h"
 
 optiling::Conv3DBackpropInputTilingData tilingData;
@@ -38,7 +38,6 @@ int ret = conv3DBpDxTiling.GetTiling(tilingData); // if ret = -1, get tiling fai
 
 ## Header Files to Include
 
-```
+```cpp
 #include "lib/conv_backprop/conv3d_bp_input_tiling.h"
 ```
-

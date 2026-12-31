@@ -1,6 +1,6 @@
 # ReinterpretCast<a name="ZH-CN_TOPIC_0000002132450370"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:25:13.313Z pushedAt=2026-11-18T01:25:06.899Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:19:11.150Z pushedAt=2026-12-29T08:12:45.953Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,7 +27,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/ReinterpretCast_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Reinterprets the current GlobalTensor as a new type specified by the user. The converted Tensor has exactly the same address and content as the original Tensor, and the memory size (in bits) of the Tensor remains unchanged.
@@ -41,7 +40,7 @@ __aicore__ inline GlobalTensor<CAST_T> ReinterpretCast() const
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table4835205712588"></a>
 <table><thead align="left"><tr id="row118356578583"><th class="cellrowborder" valign="top" width="17.77%" id="mcps1.2.3.1.1"><p id="p48354572582"><a name="p48354572582"></a><a name="p48354572582"></a>Parameter</p>
@@ -66,7 +65,7 @@ The reinterpreted GlobalTensor.
 
 After the data type is converted, the number of elements may not be divisible. For example, when three int4b\_t elements are converted to uint32\_t, calling the GetSize API after the conversion returns only the floor integer value. In this scenario, a corresponding warning message is displayed when running in CPU state.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 uint64_t dataSize = 256; // Set the size of input_global to 256.
@@ -79,8 +78,8 @@ AscendC::DataCopy(inputLocal, inputGlobal, dataSize); // Copy inputGlobal from G
 ...
 // Assume inputGlobal is of type int32_t and contains 16 elements (64 bytes).
 // Call ReinterpretCast to reinterpret inputGlobal as type int16_t.
-AscendC::GlobalTensor<int16_t> interpreTensor = inputGlobal.template ReinterpretCast<int16_t>();
+AscendC::GlobalTensor<int16_t> interpretTensor = inputGlobal.template ReinterpretCast<int16_t>();
 // The example result is as follows: the two have identical data and the same physical memory address, only reinterpreted according to different types.
 // inputGlobal:0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15
-// interpreTensor:0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0 12 0 13 0 14 0 15 0
+// interpretTensor:0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0 12 0 13 0 14 0 15 0
 ```

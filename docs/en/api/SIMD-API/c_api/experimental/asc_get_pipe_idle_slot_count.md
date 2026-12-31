@@ -1,6 +1,6 @@
-# Instruction Issue Queue Idle Slot Query
+# Querying the Idle Slot of the Instruction Issue Queue
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:28:55.639Z pushedAt=2026-11-18T03:12:16.710Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:27:07.863Z pushedAt=2026-12-28T11:33:30.803Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,16 +28,16 @@
 
 ## Description
 
-The header file path is: `"c_api/experimental/asc_get_pipe_idle_slot_count.h"`.
+The header file path is `"c_api/experimental/asc_get_pipe_idle_slot_count.h"`.
 
-This API is an experimental API and may be adjusted or improved in later versions, with no guarantee of backward compatibility. When compiling, you need to define the `CANN_ASC_USE_EXPERIMENTAL` macro and explicitly include the specified experimental header file.
+This API is a test API and may be adjusted or improved in later versions, with no guarantee of backward compatibility. To compile it, define the `CANN_ASC_USE_EXPERIMENTAL` macro and explicitly include the specified test header file.
 
-This API is used to obtain the current idle slot count of the issue queue corresponding to a specified pipeline. An idle slot indicates the number of instructions to be issued that the issue queue can still accept, and can be used to observe queue occupancy. The following six functions are included. The pipeline queried by each function, the applicable AI Core, and the maximum idle slot count are as follows:
+This API is used to obtain the current idle slot count of the issue queue corresponding to a specified pipeline. An idle slot indicates the number of instructions pending issue that the issue queue can still accept, and can be used to observe queue occupancy. The API includes the following six functions. The pipeline queried by each function, the applicable AI Core, and the maximum idle slot count are as follows:
 
 <a id="table1"></a>
-**Table 1** Correspondence between APIs, pipelines, and maximum values
+**Table 1** Correspondence between API, pipeline, and maximum value
 
-| Function | Queried Pipeline | Applicable AI Core | Maximum Idle Slot Count |
+| Function | Queried pipeline | Applicable AI Core | Maximum idle slot count |
 | --- | --- | --- | --- |
 | `asc_get_pipe_mte2_idle_slot_count` | PIPE_MTE2 | AIC, AIV | AIC: 16; AIV: 16 |
 | `asc_get_pipe_mte3_idle_slot_count` | PIPE_MTE3 | AIV | 16 |
@@ -69,7 +69,7 @@ None
 
 ## Return Value
 
-Returns the current idle slot count of the corresponding issue queue. The data type is `uint8_t`.
+Returns the current idle slot count of the corresponding issue queue, with the data type `uint8_t`.
 
 ## Pipeline Type
 
@@ -77,13 +77,13 @@ PIPE_S.
 
 ## Constraints
 
-- Before using this API, include the header file: `c_api/experimental/asc_get_pipe_idle_slot_count.h`.
-- Before use, add the compilation option `-DCANN_ASC_USE_EXPERIMENTAL` to enable the experimental feature.
-- Each API supports only the AI Core types listed in [Table 1 API, pipeline, and maximum value mapping](#table1). When called on an unsupported AI Core type, the API returns 0. In this case, it is impossible to distinguish between the issue queue having no idle slots and the current AI Core type not supporting the API.
+- Before using this API, include the header file `c_api/experimental/asc_get_pipe_idle_slot_count.h`.
+- Before use, add the compile option `-DCANN_ASC_USE_EXPERIMENTAL` to enable the test feature.
+- Each API supports only the AI Core types listed in [Table 1 Correspondence between API, pipeline, and maximum value](#table1). When called on an unsupported AI Core type, the API returns 0. In this case, it is impossible to distinguish between the case where the issue queue has no idle slot and the case where the current AI Core type does not support the API.
 
 ## Examples
 
-The following example queries whether the PIPE_MTE2 issue queue has idle slots. When the idle slot count is greater than 0, `has_mte2_idle_slot` returns `true`; otherwise, it returns `false`.
+The following example queries whether the PIPE_MTE2 issue queue has an idle slot. When the idle slot count is greater than 0, `has_mte2_idle_slot` returns `true`; otherwise, it returns `false`.
 
 ```cpp
 #include "c_api/experimental/asc_get_pipe_idle_slot_count.h"

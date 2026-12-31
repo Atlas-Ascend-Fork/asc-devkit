@@ -1,6 +1,6 @@
 # asc_leakyrelu_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:05:38.952Z pushedAt=2026-11-18T03:12:16.588Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:00:11.087Z pushedAt=2026-12-28T11:33:30.747Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_leakyrelu_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_fused/asc_leakyrelu.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_leakyrelu_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_leakyrelu.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Performs vector Leaky ReLU computation. The calculation formula is as follows:
 
@@ -60,7 +60,7 @@ $$
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector), which is the data to be processed. |
 | value | Input | Source operand (scalar), the value of alpha in leaky_relu. |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in the calculation. |
 
 ## Return Value
 
@@ -78,7 +78,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-//total_length refers to the data length involved in the computation
+// total_length indicates the length of the data participating in the calculation.
 constexpr uint64_t total_length = 64;
 half alpha = 0.1;
 __ubuf__ half src[total_length];

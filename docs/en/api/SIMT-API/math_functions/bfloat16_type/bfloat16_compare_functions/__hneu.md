@@ -50,8 +50,8 @@ bool __hneu(bfloat16_t x, bfloat16_t y)
 
 Returns the result of comparing whether the input data is unequal.
 
--   true: The input data is unequal, or either input is nan.
--   **false**: The input data is equal.
+- true: The input data is unequal, or either input is nan.
+- **false**: The input data is equal.
 
 ## Constraints
 
@@ -59,7 +59,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -71,7 +71,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

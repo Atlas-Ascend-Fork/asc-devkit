@@ -1,6 +1,6 @@
 # Ascend C API Compatibility Policy<a name="ZH-CN_TOPIC_0000002470508256"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:23:14.642Z pushedAt=2026-11-19T06:32:19.690Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:31:48.783Z pushedAt=2026-12-28T11:32:46.782Z nl=2 -->
 
 This compatibility statement applies only to the compatibility migration guidance for Ascend C operator development. For the overall compatibility policy, see [table 1](#table18109729593). The compatibility scope does not include compiler built-in APIs, Ascend C internal implementation APIs, and the like. The compatibility described in this document falls into two categories: functional compatibility, which includes data type compatibility, API prototype compatibility, and constant compatibility; and performance compatibility, which means that for the same amount of data, the time consumed to execute an API on the new architecture is no longer than that on the old architecture.
 
@@ -8,7 +8,6 @@ If developers want to run an Ascend C program originally developed on the [NPU a
 
 **Figure 1**  Ascend C API hierarchy<a name="fig1912418519815"></a>  
 ![](../figures/api_hierarchy.png "Ascend C API hierarchy")
-
 
 **Table 1**  Ascend C API compatibility policy<a name="table18109729593"></a>
 

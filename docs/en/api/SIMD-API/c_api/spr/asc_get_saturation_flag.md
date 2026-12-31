@@ -1,6 +1,6 @@
 # asc_get_saturation_flag
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.469316+00:00 pushedAt=2026-11-16T02:10:57.579Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:09:59.897Z pushedAt=2026-12-28T11:33:30.971Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/spr/spr.h"`.
 
-Reads whether saturation is currently enabled according to the saturation mode type and returns a Boolean result.
+Reads whether saturation is currently enabled by saturation mode type, and returns a boolean result.
 
 ## Prototype
 
@@ -40,7 +40,7 @@ __aicore__ inline bool asc_get_saturation_flag(asc_saturation_mode saturation_mo
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
@@ -48,7 +48,7 @@ __aicore__ inline bool asc_get_saturation_flag(asc_saturation_mode saturation_mo
 
 ## Return Value
 
-`true` indicates that saturation is currently enabled in this mode; `false` indicates that it is not enabled (truncation for INT; non-saturation or truncation for FLOAT/FLOAT8/CAST).
+`true` indicates that saturation is enabled in the current mode; `false` indicates not enabled (truncated for INT; non-saturated or truncated for FLOAT/FLOAT8/CAST).
 
 ## Pipeline Type
 
@@ -56,12 +56,12 @@ PIPE_S
 
 ## Constraints
 
-- The return value is the API semantic result: `true` indicates that saturation is enabled in this mode, and `false` indicates that it is not enabled (truncation for INT; non-saturation or truncation for FLOAT/FLOAT8/CAST). For semantic differences between modes, see Table 1 in [asc_set_saturation_flag](asc_set_saturation_flag.md).
-- For the `CAST` mode, even if this API returns `true`, the saturation strategy must also be `USE_GLOBAL` for the CAST saturation configuration to take effect in precision conversion. See [asc_set_saturation_strategy](asc_set_saturation_strategy.md).
+- The return value is the result at the API semantic layer: `true` indicates that saturation is enabled in the mode, and `false` indicates not enabled (truncated for INT; non-saturated or truncated for FLOAT/FLOAT8/CAST). For the semantic differences between modes, see Table 1 in [asc_set_saturation_flag](asc_set_saturation_flag.md).
+- For the `CAST` mode, even if this API returns `true`, the saturation policy must also be `USE_GLOBAL` for the CAST saturation configuration to actually take effect in precision conversion. For details, see [asc_set_saturation_strategy](asc_set_saturation_strategy.md).
 
 ## Examples
 
-Scenario: dynamic quantization, where overflow must be saturated to ±MAX instead of truncated. Set the strategy to `USE_GLOBAL` and enable CAST saturation first.
+Scenario: In a dynamic quantization scenario, overflow must saturate to ±MAX rather than be truncated. The policy must first be set to `USE_GLOBAL` and CAST saturation enabled.
 
 ```cpp
 // Outside SIMD_VF: asc_get_saturation_flag queries the current CAST saturation switch.
@@ -78,13 +78,13 @@ asc_copy_gm2ub_align(bias_ub, bias_gm, bias_burst_bytes);
 asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
 asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
 
-// Inside the vector computation loop: after activation + bias addition, float → int32 (global CAST saturation takes effect).
+// Inside the vector computation loop: float→int32 after activation + bias addition (global CAST saturation takes effect).
 
-// Outside SIMD_VF: if CAST saturation was temporarily enabled in this section, restore the configuration from before entering this section.
+// Outside SIMD_VF: if CAST saturation was temporarily enabled in this segment, restore the configuration from before entering this segment.
 if (!cast_sat_enabled) {
     asc_set_saturation_flag(asc_saturation_mode::CAST, false);
     asc_set_saturation_strategy(old_strategy);
 }
 ```
 
-For data movement and Reg cast modes, see [Cast sample](../../../../../../examples/02_simd_c_api/03_c_api/02_reg_vector_compute/cast).
+For the data movement and Reg cast modes, see the [Cast example](../../../../../../examples/02_simd_c_api/03_c_api/02_reg_vector_compute/cast).

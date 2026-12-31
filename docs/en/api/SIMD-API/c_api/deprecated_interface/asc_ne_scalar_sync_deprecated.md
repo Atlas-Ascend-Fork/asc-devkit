@@ -1,6 +1,6 @@
 # asc_ne_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:29:49.328Z pushedAt=2026-11-18T03:12:16.627Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:08:54.177Z pushedAt=2026-12-28T11:33:30.763Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_ne_scalar_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_compare/asc_ne_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_ne_scalar_sync` API is deprecated. Use the [corresponding non-synchronization API](../vector_compute/vector_compare/asc_ne_scalar.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Each element in src is compared with the scalar value one by one. If an element at a certain position is not equal to value, the corresponding bit of the output result dst is set to 1; otherwise, it is set to 0.
+Each element in src is compared with the scalar value one by one. If the element at a position is not equal to value, the corresponding bit of the output result dst is set to 1; otherwise, it is set to 0.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronization computation
 
     ```cpp
     __aicore__ inline void asc_ne_scalar_sync(__ubuf__ uint8_t *dst, __ubuf__ half *src, half value, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -49,14 +49,14 @@ Each element in src is compared with the scalar value one by one. If an element 
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | value | Input | Source operand (scalar). |
-| repeat | Input | Number of iterations. |
-| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
-| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
-| src_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the source operand. |
+| repeat | Input    | Number of iterations. |
+| dst_block_stride | Input    | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride | Input    | Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride | Input    | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride | Input    | Address stride of the same DataBlock between adjacent iterations of the source operand. |
 
 ## Return Value
 
@@ -69,13 +69,13 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
-- dst is arranged into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- The starting addresses of dst and src must be 32-byte aligned.
+- dst is arranged in little-endian order into a binary result, corresponding to the data comparison result at the corresponding position in src.
 
 ## Examples
 
 ```cpp
-// Output the result to the destination address, fixed to 128 elements.
+// Output the result to the destination address, fixed at 128 elements.
 constexpr uint32_t total_length = 128;
 __ubuf__ uint8_t dst[total_length / 8];
 __ubuf__ half src[total_length];
@@ -85,7 +85,7 @@ uint8_t dst_block_stride = 1;
 uint8_t src_block_stride = 1;
 uint8_t dst_repeat_stride = 8;
 uint8_t src_repeat_stride = 8;
-…… // Data transfer and synchronization operations
+…… // Data transfer and synchronization operation
 asc_ne_scalar_sync(dst, src, scalar, repeat, dst_block_stride, src_block_stride, dst_repeat_stride, src_repeat_stride);
 …… // Synchronization operation
 ```

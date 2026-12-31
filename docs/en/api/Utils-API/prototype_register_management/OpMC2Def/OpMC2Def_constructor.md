@@ -8,7 +8,7 @@ Initializes the data members when an OpMC2Def object is created.
 
 ## Prototype<a name="zh-cn_topic_0000001935531088_zh-cn_topic_0000001339105488_section13230182415108"></a>
 
-```
+```cpp
 OpMC2Def()
 OpMC2Def(const OpMC2Def &mc2_def)
 ```
@@ -37,4 +37,3 @@ OpMC2Def(const OpMC2Def &mc2_def)
 ## Constraints<a name="zh-cn_topic_0000001935531088_zh-cn_topic_0000001339105488_section19165124931511"></a>
 
 None
-

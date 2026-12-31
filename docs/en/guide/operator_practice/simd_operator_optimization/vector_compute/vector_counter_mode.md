@@ -12,7 +12,7 @@ Note: For details about normal mode, vounter mode, and masks, see [How to Use Ma
 
 The code in the following negative example and positive example uses the [AddCustom](../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op) operator as an example, and modifies the call code of the **Add** API to illustrate the advantages of counter mode.
 
-```
+```cpp
 AscendC::Add(zLocal, xLocal, yLocal, this->tileLength);
 ```
 
@@ -20,7 +20,7 @@ AscendC::Add(zLocal, xLocal, yLocal, this->tileLength);
 
 The input data types are half for xLocal and yLocal, and the data volume of each is 15000. In normal mode, the maximum number of elements participating in the computation in each iteration is 256B/sizeof\(half\)=128, so the 15000 Add computations are divided into: the main block performs 15000/128=117 iterations, with 128 elements participating in the computation in each iteration; the tail block performs 1 iteration, with 15000-117\*128=24 elements participating in the computation. From the code perspective, you need to compute the **repeatTimes** of the main block and the number of elements in the tail block. When computing the main block, set the mask value to 128. When computing the tail block, set the mask value to the number of elements in the tail block, which is 24. These processes all involve scalar computation.
 
-```
+```cpp
 uint32_t ELE_SIZE = 15000;
 AscendC::BinaryRepeatParams binaryParams;
 
@@ -46,7 +46,7 @@ The input data type is half for xLocal and yLocal, and the data volume is 15000 
 
 When vector compute of up to 15000 elements is to be processed, the advantages of counter mode are more obvious. It eliminates the need to repeatedly modify the different mask values of the main block and the tail block, reduces the number of instructions and the amount of scalar computation, and fully utilizes the concurrency capability of a single instruction execution.
 
-```
+```cpp
 uint32_t ELE_SIZE = 15000;
 AscendC::BinaryRepeatParams binaryParams;
 AscendC::SetMaskCount();

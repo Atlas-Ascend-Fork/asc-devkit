@@ -1,6 +1,6 @@
 # asc_mul_add_relu
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.877499+00:00 pushedAt=2026-11-16T02:10:58.842Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:33:16.358Z pushedAt=2026-12-28T11:33:31.043Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_fused.h"`.
 
-Multiplies src0 and dst element-wise, adds src1, and then performs Relu computation (comparing the result with 0 and taking the larger value). The final result is stored in dst. The calculation formula is as follows:
+Multiplies src0 and dst element-wise and adds src1, then performs ReLU computation (compares the result with 0 and takes the larger value), storing the final result into dst. The computation formula is as follows:
 
 $$
 dst_i = relu((src0_i * dst_i) + src1_i)
@@ -38,14 +38,14 @@ $$
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_mul_add_relu(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
     __aicore__ inline void asc_mul_add_relu(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_mul_add_relu(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
@@ -54,14 +54,14 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----| :-----| :-----|
-| dst | Output | Start address of the destination operand (vector). |
-| src0 | Input | Start address of the source operand (vector).|
-| src1 | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
+| dst | Output | Starting address of the destination operand (vector). |
+| src0 | Input | Starting address of the source operand (vector). |
+| src1 | Input | Starting address of the source operand (vector). |
+| count | Input | Number of elements participating in the computation. |
 | repeat | Input | Number of iterations. |
 | dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
 | src0_block_stride | Input | Address stride between different DataBlocks of source operand 0 within a single iteration. |
@@ -80,13 +80,13 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst, src0, and src1 must be 32-byte aligned.
+- The starting addresses of dst, src0, and src1 must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-// total_length indicates the length of data involved in the computation.
+// total_length indicates the length of data participating in the computation.
 constexpr uint32_t total_length = 128;
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];

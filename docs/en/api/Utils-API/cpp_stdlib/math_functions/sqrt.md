@@ -31,7 +31,7 @@ Returns the square root of the input data.
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline T sqrt(const T src)
 ```
@@ -62,7 +62,7 @@ For data of type int64\_t, the computation result is truncated to an integer.
 
 ## Examples
 
-```
+```cpp
 int64_t src = 4;
 
 int64_t result = AscendC::Std::sqrt(src);

@@ -1,6 +1,6 @@
 # asc_set_l12l0b_3d_padding
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:36:24.399Z pushedAt=2026-11-18T08:15:34.333Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:54:35.787Z pushedAt=2026-12-29T08:12:46.106Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Used to set the padding value used by the 3D-format fractal cube copy (im2col expansion) instruction when calling [asc_copy_l12l0b (NPU architecture version 3510, 3D cube copy)](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md). When the `f_matrix_ctrl` parameter in the `asc_copy_l12l0b` interface is set to `true`, the 3D-format fractal cube copy (im2col expansion) scenario uses the value set by this interface as the padding value.
+It is used to set the padding value used by the carry instruction in 3D-format fractal cube carry (im2col expansion) when calling [asc_copy_l12l0b (NPU architecture version 3510, 3D cube carry)](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md). When the `f_matrix_ctrl` parameter in the `asc_copy_l12l0b` API is set to `true`, the 3D-format fractal cube carry (im2col expansion) scenario uses the value set by this API as the padding value.
 
-This interface is a configuration interface related to cube 3D-format load-in and takes effect only on the AIC.
+This API is a configuration API related to 3D-format cube carry-in and takes effect only on the AIC.
 
 ## Prototype
 
@@ -41,11 +41,11 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(<dtype> padding_value)
 __aicore__ inline void asc_set_l12l0b_3d_padding(uint64_t config)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The values of `dtype` are: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+The value of `dtype` is `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: Configure the padding value of the half type.
@@ -58,8 +58,8 @@ __aicore__ inline void asc_set_l12l0b_3d_padding(half padding_value)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| padding_value | Input | Padding value used during the copy process. |
-| config | Input | Configuration register for the padding value used during the copy process.<br>&nbsp;&nbsp;&bull; If the padding value type is b32, the value represented by `[0:31]` is used as the padding value; if the padding value type is b16, the value represented by `[0:15]` is used as the padding value; if the padding value type is b8, `[15:8]` and `[7:0]` must have the same value, and the value represented by `[7:0]` is used as the padding value; if the padding value type is b4, `[15:12]`, `[11:8]`, `[7:4]`, and `[3:0]` must have the same value, and the value represented by `[3:0]` is used as the padding value;<br>&nbsp;&nbsp;&bull; Set the unused bits `[32:63]` to `0`. |
+| padding_value | Input | Padding value used during the carry process. |
+| config | Input | Padding value configuration register used during the carry process.<br>&nbsp;&nbsp;&bull; If the padding value type is b32, the value represented by `[0:31]` is used as the padding value; if the padding value type is b16, the value represented by `[0:15]` is used as the padding value; if the padding value type is b8, `[15:8]` and `[7:0]` must have the same value, and the value represented by `[7:0]` is used as the padding value; if the padding value type is b4, `[15:12]`, `[11:8]`, `[7:4]`, and `[3:0]` must have the same value, and the value represented by `[3:0]` is used as the padding value.<br>&nbsp;&nbsp;&bull; The unused bits `[32:63]` are set to `0`. |
 
 ## Return Value
 
@@ -71,14 +71,14 @@ PIPE_S
 
 ## Constraints
 
-- If this interface is not called on the AIC, it returns directly.
+- If this API is not called on the AIC, it returns directly.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
@@ -138,11 +138,11 @@ __global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
     fmatrix_config.padding_right_size = PAD;
     fmatrix_config.padding_top_size = PAD;
     fmatrix_config.padding_bottom_size = PAD;
-    // When f_matrix_ctrl=true, the 3D copy reads the Feature Map descriptor and padding value from the B-side register group.
+    // When f_matrix_ctrl=true, the 3D carry reads the Feature Map description and padding value from the B side register group.
     asc_set_l13d_fmatrix_b(fmatrix_config);
     asc_set_l12l0b_3d_padding(PAD_VALUE);
     asc_set_l13d_rpt_b(0, 1, asc_l13d_repeat_direction::M_DIRECTION, M_ALIGN / 16, 0);
-    // The destination address is the L0B Buffer; f_matrix_ctrl=true selects the B-side register group configured above.
+    // The destination address is the L0B Buffer; f_matrix_ctrl=true selects the B side register group configured above.
     asc_copy_l12l0b(
         fmap_l0, fmap_l1, K_ALIGN, M, 0, 0, 1, 1, 1, 1, 1, 1, false, false, false, true, CIN);
 

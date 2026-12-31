@@ -1,6 +1,6 @@
 # asc_scatter (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:43:09.302Z pushedAt=2026-11-18T03:12:16.648Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:13:39.070Z pushedAt=2026-12-28T11:33:30.773Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/scatter/ub_scatter.h"`.
+The header file path is `"c_api/reg_compute/scatter/ub_scatter.h"`.
 
-**This API is deprecated. Use [asc_scatter](../reg_compute/scatter/asc_scatter.md) to implement this function.**
+**This API is deprecated. Use [asc_scatter](../reg_compute/scatter/asc_scatter.md) to implement this function instead.**
 
-This instruction scatters the elements in the source operand src into the destination operand dst based on the index values. The scatter process is shown in the following figure:
+This instruction scatters the elements in the source operand src to the destination operand dst based on the index values. The scatter process is shown in the following figure:
 
 ![scatter function description](../../../figures/reg_scatter_c_api.png)
 
@@ -59,7 +59,7 @@ __simd_callee__ inline void asc_scatter(vector_float& src, __ubuf__ float* dst, 
 | src   | Input | Source operand (vector data register).                                                           |
 | dst   | Output | Start address of the destination operand (vector).                                                          |
 | index | Input | Data index (vector data register).                                                          |
-| mask  | Input | Source operand mask (mask register), which indicates which elements participate in the computation. When the corresponding bit is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask  | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position indicates participation in the computation, and 0 indicates no participation. |
 
 For details about the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -73,14 +73,14 @@ PIPE_V
 
 ## Constraints
 
-- The start address of dst must be 32B aligned.
-- When dst is of the int8_t or uint8_t data type, only the even-indexed elements in the source operand are valid. That is, the data at even positions [0, 2, 4, ..., 252, 254] in src will be scattered and stored into the destination operand.
-- The values in index must be unique. If duplicate index values exist, the system retains only one of the corresponding data entries and ignores the rest. It is impossible to determine which one is retained, so you must ensure that the index values are not duplicated.
+- The start address of dst must be 32B-aligned.
+- When dst is of the int8_t or uint8_t data type, only the even-indexed elements in the source operand are valid. That is, the data at even positions [0, 2, 4, ..., 252, 254] in src is scattered and stored to the destination operand.
+- The values in index must be unique. If duplicate index values exist, the system retains only one of the corresponding data items and ignores the rest. It is impossible to determine which one is retained, so you must ensure that the index values are not duplicated.
 
 ## Examples
 
 ```cpp
-// dst is an externally input pointer to the half type that points to the Unified Buffer (UB) memory space.
+// dst is an externally input pointer of the half type to the Unified Buffer (UB) memory space.
 vector_half src;
 vector_uint16_t index;
 vector_bool mask = asc_create_mask_b16(PAT_ALL);

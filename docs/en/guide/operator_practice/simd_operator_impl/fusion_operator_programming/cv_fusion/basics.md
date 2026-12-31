@@ -21,15 +21,15 @@ For vector operators and cube operators with data dependencies, you can use the 
 **Figure 2**  Execution time comparison between independent vector operators and cube operators and a Mix fused operator<a name="zh-cn_topic_0000001644411628_fig141121413259"></a>  
 ![](../../../../figures/mix_fusion_time.png "Execution time comparison between independent vector operators and cube operators and a Mix fused operator")
 
--   **Independent vector operators and cube operators**: The result of the cube computation must be moved to Global Memory, then moved from Global Memory to Local Memory before the vector operator computation is performed. The computation and data movement are executed serially. In addition, scheduling multiple operators increases the operator scheduling time.
--   **Fused operator implementation**: Data can be sliced, and a pipelined design enables the vector computation unit and the cube computation unit to perform computation in parallel. In addition, compared with unfused single operators, the fused operator scheduling time is reduced.
+- **Independent vector operators and cube operators**: The result of the cube computation must be moved to Global Memory, then moved from Global Memory to Local Memory before the vector operator computation is performed. The computation and data movement are executed serially. In addition, scheduling multiple operators increases the operator scheduling time.
+- **Fused operator implementation**: Data can be sliced, and a pipelined design enables the vector computation unit and the cube computation unit to perform computation in parallel. In addition, compared with unfused single operators, the fused operator scheduling time is reduced.
 
 In addition to effectively improving operator performance and fully leveraging the computing power of the AI processor, fused operators offer the following benefits:
 
--   Reduced computation: A fused operator merges multiple operators into one, simplifying the computation process, reducing the amount of computation, and improving computation efficiency.
--   Reduced memory usage: A fused operator merges the intermediate results of multiple operators into one, thereby reducing memory usage and improving memory utilization.
--   Optimized data flow: A fused operator optimizes the data flow and reduces data transfer between different operators, thereby improving data processing efficiency.
--   Simplified code implementation: A fused operator simplifies code implementation, reduces the amount of code, and improves code readability and maintainability.
+- Reduced computation: A fused operator merges multiple operators into one, simplifying the computation process, reducing the amount of computation, and improving computation efficiency.
+- Reduced memory usage: A fused operator merges the intermediate results of multiple operators into one, thereby reducing memory usage and improving memory utilization.
+- Optimized data flow: A fused operator optimizes the data flow and reduces data transfer between different operators, thereby improving data processing efficiency.
+- Simplified code implementation: A fused operator simplifies code implementation, reduces the amount of code, and improves code readability and maintainability.
 
 **In summary, fusing operators is an effective means of optimizing computation, improving computational efficiency and memory utilization, optimizing data flow, and simplifying code implementation.**
 
@@ -39,8 +39,8 @@ Ascend C provides the **fused operator programming paradigm**, which allows deve
 
 The **fused operator data flow** refers to the flow of the inputs and outputs of a fused operator across storage locations. Taking a typical fused cube and vector operator as an example, the data flow between storage locations is shown in the following figure:
 
--   The output of Cube can be used as the input of Vector: GM/UB (CO2) -\>UB (VECIN)
--   The output of Vector can be used as the input of Cube: UB (VECOUT) -\>L1 Buffer (A1) -\>L0A Buffer (A2), UB (VECOUT) -\>L1 Buffer (B1) -\>L0B Buffer (B2)
+- The output of Cube can be used as the input of Vector: GM/UB (CO2) -\>UB (VECIN)
+- The output of Vector can be used as the input of Cube: UB (VECOUT) -\>L1 Buffer (A1) -\>L0A Buffer (A2), UB (VECOUT) -\>L1 Buffer (B1) -\>L0B Buffer (B2)
 
 ![](../../../../figures/mat_pos_45.png)
 
@@ -49,15 +49,15 @@ The fused operator programming paradigm based on the Matmul advanced API simplif
 **Figure 3** Fused operator programming paradigm<a name="zh-cn_topic_0000001644411628_fig321783243811"></a>  
 ![](../../../../figures/fusion_paradigm_46.png "Fused operator programming paradigm-46")
 
-1.  Initialize a Matmul object.
-2.  Perform the internal computation of Matmul.
-3.  Copy the Matmul computation result to the Vector core.
-4.  Perform vector computation.
-5.  Copy the output result to Global Memory.
+1. Initialize a Matmul object.
+2. Perform the internal computation of Matmul.
+3. Copy the Matmul computation result to the Vector core.
+4. Perform vector computation.
+5. Copy the output result to Global Memory.
 
 The following shows the example code (pseudocode) of the entire process. For the complete sample, see [MatmulLeakyRelu](../../../../../../../examples/01_simd_cpp_api/00_introduction/03_fusion_operation/matmul_leakyrelu_advanced_api).
 
-```
+```cpp
 // Kernel function entry, mix scenario, AIC:AIV=1:2
 __global__ __mix__(1, 2) void matmul_leakyrelu_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* bias,
     __gm__ uint8_t* c, __kfc_workspace__ __gm__ uint8_t* workspace, AscendC::tiling::TCubeTiling tiling)

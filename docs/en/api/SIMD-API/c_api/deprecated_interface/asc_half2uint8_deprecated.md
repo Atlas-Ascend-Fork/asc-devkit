@@ -1,6 +1,6 @@
 # asc_half2uint8 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:35:35.028Z pushedAt=2026-11-18T03:12:16.535Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:47:30.843Z pushedAt=2026-12-28T11:33:30.726Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype that controls the target operand write position through an interface suffix (including only the three parameters: source operand, target operand, and mask register) is deprecated. Use the explicit positional parameter overload of [asc_half2uint8](../reg_compute/reg_convert/asc_half2uint8.md) instead.**
+**The prototype of this API that controls the write position of the destination operand via the API suffix (including only three parameters: source operand, destination operand, and mask register) is deprecated. Use the explicit position parameter overload of [asc_half2uint8](../reg_compute/reg_convert/asc_half2uint8.md) instead.**
 
-Converts each `half` type element in `src` that participates in the computation to `uint8_t` type according to `mask`, and writes the result to `dst`. Because the bit width ratio of the source operand to the target operand is 2:1, the data of one `VL` size must be split into two parts when writing. Based on the interface suffix, the data is written to either the even-indexed or odd-indexed positions of `dst`. The pseudocode is as follows:
+Converts each `half` type element in `src` that participates in calculation to the `uint8_t` type according to `mask`, and writes the result to `dst`. Because the type bit width ratio of the source operand to the destination operand is 2:1, the data of one `VL` size must be divided into two parts when writing. According to the API suffix, the result is written to the even-indexed positions or odd-indexed positions of `dst`. The pseudocode is as follows:
 
 ```python
 def asc_half2uint8_rd(dst, src, mask):
@@ -42,24 +42,24 @@ def asc_half2uint8_rd(dst, src, mask):
         else:
             dst[2 * i] = 0
     for i in range(128):
-        dst[2 * i + 1] = 0               # Set odd index to zero
+        dst[2 * i + 1] = 0               # Set the odd index to zero.
 
 def asc_half2uint8_rd_v2(dst, src, mask):
     for i in range(128):
-        dst[2 * i] = 0                   # Set even index to zero
+        dst[2 * i] = 0                   # Set the even index to zero.
         if mask[i]:
             dst[2 * i + 1] = uint8(src[i])  # half -> uint8, FLOOR rounding, write to odd index
         else:
             dst[2 * i + 1] = 0
 ```
 
-For detailed descriptions of rounding modes and saturation/non-saturation modes, see [Rounding Modes](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of the rounding mode and saturation/non-saturation mode, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
 
-### Migration Notes
+### Migration Description
 
-**Table 1** Correspondence between old and new positional parameters
+**Table 1** Correspondence between old and new position parameters
 
-| Old Prototype Position Suffix | New Prototype Positional Parameter |
+| Old Prototype Position Suffix | New Prototype Position Parameter |
 | --- | --- |
 | No position suffix | `ASC_POSITION_EVEN` |
 | `_v2` | `ASC_POSITION_ODD` |
@@ -78,13 +78,13 @@ __simd_callee__ inline void asc_half2uint8_<round_mode><sat_mode><position_mode>
 **The placeholders are described as follows:**
 
 - `<round_mode>` indicates the supported rounding modes, including `rd` (`FLOOR`), `rn` (`RINT`), `rna` (`ROUND`), `ru` (`CEIL`), and `rz` (`TRUNC`).
-- `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates non-saturation mode; when set to `_sat`, it indicates saturation mode.
-- `<position_mode>` indicates the position where `dst` is written. When empty, the result is written to the even-indexed positions of `dst`; when set to `_v2`, the result is written to the odd-indexed positions of `dst`.
+- `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates the non-saturation mode; when the value is `_sat`, it indicates the saturation mode.
+- `<position_mode>` indicates the write position of `dst`. When empty, the result is written to the even-indexed positions of `dst`; when the value is `_v2`, the result is written to the odd-indexed positions of `dst`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// FLOOR rounding mode, non-saturation mode, write to even-indexed positions of dst
+// FLOOR rounding mode, non-saturation mode, write to the even-indexed positions of dst
 __simd_callee__ inline void asc_half2uint8_rd(vector_uint8_t& dst,
                                               vector_half src,
                                               vector_bool mask)
@@ -92,15 +92,15 @@ __simd_callee__ inline void asc_half2uint8_rd(vector_uint8_t& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
-| dst  | Output      | Target operand (vector data register). |
+| dst  | Output      | Destination operand (vector data register). |
 | src  | Input      | Source operand (vector data register). |
-| mask | Input      | Mask register, used to control whether each element participates in the computation. When the bit in `mask` corresponding to an element is 1, that element participates in the computation; when it is 0, that element does not participate in the computation. |
+| mask | Input      | Mask register, used to control whether each element participates in calculation. When the bit corresponding to an element in `mask` is 1, the element participates in calculation; when it is 0, the element does not participate in calculation. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of the vector data register and mask register, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -108,12 +108,12 @@ None
 
 ## Constraints
 
-- Function prototypes that output results through reference parameters return directly when called on non-AIV.
-- This interface is called within a Vector Function (a function marked with `__simd_vf__`).
-- `mask` must be assigned in advance through the mask setting interface before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect valid element positions.
-- When data is written to positions with odd indices in the target operand, the values at even-index positions are set to zero. The reverse is also true.
-- When using saturation or non-saturation mode, the `ctrl` register must be configured. For details, see [asc_set_ctrl](../spr/asc_set_ctrl.md).
-- When the `mask` bit is 0, the corresponding element of `dst` is set to 0.
+- The function prototype that outputs the result via a reference parameter returns directly when called on a non-AIV.
+- This API must be called within a Vector Function (a function marked with `__simd_vf__`).
+- `mask` must be assigned in advance via the mask setting API before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect positions of valid elements.
+- When data is written to the odd-indexed positions of the destination operand, the values at the even-indexed positions are set to zero, and vice versa.
+- When using the saturation or non-saturation mode, the `ctrl` register must be configured. For details, see [asc_set_ctrl](../spr/asc_set_ctrl.md).
+- When the mask bit of `mask` is 0, the corresponding element of `dst` is set to 0.
 
 ## Examples
 
@@ -122,8 +122,8 @@ vector_uint8_t dst;
 vector_half src;
 vector_bool mask;
 mask = asc_create_mask_b16(PAT_ALL);
-asc_half2uint8_rd(dst, src, mask);        // FLOOR rounding mode, non-saturation mode, write to even-index positions of dst.
-asc_half2uint8_rd_sat(dst, src, mask);    // FLOOR rounding mode, saturation mode, write to the even index of dst.
-asc_half2uint8_rd_v2(dst, src, mask);     // FLOOR rounding mode, non-saturation mode, write to the odd index of dst.
-asc_half2uint8_rd_sat_v2(dst, src, mask); // FLOOR rounding mode, saturation mode, write to the odd index of dst.
+asc_half2uint8_rd(dst, src, mask);        // FLOOR rounding mode, non-saturation mode, write to the even-indexed positions of dst
+asc_half2uint8_rd_sat(dst, src, mask);    // FLOOR rounding mode, saturation mode, write to the even-indexed positions of dst
+asc_half2uint8_rd_v2(dst, src, mask);     // FLOOR rounding mode, non-saturation mode, write to the odd-indexed positions of dst
+asc_half2uint8_rd_sat_v2(dst, src, mask); // FLOOR rounding mode, saturation mode, write to the odd-indexed positions of dst
 ```

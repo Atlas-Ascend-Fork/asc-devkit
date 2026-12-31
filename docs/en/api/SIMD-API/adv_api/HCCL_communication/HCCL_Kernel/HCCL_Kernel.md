@@ -1,54 +1,53 @@
 # HCCL Kernel-Side APIs
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T05:31:26.431Z pushedAt=2026-11-18T04:56:41.992Z nl=2 -->
+<!-- md-trans-meta sourceCommit=4cd75231eb5bb535df1d22561ac6406de75798af translatedAt=2026-12-28T12:26:38.937Z pushedAt=2026-12-29T08:12:45.894Z nl=2 -->
 
--   **[HCCL Usage Guide](HCCL_usage.md)**
+- **[HCCL Usage Guide](HCCL_usage.md)**
 
--   **[HCCL Template Parameters](HCCL_template_params.md)**
+- **[HCCL Template Parameters](HCCL_template_params.md)**
 
--   **[InitV2](InitV2.md)**
+- **[InitV2](InitV2.md)**
 
--   **[SetCcTilingV2](SetCcTilingV2.md)**
+- **[SetCcTilingV2](SetCcTilingV2.md)**
 
--   **[AllReduce](AllReduce.md)**
+- **[AllReduce](AllReduce.md)**
 
--   **[AllGather](AllGather.md)**
+- **[AllGather](AllGather.md)**
 
--   **[ReduceScatter](ReduceScatter.md)**
+- **[ReduceScatter](ReduceScatter.md)**
 
--   **[AlltoAll](AlltoAll.md)**
+- **[AlltoAll](AlltoAll.md)**
 
--   **[AlltoAllV](AlltoAllV.md)**
+- **[AlltoAllV](AlltoAllV.md)**
 
--   **[AlltoAllvWrite](AlltoAllvWrite.md)**
+- **[AlltoAllvWrite (Deprecated)](AlltoAllvWrite.md)**
 
--   **[BatchWrite](BatchWrite.md)**
+- **[BatchWrite](BatchWrite.md)**
 
--   **[Commit](Commit.md)**
+- **[Commit](Commit.md)**
 
--   **[Wait](Wait.md)**
+- **[Wait](Wait.md)**
 
--   **[Iterate](Iterate.md)**
+- **[Iterate](Iterate.md)**
 
--   **[Query](Query.md)**
+- **[Query](Query.md)**
 
--   **[InterHcclGroupSync](InterHcclGroupSync.md)**
+- **[InterHcclGroupSync](InterHcclGroupSync.md)**
 
--   **[Finalize](Finalize.md)**
+- **[Finalize](Finalize.md)**
 
--   **[GetWindowsInAddr](GetWindowsInAddr.md)**
+- **[GetWindowsInAddr](GetWindowsInAddr.md)**
 
--   **[GetWindowsOutAddr](GetWindowsOutAddr.md)**
+- **[GetWindowsOutAddr](GetWindowsOutAddr.md)**
 
--   **[GetRankId](GetRankId.md)**
+- **[GetRankId](GetRankId.md)**
 
--   **[GetRankDim](GetRankDim.md)**
+- **[GetRankDim](GetRankDim.md)**
 
--   **[QueueBarrier](QueueBarrier.md)**
+- **[QueueBarrier](QueueBarrier.md)**
 
--   **[GetQueueNum](GetQueueNum.md)**
+- **[GetQueueNum](GetQueueNum.md)**
 
--   **[Init (Deprecated)](Init_deprecated.md)**
+- **[Init (Deprecated)](Init_deprecated.md)**
 
--   **[SetCcTiling (Deprecated)](SetCcTiling_deprecated.md)**
-
+- **[SetCcTiling (Deprecated)](SetCcTiling_deprecated.md)**

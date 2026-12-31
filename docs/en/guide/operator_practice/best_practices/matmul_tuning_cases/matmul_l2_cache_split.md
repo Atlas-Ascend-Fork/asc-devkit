@@ -8,7 +8,7 @@ This case demonstrates the performance improvement of the operator achieved thro
 
 The AI processor used in this case has an L2 Cache size of 192 MB, and the read-only bandwidth of the L2 Cache is about 3 to 4 times that of GM, resulting in a significant gap between the two. When moving in or moving out the same amount of data, accessing data in the L2 Cache is faster than accessing GM. If the data cannot hit the L2 Cache, that is, the data to be accessed is not in the L2 Cache, GM must be accessed for read and write operations, resulting in low bandwidth utilization efficiency. Eventually, moving data in or out of the operator becomes the performance bottleneck of the entire operator execution process.
 
--   Scenarios for enabling L2 Cache splitting
+- Scenarios for enabling L2 Cache splitting
 
     The total amount of input and output data exceeds the L2 Cache size.
 
@@ -59,15 +59,15 @@ This case is further optimized based on tiling full constant. For tiling full co
 
 ## Designing an Optimization Solution<a name="section6251134218311"></a>
 
--   Optimization point 1: Adjust the tile size and the number of computation iterations
+- Optimization point 1: Adjust the tile size and the number of computation iterations
 
-    -   Before optimization, the input data is not split, and all cores compute all the data in one pass. As shown in the following figure, the numbers in the figure indicate core IDs. The 24 cores compute all the data of cubes A and B in one pass.
-    -   After optimization, the input data is split into multiple parts, and all cores compute the data in multiple passes. Each core depends only on the split data volume in a single computation. The L2 Cache split solution ensures that the data of a single computation is all cached in the L2 Cache, improving the efficiency of moving input data.
+  - Before optimization, the input data is not split, and all cores compute all the data in one pass. As shown in the following figure, the numbers in the figure indicate core IDs. The 24 cores compute all the data of cubes A and B in one pass.
+  - After optimization, the input data is split into multiple parts, and all cores compute the data in multiple passes. Each core depends only on the split data volume in a single computation. The L2 Cache split solution ensures that the data of a single computation is all cached in the L2 Cache, improving the efficiency of moving input data.
 
     **Figure 1**  Schematic diagram of optimization point 1<a name="fig37871937335"></a>  
     ![](../../../figures/opt_point_1.png "Schematic diagram of optimization point 1")
 
--   Optimization point 2: Select an L2 Cache split solution with a smaller tail
+- Optimization point 2: Select an L2 Cache split solution with a smaller tail
 
     Based on the principle of [inter-core load balancing](../../simd_operator_optimization/tiling_strategy/inter_core_load_balance.md), the number of physical cores of an AI processor is fixed. After the data is split by the L2 Cache, some cores may have a computation tail. That is, the total computation volume of all cores in each pass divided by the data volume processed by each core in a single pass cannot be evenly divided by the number of cores, so the remaining data must be computed by some tail cores at the end of each pass. During tail-core computation, some cores remain idle, degrading the overall performance of the operator. In the following figure, the data blocks highlighted in yellow are the tail blocks. In the solution on the left, due to the tail, cores 0, 1, 2, and 3 perform one extra computation to process the remaining data in each pass. To achieve globally optimal load, the positions of the tail cores are adjusted, as shown in the solution on the right. When all computations are complete, cores 0 to 7 each perform one extra computation of a data block.
 
@@ -76,7 +76,7 @@ This case is further optimized based on tiling full constant. For tiling full co
     **Figure 2**  Schematic diagram of optimization point 2<a name="fig187267372095"></a>  
     ![](../../../figures/opt_point_2.png "Schematic diagram of optimization point 2")
 
--   Optimization point 3: Use staggered core assignment to reduce same-address conflicts between the left and right cubes
+- Optimization point 3: Use staggered core assignment to reduce same-address conflicts between the left and right cubes
 
     Same-address conflict: When multiple cores concurrently execute Matmul computation, if they access the same address of the input cube at the same time, an address conflict occurs, which affects performance.
 
@@ -87,9 +87,9 @@ This case is further optimized based on tiling full constant. For tiling full co
 
 For the complete sample of enabling L2 cache split for the Matmul API, see [L2 cache split operator sample](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_l2cache). The key steps for implementing L2 cache split are as follows:
 
-1.  Determine whether L2 cache split is required. If the total data volume exceeds the configured L2 cache size, compute the number of L2 cache splits.
+1. Determine whether L2 cache split is required. If the total data volume exceeds the configured L2 cache size, compute the number of L2 cache splits.
 
-    ```
+    ```cpp
     bool smallDim = mTileNum_ < L1_MIN_UST_DIM && nTileNum_ < L1_MIN_UST_DIM; 
     if (smallDim || (!EnableL2Tile())) { // Determine whether the total amount of computed data is smaller than the L2Cache threshold.     
         mL2TileNum_ = mTileNum_;
@@ -101,9 +101,9 @@ For the complete sample of enabling L2 cache split for the Matmul API, see [L2 c
     InitL2TileTail(); // Compute the L2 split.
     ```
 
-2.  Based on the load balancing principle, compute the number of L2 cache splits. The number of L2 cache splits in the M direction is **mL2TileNum\_**, and the number of L2 cache splits in the N direction is **nL2TileNum\_**.
+2. Based on the load balancing principle, compute the number of L2 cache splits. The number of L2 cache splits in the M direction is **mL2TileNum\_**, and the number of L2 cache splits in the N direction is **nL2TileNum\_**.
 
-    ```
+    ```cpp
     int64_t mConflict = INT64_MAX; 
     int64_t nConflict = INT64_MAX; 
     constexpr bool isNMajor = l1N > l1M; // Determine the major dimension based on the shape size. 
@@ -123,9 +123,9 @@ For the complete sample of enabling L2 cache split for the Matmul API, see [L2 c
      }
     ```
 
-3.  Staggered core assignment. Input the index of the current data block to obtain the index of the core assigned along the diagonal.
+3. Staggered core assignment. Input the index of the current data block to obtain the index of the core assigned along the diagonal.
 
-    ```
+    ```cpp
     __aicore__ inline BlockCoord GetBlockCoord(int64_t tileIdx)    {  
         GetCommonTileIndex(tileIdx); 
         int64_t mTileIdx = newBlockIdx_ % mL2TileNumTmp_;
@@ -140,9 +140,9 @@ For the complete sample of enabling L2 cache split for the Matmul API, see [L2 c
     }
     ```
 
-4.  Set the left and right cubes, and compute Matmul multiple times in a loop based on the L2 cache split count and the execution core index computed in the preceding steps.
+4. Set the left and right cubes, and compute Matmul multiple times in a loop based on the L2 cache split count and the execution core index computed in the preceding steps.
 
-    ```
+    ```cpp
     L2CacheOpt l2Opt(shapes, blockNum); 
     matmulObj.SetOrgShape(shapes.m, shapes.n, shapes.k);
     for (int64_t tileIdx = curBlockIdx; tileIdx < l2Opt.GetTileNum(); tileIdx += blockNum) { 

@@ -8,7 +8,7 @@ Sets the Layout axis information of cube B, including the [B, S, N, G, and D axe
 
 ## Prototype
 
-```
+```cpp
 int32_t SetBLayout(int32_t b, int32_t s, int32_t n, int32_t g, int32_t d)
 ```
 
@@ -34,7 +34,7 @@ For the BSNGD, SBNGD, and BNGS1S2 Layout formats, before calling the [IterateBat
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 int32_t M = 32;

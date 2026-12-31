@@ -1,6 +1,6 @@
 # asc_mem_bar
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.273719+00:00 pushedAt=2026-11-16T02:10:57.127Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:55:38.111Z pushedAt=2026-12-28T11:33:30.940Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/reg_compute/reg_sync.h"`.
 
-Synchronization instruction between different pipelines in Reg vector computation. This synchronization instruction specifies the source pipeline and destination pipeline. As shown in the following figure, the destination pipeline waits for all instructions on the source pipeline to complete before execution.
-For read/write scenarios, if the read and write instructions use the same register, register ordering is automatically enforced and the instructions are executed in code order, so no synchronization instruction is required. If they use different registers, a synchronization instruction must be inserted to ensure the execution order of the read and write instructions. The same applies to write/write scenarios.
+Synchronization instruction between different pipelines in Reg vector computation. This synchronization instruction specifies the source pipeline and the destination pipeline. As shown in the following figure, the destination pipeline waits for all instructions on the source pipeline to complete before execution.
+In read/write scenarios, when the read instruction and the write instruction use the same registers, register ordering is triggered, and instructions execute in code order without requiring a synchronization instruction. When different registers are used, a synchronization instruction is required to ensure the read/write instructions execute. The same applies to write/write scenarios.
 
-![Pipeline wait diagram within the SIMD_VF function](../../../../figures/simd_vf_pipeline_wait_diagram.png)
+![Pipeline wait diagram within a SIMD_VF function](../../../../figures/simd_vf_pipeline_wait_diagram.png)
 
-This API takes effect only on AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
@@ -45,13 +45,13 @@ __simd_callee__ inline void asc_mem_bar(MEM_TYPE mem_type)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| mem_type | Input | Type of the synchronization pipeline. The type is `MEM_TYPE`. For the value range, see Table 2 `mem_type` value description. |
+| mem_type | Input | Type of the synchronization pipeline, of type `MEM_TYPE`. For the value range, see Table 2 `mem_type` value description. |
 
-**Table 2** Supported mem_type value range of this API (for the meanings of source/destination pipelines, see Table 3 Reg computation pipeline description)
+**Table 2** mem_type value range supported by this API (for the meaning of source pipeline/destination pipeline, see Table 3 Reg computation pipeline description)
 
 | Value | Source Pipeline | Destination Pipeline |
 | ------ | -------- | -------- |
@@ -72,12 +72,12 @@ __simd_callee__ inline void asc_mem_bar(MEM_TYPE mem_type)
 
 | Pipeline | Meaning |
 | ------ | -------- |
-| `VEC_STORE` | Vector write-to-UB pipeline within the `SIMD_VF` function.<br>Corresponds to register-to-UB transfer instructions, for example, [asc_storealign](../store/asc_storealign.md). |
-| `VEC_LOAD` | Vector read-from-UB pipeline within the `SIMD_VF` function.<br>Corresponds to UB-to-register transfer instructions, for example, [asc_loadalign](../load/asc_loadalign.md). |
-| `SCALAR_STORE` | Scalar write-to-UB pipeline within the `SIMD_VF` function. |
-| `SCALAR_LOAD` | Scalar read-from-UB pipeline within the `SIMD_VF` function. |
-| `VEC_ALL` | All vector read/write UB pipelines within the `SIMD_VF` function. |
-| `SCALAR_ALL` | All scalar read/write UB pipelines within the `SIMD_VF` function. |
+| `VEC_STORE` | Vector UB write pipeline within a `SIMD_VF` function.<br>Corresponds to register-to-UB move instructions, for example [asc_storealign](../store/asc_storealign.md). |
+| `VEC_LOAD` | Vector UB read pipeline within a `SIMD_VF` function.<br>Corresponds to UB-to-register move instructions, for example [asc_loadalign](../load/asc_loadalign.md). |
+| `SCALAR_STORE` | Scalar UB write pipeline within a `SIMD_VF` function. |
+| `SCALAR_LOAD` | Scalar UB read pipeline within a `SIMD_VF` function. |
+| `VEC_ALL` | All vector UB read/write pipelines within a `SIMD_VF` function. |
+| `SCALAR_ALL` | All scalar UB read/write pipelines within a `SIMD_VF` function. |
 
 ## Return Value
 
@@ -87,26 +87,26 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 
 ### Instruction Constraints
 
-- In read/write dependency scenarios, if the read instruction and write instruction use the same register, register ordering is triggered, and the instructions execute in code order without inserting additional synchronization instructions.
-- Redundant synchronization instructions degrade performance. Avoid multiple synchronization instruction calls by hoisting them out of loops or splitting loops.
-- Synchronization is required only when Unified Buffer (UB) data has dependencies. Whether a dependency exists depends on whether the memory read and written by the instructions overlaps. The memory read/write patterns of some transfer instructions are as follows:
-    - Instructions such as [asc_gather](../ub_gather/asc_gather.md)/[asc_scatter](../scatter/asc_scatter.md)/[asc_gather_datablock](../ub_gather/asc_gather_datablock.md) depend on the `index` address offset.
-    - A single [asc_loadalign_brc_elem](../load/asc_loadalign_brc_elem.md) instruction reads 32B of data and then broadcasts the first element.
+- In read/write dependency scenarios, if the read instruction and the write instruction use the same registers, register ordering is triggered, and instructions execute in code order without requiring an additional synchronization instruction.
+- Redundant synchronization instructions degrade performance. Avoid calling the synchronization instruction multiple times by hoisting it out of the loop or splitting the loop.
+- Synchronization is required only when Unified Buffer (UB) data has dependencies. Whether a dependency exists depends on whether the memory read/written by the instructions overlaps. The read/write memory patterns of some move instructions are as follows:
+  - Instructions such as [asc_gather](../ub_gather/asc_gather.md)/[asc_scatter](../scatter/asc_scatter.md)/[asc_gather_datablock](../ub_gather/asc_gather_datablock.md) depend on the `index` address offset.
+  - [asc_loadalign_brc_elem](../load/asc_loadalign_brc_elem.md) reads 32B of data with a single instruction and then broadcasts the first element.
 
 ## Examples
 
-In the following example, the previous loop writes the accumulation result to UB through `asc_storealign`, and the next loop reads the result from the same UB address space through `asc_loadalign`. Because the two instructions use different vector data registers, `asc_mem_bar(VST_VLD)` must be called before the next loop reads UB to wait for the previous loop's UB write to complete.
+In the following example, the previous loop pass writes the accumulation result to UB via `asc_storealign`, and the next loop pass reads the result from the same UB address space via `asc_loadalign`. Because the two instructions use different vector data registers, `asc_mem_bar(VST_VLD)` must be called before the next loop pass reads UB, to wait for the previous loop pass to complete writing to UB.
 
-The example input contains 323 elements of type `float`. Each loop iteration processes up to 64 elements, and the final iteration uses `mask` to process the remaining 3 elements.
+The example input contains 323 `float` elements, with up to 64 elements processed per loop pass. The last loop pass processes the remaining 3 elements via `mask`.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -128,16 +128,16 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t ELEMENT_COUNT = 323;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-pass processing capacity to ensure the tail block of non-whole-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (ELEMENT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by whole register blocks to avoid out-of-bounds whole-register access in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t OUTPUT_COUNT = ELEMENTS_PER_REGISTER;
 constexpr uint32_t INPUT_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(float);
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the iteration count and limiting the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(float);
 __simd_vf__ inline void accumulate_vf(__ubuf__ float* data, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -145,7 +145,7 @@ __simd_vf__ inline void accumulate_vf(__ubuf__ float* data, uint32_t one_repeat_
     vector_float src0;
     vector_float src1;
     vector_float dst;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = ELEMENT_COUNT > ELEMENTS_PER_REGISTER ?
         ELEMENT_COUNT - ELEMENTS_PER_REGISTER : 0;
 

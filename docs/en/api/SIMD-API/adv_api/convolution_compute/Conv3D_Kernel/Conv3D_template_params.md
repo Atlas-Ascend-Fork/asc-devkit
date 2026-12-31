@@ -29,12 +29,12 @@
 
 When creating a Conv3D object, you need to pass:
 
--   Parameter type information of Input, Weight, Output, and Bias (optional). The type information is defined by [ConvType](Conv3D_usage.md#table19081115275), including the memory logical location, data format, and data type.
--   Conv3dParam information (optional), used to enable performance optimization templates for different scenarios. **Currently not supported.**
+- Parameter type information of Input, Weight, Output, and Bias (optional). The type information is defined by [ConvType](Conv3D_usage.md#table19081115275), including the memory logical location, data format, and data type.
+- Conv3dParam information (optional), used to enable performance optimization templates for different scenarios. **Currently not supported.**
 
 ## Prototype
 
-```
+```cpp
 template <class INPUT_TYPE, class WEIGHT_TYPE, class OUTPUT_TYPE, class BIAS_TYPE = biasType, class CONV_CFG = Conv3dParam>
 using Conv3D = Conv3dIntfExt<Config<ConvApi::ConvDataType<INPUT_TYPE, WEIGHT_TYPE, OUTPUT_TYPE, BIAS_TYPE, CONV_CFG>>, Impl, Intf>
 ```
@@ -61,7 +61,7 @@ None
 
 ## Examples
 
-```
+```cpp
 #include "lib/conv/conv3d/conv3d_api.h"
 
 using inputType = ConvApi::ConvType<AscendC::TPosition::GM, ConvFormat::NDC1HWC0, bfloat16_t>;

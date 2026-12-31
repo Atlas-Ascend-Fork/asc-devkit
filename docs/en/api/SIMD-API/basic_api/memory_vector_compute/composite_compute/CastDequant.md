@@ -1,6 +1,6 @@
 # CastDequant<a name="ZH-CN_TOPIC_0000001788011400"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:32:09.547Z pushedAt=2026-11-18T01:25:07.078Z nl=2 -->
+<!-- md-trans-meta sourceCommit=276d821514c636612961a54674849428e40df4fb translatedAt=2026-12-09T05:12:01.518Z pushedAt=2026-12-28T11:34:27.351Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -91,7 +91,7 @@ Performs quantization and precision conversion on the input, and applies saturat
 |U|Source operand data type.<br> |
 |isSetMask|Whether to set the mask inside the API.<br>&bull; true: The mask is set inside the API.<br>&bull; false: The mask is set outside the API. You need to use the [SetVectorMask](../mask_operations/SetVectorMask.md) API to set the mask value. In this mode, the mask value in the API input parameter is set to the placeholder `MASK_PLACEHOLDER`, which is used only as a placeholder and has no actual meaning.|
 |isVecDeq|Controls whether to select the vector quantization mode.<br>Used together with the `SetDeqScale` API. When the `SetDeqScale` API receives a Tensor, isVecDeq must be true.|
-|halfBlock|Valid when the output data type is b8. Indicates whether the output elements are stored in the upper or lower half of the DataBlock.<br>When halfBlock=true, the result is stored in the lower half of the DataBlock; when halfBlock=false, the result is stored in the upper half of the DataBlock.<br>As shown in the following figure, an input of one DataBlock size produces eight b8-type outputs. When halfBlock is false, these eight output data are stored in the upper half of the DataBlock.<br>![](../../../../figures/halfblock_description.png)<br>To obtain continuous destination operand data, you can divide the DataBlock into odd and even blocks and call the API twice to process the odd and even blocks separately. The output of odd blocks is stored in the lower half of the DataBlock, and the output of even blocks is stored in the upper half of the DataBlock.<br>![](../../../../figures/castdequant_continuous.png) |
+|halfBlock|Valid when the output data type is b8. Indicates whether the output elements are stored in the upper or lower DataBlock.<br>When halfBlock=true, the result is stored in the lower DataBlock; when halfBlock=false, the result is stored in the upper DataBlock.<br>As shown in the following figure, an input of one DataBlock size produces eight b8 outputs. When halfBlock is false, these eight output data values are stored in the upper DataBlock.<br>![](../../../../figures/halfblock_description.png)<br>To obtain contiguous destination operand data, divide the DataBlock into odd and even blocks and invoke the API twice to process the odd and even blocks separately. The output of the odd block is stored in the lower DataBlock, and the output of the even block is stored in the upper DataBlock.<br>![](../../../../figures/castdequant_continuous.png) |
 
 **Table**  Parameters
 
@@ -160,8 +160,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - When the output type is b8, the destination operand data type must be used together with the signMode input parameter of the `SetDeqScale` API. When signMode is true, the output data type is int8_t; when signMode is false, the output data type is uint8_t.
 - The halfBlock parameter is valid only when the output data is of the b8 type.
 <!-- npu="A3,910b,950" id12 -->
@@ -207,11 +207,11 @@ dst_i = Cast(src_i / 2^{17} \times scale \times 2^{17}) = Cast(src_i \times scal
 $
 The intermediate downscaling step keeps the values within a safe range, effectively preventing floating-point overflow.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For a complete example, see [Compound Compute Example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/element_wise_compound_compute).
 
-- High-dimensional split computation interface example - mask continuous mode.
+- High-dimensional split computation API example - mask continuous mode.
 
   ```cpp
   int32_t mask = 256 / sizeof(int16_t);
@@ -221,7 +221,7 @@ For a complete example, see [Compound Compute Example](../../../../../../../exam
   AscendC::CastDequant<uint8_t, int16_t, true, true, true>(dstLocal, srcLocal, mask, 2, { 1, 1, 8, 8 });
   ```
 
-- High-dimensional split computation interface example - mask bit-by-bit mode.
+- High-dimensional split computation API example - mask bit-by-bit mode.
 
   ```cpp
   uint64_t mask[2] = { UINT64_MAX, UINT64_MAX };

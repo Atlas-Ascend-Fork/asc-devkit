@@ -1,7 +1,7 @@
 # Cube Instruction Theoretical Performance Summary<a id="ZH-CN_TOPIC_0000002607728945"></a>
 
 <!-- npu="950,A3,910b" id1 -->
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-17T03:10:10.277Z pushedAt=2026-11-17T09:52:41.744Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:14:04.714Z pushedAt=2026-12-29T08:12:45.881Z nl=2 -->
 
 This section summarizes the theoretical performance of the main Cube instructions. The following content applies to the following models:
 
@@ -33,9 +33,9 @@ $
 Key variables and constant description:
 
 - $m, n, k$: actual computation sizes of the mmad input parameters.
-- $ceil_m, ceil_n, ceil_k$: values of $m, n, k$ after being aligned upward according to the tiling size.
+- $ceil_m, ceil_n, ceil_k$: values of $m, n, k$ after being aligned upward according to the fractal size.
 - $cube_m, cube_n, cube_k$: actual hardware parallelism.
-- $k_0$: minimum tiling size in the K direction on the L0 Buffer.
+- $k_0$: minimum fractal size in the K direction on the L0 Buffer.
 - $\Delta t$: header overhead in cycles.
 
 <!-- npu="A3,910b" id5 -->

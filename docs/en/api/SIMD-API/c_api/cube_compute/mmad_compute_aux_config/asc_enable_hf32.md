@@ -1,6 +1,6 @@
 # asc_enable_hf32
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:10:56.248Z pushedAt=2026-11-18T08:15:34.220Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:56:35.049Z pushedAt=2026-12-28T11:33:30.533Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,18 +28,18 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_compute/cube_compute.h"`.
+The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This interface is used to enable HF32 mode for Mmad computation. After this mode is enabled, the performance of Mmad computation on FP32 data is improved, but a certain degree of precision loss is introduced.
+This API is used to enable HF32 mode for Mmad computation. After this mode is enabled, the performance of Mmad computation on FP32 data is improved, but a certain degree of precision loss is introduced.
 
 The impact of enabling HF32 on the theoretical computation performance of Mmad is shown in the following table:
 
 <!-- npu="A3,910b" id8 -->
 **Table 1** Impact of HF32 on the theoretical computation performance of Mmad ([NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="table1877123815311"></a>
 
-| Interface | Left cube A | Right cube B | $cube_m$ | $cube_n$ | $cube_k$ | $k_0$ |
+| API | Left cube A | Right cube B | $cube_m$ | $cube_n$ | $cube_k$ | $k_0$ |
 | --- | --- | --- | --- | --- | --- | --- |
-| asc_mmad (HF32 disabled) | float | float | 16 | 16 | 4 | 8 |
+| asc_mmad (HF32 not enabled) | float | float | 16 | 16 | 4 | 8 |
 | asc_mmad (HF32 enabled) | float | float | 16 | 16 | 8 | 8 |
 
 <!-- end id8 -->
@@ -47,9 +47,9 @@ The impact of enabling HF32 on the theoretical computation performance of Mmad i
 <!-- npu="950" id9 -->
 **Table 2** Impact of HF32 on the theoretical computation performance of Mmad ([NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="table1877123815915"></a>
 
-| Interface | Left cube A | Right cube B | $cube_m$ | $cube_n$ | $cube_k$ | $k_0$ |
+| API | Left cube A | Right cube B | $cube_m$ | $cube_n$ | $cube_k$ | $k_0$ |
 | --- | --- | --- | --- | --- | --- | --- |
-| asc_mmad (HF32 disabled) | float | float | 16 | 16 | 1 | 8 |
+| asc_mmad (HF32 not enabled) | float | float | 16 | 16 | 1 | 8 |
 | asc_mmad (HF32 enabled) | float | float | 16 | 16 | 8 | 8 |
 
 <!-- end id9 -->
@@ -67,31 +67,31 @@ $$
 \end{gathered}
 $$
 
-Key variables and constants:
+Key variables and constants are described as follows:
 
-- $m, n, k$: actual computation sizes of the mmad input parameters.
-- $ceil_m, ceil_n, ceil_k$: values of $m, n, k$ after upward alignment to the fractal size.
+- $m, n, k$: actual computation size of the mmad input parameters.
+- $ceil_m, ceil_n, ceil_k$: values of $m, n, k$ after being aligned upward according to the fractal size.
 - $cube_m, cube_n, cube_k$: actual hardware parallelism (unit: elements/cycle).
 - $k_0$: minimum fractal size in the K direction on the L0 Buffer.
-- $\Delta t$: number of head overhead cycles.
+- $\Delta t$: number of header overhead cycles.
 
-After HF32 mode is enabled, the FP32 data in the L0A Buffer/L0B Buffer is rounded to the HF32 format before participating in the Mmad computation. The rounding mode is configured through the [asc_set_hf32_round_mode](asc_set_hf32_round_mode.md) interface. Intermediate computation uses the HF32 format, and the final operation result is still output in the FP32 format to ensure compatibility with subsequent processing.
+After HF32 mode is enabled, the FP32 data in the L0A Buffer/L0B Buffer is rounded to HF32 format before participating in Mmad computation. The rounding mode is configured by the [asc_set_hf32_round_mode](asc_set_hf32_round_mode.md) API. Intermediate computation uses HF32 format, and the final operation result is still output in FP32 format to ensure compatibility with subsequent processing.
 
-The accuracy comparison between the FP32 and HF32 formats is shown in the following figure:
+The precision comparison between FP32 and HF32 formats is shown in the following figure:
 
 <!-- npu="A3,910b" id10 -->
-**Figure 1** Schematic diagram of the precision of the FP32 and HF32 formats ([NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="zh_cn_topic_hf32_figure1"></a>
+**Figure 1** FP32 and HF32 format precision diagram ([NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="zh_cn_topic_hf32_figure1"></a>
 
-![Schematic diagram of the precision of the FP32 and HF32 formats (NPU architecture version 2201)](../../../../figures/mmad_hf32.png "Schematic diagram of the precision of the FP32 and HF32 formats (NPU architecture version 2201)")
+![FP32 and HF32 format precision diagram (NPU architecture version 2201)](../../../../figures/mmad_hf32.png "FP32 and HF32 format precision diagram (NPU architecture version 2201)")
 <!-- end id10 -->
 
 <!-- npu="950" id11 -->
-**Figure 2** FP32 and HF32 format precision schematic diagram ([NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="zh_cn_topic_hf32_figure2"></a>
+**Figure 2** FP32 and HF32 format precision diagram ([NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="zh_cn_topic_hf32_figure2"></a>
 
-![FP32 and HF32 format precision schematic diagram (NPU architecture version 3510)](../../../../figures/mmad_hf32_950.png "FP32 and HF32 format precision schematic diagram (NPU architecture version 3510)")
+![FP32 and HF32 format precision diagram (NPU architecture version 3510)](../../../../figures/mmad_hf32_950.png "FP32 and HF32 format precision diagram (NPU architecture version 3510)")
 <!-- end id11 -->
 
-For the HF32 format, rounding mode, and their impact on computation precision, see [HF32 Feature Description](../mmad_compute_key_features/HF32.md).
+For details about the HF32 format, rounding mode, and their impact on computation precision, see [HF32 Feature Description](../mmad_compute_key_features/HF32.md).
 
 ## Prototype
 
@@ -113,17 +113,17 @@ PIPE_S
 
 ## Constraints
 
-- This interface must be called before the cube multiply-accumulate instruction ([asc_mmad](../mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the cube multiply-accumulate computation.
-- After HF32 mode is enabled, it remains effective and is not automatically disabled. Subsequent cube multiply-accumulate instructions will continue to use the current mode unless explicitly reconfigured. To disable HF32 mode, call the [asc_disable_hf32](asc_disable_hf32.md) interface again.
-- After HF32 mode is enabled, the rounding mode for converting FP32 to HF32 format is configured by the companion [asc_set_hf32_round_mode](asc_set_hf32_round_mode.md) interface. This companion interface must be called after this interface to configure the rounding mode; otherwise, the rounding mode will continue to use the previous configuration or the default value.
-- HF32 mode takes effect only for cube multiply-accumulate operations where the input cube data type is `float`.
+- This API must be called before the matrix multiplication and accumulation instruction ([asc_mmad](../mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the matrix multiplication and accumulation computation.
+- Once enabled, HF32 mode remains in effect and is not automatically disabled. Subsequent matrix multiplication and accumulation instructions continue to use the current mode unless it is explicitly reconfigured. To disable HF32 mode, call the [asc_disable_hf32](asc_disable_hf32.md) API again.
+- After HF32 mode is enabled, the rounding mode for converting FP32 to HF32 format is configured by the companion [asc_set_hf32_round_mode](asc_set_hf32_round_mode.md) API. This companion API must be called after this API to configure the rounding mode; otherwise, the rounding mode follows the previous configuration or the default value.
+- HF32 mode takes effect only for matrix multiplication and accumulation operations whose input matrix data type is `float`.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After the code is saved as `example.asc`, it can be compiled and run using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id12 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

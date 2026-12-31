@@ -6,17 +6,17 @@
 
 This case demonstrates the performance improvement achieved by using the Matmul advanced API for cube multiplication in a cube multiplication operator scenario and enabling the NBuffer33 template. The NBuffer33 template is implemented by splitting the cube A of single-core computation into 3x3 base blocks. These 3x3 base blocks of the cube A are fully loaded and kept in the L1 Buffer, and each time cube multiplication is performed with 3x1 base blocks of the cube B. Meanwhile, **DoubleBuffer** loads the 3x1 base blocks of the cube B required for the next computation in parallel, until the cube multiplication in the singleCoreN direction is completed. For MTE2 Bound scenarios, the NBuffer33 algorithm splits the data to stagger the data movement pipeline, reduce the amount of data moved in a single operation, and balance the data traffic between MTE2 and FixPipe so that the bandwidth of both is evenly distributed. For details about the NBuffer33 template, see [MatmulPolicy](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md).
 
--   Scenarios for enabling the NBuffer33 template
+- Scenarios for enabling the NBuffer33 template
 
     In MTE2 Bound scenarios, the NBuffer33 template can be enabled when the tiling parameters meet the constraints.
 
--   Constraints for enabling the NBuffer33 template
-    -   Only the MDL template is supported for MatmulConfig.
-    -   The logical memory positions of the A and B cubes support only TPosition::GM.
-    -   Only the cube-only mode (cube computation only) is supported. The MIX mode (including both cube computation and vector computation) is not supported.
-    -   The cube C result of Matmul can be obtained only through the **IterateAll** API.
-    -   stepM, stepKa, and stepKb must be less than or equal to 3, and the following condition must be met: stepKa=stepKb=Ceil\(singleCoreK/baseK\).
-    -   The sum of the base block size for fully loading cube A and the base block size for loading cube B does not exceed the L1 Buffer size.
+- Constraints for enabling the NBuffer33 template
+  - Only the MDL template is supported for MatmulConfig.
+  - The logical memory positions of the A and B cubes support only TPosition::GM.
+  - Only the cube-only mode (cube computation only) is supported. The MIX mode (including both cube computation and vector computation) is not supported.
+  - The cube C result of Matmul can be obtained only through the **IterateAll** API.
+  - stepM, stepKa, and stepKb must be less than or equal to 3, and the following condition must be met: stepKa=stepKb=Ceil\(singleCoreK/baseK\).
+  - The sum of the base block size for fully loading cube A and the base block size for loading cube B does not exceed the L1 Buffer size.
 
 The operator specifications in this case are as follows:
 
@@ -55,10 +55,10 @@ The operator specifications in this case are as follows:
 
 The AI processor used in this case has 24 cores. The cube-only mode of the Matmul advanced API is enabled in the operator, using the MDL template. The tiling parameters are as follows:
 
--   Original shape: M=256, N=512, K=192.
--   Single-core shape: singleCoreM=256, singleCoreN=256, singleCoreK=192.
--   Base block shape: baseM=128, baseN=256, baseK=64.
--   L1 cache-related tiling parameters: stepM=2, stepN=1, stepKa=3, stepKb=3.
+- Original shape: M=256, N=512, K=192.
+- Single-core shape: singleCoreM=256, singleCoreN=256, singleCoreK=192.
+- Base block shape: baseM=128, baseN=256, baseK=64.
+- L1 cache-related tiling parameters: stepM=2, stepN=1, stepKa=3, stepKb=3.
 
 ## Obtaining Performance Data<a name="section851404010469"></a>
 
@@ -66,21 +66,21 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section221431704714"></a>
 
--   The pipeline diagram before optimization is as follows. Under the default template of **MatmulPolicy**, cubes A and B are fully loaded, and both cubes are moved only once. In this case, MTE2 takes a long time to execute, and the entire pipeline runs serially.
+- The pipeline diagram before optimization is as follows. Under the default template of **MatmulPolicy**, cubes A and B are fully loaded, and both cubes are moved only once. In this case, MTE2 takes a long time to execute, and the entire pipeline runs serially.
 
     ![](../../../figures/image_0000002354202658.png)
 
--   The profiling data before optimization is as follows, **aic\_time** with an average duration of 34.01 us. ![](../../../figures/image_0000002355276604.png)
+- The profiling data before optimization is as follows, **aic\_time** with an average duration of 34.01 us. ![](../../../figures/image_0000002355276604.png)
 
 ## Designing an Optimization Solution<a name="section33901368431"></a>
 
 Enable the NBuffer33 template: Before calling the **GetTiling** API, call the **SetMatmulConfigParams** API to enable the NBuffer33 mode so that the obtained tiling meets the requirements. On the kernel side, enable the NBuffer33 template when creating the Matmul object. For a complete sample of enabling the NBuffer33 template, see [Sample of Enabling the NBuffer33 Template Policy](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_nbuffer33). The specific steps are as follows:
 
--   Tiling implementation
+- Tiling implementation
 
     Enable the NBuffer33 mode before calling the **GetTiling** API to obtain the **TCubeTiling** structure.
 
-    ```
+    ```cpp
     matmul_tiling::MatmulConfigParams matmulConfigParams(1, false,
         matmul_tiling::ScheduleType::N_BUFFER_33, /* NBuffer33 mode */
         matmul_tiling::MatrixTraverse::NOSET, false);
@@ -91,11 +91,11 @@ Enable the NBuffer33 template: Before calling the **GetTiling** API, call the **
     }
     ```
 
--   Kernel function implementation
+- Kernel function implementation
 
     Set the template parameter **MatmulPolicy** to the NBuffer33 template policy and create the Matmul object.
 
-    ```
+    ```cpp
     AscendC::Matmul<
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, AType, IS_TRANS_A>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, BType, IS_TRANS_B>,
@@ -107,11 +107,11 @@ Enable the NBuffer33 template: Before calling the **GetTiling** API, call the **
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section19022397498"></a>
 
--   The optimized pipeline is shown in the following figure. The tiling parameters remain unchanged, but because stepM is 2, the NBuffer33 mode splits the data transfer of the left cube into two parts. As shown, after the first MTE2 completes, the computation process (including MTE1, MMAD, and FIXPIPE) can run in parallel with the second MTE2. Transferring data in blocks reduces part of the head overhead caused by a single data transfer, thereby optimizing the data loading performance.
+- The optimized pipeline is shown in the following figure. The tiling parameters remain unchanged, but because stepM is 2, the NBuffer33 mode splits the data transfer of the left cube into two parts. As shown, after the first MTE2 completes, the computation process (including MTE1, MMAD, and FIXPIPE) can run in parallel with the second MTE2. Transferring data in blocks reduces part of the head overhead caused by a single data transfer, thereby optimizing the data loading performance.
 
     ![](../../../figures/image_0000002447772589.png)
 
--   The optimized profiling data is as follows. The average duration (**aic\_time**) is 32.66 us, which is improved compared with 34.01 us before optimization. ![](../../../figures/image_0000002388916821.png)
+- The optimized profiling data is as follows. The average duration (**aic\_time**) is 32.66 us, which is improved compared with 34.01 us before optimization. ![](../../../figures/image_0000002388916821.png)
 
 ## Summary<a name="section8281219125011"></a>
 

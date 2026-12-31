@@ -33,12 +33,12 @@ make\_index\_sequence is a template provided by Ascend C. It is typically used w
 
 ## Prototype
 
-```
+```cpp
 template<size_t... Idx>
 using index_sequence = IntegerSequence<size_t, Idx...>;
 ```
 
-```
+```cpp
 template<size_t N>
 using make_index_sequence = MakeIntegerSequence<size_t, N>;
 ```
@@ -54,8 +54,8 @@ using make_index_sequence = MakeIntegerSequence<size_t, N>;
 
 ## Constraints
 
--   The range of N is \[0, 64\].
--   index\_sequence, as a sequence, has a maximum length of 64.
+- The range of N is \[0, 64\].
+- index\_sequence, as a sequence, has a maximum length of 64.
 
 ## Return Value
 
@@ -65,7 +65,7 @@ None
 
 Generate and print an integer sequence of length 5.
 
-```
+```cpp
 template<size_t... Is>
 __aicore__  inline void PrintIndexSequence(AscendC::Std::index_sequence<Is...>) {
    ((AscendC::printf(" Is:%lu", Is)), ...);

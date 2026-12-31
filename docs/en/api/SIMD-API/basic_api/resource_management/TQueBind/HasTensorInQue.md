@@ -1,6 +1,6 @@
 # HasTensorInQue<a name="ZH-CN_TOPIC_0000001857672841"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:33:30.800Z pushedAt=2026-11-18T01:25:31.070Z nl=2 -->
+<!-- md-trans-meta sourceCommit=276d821514c636612961a54674849428e40df4fb translatedAt=2026-12-09T06:35:29.555Z pushedAt=2026-12-28T11:34:27.483Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -49,13 +49,13 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   true - Indicates that the Queue contains enqueued Tensors.
--   false - Indicates that the Queue is completely idle.
+- true - Indicates that the Queue contains enqueued Tensors.
+- false - Indicates that the Queue is completely idle.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
-// Determine whether the current queue has enqueued tensors based on VacantInQue. The current queue depth is 4, no memory enqueue action is performed, and false is returned.
+// Determine whether the current queue contains enqueued tensors based on VacantInQue. The current queue depth is 4, no memory EnQue action occurs, and false is returned.
 AscendC::TPipe pipe;
 AscendC::TQueBind<AscendC::TPosition::VECOUT, AscendC::TPosition::GM, 4> que;
 int num = 4;
@@ -63,3 +63,9 @@ int len = 1024;
 pipe.InitBuffer(que, num, len);
 bool ret = que.HasTensorInQue();
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [GetTensorCountInQue](GetTensorCountInQue.md) | Use **GetTensorCountInQue** when the subsequent operation depends on the number of enqueued tensors. |

@@ -1,6 +1,6 @@
 # asc_load_dev
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.457778+00:00 pushedAt=2026-11-16T02:10:57.520Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:08:54.985Z pushedAt=2026-12-28T11:33:30.969Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,8 +30,7 @@
 
 The header file path is `"c_api/scalar_compute/scalar_load.h"`.
 
-Reads integer data directly from a GM address without going through the DCache.
-When multiple cores operate on GM addresses and the data cannot be aligned to a Cache Line, DCache reads and writes may introduce data overwrites at Cache Line granularity. In this case, this API can be used to bypass DCache and read GM data.
+Reads integer data directly from a GM address without going through the DCache. When multiple cores operate on a GM address and the data cannot be aligned to a Cache Line, reads and writes through the DCache may introduce data overwrites at the Cache Line granularity. In this case, this API can be used to read GM data by bypassing the DCache.
 
 ## Prototype
 
@@ -55,7 +54,7 @@ __aicore__ inline uint64_t asc_load_dev(__gm__ uint64_t* addr)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
@@ -63,7 +62,7 @@ __aicore__ inline uint64_t asc_load_dev(__gm__ uint64_t* addr)
 
 ## Return Value
 
-Data read from GM. The data type of the return value is consistent with the data type pointed to by `addr`.
+Returns the data read from GM. The data type of the return value is the same as the data type pointed to by `addr`.
 
 ## Pipeline Type
 
@@ -71,11 +70,8 @@ PIPE_S
 
 ## Constraints
 
-Only integer data is supported; floating-point types are not supported.
+Only integer data is supported. Floating-point types are not supported.
 
 ## Examples
 
-```cpp
-// addr is an externally input GM address of type __gm__ int32_t*.
-int32_t value = asc_load_dev(addr);
-```
+For a specific example, see [asc_sync_data_barrier example](../../sync/intra_core_sync/asc_sync_data_barrier.md).

@@ -1,6 +1,6 @@
 # LeakyRelu<a name="ZH-CN_TOPIC_0000002043279360"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:23:27.368Z pushedAt=2026-11-18T01:25:30.805Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:43:15.120Z pushedAt=2026-12-28T11:34:27.397Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/LeakyRelu_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -65,14 +53,14 @@ __simd_callee__ inline void LeakyRelu(S& dstReg, S& srcReg, U scalarValue, MaskR
 | T | Operand data type. For supported data types, see [data type](#data-type). |
 | U | Data type of the scalar source operand. For supported data types, see [data type](#data-type). |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type, which selects the MERGING mode or the ZEROING mode.<br>&bull; In ZEROING mode, the elements not selected by the mask are set to zero in **dstReg**.<br>&bull; The MERGING mode is not supported currently. |
-| S | RegTensor type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be filled in by the user. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type of the source operand must be consistent with the destination operand. |
+| dstReg | Output | Destination operand.<br>Type is RegTensor. |
+| srcReg | Input | Source operand.<br>Type is RegTensor.<br>The data type of the source operand must remain consistent with that of the destination operand. |
 | scalarValue | Input | Source operand. The type is scalar, and the data type must be consistent with the destination operand. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
@@ -88,7 +76,7 @@ None
 
 None
 
-## Example<a name="section232816306478"></a>
+## Examples<a name="section232816306478"></a>
 
 ```cpp
 template<typename T>

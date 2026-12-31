@@ -1,6 +1,6 @@
 # \_\_popc
 
-<!-- md-trans-meta sourceCommit=5a612c9c4dbf0f1c9dfd3ccb3b7c6edb3aaab4e0 translatedAt=2026-10-26T14:36:44.879Z pushedAt=2026-10-27T02:14:54.296Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:49:48.001Z pushedAt=2026-12-28T11:35:01.167Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/device_functions.h"`.
 
-Counts the number of bits set to 1 in the input data, from the most significant bit to the least significant bit of the binary representation.
+Counts the number of bit positions set to 1 in the binary representation of the input data, from the most significant bit to the least significant bit.
 
 ## Prototype
 
@@ -63,7 +63,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -85,7 +85,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

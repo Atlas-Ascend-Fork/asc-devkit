@@ -1,6 +1,6 @@
 # GetDataObj<a name="ZH-CN_TOPIC_0000002340348465"></a>
 
-<!-- md-trans-meta sourceCommit=40cd2e68606e67cfc1e501fbd1d25aa60777c4f4 translatedAt=2026-11-02T02:30:26.353Z pushedAt=2026-11-18T01:25:06.622Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:47:03.403Z pushedAt=2026-12-29T08:12:45.912Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
@@ -27,12 +27,11 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorDesc/GetDataObj_res.md#id1 -->
 
-
 ## Description<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section36583473819"></a>
 
 Places the data pointer into a **GlobalTensor** and returns the **GlobalTensor**.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 GlobalTensor<T> GetDataObj()
@@ -50,3 +49,8 @@ Returns the **GlobalTensor** with the data pointer set.
 
 None
 
+## See Also
+
+| API | Description |
+| --- | --- |
+| [GetDataPtr](GetDataPtr.md) | Call **GetDataPtr** if the downstream API requires the raw data address. Use **GetDataObj** when a **GlobalTensor** object is required. |

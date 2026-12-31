@@ -12,15 +12,15 @@ This case demonstrates the performance improvement achieved by using the Matmul 
 **Figure 2**  Address conflict mitigation illustration<a name="fig1499117817383"></a>  
 ![](../../../figures/ease_addr_conflict.png "Address conflict mitigation illustration")
 
--   Applicable scenarios for enabling multi-core K-axis staggered memory access:
+- Applicable scenarios for enabling multi-core K-axis staggered memory access:
 
     Matmul is executed across multiple cores, and the K axis of the input cube is large.
 
--   Constraints for enabling multi-core K-axis staggered memory access:
-    -   The K axis of the input cube is not fully loaded, meaning that the data in the K direction of the cube cannot be moved into and retained in the L1 Buffer at the same time.
-    -   Only the MDL template is supported.
-    -   Matmul computation is executed across multiple cores.
-    -   The memory location of cube A or cube B is in GM.
+- Constraints for enabling multi-core K-axis staggered memory access:
+  - The K axis of the input cube is not fully loaded, meaning that the data in the K direction of the cube cannot be moved into and retained in the L1 Buffer at the same time.
+  - Only the MDL template is supported.
+  - Matmul computation is executed across multiple cores.
+  - The memory location of cube A or cube B is in GM.
 
 The operator specifications in this case are as follows:
 
@@ -79,9 +79,9 @@ Enable K-axis staggered memory access: When creating a Matmul object, set the **
 
 For a complete example of enabling K-axis staggered memory access, see [Operator Example of K-Axis Staggered Data Loading](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_k_reorder_load). The main steps to enable this feature are as follows:
 
-1.  Configure the MDL template parameters and set the **enableKdimReorderLoad** parameter to **true** to enable multi-core K-axis staggered access to device memory.
+1. Configure the MDL template parameters and set the **enableKdimReorderLoad** parameter to **true** to enable multi-core K-axis staggered access to device memory.
 
-    ```
+    ```cpp
     constexpr MatmulConfig GetMDLKDimReorderConfig()
     {
         auto CFG = CFG_MDL;
@@ -91,9 +91,9 @@ For a complete example of enabling K-axis staggered memory access, see [Operator
     constexpr static MatmulConfig MM_CFG = GetMDLKDimReorderConfig();
     ```
 
-2.  Create a Matmul object based on the customized MatmulConfig template parameters.
+2. Create a Matmul object based on the customized MatmulConfig template parameters.
 
-    ```
+    ```cpp
     AscendC::Matmul<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, aType>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, bType>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, cType>,

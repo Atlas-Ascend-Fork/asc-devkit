@@ -1,6 +1,6 @@
 # ClearBias
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:05:39.571Z pushedAt=2026-11-18T04:52:16.642Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:02:29.093Z pushedAt=2026-12-28T11:34:27.016Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/ClearBias_res.md#id1 -->
 
 ## Description
@@ -36,7 +33,7 @@ Clears the Bias flag, indicating that no Bias is involved in Matmul computation.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void ClearBias()
 ```
 
@@ -54,7 +51,7 @@ None
 
 ## Examples
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

@@ -1,17 +1,17 @@
 # Memory Vector Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.767468+00:00 pushedAt=2026-11-16T02:10:58.477Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:21:49.419Z pushedAt=2026-12-28T11:33:31.003Z nl=2 -->
 
 - **[Overview](overview.md)**
 
 - **[Basic Arithmetic](vector_arith/vector_arith.md)**
-- **[Logical Computation](vector_logic/vector_logic.md)**
-- **[Reduction Computation](vector_reduce/vector_reduce.md)**
+- **[Logical Compute](vector_logic/vector_logic.md)**
+- **[Reduction Compute](vector_reduce/vector_reduce.md)**
 - **[Broadcast Operation](vector_broadcast/vector_broadcast.md)**
-- **[Composite Computation](vector_fused/vector_fused.md)**
-- **[Comparison Computation](vector_compare/vector_compare.md)**
-- **[Layout Transformation](vector_permute_sel/vector_permute_sel.md)**
-- **[Sort Computation](vector_sort/vector_sort.md)**
-- **[Aggregation Operation](vector_gather/vector_gather.md)**
+- **[Fused Compute](vector_fused/vector_fused.md)**
+- **[Comparison Compute](vector_compare/vector_compare.md)**
+- **[Permutation and Selection](vector_permute_sel/vector_permute_sel.md)**
+- **[Sort Compute](vector_sort/vector_sort.md)**
+- **[Gather Operation](vector_gather/vector_gather.md)**
 - **[Type Conversion](vector_convert/vector_convert.md)**
 - **[Mask Operation](vector_mask_config/vector_mask_config.md)**

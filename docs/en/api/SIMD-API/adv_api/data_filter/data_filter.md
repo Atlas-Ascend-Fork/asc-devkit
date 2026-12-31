@@ -1,12 +1,11 @@
 # Data Filtering
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T06:29:43.722Z pushedAt=2026-11-18T11:07:26.741Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:25:54.074Z pushedAt=2026-12-28T11:34:27.050Z nl=2 -->
 
--   **[Select](Select.md)**
+- **[Select](Select.md)**
 
--   **[GetSelectMaxMinTmpSize](GetSelectMaxMinTmpSize.md)**
+- **[GetSelectMaxMinTmpSize](GetSelectMaxMinTmpSize.md)**
 
--   **[DropOut](DropOut.md)**
+- **[DropOut](DropOut.md)**
 
--   **[GetDropOutMaxMinTmpSize](GetDropOutMaxMinTmpSize.md)**
-
+- **[GetDropOutMaxMinTmpSize](GetDropOutMaxMinTmpSize.md)**

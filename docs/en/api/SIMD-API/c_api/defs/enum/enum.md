@@ -1,6 +1,6 @@
-# Enumerations
+# Enum
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:14:03.209Z pushedAt=2026-11-18T08:15:34.405Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:56:23.121Z pushedAt=2026-12-28T11:33:30.629Z nl=2 -->
 
 - **[asc_channel_pad_mode](asc_channel_pad_mode.md)**
 - **[asc_dual_dst_mode](asc_dual_dst_mode.md)**

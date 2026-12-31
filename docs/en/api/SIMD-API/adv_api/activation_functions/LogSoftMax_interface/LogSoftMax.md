@@ -1,6 +1,6 @@
 # LogSoftMax
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:15:00.967Z pushedAt=2026-11-18T11:07:26.380Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T01:21:12.745Z pushedAt=2026-12-28T11:34:26.974Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ Performs LogSoftmax computation on the input tensor. The computation formula is 
 
 For ease of understanding, the computation formula is expressed through a Python script implementation as follows, where src is the source operand (input), and dst, sum, and max are destination operands (output).
 
-```
+```python
 def log_softmax(src):
     # Perform rowmax (row-wise maximum) processing along the last axis.
     max = np.max(src, axis=-1, keepdims=True)
@@ -57,18 +57,18 @@ Using a float input tensor in ND format with shape \[m, k\] as an example, the f
 
 The computation process consists of the following steps, all performed on the Vector:
 
-1.  reducemax step: Compute the maximum value of each row of the input x to obtain \[m, 1\]. The computation result is saved to a temporary space temp.
-2.  broadcast step: Fill the data \(\[m, 1\]\) in temp in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output max at the same time.
-3.  sub step: Subtract max from all data of the input x row by row.
-4.  exp step: Compute exp for all data after the sub step.
-5.  reducesum step: Sum each row of the result after the exp step to obtain \[m, 1\]. The computation result is saved to a temporary space temp.
-6.  broadcast step: Fill temp\(\[m, 1\]\) in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output sum at the same time.
-7.  div step: Divide all data of the exp result by sum row-wise;
-8.  log step: Perform log10 computation on all data after div row-wise, and output y.
+1. reducemax step: Compute the maximum value of each row of the input x to obtain \[m, 1\]. The computation result is saved to a temporary space temp.
+2. broadcast step: Fill the data \(\[m, 1\]\) in temp in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output max at the same time.
+3. sub step: Subtract max from all data of the input x row by row.
+4. exp step: Compute exp for all data after the sub step.
+5. reducesum step: Sum each row of the result after the exp step to obtain \[m, 1\]. The computation result is saved to a temporary space temp.
+6. broadcast step: Fill temp\(\[m, 1\]\) in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output sum at the same time.
+7. div step: Divide all data of the exp result by sum row-wise;
+8. log step: Perform log10 computation on all data after div row-wise, and output y.
 
 ## Prototype
 
-```
+```cpp
 template <typename T, bool isReuseSource = false, bool isDataFormatNZ = false>
 __aicore__ inline void LogSoftMax(const LocalTensor<T>& dst, const LocalTensor<T>& sum, const LocalTensor<T>& max, const LocalTensor<T>& src, const LocalTensor<uint8_t>& sharedTmpBuffer, const LogSoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
 ```
@@ -97,7 +97,7 @@ Since the internal implementation of this API involves complex mathematical comp
 | tiling | Input | Tiling information required for LogSoftMax computation. For how to obtain the Tiling information, see [LogSoftMax Tiling](LogSoftMax-Tiling.md). |
 | softmaxShapeInfo | Input | Shape information of src. The type is SoftMaxShapeInfo, and its definition is shown in the following code. The parameters are described as follows:<br>srcM: Product of the non-last axis lengths.<br>srcK: Last axis length, which must be 32-byte aligned.<br>oriSrcM: Product of the original non-last axis lengths.<br>oriSrcK: Original last axis length.<br><br>Note that when the input and output data format is NZ (FRACTAL_NZ), the last axis length is the reduce axis length, that is, W0\*W1 in [Figure 2](../SoftMax_interface/SoftMax.md#fig0172155842215), and the non-last axis is H0\*H1. |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -112,23 +112,23 @@ None
 
 ## Constraints
 
--   The input source data must be kept within the value range \[-2147483647.0, 2147483647.0\]. If the input is out of range, the output result is invalid.
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- The input source data must be kept within the value range \[-2147483647.0, 2147483647.0\]. If the input is out of range, the output result is invalid.
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 <!-- npu="A3,910b,310p" id7 -->
--   When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
+- When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
 <!-- end id7 -->
 
 <!-- npu="950" id8 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id8 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the LogSoftMax computation result.
 // sumLocal: Tensor that stores the reducesum result during the LogSoftMax computation.
 // maxLocal: Tensor that stores the reduceMax result during the LogSoftMax computation.
@@ -147,7 +147,7 @@ AscendC::LogSoftMax<DTYPE_X, false>(
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [[-100.     -80.     -60.     -50.     -30.     -20.     -15.     -10.   ]
  [  -9.      -8.      -7.      -6.      -5.      -4.      -3.      -2.   ]

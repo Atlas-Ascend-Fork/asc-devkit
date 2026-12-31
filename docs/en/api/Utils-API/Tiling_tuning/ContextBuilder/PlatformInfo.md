@@ -1,6 +1,6 @@
 # PlatformInfo<a name="ZH-CN_TOPIC_0000002078653630"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-13T09:59:21.040Z pushedAt=2026-11-16T07:07:41.679Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:21:34.865Z pushedAt=2026-12-29T08:12:46.288Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section36583473819"></a>
 
@@ -8,7 +8,7 @@ Passes the pointer to fe::PlatFormInfos into TilingContext.
 
 ## Prototype<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 ContextBuilder &PlatformInfo(void *platformInfo)
 ```
 
@@ -39,11 +39,11 @@ The current ContextBuilder object.
 
 ## Constraints<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section19165124931511"></a>
 
-Because the internal data ordering of TilingContext differs from that of KernelContext and TilingParseContext, Platform\(\) is supported only when used on the premise of calling BuildTilingContext\(\). For other scenarios, use the Outputs API; otherwise, undefined behavior occurs.
+Because the internal data ordering of TilingContext differs from that of KernelContext and TilingParseContext, PlatformInfo\(\) supports use only on the premise of calling BuildTilingContext\(\). For other scenarios, use the Outputs API; otherwise, undefined behavior occurs.
 
 ## Examples<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 void AddPlatformInfo(fe::PlatFormInfos *platformInfo)
 {
     ......
@@ -55,4 +55,3 @@ void AddPlatformInfo(fe::PlatFormInfos *platformInfo)
     ......
 }
 ```
-

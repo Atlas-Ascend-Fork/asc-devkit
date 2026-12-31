@@ -1,6 +1,6 @@
 # copy (Global Memory to L1 Buffer Movement)
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-10-27T02:40:07.695Z pushedAt=2026-10-27T13:03:35.323Z nl=2 -->
+<!-- md-trans-meta sourceCommit=c72894d35ae9359694e52cdf4f414646b50bc729 translatedAt=2026-12-28T15:47:51.248Z pushedAt=2026-12-29T08:12:46.221Z nl=2 -->
 
 ## Applicable Products
 
@@ -43,7 +43,7 @@ This path is used for cube computation input move-in and supports the following 
 - Scale data move-in: Used to move ScaleA/ScaleB data from Global Memory to L1 Buffer in MX cube computation.
 - Convolution feature map move-in: Supports contiguous or sliced move-in from `NC1HWC0` to `NC1HWC0`, as well as inline format conversion from `NHWC` and `NCHW` to `NC1HWC0`.
 
-## Function Prototype
+## Prototype
 
 - Performs a Global Memory to L1 Buffer movement.
 
@@ -99,7 +99,7 @@ The Global Memory to L1 Buffer path uses `copy_gm_to_l1{}` as the `operation` an
 
 ## Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -112,7 +112,7 @@ The Global Memory to L1 Buffer path uses `copy_gm_to_l1{}` as the `operation` an
 | CopyOperation | Movement operation object type. For a Global Memory to L1 Buffer movement, use `copy_gm_to_l1`. |
 | CopyTrait | Movement trait object type. For a Global Memory to L1 Buffer movement, use `gm_to_l1_trait_default` by default. |
 
-**Table 2**  `copy` API parameter description
+**Table 2**  `copy` API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -123,7 +123,7 @@ The Global Memory to L1 Buffer path uses `copy_gm_to_l1{}` as the `operation` an
 | src_coord | Input | Start coordinate of the movement region in the source tensor; can also be `zero_coord`. |
 | copy_shape | Input | Shape of the movement region, used to specify the size of the movement region. |
 
-**Table 3**  `make_copy` API parameter description
+**Table 3**  `make_copy` API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -160,7 +160,6 @@ struct gm_to_l1_trait_default {
 };
 ```
 
-
 ## Data Type
 
 The data types of the source tensor and the destination tensor must be consistent.
@@ -191,12 +190,15 @@ The data types of the source tensor and the destination tensor must be consisten
 ## Constraints
 
 - The source address in Global Memory must be 1B-aligned, and the destination address in L1 Buffer must be 32B-aligned.
-- In the contiguous movement scenario, the number of bytes to move must be 32B-aligned. If it is not aligned, the movement amount is rounded down to 32B alignment.
-- In the high-dimensional split movement scenario, the movement length, source stride, and destination stride are all aligned to 32B.
+- The number of bytes to be moved is not required to be 32B-aligned. When it is not aligned, the actual number of bytes moved is rounded upward to 32B alignment, and the padded bytes in L1 Buffer are automatically filled with zeros.
 - When the input data is of the b4 type, it is processed at the b8 type movement granularity, and the layout derivation parameters must satisfy the corresponding granularity constraints.
 - Batch multi-cube move-in supports only the following format conversions: `ND2ND`, `ND2NZ`, `DN2NZ`, `ND2ZN`, `DN2ZN`, `ScaleAND2ZZ`, `ScaleADN2ZZ`, `ZZ2ZZ`, `ScaleBND2NN`, `ScaleBDN2NN`, and `NN2NN`. The Batch count is limited by the field range of the movement instruction and must not exceed 4095.
 - The convolution feature map move-in from `NHWC` or `NCHW` to `NC1HWC0` currently supports only N = 1. The H, W, and C of the source tensor and destination tensor must be consistent, and `C = C1 * C0` must be satisfied.
-- When moving in from `NC1HWC0` to `NC1HWC0`, the N, C1, H, W, and C0 of the source tensor and the destination tensor must be consistent.
+- When moving data from `NC1HWC0` to `NC1HWC0`, the N, C1, H, W, and C0 of the source tensor and destination tensor must be consistent, and N only supports the value 1.
+
+<!-- npu="950" id8 -->
+- For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id8 -->
 
 ## Key Features
 
@@ -253,7 +255,7 @@ Copy behavior:
 - Source (Global Memory) side: The source address spacing between Batch cubes is determined by the Batch axis stride of the layout. With the Batch axis stride parameter, Batch data supports both contiguous and non-contiguous layouts between batches.
 - Destination (L1 Buffer) side: The Batch cubes are stored contiguously in the L1 Buffer, and the address spacing between batches equals the occupied space of a single cube after alignment.
 
-## Example
+## Examples
 
 The following example moves an ND cube from Global Memory into the L1 Buffer and converts it to the NZ format.
 

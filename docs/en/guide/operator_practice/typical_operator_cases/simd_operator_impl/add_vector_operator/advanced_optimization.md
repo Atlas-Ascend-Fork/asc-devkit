@@ -53,6 +53,7 @@ Performance improvement: Case 5→Case 6, the vector instruction latency decreas
 | End-to-end improvement | 1x | 4695x | **6711x** |
 
 **Key verification metrics:**
+
 - The end-to-end latency dropped from 1.24 seconds in the baseline version to **184.52μs**, a **6711x** improvement
 - The vector instruction latency dropped from 12.846 μs to **6.954 μs**, approaching the theoretical vector latency of 5.904 μs for 48 cores in the Atlas A2 training products.
 - The mixed read/write bandwidth of Case 6 reached **2.3456 TB/s**, approaching the hardware bandwidth limit.

@@ -73,10 +73,10 @@ None
 
 - When `sync_block_arrive` and `sync_block_wait`, `sync_inter_arrive` and `sync_inter_wait`, or `sync_subblock_arrive` and `sync_subblock_wait` are used in pairs, the `flag_id` values must be exactly the same; otherwise, undefined behavior may occur.
 - When `sync_intra_arrive` and `sync_intra_wait` are used in pairs, the two APIs are not required to pass the same `sync_id`. Instead, they must conform to the following cross-core ID mapping relationship; otherwise, undefined behavior may occur:
-    - In AIV0, the `sync_id` value of `sync_intra_arrive` ranges from `0` to `15`, corresponding respectively to the `sync_id` values `0` to `15` of `sync_intra_wait` in the AIC.
-    - In AIV1, the `sync_id` value of `sync_intra_arrive` ranges from `0` to `15`, corresponding respectively to the `sync_id` values `16` to `31` of `sync_intra_wait` in the AIC.
-    - In the AIC, the `sync_id` value of `sync_intra_arrive` ranges from `0` to `15`, corresponding respectively to the `sync_id` values `0` to `15` of `sync_intra_wait` in AIV0.
-    - In the AIC, the `sync_id` value of `sync_intra_arrive` ranges from `16` to `31`, corresponding respectively to the `sync_id` values `0` to `15` of `sync_intra_wait` in AIV1.
+  - In AIV0, the `sync_id` value of `sync_intra_arrive` ranges from `0` to `15`, corresponding respectively to the `sync_id` values `0` to `15` of `sync_intra_wait` in the AIC.
+  - In AIV1, the `sync_id` value of `sync_intra_arrive` ranges from `0` to `15`, corresponding respectively to the `sync_id` values `16` to `31` of `sync_intra_wait` in the AIC.
+  - In the AIC, the `sync_id` value of `sync_intra_arrive` ranges from `0` to `15`, corresponding respectively to the `sync_id` values `0` to `15` of `sync_intra_wait` in AIV0.
+  - In the AIC, the `sync_id` value of `sync_intra_arrive` ranges from `16` to `31`, corresponding respectively to the `sync_id` values `0` to `15` of `sync_intra_wait` in AIV1.
 - The kernel function cannot use the `__cube__` or `__vector__` function execution space qualifiers; otherwise, the hardware does not enable the scheduling module and synchronization cannot be performed normally. The function execution space qualifiers supported by each synchronous API are as follows:
 
     | Synchronous API | Supported function execution space qualifiers |

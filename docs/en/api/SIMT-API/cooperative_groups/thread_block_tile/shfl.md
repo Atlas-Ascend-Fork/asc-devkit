@@ -1,6 +1,6 @@
 # shfl
 
-<!-- md-trans-meta sourceCommit=9e88a90fcdb188f1c617d6165494ce195fe2a52b translatedAt=2026-10-23T12:52:46.320Z pushedAt=2026-10-26T06:23:22.693Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-28T16:07:40.923Z pushedAt=2026-12-29T08:12:46.254Z nl=2 -->
 
 ## Applicable Products
 
@@ -40,10 +40,9 @@ T shfl(T var, int src_rank) const
 
 ## Parameters
 
-
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | var | Input | Input operand used by the thread for exchange. Supported data types: half, int32_t, uint32_t, float, half2, int64_t, uint64_t, bfloat16_t, bfloat16x2_t. |
 | src_rank | Input | Rank of the thread, within the group, that holds the desired `var` value. When `src_rank` is greater than or equal to the number of threads in the group, the `var` value of the thread whose rank is `src_rank % Size` is obtained. |
@@ -55,8 +54,8 @@ The `var` value input by the specified thread in the `thread_block_tile` group.
 ## Constraints
 
 - In the cross-Warp `thread_block_tile` scenario (Size>32)
-    - All threads in the `thread_block_tile` group must specify the same `src_rank`; otherwise, the behavior is undefined.
-    - All threads in the `thread_block_tile` group must be active; otherwise, the behavior is undefined.
+  - All threads in the `thread_block_tile` group must specify the same `src_rank`; otherwise, the behavior is undefined.
+  - All threads in the `thread_block_tile` group must be active; otherwise, the behavior is undefined.
 
 ## Examples
 

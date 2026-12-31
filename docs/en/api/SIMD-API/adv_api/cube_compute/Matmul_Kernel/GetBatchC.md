@@ -1,6 +1,6 @@
 # GetBatchC
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T06:07:23.266Z pushedAt=2026-11-18T04:52:23.996Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:03:11.559Z pushedAt=2026-12-28T11:34:27.019Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,12 +33,12 @@ Calling **GetBatchC** once obtains a C cube tile. This API can be used together 
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline GlobalTensor<DstT> GetBatchC(uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
 ```
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void GetBatchC(const LocalTensor<DstT>& c, uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
 ```
@@ -70,19 +70,19 @@ When MixDualMaster (dual-master mode) is enabled, that is, when the template par
 
 ## Examples
 
-```
+```cpp
 // Calculate the number of multi-batch computation loop iterations.
 int g_lay = tiling.ALayoutInfoG > tiling.BLayoutInfoG ? tiling.ALayoutInfoG : tiling.BLayoutInfoG;
-int for_exent = tiling.ALayoutInfoB * tiling.ALayoutInfoN * g_lay / tiling.BatchNum;
+int for_extent = tiling.ALayoutInfoB * tiling.ALayoutInfoN * g_lay / tiling.BatchNum;
 mm1.SetTensorA(gm_a[0], isTransposeAIn);
 mm1.SetTensorB(gm_b[0], isTransposeBIn);
 if (tiling.isBias) {
     mm1.SetBias(gm_bias[0]);
 }
 // Multi-batch Matmul computation.
-mm1.template IterateNBatch<false>(for_exent, batchA, batchB, false);
+mm1.template IterateNBatch<false>(for_extent, batchA, batchB, false);
 // ...other compute
-for (int i = 0; i < for_exent ; ++i) {
+for (int i = 0; i < for_extent ; ++i) {
     mm1.template GetBatchC<false>(ubCmatrix, batchA, batchB);
     // ...other compute
 }

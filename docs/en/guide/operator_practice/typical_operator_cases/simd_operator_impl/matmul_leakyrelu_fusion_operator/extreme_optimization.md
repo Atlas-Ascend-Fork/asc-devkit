@@ -1,6 +1,6 @@
 # Advanced Extreme Optimization<a name="ZH-CN_TOPIC_000000_MATMUL_LEAKYRELU_ADV"></a>
 
-<!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-09T10:43:38.593Z pushedAt=2026-11-19T06:32:19.840Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:23:14.399Z pushedAt=2026-12-29T02:20:27.178Z nl=2 -->
 
 This section describes advanced optimization techniques for the Matmul fusion operator, building on the intermediate-level performance optimization.
 
@@ -11,7 +11,7 @@ This section describes advanced optimization techniques for the Matmul fusion op
 | Case | Optimization Method | Description |
 |------|---------|------|
 | [Case 5](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_high_performance/README_en.md#case-5-multi-core-mdl--l1cache-optimization-multi_core_mdl_l1cache) | MDL + L1Cache optimization | Manually adjust the tiling parameters to make full use of the L1 cache. |
-| [Case 6](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_high_performance/README_en.md#case-6-multi-core-mdl--l1cache--l2cache-multi_core_mdl_l1cache_l2cache) | MDL + L1Cache + L2Cache | Compute in blocks to fit the L2 cache and improve the cache hit rate. |
+| [Case 6](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_high_performance/README_en.md#case-6-multi-core-mdl--l1cache--l2cache-multi_core_mdl_l1cache_l2cache) | MDL + L1Cache + L2 Cache | Compute in blocks to fit the L2 cache and improve the cache hit rate. |
 | [Case 7](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_high_performance/README_en.md#case-7-multi-core-mdl--l1cache--l2cache--constants-tiling-multi_core_mdl_l1cache_l2cache_constants) | + Constants Tiling | Make tiling constant to reduce the runtime scalar computation overhead. |
 | [Case 8](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_high_performance/README_en.md#case-8-multi-core-mdl--l1cache--l2cache--constants-tiling--unitflag-multi_core_mdl_l1cache_l2cache_constants_unitflag) | + UnitFlag | Fine-grained pipeline synchronization to run the MMAD and FIXPIPE pipelines in parallel. |
 
@@ -29,7 +29,7 @@ In the advanced optimization stage, the CV fusion layer provides the scenario 2 
 
 Data flow path:
 
-```
+```text
 GM ──(MTE2)──> L1 ──(MTE1)──> L0A/L0B ──(Cube)──> L0C ──(Fixpipe)──> UB ──(Gelu)──> UB ──(MTE3)──> GM
 ```
 
@@ -50,6 +50,7 @@ AscendC::Fixpipe<float, float, CFG_ROW_MAJOR_UB>(xUB, cLocal, fixpipeParams);
 ### Performance Data
 
 The following uses data from the Ascend 950PR chip as an example:
+
 - After scenario 2 fusion, the total time is 2573.584 μs, which is about 33 μs less than the 2606.91 μs of scenario 1.
 - In scenario 2, **aiv_mte2_time** is only 0.005 μs, which is almost reduced to zero compared with the 57.145 μs of scenario 1.
 

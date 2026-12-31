@@ -61,7 +61,7 @@ In SIMT programming scenarios, the saturation mode of this API does not take eff
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

@@ -76,8 +76,9 @@ In fast computation mode ([--cce-use-fast-math](../../../../guide/programming_gu
 ## Constraints
 
 This API is affected by the compilation option `--cce-use-fast-math`.
--   --cce-use-fast-math=true: Enables fast computation mode. The internal implementation of this API uses the division operator. Because the division operator does not support subnormal scenarios in fast computation mode, this API does not support the scenario where only y is subnormal data and x is a non-subnormal positive number.
--   --cce-use-fast-math=false: Supports high-precision computation in subnormal scenarios.
+
+- --cce-use-fast-math=true: Enables fast computation mode. The internal implementation of this API uses the division operator. Because the division operator does not support subnormal scenarios in fast computation mode, this API does not support the scenario where only y is subnormal data and x is a non-subnormal positive number.
+- --cce-use-fast-math=false: Supports high-precision computation in subnormal scenarios.
 
 ## Examples
 
@@ -118,7 +119,7 @@ This API is affected by the compilation option `--cce-use-fast-math`.
 
 The input and output examples are as follows:
 
-```
+```text
 y: 1.5, 2.5, 3.5, 4.5
 x: 0.25, 0.75, 1.25, 1.75
 result: 1.405648, 1.27934, 1.227772, 1.199905

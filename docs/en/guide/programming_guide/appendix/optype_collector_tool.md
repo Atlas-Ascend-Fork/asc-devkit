@@ -1,6 +1,6 @@
 # optype_collector Tool<a name="ZH-CN_TOPIC_OPTYPE_COLLECTOR"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:58:01.630Z pushedAt=2026-11-19T06:32:19.929Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:48:13.475Z pushedAt=2026-12-29T02:20:27.205Z nl=2 -->
 
 The optype_collector tool is used to collect the OpType information of a specified AI processor from built-in/custom operator packages, and to detect OpType duplicate name issues between custom operator packages and built-in operator packages, as well as between custom operator packages, helping developers identify name conflicts before installing or delivering custom operators.
 
@@ -11,6 +11,7 @@ The tool supports scanning the following information sources:
 - One or more custom operator package paths specified by `ASCEND_CUSTOM_OPP_PATH`.
 
 >[!NOTE] Note
+>
 >- OpType indicates the operator type name, which is a key identifier in operator prototypes, operator implementations, and operator package management. The OpType of a custom operator should avoid duplicating that of a built-in operator or another custom operator.
 >- The conflict detection mode covers the following two scenarios:
 >    - OpType duplicate names between a custom operator package and the CANN built-in operator package.
@@ -18,35 +19,35 @@ The tool supports scanning the following information sources:
 
 ## Tool Installation<a name="section_optype_collector_install"></a>
 
-1.  Install the optype_collector tool.
+1. Install the optype_collector tool.
 
     The tool is released with the CANN software package. After CANN is installed by referring to [Environment Setup](../../getting_started/environment_setup.md), you can use the tool.
 
-2.  Set the environment variables.
+2. Set the environment variables.
 
-    -   When the Ascend-cann-toolkit package is installed by the root user
+   - When the Ascend-cann-toolkit package is installed by the root user
 
-        ```
-        source /usr/local/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source /usr/local/Ascend/cann/set_env.sh
+       ```
 
-    -   When the Ascend-cann-toolkit package is installed by a non-root user
+   - When the Ascend-cann-toolkit package is installed by a non-root user
 
-        ```
-        source ${HOME}/Ascend/cann/set_env.sh
-        ```
+       ```bash
+       source ${HOME}/Ascend/cann/set_env.sh
+       ```
 
     Multiple custom operator package paths are separated by the system path separator.
 
-    ```
+    ```bash
     export ASCEND_CUSTOM_OPP_PATH=/home/custom_opp
     ```
 
-3.  Check whether the tool is installed successfully.
+3. Check whether the tool is installed successfully.
 
     Run the following command. If the help information is displayed normally, the tool environment is normal and the functions can be used properly.
 
-    ```
+    ```bash
     optype_collector -h
     ```
 
@@ -54,8 +55,7 @@ The tool supports scanning the following information sources:
 
 In this document, `{soc_version}` indicates the AI processor model.
 
-
--   The configuration is described as follows:
+- The configuration is described as follows:
 
     >[!NOTE] Note 
     ><!-- npu="910b,910,310p,310b" id1 -->
@@ -83,9 +83,9 @@ In this document, `{soc_version}` indicates the AI processor model.
     >- For Ascend 950PR&950DT products, run the `npu-smi info -t board -i <id>` command on the server where the AI processor is installed to query and obtain the **Chip Name** and **NPU Name** information. The actual configuration value is `Chip Name_NPU Name`. For example, if the **Chip Name** value is **Ascendxxx** and the **NPU Name** value is **1234**, the actual configuration value is **Ascendxxx_1234**.<br>Where: `id` is the device ID. The NPU ID obtained by running the `npu-smi info -l` command is the device ID, represented as `<id>` in the command.
     ><!-- end id3 -->
 
--   **Command for outputting the built-in operator OpType list**
+- **Command for outputting the built-in operator OpType list**
 
-    ```
+    ```bash
     optype_collector {soc_version}
     optype_collector {soc_version} --builtin
     ```
@@ -97,9 +97,9 @@ In this document, `{soc_version}` indicates the AI processor model.
     | `{soc_version}` | Required | Specifies the AI processor model to be scanned. You can fill in the AI processor model of a product supported by CANN. |
     | `--builtin` | Optional | Outputs only the OpType list in the CANN built-in operator package. If no list mode is specified, this mode is used by default. |
 
--   **Command for outputting the custom operator OpType list**
+- **Command for outputting the custom operator OpType list**
 
-    ```
+    ```bash
     optype_collector {soc_version} --custom
     ```
 
@@ -110,9 +110,9 @@ In this document, `{soc_version}` indicates the AI processor model.
     | `{soc_version}` | Required | Specifies the AI processor model to be scanned. You can fill in the AI processor model of a product supported by CANN. |
     | `--custom` | Required | Outputs only the OpType list in the custom operator package. The tool scans the custom operator packages in the `CANN package installation directory` and the path specified by `ASCEND_CUSTOM_OPP_PATH`. |
 
--   **Command for outputting the OpType lists of built-in operators and custom operators**
+- **Command for outputting the OpType lists of built-in operators and custom operators**
 
-    ```
+    ```bash
     optype_collector {soc_version} --all
     ```
 
@@ -123,9 +123,9 @@ In this document, `{soc_version}` indicates the AI processor model.
     | `{soc_version}` | Required | Specifies the AI processor model to be scanned. You can fill in the AI processor model of a product supported by CANN. |
     | `--all` | Required | Outputs the OpType lists of both the CANN built-in operator package and the custom operator package. |
 
--   **Command for detecting OpType name conflicts**
+- **Command for detecting OpType name conflicts**
 
-    ```
+    ```bash
     optype_collector --detect-conflicts {soc_version}
     ```
 
@@ -161,15 +161,15 @@ After the tool is executed, the following information is output based on the com
 
 The following examples use `{soc_version}` as an example. Before running the command, ensure that the CANN environment variables have been configured. To scan external custom operator packages, ensure that `ASCEND_CUSTOM_OPP_PATH` has been set correctly.
 
--   **View the built-in operator OpType list**
+- **View the built-in operator OpType list**
 
-    ```
+    ```bash
     optype_collector {soc_version} --builtin
     ```
 
     After you run the preceding command, the terminal prints the built-in operator OpType list. The screen display information is in the following form:
 
-    ```
+    ```text
     [Scan Info]
       SoC                    : {soc_version}
       ASCEND_HOME_PATH       : /usr/local/Ascend/latest
@@ -192,15 +192,15 @@ The following examples use `{soc_version}` as an example. Before running the com
       Relu
     ```
 
--   **View the custom operator OpType list**
+- **View the custom operator OpType list**
 
-    ```
+    ```bash
     optype_collector {soc_version} --custom
     ```
 
     After you run the preceding command, the terminal prints the custom operator OpType list. If multiple custom operator packages are matched, the tool displays them by scan source. The screen display information is in the following form:
 
-    ```
+    ```text
     [Scan Info]
       SoC                    : {soc_version}
       ASCEND_HOME_PATH       : /usr/local/Ascend/latest
@@ -234,23 +234,23 @@ The following examples use `{soc_version}` as an example. Before running the com
         OtherCustom
     ```
 
--   **View all OpType lists**
+- **View all OpType lists**
 
-    ```
+    ```bash
     optype_collector {soc_version} --all
     ```
 
     After you run the preceding command, the terminal prints the OpType lists in both the built-in operator packages and the custom operator packages. This command is suitable for checking whether an OpType already exists in the current CANN environment or custom operator packages.
 
--   **Detect OpType name conflicts**
+- **Detect OpType name conflicts**
 
-    ```
+    ```bash
     optype_collector --detect-conflicts {soc_version}
     ```
 
     After you run the preceding command, the tool detects whether the custom operator OpTypes conflict with the built-in operator OpTypes or with each other. If a conflict is found, the return value is `1`. The screen display information is in the following form:
 
-    ```
+    ```text
     [Conflict Summary]
       SoC                    : {soc_version}
       Built-in OpTypes       : 3
@@ -279,7 +279,7 @@ The following examples use `{soc_version}` as an example. Before running the com
 
     If no conflict is found, the tool returns `0`, and the screen display information is in the following form:
 
-    ```
+    ```text
     [Conflict Summary]
       SoC                    : {soc_version}
       Built-in OpTypes       : 3

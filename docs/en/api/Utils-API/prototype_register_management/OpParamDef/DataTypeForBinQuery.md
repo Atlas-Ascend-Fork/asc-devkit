@@ -10,7 +10,7 @@ During operator compilation, multiple .o files are generated based on the data t
 
 For example, if the input of an operator supports multiple data types (ge::DT\_INT16 and ge::DT\_INT32), and the binary file of ge::DT\_INT32 can be reused when ge::DT\_INT16 is used as the input without affecting the final result, the following configuration can be used:
 
-```
+```cpp
 this->Input("x")
     .ParamType(REQUIRED)
     .DataType({ge::DT_INT16, ge::DT_INT32})
@@ -22,7 +22,7 @@ In this way, support for multiple data types can be achieved by generating only 
 
 ## Prototype<a name="zh-cn_topic_0000001600172389_zh-cn_topic_0000001526115138_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &DataTypeForBinQuery(std::vector<ge::DataType> types)
 ```
 
@@ -53,39 +53,39 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
 ## Constraints<a name="zh-cn_topic_0000001600172389_zh-cn_topic_0000001526115138_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
--   The number of parameters in DataTypeForBinQuery must be consistent with the number of parameters in the DataType or DataTypeList of the current operator parameters.
--   It cannot be used together with the [To](To.md) API (which specifies the data type).
--   After DataTypeForBinQuery is used, ensure that the new operator parameter attribute collection generated (replacing the original DataType sequence with DataTypeForBinQuery) exists in the originally supported parameter attribute collection.
+- The number of parameters in DataTypeForBinQuery must be consistent with the number of parameters in the DataType or DataTypeList of the current operator parameters.
+- It cannot be used together with the [To](To.md) API (which specifies the data type).
+- After DataTypeForBinQuery is used, ensure that the new operator parameter attribute collection generated (replacing the original DataType sequence with DataTypeForBinQuery) exists in the originally supported parameter attribute collection.
 
     A parameter attribute collection is defined as the collection of attributes of all parameters supported by an operator, equivalent to a collection of parameters.
 
     For example, in [Example 1](#li26512368417), the operator supports four original collections with no duplication.
 
-    1, x : DT\_FLOAT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
+    1. x : DT\_FLOAT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
 
-    2, x : DT\_FLOAT, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
+    2. x : DT\_FLOAT, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
 
-    3,x : DT\_INT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
+    3. x : DT\_INT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
 
-    4) x : DT\_INT32, FORMAT\_ND    y : DT\_INT16, FORMAT\_NC
+    4. x : DT\_INT32, FORMAT\_ND    y : DT\_INT16, FORMAT\_NC
 
     After replacing the original DataType sequence with DataTypeForBinQuery, the new collection is as follows:
 
 1. x : DT\_INT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
 
-    2) x : DT\_FLOAT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
+2. x : DT\_FLOAT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
 
-    3,x : DT\_FLOAT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
+3. x : DT\_FLOAT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_ND
 
-    4) x : DT\_INT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_NC
+4. x : DT\_INT16, FORMAT\_ND    y : DT\_INT16, FORMAT\_NC
 
     In this case, new collection 1 is consistent with original collection 3, and new collections 2 and 3 are consistent with original collection 1. The setting takes effect. New collection 4 does not belong to the original collection, so the setting does not take effect. In this case, compilation proceeds according to the original collection 4.
 
 ## Examples<a name="zh-cn_topic_0000001600172389_zh-cn_topic_0000001526115138_zh-cn_topic_0000001575944081_section320753512363"></a>
 
--   <a name="li26512368417"></a>Example 1
+- <a name="li26512368417"></a>Example 1
 
-    ```
+    ```cpp
             this->Input("x")
                 .ParamType(REQUIRED)
                 .DataType({ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_INT16, ge::DT_INT32})
@@ -99,14 +99,14 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
     As shown in the following figure, before DataTypeForBinQuery is set, four binaries are generated. After DataTypeForBinQuery is set through the preceding code:
 
-    -   After replacement, column 1 uses the binary of the original column 3, and columns 2 and 3 use the binary of the original column 1. Column 4 still uses the binary of column 4.
-    -   After replacement, columns 2 and 3 are completely identical, achieving binary reuse. The total number of operator binaries is reduced from the original four (bin1, bin2, bin3, and bin4) to the current three (bin1, bin3, and bin4).
+  - After replacement, column 1 uses the binary of the original column 3, and columns 2 and 3 use the binary of the original column 1. Column 4 still uses the binary of column 4.
+  - After replacement, columns 2 and 3 are completely identical, achieving binary reuse. The total number of operator binaries is reduced from the original four (bin1, bin2, bin3, and bin4) to the current three (bin1, bin3, and bin4).
 
     ![](../../../figures/DataTypeForBinQuery.png)
 
--   Example 2
+- Example 2
 
-    ```
+    ```cpp
     // Simple use case. Two pairs of reuse occur: columns 1 and 2 map to column 1, and columns 3 and 4 map to column 4. A total of two binaries, 1 and 4, are generated. All supported DataTypes are passed to these two binaries for execution.
             this->Input("x")
                 .ParamType(REQUIRED)
@@ -119,9 +119,9 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
                 .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
     ```
 
--   Example 3
+- Example 3
 
-    ```
+    ```cpp
     // Complex use case. Multiple Inputs/Outputs can use DataTypeForBinQuery simultaneously, which also produces two pairs of reuse: columns 1 and 2 map to column 2, and columns 3 and 4 map to column 1. A total of two binaries, 1 and 2, are generated. All supported DataTypes are passed to these two binaries for execution.
             this->Input("x")
                 .ParamType(REQUIRED)

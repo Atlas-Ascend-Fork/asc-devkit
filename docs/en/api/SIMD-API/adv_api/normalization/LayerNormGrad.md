@@ -1,6 +1,6 @@
 # LayerNormGrad
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:33:20.580Z pushedAt=2026-11-18T11:07:26.821Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:35:08.983Z pushedAt=2026-12-28T11:34:27.181Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ LayerNormGrad is a function that computes the backward propagation gradient of L
 
 The algorithm formula is as follows:
 
-```
+```python
 pd_xl(BSH) = data_dy * data_gamma
 pd_var(H) = np.sum(((-0.5) * pd_xl * (data_x - data_mean) * np.power((data_variance + EPSILON), (-1.5))), reduce_axis, keepdims=True)
 pd_mean(BS1) = np.sum(((-1.0) * pd_xl * np.power((data_variance + EPSILON), (-0.5))), reduce_axis, keepdims=True) + pd_var * (1.0 / H) * np.sum(((-2.0) * (data_x - data_mean)), reduce_axis, keepdims=True)
@@ -48,11 +48,11 @@ Taking the float type, ND format, and inputs of inputDy\[B, S, H\], inputX\[B, S
 
 The computation process consists of the following steps, all performed on the Vector:
 
-1.  ComputePdX1 step: Compute inputDy\*inputGamma, and store the result in x1Tensor;
-2.  ComputePdX2 step: First expand the shape of inputMean to \[B, S, H\] via Brcb, then compute inputX-inputMean, and store the result in x2Tensor;
-3.  ComputePdVar step: Implement the computation of the formula np.sum(((-0.5) * x1Tensor * x2Tensor * np.power((inputVariance + EPSILON), (-1.5)))). The power method is implemented by combining the three basic APIs Sqrt, Div, and Mul, and the result is stored in pdVarTensor;
-4.  ComputePdMean: Implement the computation of the formula np.sum\(\(\(-1.0\) \* x1Tensor \* np.power\(\(inputVariance + EPSILON\), \(-0.5\)\)\)\) + pd\_var \* \(1.0 / H\) \* np.sum\(\(\(-2.0\) \* \(x2Tensor\)\)\). The power method is implemented by combining the two basic APIs Sqrt and Div, and the result is stored in pdMeanTensor. Meanwhile, using the intermediate computation result, the result of resForGamma is computed according to the formula x2Tensor \* np.power\(\(inputVariance + EPSILON\), \(-0.5\)\);
-5.  ComputePdX step: Implement the computation of the formula x1Tensor \* np.power\(\(inputVariance + EPSILON\), \(-0.5\)\) + pd\_var\*\(2.0 / H\)\*\(x2Tensor\) + pd\_mean\*\(1.0 / H\), and store the result in outputPdX.
+1. ComputePdX1 step: Compute inputDy\*inputGamma, and store the result in x1Tensor;
+2. ComputePdX2 step: First expand the shape of inputMean to \[B, S, H\] via Brcb, then compute inputX-inputMean, and store the result in x2Tensor;
+3. ComputePdVar step: Implement the computation of the formula np.sum(((-0.5) \* x1Tensor \* x2Tensor \* np.power((inputVariance + EPSILON), (-1.5)))). The power method is implemented by combining the three basic APIs Sqrt, Div, and Mul, and the result is stored in pdVarTensor;
+4. ComputePdMean: Implement the computation of the formula np.sum\(\(\(-1.0\) \* x1Tensor \* np.power\(\(inputVariance + EPSILON\), \(-0.5\)\)\)\) + pd\_var \* \(1.0 / H\) \* np.sum\(\(\(-2.0\) \* \(x2Tensor\)\)\). The power method is implemented by combining the two basic APIs Sqrt and Div, and the result is stored in pdMeanTensor. Meanwhile, using the intermediate computation result, the result of resForGamma is computed according to the formula x2Tensor \* np.power\(\(inputVariance + EPSILON\), \(-0.5\)\);
+5. ComputePdX step: Implement the computation of the formula x1Tensor \* np.power\(\(inputVariance + EPSILON\), \(-0.5\)\) + pd\_var\*\(2.0 / H\)\*\(x2Tensor\) + pd\_mean\*\(1.0 / H\), and store the result in outputPdX.
 
 ## Prototype
 
@@ -60,18 +60,18 @@ Because the internal implementation of this API involves complex computation, ad
 
 The temporary space supports two methods: **allocation by the API framework** and **passing by you through the sharedTmpBuffer input parameter**. Therefore, the LayerNormGrad API has two prototypes:
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void LayerNormGrad(const LocalTensor<T>& outputPdX, const LocalTensor<T>& resForGamma, const LocalTensor<T>& inputDy, const LocalTensor<T>& inputX, const LocalTensor<T>& inputVariance, const LocalTensor<T>& inputMean, const LocalTensor<T>& inputGamma, LocalTensor<uint8_t>& sharedTmpBuffer, T epsilon, LayerNormGradTiling& tiling, const LayerNormGradShapeInfo& shapeInfo = {})
     ```
 
     In this mode, you need to allocate and manage the temporary memory space themselves, and reuse this part of the memory after the API call completes. The memory is not repeatedly allocated and released, providing high flexibility and high memory utilization.
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void LayerNormGrad(const LocalTensor<T>& outputPdX, const LocalTensor<T>& resForGamma, const LocalTensor<T>& inputDy, const LocalTensor<T>& inputX, const LocalTensor<T>& inputVariance, const LocalTensor<T>& inputMean, const LocalTensor<T>& inputGamma, T epsilon, LayerNormGradTiling& tiling, const LayerNormGradShapeInfo& shapeInfo = {})
     ```
@@ -103,7 +103,7 @@ The temporary space supports two methods: **allocation by the API framework** an
 | tiling | Input | Tiling information required for the LayerNormGrad computation. |
 | shapeInfo | Input | Data layout format of each input of LayerNormGrad. The default value indicates that the input format is ND. The supported value is DataFormat::ND. The type is LayerNormGradShapeInfo, which is defined in the following code. |
 
-```
+```cpp
 struct LayerNormGradShapeInfo {
     DataFormat dataFormat = DataFormat::ND;
 };
@@ -115,23 +115,23 @@ None
 
 ## Constraints
 
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   The tensor space of the source operands and destination operands can be reused.
--   Only ND-format input shapes are supported.
--   When the input data does not meet the alignment requirements, you need to pad it. The padded data must be set to 0 to prevent abnormal values from affecting network computation.
--   Splitting the last axis H is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- The tensor space of the source operands and destination operands can be reused.
+- Only ND-format input shapes are supported.
+- When the input data does not meet the alignment requirements, you need to pad it. The padded data must be set to 0 to prevent abnormal values from affecting network computation.
+- Splitting the last axis H is not supported.
 
 <!-- npu="950" id7 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id7 -->
 
 ## Examples
 
 In this example, the shapes of inputX and inputDy are [2, 32, 16], the shapes of inputVariance and inputMean are [2, 32], and the shape of inputGamma is [16]. The shapes of outputPdX and resForGamma are [2, 32, 16]. The data layout is ND format, the data type is float, and the memory space of the source operands is not reused.
 
-```
+```cpp
 // outputPdX: Gradient of the output with respect to the input X, that is, dX, with shape [B, S, H].
 // resForGamma: Intermediate result output for computing the gradients of gamma and beta (for example, dy * normalized_x), with shape [B, S, H].
 // inputDy: Upstream gradient dy of the input, with shape [B, S, H].
@@ -162,7 +162,7 @@ AscendC::LayerNormGrad<float, isReuseSource>(
 
 The example result is as follows:
 
-```
+```text
 Input data (inputDy, shape: [1, 8, 8]):
 [  0.  1.  2.  3.  4.  5.  6.  7.
    8.  9. 10. 11. 12. 13. 14. 15.

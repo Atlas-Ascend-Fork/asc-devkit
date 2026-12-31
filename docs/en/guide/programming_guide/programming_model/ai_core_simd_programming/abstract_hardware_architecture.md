@@ -1,6 +1,6 @@
 # Abstract Hardware Architecture<a name="ZH-CN_TOPIC_0000001861989988"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T11:08:11.263Z pushedAt=2026-11-19T06:32:19.974Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:02:21.828Z pushedAt=2026-12-29T02:20:27.229Z nl=2 -->
 
 AI Core is the compute core of an AI processor, and an AI processor contains multiple AI Cores. This section describes the parallel computing architecture abstraction of AI Core, which shields the differences between different hardware. When programming with Ascend C, the abstract hardware architecture simplifies hardware details and significantly lowers the development threshold. For more detailed hardware architecture information or principles, see [Hardware Implementation](../../advanced_programming/hardware_implementation/basic_architecture.md).
 
@@ -32,8 +32,8 @@ The compute units in the AI Core mainly include three types: Scalar, Vector, and
 
 Storage units can be classified into Local Memory and Global Memory based on their usage locations.
 
--   **Local Memory**: On-chip storage of the AI Core, used to temporarily store data slices moved in from Global Memory and to hold computation outputs and intermediate results. This data can be efficiently accessed by compute units such as Vector and Cube to continue participating in on-chip computation, or moved out to Global Memory through transfer units. Local Memory contains on-chip resources for different programming methods and compute units, as shown in [Figure 2](#fig_simd_reg_memory_hierarchy).
--   **Global Memory**: Device-side global storage, which is the primary source or destination for data moved into and out of Local Memory.
+- **Local Memory**: On-chip storage of the AI Core, used to temporarily store data slices moved in from Global Memory and to hold computation outputs and intermediate results. This data can be efficiently accessed by compute units such as Vector and Cube to continue participating in on-chip computation, or moved out to Global Memory through transfer units. Local Memory contains on-chip resources for different programming methods and compute units, as shown in [Figure 2](#fig_simd_reg_memory_hierarchy).
+- **Global Memory**: Device-side global storage, which is the primary source or destination for data moved into and out of Local Memory.
 
 **Figure 2** SIMD-Reg vector computation memory hierarchy<a name="fig_simd_reg_memory_hierarchy"></a>
 
@@ -45,9 +45,9 @@ Storage units can be classified into Local Memory and Global Memory based on the
 
 To understand the abstract hardware architecture, you also need to focus on how different units work together to process a data block. This can be understood from three perspectives: **asynchronous instruction flow, synchronization signal flow, and computation data flow**.
 
--   **Asynchronous instruction flow**: Represents the task dispatch relationship from the Scalar compute unit to other execution units, rather than the complete instruction execution flow. Based on the operator instruction sequence, the Scalar compute unit dispatches computation and transfer tasks to the instruction queues of units such as Vector, Cube, and DMA, and each execution unit then executes asynchronously on its own pipeline. This process can be understood by referring to the instruction flow shown in [Figure 1](#fig1095152043812).
--   **Computation data flow**: Represents the relationship in which each execution unit accesses or updates storage resources under instruction control, rather than the complete data load, computation, and store flow in a single computation task. For example, compute units such as Vector and Cube perform computation based on data in Local Memory, while the DMA transfer unit handles data flow between Local Memory and Global Memory. This process can be understood by referring to the data flow shown in [Figure 1](#fig1095152043812).
--   **Synchronization signal flow**: Represents the control path through which the Scalar compute unit constrains the execution order of tasks on different execution units via synchronization signals, rather than the flow of data itself. When asynchronous tasks on different units have data dependencies or order dependencies, synchronization signals are required to constrain the execution order. This process can be understood by referring to the synchronization signal flow shown in [Figure 1](#fig1095152043812).
+- **Asynchronous instruction flow**: Represents the task dispatch relationship from the Scalar compute unit to other execution units, rather than the complete instruction execution flow. Based on the operator instruction sequence, the Scalar compute unit dispatches computation and transfer tasks to the instruction queues of units such as Vector, Cube, and DMA, and each execution unit then executes asynchronously on its own pipeline. This process can be understood by referring to the instruction flow shown in [Figure 1](#fig1095152043812).
+- **Computation data flow**: Represents the relationship in which each execution unit accesses or updates storage resources under instruction control, rather than the complete data load, computation, and store flow in a single computation task. For example, compute units such as Vector and Cube perform computation based on data in Local Memory, while the DMA transfer unit handles data flow between Local Memory and Global Memory. This process can be understood by referring to the data flow shown in [Figure 1](#fig1095152043812).
+- **Synchronization signal flow**: Represents the control path through which the Scalar compute unit constrains the execution order of tasks on different execution units via synchronization signals, rather than the flow of data itself. When asynchronous tasks on different units have data dependencies or order dependencies, synchronization signals are required to constrain the execution order. This process can be understood by referring to the synchronization signal flow shown in [Figure 1](#fig1095152043812).
 
 Therefore, developers must not only focus on how data is loaded, computed, and stored, but also understand how the synchronization mechanism ensures that asynchronous tasks are executed according to the correct dependency relationships. For details about the synchronization control APIs and how dependencies are expressed in programming, see [Intra-Core Synchronization Overview](../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md).
 
@@ -59,9 +59,9 @@ Therefore, developers must not only focus on how data is loaded, computed, and s
 
 Compared with NPU architecture version 2201, NPU architecture version 3510 has the following major differences:
 
--   A new [Regbase vector computation method](c_pointer_programming/reg_vector_computation.md) is added, which supports using registers directly in computation. The differences between Membase and Regbase are shown in the following table.
--   The supported ranges of compute units, storage units, and data types differ. For details, see [Storage Unit Changes](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md#section_2201_to_3510_storage_unit_changes) and [Built-in Data Types](../../../../api/SIMD-API/basic_api/data_structures/builtin_data_types.md).
--   The programming methods are more diverse. In addition to SIMD programming, SIMT programming and hybrid SIMD and SIMT programming are also supported. For guidance on selecting among the three programming methods, see [AI Core Programming Model](../programming_model_overview.md#section_ai_core_programming_model).
+- A new [Regbase vector computation method](c_pointer_programming/reg_vector_computation.md) is added, which supports using registers directly in computation. The differences between Membase and Regbase are shown in the following table.
+- The supported ranges of compute units, storage units, and data types differ. For details, see [Storage Unit Changes](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md#section_2201_to_3510_storage_unit_changes) and [Built-in Data Types](../../../../api/SIMD-API/basic_api/data_structures/builtin_data_types.md).
+- The programming methods are more diverse. In addition to SIMD programming, SIMT programming and hybrid SIMD and SIMT programming are also supported. For guidance on selecting among the three programming methods, see [AI Core Programming Model](../programming_model_overview.md#section_ai_core_programming_model).
 
 **Table 2** Differences between Membase and Regbase
 
@@ -72,5 +72,5 @@ Compared with NPU architecture version 2201, NPU architecture version 3510 has t
 
 > [!NOTE] Note
 >
-> - For the mapping between product models and NPU architecture versions, see [__NPU_ARCH__](../../language_extension/simd_builtin_keywords.md#npu-arch).
-> - For detailed architecture changes, see [Architecture Changes from 2201 to 3510](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md).
+> - For the correspondence between different product models and NPU architecture versions, refer to [__NPU_ARCH__](../../language_extension/simd_builtin_keywords.md#npu-arch).
+> - For detailed architecture changes, refer to [Architecture Changes from 2201 to 3510](../../../cross_gen_migration_guide/3510_arch_migration/2201_to_3510_arch_changes.md).

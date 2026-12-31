@@ -1,6 +1,6 @@
 # asc_duplicate_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:47:48.848Z pushedAt=2026-11-18T03:12:16.465Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:30:58.687Z pushedAt=2026-12-28T11:33:30.693Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_duplicate_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_broadcast/asc_duplicate.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_duplicate_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_broadcast/asc_duplicate.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs a vector duplicate operation, copying and filling a scalar value into a vector.
+Performs a vector copy (Duplicate) operation to copy and fill a scalar value into a vector.
 
 ## Prototype
 
@@ -54,9 +54,9 @@ Performs a vector duplicate operation, copying and filling a scalar value into a
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
 | src | Input | Source operand (scalar). |
-| count | Input | Number of elements involved in continuous duplication. |
+| count | Input | Number of elements involved in the consecutive copy. |
 
 ## Return Value
 
@@ -68,7 +68,7 @@ PIPE_V
 
 ## Constraints
 
-- The start address of dst must be 32-byte aligned.
+- The starting address of dst must be 32-byte aligned.
 
 ## Examples
 
@@ -81,6 +81,6 @@ asc_duplicate_sync(dst, val, dst_length);
 
 Result example:
 
-```
+```text
 Output data dst: [18 18 18 ... 18]
 ```

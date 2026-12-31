@@ -26,7 +26,7 @@ When the layout types of cubes A, B, and C are all NORMAL, setting the [batchMod
 
 For the complete operator sample, see [BatchMatmul Bias Reuse Operator Sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/batch_matmul_bias_reuse).
 
-```
+```cpp
 // Customize the MatmulConfig parameters and set isBiasBatch to false to enable Bias reuse for BatchMatmul.
 constexpr MatmulConfigMode configMode = MatmulConfigMode::CONFIG_NORM;
 constexpr MatmulBatchParams batchParams = {

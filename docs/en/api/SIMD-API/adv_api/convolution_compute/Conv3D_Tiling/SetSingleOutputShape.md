@@ -1,6 +1,6 @@
 # SetSingleOutputShape
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T06:24:00.496Z pushedAt=2026-11-18T11:07:26.562Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:42:45.929Z pushedAt=2026-12-28T11:34:26.995Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Sets the shape of the result matrix Output on a single core.
 
 ## Prototype
 
-```
+```cpp
 void SetSingleOutputShape(int64_t singleCo, int64_t singleDo, int64_t singleM)
 ```
 
@@ -30,10 +30,9 @@ None
 
 ## Examples
 
-```
+```cpp
 // Instantiate Conv3D Api.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);
 conv3dApiTiling.SetSingleOutputShape(singleCo, singleDo, singleM);
 ```
-

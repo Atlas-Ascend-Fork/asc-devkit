@@ -1,6 +1,6 @@
 # Interleave<a name="ZH-CN_TOPIC_0000001956130785"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:57:07.128Z pushedAt=2026-11-18T01:25:30.874Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:58:58.293Z pushedAt=2026-12-28T11:34:27.424Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,23 +25,11 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_reorder/Interleave_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
-Header file path: `"basic_api/reg_compute/kernel_reg_compute_vec_interleave_intf.h"`.
+Header file path: `"basic_api/reg_compute/kernel_reg_compute_vec_data_reorder_intf.h"`.
 
 Given source operand registers srcReg0 and srcReg1, interleave the elements in srcReg0 and srcReg1 into result operands dstReg0 and dstReg1. The interleaving arrangement is shown in the following figure, where each cell represents an element:
 
@@ -61,20 +49,21 @@ __simd_callee__ inline void Interleave(U& dstReg0, U& dstReg1, U& srcReg0, U& sr
 | Parameter | Description |
 | --- | --- |
 | T | Data type of the destination operand and source operand. For supported data types, see [Data Type](#data-type). |
-| U | RegTensor type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the source operand and destination operand, for example RegTensor&lt;half&gt;, which is automatically inferred by the compiler and does not need to be filled in by the user. |
 
 **Table 2** Function parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg0<br>dstReg1 | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0<br>srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type of the source operand must be consistent with the destination operand. |
+| dstReg0<br>dstReg1 | Output | Destination operand.<br>Type is RegTensor. |
+| srcReg0<br>srcReg1 | Input | Source operand.<br>Type is RegTensor.<br>The data type of the source operand needs to remain consistent with the destination operand. |
 
 ## Data Type
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id16 -->
 Ascend 950PR&950DT products, the data types of the destination operand and the source operand must be consistent. Supported data types: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.
-<!-- end id12 -->
+<!-- end id16 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_reorder/Interleave_res.md#id2 -->
 
 ## Return Value
@@ -89,7 +78,7 @@ None
 - The source operands and destination operands may be the same RegTensor, for example, Interleave(srcReg0, srcReg1, srcReg0, srcReg1).
 - When the data type is b64, only RegTraitNumTwo is supported.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

@@ -1,6 +1,6 @@
 # asc_gather
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.081016+00:00 pushedAt=2026-11-16T02:10:56.709Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:27:19.739Z pushedAt=2026-12-29T08:12:46.169Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,32 +30,32 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_gather.h"`.
 
-Collects the source operand `src` into the destination operand `dst` element-wise based on the index position `index`.
+Collects elements from the source operand `src` into the destination operand `dst` according to the index position `index`.
 
-**Register source gather mode**: Both the source operand and the destination operand are vector data registers. Based on the element-wise indices stored in the `index` vector register, elements at the corresponding positions are selected from the `src` vector data register and written to the corresponding positions of `dst`. No mask is used.
+**Register source collection mode**: Both the source operand and the destination operand are vector data registers. Based on the element-wise indexes stored in the `index` vector register, elements at the corresponding positions are selected from the `src` vector data register and written to the corresponding positions of `dst`, without using a mask.
 
-**Figure 1** Register source gather mode
+**Figure 1** Register source collection mode
 
-![Register source gather mode](../../../../figures/asc_gather_vec.png)
+![Register source collection mode](../../../../figures/asc_gather_vec.png)
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_gather(vector_<dtype>& dst,
                                        vector_<dtype> src,
                                        vector_<index_dtype> index)
 
-// Return the result through the function return value (placeholder form).
+// Return the result via function returns (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_gather(vector_<dtype> src,
                                                  vector_<index_dtype> index)
 ```
 
-### Supported Data Types
+### Supported Data Type List
 
-**Table 1** Supported data types for register source gather mode
+**Table 1** Supported data type list for register source collection mode
 
 | dtype | index_dtype |
 | :---------- | :-------------- |
@@ -73,16 +73,16 @@ __simd_callee__ inline vector_<dtype> asc_gather(vector_<dtype> src,
 | uint32_t | uint32_t |
 | float | uint32_t |
 
-### Typical Prototype Example
+### Prototype Typical Example
 
 ```c
 // Example: dtype/index_dtype data types are int16_t/uint16_t, respectively.
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_gather(vector_int16_t& dst,
                                        vector_int16_t src,
                                        vector_uint16_t index)
 
-// Return the result through the function return value.
+// Return the result via function returns.
 __simd_callee__ inline vector_int16_t asc_gather(vector_int16_t src,
                                                  vector_uint16_t index)
 ```
@@ -94,33 +94,33 @@ __simd_callee__ inline vector_int16_t asc_gather(vector_int16_t src,
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Destination operand (vector data register). |
-| src | Input | Source operand (vector data register). The dtype must be the same as dst. |
-| index | Input | Data index (vector data register). The unit is the number of elements, dst[i] = src[index[i]]. |
+| src | Input | Source operand (vector data register). dtype must be consistent with dst. |
+| index | Input | Data index (vector data register). The unit is element count, dst[i] = src[index[i]]. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the return value returns the gathered result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs the result via a reference parameter has no return value.
+- The function prototype that outputs the result via function returns returns the collection result. The return value type is consistent with the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- Both the source and destination are vector data registers.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- Both the source and the destination are vector data registers.
 
-### Register Source Gather Mode Constraints
+### Register Source Collection Mode Constraints
 
-- `src` is of vector data register type, with a fixed bit width of [Vector Length (VL)](../../defs/type/data_type_definition.md) and a fixed number of stored elements. If an index value in `index` exceeds the maximum number of elements that can be stored in the current vector data register, it is handled as follows: let the maximum number of data elements that can be stored in the current vector data register be `VL_T`, and let the index value in `index` be `i`; the index value is updated to `i % VL_T`.
+- `src` is of the vector data register type, with a fixed bit width of [Vector Length (VL)](../../defs/type/data_type_definition.md) and a fixed number of stored elements. If an index value in `index` exceeds the maximum number of elements that can be stored in the current vector data register, it is processed as follows: let `VL_T` be the maximum number of data elements that the current vector data register can store, and let `i` be the index value in `index`; the index value is then updated to `i % VL_T`.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -150,18 +150,18 @@ void print_data(const char* label, const std::vector<T>& values)
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t DATA_BYTES = 133 * sizeof(uint16_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail loop.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint16_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-loop processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to integer registers in the tail loop; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(uint16_t);
 
 __simd_vf__ inline void gather_vf(__ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ uint16_t* indices, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the remaining valid element count for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -51,10 +51,10 @@ inline float coshf(float x)
 
 Returns the hyperbolic cosine of the input data.
 
--   When `x` is inf, the return value is inf.
--   When `x` is -inf, the return value is inf.
--   When `x` is nan, the return value is nan.
--   When `x` is 0, the return value is 1.
+- When `x` is inf, the return value is inf.
+- When `x` is -inf, the return value is inf.
+- When `x` is nan, the return value is nan.
+- When `x` is 0, the return value is 1.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ This API supports input data within the range of \[-89.4, 89.4\].
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 1.031413, 1.294683, 1.888424, 2.964188
 ```

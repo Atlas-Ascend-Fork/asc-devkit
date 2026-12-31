@@ -1,6 +1,9 @@
-# AlltoAllvWrite
+# AlltoAllvWrite (Deprecated)
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:24:19.555Z pushedAt=2026-11-18T04:56:19.724Z nl=2 -->
+<!-- md-trans-meta sourceCommit=4cd75231eb5bb535df1d22561ac6406de75798af translatedAt=2026-12-28T12:26:13.178Z pushedAt=2026-12-29T08:12:45.894Z nl=2 -->
+
+> [!NOTE] Note
+> This API is deprecated.
 
 ## Applicable Products
 
@@ -35,7 +38,7 @@
 
 ## Prototype
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AlltoAllvWrite(GM_ADDR usrIn, GM_ADDR sendOffsets, GM_ADDR sendSizes, uint64_t remoteWinOffset, uint64_t localDataSize)
 ```
@@ -64,16 +67,17 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   If the [template parameter config](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for dispatching the communication task, this API can be called only on either the AIC core or the AIV core. If the [template parameter config](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for dispatching the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, based on the type of the specified core, the API dispatches the communication task on the corresponding AIC core or AIV core.
--   Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- If the [template parameter config](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for dispatching the communication task, this API can be called only on either the AIC core or the AIV core. If the [template parameter config](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for dispatching the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, based on the type of the specified core, the API dispatches the communication task on the corresponding AIC core or AIV core.
+- Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
 <!-- npu="950" id7 -->
--   For Ascend 950PR&950DT products, when the communication server is the CCU, only the FullMesh algorithm is supported by default, and the maximum communication data volume per operation cannot exceed 256M.
+- For Ascend 950PR&950DT products, when the communication server is the CCU, the maximum data size of communication between any two cards in a single communication task must not exceed 256M.
+- For Ascend 950PR&950DT products, when the communication server is the CCU, AlltoAllvWrite supports only communicators with a rankSize not exceeding 8, that is, the number of cards in the communicator cannot exceed 8.
 <!-- end id7 -->
 
 ## Examples
 
-```
+```cpp
 extern "C" __global__ __aicore__ void alltoallvwrite_custom(
     GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
 {
@@ -89,7 +93,7 @@ extern "C" __global__ __aicore__ void alltoallvwrite_custom(
 
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
     Hccl<HcclServerType::HCCL_SERVER_TYPE_CCU> hccl;
-    GM_ADDR context = GetHcclContext<HCCL_GROUP_ID_0>();
+    GM_ADDR context = GetHcclContext<0>();
     hccl.InitV2(context, &tilingData);
     hccl.SetCcTilingV2(offsetof(AllToAllVCustomV3TilingData, mc2CcTiling));
     uint32_t rankDim = hccl.GetRankDim();

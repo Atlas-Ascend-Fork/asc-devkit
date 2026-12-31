@@ -1,6 +1,6 @@
 # CompileInfo<a name="ZH-CN_TOPIC_0000002114097965"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-13T09:55:25.550Z pushedAt=2026-11-16T07:07:41.658Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T16:21:29.051Z pushedAt=2026-12-29T08:12:46.289Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001867289941_zh-cn_topic_0000001389787297_section36583473819"></a>
 
@@ -8,7 +8,7 @@ Passes the pointer to CompileInfo into TilingContext.
 
 ## Prototype<a name="zh-cn_topic_0000001867289941_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 ContextBuilder &CompileInfo(void *compileInfo)
 ```
 
@@ -43,11 +43,11 @@ Because TilingContext, KernelContext, and TilingParseContext sort internal data 
 
 ## Examples<a name="zh-cn_topic_0000001867289941_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 void AddCompileInfo(TilingParseContext *tilingParseContext)
 {
     ......
-    void *compilerInfo = *tilingParseContext->GetOutputPointer<void **>(0);
+    void *compileInfo = *tilingParseContext->GetOutputPointer<void **>(0);
     auto kernelContextHolder = context_ascendc::ContextBuilder()
                                     ...... // Add the call to the operator input/output APIs.
                                     .CompileInfo(compileInfo)
@@ -55,4 +55,3 @@ void AddCompileInfo(TilingParseContext *tilingParseContext)
     ......
 }
 ```
-

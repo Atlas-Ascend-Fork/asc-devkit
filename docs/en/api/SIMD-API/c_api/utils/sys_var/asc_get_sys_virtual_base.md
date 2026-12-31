@@ -1,6 +1,6 @@
 # asc_get_sys_virtual_base
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.636183+00:00 pushedAt=2026-11-16T02:10:58.017Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:20:46.954Z pushedAt=2026-12-28T11:33:30.998Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Reads the value of the system virtual base address special register and returns it as `int64_t`. This register is a read-only special register that stores the system virtual base address of the current kernel context and is configured by the system per core before the kernel function (Kernel) starts. The system virtual base address is used within the kernel function (Kernel) to convert relative offsets into system virtual addresses, and is commonly used in scenarios such as address derivation and cross-core address alignment that require the system virtual base address.
+Reads the value of the system virtual base address special register and returns it as `int64_t`. This register is a read-only special register that stores the system virtual base address of the current core context. It is configured by the system based on the core configuration before the kernel starts. The system virtual base address is used within the kernel to convert a relative offset into a system virtual address, and is commonly used in scenarios that require the system virtual base address, such as address derivation and cross-core address alignment.
 
 ## Prototype
 
@@ -52,15 +52,15 @@ PIPE_S
 
 ## Constraints
 
-- This API is a read-only query API. It only reads the current value of the system virtual base address register and does not modify any register or storage state. It can be called in both AIC and AIV contexts.
-- This API does not support pure SIMT compilation mode.
+- This API is a read-only query API. It only reads the current value of the system virtual base address register and does not modify any register or storage state. It can be called in AIC and AIV contexts.
+- This API does not support the pure SIMT compilation mode.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

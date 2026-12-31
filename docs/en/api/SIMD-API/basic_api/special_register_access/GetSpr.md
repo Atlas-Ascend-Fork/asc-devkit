@@ -1,6 +1,6 @@
 # GetSpr<a name="ZH-CN_TOPIC_0000002537557502"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:55:05.391Z pushedAt=2026-11-18T01:25:31.128Z nl=2 -->
+<!-- md-trans-meta sourceCommit=043325a303836a480b0e10156fcaa61dab41e24a translatedAt=2026-12-28T14:25:29.972Z pushedAt=2026-12-29T08:12:46.041Z nl=2 -->
 
 ## Applicable Products<a name="section364964311912"></a>
 
@@ -33,7 +33,9 @@ The header file path is `"basic_api/kernel_operator_sys_var_intf.h"`.
 
 Obtains the value of a specified special-purpose register. Currently, [Table SpecialPurposeReg template parameter description](#table37531617424) is supported.
 
-## Function Prototype<a name="section113251712205"></a>
+To read the valid data bytes saved by a squeeze operation, you can also use the [GetSqueezeStatus](GetSqueezeStatus.md) API, which has clearer semantics.
+
+## Prototype<a name="section113251712205"></a>
 
 ```cpp
 template <SpecialPurposeReg spr>
@@ -52,9 +54,9 @@ __aicore__ inline int64_t GetSpr()
 
 | Value | Meaning |
 |------|------|
-| AR | The **AR** register is usually used together with the Reg vector compute APIs [Squeeze](../reg_vector_compute/compare_and_select/Squeeze.md) and [continuous unaligned store](../reg_vector_compute/reg_data_store/StoreUnAlign_continuous.md) in scenario 3 (no explicit offset needs to be passed). The register stores the total number of bytes of valid elements. |
+| AR | The AR register is typically used together with the Reg vector computation API [Squeeze](../reg_vector_compute/compare_and_select/Squeeze.md) and scenario 3 (no need to explicitly pass the offset) of the [continuous unaligned store](../reg_vector_compute/reg_data_store/StoreUnalign_continuous.md) API. The register stores the total bytes of valid elements. |
 
-## Data Types<a name="section3853852112218"></a>
+## Data Type<a name="section3853852112218"></a>
 
 The data type returned by the API is int64\_t.
 
@@ -66,7 +68,7 @@ Returns the value in the special-purpose register of type int64_t.
 
 This API can only be called outside VF functions. The namespace is **AscendC**, and the function specifier is \_\_aicore\_\_.
 
-## Example<a name="section849174212202"></a>
+## Examples<a name="section849174212202"></a>
 
 In the following example, [Squeeze](../reg_vector_compute/compare_and_select/Squeeze.md), the **Reg** vector computation API stores the total number of bytes of valid elements into the **AR** register. After the macro function ends, the value of the **AR** register (in bytes) is obtained through **GetSpr**.
 
@@ -82,9 +84,9 @@ __simd_vf__ inline void SqueezeVF(__ubuf__ T* xAddr, __ubuf__ T* yAddr, uint32_t
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         AscendC::Reg::LoadAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(xReg, xAddr, oneRepeatSize);
         AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(yReg, xReg, mask);
-        AscendC::Reg::StoreUnAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(yAddr, yReg, ureg);
+        AscendC::Reg::StoreUnalign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(yAddr, yReg, ureg);
     }
-    AscendC::Reg::StoreUnAlignPost(yAddr, ureg);
+    AscendC::Reg::StoreUnalignPost(yAddr, ureg);
 }
 
 __aicore__ inline void Process()
@@ -100,7 +102,7 @@ __aicore__ inline void Process()
     __ubuf__ float* xAddr = reinterpret_cast<__ubuf__ float*>(xLocal.GetPhyAddr());
     __ubuf__ float* yAddr = reinterpret_cast<__ubuf__ float*>(yLocal.GetPhyAddr());
     constexpr uint32_t oneRepeatSize = AscendC::GetVecLen() / sizeof(float);
-    uint16_t repeatTimes = DivCeil(256, oneRepeatSize);
+    uint16_t repeatTimes = AscendC::DivCeil(256, oneRepeatSize);
 
     asc_vf_call<SqueezeVF<float>>(xAddr, yAddr, repeatTimes, oneRepeatSize);
     AscendC::SetFlag<AscendC::HardEvent::V_S>(EVENT_ID0);

@@ -1,6 +1,6 @@
 # Exp<a name="ZH-CN_TOPIC_0000001929810838"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:23:04.938Z pushedAt=2026-11-18T01:25:30.803Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:42:38.123Z pushedAt=2026-12-28T11:34:27.397Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Exp_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -62,19 +50,19 @@ __simd_callee__ inline void Exp(U& dstReg, U& srcReg, MaskReg& mask)
 
 | Parameter | Description |
 | --- | --- |
-| T | Operand data type. For supported data types, see [Data Types](#data-types). |
+| T | Operand data type. For supported data types, see [Data Types](#data-type). |
 | mode | Can be configured as a [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration value or a pointer to the ExpSpecificMode structure.<br>&bull; Configure MaskMergeMode: select the MERGING mode or the ZEROING mode.<br>&nbsp;&nbsp;&bull; In the ZEROING mode, elements not selected by the mask are set to zero in dstReg.<br>&nbsp;&nbsp;&bull; The MERGING mode is currently not supported.<br>&bull; Configure ExpSpecificMode, which is defined as follows:<br><code>enum class ExpAlgo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct ExpSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    ExpAlgo algo = ExpAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode: selects the MERGING mode or the ZEROING mode.<br>&bull; algo: selects the Exp algorithm and configures the Subnormal mode. For details, see [Key Features](#key-features).<br>&nbsp;&nbsp;&bull; ExpAlgo::INTRINSIC: default algorithm, with a maximum precision error of 1ulp. For half and float types, Subnormal handling is controlled by the compilation option --cce-ftz (default value: true).<br>&nbsp;&nbsp;&bull; ExpAlgo::PRECISION_1ULP_FTZ_TRUE: uses a single instruction for computation, with a maximum precision error of 1ulp.<br>&nbsp;&nbsp;&bull; ExpAlgo::PRECISION_1ULP_FTZ_FALSE: implemented through software emulation, supports Subnormal data computation, with a maximum precision error of 1ulp. |
-| U | RegTensor type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically inferred by the compiler and does not need to be specified by you. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
-## Data Types
+## Data Type
 
 The data types of the destination operand and the source operand must be consistent. Supported data types: half and float.
 
@@ -118,7 +106,7 @@ Because the computation behavior that preserves Subnormal is implemented through
 | 1.1754942107e-38 | -87.3365478515625 | 0 00000000 11111111111111111111111 | 1 10000101 01011101010110001010000 | float |
 | 1.401298464324817e-45 | -103.2789306640625 | 0 00000000 00000000000000000000001 | 1 10000101 10011101000111011010000 | float |
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

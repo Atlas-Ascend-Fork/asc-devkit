@@ -1,6 +1,6 @@
 # \_\_float2half\_rna\_sat
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T12:30:27.895Z pushedAt=2026-10-27T02:14:53.956Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:27:00.999Z pushedAt=2026-12-28T11:35:01.136Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,7 +61,7 @@ Returns the half-precision floating-point number converted from the input follow
 
 ## Constraints
 
-Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Controlling Saturation Behavior](../../data_type_conversion/overview.md#section1194916101549).
+Before using this API, set the CTRL\[60\] register to 0. Otherwise, the saturation mode does not take effect. For details about how to set it, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 In SIMT programming scenarios, the saturation mode of this API does not take effect because the CTRL register cannot be set.
 

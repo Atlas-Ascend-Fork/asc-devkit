@@ -34,13 +34,13 @@ This API provides formatted output for debugging AI CPU operator kernel function
 
 ## Required Header Files<a name="section78885814919"></a>
 
-```
+```cpp
 #include "aicpu_api.h"
 ```
 
 ## Prototype<a name="section2067518173415"></a>
 
-```
+```cpp
 void printf(const char* fmt, ...)
 ```
 
@@ -72,12 +72,12 @@ None
 
 ## Constraints<a name="section43265506459"></a>
 
--   This API can only be invoked through <<<...\>\>\> and is used in heterogeneous compilation scenarios.
--   This API does not support printing escape characters other than the newline character.
--   This API uses the Dump function. For all APIs that use the Dump function, the amount of data dumped in a single dump on each core must not exceed 1 MB. Developers must control the amount of content to be printed; otherwise, the content will not be printed.
--   When using this API, if compilation is performed with the bisheng command line, developers need to manually link the relevant static libraries. When compilation is performed with CMake, the framework automatically handles the linking, and no additional attention is required from developers. The specific compilation commands are as follows: link libaicpu\_api.a for the Device through --cce-aicpu-laicpu\_api, and specify the library path of libaicpu\_api.a through --cce-aicpu-L.
+- This API can only be invoked through <<<...\>\>\> and is used in heterogeneous compilation scenarios.
+- This API does not support printing escape characters other than the newline character.
+- This API uses the Dump function. For all APIs that use the Dump function, the amount of data dumped in a single dump on each core must not exceed 1 MB. Developers must control the amount of content to be printed; otherwise, the content will not be printed.
+- When using this API, if compilation is performed with the bisheng command line, developers need to manually link the relevant static libraries. When compilation is performed with CMake, the framework automatically handles the linking, and no additional attention is required from developers. The specific compilation commands are as follows: link libaicpu\_api.a for the Device through --cce-aicpu-laicpu\_api, and specify the library path of libaicpu\_api.a through --cce-aicpu-L.
 
-    ```
+    ```bash
     $bisheng -O2 foo.aicpu --cce-aicpu-L${INSTALL_DIR}/lib64/device/lib64 --cce-aicpu-laicpu_api -I${INSTALL_DIR}/asc/include/aicpu_api -c -o foo.aicpu.o
     ```
 
@@ -87,7 +87,7 @@ None
 
 In the implementation code on the operator kernel function (Kernel) side, call the printf API to print the relevant content where log information needs to be output. The sample is as follows:
 
-```
+```cpp
 #include "aicpu_api.h"
 
 // Integer printing:
@@ -105,7 +105,7 @@ AscendC::printf("TEST %p\n", c);
 
 The output when the program runs is as follows:
 
-```
+```text
 fmt string 291
 fmt string 3.140000
 TEST 0xdfffd6fddd1c

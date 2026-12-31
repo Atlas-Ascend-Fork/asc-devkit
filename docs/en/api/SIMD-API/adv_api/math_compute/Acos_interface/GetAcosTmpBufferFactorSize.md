@@ -1,22 +1,22 @@
 # GetAcosTmpBufferFactorSize
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T11:01:20.827Z pushedAt=2026-11-18T08:54:29.118Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:49:14.980Z pushedAt=2026-12-28T11:34:27.082Z nl=2 -->
 
 ## Description
 
-This API is used to obtain maxLiveNodeCount and extraBuf. Given a fixed space size, you can use maxLiveNodeCount and extraBuf to derive the maximum number of elements that can be computed in a single pass. maxLiveNodeCount indicates how many times the temporary space is the size of the space occupied by the data volume of a single computation; extraBuf indicates the size of the additional temporary space used.
+This API is used to obtain maxLiveNodeCount and extraBuffer. With a fixed space size, the maximum number of elements in a single calculation of the operator can be estimated based on maxLiveNodeCount and extraBuffer. maxLiveNodeCount indicates the multiple of the temporary space size to the space occupied by the data size of a single calculation; extraBuffer indicates the size of the additional temporary space used.
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the Acos API. You reserve a buffer of size currBuff for it, and use the GetAcosTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf. The maximum number of elements that can be computed in a single pass can then be derived as:
+- The operator implementation needs to call the Acos API. The developer reserves a space of currBuff size for it, and uses the GetAcosTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuffer. The maximum number of elements in a single calculation of the operator can be derived as follows:
 
-    **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
+    **currentShapeSize = \(currBuff - extraBuffer\) / maxLiveNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-order APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
+- The operator implementation needs to call two kernel function-side APIs **KernelIntf1** and **KernelIntf2**. Using the two sets of output values \(maxLiveNodeCount and extraBuffer\) from the two **GetXxxTmpBufferFactorSize** APIs (where Xxx is the two advanced APIs to be called) and the current temporary space, the maximum number of elements **currentShapeSize** that can be computed at a time is derived as follows:
 
-    **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
+    **currentShapeSize1 = \(currBuff - extraBuffer1\) / maxLiveNodeCount1 / typeSize**
 
-    **currentShapeSize2 = \(currBuff - extraBuf2\) / maxLiveNodeCount2 / typeSize**
+    **currentShapeSize2 = \(currBuff - extraBuffer2\) / maxLiveNodeCount2 / typeSize**
 
     **currentShapeSize = min\(currentShapeSize1, currentShapeSize2\)**
 
@@ -24,7 +24,7 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetAcosTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuffer)
 ```
 
@@ -50,8 +50,8 @@ When the currentShapeSize \* typeSize derived from maxLiveNodeCount and extraBuf
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
-uint32_t extraBuf = 0;
-AscendC::GetAcosTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuf);
+uint32_t extraBuffer = 0;
+AscendC::GetAcosTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuffer);
 ```

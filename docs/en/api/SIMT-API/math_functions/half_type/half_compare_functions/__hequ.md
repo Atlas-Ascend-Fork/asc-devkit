@@ -1,6 +1,6 @@
 # \_\_hequ
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T11:44:12.930Z pushedAt=2026-10-27T02:14:53.839Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:16:54.787Z pushedAt=2026-12-28T11:35:01.117Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,7 +41,7 @@ bool __hequ(half x, half y)
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Source operand. |
 | y | Input | Source operand. |
@@ -52,8 +52,8 @@ Result of comparing whether the input values are equal. The special values are a
 
 <table>
   <tr>
-    <th>x value</th>
-    <th>y value</th>
+    <th>x Value</th>
+    <th>y Value</th>
     <th>Return Value</th>
   </tr>
   <tr>
@@ -102,14 +102,13 @@ Result of comparing whether the input values are equal. The special values are a
   </tr>
 </table>
 
-
 ## Constraints
 
 None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -121,7 +120,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

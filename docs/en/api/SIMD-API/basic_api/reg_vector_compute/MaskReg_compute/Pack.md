@@ -1,6 +1,6 @@
 # Pack<a name="ZH-CN_TOPIC_0000001952378504"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:12:47.267Z pushedAt=2026-11-18T01:25:30.906Z nl=2 -->
+<!-- md-trans-meta sourceCommit=55cfc19d943d46dec12b308e9817d1abb044c366 translatedAt=2026-12-09T06:03:44.170Z pushedAt=2026-12-28T11:34:27.433Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/MaskReg_compute/Pack_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -45,7 +33,18 @@ The header file path is `"basic_api/reg_compute/kernel_reg_compute_maskreg_intf.
 
 Based on the selected low-bit mode or high-bit mode, extracts the even-numbered bits of the source operand src into the lower half or upper half of the destination operand dst.
 
-![Pack diagram](../../../../figures/reg_pack.png)
+> [!NOTE] Note
+>
+> - When `part` is `HighLowPart::LOWEST`, the high half of the destination operand is set to 0.
+> - When `part` is `HighLowPart::HIGHEST`, the low half of the destination operand is set to 0.
+
+**Figure 1** Pack low-bit mode schematic diagram
+
+![Pack low-bit mode schematic diagram](../../../../figures/svg/maskreg_pack_to_low.drawio.svg)
+
+**Figure 2** Pack high-bit mode schematic diagram
+
+![Pack high-bit mode schematic diagram](../../../../figures/svg/maskreg_pack_to_high.drawio.svg)
 
 ## Prototype<a name="section620mcpsimp"></a>
 

@@ -1,6 +1,6 @@
 # asc_sync_intra_arrive
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.507819+00:00 pushedAt=2026-11-16T02:10:57.689Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:33:12.345Z pushedAt=2026-12-29T08:12:46.184Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,28 +30,28 @@
 
 The header file path is `"c_api/sync/sync.h"`.
 
-This API is used in pair with [asc_sync_intra_wait](asc_sync_intra_wait.md) to synchronize the AIC and a single AIV within one AI Core (mode 4 of the [four inter-core synchronization modes](../overview.md#fig_sync_control_mode)). The principle of inter-core synchronization is as follows:
+This API is used in pairs with [asc_sync_intra_wait](asc_sync_intra_wait.md) to implement synchronization between the AIC and a single AIV within a single AI Core (mode 4 of the [four inter-core synchronization modes](../overview.md#fig_sync_control_mode)). The principle of inter-core synchronization is as follows:
 
 - Scenario where a single AIV waits for the AIC:
-  - After the AIC within one AI Core executes `asc_sync_intra_arrive`, it sends a notification to the scheduling module, which then increments the counter corresponding to the `sync_id` of the single AIV within that AI Core by 1.
-  - The paired `asc_sync_intra_wait` on the single AIV detects that the counter for the corresponding `sync_id` is not 0, unblocks, and decrements the counter by 1.
+  - After the AIC within a single AI Core executes `asc_sync_intra_arrive`, it sends a notification to the scheduling module, and then the scheduling module increases the counter of the `sync_id` corresponding to the single AIV within that AI Core by 1.
+  - The `asc_sync_intra_wait` paired on the single AIV detects that the counter of the corresponding `sync_id` is non-zero, releases the blocking, and decreases the counter by 1.
 - Scenario where the AIC waits for a single AIV:
-  - After a single AIV within one AI Core executes `asc_sync_intra_arrive`, it sends a notification to the scheduling module, which then increments the counter corresponding to the AIC's `sync_id` by 1.
-  - The paired `asc_sync_intra_wait` on the AIC detects that the counter for the corresponding `sync_id` is not 0, unblocks, and decrements the counter by 1.
+  - After the single AIV within a single AI Core executes `asc_sync_intra_arrive`, it sends a notification to the scheduling module, and then the scheduling module increases the counter of the `sync_id` corresponding to the AIC by 1.
+  - The `asc_sync_intra_wait` paired on the AIC detects that the counter of the corresponding `sync_id` is non-zero, releases the blocking, and decreases the counter by 1.
 
-Using Figure 1 as an example, this demonstrates synchronization between AIV0 and the AIC in 1 AI Core (AIV0-1 initiates asc_sync_intra_arrive).
+Figure 1 is used as an example to demonstrate the synchronization between AIV0 and the AIC in one AI Core (AIV0-1 initiates asc_sync_intra_arrive).
 
-After AIC 0 executes asc_sync_intra_wait, the counter for AIC 0 sync_id=0 is 0, and all subsequent instructions are blocked until 1 AIV completes asc_sync_intra_arrive.
+After AIC 0 executes asc_sync_intra_wait, the counter of sync_id=0 in AIC 0 is 0 at this point, and all subsequent instructions are blocked. They can only execute after one AIV finishes executing asc_sync_intra_arrive.
 
 - AIV 0-0 does not need to execute asc_sync_intra_arrive.
-- After all PIPE_MTE3 instructions of AIV 0-1 finish executing, asc_sync_intra_arrive takes effect. At this point, the scheduling module detects that 1 AIV has executed asc_sync_intra_arrive, so it increments the counter value of AIC 0 sync_id=0 to 1. When AIC 0 detects that the counter corresponding to sync_id=0 has become 1, the AIC 0 core is unblocked, continues executing subsequent PIPE_FIX instructions, and decrements the counter value by 1.
+- After all PIPE_MTE3 instructions of AIV 0-1 are executed, asc_sync_intra_arrive takes effect. At this point, the scheduling module detects that one AIV has finished executing asc_sync_intra_arrive, so it increases the counter value of sync_id=0 in AIC 0 to 1. AIC 0 detects that the counter of the corresponding sync_id=0 becomes 1, so AIC 0 is released from blocking, continues to execute the subsequent PIPE_FIX instructions, and decreases the counter value by 1.
 
-**Figure 1**  Timing diagram of intra-block synchronization (AIV executes asc_sync_intra_arrive)
-![](../../../../figures/single_ai_core_aic_single_aiv_sync_c_api.png "Timing diagram of intra-block synchronization (AIV executes asc_sync_intra_arrive)")
+**Figure 1**  Sequence diagram of intra-block synchronization (AIV performs asc_sync_intra_arrive)
+![](../../../../figures/single_ai_core_aic_single_aiv_sync_c_api.png "Sequence diagram of intra-block synchronization (AIV performs asc_sync_intra_arrive)")
 
-For details about how to use inter-core synchronization, see [Examples](#examples).
+For the specific usage of inter-core synchronization, refer to [Examples](#examples).
 
-For the specific execution principle of this synchronization mode, see the code snippet and accompanying timing diagram in [Synchronization Between AIC and a Single AIV in a Single AI Core (Mode 4)](key_features.md#single_ai_core_aic_single_aiv_sync).
+For the specific execution principle of this synchronization mode, refer to the code snippet and the accompanying sequence diagram in [Synchronization Between the AIC and a Single AIV in a Single AI Core (Mode 4)](key_features.md#single_ai_core_aic_single_aiv_sync).
 
 ## Prototype
 
@@ -62,12 +62,12 @@ __aicore__ inline void asc_sync_intra_arrive(pipe_t pipe,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :---  | :--- | :--- |
-| pipe | Input | Identifies the pipeline on which the preceding instruction must complete before a notification is allowed to be sent to the scheduling module.<br>The parameter type is the `pipe_t` enumeration. For the meaning of each enumeration value, see [Hardware pipeline type](../overview.md#hardware-pipeline-type).<br>For the `pipe` values supported by AIC and AIV, see [Constraints](#supported_pipe_combinations). |
-| sync_id | Input | Marker for inter-core synchronization, used to identify the same group of synchronization signals. Each `sync_id` has its own independent 4-bit counter. One AI Core consists of 1 AIC and 2 AIVs. The AIC side has 32 `sync_id` values (0 to 31), and each AIV side has 16 `sync_id` values (0 to 15).<br>For the correspondence between the `sync_id` values of `asc_sync_intra_arrive` and `asc_sync_intra_wait` during synchronization, see [Constraints](#constraints). |
+| pipe | Input | Identifies the pipeline whose preceding instructions must be completed before a notification is allowed to be sent to the scheduling module.<br>The parameter type is the `pipe_t` enumeration. For the meaning of each enumeration value, refer to [Hardware Pipeline Types](../overview.md#hardware-pipeline-types).<br>For the `pipe` values supported by the AIC and AIV, refer to [Constraints](#supported_pipe_combinations). |
+| sync_id | Input | Marker for inter-core synchronization, used to identify the same group of synchronization signals. Each `sync_id` has its own independent 4-bit counter. One AI Core consists of one AIC and two AIVs. The AIC side has 32 `sync_id` values (0 to 31), and each AIV side has 16 `sync_id` values (0 to 15).<br>For the `sync_id` mapping relationship between `asc_sync_intra_arrive` and `asc_sync_intra_wait` during synchronization, refer to [Constraints](#constraints). |
 
 ## Return Value
 
@@ -79,34 +79,34 @@ PIPE_S
 
 ## Constraints
 
-- The kernel function that calls this API cannot use the `__cube__` or `__vector__` [function execution space qualifier](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#function-execution-space-qualifiers). When these two function execution space qualifiers are used, the hardware does not enable the scheduling module, and inter-core synchronization cannot be performed normally. For the `asc_sync_intra_arrive` and `asc_sync_intra_wait` API pair, the supported function execution space qualifier is `__mix__(1, 2)`.
-- For the `asc_sync_intra_arrive` API, the passed `pipe` parameter **takes effect**. The supported `pipe` values of AIC and AIV are shown in [Table 2](#aic_aiv_supported_pipe).<a id="supported_pipe_combinations"></a>
+- The kernel function that calls this API cannot use the `__cube__` or `__vector__` [function execution space qualifier](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#function-execution-space-qualifiers). When these two function execution space qualifiers are used, the hardware does not enable the scheduling module, and inter-core synchronization cannot be performed normally. For the pair of APIs `asc_sync_intra_arrive` and `asc_sync_intra_wait`, the supported function execution space qualifier is `__mix__(1, 2)`.
+- For the `asc_sync_intra_arrive` API, the passed-in `pipe` parameter **takes effect**. The `pipe` values supported by the AIC and AIV are shown in [Table 2](#aic_aiv_supported_pipe).<a id="supported_pipe_combinations"></a>
 
-  **Table 2**  Supported `pipe` values of AIC and AIV<a id="aic_aiv_supported_pipe"></a>
+  **Table 2** `pipe` values supported by the AIC and AIV<a id="aic_aiv_supported_pipe"></a>
 
   | Core Type | Supported pipe Values |
   | :--- | :--- |
   | AIC | `PIPE_S`, `PIPE_M`, `PIPE_MTE1`, `PIPE_MTE2`, `PIPE_FIX` |
   | AIV | `PIPE_S`, `PIPE_MTE2`, `PIPE_MTE3`, `PIPE_V` |
 
-- Unlike other inter-core synchronization modes, when this API is paired with `asc_sync_intra_wait`, it **does not require** the `sync_id` passed to `arrive` and `wait` to be the same. Instead, the two must conform to the following cross-core ID mapping relationship; otherwise, undefined behavior occurs.<a id="sync_id_mapping"></a>
-    - The `sync_id` values 0 to 15 of the `asc_sync_intra_arrive` API called in AIV0 correspond to the `sync_id` values 0 to 15 of the `asc_sync_intra_wait` API called in AIC, respectively.
-    - The `sync_id` values 0 to 15 of the `asc_sync_intra_arrive` API called in AIV1 correspond to the `sync_id` values 16 to 31 of the `asc_sync_intra_wait` API called in AIC, respectively.
-    - The `sync_id` values 0 to 15 of the `asc_sync_intra_arrive` API called in AIC correspond to the `sync_id` values 0 to 15 of the `asc_sync_intra_wait` API called in AIV0, respectively.
-    - The `sync_id` values 16 to 31 of the `asc_sync_intra_arrive` API called in AIC correspond to the `sync_id` values 0 to 15 of the `asc_sync_intra_wait` API called in AIV1, respectively.
-- Each counter can be incremented up to 15 consecutive times (at which point the counter value is 15). The counter value must not exceed 15; otherwise, an exception is triggered.
-- This API does not block subsequent instructions in the `pipe` pipeline.
-- The value range of `sync_id` on AIC is [0, 31]. Values outside this range are truncated by bit width to the lower 5 bits (for example, when syncId=32, the truncated value is 0; when syncId=33, the truncated value is 1).
-- The value range of `sync_id` on AIV is [0, 15]. Values outside this range are truncated by bit width to the lower 4 bits (for example, when syncId=16, the truncated value is 0; when syncId=17, the truncated value is 1).
+- Unlike other inter-core synchronization modes, when this API is used in pairs with `asc_sync_intra_wait`, it is **not required** that the `sync_id` passed in by `arrive` and `wait` be the same. Instead, the two must conform to the following cross-core ID mapping relationship; otherwise, undefined behavior occurs.<a id="sync_id_mapping"></a>
+  - The `sync_id` value of the `asc_sync_intra_arrive` API called in AIV0 ranges from 0 to 15, corresponding respectively to the `sync_id` values 0 to 15 of the `asc_sync_intra_wait` API called in the AIC.
+  - The `sync_id` value of the `asc_sync_intra_arrive` API called in AIV1 ranges from 0 to 15, corresponding respectively to the `sync_id` values 16 to 31 of the `asc_sync_intra_wait` API called in the AIC.
+  - The `sync_id` value of the `asc_sync_intra_arrive` API called in the AIC ranges from 0 to 15, corresponding respectively to the `sync_id` values 0 to 15 of the `asc_sync_intra_wait` API called in AIV0.
+  - The `sync_id` value of the `asc_sync_intra_arrive` API called in the AIC ranges from 16 to 31, corresponding respectively to the `sync_id` values 0 to 15 of the `asc_sync_intra_wait` API called in AIV1.
+- Each counter can be incremented consecutively up to 15 times (at this point the counter value is 15). The counter value must not exceed 15; otherwise, an exception is triggered.
+- This API does not block the subsequent instructions in the `pipe` pipeline.
+- The `sync_id` value range of the AIC is [0, 31]. Out-of-range values are truncated to the low 5 bits according to the bit width (for example, when syncId=32, the value after truncation is 0; when syncId=33, the value after truncation is 1).
+- The `sync_id` value range of the AIV is [0, 15]. Out-of-range values are truncated to the low 4 bits according to the bit width (for example, when syncId=16, the value after truncation is 0; when syncId=17, the value after truncation is 1).
 
 ## Examples
 
-This example demonstrates that AIC can start execution only after AIV0 finishes data movement.
+This example demonstrates that the AIC can only start executing after AIV0 finishes moving the data.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping relationship between specific products and NPU architectures, refer to [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -129,12 +129,12 @@ constexpr uint32_t OUTPUT_BYTES = MATRIX_ELEMENTS * sizeof(float);
 constexpr uint64_t SYNC_ID = 8;
 
 /*
- * This example shows:
- * - Use __mix__(1, 2) to identify the kernel function. The kernel function starts 1 AI Core, which contains 1 AIC and 2 AIVs.
- * - AIV0 moves the matrix from GM to UB.
- * - AIV0 can execute asc_sync_intra_arrive to send a notification to the scheduling module only after finishing its transfer of the matrix from UB to L1 Buffer (PIPE_MTE3).
- * - asc_sync_intra_wait blocks the operation of moving data from L1 Buffer to L0A Buffer and L0B Buffer (PIPE_MTE1) in AIC until AIV0 has executed asc_sync_intra_arrive.
- * - Use asc_get_sub_block_id to distinguish different AIVs. Only AIV0 participates in this synchronization; AIV1 does not participate in this synchronization.
+ * Description of this example:
+ * - Use __mix__(1, 2) to identify the kernel function, which launches one AI Core containing one AIC and two AIVs.
+ * - AIV0 moves the cube from GM to UB.
+ * - Only after the operation of moving the cube from UB to the L1 Buffer (PIPE_MTE3) is completed can AIV0 execute asc_sync_intra_arrive to send a notification to the scheduling module.
+ * - The operation of moving data from the L1 Buffer to the L0A Buffer and L0B Buffer (PIPE_MTE1) in the AIC is blocked by asc_sync_intra_wait and can only execute after AIV0 executes asc_sync_intra_arrive.
+ * - Distinguish different AIVs through asc_get_sub_block_id. Only AIV0 participates in this synchronization.
  */
 __global__ __mix__(1, 2) void asc_sync_intra_kernel(__gm__ half* input, __gm__ float* output)
 {

@@ -1,6 +1,6 @@
 # DataCopy (Sliced Data Movement Between GM and UB)<a name="ZH-CN_TOPIC_0000002568770166"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T08:00:35.920Z pushedAt=2026-11-18T01:25:07.107Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:54:00.259Z pushedAt=2026-12-29T08:12:45.993Z nl=2 -->
 
 ## Applicable Products<a name="zh-cn_topic_0000002565968945_section796754519912"></a>
 
@@ -36,12 +36,18 @@ This API is a software simulation API designed for ease of use. It supports slic
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id8 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id8 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id8 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id8 -->
+
+<!-- npu="950" id30 -->
+For Ascend 950PR&950DT products, slice data movement between GM and UB supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When host memory is accessed through PCIe, the L2 Cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) is ignored.
+
+When writing to host memory accessed through PCIe via the UB -> GM path, only normal writes are supported, and atomic writes are not supported. Therefore, this API cannot be used together with data movement atomic operation APIs (such as [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md), and [SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)).
+<!-- end id30 -->
 
 ## Prototype<a name="zh-cn_topic_0000002565968945_section82039854412"></a>
 
@@ -59,12 +65,12 @@ The specific supported data paths are (represented by [logical position TPositio
     __aicore__ inline void DataCopy(const GlobalTensor<T> &dst, const LocalTensor<T> &src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
-> [!NOTE]Note 
+> [!NOTE] Note 
 > For the data types supported by each prototype, please refer to [Data Type](#zh-cn_topic_0000002565968945_section4219135304818).
 
 ## Parameter Description<a name="zh-cn_topic_0000002565968945_section16128134420472"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -87,7 +93,7 @@ The specific supported data paths are (represented by [logical position TPositio
 | startIndex | Start element position of the slice. The data type is uint32_t, and the unit is the number of elements. |
 | endIndex | End element position of the slice. The data type is uint32_t, and the unit is the number of elements. |
 | stride | Number of interval elements of the slice. The data type is uint32_t. |
-| burstLen | Horizontal slice, the length of each slice of data. It takes effect only when dimValue = 1. When the dimension exceeds 1, it must be configured as 1, and other values are not supported. The data type is uint32_t, and the unit is datablock (32B).<br>For example, the List of srcSliceInfo is {{16, 70, 7, 3, 87},  {0, 2, 1, 1, 3}}. {16, 70, 7, 3, 87} indicates the slice information of the first dimension. When burstLen is set to 3, it indicates that the size of one slice data segment is 3 datablocks. {0, 2, 1, 1, 3} is the slice information of the second dimension, and burstLen can only be set to 1. |
+| burstLen | Length of each data slice in the horizontal slice. It takes effect when dimValue=1. When dimValue>1, only the burstLen of the first dimension in the slice information array can be configured, and the burstLen of the remaining dimensions must be configured as 1. The data type is uint32_t, and the unit is datablock (32B).<br>For example, the List of srcSliceInfo is {{16, 70, 7, 3, 87}, {0, 2, 1, 1, 3}}, where {16, 70, 7, 3, 87} indicates the slice information of the first dimension. When burstLen is set to 3, the size of one slice data segment is 3 datablocks. {0, 2, 1, 1, 3} is the slice information of the second dimension, and its burstLen can only be set to 1. |
 | shapeValue | Original length of the current dimension. The data type is uint32_t, and the unit is the number of elements. |
 
 As shown in [Figure 1](#fig1196816115710), taking the float data type as an example, the slice transfer API can select four discontinuous horizontal slices from the source operand with a shape of 3\*87 and transfer them to the destination operand. The following analyzes the SliceInfo structure parameters with reference to the figure:
@@ -97,54 +103,54 @@ As shown in [Figure 1](#fig1196816115710), taking the float data type as an exam
 
 - dimValue is 2, indicating that the operand has 2 dimensions.
 - srcSliceInfo is {{16, 70, 7, 3, 87},  {0, 2, 1, 1, 3}}
-    - {16, 70, 7, 3, 87} is configured for a single row, that is, from the one-dimensional perspective, and each element represents a number:
+  - {16, 70, 7, 3, 87} is configured for a single row, that is, from the one-dimensional perspective, and each element represents a number:
 
-        **startIndex** = 16, indicating that the valid data segment starts from the 16th element;
+      **startIndex** = 16, indicating that the valid data segment starts from the 16th element;
 
-        **endIndex** = 70, indicating that the valid data segment ends at the 70th element;
+      **endIndex** = 70, indicating that the valid data segment ends at the 70th element;
 
-        **stride** = 7, in number of elements, indicating the number of elements between two adjacent slice data segments, which is a gap of seven 0s;
+      **stride** = 7, in number of elements, indicating the number of elements between two adjacent slice data segments, which is a gap of seven 0s;
 
-        **burstLen** = 3, in 32B, indicating that within this valid data segment, the size of one slice data segment is three datablocks;
+      **burstLen** = 3, in 32B, indicating that within this valid data segment, the size of one slice data segment is three datablocks;
 
-        **shapeValue** = 87, indicating the length of a single row, in number of elements, that is, 8 \* 10 + 7 = 87 elements.
+      **shapeValue** = 87, indicating the length of a single row, in number of elements, that is, 8 \* 10 + 7 = 87 elements.
 
-    - {0, 2, 1, 1, 3} is for multiple rows, that is, configured from a two-dimensional perspective, where each element represents one row:
+  - {0, 2, 1, 1, 3} is for multiple rows, that is, configured from a two-dimensional perspective, where each element represents one row:
 
-        **startIndex** = 0, indicating that the valid data segment starts from row 0;
+      **startIndex** = 0, indicating that the valid data segment starts from row 0;
 
-        **endIndex** = 2, indicating that the valid data segment ends at row 2;
+      **endIndex** = 2, indicating that the valid data segment ends at row 2;
 
-        **stride** = 1, indicating that the interval between two adjacent slice data segments is one row;
+      **stride** = 1, indicating that the interval between two adjacent slice data segments is one row;
 
-        **burstLen** = 1, which must be set to 1 when dimValue \> 1;
+      **burstLen** = 1, which must be set to 1 when dimValue \> 1;
 
-        **shapeValue** = 3, indicating there are 3 rows in total.
+      **shapeValue** = 3, indicating there are 3 rows in total.
 
 - dstSliceInfo is {{0, 47, 0, 3, 48}, {0, 1, 0, 1, 2}}
-    - {0, 47, 0, 3, 48} is for a single row, that is, configured from a one-dimensional perspective, where each element represents a number:
+  - {0, 47, 0, 3, 48} is for a single row, that is, configured from a one-dimensional perspective, where each element represents a number:
 
-        **startIndex** = 0, indicating the valid data segment starts from element 0;
+      **startIndex** = 0, indicating the valid data segment starts from element 0;
 
-        **endIndex** = 47, indicating the valid data segment ends at element 47;
+      **endIndex** = 47, indicating the valid data segment ends at element 47;
 
-        **stride** = 0, in number of elements, indicating the number of elements between two adjacent slice data segments; 0 means there is no gap between the two slice data segments;
+      **stride** = 0, in number of elements, indicating the number of elements between two adjacent slice data segments; 0 means there is no gap between the two slice data segments;
 
-        **burstLen** = 3, in 32B, indicating that within this valid data segment, the size of one slice data segment is three datablocks;
+      **burstLen** = 3, in 32B, indicating that within this valid data segment, the size of one slice data segment is three datablocks;
 
-        **shapeValue** = 48, indicating the length of a single row, in number of elements, that is, 8 × 6 = 48 elements.
+      **shapeValue** = 48, indicating the length of a single row, in number of elements, that is, 8 × 6 = 48 elements.
 
-    - {0, 1, 0, 1, 2} is for multiple rows, that is, configured from a two-dimensional perspective, where each element represents one row:
+  - {0, 1, 0, 1, 2} is for multiple rows, that is, configured from a two-dimensional perspective, where each element represents one row:
 
-        **startIndex** = 0, indicating the valid data segment starts from row 0;
+      **startIndex** = 0, indicating the valid data segment starts from row 0;
 
-        **endIndex** = 1, indicating that the valid data segment ends at row 1;
+      **endIndex** = 1, indicating that the valid data segment ends at row 1;
 
-        **stride** = 0, indicating that there is no interval between two adjacent slice data segments;
+      **stride** = 0, indicating that there is no interval between two adjacent slice data segments;
 
-        **burstLen** = 1, which must be set to 1 when dimValue \> 1;
+      **burstLen** = 1, which must be set to 1 when dimValue \> 1;
 
-        **shapeValue** = 2, indicating that there are 2 rows in total.
+      **shapeValue** = 2, indicating that there are 2 rows in total.
 
 ## Data Type<a name="zh-cn_topic_0000002565968945_section4219135304818"></a>
 
@@ -191,13 +197,15 @@ None
 $
 endIndex - startIndex + 1 = (N - 1) \times stride + N \times burstLen \times \frac{32}{sizeof(T)}, \quad N \in positive integer
 $
+
 - The values of the startIndex, endIndex, and shapeValue member variables of the SliceInfo structure must satisfy:
 
 $$
 startIndex < endIndex \le shapeValue
 $$
+
 - The size of the SliceInfo structure array in slice data transfer must be consistent with dimValue and must not exceed 8.
-- In slice data transfer, the size of the srcSliceInfo structure array must be consistent with the size of the dstSliceInfo structure array, and the burstLen in the two structures must be equal (srcSliceInfo\[i\].burstLen = dstSliceInfo\[i\].burstLen).
+- In slice data movement, the size of the srcSliceInfo structure array and the size of the dstSliceInfo structure array need to remain consistent, and the burstLen in the two structures need to be equal (srcSliceInfo\[i\].burstLen = dstSliceInfo\[i\].burstLen).
 - Slice data transfer has certain requirements on parameters. You are advised to refer to the examples, verify the simulation results on the CPU, and then execute the transfer on the NPU side.
 
 ## Examples<a name="zh-cn_topic_0000002565968945_section088124295117"></a>

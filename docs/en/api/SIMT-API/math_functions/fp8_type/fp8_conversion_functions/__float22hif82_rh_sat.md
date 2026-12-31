@@ -1,6 +1,6 @@
 # \_\_float22hif82\_rh\_sat
 
-<!-- md-trans-meta sourceCommit=59c3a526dd351fa43a267dc7a2d150dfa30a63e6 translatedAt=2026-10-26T08:46:13.507Z pushedAt=2026-10-26T11:03:37.444Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:12:53.844Z pushedAt=2026-12-28T11:35:01.106Z nl=2 -->
 
 ## Applicable Products
 
@@ -58,13 +58,13 @@ Returns hifloat8x2\_t data converted from the two input components following the
 
 ## Constraints
 
-Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Controlling Saturation Behavior](../../data_type_conversion/overview.md#section1194916101549).
+Before using this API, set the CTRL\[60\] register to 0; otherwise, saturation mode does not take effect. For details about how to set it, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 This API is not supported in SIMT programming scenarios.
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp8.h"

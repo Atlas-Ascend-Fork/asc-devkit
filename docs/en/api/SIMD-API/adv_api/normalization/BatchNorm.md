@@ -1,6 +1,6 @@
 # BatchNorm
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:31:52.752Z pushedAt=2026-11-18T11:07:26.795Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:33:28.524Z pushedAt=2026-12-28T11:34:27.179Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,32 +27,32 @@
 
 ## Description
 
-BatchNorm normalizes the input of each layer so that the distribution of each layer is as consistent as possible, thereby accelerating the training process and improving the generalization capability of the model (effectively mitigating vanishing and exploding gradients). The basic idea is to normalize each feature of the input across the batch dimension for the samples in each batch. Specifically, for the input feature x, the computation of BatchNorm can be expressed as follows:
+BatchNorm normalizes the input of each layer so that the distribution of each layer is as consistent as possible, thereby accelerating the training process and improving the generalization capability of the model (effectively reducing gradient vanishing and gradient explosion). The basic idea is that for each sample in a batch, normalization is performed on each input feature on the batch dimension. Specifically, for the input feature x, the computation process of BatchNorm can be expressed as:
 
-1.  For the input feature x, compute the mean μ and variance σ across the batch dimension:
+1. For the input feature x, compute the mean μ and variance σ across the batch dimension:
 
     ![](../../../figures/formulaimage_0000001819896105.png)
 
-2.  For each feature i, normalize the input feature x:
+2. For each feature i, normalize the input feature x:
 
     ![](../../../figures/formulaimage_0000001819898557.png)
 
-3.  Scale and shift the normalized features:
+3. Scale and shift the normalized features:
 
     ![](../../../figures/formulaimage_0000001773144218.png)
 
 ## Prototype
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void BatchNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamm, const LocalTensor<T>& beta, const T epsilon, BatchNormTiling& tiling)
     ```
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void BatchNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamm, const LocalTensor<T>& beta, const LocalTensor<uint8_t>& sharedTmpBuffer, const T epsilon, BatchNormTiling& tiling)
     ```
@@ -87,19 +87,19 @@ None
 
 ## Constraints
 
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   Currently, only ND-format input is supported. Other formats are not supported.
--   The S\*H of the input data must meet the 32B alignment requirement.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- Currently, only ND-format input is supported. Other formats are not supported.
+- The S\*H of the input data must meet the 32B alignment requirement.
 
 <!-- npu="950" id7 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id7 -->
 
 ## Examples
 
-```
+```cpp
 // outputLocal: Tensor that stores the BatchNorm computation result.
 // meanLocal: Tensor that stores the computed mean.
 // varianceLocal: Tensor that stores the computed variance.
@@ -115,7 +115,7 @@ AscendC::BatchNorm<dataType, isReuseSource, isBasicBlock>(
 
 The example result is as follows:
 
-```
+```text
 Input data (inputXLocal, shape: [8, 4, 2]):
 [  0  1  2  3  4  5  6  7
    8  9 10 11 12 13 14 15

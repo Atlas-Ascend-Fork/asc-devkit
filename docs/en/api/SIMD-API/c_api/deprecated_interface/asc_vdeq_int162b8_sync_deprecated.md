@@ -1,6 +1,6 @@
 # asc_vdeq_int162b8_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:22:38.958Z pushedAt=2026-11-18T03:12:16.705Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:25:32.960Z pushedAt=2026-12-28T11:33:30.800Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_vdeq_int162b8_h_sync` and `asc_vdeq_int162b8_l_sync` interfaces are deprecated. Use the [corresponding non-sync interfaces](../vector_compute/vector_fused/asc_vdeq_int162b8.md) together with the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_vdeq_int162b8_h_sync` and `asc_vdeq_int162b8_l_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_vdeq_int162b8.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts int16_t data to int8_t or uint8_t, and stores the data in the upper half or lower half of each DataBlock. Before using this interface, call asc_set_deq_scale to set the quantization parameters.
+Converts int16_t data to int8_t or uint8_t and stores the data in the upper half block or lower half block of each DataBlock. Before using this API, call asc_set_deq_scale to set the quantization parameters.
 
-- asc_vdeq_int162b8_h: Stores the data in the upper half of each DataBlock.
-- asc_vdeq_int162b8_l: Stores the data in the lower half of each DataBlock.
+- asc_vdeq_int162b8_h: Stores the data in the upper half block of each DataBlock.
+- asc_vdeq_int162b8_l: Stores the data in the lower half block of each DataBlock.
 The calculation formula is as follows:
 
 $$
@@ -57,11 +57,11 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -73,13 +73,13 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst and src must be 32-byte aligned.
+- The start addresses of dst and src require 32-byte alignment.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-// total_length indicates the data length involved in the computation.
+// total_length indicates the data length participating in calculation.
 constexpr uint32_t total_length = 32;
 __ubuf__ int8_t dst[total_length];
 __ubuf__ int16_t src[total_length];

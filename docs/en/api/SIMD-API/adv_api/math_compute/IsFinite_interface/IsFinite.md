@@ -1,6 +1,6 @@
 # IsFinite
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:11:56.157Z pushedAt=2026-11-18T08:54:29.462Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-12-09T03:13:06.928Z pushedAt=2026-12-28T11:34:27.133Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,17 +33,17 @@ Determines, element by element, whether the input floating-point number is neith
 
 ![](../../../../figures/formulaimage_0000002218496437.png)
 
--   When the output is a floating-point type:
+- When the output is a floating-point type:
 
     ![](../../../../figures/formulaimage_0000002224017961.png)
 
--   When the output is of the bool type:
+- When the output is of the bool type:
 
     ![](../../../../figures/formulaimage_0000002224061861.png)
 
 ## Prototype
 
-```
+```cpp
 template<typename T, typename U>
 __aicore__ inline void IsFinite(const LocalTensor<U>& dst, const LocalTensor<T>& src, uint32_t calCount)
 ```
@@ -82,14 +82,14 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
 
 ## Examples
 
 For the complete operator example, see [IsFinite Operator Examples](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/isfinite).
 
-```
+```cpp
 // dstLocal: Tensor that stores the IsFinite computation result.
 // srcLocal: Tensor that stores the input for the IsFinite computation.
 // The number of elements involved in the computation is 8.
@@ -98,7 +98,7 @@ AscendC::IsFinite(dstLocal, srcLocal, 8);
 
 The result is as follows:
 
-```
+```text
 The input data type is float, and the output data type is bool.
 Input data (src):
 [1.0,+inf,3.0,4.0,nan,6.0,-inf,8.0]

@@ -8,7 +8,7 @@ This parameter is a reserved parameter. Keep it at the fixed value "False".
 
 ## Prototype<a name="zh-cn_topic_0000001549507408_zh-cn_topic_0000001576923281_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICPUDef &FlagPartial(bool flag)
 ```
 
@@ -40,4 +40,3 @@ OpAICPUDef operator definition. For details about OpAICPUDef, see [OpAICPUDef](O
 ## Constraints<a name="zh-cn_topic_0000001549507408_zh-cn_topic_0000001576923281_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

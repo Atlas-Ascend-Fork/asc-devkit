@@ -1,6 +1,6 @@
 # asc_half2float (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:24:17.351Z pushedAt=2026-11-18T03:12:16.521Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:43:25.561Z pushedAt=2026-12-28T11:33:30.719Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,24 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype that controls the source operand read position through the interface suffix (including only the three parameters: source operand, destination operand, and mask register) is deprecated. Use the explicit position parameter overload of [asc_half2float](../reg_compute/reg_convert/asc_half2float.md) instead.**
+**The prototype of this API, which controls the source operand read position via the API suffix (including only the three parameters: source operand, destination operand, and mask register), is deprecated. Use the explicit position parameter overload of [asc_half2float](../reg_compute/reg_convert/asc_half2float.md) instead.**
 
-Converts each `half` type element in `src` that participates in the computation to `float` type according to `mask`, and writes the result to `dst`. Because the bit width ratio of the source operand to the destination operand type is 1:2, when reading data, a `VL`-sized data block must be divided into two parts. Based on the interface suffix, select to read the even-indexed or odd-indexed positions of `src`. The pseudocode is as follows:
+Converts each `half` type element in `src` that participates in calculation to the `float` type according to `mask`, and writes the result to `dst`. Because the type bit width ratio of the source operand to the destination operand is 1:2, data of one `VL` size must be divided into two parts when reading. The API suffix determines whether to read the position with an even index or the position with an odd index in `src`. The pseudocode is as follows:
 
 ```python
 def asc_half2float(dst, src, mask):
     for i in range(64):
         if mask[2 * i]:
-            dst[i] = float(src[2 * i])   # half -> float, read even index
+            dst[i] = float(src[2 * i])   # half -> float, read the even index.
         else:
             dst[i] = 0
 
 def asc_half2float_v2(dst, src, mask):
     for i in range(64):
         if mask[2 * i + 1]:
-            dst[i] = float(src[2 * i + 1])  # half -> float, read odd index
+            dst[i] = float(src[2 * i + 1])  # half -> float, read the odd index.
         else:
             dst[i] = 0
 ```
@@ -64,20 +64,20 @@ During migration, remove the position suffix from the function name and pass the
 ## Prototype
 
 ```c
-// Placeholder form
+// Placeholder form.
 __simd_callee__ inline void asc_half2float<position_mode>(vector_float& dst,
                                                           vector_half src,
                                                           vector_bool mask)
 ```
 
-**The placeholders are described as follows:**
+**The placeholder is described as follows:**
 
-- `<position_mode>` indicates the position from which `src` is read. When it is empty, the result reads the even-index positions of `src`; when its value is `_v2`, the result reads the odd-index positions of `src`.
+- `<position_mode>` indicates the position read from `src`. When it is empty, the result reads the even index position of `src`; when its value is `_v2`, the result reads the odd index position of `src`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Read the even-index positions of src
+// Read the position with an even index in src.
 __simd_callee__ inline void asc_half2float(vector_float& dst,
                                            vector_half src,
                                            vector_bool mask)
@@ -85,13 +85,13 @@ __simd_callee__ inline void asc_half2float(vector_float& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst  | Output      | Destination operand (vector data register). |
 | src  | Input      | Source operand (vector data register). |
-| mask | Input      | Mask register, used to control whether each element participates in the computation. When the bit in `mask` corresponding to an element is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask | Input      | Mask register, used to control whether each element participates in calculation. When the bit corresponding to an element in `mask` is 1, the element participates in calculation; when it is 0, the element does not participate in calculation. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -101,10 +101,10 @@ None
 
 ## Constraints
 
-- The function prototype that outputs the result through a reference parameter returns directly when called on a non-AIV.
-- This interface is called inside a Vector Function (a function marked with `__simd_vf__`).
-- `mask` must be assigned in advance through the mask setting interface before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect positions of valid elements.
-- When the mask bit of `mask` is 0, the corresponding element of `dst` is set to 0.
+- The function prototype that outputs the result via a reference parameter returns directly when called on a non-AIV.
+- This API must be called within a Vector Function (a function marked with `__simd_vf__`).
+- `mask` must be assigned a value in advance via the mask setting API before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect valid element positions.
+- When the mask bit of `mask` is 0, the corresponding element in `dst` is set to 0.
 
 ## Examples
 
@@ -113,6 +113,6 @@ vector_float dst;
 vector_half src;
 vector_bool mask;
 mask = asc_create_mask_b16(PAT_ALL);
-asc_half2float(dst, src, mask);     // Read the positions where the src index is even
-asc_half2float_v2(dst, src, mask);  // Read the positions where the src index is odd
+asc_half2float(dst, src, mask);     // Read the position with an even index in src.
+asc_half2float_v2(dst, src, mask);  // Read the position with an odd index in src.
 ```

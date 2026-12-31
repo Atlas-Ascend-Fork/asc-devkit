@@ -1,6 +1,6 @@
 # Silu
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:16:13.734Z pushedAt=2026-11-18T11:07:26.413Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T01:23:32.962Z pushedAt=2026-12-28T11:34:26.978Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- KirinX90 products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/Silu_interface/Silu_res.md#id1 -->
 
 ## Description
@@ -41,7 +35,7 @@ Performs the Silu operation element-wise. The computation formula is as follows:
 
 ## Prototype
 
-```
+```cpp
 template <typename T, bool isReuseSource = false>
 __aicore__ inline void Silu(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, uint32_t dataSize)
 ```
@@ -69,19 +63,19 @@ None
 
 ## Constraints
 
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Currently, only ND-format input is supported. Other formats are not supported.
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Currently, only ND-format input is supported. Other formats are not supported.
 
 <!-- npu="950" id9 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id9 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the Silu computation result.
 // srcLocal: Tensor that stores the Silu computation input.
 
@@ -91,7 +85,7 @@ AscendC::Silu(dstLocal, srcLocal, 512);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [-100.    -50.    -20.    -10.     -5.     -4.     -3.     -2.
    -1.     -0.5    -0.4    -0.3    -0.2    -0.1    -0.01    0.

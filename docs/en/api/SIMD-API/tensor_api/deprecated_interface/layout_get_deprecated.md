@@ -1,6 +1,6 @@
 # layout::Get (Deprecated)
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-10-27T02:13:56.825Z pushedAt=2026-10-27T13:03:35.276Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2f67e0e1aad09a0c5f4832af544bd76a1660dd80 translatedAt=2026-12-09T01:12:29.084Z pushedAt=2026-12-28T11:35:00.967Z nl=2 -->
 
 ## Applicable Products
 
@@ -54,7 +54,7 @@ __aicore__ inline constexpr decltype(auto) Get() const;
 
 ## Return Value
 
-Returns a reference to the element or substructure at the specified position; the const overload returns a constant reference.
+Returns the element or substructure at the specified position.
 
 ## Pipeline Type
 
@@ -64,13 +64,13 @@ None
 
 `I...` must be a valid index in Layout and its nested tuples.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"
 
 using namespace asc::te;
 
-auto& old_value = layout.Get<0, 1>();       // Deprecated API.
-auto& new_value = layout.get<0, 1>();       // Substitute API.
+auto old_value = layout.Get<0, 1>();       // Deprecated syntax.
+auto new_value = layout.get<0, 1>();       // Replacement syntax.
 ```

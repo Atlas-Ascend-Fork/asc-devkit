@@ -1,6 +1,6 @@
 # SetUserDefInfo
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:56:42.018Z pushedAt=2026-11-18T04:54:18.976Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:22:00.615Z pushedAt=2026-12-28T11:34:27.043Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetUserDefInfo_res.md#id1 -->
 
 ## Description
@@ -34,7 +31,7 @@ When the template parameter [MatmulCallBackFunc](MatmulCallBackFunc.md) (custom 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetUserDefInfo(const uint64_t tilingPtr)
 ```
 
@@ -52,12 +49,12 @@ None
 
 ## Constraints
 
--   If the callback function needs to use the **tilingPtr** parameter, this API must be called; if the callback function does not use the **tilingPtr** parameter, there is no need to call this API.
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- If the callback function needs to use the **tilingPtr** parameter, this API must be called; if the callback function does not use the **tilingPtr** parameter, there is no need to call this API.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
 
 ## Examples
 
-```
+```cpp
 // User-defined callback function.
 void DataCopyOut(
     const __gm__ void* gm, const LocalTensor<int8_t>& co1Local, const void* dataCopyOutParams, const uint64_t tilingPtr,

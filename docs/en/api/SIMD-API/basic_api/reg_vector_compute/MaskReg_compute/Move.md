@@ -1,6 +1,6 @@
 # Move<a name="ZH-CN_TOPIC_0000001985577785"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T03:10:35.791Z pushedAt=2026-11-18T01:25:30.903Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:03:30.451Z pushedAt=2026-12-28T11:34:27.432Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -33,7 +33,7 @@ The header file path is `"basic_api/reg_compute/kernel_reg_compute_maskreg_intf.
 
 Copies the elements in src to the corresponding positions in dst. If an input mask is provided, only the valid elements selected by the mask are copied, and invalid elements are filled with 0.
 
-To copy a RegTensor to a MaskReg, see [MaskGenWithRegTensor](../reg_data_load/MaskGenWithRegTensor_MaskReg.md).
+To copy [RegTensor](../register_data_types/RegTensor.md) to [MaskReg](../register_data_types/MaskReg.md), see the [MaskGenWithRegTensor](../reg_data_load/MaskGenWithRegTensor_MaskReg.md) API.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -56,8 +56,8 @@ To copy a RegTensor to a MaskReg, see [MaskGenWithRegTensor](../reg_data_load/Ma
 | Parameter | Description |
 | --- | --- |
 | dst | Destination operand, type is [MaskReg](../register_data_types/MaskReg.md). |
-| src | Source operand, type is [MaskReg](../register_data_types/MaskReg.md). |
-| mask | Indicates which bits are valid during the copy. The type is [MaskReg](../register_data_types/MaskReg.md). |
+| src | Source operand, of type MaskReg. |
+| mask | Indicates which bits are valid during the copy, of type MaskReg. |
 
 ## Return Value<a name="section640mcpsimp"></a>
 

@@ -1,6 +1,6 @@
 # asc_copy_l0c2l1_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:55:34.715Z pushedAt=2026-11-18T03:12:16.413Z nl=2 -->
+<!-- md-trans-meta sourceCommit=9dad46279782cde44aabe54574f93f905bb8b646 translatedAt=2026-12-28T15:04:15.997Z pushedAt=2026-12-29T08:12:46.129Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,26 +28,27 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l0c2l1_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l0c2l1_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-After matrix computation is complete, the result is quantized, and then the processed result is moved to the L1 Buffer. There are 9 quantization modes in total:
-- NoQuant: Quantization is disabled.
-- DEQF16: Quantize int32_t to half. The quantization result does not support the INF_NAN mode.
-- F322BF16: Quantize float to bfloat16_t. The quantization result does not support the INF_NAN mode.
-- F322F16: Quantize float to half. The quantization result does not support the INF_NAN mode.
-- QF322B8_PRE: Quantize float to uint8_t/int8_t. Scalar quantization.
-- REQ8: Quantize int32_t to uint8_t/int8_t. Scalar quantization.
-- VDEQF16: Quantize int32_t to half. The quantization result does not support the INF_NAN mode.
-- VQF322B8_PRE: Quantize float to uint8_t/int8_t. Vector quantization.
-- VREQ8: Quantize int32_t to uint8_t/int8_t. Vector quantization.
+After cube computation is complete, the result is quantized and then moved to the L1 Buffer. There are nine quantization modes in total:
 
-In addition, this transfer instruction also supports quantization of the int4b_t type. The related quantization types are divided into two types: quantize int32_t to int4b_t; quantize float to int4b_t.
+- NoQuant: Quantization is not enabled.
+- DEQF16: int32_t is quantized to half. The quantization result does not support the INF_NAN mode.
+- F322BF16: float is quantized to bfloat16_t. The quantization result does not support the INF_NAN mode.
+- F322F16: float is quantized to half. The quantization result does not support the INF_NAN mode.
+- QF322B8_PRE: float is quantized to uint8_t/int8_t. Scalar quantization.
+- REQ8: int32_t is quantized to uint8_t/int8_t. Scalar quantization.
+- VDEQF16: int32_t is quantized to half. The quantization result does not support the INF_NAN mode.
+- VQF322B8_PRE: float is quantized to uint8_t/int8_t. Vector quantization.
+- VREQ8: int32_t is quantized to uint8_t/int8_t. Vector quantization.
+
+In addition, this move instruction supports quantization of the int4b_t type. The related quantization types are divided into two kinds: int32_t quantized to int4b_t, and float quantized to int4b_t.
 
 ## Prototype
 
-- Synchronous transfer
+- Synchronous move
 
     ```cpp
     __aicore__ inline void asc_copy_l0c2l1_sync(__cbuf__ half* dst, __cc__ float* src, uint16_t n_size,uint16_t m_size, uint32_t dst_stride, uint16_t src_stride, uint8_t unit_flag_mode, uint64_t quant_pre, uint8_t relu_pre, bool enable_channel_split, bool enable_nz2nd)
@@ -65,19 +66,19 @@ In addition, this transfer instruction also supports quantization of the int4b_t
 
 **Table 1** Parameter description
 
-| Parameter        | Input/Output | Description                                                                                                                                 |
+| Parameter | Input/Output | Description |
 |:---------------------|:------|:---------------------------------------------------------------------------------------------------------------------------------|
-| dst                  | Output    | Start address of the destination operand (vector).                                                                                                                  |
-| src                  | Input    | Start address of the source operand.                                                                                                                       |
-| n_size               | Input    | Size of the source NZ matrix in the N direction.<br/>&bull; When the NZ2ND function is disabled, value range: [1, 4095];<br/>&bull; When the NZ2ND function is enabled, value range: [1, 4095].                                        |
-| m_size               | Input    | Size of the source NZ matrix in the M direction.<br/>&bull; When the NZ2ND function is disabled, value range: [1, 65535];<br/>&bull; When the NZ2ND function is enabled, value range: [1, 8192].                                       |
-| dst_stride           | Input    | &bull; When the NZ2ND function is disabled, the start address offset of adjacent Z layouts in the destination NZ matrix. The value is not 0. Unit: element.<br/>&bull; When the NZ2ND/NZ2DN function is enabled, the number of elements in each row of the destination ND matrix. The value is not 0. Unit: element.   |
-| src_stride           | Input    | Start address offset of adjacent Z layouts in the source NZ matrix. Value range: [0, 65535]. Unit: C0_Size (16*sizeof(T), where T is the data type of src).  |
-| unit_flag_mode       | Input    | Related to the unit_flag parameter. The values are as follows:<br/>&bull; 0: reserved value;<br/>&bull; 2: enable unit_flag. After the hardware finishes executing the instruction, the register is not set;<br/>&bull; 3: enable unit_flag. After the hardware finishes executing the instruction, unit_flag is disabled. |
-| quant_pre            | Input    | Quantization parameter. For the values, see [Function Description](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md#description).                                                                             |
-| relu_pre             | Input    | Enable relu.                                                                                                                          |
-| enable_channel_split | Input    | Whether to enable the channel split function. The default value is false, which means the function is disabled. Channel split can be enabled only when both src and dst are float, and channel_split and NZ2ND cannot be enabled at the same time.                                               |
-| enable_nz2nd         | Input    | Enable the NZ2ND switch.<br/>&bull; false: disabled;<br/>&bull; true: enabled.                                                                               |
+| dst | Output | Start address of the destination operand (vector). |
+| src | Input | Start address of the source operand. |
+| n_size | Input | Size of the source NZ cube in the N direction.<br/>&bull; When the NZ2ND function is not enabled, the value range is [1, 4095].<br/>&bull; When the NZ2ND function is enabled, the value range is [1, 4095]. |
+| m_size | Input | Size of the source NZ cube in the M direction.<br/>&bull; When the NZ2ND function is not enabled, the value range is [1, 65535].<br/>&bull; When the NZ2ND function is enabled, the value range is [1, 8192]. |
+| dst_stride           | Input    | &bull; When the NZ2ND function is not enabled, the start address offset between adjacent Z layouts in the destination NZ cube. The value is not 0. Unit: element.<br/>&bull; When the NZ2ND function is enabled, the number of elements in each row of the destination ND cube. The value is not 0. Unit: element.   |
+| src_stride | Input | Start address offset between adjacent Z layouts in the source NZ cube. Value range: [0, 65535]. Unit: C0_Size (16*sizeof(T), where T is the data type of src). |
+| unit_flag_mode | Input | Related to the unit_flag parameter. Values are as follows:<br/>&bull; 0: reserved value.<br/>&bull; 2: unit_flag is enabled. After the hardware finishes executing the instruction, the register is not set.<br/>&bull; 3: unit_flag is enabled. After the hardware finishes executing the instruction, unit_flag is disabled. |
+| quant_pre | Input | Quantization parameter. For values, see [function description](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md#description). |
+| relu_pre | Input | Enables relu. |
+| enable_channel_split | Input | Whether to enable channel splitting. The default value is false, which means the function is not enabled. Channel splitting can be enabled only when both src and dst are float, and channel_split and NZ2ND cannot be enabled at the same time. |
+| enable_nz2nd | Input | NZ2ND switch.<br/>&bull; false: not enabled.<br/>&bull; true: enabled. |
 
 ## Return Value
 
@@ -90,7 +91,7 @@ PIPE_FIX
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- If multiple asc_copy_l0c2l1 instructions need to be executed and the destination addresses of the asc_copy_l0c2l1 instructions overlap, a synchronization instruction must be inserted to ensure serialization of multiple asc_copy_l0c2l1 instructions and prevent abnormal data.
+- If multiple asc_copy_l0c2l1 instructions need to be executed and their destination addresses overlap, a synchronous instruction must be inserted to serialize the multiple asc_copy_l0c2l1 instructions and prevent abnormal data.
 
 ## Examples
 

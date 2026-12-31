@@ -31,7 +31,7 @@ Obtains the start address of the WindowsOut data for inter-card communication, w
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline GM_ADDR GetWindowsOutAddr(uint32_t rankId)
 ```
 

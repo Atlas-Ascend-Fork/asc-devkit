@@ -1,8 +1,8 @@
 # Overview<a name="ZH-CN_TOPIC_0000001644105018"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T11:00:44.567Z pushedAt=2026-11-19T06:32:19.941Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:56:02.141Z pushedAt=2026-12-29T02:20:27.219Z nl=2 -->
 
-The overall debugging solution for Ascend C operators is as follows: developers write the kernel-side source code of Ascend C operators by calling the Ascend C class library. The kernel-side source code is compiled by the BiSheng Compiler to generate a general-purpose binary of the CPU domain or a binary of the NPU domain. The binary of the CPU domain can be debugged using general debugging tools such as gdb. The binary of the NPU domain can be debugged by printing data through interfaces such as printf/assert, or by collecting on-board data through the simulation timeline or Profiling tools.
+The overall solution for Ascend C operator debugging is as follows: developers write the kernel-side source code of an Ascend C operator by calling the Ascend C class library. The kernel-side source code is compiled by the BiSheng Compiler to generate a general-purpose CPU-domain binary or an NPU-domain binary file. The CPU-domain binary can be debugged using debugging methods such as the general-purpose debugging tool gdb. The NPU-domain binary file can use APIs such as printf/assert for data printing, and can also be debugged through simulation instrumentation or on-board data collection using the Profiling tool.
 
 ![](../../figures/kernel_compile.png)
 

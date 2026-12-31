@@ -1,6 +1,6 @@
 # \_\_float22bfloat162\_rd
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T14:12:16.772Z pushedAt=2026-10-26T06:23:22.858Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:50:52.594Z pushedAt=2026-12-28T11:35:01.069Z nl=2 -->
 
 ## Applicable Products
 
@@ -49,7 +49,6 @@ inline bfloat16x2_t __float22bfloat162_rd(const float2 x)
 
 Returns the bfloat16x2_t data converted from the two input components following the CAST_FLOOR mode. This API is affected by the global saturation mode. The special values are as follows:
 
-
 | x Component Value | Return Value in Non-saturation Mode  | Return Value in Saturation Mode |
 |---|---|---|
 | 0 | 0 | 0 |
@@ -66,7 +65,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -88,7 +87,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

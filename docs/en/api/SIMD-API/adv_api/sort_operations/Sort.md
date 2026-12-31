@@ -1,6 +1,6 @@
 # Sort
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T05:14:43.663Z pushedAt=2026-11-18T04:59:02.780Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T03:55:44.823Z pushedAt=2026-12-28T11:34:27.218Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,17 +23,11 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Not supported
 <!-- end id16 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/sort_operations/Sort_res.md#id1 -->
 
 ## Description
 
--   Corresponds to the function prototype without the **SortConfig** template parameter.
+- Corresponds to the function prototype without the **SortConfig** template parameter.
 
     The sorting function sorts data in descending order by value. The sorted data is stored in the following layout:
 
@@ -53,31 +47,23 @@
     The AI Core of Atlas inference products adopts method 2.
     <!-- end id27 -->
 
-    <!-- npu="x90" id3 -->
-    Kirin X90 processor products adopt method 1.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    Kirin 9030 processor products adopt method 1.
-    <!-- end id4 -->
-
--   Layout method 1:
+- Layout method 1:
 
     One iteration can complete the sorting of 32 numbers. The sorted score and its corresponding index are stored together in dst as a (score, index) structure. Regardless of whether score is of the half or float type, the (score, index) structure in dst always occupies 8 Bytes of space, as shown below:
 
-    -   When score is of the float type and index is of the uint32 type, in the computation result, index is stored in the high 4 Bytes and score is stored in the low 4 Bytes.
+  - When score is of the float type and index is of the uint32 type, in the computation result, index is stored in the high 4 Bytes and score is stored in the low 4 Bytes.
 
-        ![](../../../figures/image_0000002007005918.png)
+      ![](../../../figures/image_0000002007005918.png)
 
-    -   When score is of the half type and index is of the uint32 type, in the computation result, index is stored in the high 4 Bytes, score is stored in the low 2 Bytes, and the middle 2 Bytes are reserved.
+  - When score is of the half type and index is of the uint32 type, in the computation result, index is stored in the high 4 Bytes, score is stored in the low 2 Bytes, and the middle 2 Bytes are reserved.
 
-        ![](../../../figures/image_0000002042886661.png)
+      ![](../../../figures/image_0000002042886661.png)
 
--   Layout method 2: Region Proposal layout
+- Layout method 2: Region Proposal layout
 
     Both the input and output data are Region Proposals. One iteration can sort 16 region proposals. Each Region Proposal occupies 8 consecutive elements of the **half**/**float** type, with the following format:
 
-    ```
+    ```text
     [x1, y1, x2, y2, score, label, reserved_0, reserved_1]
     ```
 
@@ -93,7 +79,7 @@
 
     ![](../../../figures/image_0000002043797849.png)
 
--   Corresponds to the function prototype with the **SortConfig** template parameter.
+- Corresponds to the function prototype with the **SortConfig** template parameter.
 
     <!-- npu="950" id28 -->
     Supported only on Ascend 950PR&950DT products.
@@ -111,79 +97,79 @@
 
 ## Prototype
 
--   Without **SortConfig**
+- Without **SortConfig**
 
-    ```
+    ```cpp
     template <typename T, bool isFullSort>
     __aicore__ inline void Sort(const LocalTensor<T>& dst, const LocalTensor<T>& concat, const LocalTensor<uint32_t>& index, LocalTensor<T>& tmp, const int32_t repeatTime)
     ```
 
--   With **SortConfig**
+- With **SortConfig**
 
     <!-- npu="950" id29 -->
     Supported only on Ascend 950PR&950DT products.
     <!-- end id29 -->
 
-    -   The API framework allocates the temporary space
-        -   Without the **srcIndexTensor** and **dstIndexTensor** parameters
+  - The API framework allocates the temporary space
+    - Without the **srcIndexTensor** and **dstIndexTensor** parameters
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+        ```
 
-        -   Without the **srcIndexTensor** parameter, with the **dstIndexTensor** parameter
+    - Without the **srcIndexTensor** parameter, with the **dstIndexTensor** parameter
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+        ```
 
-        -   With the **srcIndexTensor** and **dstIndexTensor** parameters.
+    - With the **srcIndexTensor** and **dstIndexTensor** parameters.
 
-            ```
-            template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(const LocalTensor<T>& dstTensor, const LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(const LocalTensor<T>& dstTensor, const LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const uint32_t calCount)
+        ```
 
-    -   Pass in the temporary space through the sharedTmpBuffer input parameter
-        -   Without the **srcIndexTensor** and **dstIndexTensor** parameters
+  - Pass in the temporary space through the sharedTmpBuffer input parameter
+    - Without the **srcIndexTensor** and **dstIndexTensor** parameters
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+        ```
 
-        -   Without the **srcIndexTensor** parameter, with the **dstIndexTensor** parameter
+    - Without the **srcIndexTensor** parameter, with the **dstIndexTensor** parameter
 
-            ```
-            template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<uint32_t>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+        ```
 
-        -   With the **srcIndexTensor** and **dstIndexTensor** parameters.
+    - With the **srcIndexTensor** and **dstIndexTensor** parameters.
 
-            ```
-            template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
-            __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, typename U, bool isReuseSource = false, const SortConfig& config = DEFAULT_SORT_CONFIG>
+        __aicore__ inline void Sort(LocalTensor<T>& dstTensor, LocalTensor<U>& dstIndexTensor, const LocalTensor<T>& srcTensor, const LocalTensor<U>& srcIndexTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+        ```
 
     Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during computation. Temporary space supports two methods: **passing it via the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
-    -   Passing via the sharedTmpBuffer input parameter uses this tensor as temporary space for processing, and the API framework no longer allocates it. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering higher flexibility and higher memory utilization.
-    -   The API framework allocates temporary space, so developers do not need to allocate it, but they need to reserve the size of the temporary space.
+  - Passing via the sharedTmpBuffer input parameter uses this tensor as temporary space for processing, and the API framework no longer allocates it. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering higher flexibility and higher memory utilization.
+  - The API framework allocates temporary space, so developers do not need to allocate it, but they need to reserve the size of the temporary space.
 
     When the space is passed via **sharedTmpBuffer**, developers need to allocate space for the tensor; when the API framework applies for it, developers need to reserve the temporary space. The temporary space size **BufferSize** is obtained as follows: obtain the size of the space range to be reserved through the API provided in [GetSortMaxMinTmpSize](GetSortMaxMinTmpSize.md).
 
 ## Parameters
 
--   Corresponds to the function prototype without **SortConfig**.
+- Corresponds to the function prototype without **SortConfig**.
 
     **Table 1** Template parameters
 
     | Parameter | Description |
     | --- | --- |
-    | T | Data type of the operand. Supported data types: half, float. <!-- npu="x90" id5 --><br>    <br>Kirin X90 processor products support the data type half. <!-- end id5 --><!-- npu="9030" id6 --><br>    <br>Kirin 9030 processor products support the data type half. <!-- end id6 --> |
+    | T | Operand data type. Supported data types are: half, float. |
     | isFullSort | Whether to enable full sort mode. Full sort mode sorts all inputs in descending order. In non-full sort mode, refer to the repeatTime description in Table 2 for the sorting method. |
 
     **Table 2**  Parameters
@@ -194,9 +180,9 @@
     | concat | Input | Source operand, that is, score in the API description, with shape [n].<br>    <br>Type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and supported TPosition values are VECIN/VECCALC/VECOUT.<br>    <br>The start address of LocalTensor must be 32-byte aligned.<br>    <br>The data type of this source operand needs to be consistent with that of the destination operand. |
     | index | Input | Source operand, with shape [n].<br>    <br>Type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and supported TPosition values are VECIN/VECCALC/VECOUT.<br>    <br>The start address of LocalTensor must be 32-byte aligned.<br>    <br>This source operand is fixed as the uint32_t data type. |
     | tmp | Input | Temporary space. It is used to store intermediate variables during complex internal computations of the API and is provided by the developer. For how to obtain the temporary space size BufferSize, see [GetSortTmpSize](GetSortTmpSize.md). The data type is consistent with that of the source operand.<br>    <br>Type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and supported TPosition values are VECIN/VECCALC/VECOUT.<br>    <br>The start address of LocalTensor must be 32-byte aligned. |
-    | repeatTime | Input | Number of repeated iterations, of the int32_t type.<!-- npu="950" id17 --><br>    Ascend 950PR&950DT products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id17 --><!-- npu="A3" id18 --><br>    Atlas A3 products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id18 --><!-- npu="910b" id19 --><br> Atlas A2 products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id19 --><!-- npu="310p" id20 --><br>AI Core of Atlas inference products: Each iteration sorts 16 region proposals. In the next iteration, concat and dst each skip 16 region proposals. Value range: repeatTime∈[0,255].<!-- end id20 --><!-- npu="x90" id7 --><br>Kirin X90 processor products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id7 --><!-- npu="9030" id8 --><br>Kirin 9030 processor products: Each iteration sorts 32 elements. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 bytes of space. Value range: repeatTime∈[0,255].<!-- end id8 --> |
+    | repeatTime | Input | Number of repeated iterations, of the int32_t type.<!-- npu="950" id17 --><br>    Ascend 950PR&950DT products: after each iteration, the sorting of 32 elements is completed. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 Byte space. Value range: repeatTime∈[0,255].<!-- end id17 --><!-- npu="A3" id18 --><br>    Atlas A3 products: after each iteration, the sorting of 32 elements is completed. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 Byte space. Value range: repeatTime∈[0,255].<!-- end id18 --><!-- npu="910b" id19 --><br> Atlas A2 products: after each iteration, the sorting of 32 elements is completed. In the next iteration, concat and index each skip 32 elements, and dst skips 32*8 Byte space. Value range: repeatTime∈[0,255].<!-- end id19 --><!-- npu="310p" id20 --><br>Atlas inference products AI Core: after each iteration, the sorting of 16 region proposals is completed. In the next iteration, concat and dst each skip 16 region proposals. Value range: repeatTime∈[0,255].<!-- end id20 --> |
 
--   Corresponding to the function prototype with SortConfig.
+- Corresponding to the function prototype with SortConfig.
 
     **Table 3**  Template parameters
 
@@ -207,7 +193,7 @@
     | isReuseSource | Optional parameter. Whether the input Tensor space can be reused. |
     | config | Optional parameter. Corresponding configuration of the Sort API: the selected sorting algorithm and the ascending/descending order of the sorting result. The data type is SortConfig, defined as shown in the following code.<br>    <br>Sort provides two different sorting algorithms: the MERGE_SORT merge sort algorithm and the RADIX_SORT radix sort algorithm. The two algorithms differ in execution speed, time complexity, and algorithm stability.<br>    MERGE_SORT is a stable sorting algorithm whose time complexity is O(nlogn) in all cases.<br>The time complexity of the RADIX_SORT algorithm is O(n). When handling a large amount of data, if the maximum number has few digits, this algorithm is highly efficient and can approach linear time complexity. However, if the maximum number has many digits, the time complexity approaches O(n^2).<br>    <br>The default value of config, DEFAULT_SORT_CONFIG, is as follows: it uses the radix sort RADIX_SORT and sorts the sorting result in ascending order.<br>    constexpr SortConfig DEFAULT_SORT_CONFIG = {SortType::RADIX_SORT, false}; |
 
-    ```
+    ```cpp
     enum class SortType {
         RADIX_SORT, // Use the radix sort algorithm.
         MERGE_SORT  // Use the merge sort algorithm.
@@ -235,21 +221,21 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   API without SortConfig:
-    -   When score\[i\] and score\[j\] are the same, if i\>j, then score\[j\] is selected first and placed in front, that is, the order of index is consistent with the input order.
-    -   In non-full sort mode, the data within each iteration is sorted, while the data across different iterations is not sorted.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- API without SortConfig:
+  - When score\[i\] and score\[j\] are the same, if i\>j, then score\[j\] is selected first and placed in front, that is, the order of index is consistent with the input order.
+  - In non-full sort mode, the data within each iteration is sorted, while the data across different iterations is not sorted.
 
--   API with SortConfig:
-    -   Both RadixSort and MergeSort are stable sorting algorithms, that is, the relative order of equal values remains unchanged after sorting.
-    -   The value destination operand, value source operand, index destination operand, and index source operand have the same number of elements, and the calCount parameter value cannot exceed the number of elements.
-    -   Overlapping of the source operand and destination operand addresses is not supported.
-    -   Overlapping of sharedTmpBuffer with the source operand and destination operand addresses is not supported.
-    -   When the MERGE\_SORT algorithm is used for sorting, the number of elements to be sorted must be a multiple of 32. If it is not a multiple of 32, you need to manually pad the data volume to a multiple of 32.
+- API with SortConfig:
+  - Both RadixSort and MergeSort are stable sorting algorithms, that is, the relative order of equal values remains unchanged after sorting.
+  - The value destination operand, value source operand, index destination operand, and index source operand have the same number of elements, and the calCount parameter value cannot exceed the number of elements.
+  - Overlapping of the source operand and destination operand addresses is not supported.
+  - Overlapping of sharedTmpBuffer with the source operand and destination operand addresses is not supported.
+  - When the MERGE\_SORT algorithm is used for sorting, the number of elements to be sorted must be a multiple of 32. If it is not a multiple of 32, you need to manually pad the data volume to a multiple of 32.
 
 ## Examples
 
--   Handles 128 half-type data elements.
+- Handles 128 half-type data elements.
 
     This sample applies to:
 
@@ -265,15 +251,7 @@ None
     Atlas A3 products
     <!-- end id23 -->
 
-    <!-- npu="x90" id9 -->
-    Kirin X90 processor products
-    <!-- end id9 -->
-
-    <!-- npu="9030" id10 -->
-    Kirin 9030 processor products
-    <!-- end id10 -->
-
-    ```
+    ```cpp
     // sortedLocal: Sort result.
     // concatLocal: Preprocessing result of the data to be sorted.
     // indexLocal: Index data.
@@ -290,7 +268,7 @@ None
     AscendC::Extract(dstValueLocal, dstIndexLocal, sortedLocal, m_extractRepeatTimes);
     ```
 
-    ```
+    ```text
     Sample result
     Input data (srcValueGm): 128 half-type data elements.
     [31 30 29 ... 2 1 0
@@ -308,7 +286,7 @@ None
     [127 126 125 ... 2 1 0]
     ```
 
--   Handles 64 half-type data elements.
+- Handles 64 half-type data elements.
 
     This sample applies to:
 
@@ -316,7 +294,7 @@ None
     AI Core of Atlas inference products
     <!-- end id30 -->
 
-    ```
+    ```cpp
     uint32_t m_elementCount = 64;
     uint32_t m_sortRepeatTimes = m_elementCount / 16;
     uint32_t m_extractRepeatTimes = m_elementCount / 16;
@@ -325,7 +303,7 @@ None
     AscendC::Extract(dstValueLocal, dstIndexLocal, sortedLocal, m_extractRepeatTimes);
     ```
 
-    ```
+    ```text
     Sample result
     Input data (srcValueGm): 64 data elements of type half
     [15 14 13 ... 2 1 0
@@ -343,28 +321,28 @@ None
     [63 62 61 ... 2 1 0]
     ```
 
--   With **SortConfig**
-    -   Handles 1024 half-type data elements, with the input index and output index being 1024 uint32\_t type data elements.
+- With **SortConfig**
+  - Handles 1024 half-type data elements, with the input index and output index being 1024 uint32\_t type data elements.
 
-        This sample applies to:
+      This sample applies to:
 
-        <!-- npu="950" id31 -->
-        Ascend 950PR&950DT products
-        <!-- end id31 -->
+      <!-- npu="950" id31 -->
+      Ascend 950PR&950DT products
+      <!-- end id31 -->
 
-        ```
-        static constexpr AscendC::SortConfig config = {AscendC::SortType::RADIX_SORT, false};
-        Sort<T, false, config>(dstLocal, dstIndexLocal, srcLocal, 1024);
-        ```
+      ```cpp
+      static constexpr AscendC::SortConfig config = {AscendC::SortType::RADIX_SORT, false};
+      Sort<T, false, config>(dstLocal, dstIndexLocal, srcLocal, 1024);
+      ```
 
-        ```
-        Sample result
-        Input data (srcGm): 1024 data elements of type half
-        [1023 1022 ... 2 1 0]
-        Input data (srcIndexGm): 1024 data elements of type uint32_t
-        [0 1 2 ... 1022 1023]
-        Output data (dstGm):
-        [0 1 2 ... 1022 1023]
-        Output data (dstIndexGm):
-        [1023 1022 ... 2 1 0]
-        ```
+      ```cpp
+      Sample result
+      Input data (srcGm): 1024 data elements of type half
+      [1023 1022 ... 2 1 0]
+      Input data (srcIndexGm): 1024 data elements of type uint32_t
+      [0 1 2 ... 1022 1023]
+      Output data (dstGm):
+      [0 1 2 ... 1022 1023]
+      Output data (dstIndexGm):
+      [1023 1022 ... 2 1 0]
+      ```

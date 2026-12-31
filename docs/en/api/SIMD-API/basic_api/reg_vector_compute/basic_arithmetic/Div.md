@@ -1,6 +1,6 @@
 # Div<a name="ZH-CN_TOPIC_0000001929668264"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:21:42.112Z pushedAt=2026-11-18T01:25:30.801Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:42:25.939Z pushedAt=2026-12-28T11:34:27.396Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Div_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -64,15 +52,15 @@ __simd_callee__ inline void Div(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& mask
 | --- | --- |
 | T | Operand data type. For supported data types, see [Data Type](#data-type). |
 | mode | Configurable as a [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration value or a pointer to the DivSpecificMode structure.<br>&bull; Configure MaskMergeMode: Select the MERGING mode or the ZEROING mode.<br>&nbsp;&nbsp;&bull; In ZEROING mode, elements not selected by the mask are set to zero in dstReg.<br>&nbsp;&nbsp;&bull; The MERGING mode is not supported currently.<br>&bull; Configure DivSpecificMode, which is defined as follows:<br><code>enum class DivAlgo {<br>    INTRINSIC = 0,<br>    DIFF_COMPENSATION,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_0ULP_FTZ_TRUE,<br>    PRECISION_0ULP_FTZ_FALSE,<br>    PRECISION_1ULP_FTZ_FALSE<br>};<br>struct DivSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    bool precisionMode = false;<br>    DivAlgo algo = DivAlgo::INTRINSIC;<br>};</code><br>&bull; precisionMode: Used to configure high-precision Div computation. When set to true, the difference compensation algorithm is used, the maximum precision error is 0 ulp, and the float and complex64 types are supported.<br>&bull; algo: Used to select the Div algorithm and configure the Subnormal mode. For details, see [Key Features](#key-features).<br>&nbsp;&nbsp;&bull; DivAlgo::INTRINSIC: Default algorithm, with a maximum precision error of 1 ulp. For the half and float types, Subnormal handling is controlled by the --cce-ftz compilation option (default value: true).<br>&nbsp;&nbsp;&bull; DivAlgo::PRECISION_1ULP_FTZ_TRUE: Uses a single instruction for computation, with a maximum precision error of 1 ulp.<br>&nbsp;&nbsp;&bull; DivAlgo::DIFF_COMPENSATION: Uses the difference compensation algorithm, with a maximum precision error of 0 ulp. For the float and complex64 types, Subnormal handling is controlled by the --cce-ftz compilation option (default value: true).<br>&nbsp;&nbsp;&bull; DivAlgo::PRECISION_0ULP_FTZ_TRUE: Uses the difference compensation algorithm, with a maximum precision error of 0 ulp.<br>&nbsp;&nbsp;&bull; DivAlgo::PRECISION_0ULP_FTZ_FALSE: Uses the difference compensation algorithm, supports Subnormal data computation, with a maximum precision error of 0 ulp.<br>&nbsp;&nbsp;&bull; DivAlgo::PRECISION_1ULP_FTZ_FALSE: Supports Subnormal data computation, with a maximum precision error of 1 ulp. |
-| U | RegTensor type of the source operands and the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | The [RegTensor](../register_data_types/RegTensor.md) type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not require you to specify it. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -124,7 +112,7 @@ For general scenarios, use DivAlgo::PRECISION_1ULP_FTZ_TRUE or DivAlgo::PRECISIO
 | 1 (0x3F80 0000) | -5.01923249665106e-39 (0x8036 A794) | -1.9923364304124947e+38 (0xFF15 E301) | -inf (0xFF80 0000) |
 | 1.8611191411098982e-39 (0x0014 440B) | 7.70406850625423e-39 (0x0053 E3CF) | 0.24157613515853882 (0x3E77 5FBC) | NaN (0x7FFF FFFF) |
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

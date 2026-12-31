@@ -1,6 +1,6 @@
 # API List
 
-<!-- md-trans-meta sourceCommit=e42111db873e896dc9c88edb0c72bed5a40eab1f translatedAt=2026-10-27T04:00:17.422Z pushedAt=2026-10-27T09:21:55.770Z nl=2 -->
+<!-- md-trans-meta sourceCommit=1436c98498960544180cd590cd9bd836d5bcfc38 translatedAt=2026-12-28T16:10:57.941Z pushedAt=2026-12-29T08:12:46.260Z nl=2 -->
 
 ## Synchronization and Memory Fence
 
@@ -43,6 +43,7 @@
 | --- | --- |
 | [asc_all](../Warp_functions/Warp_vote_functions/asc_all.md) | Determines whether the inputs of all active threads are non-zero. |
 | [asc_any](../Warp_functions/Warp_vote_functions/asc_any.md) | Determines whether the input of any active thread is non-zero. |
+| [asc_uni](../Warp_functions/Warp_vote_functions/asc_uni.md) | Determines whether the inputs of all active threads in the warp are all 0 or are all not 0. |
 | [asc_ballot](../Warp_functions/Warp_vote_functions/asc_ballot.md) | Determines whether the input of each active thread in the Warp is non-zero. |
 | [asc_activemask](../Warp_functions/Warp_vote_functions/asc_activemask.md) | Checks whether all threads in the Warp are active. |
 
@@ -274,9 +275,9 @@
 | [__hmulx2](../math_functions/half_type/half2_arithmetic_functions/__hmulx2.md) | Calculates the product of each component of two half2 type data values, and rounds the result following the CAST_RINT mode. |
 | [__hdivx2](../math_functions/half_type/half2_arithmetic_functions/__hdivx2.md) | Calculates the quotient of each component of two half2 type data values, and rounds the result following the CAST_RINT mode. |
 | [__habsx2](../math_functions/half_type/half2_arithmetic_functions/__habsx2.md) | Calculates the absolute value of each component of the input half2 type data. |
-| [__hfmax2](../math_functions/half_type/half2_arithmetic_functions/__hfmax2.md) | Calculates the multiply-add result of each component of two half2 type data values (the first two inputs are multiplied and then added to the third input), and rounds the result following the CAST_RINT mode. |
+| [__hfmax2](../math_functions/half_type/half2_arithmetic_functions/__hfmax2.md) | Calculates the multiply-add result of each component of the two half2 type data (multiply the first two inputs and add the third input), following the CAST_RINT rounding mode. |
 | [__hnegx2](../math_functions/half_type/half2_arithmetic_functions/__hnegx2.md) | Obtains the negative value of each component of the input half2 type data. |
-| [__hfmax2_relu](../math_functions/half_type/half2_arithmetic_functions/__hfmax2_relu.md) | Calculates the multiply-add result of each component of two half2 type data values (the first two inputs are multiplied and then added to the third input), and rounds the result following the CAST_RINT mode. Negative results are set to 0. |
+| [__hfmax2_relu](../math_functions/half_type/half2_arithmetic_functions/__hfmax2_relu.md) | Calculates the multiply-add result of each component of the two half2 type data (multiply the first two inputs and add the third input), following the CAST_RINT rounding mode. Sets the negative result to 0. |
 | [__hcmadd](../math_functions/half_type/half2_arithmetic_functions/__hcmadd.md) | Treats the three half2 inputs as complex numbers, where the first component is the real part and the second component is the imaginary part, and performs the complex multiply-add operation x*y+z. |
 
 **Table 13**  half2 type comparison functions
@@ -525,9 +526,9 @@
 | [__hmulx2](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hmulx2.md) | Calculates the product of the corresponding components of two bfloat16x2_t values, and rounds the result in the CAST_RINT mode. |
 | [__hdivx2](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hdivx2.md) | Calculates the quotient of the corresponding components of two bfloat16x2_t values, and rounds the result in the CAST_RINT mode. |
 | [__habsx2](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__habsx2.md) | Calculates the absolute value of each component of the input bfloat16x2_t data. |
-| [__hfmax2](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hfmax2.md) | Calculates the multiply-add result of the corresponding components of two bfloat16x2_t values (the first two inputs are multiplied and then added to the third input), and rounds the result in the CAST_RINT mode. |
+| [__hfmax2](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hfmax2.md) | Calculates the multiply-add result of each component of the two bfloat16x2_t type data (multiply the first two inputs and add the third input), following the CAST_RINT rounding mode. |
 | [__hnegx2](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hnegx2.md) | Gets the negative value of each component of the input bfloat16x2_t data. |
-| [__hfmax2_relu](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hfmax2_relu.md) | Calculates the multiply-add result of the corresponding components of two bfloat16x2_t values (the first two inputs are multiplied and then added to the third input), and rounds the result in the CAST_RINT mode. Negative results are set to 0. |
+| [__hfmax2_relu](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hfmax2_relu.md) | Calculates the multiply-add result of each component of the two bfloat16x2_t type data (multiply the first two inputs and add the third input), following the CAST_RINT rounding mode. Sets the negative result to 0. |
 | [__hcmadd](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hcmadd.md) | Treats the three bfloat16x2_t inputs as complex numbers (the first component is the real part and the second component is the imaginary part), and performs the complex multiply-add operation x*y+z. |
 
 **Table 20**  bfloat16x2 comparison functions
@@ -791,8 +792,8 @@
 | --- | --- |
 | [asc_ldcg](../memory_access_functions/asc_ldcg.md) | Loads cached data from L2 Cache. If the cache is hit, the data is returned directly. If the cache is not hit, the data is preloaded from the Global Memory address into L2 Cache and then returned. |
 | [asc_ldca](../memory_access_functions/asc_ldca.md) | First loads cached data from Data Cache. If the cache is not hit, it attempts to load from L2 Cache. If the required data is not found in either Data Cache or L2 Cache, reads the data from Global Memory and then caches it to both L2 Cache and Data Cache. |
-| [asc_stcg](../memory_access_functions/asc_stcg.md) | Stores the specified data to the address `address` in Global Memory and caches it to L2 Cache, but not to Data Cache. |
-| [asc_stwt](../memory_access_functions/asc_stwt.md) | Stores the specified data to the address `address` in Global Memory and caches it to both Data Cache and L2 Cache. |
+| [asc_stcg](../memory_access_functions/asc_stcg.md) | Stores the specified data to the address in Global Memory. |
+| [asc_stwt](../memory_access_functions/asc_stwt.md) | Stores the specified data to the address in Global Memory. |
 | [asc_dcci_single](../memory_access_functions/asc_dcci_single.md) | Flushes the Cache Line where the specified address resides to ensure cache consistency during data reads. |
 | [asc_dcci_entire](../memory_access_functions/asc_dcci_entire.md) | Flushes the entire Data Cache within a core to ensure cache consistency during data reads. |
 | [asc_nop](../memory_access_functions/asc_nop.md) | Generates a no-operation instruction that occupies the current thread for 15 clock cycles without performing any actual computation or memory access. |

@@ -8,11 +8,11 @@ Obtains the Tiling parameters.
 
 ## Prototype
 
-```
+```cpp
 int64_t GetTiling(optiling::Conv3DBackpropInputTilingData& tiling)
 ```
 
-```
+```cpp
 int64_t GetTiling(AscendC::tiling::Conv3DBackpropInputTilingData& tiling)
 ```
 
@@ -34,7 +34,7 @@ None
 
 ## Examples
 
-```
+```cpp
 // Build a tiling call example for the Conv3dBackpropInput operator.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 ConvBackpropApi::Conv3DBpInputTiling tiling(ascendcPlatform);
@@ -50,7 +50,7 @@ AscendC::tiling::Conv3DBackpropInputTilingData tilingDataNotOp;
 ret = tiling.GetTiling(tilingDataNotOp); // Obtain the tiling parameters using AscendC::tiling::Conv3DBackpropInputTilingData.
 ```
 
-```
+```cpp
 // Build a tiling call example for the Conv3dTranspose operator.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 ConvBackpropApi::Conv3DBpInputTiling tiling(ascendcPlatform);

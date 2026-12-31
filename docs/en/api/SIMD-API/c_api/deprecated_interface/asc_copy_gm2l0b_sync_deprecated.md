@@ -1,6 +1,6 @@
 # asc_copy_gm2l0b_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:25:47.576Z pushedAt=2026-11-18T03:12:16.378Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:05:12.963Z pushedAt=2026-12-28T11:33:30.648Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_gm2l0b_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../cube_datamove/cube_compute_load/asc_copy_gm2l0b.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_gm2l0b_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_load/asc_copy_gm2l0b.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves matrix data from Global Memory to the L0B Buffer.
+Copies cube data from Global Memory to the L0B Buffer.
 
 ## Prototype
 
-- Synchronous move
+- Synchronous copy
 
     ```cpp
     __aicore__ inline void asc_copy_gm2l0b_sync(__cb__ int4b_t* dst, __gm__ int4b_t* src, uint16_t base_idx, uint8_t repeat, uint16_t src_stride, uint16_t dst_gap)
@@ -57,10 +57,10 @@ Moves matrix data from Global Memory to the L0B Buffer.
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| base_idx | Input | The matrix is divided into blocks of 16*16 elements. The start block ID of the move. |
-| repeat | Input | Number of iterations. |
-| src_stride | Input | Gap between the start addresses of the previous fractal and the next fractal of the source operand between adjacent iterations. |
-| dst_gap | Input | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand between adjacent iterations. |
+| base_idx | Input | Start block ID of copy, where the cube is divided into 16*16 blocks. |
+| repeat | Input | Iteration count. |
+| src_stride | Input | Gap between the start addresses of the previous fractal and the next fractal of the source operand across adjacent iterations. |
+| dst_gap | Input | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand across adjacent iterations. |
 
 ## Return Value
 
@@ -77,11 +77,11 @@ PIPE_MTE2
 ## Examples
 
 ```cpp
-// The start block of the move is 1.
+// The start block of copy is 1.
 constexpr uint16_t base_idx = 1;
-// The number of move iterations is 2.
+// The iteration count of copy is 2.
 constexpr uint8_t repeat = 2;
-//The input transfer stride is 0 bytes, and the output transfer stride is 1024 bytes.
+// The input copy stride is 0 bytes, and the output copy stride is 1024 bytes.
 constexpr uint16_t src_stride = 0;
 constexpr uint16_t dst_gap = 1;
 // src indicates the start address of the source operand.

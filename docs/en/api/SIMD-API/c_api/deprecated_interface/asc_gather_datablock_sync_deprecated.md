@@ -1,6 +1,6 @@
 # asc_gather_datablock_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:16:51.862Z pushedAt=2026-11-18T03:12:16.509Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:40:41.235Z pushedAt=2026-12-28T11:33:30.713Z nl=2 -->
 
 ## Applicable Products
 
@@ -67,19 +67,19 @@ PIPE_V
 ## Constraints
 
 - The value of src_offset must ensure bit-width alignment of the src element type.
-- The address after adding src_offset to src must not exceed the range of the Unified Buffer (UB) size.
+- The address obtained by adding src_offset to src must not exceed the data range of the Unified Buffer (UB) size.
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length is the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length is the data length involved in the computation.
 __ubuf__ uint32_t src_offset[total_length * sizeof(uint32_t) / 32];
 __ubuf__ uint32_t dst[total_length];
 __ubuf__ uint32_t src[total_length];
 asc_gather_datablock_sync(dst, src, src_offset, 8, 1, 2);
-// src [1, 2, 3, ..., 126, 127, 128] 128 uint32_t data
+// src [1, 2, 3, ..., 126, 127, 128] 128 uint32_t data elements
 // src_offset [0, 32, 64, ..., 416, 448, 480]
 // dst [1, 2, 3, ..., 126, 127, 128]
 ```

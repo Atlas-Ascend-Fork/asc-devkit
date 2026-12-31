@@ -1,6 +1,6 @@
 # Select (Flexible Scalar Position)<a name="ZH-CN_TOPIC_0000002171712357"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:20:37.685Z pushedAt=2026-11-18T01:25:07.062Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T05:09:35.991Z pushedAt=2026-12-28T11:34:27.346Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -35,35 +35,35 @@ For the tensor high-dimensional slicing computation API, the selected results ca
 
 This selection function supports three modes:
 
--   Mode 0: Selects elements from two tensors based on selMask. The number of significant data in selMask is limited, depending on the data type of the source operands. In each iteration, the selection operation is performed based on the significant bit data of selMask. The selMask used in each iteration is the same value, that is, the significant value of selMask.
--   Mode 1: Selects elements from one tensor and one scalar based on selMask. selMask has no significant data restriction. During multiple iterations, each iteration consecutively uses a different part of selMask.
--   Mode 2: Selects elements from two tensors based on selMask. selMask has no significant data restriction. During multiple iterations, each iteration consecutively uses a different part of selMask.
+- Mode 0: Selects elements from two tensors based on selMask. The number of significant data in selMask is limited, depending on the data type of the source operands. In each iteration, the selection operation is performed based on the significant bit data of selMask. The selMask used in each iteration is the same value, that is, the significant value of selMask.
+- Mode 1: Selects elements from one tensor and one scalar based on selMask. selMask has no significant data restriction. During multiple iterations, each iteration consecutively uses a different part of selMask.
+- Mode 2: Selects elements from two tensors based on selMask. selMask has no significant data restriction. During multiple iterations, each iteration consecutively uses a different part of selMask.
 
 For mode 1, an API for flexible scalar position is provided.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Tensor first n elements computation
+- Tensor first n elements computation
 
     ```cpp
     template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
     __aicore__ inline void Select(const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint32_t count)
     ```
 
--   Tensor high-dimensional slicing computation
-    -   **mask** bit-by-bit mode
+- Tensor high-dimensional slicing computation
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
-        __aicore__ inline void Select(const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask[], uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+      __aicore__ inline void Select(const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask[], uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
+      ```
 
-    -   **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
-        __aicore__ inline void Select(const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask, uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T0 = BinaryDefaultType, typename T1 = BinaryDefaultType, bool isSetMask = true, const BinaryConfig &config = DEFAULT_BINARY_CONFIG, typename T2, typename T3, typename T4>
+      __aicore__ inline void Select(const T2& dst, const LocalTensor<T1>& selMask, const T3& src0, const T4& src1, SELMODE selMode, uint64_t mask, uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -75,7 +75,7 @@ For mode 1, an API for flexible scalar position is provided.
 | T1 | Data type of selMask. |
 | isSetMask | Reserved parameter. Keep the default value. To set the mask outside the API, call the API that does not pass the mask parameter. |
 | selMode | Same as the selMode parameter description in [Table 2 Parameter Description](#table8955841508). |
-| config | Type: BinaryConfig. It takes effect when the scalar is a single-point element of LocalTensor, and is used to specify the position of the single-point element operand. The default value DEFAULT_BINARY_CONFIG indicates that the right operand is a scalar.<br>struct BinaryConfig {<br>&nbsp;&nbsp;&nbsp;&nbsp;int8_t scalarTensorIndex = 1; // Specifies the position of the scalar when the scalar is a single-point element of LocalTensor. 0 indicates the left operand, and 1 indicates the right operand.<br>};<br>constexpr BinaryConfig DEFAULT_BINARY_CONFIG = {1}; |
+| config | Type: BinaryConfig. It takes effect when the scalar is a [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) single-point element type, and specifies the position of the single-point element operand. The default value is DEFAULT_BINARY_CONFIG, indicating that the right operand is a scalar.<br>struct BinaryConfig {<br>&nbsp;&nbsp;&nbsp;&nbsp;int8_t scalarTensorIndex = 1; // Specifies the position of the scalar when the scalar is a LocalTensor single-point element. 0 indicates the left operand, and 1 indicates the right operand.<br>};<br>constexpr BinaryConfig DEFAULT_BINARY_CONFIG = {1}; |
 | T2 | LocalTensor type. The corresponding data type is automatically inferred based on the input parameter dst. You do not need to configure this parameter. You only need to ensure that dst satisfies the data type constraint. |
 | T3 | LocalTensor type or scalar type. The corresponding data type is automatically inferred based on the input parameter src0. You do not need to configure this parameter. You only need to ensure that src0 satisfies the data type constraint. |
 | T4 | LocalTensor type or scalar type. The corresponding data type is automatically inferred based on the input parameter src1. You do not need to configure this parameter. You only need to ensure that src1 satisfies the data type constraint. |
@@ -86,8 +86,8 @@ For mode 1, an API for flexible scalar position is provided.
 
 | Parameter | Input/Output | Meaning |
 | :--- | :--- | :--- |
-| dst | Output | Destination operand.<br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned. |
-| selMask | Input | Selection mask.<br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned.<br>For Ascend 950PR&950DT products, the supported data types are: uint8_t/uint16_t/uint32_t/uint64_t.<br>Each bit indicates the selection of one element. When a bit of selMask is 1, the element is selected from src0; when the bit is 0, the element is selected from src1.<br>When selMode is mode 0, the selection operation is performed based on the significant bit data of selMask in each iteration. The selMask used in each iteration is the same value, that is, the significant value of selMask. When selMode is mode 1/2, selMask is consumed continuously across multiple iterations.<br>- Mode 0: Selects elements from two tensors based on selMask. selMask has a bit count limit. Regardless of the number of iterations, each iteration performs selection based only on the truncated fixed number of selMask bits. When the data type of the source operand is 8-bit, the first 256 bits of selMask are significant; when the data type of the source operand is 16-bit, the first 128 bits of selMask are significant; when the data type of the source operand is 32-bit, the first 64 bits of selMask are significant; when the data type of the source operand is 64-bit, the first 32 bits of selMask are significant.<br>- Mode 1: Selects elements from one tensor and one scalar based on selMask. Multiple iterations are supported. The selection method is as follows: based on the set value of selMask, if the selMask bit value is 1, the value at the same position in src0 is selected; if the selMask bit value is 0, the scalar value is selected. selMask is stored contiguously. When the data type of the source operand is 8-bit, 256 bits of selMask data are obtained per comparison; when the data type of the source operand is 16-bit, 128 bits of selMask data are obtained per comparison; when the data type of the source operand is 32-bit, 64 bits of selMask data are obtained per comparison; when the data type of the source operand is 64-bit, 32 bits of selMask data are obtained per comparison.<br>- Mode 2: Selects elements from two tensors based on selMask. Multiple iterations are supported. The selection method is as follows: based on the set value of selMask, if the selMask bit value is 1, the value at the same position in src0 is selected; if the selMask bit value is 0, the value at the same position in src1 is selected. selMask is stored contiguously. When the data type of the source operand is 8-bit, 256 bits of selMask data are obtained per comparison; when the data type of the source operand is 16-bit, 128 bits of selMask data are obtained per comparison; when the data type of the source operand is 32-bit, 64 bits of selMask data are obtained per comparison; when the data type of the source operand is 64-bit, 32 bits of selMask data are obtained per comparison. |
+| dst | Output | Destination operand.<br>Type: LocalTensor. Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned. |
+| selMask | Input | Selection mask.<br>Type: LocalTensor. Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned.<br>For Ascend 950PR&950DT products, the supported data types are: uint8_t/uint16_t/uint32_t/uint64_t.<br>Each bit indicates the selection of one element. When a bit of selMask is 1, an element is selected from src0; when the bit is 0, an element is selected from src1.<br>When selMode is mode 0, in each iteration, the selection operation is performed based on the valid bit data of selMask. The selMask used in each iteration is all the same value, that is, the valid value of selMask. When selMode is mode 1/2, selMask is consumed consecutively across multiple iterations.<br>- Mode 0: Elements are selected from two tensors based on selMask. selMask has a bit count limit. Regardless of the number of iterations, each iteration performs selection based only on the truncated fixed-bit selMask. When the source operand data type is 8-bit, the first 256 bits of selMask are valid; when the source operand data type is 16-bit, the first 128 bits of selMask are valid; when the source operand data type is 32-bit, the first 64 bits of selMask are valid; when the source operand data type is 64-bit, the first 32 bits of selMask are valid.<br>- Mode 1: Elements are selected from one tensor and one scalar based on selMask. Multiple iterations are supported. The selection method is as follows: based on the set value of selMask, if a selMask bit is 1, the value at the same position in src0 is selected; if the bit is 0, the scalar value is selected. selMask is stored consecutively. When the source operand data type is 8-bit, one comparison obtains 256-bit selMask data; when the source operand data type is 16-bit, one comparison obtains 128-bit selMask data; when the source operand data type is 32-bit, one comparison obtains 64-bit selMask data; when the source operand data type is 64-bit, one comparison obtains 32-bit selMask data.<br>- Mode 2: Elements are selected from two tensors based on selMask. Multiple iterations are supported. The selection method is as follows: based on the set value of selMask, if a selMask bit is 1, the value at the same position in src0 is selected; if the bit is 0, the value at the same position in src1 is selected. selMask is stored consecutively. When the source operand data type is 8-bit, one comparison obtains 256-bit selMask data; when the source operand data type is 16-bit, one comparison obtains 128-bit selMask data; when the source operand data type is 32-bit, one comparison obtains 64-bit selMask data; when the source operand data type is 64-bit, one comparison obtains 32-bit selMask data. |
 | src0/src1 | Input | Source operands of the flexible scalar position API.<br>Supported types: LocalTensor or scalar. The data type must be consistent with that of the destination operand.<br>When the type is LocalTensor, it can be used as a vector operand or a scalar single-point element. Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned. |
 | selMode | Input | Instruction mode, of the SELMODE type. Valid values are as follows:<br>enum class SELMODE : uint8_t {<br>&nbsp;&nbsp;&nbsp;&nbsp;VSEL_CMPMASK_SPR = 0,<br>&nbsp;&nbsp;&nbsp;&nbsp;VSEL_TENSOR_SCALAR_MODE,<br>&nbsp;&nbsp;&nbsp;&nbsp;VSEL_TENSOR_TENSOR_MODE,<br>};<br>- Mode 0: The value is VSEL_CMPMASK_SPR. Selects elements from two tensors based on selMask. The number of significant data in selMask is limited, depending on the data type of the source operand. In each iteration, the selection operation is performed based on the significant bit data of selMask. The selMask used in each iteration is the same value, that is, the significant value of selMask.<br>- Mode 1: The value is VSEL_TENSOR_SCALAR_MODE. Selects elements from one tensor and one scalar based on selMask. selMask has no significant data restriction. During multiple iterations, each iteration continuously uses a different part of selMask.<br>- Mode 2: The value is VSEL_TENSOR_TENSOR_MODE. Selects elements from two tensors based on selMask. selMask has no significant data restriction. During multiple iterations, each iteration continuously uses a different part of selMask. |
 | mask/mask[] | Input | mask controls the elements involved in the calculation in each iteration. For details, see [Mask](../SIMD_compute/mask.md). |
@@ -108,17 +108,17 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   In the scenario where the flexible scalar position API is called and the source operand is a LocalTensor single-point element, address overlap between the source operand and the destination operand is not supported.
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- In the scenario where the flexible scalar position API is called and the source operand is a LocalTensor single-point element, address overlap between the source operand and the destination operand is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
--   At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
--   When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
--   In mode 1 scenarios, when using the flexible scalar position API, fill in the template parameter config to prevent the API from matching other modes.
+- At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
+- When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
+- In mode 1 scenarios, when using the flexible scalar position API, fill in the template parameter config to prevent the API from matching other modes.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Select_flexible_scalar_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
--   Select-tensor first n data computation example (mode 1)
+- Select-tensor first n data computation example (mode 1)
 
     ```cpp
     // Flexible scalar position, with src1Local[0] as the scalar.

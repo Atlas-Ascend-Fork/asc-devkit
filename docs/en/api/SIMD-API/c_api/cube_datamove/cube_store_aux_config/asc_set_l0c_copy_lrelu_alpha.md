@@ -1,6 +1,6 @@
 # asc_set_l0c_copy_lrelu_alpha
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:49:45.833Z pushedAt=2026-11-18T08:15:34.352Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:36:01.721Z pushedAt=2026-12-28T11:33:30.596Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to configure the scale factor required for activation computation when performing accompanying Scalar activation during L0C Buffer eviction. After configuration, it is used by the subsequently called [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), or [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) interfaces, and must be used in conjunction with the `relu_pre_mode` of the eviction interface.
+This API is used to configure the scaling coefficient required for activation computation when Scalar activation is performed along the path during the L0C Buffer move-out process. After the configuration is complete, the coefficient is used by the subsequently called [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), or [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) API, and it must be used together with the `relu_pre_mode` of the move-out API.
 
-This interface is a cube eviction-related configuration interface and takes effect only on the AIC.
+This API is a matrix move-out related configuration API and takes effect only in AIC.
 
-For activation modes and supporting configurations, see [Accompanying ReLU](../cube_store_key_features/accompanying_relu.md); when used together with quantization, see [Accompanying Quantization and ReLU Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
+For the activation mode and its supporting configuration, see [ReLU Along the Path](../cube_store_key_features/accompanying_relu.md). When used simultaneously with quantization, see [Combination of Quantization Along the Path and ReLU Along the Path Scenarios](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
 
 ## Prototype
 
@@ -48,7 +48,7 @@ __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha)
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| scalar_relu_pre_alpha | Input | Scalar activation scale factor. Only the upper 19 bits are valid, in the (1, 8, 10) floating-point format, that is, 1-bit sign, 8-bit exponent, and 10-bit mantissa. The value cannot be inf or nan. |
+| scalar_relu_pre_alpha | Input | Scalar activation scaling coefficient. Only the upper 19 bits are valid, in the (1, 8, 10) floating-point format, that is, 1 sign bit, 8 exponent bits and 10 mantissa bits. The value cannot be inf or nan. |
 
 ## Return Value
 
@@ -60,18 +60,18 @@ PIPE_S
 
 ## Constraints
 
-- This interface takes effect only on the AIC. Calling it on the AIV returns directly.
-- This interface must be called before the corresponding L0C Buffer eviction interface is executed, and the corresponding Scalar activation mode must be configured in the eviction interface.
+- This API takes effect only in AIC. Calling it in AIV returns directly.
+- This API must be called before the corresponding L0C Buffer move-out API is executed, and the corresponding Scalar activation mode must be configured in the move-out API.
 - `scalar_relu_pre_alpha` cannot be inf, nan, or a denormalized number. If the value is 0, both the exponent bits and the mantissa bits must be 0.
-- After the call, the configuration remains in effect until this interface is called again to overwrite it. When different eviction tasks use different coefficients, the configuration must be performed again before the corresponding eviction interface is executed.
+- After the call, the configuration remains in effect until this API is called again to overwrite it. When different move-out tasks use different coefficients, the coefficient must be reconfigured before the corresponding move-out API is executed.
 
 <!-- npu="950" id8 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

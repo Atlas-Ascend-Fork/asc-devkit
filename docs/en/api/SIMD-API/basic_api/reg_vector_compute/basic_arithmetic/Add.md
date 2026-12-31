@@ -1,6 +1,6 @@
 # Add<a name="ZH-CN_TOPIC_0000001956827093"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:18:58.728Z pushedAt=2026-11-18T01:25:30.795Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:41:26.177Z pushedAt=2026-12-28T11:34:27.394Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 Processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 Processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 Processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 Processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Add_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -45,7 +33,7 @@ Header file path: `"basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h"`
 
 This API performs an element-wise addition operation on the source operands **srcReg0** and **srcReg1** according to the mask and writes the result to the destination operand **dstReg**.
 
-The carry flag indicates an addition carry or a subtraction without borrow. This API can mark in carry (a MaskReg register) whether each addition produces a carry. If a carry is generated at the most significant bit after the bitwise addition of srcReg0 and srcReg1, 1 is written to the lowest bit of each 4-bit group at the corresponding position in the MaskReg carry; otherwise, 0 is written.
+The carry flag (carry/borrow flag) indicates an addition carry or a subtraction without borrow. This API can mark, in the carry ([MaskReg](../register_data_types/MaskReg.md) register), whether each addition generates a carry. If the bitwise addition of the srcReg0 and srcReg1 inputs produces a carry at the most significant bit, 1 is written to the least significant bit of each 4-bit group at the corresponding position in the MaskReg carry; otherwise, 0 is written.
 
 The calculation result does not retain the carry. The calculation formula is as follows:
 
@@ -87,21 +75,22 @@ For the applicable scenarios of the output carry, see [AddC Function Description
 | --- | --- |
 | T | Operand data type. For supported data types, see [Data Type](#data-type). |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type, which selects the MERGING mode or the ZEROING mode.<br>&bull; In the ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>&bull; In the MERGING mode, elements not filtered by the mask retain their original values in dstReg. |
-| U | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not require the user to fill in. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
-| carry | Output | Destination operand. Outputs the carry value.<br>Type is [MaskReg](../register_data_types/MaskReg.md). |
+| carry | Output | Destination operand. Outputs the carry value.<br>Type: MaskReg. |
 
 ## Data Type
 
 The data types of the destination operand and the source operand must be consistent.
+
 - When the calculation result is Carry Not Retained, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, complex32, int64_t, uint64_t, complex64.
 - When the calculation result is Carry Retained, the supported data types are: int32_t, uint32_t.
 
@@ -113,7 +102,7 @@ None
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Carry Not Retained
 

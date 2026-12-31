@@ -1,6 +1,6 @@
 # Cast (float to half/int32\_t)<a name="ZH-CN_TOPIC_0000001787470378"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:44:20.902Z pushedAt=2026-11-18T01:25:31.103Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a21d6f39e5834bdb658f91239319418748a1bbe translatedAt=2026-12-28T14:24:54.213Z pushedAt=2026-12-29T08:12:46.039Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/scalar_compute/Cast_float_to_half_int32_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -50,13 +44,13 @@ __aicore__ inline U Cast(T valueIn)
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | ------ | ------ |
 | T | Data type of **valueIn**. |
 | U | Data type after conversion. |
-| roundMode | Precision conversion processing mode, of the **RoundMode** type.<br>**RoundMode** is an enumeration type used to control the precision conversion processing mode. For details, see [Precision rounding mode](../data_structures/precision_conversion.md#tab1). The value can be:<br>&bull; **CAST_NONE**: When precision loss occurs during conversion, the **CAST_RINT** mode is used; when no precision loss occurs, no rounding is performed.<br>&bull; **CAST_RINT**: Round to the nearest even number.<br>&bull; **CAST_FLOOR**: Round toward negative infinity.<br>&bull; **CAST_CEIL**: Round toward positive infinity.<br>&bull; **CAST_ROUND**: Round half away from zero.<br>&bull; **CAST_TRUNC**: Truncation mode.<br>&bull; **CAST_ODD**: Round to the nearest odd number. |
+| roundMode | Precision conversion mode, of the RoundMode type.<br>RoundMode is an enumeration type that controls the precision conversion mode. For details, see [Precision Rounding Modes](../data_structures/precision_conversion.md#tab1). The available values are as follows:<br>&bull; CAST_NONE: When precision loss occurs during conversion, the CAST_RINT mode is used; when no precision loss occurs, no rounding is performed;<br>&bull; CAST_RINT: Round to the nearest integer, with ties rounding to even;<br>&bull; CAST_FLOOR: Round toward negative infinity;<br>&bull; CAST_CEIL: Round toward positive infinity;<br>&bull; CAST_ROUND: Round to nearest, with ties rounding away from zero;<br>&bull; CAST_TRUNC: Truncate mode;<br>&bull; CAST_ODD: Round to the nearest odd integer. |
 
 **Table 2**  Parameters
 
@@ -87,7 +81,7 @@ The supported data type combinations and their corresponding **RoundMode** value
 | float | int32_t | CAST_FLOOR |
 | float | int32_t | CAST_RINT |
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 ```cpp
 float valueIn = 3.14159f;
@@ -97,11 +91,11 @@ valueIn = 1.5f;
 int32_t intRoundOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_ROUND>(valueIn); // Uses CAST_ROUND mode to round to the nearest integer, returning 2.
 int32_t intCeilOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_CEIL>(valueIn);   // Uses CAST_CEIL mode to round up, returning 2.
 int32_t intFloorOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_FLOOR>(valueIn); // Uses CAST_FLOOR mode to round down, returning 1.
-int32_t intRintOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_RINT>(valueIn);   // Uses CAST_RINT mode to round 1.5 to the nearest even integer, returning 2.
+int32_t intRintOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_RINT>(valueIn);   // Use CAST_RINT mode. 1.5 is exactly in the middle of 1 and 2, round to even 2.
 
 valueIn = 2.5f;
 intRoundOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_ROUND>(valueIn); // Uses CAST_ROUND mode to round to the nearest integer, returning 3.
 intCeilOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_CEIL>(valueIn);   // Uses CAST_CEIL mode to round up, returning 3.
 intFloorOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_FLOOR>(valueIn); // Uses CAST_FLOOR mode to round down, returning 2.
-intRintOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_RINT>(valueIn);   // Uses CAST_RINT mode, where 2.5 rounds to the nearest even number, returning 2.
+intRintOut = AscendC::Cast<float, int32_t, AscendC::RoundMode::CAST_RINT>(valueIn);   // Use CAST_RINT mode. 2.5 is exactly in the middle of 2 and 3, round to even 2.
 ```

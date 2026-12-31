@@ -1,14 +1,14 @@
 # GetResGroupBarrierWorkSpaceSize<a name="ZH-CN_TOPIC_0000002078653646"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-16T08:11:07.824Z pushedAt=2026-11-16T08:13:21.613Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a986a96353685a65c2fa527df7d5cf4911ac2afc translatedAt=2026-12-09T04:05:38.454Z pushedAt=2026-12-28T11:35:01.195Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001969805546_zh-cn_topic_0000001391767420_section36583473819"></a>
 
-Obtains the workspace size required by [GroupBarrier](../../../SIMD-API/basic_api/sync_control/inter_core_sync/GroupBarrier/GroupBarrier.md).
+Gets the workspace size required by [GroupBarrier](../../../SIMD-API/basic_api/sync_control/inter_core_sync/GroupBarrier.md).
 
 ## Prototype<a name="zh-cn_topic_0000001969805546_zh-cn_topic_0000001391767420_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetResGroupBarrierWorkSpaceSize(void) const
 ```
 

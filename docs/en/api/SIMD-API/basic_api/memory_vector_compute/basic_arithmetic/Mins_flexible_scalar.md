@@ -47,19 +47,19 @@ $dst_i = \operatorname{Min}(scalar, src_i)$
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-        __aicore__ inline void Mins(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
+      __aicore__ inline void Mins(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-        __aicore__ inline void Mins(const U& dst, const S& src0, const V& src1, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
+      __aicore__ inline void Mins(const U& dst, const S& src0, const V& src1, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 

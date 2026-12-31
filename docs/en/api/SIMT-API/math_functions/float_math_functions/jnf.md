@@ -52,17 +52,17 @@ inline float jnf(int n, float x)
 
 Returns the value of the Bessel function of the first kind jn of order n for the input data.
 
--   When n < 0, the return value is nan.
--   When x = inf or -inf, the return value is 0.
--   When x = nan, the return value is nan.
--   In fast computation mode ([--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), if the expf result computed internally is subnormal data, the API returns 0.
+- When n < 0, the return value is nan.
+- When x = inf or -inf, the return value is 0.
+- When x = nan, the return value is nan.
+- In fast computation mode ([--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), if the expf result computed internally is subnormal data, the API returns 0.
 
 ## Constraints
 
--   The maximum value of n is 128.
--   This API is affected by the compilation option `--cce-use-fast-math`.
-    -   --cce-use-fast-math=true: enables fast computation mode. The internal implementation of this API uses expf. Because expf does not support the Subnormal scenario in fast computation mode, this API does not support the scenario where the expf result of the internal computation is Subnormal data.
-    -   --cce-use-fast-math=false: supports high-precision computation in the Subnormal scenario.
+- The maximum value of n is 128.
+- This API is affected by the compilation option `--cce-use-fast-math`.
+  - --cce-use-fast-math=true: enables fast computation mode. The internal implementation of this API uses expf. Because expf does not support the Subnormal scenario in fast computation mode, this API does not support the scenario where the expf result of the internal computation is Subnormal data.
+  - --cce-use-fast-math=false: supports high-precision computation in the Subnormal scenario.
 
 ## Examples
 
@@ -103,7 +103,7 @@ Returns the value of the Bessel function of the first kind jn of order n for the
 
 The input and output examples are as follows:
 
-```
+```text
 n: 1, 2, 3, 1
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.124026, 0.06707399, 0.03686836, 0.5801562

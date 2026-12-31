@@ -10,21 +10,21 @@ In addition to the NHWC and NCHW formats, there are also some special private da
 
 ## Common Formats<a name="section138780167211"></a>
 
--   **ND, NHWC, and NCHW**
+- **ND, NHWC, and NCHW**
 
     Data layout formats were originally used to represent how images are stored in memory. Common ones include ND, NHWC, and NCHW. In general, all tensors are N-dimensional (ND), while NHWC and NCHW assign specific business semantics to each axis of a four-dimensional tensor, such as height, width, and the number of channels.
 
     The main difference between NHWC and NCHW lies in the position of the channel dimension:
 
-    -   In the NHWC format, the channel dimension is at the last position.
-    -   In the NCHW format, the channel dimension comes before the height and width.
+  - In the NHWC format, the channel dimension is at the last position.
+  - In the NCHW format, the channel dimension comes before the height and width.
 
     The meaning of each axis is explained as follows:
 
-    -   **N**: Batch, indicating the number of images.
-    -   **H**: Height, the height of the image, that is, the number of pixels in the vertical direction.
-    -   **W**: Width, the width of the image, that is, the number of pixels in the horizontal direction.
-    -   **C**: Channels, the number of channels of an image. For example, the number of channels of a color RGB image is 3.
+  - **N**: Batch, indicating the number of images.
+  - **H**: Height, the height of the image, that is, the number of pixels in the vertical direction.
+  - **W**: Width, the width of the image, that is, the number of pixels in the horizontal direction.
+  - **C**: Channels, the number of channels of an image. For example, the number of channels of a color RGB image is 3.
 
     As shown in [Figure 1](#zh-cn_topic_0000001265237150_zh-cn_topic_0228422146_zh-cn_topic_0187054064_fig146585121118), taking an RGB image as an example, in NCHW, C is arranged in the outer layer, and the actual storage is "RRRRRRGGGGGGBBBBBB", that is, all pixel values of the same channel are stored together in sequence. In NHWC, C is arranged in the innermost layer, and the actual storage is "RGBRGBRGBRGBRGBRGB", that is, the pixel values at the same position across multiple channels are stored together in sequence.
 
@@ -33,7 +33,7 @@ In addition to the NHWC and NCHW formats, there are also some special private da
 
     Although the stored data is the same, different storage orders lead to different data access characteristics. Therefore, even for the same operation, the corresponding compute performance differs.
 
--   **NDHWC and NCDHW**
+- **NDHWC and NCDHW**
 
     NDHWC and NCDHW are five-dimensional tensors. Compared with NHWC and NCHW, they add a D dimension, where D represents feature depth, indicating the extension of data in the depth direction, such as the time steps of a video or the depth layers of a medical image. Therefore, these formats facilitate convolution operations in the time dimension. Taking NDHWC as an example, its data format is shown in the following figure:
 
@@ -45,7 +45,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
 ![](../../../figures/zn_abc.png)
 
--   **FRACTAL\_NZ/NZ**<a name="li19960204116136"></a>
+- **FRACTAL\_NZ/NZ**<a name="li19960204116136"></a>
 
     The FRACTAL\_NZ format, abbreviated as NZ, is obtained by performing padding (pad), reshaping (reshape), and transposing (transpose) on the lowest two dimensions of a Tensor (for all dimensions of a Tensor, the right side is the low dimension and the left side is the high dimension). The specific conversion process is as follows:
 
@@ -53,7 +53,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     It is expressed by the following formula:
 
-    ```
+    ```text
     (…, B, M, N)->pad->(…, B, M1 * M0, N1 * N0)->reshape->(…, B, M1, M0, N1, N0)->transpose->(…, B, N1, M1, M0, N0)
     ```
 
@@ -67,7 +67,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The shape of the original tensor is \(20, 28\):
 
-    ```
+    ```python
     data = [x for x in range(20 * 28)]
     data_a = data * np.ones((20 * 28), dtype="float16")
     tensor_a = data_a.reshape((20, 28))
@@ -76,7 +76,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The original tensor data is printed as follows:
 
-    ```
+    ```text
     [[  0.   1.   2.   3.   4.   5.   6.   7.   8.   9.  10.  11.  12.  13.
        14.  15.  16.  17.  18.  19.  20.  21.  22.  23.  24.  25.  26.  27.]
      [ 28.  29.  30.  31.  32.  33.  34.  35.  36.  37.  38.  39.  40.  41.
@@ -121,7 +121,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The conversion process is expressed in pseudocode as follows:
 
-    ```
+    ```python
     N0 = 16
     N1 = (28 + N0 - 1) // N0
     pad_n = N1 * N0 - 28
@@ -140,7 +140,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The converted tensor is printed as follows:
 
-    ```
+    ```text
     [[[[  0.   1.   2. ...  13.  14.  15.]
        [ 28.  29.  30. ...  41.  42.  43.]
        [ 56.  57.  58. ...  69.  70.  71.]
@@ -175,7 +175,7 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
        [  0.   0.   0. ...   0.   0.   0.]]]]
     ```
 
--   **FRACTAL\_ZZ/ZZ**
+- **FRACTAL\_ZZ/ZZ**
 
     The FRACTAL\_ZZ format, abbreviated as ZZ, is obtained by performing padding (pad), splitting (reshape), and transposition (transpose) on the lowest two dimensions of a tensor (for all dimensions of a tensor, the right side is the low dimension and the left side is the high dimension). The specific conversion process is as follows:
 
@@ -185,18 +185,18 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The conversion process is expressed by the following formula:
 
-    ```
+    ```text
     (…, B, M, K)->pad->(…, B, M1 * M0, K1 * K0)->reshape->(…, B, M1, M0, K1, K0)->transpose->(…, B, M1, K1, M0, K0)
     ```
 
     For different data types, the values of M0 and K0 are different:
 
-    -   For a data type with a bit width of 4: M0=16, K0=64.
-    -   For a data type with a bit width of 8: M0=16, K0=32.
-    -   For a data type with a bit width of 16: M0=16, K0=16.
-    -   For a data type with a bit width of 32: M0=16, K0=8.
+  - For a data type with a bit width of 4: M0=16, K0=64.
+  - For a data type with a bit width of 8: M0=16, K0=32.
+  - For a data type with a bit width of 16: M0=16, K0=16.
+  - For a data type with a bit width of 32: M0=16, K0=8.
 
--   **FRACTAL\_ZN/ZN**
+- **FRACTAL\_ZN/ZN**
 
     The FRACTAL\_ZN format, abbreviated as ZN, is obtained by performing padding (pad), reshaping (reshape), and transposing (transpose) operations on the lowest two dimensions of a Tensor (for all dimensions of a Tensor, the right side is the low dimension and the left side is the high dimension). The specific conversion process is as follows:
 
@@ -206,20 +206,20 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The conversion process is expressed by the following formula:
 
-    ```
+    ```text
     (…, B, K, N)->pad->(…, B, K1 * K0, N1 * N0)->reshape->(…, B, K1, K0, N1, N0)->transpose->(…, B, K1, N1, N0, K0)
     ```
 
     For different data types, the values of K0 and N0 differ:
 
-    -   For a data type with a bit width of 4: K0=64, N0=16;
-    -   For a data type with a bit width of 8: K0=32, N0=16;
-    -   For a data type with a bit width of 16: K0=16, N0=16;
-    -   For a data type with a bit width of 32: K0=8, N0=16.
+  - For a data type with a bit width of 4: K0=64, N0=16;
+  - For a data type with a bit width of 8: K0=32, N0=16;
+  - For a data type with a bit width of 16: K0=16, N0=16;
+  - For a data type with a bit width of 32: K0=8, N0=16.
 
 ## Special Formats Related to Convolution<a name="section0205348165318"></a>
 
--   **NC1HWC0**
+- **NC1HWC0**
 
     On AI processors, to improve the access efficiency of data blocks in general cube multiplication (GEMM) operations, all tensor data uses the five-dimensional NC1HWC0 data format. C0 is strongly related to the microarchitecture and equals the size of the cube Compute unit in the AI Core.
 
@@ -229,19 +229,19 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     <img src="../../../figures/nc1hwc0.png" alt="" width="600px" height="380px">
 
-    -   The conversion formula from NHWC to NC1HWC0 is as follows:
+  - The conversion formula from NHWC to NC1HWC0 is as follows:
 
-        ```
-        Tensor.reshape( [N, H, W, C1, C0]).transpose( [0, 3, 1, 2, 4] )
-        ```
+      ```text
+      Tensor.reshape( [N, H, W, C1, C0]).transpose( [0, 3, 1, 2, 4] )
+      ```
 
-    -   The conversion formula from NCHW to NC1HWC0 is as follows:
+  - The conversion formula from NCHW to NC1HWC0 is as follows:
 
-        ```
-        Tensor.reshape( [N, C1, C0, H, W]).transpose( [0, 1, 3, 4, 2] )
-        ```
+      ```text
+      Tensor.reshape( [N, C1, C0, H, W]).transpose( [0, 1, 3, 4, 2] )
+      ```
 
--   **FRACTAL\_Z**
+- **FRACTAL\_Z**
 
     FRACTAL\_Z is a data format used to define convolution weights, obtained by transforming the FT Cube (FT: Filter, convolution kernel). FRACTAL\_Z is the final data format sent to the Cube, using the four-dimensional data layout of "C1HW,N1,N0,C0".
 
@@ -255,17 +255,17 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     The process of converting HWCN to FRACTAL\_Z is as follows:
 
-    ```
+    ```text
     Tensor.padding([ [0,0], [0,0], [0,(C0-C%C0)%C0], [0,(N0-N%N0)%N0] ]).reshape( [H, W, C1, C0, N1, N0]).transpose( [2, 0, 1, 4, 5, 3] ).reshape( [C1*H*W, N1, N0, C0])
     ```
 
     The process of converting NCHW to FRACTAL\_Z is as follows:
 
-    ```
+    ```text
     Tensor.padding([ [0,(N0-N%N0)%N0], [0,(C0-C%C0)%C0], [0,0], [0,0] ]).reshape( [N1, N0, C1, C0, H, W,]).transpose( [2, 4, 5, 0, 1, 3] ).reshape( [C1*H*W, N1, N0, C0])
     ```
 
--   **NDC1HWC0**
+- **NDC1HWC0**
 
     To improve the access efficiency of data blocks in cube multiplication operations, NDHWC is converted to the NDC1HWC0 format. C0 is strongly related to the microarchitecture and equals the size of the cube Compute unit in the AI Core. It is 16 for the float16\_t type and 32 for the int8\_t type. This part of data needs to be stored continuously.
 
@@ -275,22 +275,22 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
     <img src="../../../figures/NDC1HWC0.png" alt="" width="600px" height="331px">
 
--   **FRACTAL\_Z\_3D**
+- **FRACTAL\_Z\_3D**
 
     FRACTAL\_Z\_3D is a 3D convolution weight format. For example, the Conv3D operator uses this format to express the weights of 3D convolution.
 
     The transformation from NDHWC to FRACTAL\_Z\_3D is expressed by the following formula:
 
-    ```
+    ```text
     (…, N, D, H, W, C)->pad->(…, N1 * N0, D, H, W, C1 * C0)->reshape->(…, N1, N0, D, H, W, C1, C0)->transpose->(D, C1, H, W, N1, N0, C0)->reshape->(…, D * C1 * H * W, N1, N0, C0)
     ```
 
     For different data types, the values of C0 and N0 differ:
 
-    -   For a data type with a bit width of 4: C0=64, N0=16;
-    -   For a data type with a bit width of 8: C0=32, N0=16;
-    -   For a data type with a bit width of 16: C0=16, N0=16;
-    -   For a data type with a bit width of 32: C0=8, N0=16.
+  - For a data type with a bit width of 4: C0=64, N0=16;
+  - For a data type with a bit width of 8: C0=32, N0=16;
+  - For a data type with a bit width of 16: C0=16, N0=16;
+  - For a data type with a bit width of 32: C0=8, N0=16.
 
     Input a Tensor in NDHWC format with a shape of \(48, 2, 2, 2, 32\):
 
@@ -302,29 +302,29 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
 ## Formats Related to Matmul Advanced APIs<a name="section34223918570"></a>
 
--   **BSH/SBH**: B: Batch, the batch size; S: sequence length; H = N \* D, where N is the number of heads and D is the head size. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
+- **BSH/SBH**: B: Batch, the batch size; S: sequence length; H = N \* D, where N is the number of heads and D is the head size. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
 
     <img src="../../../figures/skip_write.png" alt="" width="600px" height="255px">
 
     <img src="../../../figures/skip_write_27.png" alt="" width="920px" height="220px">
 
--   **BMNK**: a general data format; B: Batch, the batch size; M, N, and K are the cube dimensions of the cube multiplication \[M, K\]\*\[K, N\]. Its data layout is as follows:
+- **BMNK**: a general data format; B: Batch, the batch size; M, N, and K are the cube dimensions of the cube multiplication \[M, K\]\*\[K, N\]. Its data layout is as follows:
 
     ![](../../../figures/bmnk.png)
 
--   **BSNGD**: the shape obtained by reshaping the original BSH shape. S and D are the M axis (or N axis) and K axis of the cube multiplication of a single batch, and one SD is the computation data of one batch. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
+- **BSNGD**: the shape obtained by reshaping the original BSH shape. S and D are the M axis (or N axis) and K axis of the cube multiplication of a single batch, and one SD is the computation data of one batch. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
 
     ![](../../../figures/bsngd.png)
 
--   **SBNGD**: the shape obtained by reshaping the original SBH shape. S and D are the M axis (or N axis) and K axis of the cube multiplication of a single batch, and one SD is the computation data of one batch. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
+- **SBNGD**: the shape obtained by reshaping the original SBH shape. S and D are the M axis (or N axis) and K axis of the cube multiplication of a single batch, and one SD is the computation data of one batch. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
 
     ![](../../../figures/sbngd.png)
 
--   **BNGS1S2**: generally the output of cube multiplication in the preceding two data layouts. S1S2 data is stored contiguously, and one S1S2 is the computation data of one batch. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
+- **BNGS1S2**: generally the output of cube multiplication in the preceding two data layouts. S1S2 data is stored contiguously, and one S1S2 is the computation data of one batch. This format is usually used for Matmul cube multiplication. The data layout is shown in the following figure:
 
     ![](../../../figures/bngs1s2.png)
 
--   **ND\_ALIGN**: ND\_ALIGN is a transformed data format of the ND data format
+- **ND\_ALIGN**: ND\_ALIGN is a transformed data format of the ND data format
 <a name="li075920427155"></a>. When outputting the result cube C of cube multiplication, it is used to configure cube C to be output according to the rule of 32-byte alignment in the N direction.
 
     ND-\>ND\_ALIGN The transformation process is shown in the following figure. Assume that the data type of the result cube C of cube multiplication is int32\_t and it is output to the Unified Buffer (UB, VECOUT). The original cube is not 32-byte aligned in the N direction. After ND\_ALIGN is set, zeros are padded after it to align it to 32 bytes.
@@ -332,7 +332,8 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
     <img src="../../../figures/nd2nz.png" alt="" width="920px" height="591px">
 
 <a name="li51557161818"></a>
--   **VECTOR**: VECTOR is a data format used in the [GEMV](../../../operator_practice/simd_operator_impl/matrix_advanced_api/feature_scenarios/matrix_vector_multiply.md) (General Cube-Vector Multiply) scenario. Configuring a cube in the VECTOR data layout format means that the input data is a vector.
+
+- **VECTOR**: VECTOR is a data format used in the [GEMV](../../../operator_practice/simd_operator_impl/matrix_advanced_api/feature_scenarios/matrix_vector_multiply.md) (General Cube-Vector Multiply) scenario. Configuring a cube in the VECTOR data layout format means that the input data is a vector.
 
     **Figure 2**  Diagram of cube A in Vector format as input in the GEMV scenario<a name="fig172015331814"></a>  
     <img src="../../../figures/gemv_vec_a.png" alt="Diagram of cube A in Vector format as input in the GEMV scenario" width="600px" height="155px">
@@ -341,8 +342,8 @@ When the Mmad basic API is used for cube multiplication, the data layout of the 
 
 The ND data layout format is also called ROW\_MAJOR (row-major), and correspondingly there is COLUMN\_MAJOR (column-major). The difference between these two data layout formats lies in which direction of consecutive elements in an array or cube is contiguous in memory.
 
--   ROW\_MAJOR: Consecutive elements in the row direction are contiguous in memory.
--   COLUMN\_MAJOR: Consecutive elements in the column direction are contiguous in memory.
+- ROW\_MAJOR: Consecutive elements in the row direction are contiguous in memory.
+- COLUMN\_MAJOR: Consecutive elements in the column direction are contiguous in memory.
 
 The schematic diagrams of the two data layout formats are as follows.
 

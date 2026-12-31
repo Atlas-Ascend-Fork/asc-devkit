@@ -8,7 +8,7 @@ Sets the step size of the communication algorithm for [fine-grained communicatio
 
 ## Prototype
 
-```
+```cpp
 uint32_t SetStepSize(uint8_t stepSize)
 ```
 
@@ -22,8 +22,8 @@ uint32_t SetStepSize(uint8_t stepSize)
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates failure.
+- 0 indicates success.
+- A non-zero value indicates failure.
 
 ## Constraints
 
@@ -33,7 +33,7 @@ Currently, only Atlas A3 products are supported.
 
 ## Examples
 
-```
+```cpp
 static ge::graphStatus AllToAllVCustomTilingFunc(gert::TilingContext* context)
 {
     AllToAllVCustomV3TilingData* tiling = context->GetTilingData<AllToAllVCustomV3TilingData>();

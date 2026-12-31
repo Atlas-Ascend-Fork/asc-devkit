@@ -49,12 +49,12 @@ inline int signbit(float x)
 
 Returns the sign bit of the input data.
 
--   When `x` is +nan, the return value is 0.
--   When `x` is -nan, the return value is 1.
--   When `x` is inf, the return value is 0.
--   When `x` is -inf, the return value is 1.
--   When `x` is +0, the return value is 0.
--   When `x` is -0, the return value is 1.
+- When `x` is +nan, the return value is 0.
+- When `x` is -nan, the return value is 1.
+- When `x` is inf, the return value is 0.
+- When `x` is -inf, the return value is 1.
+- When `x` is +0, the return value is 0.
+- When `x` is -0, the return value is 1.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0, 0, 0, 0
 ```

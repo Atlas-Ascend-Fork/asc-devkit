@@ -1,10 +1,10 @@
 # Utils API List
 
-<!-- md-trans-meta sourceCommit=08a15e3295a53ae78c5e373a7b6b6c8beb2aa1eb translatedAt=2026-11-13T09:33:24.198Z pushedAt=2026-11-16T07:07:41.620Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0fc7675848f455bd1cae28306ae9fb72dc7abee9 translatedAt=2026-12-09T04:02:42.593Z pushedAt=2026-12-28T11:35:01.188Z nl=2 -->
 
 **Table 1** C++ Standard Library API List
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [max](cpp_stdlib/algorithms/max.md) | Compares two numbers of the same data type and returns the maximum value. |
 | [min](cpp_stdlib/algorithms/min.md) | Compares two numbers of the same data type and returns the minimum value. |
@@ -43,21 +43,21 @@
 
 **Table 2** Platform Information Retrieval API List
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [PlatformAscendC](platform_info/PlatformAscendC/PlatformAscendC.md) | When implementing the Tiling function on the host side, you may need to obtain some hardware platform information, such as the number of cores, to support Tiling computation. The PlatformAscendC class provides the functionality to obtain such platform information. |
 | [PlatformAscendCManager](platform_info/PlatformAscendCManager.md) | In the scenario of invoking operators through the basic call (Kernel Launch) method based on a Kernel Launch operator project, you may need to obtain hardware platform information, such as the number of cores. The PlatformAscendCManager class provides the functionality to obtain platform information. |
 
 **Table 3** Tiling Debugging API List
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [OpTilingRegistry](Tiling_tuning/OpTilingRegistry/OpTilingRegistry.md) | The OpTilingRegistry class belongs to the context_ascendc namespace and is mainly used to load the dynamic library of the Tiling implementation and obtain the operator's Tiling function pointer for debugging and verification. |
 | [ContextBuilder](Tiling_tuning/ContextBuilder/ContextBuilder.md) | The ContextBuilder class provides a series of APIs to support manually constructing classes for verifying the Tiling function, and the KernelContext class is used for verifying the TilingParse function. |
 
 **Table 4** Tiling Template Programming API List
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [Template Parameter Definition](Tiling_template_programming/template_params_definition.md) | Defines the template parameter ASCENDC_TPL_ARGS_DECL and the template parameter combination ASCENDC_TPL_ARGS_SEL (that is, the usable template) through this type of API. |
 | [GET_TPL_TILING_KEY](Tiling_template_programming/GET_TPL_TILING_KEY.md) | In Tiling Template Programming, you can call this API to automatically generate a TilingKey. The API converts the passed template parameters into binary form according to the defined bit widths, combines them in order, and then converts the result into a uint64 value, which is the TilingKey. |
@@ -65,7 +65,7 @@
 
 **Table 5** RTC API List
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [aclrtcCompileProg](RTC/aclrtcCompileProg.md) | Compilation API that compiles the specified program. |
 | [aclrtcCreateProg](RTC/aclrtcCreateProg.md) | Creates an instance of the compilation program with the given parameters. |
@@ -74,16 +74,17 @@
 | [aclrtcGetBinDataSize](RTC/aclrtcGetBinDataSize.md) | Obtains the size of the compiled binary data. It is used to allocate memory of the corresponding size when obtaining binary data through [aclrtcGetBinData](RTC/aclrtcGetBinData.md). |
 | [aclrtcGetCompileLogSize](RTC/aclrtcGetCompileLogSize.md) | Obtains the size of the compilation log. It is used to allocate memory of the corresponding size when obtaining the log content through [aclrtcGetCompileLog](RTC/aclrtcGetCompileLog.md). |
 | [aclrtcGetCompileLog](RTC/aclrtcGetCompileLog.md) | Obtains the content of the compilation log and saves it as a string. |
+| [aclrtcKernelSpecialization](RTC/aclrtcKernelSpecialization.md) | Uses registered compilation resources and specified constant parameters to perform Kernel constantization compilation, and outputs a specialized Kernel ELF file. |
 
 **Table 6**  log API list
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [ASC_CPU_LOG](log/ASC_CPU_LOG.md) | Provides the log printing function on the Host side. You can use the ASC_CPU_LOG_XXX API in the TilingFunc code of the operator to output the relevant content. |
 
 **Table 7**  Debugging API list
 
-| Name | Description |
+| API Name | Description |
 | --- | --- |
 | [ASC\_HOST\_CHECK\_CONDITION](tuning_interface/ASC_HOST_CHECK_CONDITION.md) | Used to check whether the condition on the Host side is satisfied. When the condition is not satisfied, the API outputs diagnostic information and calls the `assert` macro in the C++ standard library `<cassert>`. |
 | [printf](tuning_interface/printf.md) | In the implementation code on the operator kernel function (Kernel) side, call the printf API to print the relevant content when log information needs to be output. |

@@ -1,6 +1,6 @@
-# Reg-to-Reg Transfer
+# Inter-Register Movement
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.023840+00:00 pushedAt=2026-11-16T02:10:56.591Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:32:55.216Z pushedAt=2026-12-28T11:33:30.902Z nl=2 -->
 
 - **[asc_copy](asc_copy.md)**
 - **[asc_extract_mask](asc_extract_mask.md)**

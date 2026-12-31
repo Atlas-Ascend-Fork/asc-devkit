@@ -18,7 +18,7 @@ A cube set as TSCM input must be fully loaded in TSCM. "Fully loaded" means that
 
 For the complete operator sample, see the [Matmul operator sample with TSCM input from GM as the custom data source](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_tscm).
 
-```
+```cpp
 TQue<TPosition::A1, 1> scm; // The queue is at logical position A1 with a depth of 1
 pipe->InitBuffer(scm, 1, tiling.M * tiling.Ka * sizeof(A_T)); 
 // The TPosition of A_TYPE is TSCM, and the TPosition of B_TYPE is GM

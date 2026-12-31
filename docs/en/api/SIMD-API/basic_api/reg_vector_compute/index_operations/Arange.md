@@ -1,6 +1,6 @@
 # Arange<a name="ZH-CN_TOPIC_0000001960926493"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:57:56.190Z pushedAt=2026-11-18T01:25:30.875Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:59:37.006Z pushedAt=2026-12-28T11:34:27.425Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,20 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/index_operations/Arange_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -70,13 +57,13 @@ __simd_callee__ inline void Arange(S& dstReg, U scalarValue);
 | T | Data type of the destination operand. |
 | IndexOrder | Increasing/Decreasing Mode. The following values are supported:<br>• INCREASE_ORDER: Increasing Mode<br>• DECREASE_ORDER: Decreasing Mode |
 | U | Data type of the start index value. |
-| S | RegTensor type of the target operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be explicitly specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be explicitly specified by the user. |
 
 **Table 2** Function parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | ------ | ------ |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type is RegTensor. |
 | scalarValue | Input | Source operand.<br>The type is scalar. |
 
 ## Data Types
@@ -87,7 +74,7 @@ Supported data types: int8_t/int16_t/int32_t/half/float/int64_t.
 
 For **int8_t**/**int16_t**/**int32_t**/**int64_t**, when the index exceeds the boundary value of the data type, it wraps around to a negative number. For example, for **int8_t**, the value after 127 is -128, then -127, and so on.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

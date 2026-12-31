@@ -8,28 +8,28 @@ Used to obtain the SoftMax/SimpleSoftMax Tiling parameters.
 
 ## Prototype
 
--   API for obtaining the maximum/minimum temporary space required by the kernel API for computation
+- API for obtaining the maximum/minimum temporary space required by the kernel API for computation
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isReuseSource)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isReuseSource)
     ```
 
--   Tiling computation API
-    -   Computation API in the AscendC::optiling namespace
+- Tiling computation API
+  - Computation API in the AscendC::optiling namespace
 
-        ```
-        void SoftMaxTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxTiling)
-        ```
+      ```cpp
+      void SoftMaxTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxTiling)
+      ```
 
-    -   Computation API in the AscendC namespace
+  - Computation API in the AscendC namespace
 
-        ```
-        void SoftMaxTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxTiling)
-        ```
+      ```cpp
+      void SoftMaxTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxTiling)
+      ```
 
 ## Parameters
 

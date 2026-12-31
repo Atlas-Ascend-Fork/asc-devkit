@@ -52,9 +52,9 @@ inline float scalblnf(float x, int64_t n)
 
 Returns the result of the input data x multiplied by 2 to the power of n.
 
--   When x is nan, the return value is nan.
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is -inf.
+- When x is nan, the return value is nan.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is -inf.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 n: 1, 2, 3, 1
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.5, 3, 10, 3.5

@@ -10,7 +10,7 @@ In multi-core scenarios, this API enables splitting of the K axis. If this API i
 
 ## Prototype
 
-```
+```cpp
 void SetSplitK(bool flag)
 ```
 
@@ -28,12 +28,12 @@ None
 
 ## Constraints
 
--   If this API is used in an operator, the C cube result can only be output to Global Memory when obtained.
--   If this API is used in an operator, before the result of the C cube tile is first written to Global Memory in the kernel-side code, Global Memory must be cleared first. Then, when the result of the C cube tile is obtained, AtomicAdd accumulation is enabled. If Global Memory is not cleared in advance, precision issues may occur because the original invalid data in Global Memory is accumulated.
+- If this API is used in an operator, the C cube result can only be output to Global Memory when obtained.
+- If this API is used in an operator, before the result of the C cube tile is first written to Global Memory in the kernel-side code, Global Memory must be cleared first. Then, when the result of the C cube tile is obtained, AtomicAdd accumulation is enabled. If Global Memory is not cleared in advance, precision issues may occur because the original invalid data in Global Memory is accumulated.
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo())
     matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 tiling.SetDim(useCoreNums);

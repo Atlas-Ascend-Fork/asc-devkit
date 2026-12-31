@@ -6,7 +6,7 @@ The ContextBuilder class provides a series of APIs to support manually construct
 
 ## Examples<a name="zh-cn_topic_0000001819028992_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 // Construct the KernelContext.
 auto kernelContextHolder = context_ascendc::ContextBuilder()
     .Inputs(...)
@@ -25,4 +25,3 @@ auto tilingContextHolder = context_ascendc::ContextBuilder()
     .BuildTilingContext(...);
 gert::TilingContext* tilingContext = tilingContextHolder->GetContext<gert::TilingContext>();
 ```
-

@@ -51,12 +51,12 @@ inline float lgammaf(float x)
 
 Returns the natural logarithm of the absolute value of the gamma value of the input data.
 
--   When x is 0, the return value is inf.
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is inf.
--   When x is nan, the return value is nan.
--   If the return value exceeds the maximum range of float, the return value is inf.
--   If the return value exceeds the minimum float range, the return value is -inf.
+- When x is 0, the return value is inf.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is inf.
+- When x is nan, the return value is nan.
+- If the return value exceeds the maximum range of float, the return value is inf.
+- If the return value exceeds the minimum float range, the return value is -inf.
 
 ## Constraints
 
@@ -101,7 +101,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 1.288023, 0.203281, -0.09827184, -0.08440112
 ```

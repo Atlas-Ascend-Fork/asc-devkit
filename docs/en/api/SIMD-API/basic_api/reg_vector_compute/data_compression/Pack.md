@@ -1,6 +1,6 @@
 # Pack<a name="ZH-CN_TOPIC_0000002010754854"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:53:47.050Z pushedAt=2026-11-18T01:25:30.867Z nl=2 -->
+<!-- md-trans-meta sourceCommit=55cfc19d943d46dec12b308e9817d1abb044c366 translatedAt=2026-12-09T05:56:46.056Z pushedAt=2026-12-28T11:34:27.421Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,20 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_compression/Pack_res.md#id1 -->
-
 
 ## Description<a name="section16390191715619"></a>
 
@@ -46,9 +33,19 @@ The header file path is `"basic_api/reg_compute/kernel_reg_compute_pack_intf.h"`
 
 Selects the lower 8 bits (for the b16 type), lower 16 bits (for the b32 type), or lower 32 bits (for the b64 type) of the elements in the source operand **srcReg** and writes them into the lower half or upper half of **dstReg**.
 
-**Figure 1**  Pack diagram
+> [!NOTE] Note
+>
+> - When the source operand is of the b16 or b32 type and `part` is `HighLowPart::LOWEST`, the behavior of the upper half of the destination operand is undefined. When `part` is `HighLowPart::HIGHEST`, the behavior of the lower half of the destination operand is undefined.
+> - When the source operand is of the b64 type and `regTrait` is `RegTraitNumOne`, the other half that does not receive the compressed result is set to 0.
+> - When the source operand is of the b64 type and `regTrait` is `RegTraitNumTwo`, only the `HighLowPart::LOWEST` pattern is supported, and the selected lower 32 bits of data fill the entire destination register.
 
-![Pack](../../../../figures/reg_pack_1.png)
+**Figure 1** Pack low-bit pattern diagram (using uint16_t compressed into uint8_t as an example)
+
+![Pack low-bit pattern diagram](../../../../figures/svg/reg_pack_to_low.drawio.svg)
+
+**Figure 2** Pack high-bit pattern diagram (using uint16_t compressed into uint8_t as an example)
+
+![Pack high-bit pattern diagram](../../../../figures/svg/reg_pack_to_high.drawio.svg)
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -66,15 +63,15 @@ __simd_callee__ inline void Pack(S& dstReg, V& srcReg)
 | T | Destination operand data type.<br> For the data type constraints of the source operand and destination operand, see [Table: Data type mapping between source operand and destination operand](#table3).|
 | U | Data type of the source operand. |
 | part | Enumeration type that controls whether to write to the lower half or upper half of dstReg.<br>• HighLowPart::LOWEST, low mode, writes to the lower half of dstReg.<br>• HighLowPart::HIGHEST, high mode, writes to the upper half of dstReg.<br> Note: RegTraitNumTwo supports only the LOWEST mode.|
-| S | **RegTensor** type of the destination operand, automatically deduced by the compiler. The user does not need to specify it. |
+| S | Destination operand of the [RegTensor](../register_data_types/RegTensor.md) type, automatically inferred by the compiler and does not need to be filled in by the user. |
 | V | **RegTensor** type of the source operand, automatically deduced by the compiler. The user does not need to specify it. |
 
 **Table 2** Function parameter description
 
 | Parameter | Description |
 | ------ | ------ |
-| dstReg | Destination operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md).|
-| srcReg | Source operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md).|
+| dstReg | Destination operand.<br> Type: RegTensor. |
+| srcReg | Source operand.<br> Type: RegTensor. |
 
 ## Return Value<a name="section640mcpsimp"></a>
 

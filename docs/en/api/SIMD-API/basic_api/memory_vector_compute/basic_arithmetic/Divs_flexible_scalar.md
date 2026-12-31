@@ -47,19 +47,19 @@ $dst_i = scalar \div src_i$
     ```
 
 - Tensor High-Dimensional Split Computation
-    - mask bit-by-bit mode
+  - mask bit-by-bit mode
 
-        ```cpp
-        template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-        __aicore__ inline void Divs(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
+      __aicore__ inline void Divs(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-        __aicore__ inline void Divs(const U& dst, const S& src0, const V& src1, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
+      __aicore__ inline void Divs(const U& dst, const S& src0, const V& src1, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -101,9 +101,9 @@ None
 - For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md).
 - When using the Tensor high-dimensional slicing computation API, to save address space, you can define a single Tensor that is used by both the source operand and the destination operand (that is, with overlapping addresses). The related constraints are as follows:
-    - For a single repeat (repeatTime=1), the source operand and the destination operand must overlap 100% completely. Partial overlap is not supported.
-    - For multiple repeats (repeatTime\>1), when a dependency exists between the operand and the destination operand, that is, when the destination operand of the Nth iteration is the source operand of the (N+1)th iteration, address overlap is not supported.
-    - When the source operand is a single-point element of a LocalTensor, address overlap with the destination operand is not supported.
+  - For a single repeat (repeatTime=1), the source operand and the destination operand must overlap 100% completely. Partial overlap is not supported.
+  - For multiple repeats (repeatTime\>1), when a dependency exists between the operand and the destination operand, that is, when the destination operand of the Nth iteration is the source operand of the (N+1)th iteration, address overlap is not supported.
+  - When the source operand is a single-point element of a LocalTensor, address overlap with the destination operand is not supported.
 
 - At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
 - When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
@@ -115,8 +115,8 @@ None
   - Continuous computation of the first n data elements of the tensor does not involve the 8 KB UB usage.
 - For Ascend 950PR&950DT products, the isSetMask parameter in the API for computing the first n tensor data does not take effect. Keep the default value.
 - For the Ascend 950PR&950DT products, only half and float computations are affected by Subnormal, and their handling is controlled by the compilation option --cce-ftz (default value: true):
-    - When **--cce-ftz=false**, Subnormal values are preserved during computation and participate in subsequent computation according to their actual values.
-    - When **--cce-ftz=true**, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in computation are treated as 0, which may cause precision differences in the computation result compared with preserving Subnormal values.
+  - When **--cce-ftz=false**, Subnormal values are preserved during computation and participate in subsequent computation according to their actual values.
+  - When **--cce-ftz=true**, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in computation are treated as 0, which may cause precision differences in the computation result compared with preserving Subnormal values.
 <!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Divs_flexible_scalar_res.md#id3 -->
 

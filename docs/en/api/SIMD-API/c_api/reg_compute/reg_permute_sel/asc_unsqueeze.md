@@ -1,6 +1,6 @@
 # asc_unsqueeze
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.227937+00:00 pushedAt=2026-11-16T02:10:57.004Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:50:37.807Z pushedAt=2026-12-28T11:33:30.932Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Decompresses the data in dst based on mask, or returns the decompression result through the function return value. Decompression method: the 0th element of dst is set to 0, and the i-th element of dst equals the number of 1s in mask from the 0th to the (i-1)-th element. The most significant bit of mask is ignored and does not participate in the statistics.
+Decompresses the data in dst according to mask, or returns the decompression result via function returns. Decompression method: the 0th element in dst is set to 0, and the i-th element in dst equals the number of 1s from the 0th to the (i-1)-th element in mask. The most significant bit of mask is ignored and does not participate in the count.
 
 The specific algorithm is shown in Figure 1. The first element of dst is 0. For subsequent elements, when the valid mask bit corresponding to dst[i-1] is 1, the value of dst[i] is dst[i-1] + 1; when the corresponding valid mask bit is 0, the value of dst[i] is dst[i-1].
 
@@ -38,12 +38,12 @@ The specific algorithm is shown in Figure 1. The first element of dst is 0. For 
 
 ![unsqueeze process](../../../../figures/asc_unsqueeze.png)
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value.
+// Return the result via function returns.
 __simd_callee__ inline vector_uint8_t asc_unsqueeze_u8(vector_bool mask)
 __simd_callee__ inline vector_int8_t asc_unsqueeze_s8(vector_bool mask)
 __simd_callee__ inline vector_uint16_t asc_unsqueeze_u16(vector_bool mask)
@@ -51,14 +51,14 @@ __simd_callee__ inline vector_int16_t asc_unsqueeze_s16(vector_bool mask)
 __simd_callee__ inline vector_uint32_t asc_unsqueeze_u32(vector_bool mask)
 __simd_callee__ inline vector_int32_t asc_unsqueeze_s32(vector_bool mask)
 
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_unsqueeze(vector_<dtype>& dst,
                                           vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types of dtype
 
-`dtype` can be `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, or `uint32_t`. For APIs that return a value, the function name suffix identifies the data type. The mapping is as follows:
+The values of `dtype` are `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, and `uint32_t`. The returns-type API distinguishes data types by the function name suffix. The correspondence is as follows:
 
 | Function Name Suffix | Data Type |
 |---|---|
@@ -69,43 +69,43 @@ __simd_callee__ inline void asc_unsqueeze(vector_<dtype>& dst,
 | u32 | uint32_t |
 | s32 | int32_t |
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: Decompress an int8_t vector data register and return the result through the function return value.
+// Example: Perform decompression on an int8_t vector data register and return the result via function returns.
 __simd_callee__ inline vector_int8_t asc_unsqueeze_s8(vector_bool mask)
 
-// Example: Decompress an int8_t vector data register.
+// Example: Perform decompression on an int8_t vector data register.
 __simd_callee__ inline void asc_unsqueeze(vector_int8_t& dst,
                                           vector_bool mask)
 ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Input/output | Source and destination vector data register. This parameter is included only in the no-return-value API. The API writes the count result during mask prefix counting. |
+| dst | Input/Output | Source and destination vector data register. Only the non-returns-type API includes this parameter. The API writes the count result during mask prefix counting. |
 | mask | Input | Source mask register, used to provide decompression information for dst. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register that stores the decompression result is returned, and its data type is determined by the function name suffix (see the correspondence table in the prototype).
+For the returns-type API, returns the vector data register that saves the decompression result. The data type is determined by the function name suffix (see the correspondence table in the function prototype).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- dst is a vector data register, and mask is a mask register.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- dst and mask are vector data registers/mask registers.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510&& ./main
@@ -139,7 +139,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
@@ -152,23 +152,23 @@ bool compare_range_data(const std::vector<T>& actual, const std::vector<T>& expe
     for (size_t i = begin; i < begin + remaining_length; ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(uint32_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to compute the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint32_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the single-round processing capability to ensure that tail blocks of non-whole-register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by whole register blocks to avoid out-of-bounds whole-register access in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 __simd_vf__ inline void unsqueeze(__ubuf__ uint32_t* dst, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -1,6 +1,6 @@
 # GetRuntimeUBSize
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:42:28.887Z pushedAt=2026-11-18T01:25:31.213Z nl=2 -->
+<!-- md-trans-meta sourceCommit=81e9ecfa7662548172cee6b0c88d4206ef12290a translatedAt=2026-12-09T06:54:56.574Z pushedAt=2026-12-28T11:34:27.517Z nl=2 -->
 
 ## Applicable Products
 
@@ -55,7 +55,7 @@ Under the Ascend 950PR&950DT product architecture, in the [SIMD and SIMT hybrid 
 
 None
 
-## Example
+## Examples
 
 This example uses the UB space size obtained by `GetRuntimeUBSize` to calculate the value of `tileNum`. For a complete operator sample, see [get\_ub\_size sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/09_utils/get_ub_size).
 
@@ -72,3 +72,9 @@ if (totalLength > AscendC::GetRuntimeUBSize() / sizeof(half) / 2) {
 // Number of fragments to iterate over.
 this->tileNum = this->totalLength / this->tileLength;
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [GetUBSizeInBytes](GetUBSizeInBytes.md) | Use **GetUBSizeInBytes** when a Unified Buffer (UB) capacity constant is required for compile-time computation. |

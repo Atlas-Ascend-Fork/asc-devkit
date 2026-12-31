@@ -31,7 +31,7 @@ Sets the shape computed by Conv3DBackpropFilter on a single core. Used to modify
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetSingleShape(uint64_t singleCoreM, uint64_t singleCoreN, uint64_t singleCoreK)
 ```
 
@@ -55,7 +55,7 @@ None
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropFilterTilingData* tilingData;
 // ...Initialize tilingData.
 ConvBackpropApi::Conv3DBackpropFilter <inputType, weightSizeType, gradOutputType, gradWeightType > gradWeight_;

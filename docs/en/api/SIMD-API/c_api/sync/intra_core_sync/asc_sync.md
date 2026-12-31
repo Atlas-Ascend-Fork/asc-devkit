@@ -1,6 +1,6 @@
 # asc_sync
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.539847+00:00 pushedAt=2026-11-16T02:10:57.765Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:16:39.560Z pushedAt=2026-12-28T11:33:30.985Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/sync/sync.h"`.
 
-Performs full pipeline synchronization among all pipelines in the same core. It is functionally equivalent to [asc_sync_pipe(PIPE_ALL)](asc_sync_pipe.md). Blocks subsequent instructions of all hardware pipelines after the call point until all preceding instructions of all hardware pipelines before the call point are complete.
+Performs full pipeline synchronization across all pipelines within the same core. It is functionally equivalent to [asc_sync_pipe(PIPE_ALL)](asc_sync_pipe.md). It blocks the subsequent instructions of all hardware pipelines after the call point until all preceding instructions of all hardware pipelines before the call point are complete.
 
-This API is suitable for scenarios where all parallel execution units in a core must reach a consistent state before execution continues.
+This API applies to scenarios where all in-core parallel execution units must reach a consistent state before execution continues.
 
 ## Prototype
 
@@ -54,14 +54,14 @@ PIPE_S
 
 ## Constraints
 
-`asc_sync` waits for all previously submitted APIs in all pipelines to complete, which impacts performance. If only a single pipeline needs to be blocked, avoid calling `asc_sync` arbitrarily; use [asc_sync_pipe](asc_sync_pipe.md) to block a specific pipeline.
+`asc_sync` waits for all previously submitted APIs in all pipelines to complete, which may impact performance. If only a single pipeline needs to be blocked, avoid calling `asc_sync` arbitrarily; use the [asc_sync_pipe](asc_sync_pipe.md) API to block a specified pipeline instead.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

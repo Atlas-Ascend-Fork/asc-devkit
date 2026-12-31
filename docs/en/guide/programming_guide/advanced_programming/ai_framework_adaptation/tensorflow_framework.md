@@ -1,7 +1,7 @@
 # TensorFlow Framework<a name="ZH-CN_TOPIC_0000001615270505"></a>
 
 <!-- npu="950" id1 -->
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:51:27.937Z pushedAt=2026-11-19T06:32:19.890Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:35:55.149Z pushedAt=2026-12-29T02:20:27.192Z nl=2 -->
 
 >[!NOTE] Note 
 >For Ascend 950PR&950DT products, TensorFlow framework operator invocation is not supported.
@@ -13,47 +13,75 @@ The following figure shows the complete development process. The specific steps 
 
 <img src="../../../figures/copy.png" alt="" width="300px" height="474px">
 
-1.  Set up the environment.
-    1.  For CANN software installation, see [Environment Setup](../../../getting_started/environment_setup.md).
-    2.  To install the framework plugin package, see the "Environment Setup \> Installing the Framework Plugin Package" section in *TensorFlow 1.15 Model Porting Guide* or *TensorFlow 2.6.5 Model Porting Guide* in [TensorFlow Model Migration](https://www.hiascend.com/document/detail/en/TensorFlowCommunity/latest/index/index.html) for detailed installation steps of the framework plugin package.
-    3.  <a name="li123241091016"></a>[Create an operator project](../aclnn_operator_development/aclnn_quick_start.md#create-project). Use the msOpGen tool to create an operator development project. In the TensorFlow framework operator adaptation scenario, specify the target framework as tf or tensorflow through the framework parameter, and the tool automatically generates the framework adaptation code. Taking the custom CANN operator AddCustom as an example, the specific command for creating an operator development project using the msOpGen tool is as follows:
+1. Set up the environment.
+   1. For CANN software installation, see [Environment Setup](../../../getting_started/environment_setup.md).
+   2. To install the framework plugin package, see the "Environment Setup \> Installing the Framework Plugin Package" section in *TensorFlow 1.15 Model Porting Guide* or *TensorFlow 2.6.5 Model Porting Guide* in [TensorFlow Model Migration](https://www.hiascend.com/document/detail/en/TensorFlowCommunity/930/index/index.html) for detailed installation steps of the framework plugin package.
+   3. <a name="li123241091016"></a>[Create an operator project](../aclnn_operator_development/aclnn_quick_start.md#create-project). Based on the hand-written operator project, follow [Adapter Plugin Development](#section1820291291414) to create the plugin directory, write the plugin source code, and supplement the CMake configuration.
 
-        ```
-        ${INSTALL_DIR}/python/site-packages/bin/msopgen gen -i $HOME/sample/add_custom.json -f tf -c ai_core-<soc_version> -lan cpp -out $HOME/sample/AddCustom
-        ```
+2. Implement the operator.
+   - [Define the operator prototype](../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md). The prototype definition describes the operator inputs, outputs, attributes, and related implementation information on the AI processor, and associates functions such as the tiling implementation.
+   - For the kernel-side operator implementation and host-side tiling implementation, see [SIMD Operator Implementation](../../../operator_practice/simd_operator_impl/overview.md). For engineering-based operator development, developers can call tiling APIs to perform tiling development based on the programming framework provided by CANN. The kernel side also provides corresponding APIs for developers to obtain tiling parameters. For details, see [Kernel-Side Operator Implementation](../aclnn_operator_development/design_and_implementation/kernel_operator_implementation.md) and [Host-Side Tiling Implementation](../aclnn_operator_development/design_and_implementation/host_tiling_implementation.md). The additional constraints introduced by this approach are also described in the preceding sections.
 
-2.  Implement the operator.
-    -   [Define the operator prototype](../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md). The prototype definition describes the operator inputs, outputs, attributes, and related implementation information on the AI processor, and associates functions such as the tiling implementation.
-    -   For the kernel-side operator implementation and host-side tiling implementation, see [SIMD Operator Implementation](../../../operator_practice/simd_operator_impl/overview.md). For engineering-based operator development, developers can call tiling APIs to perform tiling development based on the programming framework provided by CANN. The kernel side also provides corresponding APIs for developers to obtain tiling parameters. For details, see [Kernel-Side Operator Implementation](../aclnn_operator_development/design_and_implementation/kernel_operator_implementation.md) and [Host-Side Tiling Implementation](../aclnn_operator_development/design_and_implementation/host_tiling_implementation.md). The additional constraints introduced by this approach are also described in the preceding sections.
-
-3.  [Integrate the operator in to a GE graph](../operator_graph_development/basic_development_flow.md). In the operator graph integration scenario, you need to provide the implementation of operator graph integration adaptation functions such as shape inference.
-4.  Develop the TensorFlow framework adaptation plugin. For details, see [Adaptation Plugin Development](#section1820291291414).
-5.  Compile and deploy the operator. The operator compilation and deployment are completed through the project compilation script, which supports two methods: [Operator Package Compilation](../aclnn_operator_development/compilation_and_deployment/basic_process.md) and [Operator Dynamic Library Compilation](../aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md).
-6.  Call the operator in the TensorFlow framework. For details, see [Mapping TensorFlow Native Operators to CANN Operators](#section6342138121512) and [Developing a TensorFlow Custom Operator and Mapping It to a CANN Operator](#section18276103563719). For a complete sample, click [here](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/01_tensorflow).
+3. [Integrate the operator in to a GE graph](../operator_graph_development/basic_development_flow.md). In the operator graph integration scenario, you need to provide the implementation of operator graph integration adaptation functions such as shape inference.
+4. Develop the TensorFlow framework adaptation plugin. For details, see [Adaptation Plugin Development](#section1820291291414).
+5. Compilation and deployment. Complete the compilation and deployment of the operator through CMake in either of the following ways: [Operator Package Compilation](../aclnn_operator_development/compilation_and_deployment/basic_process.md) and [Operator Dynamic Library Compilation](../aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md).
+6. Call the operator in the TensorFlow framework. For details, see [Mapping TensorFlow Native Operators to CANN Operators](#section6342138121512) and [Developing a TensorFlow Custom Operator and Mapping It to a CANN Operator](#section18276103563719). For a complete sample, click [here](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/01_tensorflow).
 
 ## Adaptation Plugin Development<a name="section1820291291414"></a>
 
-After [creating the operator project](#li123241091016), a **framework/tf\_plugin** directory is generated in the operator project directory to store the TensorFlow framework adaptation plugin implementation files. Taking the custom CANN operator AddCustom as an example, the operator project directory is as follows:
+After completing [operator project creation](#li123241091016), run the following command in the project root directory to create a TensorFlow framework plugin directory:
 
+```bash
+mkdir -p framework/tf_plugin
 ```
+
+Create `tensorflow_add_custom_plugin.cc` in this directory, write the plugin source code as described below, and create the CMakeLists.txt files for each level. The completed project structure is as follows (for a complete sample, see [AddCustom Complete Sample](../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op), whose `framework/tf_plugin` is written in the same way as this section):
+
+```text
 AddCustom
-├── build.sh             // Compilation entry script
-├── cmake 
-├── CMakeLists.txt       // CMakeLists.txt of the operator project
-├── CMakePresets.json    // build configuration items
-├── framework            // framework adaptation plugin implementation file directory
-│   ├── tf_plugin     //  TensorFlow framework adaptation plugin implementation file directory
-│   │   ├── CMakeLists.txt    
-│   │   ├── tensorflow_add_custom_plugin.cc  // TensorFlow framework adaptation plugin implementation file    
+├── CMakeLists.txt
+├── framework
 │   ├── CMakeLists.txt
-├── op_host                      // host-side implementation file
-├── op_kernel                    // kernel function side implementation file
-└── scripts                      // directory for scripts related to custom operator project packaging
+│   └── tf_plugin
+│       ├── CMakeLists.txt
+│       └── tensorflow_add_custom_plugin.cc
+├── op_host
+│   ├── CMakeLists.txt
+│   └── ...
+└── op_kernel
+    ├── CMakeLists.txt
+    └── ...
 ```
+
+**1. Integrate top-level build**: Keep the existing package declaration and Host/Kernel subdirectories, and add the following after `npu_op_package` in the CMakeLists.txt in the project root directory:
+
+```cmake
+add_subdirectory(framework)
+```
+
+**2. Create `framework/CMakeLists.txt`** and save the following content:
+
+```cmake
+add_subdirectory(tf_plugin)
+```
+
+**3. Create `framework/tf_plugin/CMakeLists.txt`** and save the following content to compile the plugin and add it to the same package as the operator. `vendor_name` reuses the variable from the top-level file in the Quick Start:
+
+```cmake
+aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR} plugin_srcs)
+npu_op_library(cust_tf_parsers TF_PLUGIN
+    ${plugin_srcs}
+)
+npu_op_package_add(${vendor_name}
+    LIBRARY cust_tf_parsers
+)
+```
+
+The API parameters are described in [CMake Function Reference](../aclnn_operator_development/appendix/cmake_function_reference.md#npu_op_library). Framework call also requires the graph prototype library. Follow [Basic Compilation and Deployment Process](../aclnn_operator_development/compilation_and_deployment/basic_process.md#graph-library) to supplement the GRAPH library configuration in `op_host/CMakeLists.txt`, then recompile and install the operator package.
 
 When a TensorFlow operator is consistent with the CANN operator prototype definition, the TensorFlow framework adaptation plugin implementation code is as follows:
 
-```
+```cpp
 #include "register/register.h"
 namespace domi {
 REGISTER_CUSTOM_OP("AddCustom")
@@ -65,7 +93,7 @@ REGISTER_CUSTOM_OP("AddCustom")
 
 When a TensorFlow operator is inconsistent with the CANN operator prototype definition, the TensorFlow framework adaptation plugin implementation code is as follows:
 
-```
+```cpp
 #include "register/register.h"
 REGISTER_CUSTOM_OP("FlashAttentionScore")
     .FrameworkType(TENSORFLOW)
@@ -74,21 +102,21 @@ REGISTER_CUSTOM_OP("FlashAttentionScore")
     .ParseOpToGraphFn(AddOptionalPlaceholderForFA);
 ```
 
--   Include the header file related to the plugin implementation functions.
+- Include the header file related to the plugin implementation functions.
 
     **register.h** is stored in the **include/register/** directory under the CANN software installation path. Including this header file allows you to use the operator registration related classes and call the operator registration related APIs.
 
--   **REGISTER\_CUSTOM\_OP**: registers a custom operator and passes the _OpType_ of the operator, which must be consistent with the _OpType_ in the operator prototype registration.
-    -   **FrameworkType**: **TENSORFLOW** indicates that the original framework is TensorFlow.
-    -   **OriginOpType**: type of the operator in the original framework. For a TensorFlow custom operator, you also need to complete the [development of the TensorFlow custom operator](#li312982016383). Here **OriginOpType** is the same as the operator name registered by REGISTER\_OP. For a TensorFlow native operator, it is the native operator name.
-    -   **ParseParamsByOperatorFn**: used to register the callback function that parses operator parameters to implement the mapping relationship. You need to implement the callback function ParseParamByOpFunc. When the parameters in the original TensorFlow operator correspond one-to-one with the parameters in the CANN operator, you can directly use the automatic mapping callback function AutoMappingByOpFn to implement the mapping automatically.
-    -   **ParseOpToGraphFn**: used to register the callback function that adjusts the operator prototype mapping relationship when the TensorFlow operator is inconsistent with the CANN operator prototype definition (for example, the CANN operator prototype definition has an optional input, but the TensorFlow prototype definition does not support optional input and has no optional input).
+- **REGISTER\_CUSTOM\_OP**: registers a custom operator and passes the _OpType_ of the operator, which must be consistent with the _OpType_ in the operator prototype registration.
+  - **FrameworkType**: **TENSORFLOW** indicates that the original framework is TensorFlow.
+  - **OriginOpType**: type of the operator in the original framework. For a TensorFlow custom operator, you also need to complete the [development of the TensorFlow custom operator](#li312982016383). Here **OriginOpType** is the same as the operator name registered by REGISTER\_OP. For a TensorFlow native operator, it is the native operator name.
+  - **ParseParamsByOperatorFn**: used to register the callback function that parses operator parameters to implement the mapping relationship. You need to implement the callback function ParseParamByOpFunc. When the parameters in the original TensorFlow operator correspond one-to-one with the parameters in the CANN operator, you can directly use the automatic mapping callback function AutoMappingByOpFn to implement the mapping automatically.
+  - ParseOpToGraphFn: used to register the callback function that adjusts the operator prototype mapping relationship when the TensorFlow operator is inconsistent with the CANN operator prototype definition (for example, the CANN operator prototype definition has an optional input, but the TensorFlow prototype definition does not support optional input and has no optional input).
 
 ## Mapping TensorFlow Native Operators to CANN Operators<a name="section6342138121512"></a>
 
 Take the custom operator AddCustom as an example. To map this operator to the TensorFlow built-in operator Add, you need to first modify the plugin code in the **framework/tf\_plugin** directory of the AddCustom custom operator to complete the operator name mapping:
 
-```
+```cpp
 #include "register/register.h"
 namespace domi {
 REGISTER_CUSTOM_OP("AddCustom")   // current Ascend C custom operator name
@@ -100,23 +128,23 @@ REGISTER_CUSTOM_OP("AddCustom")   // current Ascend C custom operator name
 
 After the compilation and deployment of the operator project are complete, construct a TensorFlow 1.15 test case for a single operator to verify it.
 
-1.  Write the test case **_"tf\_add_.py"**.
-2.  Import the Python libraries.
+1. Write the test case **_"tf\_add_.py"**.
+2. Import the Python libraries.
 
-    ```
+    ```python
     import logging            # Logging module in the Python standard library
     import tensorflow as tf   # Import the TensorFlow open-source library
     from npu_bridge.estimator import npu_ops   # Import the npu_ops module from the TensorFlow open-source library
     import numpy as np    # Import the Python math base library
     ```
 
-3.  Define the running parameters on the AI processor and CPU through **config\(\)**.
+3. Define the running parameters on the AI processor and CPU through **config\(\)**.
 
     When "execute\_type" is "ai\_core", it indicates that the single operator network runs on the AI processor, and the Ascend C operator is eventually called.
 
     When "execute\_type" is "cpu", it indicates that the single operator network runs on the CPU on the host side, and the TensorFlow operator is called.
 
-    ```
+    ```python
     def config(execute_type):
         if execute_type == 'ai_core':
             session_config = tf.ConfigProto(
@@ -136,12 +164,12 @@ After the compilation and deployment of the operator project are complete, const
         return session_config
     ```
 
-4.  Call the main function of the single-operator network test case.
+4. Call the main function of the single-operator network test case.
 
-    -   Construct the operator input based on the actual number of operator inputs and the shape.
-    -   Implement the compute of the operator output by calling the relevant TensorFlow APIs based on the operator logic.
+   - Construct the operator input based on the actual number of operator inputs and the shape.
+   - Implement the compute of the operator output by calling the relevant TensorFlow APIs based on the operator logic.
 
-    ```
+    ```python
     # Set the tolerance parameters of the np.allclose comparison function.
     # Relative tolerance parameter of the np.allclose comparison function
     atol = 0.001
@@ -176,29 +204,29 @@ After the compilation and deployment of the operator project are complete, const
         print('====================================')
     ```
 
-5.  Run the single-operator network.
+5. Run the single-operator network.
 
-    ```
+    ```python
     if __name__ == "__main__":
         tf.app.run()
     ```
 
 ## Developing a TensorFlow Custom Operator and Mapping It to a CANN Operator<a name="section18276103563719"></a>
 
-1.  Develop the adaptation plugin code. Taking the custom operator AddCustom as an example, to map this operator to the TensorFlow custom operator AddCustom, you need to first modify the plugin code in the **framework/tf\_plugin** directory of the CANN AddCustom custom operator project to complete the operator name mapping:
+1. Develop the adaptation plugin code. Taking the custom operator AddCustom as an example, to map this operator to the TensorFlow custom operator AddCustom, you need to first modify the plugin code in the **framework/tf\_plugin** directory of the CANN AddCustom custom operator project to complete the operator name mapping:
 
-    ```
+    ```cpp
     REGISTER_CUSTOM_OP("AddCustom")
       .FrameworkType(TENSORFLOW)      
       .OriginOpType("AddCustom") 
       .ParseParamsByOperatorFn(AutoMappingByOpFn);
     ```
 
-2.  <a name="li312982016383"></a>Develop the TensorFlow custom operator. This section provides only an example. For details, see the official TensorFlow documentation.
+2. <a name="li312982016383"></a>Develop the TensorFlow custom operator. This section provides only an example. For details, see the official TensorFlow documentation.
 
     Create the TensorFlow prototype registration file **custom\_assign\_add\_custom.cc** with the following content:
 
-    ```
+    ```cpp
     #include "tensorflow/core/framework/op.h"
     #include "tensorflow/core/framework/shape_inference.h"
     #include "tensorflow/core/framework/op_kernel.h"
@@ -219,7 +247,7 @@ After the compilation and deployment of the operator project are complete, const
       explicit AddCustomOp(OpKernelConstruction* context) : OpKernel(context) {}
     
       void Compute(OpKernelContext* context) override {
-        OP_REQUIRES_OK(context, errors::Unimplemented("AddCustomOp is not supported on CPU")); 
+        OP_REQUIRES(context, false, errors::Unimplemented("AddCustomOp is not supported on CPU")); 
       }
     };
     
@@ -228,121 +256,121 @@ After the compilation and deployment of the operator project are complete, const
 
     Compile the preceding code by using the following command. The output is **libcustom\_ops.so**. In the subsequent operator calling script, you can load this .so file as a Python module through the **load\_op\_library** API to call the custom operator.
 
-    ```
+    ```bash
     TF_CFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_compile_flags()))') )     // Obtain the TensorFlow compilation options.
     TF_LFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_link_flags()))') )        // Obtain the TensorFlow link options.
     SOURCE_FILES=custom_assign_add_custom.cc                                                                     // cc file that contains the TensorFlow operator registration and CPU kernel implementation
     g++ -std=c++14 -shared $SOURCE_FILES -o ${Path}/libcustom_ops.so -fPIC ${TF_CFLAGS[@]} ${TF_LFLAGS[@]} -O2   // Compilation command. The output is libcustom_ops.so. TensorFlow can load this .so as a Python module through load_op_library to call the custom operator.
     ```
 
-3.  In the test script, load the dynamic library compiled in the previous step to call the custom operator.
-    -   Example of call code for TensorFlow 1.15.0
+3. In the test script, load the dynamic library compiled in the previous step to call the custom operator.
+   - Example of call code for TensorFlow 1.15.0
 
-        ```
-        import os
-        import tensorflow as tf
-        import numpy as np
-        from npu_bridge.npu_init import *
-        tf.enable_resource_variables()
-        #Relative tolerance parameter of the np.allclose comparison function
-        atol = 0.001
-        #Absolute tolerance parameter of the np.allclose comparison function
-        rtol = 0.001
-        def main(unused_argv):
-            custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # Load the .so file as a Python module
-            shape_params = (8, 2048)
-            dtype_params = np.float16
-            x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            tf_z = tf.math.add(x, y)                                           # Call the TensorFlow native operator
-            ac_z = custom_op_lib.add_custom(x, y)                              # Call the AscendC AddCustom custom operator; add_custom converts AddCustom in REGISTER_OP(AddCustom) from upper camel case to underscore format
-            config = tf.ConfigProto()
-            custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
-            custom_op.name = "NpuOptimizer"   # Configure to run a single operator on the AI processor
-            config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
-            config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
+       ```python
+       import os
+       import tensorflow as tf
+       import numpy as np
+       from npu_bridge.npu_init import *
+       tf.enable_resource_variables()
+       #Relative tolerance parameter of the np.allclose comparison function
+       atol = 0.001
+       #Absolute tolerance parameter of the np.allclose comparison function
+       rtol = 0.001
+       def main(unused_argv):
+           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # Load the .so file as a Python module
+           shape_params = (8, 2048)
+           dtype_params = np.float16
+           x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           tf_z = tf.math.add(x, y)                                           # Call the TensorFlow native operator
+           ac_z = custom_op_lib.add_custom(x, y)                              # Call the AscendC AddCustom custom operator; add_custom converts AddCustom in REGISTER_OP(AddCustom) from upper camel case to underscore format
+           config = tf.ConfigProto()
+           custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
+           custom_op.name = "NpuOptimizer"   # Configure to run a single operator on the AI processor
+           config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
+           config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
             
-            with tf.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
-            with tf.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
-            np.array(tf_golden).astype(dtype_params)
-            np.array(ascend_out).astype(dtype_params)
-            print('====================================')
-            # Use np.allclose to compare the actual result running on the AI processor with the expected result running with the TensorFlow native operator, where atol and rtol are the relative tolerance parameter and absolute tolerance parameter of the np.allclose comparison function.
-            cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
-            print(cmp_result)
-            print('====================================')
-        if __name__ == "__main__":
-            tf.app.run()
-        ```
+           with tf.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
+           with tf.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
+           np.array(tf_golden).astype(dtype_params)
+           np.array(ascend_out).astype(dtype_params)
+           print('====================================')
+           # Use np.allclose to compare the actual result running on the AI processor with the expected result running with the TensorFlow native operator, where atol and rtol are the relative tolerance parameter and absolute tolerance parameter of the np.allclose comparison function.
+           cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
+           print(cmp_result)
+           print('====================================')
+       if __name__ == "__main__":
+           tf.app.run()
+       ```
 
-    -   Call code for TensorFlow 2.6.5
+   - Call code for TensorFlow 2.6.5
 
-        ```
-        import os
-        import tensorflow as tf
-        import numpy as np
-        import npu_device
-        from npu_device.compat.v1.npu_init import *
-        npu_device.compat.enable_v1()
-        tf.compat.v1.enable_resource_variables()
-        # Relative tolerance parameter of the np.allclose comparison function
-        atol = 0.001
-        # Absolute tolerance parameter of the np.allclose comparison function
-        rtol = 0.001
-        def main(unused_argv):
-            custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # Load the .so file as a Python module
+       ```python
+       import os
+       import tensorflow as tf
+       import numpy as np
+       import npu_device
+       from npu_device.compat.v1.npu_init import *
+       npu_device.compat.enable_v1()
+       tf.compat.v1.enable_resource_variables()
+       # Relative tolerance parameter of the np.allclose comparison function
+       atol = 0.001
+       # Absolute tolerance parameter of the np.allclose comparison function
+       rtol = 0.001
+       def main(unused_argv):
+           custom_op_lib = tf.load_op_library('./outputs/libcustom_ops.so')     # Load the .so file as a Python module
             
-            shape_params = (8, 2048)
-            dtype_params = np.float16
-            x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
-            x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
-            tf_z = tf.math.add(x, y)                                           # Call the TensorFlow native operator
-            ac_z = custom_op_lib.add_custom(x, y)                              # Call the AscendC AddCustom custom operator; add_custom converts AddCustom in REGISTER_OP(AddCustom) from upper camel case to underscore format    
-            config = tf.compat.v1.ConfigProto()
-            custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
-            custom_op.name = "NpuOptimizer"
-            config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
-            config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
+           shape_params = (8, 2048)
+           dtype_params = np.float16
+           x_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           y_data = np.random.uniform(-2, 2, size=shape_params).astype(dtype_params)
+           x = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           y = tf.compat.v1.placeholder(dtype_params, shape=shape_params)
+           tf_z = tf.math.add(x, y)                                           # Call the TensorFlow native operator
+           ac_z = custom_op_lib.add_custom(x, y)                              # Call the AscendC AddCustom custom operator; add_custom converts AddCustom in REGISTER_OP(AddCustom) from upper camel case to underscore format    
+           config = tf.compat.v1.ConfigProto()
+           custom_op = config.graph_options.rewrite_options.custom_optimizers.add()
+           custom_op.name = "NpuOptimizer"
+           config.graph_options.rewrite_options.remapping = RewriterConfig.OFF
+           config.graph_options.rewrite_options.memory_optimization = RewriterConfig.OFF
             
-            with tf.compat.v1.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
-            with tf.compat.v1.Session(config=config) as sess:
-                sess.run(tf.global_variables_initializer())
-                ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
-            np.array(tf_golden).astype(dtype_params)
-            np.array(ascend_out).astype(dtype_params)
-            print('====================================')
-            # Compare the actual result running on the AI processor with the expected result running with the TensorFlow native operator by using np.allclose, where atol and rtol are the relative tolerance parameter and absolute tolerance parameter of the np.allclose comparison function.
-            cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
-            print(cmp_result)
-            print('====================================')
-        if __name__ == "__main__":
-            tf.app.run()
-        ```
+           with tf.compat.v1.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               tf_golden = sess.run(tf_z, feed_dict={x: x_data, y: y_data})
+           with tf.compat.v1.Session(config=config) as sess:
+               sess.run(tf.global_variables_initializer())
+               ascend_out = sess.run(ac_z, feed_dict={x: x_data, y: y_data})
+           np.array(tf_golden).astype(dtype_params)
+           np.array(ascend_out).astype(dtype_params)
+           print('====================================')
+           # Compare the actual result running on the AI processor with the expected result running with the TensorFlow native operator by using np.allclose, where atol and rtol are the relative tolerance parameter and absolute tolerance parameter of the np.allclose comparison function.
+           cmp_result = np.allclose(tf_golden, ascend_out, atol, rtol)
+           print(cmp_result)
+           print('====================================')
+       if __name__ == "__main__":
+           tf.app.run()
+       ```
 
 ## Optional Input Operator Mapping Relationship Development<a name="section41517302181"></a>
 
 TensorFlow prototype definitions do not support optional inputs. For operators that contain optional inputs, the mapping relationship from TensorFlow to CANN does not satisfy a simple one-to-one mapping. Instead, you need to convert the inputs into optional inputs in the plugin adaptation code and adjust the prototype mapping relationship. The following uses the FlashAttentionScore operator in the CANN operator library as an example to describe how to develop the framework adaptation plugin for such operators.
 
-1.  Develop the adaptation plugin.
+1. Develop the adaptation plugin.
 
-    Unlike the simple one-to-one mapping described above, when developing the adaptation plugin, you need to call **ParseOpToGraphFn** for callback registration. The callback function is used to adjust the operator prototype mapping relationship. In this case:
+    Unlike the simple one-to-one mapping described above, when developing the adaptation plugin, ParseOpToGraphFn needs to be called to register the callback function. The callback function is used to adjust the operator prototype mapping relationship. In this case:
 
-    -   Register a callback function through **ParseParamsByOperatorFn**. In the callback function, map the TensorFlow native operator to an intermediate operator whose IR is consistent with TensorFlow (call **AutoMappingByOpFn** to complete the property mapping).
-    -   Register a callback function through **ParseOpToGraphFn** to adjust the operator prototype mapping relationship and finally map the intermediate operator to the operator in the CANN operator library. Here, mapping to a graph refers to a single-operator graph composed of one operator.
+   - Register a callback function through **ParseParamsByOperatorFn**. In the callback function, map the TensorFlow native operator to an intermediate operator whose IR is consistent with TensorFlow (call **AutoMappingByOpFn** to complete the property mapping).
+   - Register a callback function through **ParseOpToGraphFn** to adjust the operator prototype mapping relationship and finally map the intermediate operator to the operator in the CANN operator library. Here, mapping to a graph refers to a single-operator graph composed of one operator.
 
     **Note**: In the callback function of **ParseParamsByOperatorFn**, you need to set the TensorFlow operator name to the **original\_type** property of the intermediate operator, so that the **ParseOpToGraphFn** callback function can be triggered later. The sample code is as follows:
 
-    ```
+    ```cpp
     #include <string>
     #include <vector>
     #include "register/register.h"
@@ -525,9 +553,9 @@ TensorFlow prototype definitions do not support optional inputs. For operators t
     }  // namespace domi
     ```
 
-2.  Register the operator prototype definition of the FlashAttentionScore operator in the TensorFlow open-source framework. Since TensorFlow does not support optional inputs, its optional inputs need to be represented as dynamic inputs in the TensorFlow prototype, and the number of dynamic inputs is marked by a property. **These optional inputs need to be placed at the end of the prototype definition.** The following is an example (**FlashAttentionScore.cc**):
+2. Register the operator prototype definition of the FlashAttentionScore operator in the TensorFlow open-source framework. Since TensorFlow does not support optional inputs, its optional inputs need to be represented as dynamic inputs in the TensorFlow prototype, and the number of dynamic inputs is marked by a property. **These optional inputs need to be placed at the end of the prototype definition.** The following is an example (**FlashAttentionScore.cc**):
 
-    ```
+    ```cpp
     #include <algorithm>
     #include <atomic>
     #include <map> 
@@ -611,16 +639,16 @@ TensorFlow prototype definitions do not support optional inputs. For operators t
 
     Compile the preceding code by using the following command. The output is **libcustom\_ops.so**. In the subsequent operator calling script, you can load this .so file as a Python module through the **load\_op\_library** API to call the custom operator.
 
-    ```
+    ```bash
     TF_CFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_compile_flags()))') )     // Obtain the TensorFlow compile options
     TF_LFLAGS=( $(python3 -c 'import tensorflow as tf; print(" ".join(tf.sysconfig.get_link_flags()))') )        // Obtain the TensorFlow link options
     SOURCE_FILES=FlashAttentionScore.cc                                                                          // cc file containing the TensorFlow operator registration and CPU kernel implementation
     g++ -std=c++14 -shared $SOURCE_FILES -o ${Path}/libflashattention.so -fPIC ${TF_CFLAGS[@]} ${TF_LFLAGS[@]} -O2   // Compile command. The output is libflashattention.so. ${Path} is a custom path. TensorFlow can later load this so as a Python module through load_op_library to call the custom operator
     ```
 
-3.  <a name="li17250141634510"></a>Encapsulate a TensorFlow operator call API and process the optional input in this API. This script needs to load the dynamic library compiled in the previous step.
+3. <a name="li17250141634510"></a>Encapsulate a TensorFlow operator call API and process the optional input in this API. This script needs to load the dynamic library compiled in the previous step.
 
-    ```
+    ```python
     from tensorflow.python.framework import ops
     import tensorflow as tf
     tfOpLib = tf.load_op_library("../build/tf_ops/libflashattention.so")
@@ -652,9 +680,9 @@ TensorFlow prototype definitions do not support optional inputs. For operators t
         return output
     ```
 
-4.  Implement the custom operator call in the test script. Assume that the code file in the [previous step](#li17250141634510) is saved as **ops.py**. Import the npu\_flash\_attention function from ops and use it. The call code for TensorFlow 2.6.5 is as follows:
+4. Implement the custom operator call in the test script. Assume that the code file in the [previous step](#li17250141634510) is saved as **ops.py**. Import the npu\_flash\_attention function from ops and use it. The call code for TensorFlow 2.6.5 is as follows:
 
-    ```
+    ```python
     import sys
     from ops import npu_flash_attention
     
@@ -701,7 +729,7 @@ For operators with dynamic inputs/outputs, use `AutoMappingByOpFnDynamic` in the
 
 Take the `ParseSingleExample` operator as an example. The plugin adaptation code is as follows:
 
-```
+```cpp
 #include "register/register.h"
 namespace domi {
 Status ParseSingleExampleMapping(const ge::Operator& op_src, ge::Operator& op) {

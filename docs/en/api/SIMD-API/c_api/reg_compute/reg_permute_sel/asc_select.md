@@ -1,6 +1,6 @@
 # asc_select
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.194077+00:00 pushedAt=2026-11-16T02:10:56.941Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:48:47.242Z pushedAt=2026-12-28T11:33:30.930Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Selects elements from the source operands `src0` and `src1` according to `mask` to obtain the computation result. The selection rule is as follows: when a bit of `mask` is 1, the value at the corresponding position is selected from `src0`; when a bit of `mask` is 0, the value at the corresponding position is selected from `src1`. The calculation formula is as follows:
+Selects elements from source operands `src0` and `src1` according to `mask` to obtain the calculation result. The selection rule is as follows: when the bit position of `mask` is 1, the number at the corresponding position is selected from `src0`; when the bit position of `mask` is 0, the number at the corresponding position is selected from `src1`. The calculation formula is as follows:
 
 $$
 dst_i =
@@ -40,31 +40,31 @@ dst_i =
 \end{cases}
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return results via function returns (placeholder form)
 __simd_callee__ inline vector_<dtype> asc_select(vector_<dtype> src0,
                                                  vector_<dtype> src1,
                                                  vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output results via reference parameters (placeholder form)
 __simd_callee__ inline void asc_select(vector_<dtype>& dst,
                                        vector_<dtype> src0,
                                        vector_<dtype> src1,
                                        vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The value of `dtype` can be `bool`, `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
+`dtype` values: `bool`, `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: Perform mask-based selection on a half vector data register.
+// Example: Perform mask select on half vector data registers
 __simd_callee__ inline void asc_select(vector_half& dst,
                                        vector_half src0,
                                        vector_half src1,
@@ -73,33 +73,33 @@ __simd_callee__ inline void asc_select(vector_half& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :------------------------------------------------------------------------------------------------------------------------------- |
 | dst | Output | Destination operand (mask register or vector data register). |
 | src0 | Input | Source operand 0 (mask register or vector data register). |
 | src1 | Input | Source operand 1 (mask register or vector data register). |
-| mask | Input | Source operand mask (mask register). Specifies whether `src0` or `src1` is selected as valid data. When a bit of `mask` is 1, `src0` is selected; when a bit of `mask` is 0, `src1` is selected. |
+| mask | Input | Source operand mask (mask register). Specifies whether `src0` or `src1` is selected as valid data. When the bit position of `mask` is 1, `src0` is selected; when the bit position of `mask` is 0, `src1` is selected. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- Outputting the result through a reference parameter: the selection result is written to `dst`.
-- Returning the result through the function return value: returns the selection result as a vector data register with the same data type as `src0` and `src1`.
+- Output results via reference parameters: The selection result is written to `dst`.
+- Return results via function returns: Returns the selection result, whose type is a vector data register and is consistent with the data type of `src0` and `src1`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
 - The data types of `src0`, `src1`, and `dst` must be consistent.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the code as `example.asc` and compile and run it via the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Take the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -123,24 +123,24 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail loop.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the single-round processing capability to ensure that the tail block of non-whole-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by whole register blocks to avoid out-of-bounds whole-register access in the tail loop; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void select(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
@@ -224,3 +224,8 @@ int main()
 }
 ```
 
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_squeeze](asc_squeeze.md) | Use asc_squeeze when the elements selected by the mask in a single source register need to be compacted. asc_select selects elements position by position between two source registers by mask. |

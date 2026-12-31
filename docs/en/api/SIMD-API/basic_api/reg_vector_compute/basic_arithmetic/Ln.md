@@ -1,6 +1,6 @@
 # Ln<a name="ZH-CN_TOPIC_0000002052905730"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T02:23:32.208Z pushedAt=2026-11-18T01:25:30.806Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:43:31.129Z pushedAt=2026-12-28T11:34:27.398Z nl=2 -->
 
 ## Applicable Products
 
@@ -50,19 +50,19 @@ __simd_callee__ inline void Ln(U& dstReg, U& srcReg, MaskReg& mask)
 
 | Parameter | Description |
 | --- | --- |
-| T | Operand data type. For supported data types, see [Data Types](#data-types). |
+| T | Operand data type. For supported data types, see [Data Types](#data-type). |
 | mode | Can be configured as a [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration value or a pointer to the LnSpecificMode structure.<br>&bull; Configure MaskMergeMode: select the MERGING mode or the ZEROING mode.<br>&nbsp;&nbsp;&bull; In the ZEROING mode, elements not selected by the mask are set to zero in dstReg.<br>&nbsp;&nbsp;&bull; The MERGING mode is not supported currently.<br>&bull; Configure LnSpecificMode, which is defined as follows:<br><code>enum class LnAlgo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct LnSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    LnAlgo algo = LnAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode: select the MERGING mode or the ZEROING mode.<br>&bull; algo: used to select the Ln algorithm and configure the Subnormal mode. For details, see [Key Features](#key-features).<br>&nbsp;&nbsp;&bull; LnAlgo::INTRINSIC: default algorithm, with a maximum precision error of 1 ulp. For the half and float types, Subnormal handling is controlled by the --cce-ftz compilation option (default value: true).<br>&nbsp;&nbsp;&bull; LnAlgo::PRECISION_1ULP_FTZ_TRUE: computed with a single instruction, with a maximum precision error of 1 ulp.<br>&nbsp;&nbsp;&bull; LnAlgo::PRECISION_1ULP_FTZ_FALSE: implemented through software emulation, supports Subnormal data computation, with a maximum precision error of 1 ulp. |
-| U | RegTensor type of the source operand and the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the source operand and destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and is not required to be filled in by the user. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
-## Data Types
+## Data Type
 
 The data types of the destination operand and the source operand must be consistent. Supported data types: half and float.
 
@@ -97,7 +97,7 @@ FTZ (Flush-To-Zero): A floating-point operation mode in which a Subnormal result
 
 Because the computation behavior that preserves Subnormal is implemented through software simulation, when **--cce-ftz=true** (the default value), it is recommended to use the default **LnAlgo::INTRINSIC** or explicitly select **LnAlgo::PRECISION_1ULP_FTZ_TRUE** in general scenarios to achieve better performance. When Subnormal needs to be output accurately, use **LnAlgo::PRECISION_1ULP_FTZ_FALSE**.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

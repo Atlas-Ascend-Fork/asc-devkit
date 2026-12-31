@@ -8,28 +8,28 @@ Obtains the SoftmaxGrad Tiling parameters.
 
 ## Prototype
 
--   API for obtaining the minimum/maximum temporary space required for the kernel-side API computation
+- API for obtaining the minimum/maximum temporary space required for the kernel-side API computation
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxGradMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isFront, const bool isReuseSource)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxGradMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isFront, const bool isReuseSource)
     ```
 
--   Tiling computation API
-    -   Computation API in the AscendC::optiling namespace
+- Tiling computation API
+  - Computation API in the AscendC::optiling namespace
 
-        ```
-        void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
-        ```
+      ```cpp
+      void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
+      ```
 
-    -   Computation API in the AscendC namespace
+  - Computation API in the AscendC namespace
 
-        ```
-        void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
-        ```
+      ```cpp
+      void SoftMaxGradTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxGradTiling, const bool isFront = false)
+      ```
 
 ## Parameters
 

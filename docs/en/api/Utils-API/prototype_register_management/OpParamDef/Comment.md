@@ -1,6 +1,6 @@
 # Comment<a name="ZH-CN_TOPIC_0000002078497982"></a>
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T11:06:41.627Z pushedAt=2026-11-13T08:46:49.425Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:16:40.577Z pushedAt=2026-12-29T08:12:46.276Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000002055436684_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,11 +8,11 @@ Sets comments for input/output parameters. These comments are used to generate o
 
 Based on the OpDef operator prototype definition, a custom operator project can provide the following automation capabilities: automatically generate the operator prototype header file used in graph mode scenarios, so that you can use the generated operator prototype to perform operations such as graph construction, graph compilation, and graph execution.
 
-The generated comments help you understand the operator prototype, and can be used to automatically generate documentation for the operator prototype. In most cases, built-in CANN operators use these comments extensively. You can use them as needed.
+The generated comments help understand the Operator Prototype and can be used to automatically generate documentation for the Operator Prototype. In most cases, built-in CANN operators are used more frequently. Developers can use them as needed.
 
 ## Prototype<a name="zh-cn_topic_0000002055436684_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpParamDef &Comment(const char *comment)
 ```
 
@@ -47,7 +47,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000002055436684_zh-cn_topic_0000001526111046_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     explicit AddCustom(const char* name) : OpDef(name)
@@ -78,4 +78,3 @@ public:
     }
 };
 ```
-

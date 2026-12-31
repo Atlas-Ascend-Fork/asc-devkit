@@ -35,15 +35,15 @@ Memory fence APIs can solve such problems of multi-thread synchronized read/writ
 
 **Key features**:
 
--   This API **does not block threads**; it only guarantees the visibility order of memory operations.
--   Its scope is global: after the call, all global memory and shared memory write operations performed by the calling thread before asc\_threadfence\(\) are guaranteed to be visible to other threads.
+- This API **does not block threads**; it only guarantees the visibility order of memory operations.
+- Its scope is global: after the call, all global memory and shared memory write operations performed by the calling thread before asc\_threadfence\(\) are guaranteed to be visible to other threads.
 
 Typical scenarios where this API applies include:
 
--   Producer-consumer synchronization: ensure that data writes complete before the flag is set.
--   Atomic counter scenario: ensure that related data has been written before the atomic counter is updated.
--   Pointer update scenarios: Ensure data consistency when operating on data structures such as linked lists and trees.
--   Multi-thread shared data: Ensure that the update order of shared data is visible to other threads.
+- Producer-consumer synchronization: ensure that data writes complete before the flag is set.
+- Atomic counter scenario: ensure that related data has been written before the atomic counter is updated.
+- Pointer update scenarios: Ensure data consistency when operating on data structures such as linked lists and trees.
+- Multi-thread shared data: Ensure that the update order of shared data is visible to other threads.
 
 The following figure shows the memory visibility issue that may occur without a memory fence:
 
@@ -77,7 +77,7 @@ For the complete sample, see [MemoryFence Sample](../../../../../../examples/03_
 
 In the following example, assume that before execution, `data[0]` holds an old value and `flag[0]` is 0. The producer thread first writes `data[0] = 100`, then calls `asc_threadfence()` to constrain the global visibility order, and finally writes `flag[0] = 1` to publish the data-ready flag. The consumer thread polls until `flag[0]` becomes 1 and then reads `data[0]`. At this point, it should read the value 100 written by the producer rather than the old value.
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_sync_functions.h"
@@ -99,7 +99,7 @@ In the following example, assume that before execution, `data[0]` holds an old v
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_sync_functions.h"

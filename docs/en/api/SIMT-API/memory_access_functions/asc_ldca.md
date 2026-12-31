@@ -1,6 +1,6 @@
 # asc\_ldca
 
-<!-- md-trans-meta sourceCommit=d9962e1457e1be51893dff32bf4e08924154b4c4 translatedAt=2026-11-13T08:52:35.728Z pushedAt=2026-11-16T07:07:41.577Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e917fc6dc1c1d9e5374908b55a507416835df06d translatedAt=2026-12-28T16:08:20.089Z pushedAt=2026-12-29T08:12:46.255Z nl=2 -->
 
 ## Applicable Products
 
@@ -210,11 +210,14 @@ Returns the data in Global Memory pointed to by the input. The execution flow fo
 
 ## Constraints
 
-None
+<!-- npu="950" id7 -->
+For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When host memory is accessed through PCIe, the L2 cache policy is ignored.
+<!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMT-API/memory_access_functions/asc_ldca_res.md#id2 -->
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -230,7 +233,7 @@ None
     }
     ```
 
--   SIMD and SIMT hybrid programming scenario:
+- SIMD and SIMT hybrid programming scenario:
 
     In the SIMD and SIMT hybrid programming scenario, address space qualifiers must be explicitly used to indicate the address space: `__gm__` indicates the Global Memory space.
 

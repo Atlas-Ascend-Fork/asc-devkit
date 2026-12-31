@@ -1,6 +1,6 @@
 # Introduction to Atomic Operations
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-10-23T12:13:14.531Z pushedAt=2026-10-26T06:23:22.600Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:41:31.518Z pushedAt=2026-12-28T11:35:01.052Z nl=2 -->
 
 SIMT atomic operations ensure that a read-modify-write sequence on the same address is atomic, preventing lost updates when multiple threads concurrently update the same address. Atomic operations are commonly used in scenarios such as counting, state preemption, histogram statistics, reduction computation, and shared state bit updates.
 
@@ -52,7 +52,6 @@ For example, 32 consecutive 32-bit addresses fall within one 128B address range,
 
 When multiple threads perform atomic operations on the UB, the requests are executed serially following the basic execution process described above and are not affected by bank conflicts.
 
-
 ## Determinism
 
 Atomic operations can prevent update loss caused by data races, but they do not necessarily guarantee that results are fully deterministic in all scenarios.
@@ -98,9 +97,9 @@ Common optimization methods are as follows:
 
 ## How to Use
 
--   Use atomic operations only when concurrent writes to the same address actually exist and updates must not be lost.
--   Avoid having all threads frequently perform atomic updates to the same Global Memory address.
--   Prefer local aggregation in registers or UB before writing back to Global Memory.
--   Do not rely on the return values of atomic operations to express a stable thread execution order.
--   When floating-point accumulation requires bit-exact consistency, use fixed-order reduction instead of direct highly concurrent atomic accumulation.
--   When using `asc_atomic_cas` to implement preemption logic, ensure that the business only requires that "one thread succeeds" rather than that a specific thread succeeds.
+- Use atomic operations only when concurrent writes to the same address actually exist and updates must not be lost.
+- Avoid having all threads frequently perform atomic updates to the same Global Memory address.
+- Prefer local aggregation in registers or UB before writing back to Global Memory.
+- Do not rely on the return values of atomic operations to express a stable thread execution order.
+- When floating-point accumulation requires bit-exact consistency, use fixed-order reduction instead of direct highly concurrent atomic accumulation.
+- When using `asc_atomic_cas` to implement preemption logic, ensure that the business only requires that "one thread succeeds" rather than that a specific thread succeeds.

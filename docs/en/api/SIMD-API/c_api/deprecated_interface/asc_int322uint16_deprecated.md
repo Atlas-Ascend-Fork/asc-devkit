@@ -1,6 +1,6 @@
 # asc_int322uint16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:51:00.347Z pushedAt=2026-11-18T03:12:16.560Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:54:43.457Z pushedAt=2026-12-28T11:33:30.736Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes that control the destination operand write position through the interface suffix (including only the source operand, destination operand, and mask register parameters) are deprecated. Use the explicit position parameter overload of [asc_int322uint16](../reg_compute/reg_convert/asc_int322uint16.md) instead.**
+**The prototype of this API, which controls the destination operand write position through the API suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_int322uint16](../reg_compute/reg_convert/asc_int322uint16.md) instead.**
 
-Converts each `int32_t` element in `src` to `uint16_t` according to `mask`, supports different saturation modes, and writes the result to `dst`. Because the bit-width ratio of the source operand to the destination operand is 2:1, the data of one `VL` size must be divided into two parts when writing, and the data is written to either the odd-indexed positions or the even-indexed positions depending on the interface. Refer to the pseudocode:
+Converts each `int32_t` element in `src` to `uint16_t` based on `mask`, supports different saturation modes, and writes the result to `dst`. Because the type bit width ratio of the source operand to the destination operand is 2:1, the data of one `VL` size is divided into two parts when writing data. Depending on the API, the data write index is the position of odd or the position of even. Refer to the following pseudocode:
 
 ```python
 def asc_int322uint16(dst, src, mask):
@@ -42,24 +42,24 @@ def asc_int322uint16(dst, src, mask):
         else:
             dst[2 * i] = 0
     for i in range(64):
-        dst[2 * i + 1] = 0                # Set odd index to zero
+        dst[2 * i + 1] = 0                # Zero the odd index
 
 def asc_int322uint16_v2(dst, src, mask):
     for i in range(64):
-        dst[2 * i] = 0                    # Set even index to zero
+        dst[2 * i] = 0                    # Zero the even index
         if mask[i]:
             dst[2 * i + 1] = uint16(src[i])  # int32 -> uint16, write to odd index
         else:
             dst[2 * i + 1] = 0
 ```
 
-For details about the rounding mode and the saturating/non-saturating mode, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
+For the detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
 
-### Migration Description
+### Migration
 
 **Table 1** Correspondence between old and new position parameters
 
-| Old prototype position suffix | New prototype position parameter |
+| Old Prototype Position Suffix | New Prototype Position Parameter |
 | --- | --- |
 | No position suffix | `ASC_POSITION_EVEN` |
 | `_v2` | `ASC_POSITION_ODD` |
@@ -77,13 +77,13 @@ __simd_callee__ inline void asc_int322uint16<sat_mode><position_mode>(vector_uin
 
 **The placeholders are described as follows:**
 
-- `<sat_mode>` indicates the saturation/non-saturating mode. When empty, it indicates the non-saturating mode; when set to `_sat`, it indicates the saturation mode.
-- `<position_mode>` indicates the position where `dst` is written. When empty, the result is written to the even-indexed positions of `dst`; when set to `_v2`, the result is written to the odd-indexed positions of `dst`.
+- `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates the non-saturation mode; when the value is `_sat`, it indicates the saturation mode.
+- `<position_mode>` indicates the position where `dst` is written. When empty, the result is written to the even index position of `dst`; when the value is `_v2`, the result is written to the odd index position of `dst`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Non-saturating mode, data written to even-indexed positions
+// Non-saturation mode, data write index is the position of even
 __simd_callee__ inline void asc_int322uint16(vector_uint16_t& dst,
                                              vector_int32_t src,
                                              vector_bool mask)
@@ -91,15 +91,15 @@ __simd_callee__ inline void asc_int322uint16(vector_uint16_t& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
-| Parameter | Input/Output | Description                                                                                                        |
-| -------------- | ------------ | ------------------------------------------------------------------------------------------------------------------ |
-| dst  | Output      | Destination operand (vector data register).                                                                        |
-| src  | Input       | Source operand (vector data register).                                                                             |
-| mask | Input       | Mask register, used to control whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| Parameter | Input/Output | Description                                                                                                               |
+| ------ | --------- | ------------------------------------------------------------------------------------------------------------------ |
+| dst  | Output      | Destination operand (vector data register).                                                                                     |
+| src  | Input      | Source operand (vector data register).                                                                                       |
+| mask | Input      | Mask register, used to control whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For the detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -108,7 +108,7 @@ None
 ## Constraints
 
 - The data types of `src` and `dst` must match the function prototype.
-- When the `mask` bit is 0, the corresponding element of `dst` is set to 0.
+- When the mask bit of `mask` is 0, the corresponding element of `dst` is set to 0.
 
 ## Examples
 

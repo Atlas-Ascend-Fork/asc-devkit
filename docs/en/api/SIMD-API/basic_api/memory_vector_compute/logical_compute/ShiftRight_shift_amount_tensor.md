@@ -1,6 +1,6 @@
 # ShiftRight (Right Shift Amount as Tensor)<a name="ZH-CN_TOPIC_0000002193989473"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:42:09.180Z pushedAt=2026-11-18T01:25:07.152Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:59:55.337Z pushedAt=2026-12-29T08:12:46.006Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -52,7 +52,7 @@ __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T
 
 ## Parameters<a name="section1436019411811"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -68,7 +68,6 @@ __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T
 | src1 | Input | LocalTensor that stores the right shift amount. The byte size of its data type must match the byte size of the element data type in the source src0 operand tensor. Negative values are not supported. |
 | count | Input | Number of elements involved in the computation. |
 
-
 ## Data Type
 
 <!-- npu="950" id8 -->
@@ -82,13 +81,13 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
--   For a logical shift (unsigned data type), if the shift amount is greater than the data type bit width, the output is 0.
--   For an arithmetic shift (signed data type), if src0 is less than 0, src1 is greater than 0, and the shift amount is greater than the data type bit width, the output is -1; if src0 is greater than 0 and the shift amount is greater than the data type bit width, the output is 0.
+- For a logical shift (unsigned data type), if the shift amount is greater than the data type bit width, the output is 0.
+- For an arithmetic shift (signed data type), if src0 is less than 0, src1 is greater than 0, and the shift amount is greater than the data type bit width, the output is -1; if src0 is greater than 0 and the shift amount is greater than the data type bit width, the output is 0.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight_shift_amount_tensor_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 AscendC::ShiftRight(dstLocal, srcLocal0, srcLocal1, 512);

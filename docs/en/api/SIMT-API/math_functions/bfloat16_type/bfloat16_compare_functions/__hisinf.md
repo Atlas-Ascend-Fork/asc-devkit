@@ -49,8 +49,8 @@ inline bool __hisinf(bfloat16_t x)
 
 The API function is not affected by the global saturation mode. The return value is:
 
--   **false**: The input is not infinity.
--   **true**: The input is **inf** or **-inf**.
+- **false**: The input is not infinity.
+- **true**: The input is **inf** or **-inf**.
 
 ## Constraints
 
@@ -58,7 +58,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -70,7 +70,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

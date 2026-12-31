@@ -1,6 +1,6 @@
-# Cube Move-out Auxiliary Configuration Interfaces
+# Cube Move-Out Auxiliary Configuration APIs
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:54:37.631Z pushedAt=2026-11-18T08:15:34.358Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:36:39.069Z pushedAt=2026-12-28T11:33:30.599Z nl=2 -->
 
 - **[asc_get_l0c2gm_prequant](asc_get_l0c2gm_prequant.md)**
 

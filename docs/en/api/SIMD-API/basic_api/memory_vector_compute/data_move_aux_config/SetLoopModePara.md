@@ -1,6 +1,6 @@
 # SetLoopModePara<a name="ZH-CN_TOPIC_0000002414107833"></a>
 
-<!-- md-trans-meta sourceCommit=1c04f32b17282bc601985412683daf6536610db1 translatedAt=2026-11-02T08:22:28.616Z pushedAt=2026-11-18T01:25:07.126Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:55:11.650Z pushedAt=2026-12-29T08:12:45.997Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -36,11 +36,11 @@ During DataCopy and DataCopyPad, this API enables loop mode and sets the loop mo
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
+  - VECOUT -> GM
 - Global Memory -> L1 Buffer
-    - GM -> A1/B1
+  - GM -> A1/B1
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -96,7 +96,7 @@ None
 
 - The start addresses of the source operand and destination operand must be 32-byte aligned.
 - The data of the destination operand must not overlap. If overlap occurs, the hardware does not report an error or alarm, and the correctness of the overlapped data cannot be guaranteed. However, different iterations can be interleaved. For example, the gap between data blocks of adjacent iterations of the destination operand in the inner loop can be smaller than the gap between data blocks of adjacent contiguous destination operands.
-- After each time loop mode is enabled and its parameters are set, reset the register through ResetLoopModePara. Otherwise, the next data movement on the corresponding path will be affected, causing an exception.
+- After loop mode is enabled and the loop mode parameters are set each time, reset the registers through ResetLoopModePara. Otherwise, the next move on the corresponding path is affected and an exception occurs.
 
 ## Examples<a name="section1227835243314"></a>
 

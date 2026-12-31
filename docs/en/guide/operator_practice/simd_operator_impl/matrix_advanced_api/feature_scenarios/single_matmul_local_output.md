@@ -1,6 +1,6 @@
 # Partial Output of Single Cube Multiplication<a name="ZH-CN_TOPIC_0000002500548100"></a>
 
-<!-- md-trans-meta sourceCommit=dd293a1c6b873d149bf289bb2b8098dadf9f5cbd translatedAt=2026-11-09T10:31:20.687Z pushedAt=2026-11-19T06:32:19.746Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:53:45.171Z pushedAt=2026-12-28T11:32:46.810Z nl=2 -->
 
 ## Function Overview<a name="zh-cn_topic_0000002299615601_section310824820358"></a>
 
@@ -20,15 +20,15 @@ The cube multiplication result does not need to be accumulated; only the computa
 
 ## Constraints<a name="zh-cn_topic_0000002299615601_section14160134220363"></a>
 
--   This feature is supported only for the [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
--   When obtaining the cube multiplication result, only the continuous write mode of the **Iterate** and **GetTensorC** APIs is supported. The non-continuous write mode and the **IterateAll** API are not supported for obtaining the result. For details about the continuous write mode, see [GetTensorC](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md).
--   This feature does not support Matmul computation with a Bias cube, that is, the input of a Bias cube is not supported.
+- This feature is supported only for the [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
+- When obtaining the cube multiplication result, only the continuous write mode of the **Iterate** and **GetTensorC** APIs is supported. The non-continuous write mode and the **IterateAll** API are not supported for obtaining the result. For details about the continuous write mode, see [GetTensorC](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md).
+- This feature does not support Matmul computation with a Bias cube, that is, the input of a Bias cube is not supported.
 
 ## Example<a name="zh-cn_topic_0000002299615601_section15486294368"></a>
 
 For the complete operator sample, see the [operator sample with Partial Output enabled](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_partial_output).
 
-```
+```cpp
 // Configure the MDL template and enable Partial Output.
 constexpr static MatmulConfigMode configMode = MatmulConfigMode::CONFIG_MDL;
 constexpr static MatmulFuncParams funcParams = {

@@ -6,15 +6,15 @@
 
 This case demonstrates the performance improvement of an operator achieved by enabling full constantization of Matmul Tiling when using the Matmul advanced API for cube multiplication. The Matmul API involves a large amount of scalar computation at initialization and during iteration. The scalar computation at Matmul initialization affects the instruction header overhead, and the scalar computation between Matmul iterations may block the MTE2 pipeline. When calling the Matmul API to implement cube multiplication, use the [MatmulApiStaticTiling](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_template_params.md) parameter instead of the **TCubeTiling** variable parameter to move the scalar computation to compile time, thereby reducing the scalar computational overhead at runtime and improving operator performance.
 
--   Scenarios where Matmul Tiling constantization applies:
-    -   The scalar computation at Matmul initialization is compute-intensive, affecting the instruction header overhead.
-    -   The scalar computation between Matmul iterations is compute-intensive, blocking the MTE2 pipeline.
+- Scenarios where Matmul Tiling constantization applies:
+  - The scalar computation at Matmul initialization is compute-intensive, affecting the instruction header overhead.
+  - The scalar computation between Matmul iterations is compute-intensive, blocking the MTE2 pipeline.
 
--   Matmul Tiling constantization requires determining some tiling parameters at compile time. Depending on the parameters determined, it is divided into two scenarios: full constantization and partial constantization. To use Matmul tiling constantization, the conditions of either scenario must be met:
+- Matmul Tiling constantization requires determining some tiling parameters at compile time. Depending on the parameters determined, it is divided into two scenarios: full constantization and partial constantization. To use Matmul tiling constantization, the conditions of either scenario must be met:
 
-    -   <a name="li159920538152"></a>Full constantization: The constant **singleCore Shape (singleCoreM/singleCoreN/singleCoreK)** and the constant **base Shape (basicM/basicN/basicK, also called baseM/baseN/baseK)** can be determined.
+  - <a name="li159920538152"></a>Full constantization: The constant **singleCore Shape (singleCoreM/singleCoreN/singleCoreK)** and the constant **base Shape (basicM/basicN/basicK, also called baseM/baseN/baseK)** can be determined.
 
-    -   <a name="li98655581816"></a>Partial constantization: The constant **base Shape (basicM/basicN/basicK, also called baseM/baseN/baseK)** can be determined.
+  - <a name="li98655581816"></a>Partial constantization: The constant **base Shape (basicM/basicN/basicK, also called baseM/baseN/baseK)** can be determined.
 
     Among them, the full constantization scenario can reduce more scalar computational overhead than the partial constantization scenario.
 
@@ -57,13 +57,13 @@ The AI processor used in this case has 24 cores in total, each containing one AI
 
 The tiling parameters are as follows:
 
--   Original shape: M=128, N=30720, K=64.
--   Single-core shape: split across 24 AIC cores, with singleCoreM=128, singleCoreN=1280, singleCoreK=64.
+- Original shape: M=128, N=30720, K=64.
+- Single-core shape: split across 24 AIC cores, with singleCoreM=128, singleCoreN=1280, singleCoreK=64.
 
     For cube B, it is split along the N axis into 24 singleCoreN segments, and each core processes data of size K \* singleCoreN. For cube A, the M axis is not split, that is, singleCoreM=M, and each core processes data of size singleCoreM \* K. A total of 24 cores participate in the computation.
 
--   Base block shape: baseM=128, baseN=256, baseK=64.
--   L1-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
+- Base block shape: baseM=128, baseN=256, baseK=64.
+- L1-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
 
 ## Obtaining Performance Data<a name="section1910315281533"></a>
 
@@ -71,11 +71,11 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section93975169548"></a>
 
--   The pipeline diagram before optimization is as follows. Tiling constantization is disabled by default, and tiling parameters need to be copied from the host side to the kernel function side, resulting in more scalar computation at Matmul initialization. The first MTE2 instruction starts at about 3.536 us, and the instruction header overhead before MTE2 accounts for a large proportion of the entire operator pipeline. Therefore, the scalar computation needs to be optimized.
+- The pipeline diagram before optimization is as follows. Tiling constantization is disabled by default, and tiling parameters need to be copied from the host side to the kernel function side, resulting in more scalar computation at Matmul initialization. The first MTE2 instruction starts at about 3.536 us, and the instruction header overhead before MTE2 accounts for a large proportion of the entire operator pipeline. Therefore, the scalar computation needs to be optimized.
 
     ![](../../../figures/image_0000002411422713.png)
 
--   The profiling data before optimization is as follows. From the data in column C (**aic\_time**), the maximum operator execution time among multiple cores is 10.62 us. From the data in column G (**aic\_scalar\_time**), the average scalar time is 6.32 us.
+- The profiling data before optimization is as follows. From the data in column C (**aic\_time**), the maximum operator execution time among multiple cores is 10.62 us. From the data in column G (**aic\_scalar\_time**), the average scalar time is 6.32 us.
 
     ![](../../../figures/image_0000002411018580.png)
 
@@ -93,9 +93,9 @@ As shown in the following figure, when the tiling constantization feature is ena
 
 For the complete sample of enabling full tiling constantization for the Matmul API, see [Matmul tiling constantization operator sample](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_constant_tiling). The steps for enabling full tiling constantization are as follows:
 
-1.  When calling the **GetMMConfig** API to obtain the MatmulConfig template, use constant values to set **MatmulShapeParams** to obtain a custom MatmulConfig template with constantization parameters **CUSTOM\_CFG**.
+1. When calling the **GetMMConfig** API to obtain the MatmulConfig template, use constant values to set **MatmulShapeParams** to obtain a custom MatmulConfig template with constantization parameters **CUSTOM\_CFG**.
 
-    ```
+    ```cpp
     constexpr int32_t MAX_M = 10000; // custom matmul kernel support max value of M Dim shape
     constexpr int32_t MAX_N = 10000; // custom matmul kernel support max value of N Dim shape
     constexpr int32_t MAX_K = 10000; // custom matmul kernel support max value of K Dim shape
@@ -111,9 +111,9 @@ For the complete sample of enabling full tiling constantization for the Matmul A
     constexpr MatmulConfig CUSTOM_CFG = GetMMConfig<MatmulConfigMode::CONFIG_MDL>(shapeParams);
     ```
 
-2.  Create the Matmul object. First call the **GetMatmulApiTiling** API to constantize the tiling information into constants and obtain the constantized template parameters **CONSTANT\_CFG**, including the constantization Matmul tiling information and the MatmulConfig template. When creating the Matmul object, use the constantization template parameters **CONSTANT\_CFG**.
+2. Create the Matmul object. First call the **GetMatmulApiTiling** API to constantize the tiling information into constants and obtain the constantized template parameters **CONSTANT\_CFG**, including the constantization Matmul tiling information and the MatmulConfig template. When creating the Matmul object, use the constantization template parameters **CONSTANT\_CFG**.
 
-    ```
+    ```cpp
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, aType>;
     using B_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, bType>;
     using C_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, cType>;
@@ -122,9 +122,9 @@ For the complete sample of enabling full tiling constantization for the Matmul A
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CONSTANT_CFG> matmulObj;
     ```
 
-3.  Perform initialization. In the full constantization scenario, a null pointer can be used in place of the tiling parameter position in the input parameters of the **REGIST\_MATMUL\_OBJ** API. In the partial constantization scenario, the tiling is still required when using the **REGIST\_MATMUL\_OBJ** API to initialize the Matmul object on the kernel function side.
+3. Perform initialization. In the full constantization scenario, a null pointer can be used in place of the tiling parameter position in the input parameters of the **REGIST\_MATMUL\_OBJ** API. In the partial constantization scenario, the tiling is still required when using the **REGIST\_MATMUL\_OBJ** API to initialize the Matmul object on the kernel function side.
 
-    ```
+    ```cpp
     // Example of initialization in the full constantization scenario
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), matmulObj, (TCubeTiling*)nullptr);
     
@@ -134,11 +134,11 @@ For the complete sample of enabling full tiling constantization for the Matmul A
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section7519174385413"></a>
 
--   The optimized pipeline diagram is as follows. By enabling full constantization of tiling, there is no need to copy tiling parameters from the host side to the kernel function side. Tiling constantization is completed at compile time, which reduces the scalar computation at Matmul initialization. The time from 0 us to the issuance of the first MTE2 instruction is the Matmul initialization time. The Matmul initialization time is reduced from 3.536 us before optimization to 2.185 us, indicating a performance improvement.
+- The optimized pipeline diagram is as follows. By enabling full constantization of tiling, there is no need to copy tiling parameters from the host side to the kernel function side. Tiling constantization is completed at compile time, which reduces the scalar computation at Matmul initialization. The time from 0 us to the issuance of the first MTE2 instruction is the Matmul initialization time. The Matmul initialization time is reduced from 3.536 us before optimization to 2.185 us, indicating a performance improvement.
 
     ![](../../../figures/image_0000002377921500.png)
 
--   The optimized profiling data is as follows. From the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 7.87 us, which is 25.9% faster than the 10.62 us before optimization. From the **aic\_scalar\_time** data in column G, the average scalar time is 3.38 us, which is 46.5% faster than the 6.32 us before optimization.
+- The optimized profiling data is as follows. From the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 7.87 us, which is 25.9% faster than the 10.62 us before optimization. From the **aic\_scalar\_time** data in column G, the average scalar time is 3.38 us, which is 46.5% faster than the 6.32 us before optimization.
 
     ![](../../../figures/image_0000002411019880.png)
 

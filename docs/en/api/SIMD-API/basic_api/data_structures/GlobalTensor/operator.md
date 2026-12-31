@@ -1,6 +1,6 @@
 # operator\[\]<a name="ZH-CN_TOPIC_0000002132249364"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:25:13.023Z pushedAt=2026-11-18T01:25:06.898Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:18:53.309Z pushedAt=2026-12-29T08:12:45.954Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -26,7 +26,6 @@
 - Atlas training products: supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/operator_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -69,7 +68,7 @@ Returns the GlobalTensor at the specified offset.
 
 None.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 // Usage of operator[]: aGlobal[4] is a new tensor with an offset of 4 from the start address.

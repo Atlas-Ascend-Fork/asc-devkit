@@ -1,6 +1,6 @@
 # Kernel Function Configuration
 
-<!-- md-trans-meta sourceCommit=e2caf81b849671d9a2c0b32d93ed144e6601c0e3 translatedAt=2026-11-13T08:52:31.343Z pushedAt=2026-11-16T07:07:41.573Z nl=2 -->
+<!-- md-trans-meta sourceCommit=00c494eae1dbf899f90065ea79a0765321bd0952 translatedAt=2026-12-09T03:57:15.002Z pushedAt=2026-12-28T11:35:01.182Z nl=2 -->
 
 ## Kernel Function Definition
 
@@ -12,13 +12,13 @@ __global__ void kernel_name(uint32_t* param1, float* param2, ...);
 
 The key modifiers are described as follows:
 
--   `__global__`: A required modifier that identifies the kernel function, indicating that it can be invoked from the Host side through <<<...\>\>\>.
+- `__global__`: A required modifier that identifies the kernel function, indicating that it can be invoked from the Host side through <<<...\>\>\>.
 
 The kernel function definition has the following constraints:
 
--   The return value type must be void.
--   Input parameters support basic data types and pointer types of basic data types, such as int32\_t, float, int32\_t\*, float\*, and so on. This constraint only describes the types of kernel function input parameters and does not affect the use of template parameters by the kernel function. The argument types of template parameters must also satisfy this constraint. For the usage of template kernel functions, refer to the [gather\_2d sample](../../../../../../examples/03_simt_api/00_introduction/01_gather/basic_gather/gather_2d/gather_2d.asc).
--   Pointer parameters must point to memory addresses in Global Memory.
+- The return value type must be void.
+- Input parameters support basic data types and pointer types of basic data types, such as int32\_t, float, int32\_t\*, float\*, and so on. This constraint only describes the types of kernel function input parameters and does not affect the use of template parameters by the kernel function. The argument types of template parameters must also satisfy this constraint. For the usage of template kernel functions, refer to the [gather\_2d sample](../../../../../../examples/03_simt_api/00_introduction/01_gather/basic_gather/gather_2d/gather_2d.asc).
+- Pointer parameters must point to memory addresses in Global Memory.
 
 ## \_\_launch\_bounds\_\_\(N\)
 
@@ -26,8 +26,8 @@ When multiple threads execute concurrently, each thread using fewer registers al
 
 `__launch_bounds__()`: A function marker macro, optionally configured on the kernel function (Kernel), used to specify the maximum number of threads launched by the kernel function (Kernel) at compile time. If `__launch_bounds__` is not configured, the maximum number of threads defaults to 1024. The parameter N must satisfy the following conditions:
 
--   N \>= blockDim.x \* blockDim.y \*blockDim.z
--   The value range of N is from 1 to 2048.
+- N \>= blockDim.x \* blockDim.y \*blockDim.z
+- The value range of N is from 1 to 2048.
 
     The maximum number of threads determines the number of registers that can be allocated to each thread. For the specific correspondence, see the following table. Registers are used to store local variables in a thread. If the number of local variables exceeds the number of registers, issues such as register spilling are likely to occur. It is recommended that the maximum number of threads be consistent with the number of threads configured when the kernel function (Kernel) is launched.
 
@@ -50,10 +50,10 @@ In SIMT programming, when using <<<\>\>\> to call a function decorated with the 
 
 The execution configuration is determined by four parameters. For detailed usage, see [Kernel Configuration](../../../../guide/programming_guide/language_extension/simt_builtin_keywords.md#kernel-function-configuration):
 
--   blocks\_per\_grid: [dim3](./builtin_data_types.md#dim3) type, used to specify the dimensions and scale of the grid. blocks\_per\_grid.x \* blocks\_per\_grid.y \* blocks\_per\_grid.z equals the total number of thread blocks launched, and must not exceed 65535.
--   threads\_per\_block: [dim3](./builtin_data_types.md#dim3) type, used to specify the dimensions and scale of each thread block. threads\_per\_block.x \* threads\_per\_block.y \* threads\_per\_block.z equals the number of threads contained in each thread block, and must be less than or equal to the \_\_launch\_bounds\_\_ configuration.
--   dyn\_ubuf\_size: size\_t type, used to specify the size of shared memory dynamically allocated per thread block, in bytes. This memory is used for arrays. For details, see the "dynamic allocation" method in [Shared Memory](../../../../guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md#shared-memory).
--   stream: aclrtStream type pointer, specifying the associated stream, used to maintain the execution order of asynchronous operations.
+- blocks\_per\_grid: [dim3](./builtin_data_types.md#dim3) type, used to specify the dimensions and scale of the grid, blocks\_per\_grid.x \* blocks\_per\_grid.y \* blocks\_per\_grid.z equal to the total number of launched thread blocks, and must not exceed UINT64_MAX.
+- threads\_per\_block: [dim3](./builtin_data_types.md#dim3) type, used to specify the dimensions and scale of each thread block. threads\_per\_block.x \* threads\_per\_block.y \* threads\_per\_block.z equals the number of threads contained in each thread block, and must be less than or equal to the \_\_launch\_bounds\_\_ configuration.
+- dyn\_ubuf\_size: size\_t type, used to specify the size of shared memory dynamically allocated per thread block, in bytes. This memory is used for arrays. For details, see the "dynamic allocation" method in [Shared Memory](../../../../guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md#shared-memory).
+- stream: aclrtStream type pointer, specifying the associated stream, used to maintain the execution order of asynchronous operations.
 
 The following example shows how to declare and call a Kernel.
 

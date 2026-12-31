@@ -1,8 +1,8 @@
-# Cube Computation Store
+# Cube Computation Move-Out
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:22:00.224Z pushedAt=2026-11-18T08:15:34.310Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:27:01.473Z pushedAt=2026-12-28T11:33:30.577Z nl=2 -->
 
-- **[Cube Store Overall Description](cube_compute_store_overall_description.md)**
+- **[Cube Move-out Overall Description](cube_compute_store_overall_description.md)**
 
 - **[L0C Buffer Memory Structure Introduction](L0C_memory_structure_intro.md)**
 

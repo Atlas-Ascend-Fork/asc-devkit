@@ -1,6 +1,6 @@
 # asc_copy_gm2l1_align_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:28:24.078Z pushedAt=2026-11-18T03:12:16.384Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:01:37.241Z pushedAt=2026-12-29T08:12:46.123Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,41 +28,41 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_gm2l1_align_sync` interface is deprecated. Use the [corresponding asynchronous interface](../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) and the synchronization interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_gm2l1_align_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves data from Global Memory to the L1 Buffer, providing non-32B-aligned data movement capability and supporting data padding during the movement.
+Transfers data from Global Memory to the L1 Buffer, providing non-32-byte-aligned transfer capability and supporting data padding during the transfer.
 
-If the length of the data to be moved is not 32-byte aligned, the moved data is padded to 32-byte alignment. You can select Normal mode or Compact mode by configuring the parameter `burst_dst_stride`. The following two padding modes are supported in non-32-byte-aligned scenarios:
+If the length of the copied data is not 32-byte aligned, the copied data is padded to 32-byte alignment. The Normal mode or Compact mode can be selected by configuring the `burst_dst_stride` parameter. The following two padding methods are supported in non-32-byte-aligned scenarios:
 
-- Manual padding: Before the movement, call [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md) to set the padding value, and set `data_select_bit` to `true`.
-- Automatic padding: Set `data_select_bit` to `false`, and the hardware automatically pads dummy data. The value of the dummy data is the value of the first element of the data block.
+- Manual padding: Call [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md) to set the padding value before copying, and set `data_select_bit` to `true`.
+- Automatic padding: Set `data_select_bit` to `false`, and the hardware automatically fills dummy data, whose value is the value of the first element of the data block.
 
-The data movement modes are described as follows:
+The movement modes are described as follows:
 
-- Compact mode: Set `burst_dst_stride` to `len_burst`, and set `left_padding_count` and `right_padding_count` to 0. Multiple data blocks are tightly arranged in L1 and are treated as a whole for 32-byte padding. If the total length of all data blocks, that is, `n_burst *len_burst`, is not 32-byte aligned, padding is performed only at the end of the whole to 32-byte alignment through the manual or automatic padding method described above. The amount of padding data is `32 - n_burst * len_burst % 32`, in bytes.
-- Normal mode: Set `burst_dst_stride` to a value that is not equal to `len_burst` and satisfies 32-byte alignment. The interval between the start addresses of adjacent destination data blocks is specified by `burst_dst_stride`. Intervals can be reserved between data blocks, and the data blocks do not need to be tightly arranged.
-  - When both `left_padding_count` and `right_padding_count` are 0, each data block is padded to 32-byte alignment through the manual or automatic padding method described above. The amount of padding data for each data block is `32 - len_burst % 32`, in bytes.
-  - When `left_padding_count` or `right_padding_count` is non-zero, it is the left-right padding mode. `data_select_bit` does not take effect, and `asc_set_gm2l1_pad` must be called to configure the padding value before the copy. If the data block length plus the total bytes of left and right padding is not 32-byte aligned, the hardware continues to pad dummy data on the right to 32-byte alignment, and the value of the dummy data is the value configured by `asc_set_gm2l1_pad`.
+- Compact mode: Set `burst_dst_stride` to `len_burst`, and set `left_padding_count` and `right_padding_count` to 0. Multiple data blocks are tightly packed in L1 and are treated as a whole in 32-byte padding. If the total length of all data blocks, that is, `n_burst *len_burst`, is not 32-byte aligned, only the overall end is padded to 32-byte alignment through the above manual or automatic padding method. The data size of the padding data is `32 - n_burst * len_burst % 32`, in bytes.
+- Normal mode: Set `burst_dst_stride` to a value that is not equal to `len_burst` and satisfies 32-byte alignment. The interval between the start addresses of adjacent destination data blocks is specified by `burst_dst_stride`. Intervals can be reserved between data blocks, and tight packing is not required.
+  - When both `left_padding_count` and `right_padding_count` are 0, each data block is padded separately to 32-byte alignment through the above manual or automatic padding method. The data size of the padding data of each data block is `32 - len_burst % 32`, in bytes.
+  - When `left_padding_count` or `right_padding_count` is not 0, it is the left and right padding mode. `data_select_bit` does not take effect, and `asc_set_gm2l1_pad` must be called to configure the padding value before copying. If the data block length plus the total number of bytes of the left and right padding is not 32-byte aligned, the hardware continues to fill dummy data on the right side to 32-byte alignment, and the value of the dummy data is the value configured by `asc_set_gm2l1_pad`.
 
-For example, when copying 3 data blocks with `len_burst` of 48 bytes:
+For example, when copying three data blocks with `len_burst` of 48 bytes:
 
-- In Normal mode, set `burst_dst_stride` to 64. The starting offsets of the data blocks in L1 are 0, 64, and 128 in sequence, and each data block is padded with 16 bytes of padding data.
+- In Normal mode, set `burst_dst_stride` to 64. The start offsets of the data blocks in L1 are 0, 64, and 128, and each data block is padded with 16 bytes of padding data separately.
 
-  **Figure 1** Normal padding mode schematic diagram
+  **Figure 1** Normal padding mode diagram
 
-  ![Normal padding mode schematic diagram](../../../figures/asc_copy_gm2l1_align_normal_padding.png "Normal padding mode schematic diagram")
+  ![Normal padding mode diagram](../../../figures/asc_copy_gm2l1_align_normal_padding.png "Normal padding mode diagram")
 
-- In Compact mode, set `burst_dst_stride` to 48. The starting offsets of the data blocks in L1 are 0, 48, and 96 in sequence, and 16 bytes of padding data are padded only at the end of the 144 bytes of valid data.
+- In Compact mode, set `burst_dst_stride` to 48. The start offsets of the data blocks in L1 are 0, 48, and 96, and only the end of the 144 bytes of valid data is padded with 16 bytes of padding data.
 
-  **Figure 2** Compact padding mode schematic diagram
+  **Figure 2** Compact padding mode diagram
 
-  ![Compact padding mode schematic diagram](../../../figures/asc_copy_gm2l1_align_compact_padding.png "Compact padding mode schematic diagram")
+  ![Compact padding mode diagram](../../../figures/asc_copy_gm2l1_align_compact_padding.png "Compact padding mode diagram")
 
-When only 1 data block is copied, or `len_burst` is already 32-byte aligned and there is no left-right padding, the copy results of the two modes are the same.
+When only one data block is copied, or when `len_burst` is already 32-byte aligned and there is no left and right padding, the copy results of the two modes are the same.
 
-The circular padding mode supports multiple loop calls of the Normal padding mode and the Compact padding mode, but does not support multiple loop calls of the left-right padding mode. It must be used together with [asc_set_gm2l1_loop_size](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop_size.md), [asc_set_gm2l1_loop1_stride](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop1_stride.md), and [asc_set_gm2l1_loop2_stride](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop2_stride.md). Configure the transfer count and source/destination stride of loop1/loop2 through the preceding APIs.
+The cyclic padding mode supports multiple cyclic calls of the Normal padding mode and the Compact padding mode, but does not support multiple cyclic calls of the left and right padding mode. It must be used together with [asc_set_gm2l1_loop_size](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop_size.md), [asc_set_gm2l1_loop1_stride](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop1_stride.md), and [asc_set_gm2l1_loop2_stride](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop2_stride.md). The copy counts and source/destination strides of loop1/loop2 are configured through the above APIs.
 
 This API takes effect only when executed on the AIC.
 
@@ -82,9 +82,9 @@ __aicore__ inline void asc_copy_gm2l1_align_sync(__cbuf__ <dtype>* dst,
                                                  uint32_t burst_dst_stride)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The value of `dtype` can be: `int8_t`, `uint8_t`, `hifloat8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+The values of `dtype` are `int8_t`, `uint8_t`, `hifloat8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
 ## Parameters
 
@@ -94,23 +94,23 @@ The value of `dtype` can be: `int8_t`, `uint8_t`, `hifloat8_t`, `int16_t`, `uint
 |---|---|---|
 | dst | Output | Destination operand, stored in the L1 Buffer. The destination address must be 32-byte aligned. |
 | src | Input | Source operand, stored in GM. The source address must be 1-byte aligned. |
-| n_burst | Input | Number of consecutive data blocks to be transferred. Value range: [1, $2^{21}-1$]. |
-| len_burst | Input | Length of each consecutive data block to be transferred, in bytes. Value range: [1, $2^{21}-1$]. It must satisfy the dtype byte alignment: when dtype is of the `b16` type, len_burst must be a multiple of 2; when dtype is `b32`, len_burst must be a multiple of 4. |
-| left_padding_count | Input | Number of left padding elements. The padding byte count must satisfy `left_padding_count × sizeof(dtype) ≤ 32` bytes. The corresponding dtype upper limits are: when dtype is `b8`, value range: [0, 32]; when dtype is `b16`, value range: [0, 16]; when dtype is `b32`, value range: [0, 8]. |
-| right_padding_count | Input | Number of right padding elements. The padding byte count must satisfy `right_padding_count × sizeof(dtype) ≤ 32` bytes. The corresponding dtype upper limits are: when dtype is `b8`, value range: [0, 32]; when dtype is `b16`, value range: [0, 16]; when dtype is `b32`, value range: [0, 8]. |
-| data_select_bit | Input | Padding data source selection.<br>&nbsp;&nbsp;&bull; `false`: first-element padding mode, where the padding data is taken from the first element of each burst;<br>&nbsp;&nbsp;&bull; `true`: constant padding mode, where the padding data is taken from the padding value preconfigured by [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md). When at least one of `left_padding_count` and `right_padding_count` is non-zero, the hardware forcibly uses the preconfigured constant padding value, and this parameter is invalid. |
-| l2_cache_ctl | Input | Configures the data management policy in the L2 Cache. For the value description, see [Table 2](#l2_cache_ctl_values). |
-| burst_src_stride | Input | Stride of adjacent consecutive data blocks on the source side (Global Memory), in bytes. Value range: [1, $2^{40}-1$]. |
-| burst_dst_stride | Input | Stride of adjacent consecutive data blocks on the destination side (L1 Buffer), in bytes. Value range: [1, $2^{21}-1$]. When `burst_dst_stride` is not equal to `len_burst` (that is, when padding exists), `burst_dst_stride` must be 32-byte aligned; otherwise, an exception is triggered (even if `n_burst` is 1). |
+| n_burst | Input | Number of consecutive data blocks to be copied. Value range: [1, $2^{21}-1$]. |
+| len_burst | Input | Length of each consecutive data block to be copied, in bytes. Value range: [1, $2^{21}-1$]. It must satisfy the dtype byte alignment: when dtype is `b16`, len_burst must be a multiple of 2; when dtype is `b32`, len_burst must be a multiple of 4. |
+| left_padding_count | Input | Number of left padding elements. The number of padding bytes must satisfy `left_padding_count × sizeof(dtype) ≤ 32` bytes. The corresponding dtype upper limits are: when dtype is `b8`, the value range is [0, 32]; when dtype is `b16`, the value range is [0, 16]; when dtype is `b32`, the value range is [0, 8]. |
+| right_padding_count | Input | Number of right padding elements. The number of padding bytes must satisfy `right_padding_count × sizeof(dtype) ≤ 32` bytes. The corresponding dtype upper limits are: when dtype is `b8`, the value range is [0, 32]; when dtype is `b16`, the value range is [0, 16]; when dtype is `b32`, the value range is [0, 8]. |
+| data_select_bit | Input | Source selection of the padding data.<br>&nbsp;&nbsp;&bull; `false`: First-element padding mode. The padding data takes the first element of each burst.<br>&nbsp;&nbsp;&bull; `true`: Constant padding mode. The padding data takes the padding value preconfigured by [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md). When at least one of `left_padding_count` and `right_padding_count` is not 0, the hardware mandatorily uses the preconfigured constant padding value, and this parameter setting is invalid. |
+| l2_cache_ctl | Input | Configures the management policy of the data in the L2 Cache. For the value description, see [Table 2](#l2_cache_ctl_values). |
+| burst_src_stride | Input | Stride of adjacent consecutive data blocks at the source (Global Memory), in bytes. Value range: [1, $2^{40}-1$]. |
+| burst_dst_stride | Input | Stride of adjacent consecutive data blocks at the destination (L1 Buffer), in bytes. Value range: [1, $2^{21}-1$]. When `burst_dst_stride` is not equal to `len_burst` (that is, padding exists), `burst_dst_stride` must be 32-byte aligned; otherwise, an exception is triggered (even if `n_burst` is 1). |
 
 **Table 2** `l2_cache_ctl` value description <a id="l2_cache_ctl_values"></a>
 
 | Value | Mode | Meaning |
 |------|------|------|
 | 0 | Normal mode | Enables the L2 Cache and marks the allocated Cache Lines as high replacement priority. |
-| 1 | Last mode | &bull; Enables the L2 Cache and marks the allocated Cache Lines as low replacement priority.<br>&bull; **The Last mode is not supported yet.**|
-| 2 | Persistent mode | &bull; Enables the L2 Cache. Data already stored in the L2 Cache may be replaced. To ensure that data of specific GM always remains in the L2 Cache, the resident mode can be used.<br>&bull; Cache Lines marked as resident mode can only be replaced by other Cache Lines also marked as resident mode.<br>&bull; **The Persistent mode is not supported yet.**|
-| 4 | Disable mode | Does not enable the L2 Cache. Each read is performed directly from GM, and the state of existing Cache Lines remains unchanged. |
+| 1 | Last mode | &bull; Enables the L2 Cache and marks the allocated Cache Lines as low replacement priority.<br>&bull; **The Last mode is not supported.**|
+| 2 | Persistent mode | &bull; Enables the L2 Cache. Data already stored in the L2 Cache may be replaced. To ensure that data of a specific GM always remains in the L2 Cache, use the resident mode.<br>&bull; Cache Lines marked as resident mode can only be replaced by other Cache Lines also marked as resident mode.<br>&bull; **The Persistent mode is not supported.**|
+| 4 | Disable mode | Does not enable the L2 Cache. Each read is directly from GM, and the state of existing Cache Lines remains unchanged. |
 
 ## Return Value
 
@@ -124,38 +124,38 @@ PIPE_MTE2
 
 ### General Constraints
 
-- This API is not an AIC call and returns directly.
-- The `dst` start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, an exception is triggered.
-- The `src` start address must be 1-byte aligned (Global Memory alignment requirement); otherwise, an exception is triggered.
-- If the destination address of this instruction overlaps with that of other instructions, synchronization instructions ([asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md)) must be inserted to serialize multiple instructions and prevent abnormal data.
-- L1 Buffer capacity limit: the total L1 Buffer capacity is 512 KB. The sum of the dst offset and the transfer size must not exceed the boundary; otherwise, a destination address out-of-bounds exception is triggered.
-- `len_burst`, `n_burst`, `burst_src_stride`, `burst_dst_stride`, `left_padding_count`, and `right_padding_count` must satisfy the value ranges in the parameter description; otherwise, the transfer result may not meet expectations.
-- When `data_select_bit` is set to true, or in left-right padding mode (when either `left_padding_count` or `right_padding_count` is non-zero), [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md) must be called first to configure the padding value.
+- This API returns directly when called by a non-AIC.
+- The start address of `dst` must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, an exception is triggered.
+- The start address of `src` must be 1-byte aligned (Global Memory alignment requirement); otherwise, an exception is triggered.
+- If the destination address of this instruction overlaps with that of other instructions, insert synchronization instructions ([asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md)) to serialize multiple instructions and prevent abnormal data.
+- L1 Buffer capacity upper limit: The total capacity of the L1 Buffer is 512 KB. The sum of the dst offset and the copy size must not exceed the boundary; otherwise, a destination address out-of-bounds exception is triggered.
+- `len_burst`, `n_burst`, `burst_src_stride`, `burst_dst_stride`, `left_padding_count`, and `right_padding_count` must satisfy the value ranges in the parameter description; otherwise, the copy result may not meet expectations.
+- When `data_select_bit` is set to `true`, or in the left and right padding mode (when either `left_padding_count` or `right_padding_count` is not 0), [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md) must be called first to configure the padding value.
 
 ### Normal Padding Mode Constraints
 
-- When `burst_dst_stride` is not equal to `len_burst`, `burst_dst_stride` must be 32-byte aligned; otherwise, an exception is triggered. This constraint takes effect even when `n_burst` is 1.
+- When `burst_dst_stride` is not equal to `len_burst`, `burst_dst_stride` must be 32-byte aligned; otherwise, an exception is triggered. This constraint still takes effect even if `n_burst` is 1.
 
-### Left-Right Padding Mode Constraints
+### Left and Right Padding Mode Constraints
 
-- In left-right padding mode, `left_padding_count×sizeof(dtype) + right_padding_count×sizeof(dtype) + len_burst + pad` must be 32-byte aligned, where `pad` is the portion padded to satisfy 32-byte alignment. The padding value is not controlled by `data_select_bit`, and you must first call [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md) to configure the padding value.
+- In the left and right padding mode, `left_padding_count×sizeof(dtype) + right_padding_count×sizeof(dtype) + len_burst + pad` must be 32-byte aligned, where `pad` is the part that needs to be padded to satisfy 32-byte alignment. The padding value is not controlled by `data_select_bit`, and [asc_set_gm2l1_pad](../cube_datamove/cube_load_aux_config/asc_set_gm2l1_pad.md) must be called first to configure the padding value.
 
-### Circular Padding Mode Constraints
+### Cyclic Padding Mode Constraints
 
-- Circular padding mode cannot be enabled at the same time as left-right padding mode.
-- In circular padding mode, `loop1 dst stride` and `loop2 dst stride` must be 32-byte aligned. This constraint still applies even when the loop size is 1.
+- The cyclic padding mode cannot be enabled together with the left and right padding mode.
+- In the cyclic padding mode, `loop1 dst stride` and `loop2 dst stride` must be 32-byte aligned. This constraint still takes effect even if the loop size is 1.
 
 ## Examples
 
-The following example covers all three padding modes at once. All three scenarios move three 48-byte data blocks: in the Normal scenario, 16 bytes are padded at the tail of each block; in the Compact scenario, 16 bytes are padded only at the overall tail of the 144-byte valid data; in the left-right padding scenario, 4 bytes are padded on the left and 12 bytes on the right of each block. The example uses physical L1/UB addresses to pass results between the AIC and AIV, and compares the results byte by byte on the Host side.
+The following example covers the three padding modes at once. All three scenarios copy three 48-byte data blocks: in the Normal scenario, the tail of each block is padded with 16 bytes; in the Compact scenario, only the overall tail of the 144 bytes of valid data is padded with 16 bytes; in the left and right padding scenario, the left side of each block is padded with 4 bytes and the right side with 12 bytes. The example uses physical L1/UB addresses to pass results between the AIC and AIV, and compares the results byte by byte on the Host side.
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
-bisheng example.asc -o main --npu-arch=dav-3510 && ./main
+bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
 
 ```cpp
@@ -185,11 +185,11 @@ constexpr uint64_t AIC_TO_AIV_SYNC_ID = 0x2;
 
 enum class PaddingMode : uint32_t { NORMAL, COMPACT, LEFT_RIGHT };
 
-__global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__: one AIC and two AIVs execute cooperatively.
+__global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__: One AIC and two AIVs execute cooperatively.
     __gm__ uint8_t* output, __gm__ uint8_t* input, uint32_t mode)
 {
     asc_init();
-    // AIC writes L1, AIV writes GM; cross-core shared buffers use physical addresses and cannot be mixed with array-form local buffers.
+    // The AIC writes L1 and the AIV writes GM. The cross-core shared buffer uses physical addresses and cannot be mixed with the local buffer in array form.
     __cbuf__ uint8_t* l1 = (__cbuf__ uint8_t*)asc_get_phy_buf_addr(0);
     __ubuf__ uint8_t* staging_ub = (__ubuf__ uint8_t*)asc_get_phy_buf_addr(0);
     __ubuf__ uint8_t* result_ub = (__ubuf__ uint8_t*)asc_get_phy_buf_addr(NORMAL_OUTPUT_BYTES);
@@ -198,7 +198,7 @@ __global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__: on
     if ASC_IS_AIV {
         const bool is_output_core = asc_get_sub_block_id() == 0;
         if (is_output_core) {
-            // Initialize the AIV-side physical UB, and notify the AIC only after its MTE2 operations are complete.
+            // Initialize the physical UB on the AIV side, and notify the AIC after its MTE2 operation completes.
             asc_copy_gm2ub(staging_ub, input, INPUT_BYTES);
             asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
             asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
@@ -218,23 +218,23 @@ __global__ __mix__(1, 2) void asc_copy_gm2l1_align_modes_kernel(  // __mix__: on
         asc_sync_block_wait(PIPE_MTE1, CROSS_CORE_FLAG_ID);
         asc_set_gm2l1_pad(PAD_DWORD);
         if (mode == static_cast<uint32_t>(PaddingMode::NORMAL)) {
-            // Normal: dst stride is 64B, and the tail of each 48B burst is padded with 16B using the first byte of that burst.
+            // Normal: dst stride is 64B. The tail of each 48B burst is padded with 16B using the first byte of the burst.
             asc_copy_gm2l1_align_sync(l1, input, BURST_COUNT, BURST_BYTES, 0, 0, false,
                 4, BURST_BYTES, NORMAL_STRIDE);
         } else if (mode == static_cast<uint32_t>(PaddingMode::COMPACT)) {
-            // Compact: dst stride equals 48B; only at the end of the overall 144B data, 16B is padded with 0xA5.
+            // Compact: dst stride is 48B. Only the end of the 144B overall data is padded with 16B using 0xA5.
             output_bytes = COMPACT_OUTPUT_BYTES;
             asc_copy_gm2l1_align_sync(l1, input, BURST_COUNT, BURST_BYTES, 0, 0, true,
                 4, BURST_BYTES, BURST_BYTES);
         } else {
-            // Left-right padding: each burst consists of 4B left padding + 48B data + 12B right padding, forcibly using 0xA5.
+            // Left and right padding: each burst is 4B left padding + 48B data + 12B right padding, mandatorily using 0xA5.
             asc_copy_gm2l1_align_sync(l1, input, BURST_COUNT, BURST_BYTES, LEFT_PADDING, RIGHT_PADDING, false,
                 4, BURST_BYTES, NORMAL_STRIDE);
         }
-        // GM-to-L1 runs on MTE2, and L1-to-UB runs on MTE1; establish cross-pipeline dependency through events.
+        // GM to L1 is executed in MTE2, and L1 to UB is executed in MTE1. Cross-pipeline dependencies are established through events.
         asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
-        // Read the L1 result back to another physical UB, and let AIV write it back to GM for host verification.
+        // The L1 result is read back to another physical UB and handed to the AIV to write back to GM for host verification.
         asc_copy_l12ub(result_ub, l1, 0, 1, output_bytes / 32, 0, 0);
         asc_sync_pipe(PIPE_MTE1);
         asc_sync_intra_arrive(PIPE_MTE1, AIC_TO_AIV_SYNC_ID);

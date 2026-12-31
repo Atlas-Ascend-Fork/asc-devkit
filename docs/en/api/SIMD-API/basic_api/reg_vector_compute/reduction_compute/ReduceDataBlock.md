@@ -1,6 +1,6 @@
 # ReduceDataBlock<a name="ZH-CN_TOPIC_0000001938755198"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-05T03:15:37.151Z pushedAt=2026-11-18T01:25:30.914Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:05:26.242Z pushedAt=2026-12-28T11:34:27.434Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -53,14 +53,14 @@ __simd_callee__ inline void ReduceDataBlock(U& dstReg, U srcReg, MaskReg mask)
 | type | ReduceType type, which supports SUM, MAX, and MIN.<br>enum class ReduceType {<br>    SUM = 0,<br>    MAX,<br>    MIN,<br>}; |
 | T | Data type of the destination operand and source operand. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md), which selects the MERGING mode or the ZEROING mode. Currently, only the ZEROING mode is supported.<br>&bull; ZEROING: Elements not selected by the mask are set to zero in `dst`.<br>&bull; MERGING: Currently not supported. |
-| U | RegTensor type of the destination operand and source operand, for example, RegTensor&lt;int32_t&gt;. It is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand and source operand, for example, RegTensor&lt;int32_t&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2** Function parameter description
 
 | Parameter | Description |
 | --- | --- |
-| dstReg | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Destination operand.<br>Type: RegTensor. |
+| srcReg | Source operand.<br>Type: RegTensor. |
 | mask | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Types
@@ -88,6 +88,7 @@ __simd_callee__ inline void ReduceDataBlock(U& dstReg, U srcReg, MaskReg mask)
 | uint32_t | uint32_t |
 | float | float |
 <!-- end id8 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/ReduceDataBlock_res.md#id2 -->
 
 ## Return Value
@@ -126,7 +127,7 @@ Taking the summation of `half` data as an example, each DataBlock contains 16 nu
 - For reduction to find the minimum, when no element in the DataBlock participates in calculation, the maximum value of the data type is written to dstReg.
 - For reduction to find the maximum/minimum, if nan exists in the DataBlock, nan of the data type is written to dstReg.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

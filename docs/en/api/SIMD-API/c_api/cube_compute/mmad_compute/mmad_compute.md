@@ -1,6 +1,6 @@
 # Mmad Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:08:11.870Z pushedAt=2026-11-18T08:15:34.217Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:55:12.085Z pushedAt=2026-12-28T11:33:30.532Z nl=2 -->
 
 - **[asc_mmad](asc_mmad.md)**
 

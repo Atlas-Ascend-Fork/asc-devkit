@@ -1,6 +1,6 @@
 # TConv3DApiTiling Structure
 
-<!-- md-trans-meta sourceCommit=ca3b72f6b4f376702407e982cf2cc174087341f5 translatedAt=2026-11-10T06:24:38.954Z pushedAt=2026-11-18T11:07:26.585Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:45:43.939Z pushedAt=2026-12-28T11:34:26.997Z nl=2 -->
 
 The TConv3DApiTiling structure contains the Conv3D operator specification information and the related parameters of the Tiling split algorithm. It is passed to the Conv3D kernel side for data splitting, data movement, and computation. For the parameter description of the TConv3DApiTiling structure, see [Table 1](#table18244199192620).
 
@@ -10,7 +10,7 @@ You can obtain the TConv3DApiTiling structure by calling the [GetTiling](GetTili
 
 <a name="table18244199192620"></a>
 
-| Parameter Name | Data Type | Description |
+| Parameter | Data Type | Description |
 | --- | --- | --- |
 | groups | uint32_t | Reserved parameter. Currently only 1 is supported. |
 | singleCoreDo | uint64_t | Size of Dout processed on a single core. |
@@ -42,8 +42,8 @@ You can obtain the TConv3DApiTiling structure by calling the [GetTiling](GetTili
 | mL0 | uint32_t | Size of M processed at a time on L0. |
 | kL0 | uint32_t | Size of K processed at a time on L0. |
 | nL0 | uint32_t | Size of N processed at a time on L0. |
-| kAL1 | uint32_t | Actual size of Input K on L1, equal to Cin1InL1 * KH * KW * C0, where Cin1InL1 is the Tiling split size after KD * Cin1 axis merging. |
-| kBL1 | uint32_t | Actual size of Weight K on L1, equal to Cin1InL1 * KH * KW * C0, where Cin1InL1 is the Tiling split size after KD * Cin1 axis merging. |
+| kAL1 | uint32_t | Actual size of Input K on L1, equal to Cin1InL1 \* KH \*  KW \* C0, where Cin1InL1 is the tiling size after KD \* Cin1 are combined along the axis. |
+| kBL1 | uint32_t | Actual size of Weight K on L1, equal to Cin1InL1 \* KH \*  KW \* C0, where Cin1InL1 is the tiling size after KD \* Cin1 are combined along the axis. |
 | nBL1 | uint32_t | Actual data size of Weight loaded in the Cout dimension on L1. |
 | mAL1 | uint32_t | Actual data size of Input loaded in M on L1. |
 | al1FullLoad | uint8_t | Whether to fully load Input data in the L1 buffer.<br><br>0: Input data is not fully loaded in the L1 buffer.<br><br>1: Input data is fully loaded in the L1 buffer. |

@@ -1,11 +1,11 @@
 # Fast Algorithm for Integer Division<a name="ZH-CN_TOPIC_INTEGER_FAST_DIV"></a>
 
-<!-- md-trans-meta sourceCommit=4f3a01a62259e37de28314829eb11eb21e7f9acd translatedAt=2026-11-09T10:40:18.700Z pushedAt=2026-11-19T06:32:19.818Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T04:33:19.199Z pushedAt=2026-12-28T11:32:46.845Z nl=2 -->
 
 >[!NOTE] Note 
 >This performance optimization suggestion applies to the following models:
      <!-- npu="950" id1 -->
->-   Ascend 950PR&950DT products
+>- Ascend 950PR&950DT products
      <!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/guide/operator_practice/simd_simt_hybrid_optimization/instruction_optimization/fast_integer_division_res.md#id1 -->
 
@@ -25,8 +25,8 @@
 
 The SIMT thread hierarchy is as follows:
 
--   Number of thread blocks launched by the kernel: 4096
--   Number of threads per SIMT VF call: 2048
+- Number of thread blocks launched by the kernel: 4096
+- Number of threads per SIMT VF call: 2048
 
 [Negative example]
 
@@ -52,7 +52,7 @@ __simt_vf__ __launch_bounds__(THREAD_LIMIT) inline void simt_normal_div(
 }
 ```
 
-Scenario 0 and scenario 1 use the same data movement and write-back process: each thread block moves the corresponding data it is responsible for from GM to the Unified Buffer (UB), completes the computation in the SIMT VF and writes the result to the UB, and then writes the result from the UB back to GM in the kernel. The performance difference between the two scenarios mainly comes from the division implementation in the SIMT computation process.
+Scenario 0 and scenario 1 use the same data movement and write-back process: each thread block moves the data it is responsible for from GM to the Unified Buffer (UB), completes the computation in the SIMT VF and writes the result to the UB, and then writes the result from the UB back to GM in the kernel function. The performance difference between the two scenarios mainly comes from the division implementation method in the SIMT computation process.
 
 [Positive example]
 

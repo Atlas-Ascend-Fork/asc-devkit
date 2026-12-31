@@ -6,14 +6,14 @@
 
 This case demonstrates the performance improvement of an operator achieved by using the Matmul advanced API for cube multiplication and enabling the multi-core split-K feature. To execute the operator in parallel on multiple cores and improve computing efficiency, the cube data must be split, and the split data blocks are assigned to different cores for processing. Typically, when splitting cube data, only the M and N axes are split, and the K axis is not split. If M and N are small, splitting the M and N axes is difficult, and splitting the K axis must be considered. After the multi-core split-K feature is enabled, the K axis of the cube can be split in this scenario, allowing the operator to execute in parallel on multiple cores. Because the K axis is large, not splitting the K axis in this scenario usually causes the input data volume of a single core to be excessively large. After K-axis splitting is enabled, the splitting strategy can more effectively balance the output bandwidth and input bandwidth.
 
--   Scenarios for enabling multi-core split-K
-    -   When the K axis of the cube is large and the M and N axes are smaller than the K axis, the K axis can be split so that the operator can execute in parallel on more cores.
-    -   When the M, N, and K axes of the cube are all large, the K axis can be split so that the splitting strategy can better balance the input and output bandwidth.
+- Scenarios for enabling multi-core split-K
+  - When the K axis of the cube is large and the M and N axes are smaller than the K axis, the K axis can be split so that the operator can execute in parallel on more cores.
+  - When the M, N, and K axes of the cube are all large, the K axis can be split so that the splitting strategy can better balance the input and output bandwidth.
 
--   Constraints for enabling multi-core split-K
-    -   In the multi-core split-K scenario, when obtaining the result of the cube C, only output to Global Memory is supported.
-    -   In the multi-core split-K scenario, before the result of the cube C tile is written to Global Memory for the first time in the kernel function code, Global Memory must be cleared first. When obtaining the result of the cube C tile, enable **AtomicAdd** accumulation. If Global Memory is not cleared in advance, precision issues may occur because the original invalid data in Global Memory is accumulated.
-    -   In the multi-core split-K scenario, Bias is not supported in cube multiplication.
+- Constraints for enabling multi-core split-K
+  - In the multi-core split-K scenario, when obtaining the result of the cube C, only output to Global Memory is supported.
+  - In the multi-core split-K scenario, before the result of the cube C tile is written to Global Memory for the first time in the kernel function code, Global Memory must be cleared first. When obtaining the result of the cube C tile, enable **AtomicAdd** accumulation. If Global Memory is not cleared in advance, precision issues may occur because the original invalid data in Global Memory is accumulated.
+  - In the multi-core split-K scenario, Bias is not supported in cube multiplication.
 
 The operator specifications in this case are as follows:
 
@@ -52,8 +52,8 @@ The operator specifications in this case are as follows:
 
 The AI processor used in this case has 24 cores, and the cube-only mode of the Matmul advanced API is enabled in the operator. The tiling parameters are as follows:
 
--   Original shape: M=16, N=16, K=1024.
--   Single-core shape: when multi-core K-splitting is not enabled, singleCoreM=16, singleCoreN=16, singleCoreK=1024; after multi-core K-splitting is enabled, singleCoreM=16, singleCoreN=16, singleCoreK=512.
+- Original shape: M=16, N=16, K=1024.
+- Single-core shape: when multi-core K-splitting is not enabled, singleCoreM=16, singleCoreN=16, singleCoreK=1024; after multi-core K-splitting is enabled, singleCoreM=16, singleCoreN=16, singleCoreK=512.
 
 ## Obtaining Performance Data<a name="section851404010469"></a>
 
@@ -61,8 +61,8 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section221431704714"></a>
 
--   The pipeline diagram before optimization is as follows. Because multi-core split-K is not enabled and M and N are very small, the original cube data is not split, and all data is computed on a single core. ![](../../../figures/image_0000002375339736.png)
--   The profiling data before optimization is as follows. It can be seen that the operator runs only on a single core, with **aic\_time** taking about 19.60 us, of which the average time of **aic\_mte2\_time** is about 13.72 us, and **aic\_mte2\_ratio** accounts for a relatively high proportion.
+- The pipeline diagram before optimization is as follows. Because multi-core split-K is not enabled and M and N are very small, the original cube data is not split, and all data is computed on a single core. ![](../../../figures/image_0000002375339736.png)
+- The profiling data before optimization is as follows. It can be seen that the operator runs only on a single core, with **aic\_time** taking about 19.60 us, of which the average time of **aic\_mte2\_time** is about 13.72 us, and **aic\_mte2\_ratio** accounts for a relatively high proportion.
 
     ![](../../../figures/image_0000002375340188.png)
 
@@ -75,11 +75,11 @@ After multi-core split-K is enabled, the data in the K direction of the cube can
 
 To enable multi-core split-K, call the **EnableMultiCoreSplitK** API before the **GetTiling** API to enable multi-core split-K, and in the kernel function implementation, clear the Global Memory address of the cube C and then enable **AtomicAdd**. For a complete sample of enabling multi-core split-K, see [Operator Sample in the Multi-Core Split-K Scenario](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_splitk). The specific steps are as follows:
 
--   Tiling implementation
+- Tiling implementation
 
     Before obtaining the **TCubeTiling** structure through the **GetTiling** API, call the **EnableMultiCoreSplitK** API with the input parameter set to **true** to enable multi-core split-K.
 
-    ```
+    ```cpp
     cubeTiling.SetOrgShape(M, N, K);
     cubeTiling.SetShape(M, N, K);
     cubeTiling.EnableBias(isBias);
@@ -92,11 +92,11 @@ To enable multi-core split-K, call the **EnableMultiCoreSplitK** API before the 
     }
     ```
 
--   Kernel function implementation
+- Kernel function implementation
 
     Call the **Fill** API to clear the Global Memory address of the cube C.
 
-    ```
+    ```cpp
     cGlobal.SetGlobalBuffer(reinterpret_cast<__gm__ cType*>(c), tiling.M * tiling.N);
     // clear gm
     Fill(cGlobal, tiling.M * tiling.N, (cType)0);
@@ -104,7 +104,7 @@ To enable multi-core split-K, call the **EnableMultiCoreSplitK** API before the 
 
     Call the **IterateAll** API to enable **AtomicAdd** accumulation and complete the cube multiplication operation.
 
-    ```
+    ```cpp
     // set AtomicAdd
     uint8_t enAtomic = 1;
     matmulObj.IterateAll(cGlobal, enAtomic);
@@ -112,11 +112,11 @@ To enable multi-core split-K, call the **EnableMultiCoreSplitK** API before the 
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section19022397498"></a>
 
--   The optimized pipeline is shown in the following figure. After multi-core K-splitting is enabled, the K axis of the original cube is split, and the amount of data processed by a single core along the K axis is reduced from 1024 to 512. The amount of data processed by a single core is halved, and the MTE2 pipeline becomes shorter.
+- The optimized pipeline is shown in the following figure. After multi-core K-splitting is enabled, the K axis of the original cube is split, and the amount of data processed by a single core along the K axis is reduced from 1024 to 512. The amount of data processed by a single core is halved, and the MTE2 pipeline becomes shorter.
 
     ![](../../../figures/image_0000002408742265.png)
 
--   The optimized profiling data is shown in the following figure. You can see that the operator is executed on two cores, and the average time consumed is about 13.70 us, which is a significant improvement over the 19.60 us before optimization. ![](../../../figures/image_0000002375184084.png)
+- The optimized profiling data is shown in the following figure. You can see that the operator is executed on two cores, and the average time consumed is about 13.70 us, which is a significant improvement over the 19.60 us before optimization. ![](../../../figures/image_0000002375184084.png)
 
 ## Summary<a name="section8281219125011"></a>
 

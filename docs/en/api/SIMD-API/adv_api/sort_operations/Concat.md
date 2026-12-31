@@ -1,6 +1,6 @@
 # Concat
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:05:46.504Z pushedAt=2026-11-18T04:58:41.823Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:53:53.635Z pushedAt=2026-12-28T11:34:27.215Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,11 +27,11 @@
 
 ## Description
 
-Preprocesses data by merging the source operands **src** to be sorted into the target data **concat** in a one-to-one manner. After data preprocessing is complete, [Sort](Sort.md) can be performed.
+Preprocesses the data by merging the source operands src to be sorted into the target data concat in a one-to-one manner. After data preprocessing is complete, [Sort](Sort.md) can be performed.
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline void Concat(LocalTensor<T>& concat, const LocalTensor<T>& src, const LocalTensor<T>& tmp, const int32_t repeatTime)
 ```
@@ -59,7 +59,7 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 

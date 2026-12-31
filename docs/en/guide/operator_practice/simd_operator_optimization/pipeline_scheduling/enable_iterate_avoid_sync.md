@@ -16,7 +16,7 @@
 
 Using the synchronous mode of the **Iterate** API in MIX scenarios.
 
-```
+```cpp
 TQueBind<TPosition::CO2, TPosition::VECIN>  qVecIn;
 TQueBind<TPosition::VECIN, TPosition::VECOUT>  qVecOut;
 mm.SetTensorA(gmA);
@@ -39,7 +39,7 @@ while(mm.template Iterate()){
 
 Using the asynchronous mode of the **Iterate** API in MIX scenarios.
 
-```
+```cpp
 TQueBind<TPosition::CO2, TPosition::VECIN>  qVecIn;
 TQueBind<TPosition::VECIN, TPosition::VECOUT>  qVecOut;
 mm.SetTensorA(gmA);

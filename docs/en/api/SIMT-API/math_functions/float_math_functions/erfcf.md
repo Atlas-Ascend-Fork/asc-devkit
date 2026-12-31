@@ -49,9 +49,9 @@ inline float erfcf(float x)
 
 ## Return Value
 
--   When x is nan, the return value is nan.
--   When x is inf, the return value is 0.
--   When x is -inf, the return value is 2.
+- When x is nan, the return value is nan.
+- When x is inf, the return value is 0.
+- When x is -inf, the return value is 2.
 
 ## Constraints
 
@@ -96,7 +96,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.7236736, 0.2888444, 0.07709987, 0.01332833
 ```

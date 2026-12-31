@@ -51,11 +51,11 @@ inline float acoshf(float x)
 
 Returns inverse hyperbolic cosine of the input data.
 
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
--   When x is 1, the return value is 0.
--   When x < 1, the return value is nan.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
+- When x is 1, the return value is 0.
+- When x < 1, the return value is nan.
 
 ## Constraints
 
@@ -100,7 +100,7 @@ The input data supported by this API is within the range of \[1, 65504.0\].
 
 The input and output examples are as follows:
 
-```
+```text
 x: 1, 2, 3, 4
 result: 0, 1.316958, 1.762747, 2.063437
 ```

@@ -1,6 +1,6 @@
 # asc_get_ar_spr (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:20:21.644Z pushedAt=2026-11-18T03:12:16.514Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:41:42.224Z pushedAt=2026-12-28T11:33:30.716Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is: `"c_api/spr/spr.h"`.
 
-**This API is deprecated. Use [asc_get_squeeze_status](../spr/asc_get_squeeze_status.md) to implement this function instead.**
+**This API is deprecated. Use [asc_get_squeeze_status](../spr/asc_get_squeeze_status.md) to implement this function.**
 
 Reads the value of the specified special register.
 
@@ -46,7 +46,7 @@ None
 
 ## Return Value
 
-Returns the value in the int64_t special register.
+Returns the value in the special register as int64_t.
 
 ## Pipeline Type
 

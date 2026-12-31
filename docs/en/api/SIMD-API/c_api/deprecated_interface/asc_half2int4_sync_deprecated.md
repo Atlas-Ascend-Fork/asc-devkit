@@ -1,6 +1,6 @@
 # asc_half2int4_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:31:16.559Z pushedAt=2026-11-18T03:12:16.528Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:45:52.057Z pushedAt=2026-12-28T11:33:30.723Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_half2int4_sync`, `asc_half2int4_rn_sync`, `asc_half2int4_rd_sync`, `asc_half2int4_rna_sync`, `asc_half2int4_ru_sync`, and `asc_half2int4_rz_sync` interfaces are deprecated. Use the [corresponding non-synchronous interfaces](../vector_compute/vector_convert/asc_half2int4.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_half2int4_sync`, `asc_half2int4_rn_sync`, `asc_half2int4_rd_sync`, `asc_half2int4_rna_sync`, `asc_half2int4_ru_sync`, and `asc_half2int4_rz_sync` APIs are deprecated. Use the [corresponding non-synchronous APIs](../vector_compute/vector_convert/asc_half2int4.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts half type data to int4 type, supporting multiple rounding modes:
 
@@ -42,20 +42,20 @@ Converts half type data to int4 type, supporting multiple rounding modes:
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
-    //Indicates the RINT rounding mode when conversion has precision loss, and represents no rounding when no precision loss is involved.
+    //Indicates the RINT rounding mode when the conversion causes precision loss, and no rounding when no precision loss occurs.
     __aicore__ inline void asc_half2int4_sync(__ubuf__ int4b_t* dst, __ubuf__ half* src, uint32_t count)
-    //RINT rounding mode
+    //RINT rounding mode.
     __aicore__ inline void asc_half2int4_rn_sync(__ubuf__ int4b_t* dst, __ubuf__ half* src, uint32_t count)
-    //FLOOR rounding mode
+    //FLOOR rounding mode.
     __aicore__ inline void asc_half2int4_rd_sync(__ubuf__ int4b_t* dst, __ubuf__ half* src, uint32_t count)
-    //ROUND rounding mode
+    //ROUND rounding mode.
     __aicore__ inline void asc_half2int4_rna_sync(__ubuf__ int4b_t* dst, __ubuf__ half* src, uint32_t count)
-    //CEIL rounding mode
+    //CEIL rounding mode.
     __aicore__ inline void asc_half2int4_ru_sync(__ubuf__ int4b_t* dst, __ubuf__ half* src, uint32_t count)
-    //TRUNC rounding mode
+    //TRUNC rounding mode.
     __aicore__ inline void asc_half2int4_rz_sync(__ubuf__ int4b_t* dst, __ubuf__ half* src, uint32_t count)
     ```
 
@@ -67,7 +67,7 @@ Converts half type data to int4 type, supporting multiple rounding modes:
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements involved in the calculation. |
 
 ## Return Value
 
@@ -81,7 +81,7 @@ PIPE_V
 
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- When dst is int4b_t, the count of the first n data computation interfaces must be an even number.
+- When dst is int4b_t, the count of the first n data calculation APIs must be an even number.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # asc_set_l0c_copy_nz_para
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:49:55.634Z pushedAt=2026-11-18T08:15:34.353Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T14:55:10.922Z pushedAt=2026-12-29T08:12:46.107Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to configure the parameters required for format conversion when the L0C Buffer move-out interfaces [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) enable the in-band Nz-to-ND/DN format conversion feature.
+This API configures the parameters required for format conversion when the inline NZ-to-ND/DN format conversion is enabled in the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md).
 
-This interface is a cube move-out related configuration interface and takes effect only on the AIC.
+This API is a cube move-out related configuration API and takes effect only on the AIC.
 
-For diagrams of the cube count and the source and destination cube strides, see [NZ2ND](../cube_store_key_features/NZ2ND.md) and [NZ2DN](../cube_store_key_features/NZ2DN.md). For the Nz2DN scenario, you also need to use [asc_set_l0c_copy_channel_para](asc_set_l0c_copy_channel_para.md) to set the source Nz fractal row stride.
+For illustrations of the number of cubes and the source and destination cube intervals, see [Nz2ND](../cube_store_key_features/NZ2ND.md) and [Nz2DN](../cube_store_key_features/NZ2DN.md). In the Nz2DN scenario, [asc_set_l0c_copy_channel_para](asc_set_l0c_copy_channel_para.md) must also be used to set the source Nz fractal row interval.
 
 ## Prototype
 
@@ -50,9 +50,9 @@ __aicore__ inline void asc_set_l0c_copy_nz_para(uint16_t matrix_num,
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| matrix_num | Input | Number of ND/DN cubes. The value range is [1, 65535]. |
-| src_nz_matrix_stride | Input | Offset between adjacent source Nz cubes (the head-to-head stride between adjacent Nz cubes). When matrix_num is configured as 1, src_nz_matrix_stride does not take effect and can be configured as 0. The value range is [0, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
-| dst_matrix_stride | Input | Offset between adjacent destination ND/DN cubes (the head-to-head stride between adjacent ND/DN cubes). When matrix_num is configured as 1, dst_matrix_stride does not take effect and can be configured as 0. The value range is [0, 2^32-1], in units of elements. |
+| matrix_num | Input | Number of ND/DN cubes, in the range [1, 65535]. |
+| src_nz_matrix_stride | Input | Offset between adjacent source NZ cubes (the head-to-head interval between adjacent NZ cubes). When matrix_num is set to 1, src_nz_matrix_stride does not take effect and can be set to 0. The value range is [0, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
+| dst_matrix_stride | Input | Offset between adjacent destination ND/DN cubes (the head-to-head interval between adjacent ND/DN cubes). When matrix_num is set to 1, dst_matrix_stride does not take effect and can be set to 0. The value range is [0, 2^32-1], in units of elements. |
 
 ## Return Value
 
@@ -64,22 +64,22 @@ PIPE_S
 
 ## Constraints
 
-- If this interface is not called by the AIC, it returns directly.
-- Before calling the L0C Buffer move-out interfaces [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) and when in-band Nz-to-ND/DN format conversion is required, that is, when either `enable_nz2nd` or `enable_nz2dn` in the move-out interface is set to `true`, you must call this interface first to configure the format conversion parameters.
+- If this API is not called on the AIC, it returns directly.
+- Before calling the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) when inline NZ-to-ND/DN format conversion is required, that is, when either `enable_nz2nd` or `enable_nz2dn` in the move-out API is set to `true`, this API must be called first to configure the format conversion parameters.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following call example code is supported only by the Ascend 950PR&950DT products.
+The following example code is supported only by the Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

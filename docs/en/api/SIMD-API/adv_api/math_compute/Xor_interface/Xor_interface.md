@@ -1,10 +1,9 @@
 # Xor APIs
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-09T11:22:02.947Z pushedAt=2026-11-18T08:54:29.740Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:32:32.464Z pushedAt=2026-12-28T11:34:27.177Z nl=2 -->
 
--   **[Xor](Xor.md)**
+- **[Xor](Xor.md)**
 
--   **[GetXorMaxMinTmpSize](GetXorMaxMinTmpSize.md)**
+- **[GetXorMaxMinTmpSize](GetXorMaxMinTmpSize.md)**
 
--   **[GetXorTmpBufferFactorSize](GetXorTmpBufferFactorSize.md)**
-
+- **[GetXorTmpBufferFactorSize](GetXorTmpBufferFactorSize.md)**

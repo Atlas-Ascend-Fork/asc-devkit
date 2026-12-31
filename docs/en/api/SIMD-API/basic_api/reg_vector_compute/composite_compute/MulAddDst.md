@@ -1,6 +1,6 @@
 # MulAddDst<a name="ZH-CN_TOPIC_0000002009338652"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:48:02.141Z pushedAt=2026-11-18T01:25:30.852Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:55:17.339Z pushedAt=2026-12-28T11:34:27.417Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/composite_compute/MulAddDst_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -64,15 +52,15 @@ __simd_callee__ inline void MulAddDst(U& dstReg, U& srcReg0, U& srcReg1, MaskReg
 | :----- | :--- |
 | T | Data type of the operands. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| U | `RegTensor` type of the destination operand and source operands, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand and source operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and is not required to be filled in by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). Before computation, it participates in the operation as the addend; after computation, it stores the result. |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). The data type must be consistent with the destination operand. |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). The data type must be consistent with the destination operand. |
+| dstReg | Output | Destination operand.<br>Of type RegTensor. Before computation, it serves as the addend; after computation, it stores the result. |
+| srcReg0 | Input | Source operand.<br>Of type RegTensor. The data type must be consistent with that of the destination operand. |
+| srcReg1 | Input | Source operand.<br>Of type RegTensor. The data type must be consistent with that of the destination operand. |
 | mask | Input | Validity indicator for the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -105,7 +93,7 @@ None
 
 The data types supported by the software simulation implementation of this API are int64_t and uint64_t. For details, see [Reg Vector Compute API Software Simulation Summary](../../../../appendix/reg_vector_compute_interface_soft_simulation_summary.md). For data types not implemented by software simulation, the fused multiply-add computation is completed by a single instruction at the hardware level, with higher precision than executing [Mul](../basic_arithmetic/Mul.md) and [Add](../basic_arithmetic/Add.md) separately.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

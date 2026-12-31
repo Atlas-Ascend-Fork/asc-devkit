@@ -8,7 +8,7 @@ Sets the location from which the communication algorithm obtains input data.
 
 ## Prototype
 
-```
+```cpp
 uint32_t SetSkipBufferWindowCopy(uint8_t skipBufferWindowCopy)
 ```
 
@@ -22,8 +22,8 @@ uint32_t SetSkipBufferWindowCopy(uint8_t skipBufferWindowCopy)
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates failure.
+- 0 indicates success.
+- A non-zero value indicates failure.
 
 ## Constraints
 

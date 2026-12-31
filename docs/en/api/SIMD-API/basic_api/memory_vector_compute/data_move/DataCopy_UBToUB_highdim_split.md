@@ -1,6 +1,6 @@
 # DataCopy (UBToUB High-Dimensional Splitting Data Movement)<a name="ZH-CN_TOPIC_0000002382908021"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-02T08:09:11.209Z pushedAt=2026-11-18T01:25:07.115Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:22:03.967Z pushedAt=2026-12-28T11:34:27.365Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,24 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not Supported
-<!-- end id9 -->
-<!-- npu="9050" id10 -->
-- Kirin 9050 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin1" id11 -->
-- KirinDev0001 processor products: Supported
-<!-- end id11 -->
-<!-- npu="kirin2" id12 -->
-- KirinDev0002 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin3" id13 -->
-- KirinDev0003 processor products: Supported
-<!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_highdim_split_res.md#id1 -->
 
 ## Description<a name="section474617392321"></a>
@@ -54,8 +36,8 @@ Supports high-dimensional splitting data movement within the Unified Buffer (UB)
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECCALC -> VECOUT
+  - VECIN -> VECCALC
+  - VECCALC -> VECOUT
 
 High-dimensional splitting data movement can be configured with movement parameters such as the number of data blocks, the length of a single data block, and the address offset, and supports both non-contiguous and contiguous data movement.
 
@@ -101,10 +83,10 @@ For continuous copy scenarios, [DataCopy\(UBToUB continuous data copy \)](DataCo
 
     Using Figure 1 as an example, **continuously** copy 128 elements from the source operand to the destination operand. The DataCopyParams structure parameters are configured as follows:
 
-    - blockCount = 1, copying 1 data block, indicating continuous copying.
-    - blockLen = 8, one data block has a length of 8 DataBlocks.
-    - srcGap = 0, with an inter-block gap of 0 between adjacent data blocks in the source operand.
-    - dstGap = 0, with an inter-block gap of 0 between adjacent data blocks in the destination operand.
+  - blockCount = 1, copying 1 data block, indicating continuous copying.
+  - blockLen = 8, one data block has a length of 8 DataBlocks.
+  - srcGap = 0, with an inter-block gap of 0 between adjacent data blocks in the source operand.
+  - dstGap = 0, with an inter-block gap of 0 between adjacent data blocks in the destination operand.
 
     **Figure 1**  Continuous copy diagram<a name="zh-cn_topic_0000002535088926_fig4621152141711"></a>  
     ![](../../../../figures/continuous_data_copy_diagram.png "Continuous copy diagram")
@@ -115,39 +97,39 @@ For continuous copy scenarios, [DataCopy\(UBToUB continuous data copy \)](DataCo
 
     Using Figure 2 as an example, **non-continuously** copy data from the source operand to the destination operand. The DataCopyParams structure parameters are configured as follows:
 
-    - blockCount = 2, copying 2 data blocks.
-    - blockLen = 3, the length of one data block is 3 Data Blocks.
-    - srcGap = 1, the gap between adjacent data blocks in the source operand is 1.
-    - dstGap = 2, the gap between adjacent data blocks in the destination operand is 2.
+  - blockCount = 2, copying 2 data blocks.
+  - blockLen = 3, the length of one data block is 3 Data Blocks.
+  - srcGap = 1, the gap between adjacent data blocks in the source operand is 1.
+  - dstGap = 2, the gap between adjacent data blocks in the destination operand is 2.
 
     **Figure 2**  Non-continuous copy diagram<a name="zh-cn_topic_0000002535088926_fig422819202304"></a>  
     ![](../../../../figures/discontinuous_data_copy_diagram.png "Non-continuous copy diagram")
 
 ## Data Type<a name="section4219135304818"></a>
 
-<!-- npu="950" id20 -->
+<!-- npu="950" id27 -->
 
 - Ascend 950PR&950DT products: supported data types: bool, int8_t, uint8_t, hifloat8_t, fp8_e8m0_t, fp8_e5m2_t, fp8_e4m3fn_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, complex32, int64_t, uint64_t, double, complex64.
 
-<!-- end id20 -->
+<!-- end id27 -->
 
-<!-- npu="A3" id21 -->
+<!-- npu="A3" id28 -->
 
 - For the Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, double.
 
-<!-- end id21 -->
+<!-- end id28 -->
 
-<!-- npu="910b" id22 -->
+<!-- npu="910b" id29 -->
 
 - For the Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, double.
 
-<!-- end id22 -->
+<!-- end id29 -->
 
-<!-- npu="310p" id23 -->
+<!-- npu="310p" id30 -->
 
 - Atlas inference products AI Core: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
 
-<!-- end id23 -->
+<!-- end id30 -->
 
 <!-- npu="910" id14 -->
 
@@ -155,29 +137,6 @@ For continuous copy scenarios, [DataCopy\(UBToUB continuous data copy \)](DataCo
 
 <!-- end id14 -->
 
-<!-- npu="9050" id15 -->
-
-- For the Kirin 9050 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-
-<!-- end id15 -->
-
-<!-- npu="kirin1" id16 -->
-
-- For the KirinDev0001 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-
-<!-- end id16 -->
-
-<!-- npu="kirin2" id17 -->
-
-- For the KirinDev0002 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-
-<!-- end id17 -->
-
-<!-- npu="kirin3" id18 -->
-
-- For the KirinDev0003 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_highdim_split_res.md#id2 -->
 
 ## Return Value<a name="section44801012174220"></a>
@@ -187,18 +146,18 @@ None
 ## Constraints<a name="section633mcpsimp"></a>
 
 - The address in the UB must be 32-byte aligned.
-<!-- npu="A3,910b,950" id24 -->
+<!-- npu="A3,910b,950" id31 -->
 - When either blockCount or blockLen in the DataCopyParams structure parameter is 0, this API is treated as a NOP (no operation). This description applies to the following models:
-  <!-- npu="A3" id25 -->
+  <!-- npu="A3" id32 -->
   - Atlas A3 products
-  <!-- end id25 -->
-  <!-- npu="910b" id26 -->
+  <!-- end id32 -->
+  <!-- npu="910b" id33 -->
   - Atlas A2 products
-  <!-- end id26 -->
-  <!-- npu="950" id27 -->
+  <!-- end id33 -->
+  <!-- npu="950" id34 -->
   - Ascend 950PR&950DT products
-  <!-- end id27 -->
-<!-- end id24 -->
+  <!-- end id34 -->
+<!-- end id31 -->
 - The values of the **DataCopyParams** structure parameters must be within the value range:
 
     **Table 4** Value range of the DataCopyParams structure parameters
@@ -213,8 +172,8 @@ None
 <!-- npu="910b,A3" id19 -->
 
 - For the following product models:
-    - Atlas A2 products
-    - Atlas A3 products
+  - Atlas A2 products
+  - Atlas A3 products
 
     In the cross-card communication operator development scenario, the DataCopy class APIs support cross-card data copy only over the HCCS physical link, and do not support other paths. During development, pay attention to the physical path involved in inter-card communication. You can run the `npu-smi info -t topo` command to query the HCCS physical link.
 

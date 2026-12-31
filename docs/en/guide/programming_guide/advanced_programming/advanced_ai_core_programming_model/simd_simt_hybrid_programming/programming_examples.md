@@ -53,10 +53,10 @@ __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_gather(
 
 The key points are as follows:
 
--   `__simt_vf__` indicates that the function is executed on the SIMT unit.
--   `__launch_bounds__(THREAD_COUNT)` declares the maximum number of threads of the SIMT VF function.
--   `__gm__` is used to identify a GM pointer, and `__ubuf__` is used to identify a UB pointer.
--   `threadIdx.x` indicates the index of the current thread within the thread block, and is used to make different threads process different elements.
+- `__simt_vf__` indicates that the function is executed on the SIMT unit.
+- `__launch_bounds__(THREAD_COUNT)` declares the maximum number of threads of the SIMT VF function.
+- `__gm__` is used to identify a GM pointer, and `__ubuf__` is used to identify a UB pointer.
+- `threadIdx.x` indicates the index of the current thread within the thread block, and is used to make different threads process different elements.
 
 ## Calling VF Functions<a name="zh-cn_topic_0000002563469531_section199351451451"></a>
 

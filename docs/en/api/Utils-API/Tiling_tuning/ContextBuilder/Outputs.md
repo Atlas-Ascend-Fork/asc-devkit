@@ -8,7 +8,7 @@ Sets the vector of void\* pointers as the output of KernelContext.
 
 ## Prototype<a name="zh-cn_topic_0000001867289929_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 ContextBuilder &Outputs(std::vector<void *> outputs)
 ```
 
@@ -43,8 +43,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001867289929_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 PlatformInfo platformInfo;
 auto contextBuilder = context_ascendc::ContextBuilder().Outputs({nullptr, reinterpret_cast<void *>(&platformInfo)});
 ```
-

@@ -1,7 +1,6 @@
-
 # asc_gather
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.900540+00:00 pushedAt=2026-11-16T02:10:58.953Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:34:31.595Z pushedAt=2026-12-28T11:33:31.048Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,11 +30,11 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_gather.h"`.
 
-Collects elements from src into dst according to the offsets specified by src_offset.
+Collects elements from src into dst based on the offset value specified by src_offset.
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_gather(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, __ubuf__ uint32_t* src_offset, uint32_t count)
@@ -47,7 +46,7 @@ Collects elements from src into dst according to the offsets specified by src_of
     __aicore__ inline void asc_gather(__ubuf__ float* dst, __ubuf__ float* src, __ubuf__ uint32_t* src_offset, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_gather(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, __ubuf__ uint32_t* src_offset, uint16_t dst_repeat_stride, uint8_t repeat)
@@ -61,15 +60,15 @@ Collects elements from src into dst according to the offsets specified by src_of
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| src_offset | Input | Address offset corresponding to each element of the source operand. The offset is relative to the start base address of the source operand, in bytes. |
-| count | Input | Number of elements involved in the computation. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
+| src_offset | Input | Address offset corresponding to each element of the source operand. The offset value is relative to the start base address of the source operand, and its unit is bytes. |
+| count | Input | Number of elements participating in calculation. |
+| dst_repeat_stride | Input | Address stride between identical DataBlocks in adjacent iterations of the destination operand. |
 | repeat | Input | Number of iterations. |
 
 ## Return Value
@@ -82,20 +81,26 @@ PIPE_V
 
 ## Constraints
 
-- The offset values in src_offset must ensure that the element type of src is bit-width aligned.
-- The address obtained by adding the offset in src_offset to src must not exceed the range of the Unified Buffer (UB) data size.
+- The offset value in src_offset must ensure bit-width alignment of the src element type.
+- The address obtained by adding the offset value to src must not exceed the data range of the Unified Buffer (UB) size.
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length refers to the data length participating in calculation.
 __ubuf__ half src[total_length];
 __ubuf__ uint32_t src_offset[total_length];
 __ubuf__ half dst[total_length];
 asc_gather(dst, src, src_offset, total_length);
-// src [1, 2, 3, ..., 126, 127, 128], 128 half data elements.
-// src_offset [254, 252, 250, ..., 4, 2, 0], the offset of each element in src, based on the start base address of src, in bytes.
+// src [1, 2, 3, ..., 126, 127, 128], 128 half-type data elements
+// src_offset [254, 252, 250, ..., 4, 2, 0], the offset value corresponding to each element in src, based on the start base address of src, with the unit of bytes
 // dst [128, 127, 126, ..., 3, 2, 1]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_gather_datablock](asc_gather_datablock.md) | When the offset is described by 32-byte DataBlocks, use asc_gather_datablock to collect data by block. |

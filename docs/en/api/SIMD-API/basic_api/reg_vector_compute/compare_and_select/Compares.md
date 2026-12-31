@@ -1,6 +1,6 @@
 # Compares<a name="ZH-CN_TOPIC_0000001956986933"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:43:09.042Z pushedAt=2026-11-18T01:25:30.841Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:50:21.770Z pushedAt=2026-12-28T11:34:27.412Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,25 +25,14 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/Compares_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
 The header file path is `"basic_api/reg_compute/kernel_reg_compute_vec_cmpsel_intf.h"`.
 
-This API compares each element of the source operand with a scalar element by element, and determines whether the result is true based on the comparison mode (LT/GT/GE/EQ/NE/LE) specified by the template parameter. If the result is true, the corresponding bit of the output `MaskReg` is set to 1; otherwise, it is set to 0.
+This API compares each element in the source operand with a scalar element by element, and determines whether the result is true based on the comparison mode (LT/GT/GE/EQ/NE/LE) specified by the template parameter. If the result is true, the corresponding bit of the output [MaskReg](../register_data_types/MaskReg.md) is set to 1; otherwise, it is set to 0.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -60,15 +49,15 @@ __simd_callee__ inline void Compares(MaskReg& dst, U& srcReg, S scalarValue, Mas
 | :----- | :--- |
 | T | Data type of the vector source operand. |
 | mode | Comparison mode. Supported values:<br>• LT: less than<br>• GT: greater than<br>• GE: greater than or equal to<br>• EQ: equal to<br>• NE: not equal to<br>• LE: less than or equal to |
-| U | `RegTensor` type of the vector source operand, automatically deduced by the compiler. The user does not need to specify it. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the vector source operand, automatically inferred by the compiler and does not need to be specified by the user. |
 | S | Data type of the scalar operand. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dst | Output | [MaskReg](../register_data_types/MaskReg.md) type, destination operand. |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dst | Output | MaskReg type, destination operand. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | scalarValue | Input | Source operand.<br>The type is scalar. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 

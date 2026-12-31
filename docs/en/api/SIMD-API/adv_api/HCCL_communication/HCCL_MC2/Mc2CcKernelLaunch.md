@@ -48,16 +48,16 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2CcKernelLaunch(
 
 ## Return Value
 
--   0 indicates that the communication server startup succeeds.
--   A non-zero value indicates that the communication server startup fails, for example, due to invalid parameters, an invalid communication resource context, or an unsupported device type.
+- 0 indicates that the communication server startup succeeds.
+- A non-zero value indicates that the communication server startup fails, for example, due to invalid parameters, an invalid communication resource context, or an unsupported device type.
 
 ## Constraints
 
--   On the AI CPU path, the stream must be different from the stream where the AI Core task runs. The AI CPU Server blocks while waiting for AI Core client messages. If the same stream is shared, the task cannot complete.
--   On the AI CPU path, synchronize the AI Core task stream first and then the AI CPU task stream.
--   On the CCU path, the startup stream is carried internally by the communication resource context, and the stream parameter does not participate in the CCU server-side startup.
--   This API must be used together with the same ccResCtx and ccResCtxSize returned by [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md).
--   The AI CPU Server can exit normally only after the AI Core side calls Finalize.
+- On the AI CPU path, the stream must be different from the stream where the AI Core task runs. The AI CPU Server blocks while waiting for AI Core client messages. If the same stream is shared, the task cannot complete.
+- On the AI CPU path, synchronize the AI Core task stream first and then the AI CPU task stream.
+- On the CCU path, the startup stream is carried internally by the communication resource context, and the stream parameter does not participate in the CCU server-side startup.
+- This API must be used together with the same ccResCtx and ccResCtxSize returned by [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md).
+- The AI CPU Server can exit normally only after the AI Core side calls Finalize.
 
 ## Examples
 

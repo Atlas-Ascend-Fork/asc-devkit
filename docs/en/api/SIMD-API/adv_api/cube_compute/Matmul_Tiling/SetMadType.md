@@ -12,7 +12,7 @@ For Ascend 950PR&950DT products, this API can be used to set whether to enable H
 
 ## Prototype
 
-```
+```cpp
 int32_t SetMadType(MatrixMadType madType)
 ```
 
@@ -24,7 +24,7 @@ int32_t SetMadType(MatrixMadType madType)
 | --- | --- | --- |
 | madType | Input | Sets the Matmul mode. The type is **MatrixMadType**, defined as shown in the following code, where the parameters mean:<br><br>**MatrixMadType::NORMAL**: Normal mode, that is, neither HF32 mode nor the MxMatmul scenario.<br><br>**MatrixMadType::HF32**: Enables HF32 mode.<!-- npu="950" id2 --><br><br>**MatrixMadType::MXMODE**: Enables the MxMatmul scenario.<!-- end id2 --> |
 
-```
+```cpp
 enum class MatrixMadType : int32_t {
     NORMAL = 0,
     HF32 = 1,
@@ -44,7 +44,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetTraverse(MatrixTraverse::FIRSTM); // Set the traversal mode.

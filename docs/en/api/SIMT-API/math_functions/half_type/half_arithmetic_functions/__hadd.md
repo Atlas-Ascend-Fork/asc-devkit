@@ -1,6 +1,6 @@
 # \_\_hadd
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T11:38:21.911Z pushedAt=2026-10-27T02:14:53.824Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:14:30.839Z pushedAt=2026-12-28T11:35:01.110Z nl=2 -->
 
 ## Applicable Products
 
@@ -50,8 +50,8 @@ half __hadd(const half x, const half y)
 
 The sum of the input data.
 
--   \_\_hadd\(x, y\) is equivalent to \_\_hadd\(y, x\).
--   This API is affected by the global saturation mode. The special values are as follows:
+- \_\_hadd\(x, y\) is equivalent to \_\_hadd\(y, x\).
+- This API is affected by the global saturation mode. The special values are as follows:
 
     <table>
       <tr>
@@ -99,11 +99,11 @@ The sum of the input data.
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, the CTRL register cannot be set, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -115,7 +115,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

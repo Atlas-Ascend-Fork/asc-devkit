@@ -1,6 +1,6 @@
 # asc_min_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:17:06.076Z pushedAt=2026-11-18T03:12:16.605Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:03:07.579Z pushedAt=2026-12-28T11:33:30.754Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_min_sync` interface is deprecated. Use the [corresponding asynchronous interface](../vector_compute/vector_arith/asc_min.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_min_sync` API is deprecated. Use the [corresponding non-synchronization API](../vector_compute/vector_arith/asc_min.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Computes the minimum value element by element. The calculation formula is as follows.
+Computes the minimum value element by element. The formula is as follows.
 $$
 dst_i = min(src0_i, src1_i)
 $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronization computation
 
 ```cpp
 __aicore__ inline void asc_min_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint32_t count)
@@ -54,9 +54,9 @@ __aicore__ inline void asc_min_sync(__ubuf__ float* dst, __ubuf__ float* src0, _
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |
-|dst|Output|Start address of the destination operand (vector).|
-|src0, src1|Input|Start address of the source operand (vector).|
-|count|Input|Number of elements involved in the computation.|
+|dst|Output|Starting address of the destination operand (vector).|
+|src0, src1|Input|Starting address of the source operand (vector).|
+|count|Input|Number of elements to be computed.|
 
 ## Return Value
 
@@ -69,12 +69,12 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// total_length indicates the total length of data involved in the calculation
+// total_length indicates the total length of the data to be computed.
 constexpr uint64_t total_length = 64;
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];

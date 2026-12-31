@@ -1,6 +1,6 @@
 # AI Core SIMD Programming
 
-<!-- md-trans-meta sourceCommit=072af62184676a1bc22e7cb49c6f75e59f7fb63b translatedAt=2026-11-09T11:08:05.130Z pushedAt=2026-11-19T06:32:19.973Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:02:06.251Z pushedAt=2026-12-29T02:20:27.227Z nl=2 -->
 
 - [Overview](./overview.md)
 - [Abstract Hardware Architecture](./abstract_hardware_architecture.md)

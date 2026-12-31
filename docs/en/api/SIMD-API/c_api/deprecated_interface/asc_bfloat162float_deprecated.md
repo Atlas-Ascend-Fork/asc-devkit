@@ -1,6 +1,6 @@
 # asc_bfloat162float (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:17:43.775Z pushedAt=2026-11-18T03:12:16.367Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:02:34.637Z pushedAt=2026-12-28T11:33:30.643Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface that controls the source operand read position through the interface suffix (including only the source operand, destination operand, and mask register) is deprecated. Use the explicit position parameter overload of [asc_bfloat162float](../reg_compute/reg_convert/asc_bfloat162float.md) instead.**
+**The prototype of this API that controls the source operand read position via the API suffix (including only the source operand, destination operand, and mask register parameters) is deprecated. Use the explicit position parameter overload of [asc_bfloat162float](../reg_compute/reg_convert/asc_bfloat162float.md) instead.**
 
-Converts each `bfloat16_t` element in `src` that participates in the computation to the `float` type according to `mask`, and writes the result to `dst`. Because the bit-width ratio of the source operand to the destination operand type is 1:2, the data of one `VL` size must be divided into two parts when reading, and the position with an even index or an odd index in `src` is selected for reading according to the interface suffix. The pseudocode is as follows:
+Converts each `bfloat16_t` element in `src` that participates in calculation to the `float` type according to `mask`, and writes the result to `dst`. Because the type bit width ratio of the source operand to the destination operand is 1:2, the data of one `VL` size must be divided into two parts when reading. The API suffix selects whether to read the position with even index or the position with odd index in `src`. The pseudocode is as follows:
 
 ```python
 def asc_bfloat162float(dst, src, mask):
@@ -50,11 +50,11 @@ def asc_bfloat162float_v2(dst, src, mask):
             dst[i] = 0
 ```
 
-### Migration Guide
+### Migration Notes
 
 **Table 1** Correspondence between old and new position parameters
 
-| Old Prototype Position Suffix | New Prototype Position Parameter |
+| Old prototype position suffix | New prototype position parameter |
 | --- | --- |
 | No position suffix | `ASC_POSITION_EVEN` |
 | `_v2` | `ASC_POSITION_ODD` |
@@ -64,7 +64,7 @@ During migration, remove the position suffix from the function name and pass the
 ## Prototype
 
 ```c
-// Placeholder form
+// Placeholder form.
 __simd_callee__ inline void asc_bfloat162float<position_mode>(vector_float& dst,
                                                               vector_bfloat16_t src,
                                                               vector_bool mask)
@@ -72,12 +72,12 @@ __simd_callee__ inline void asc_bfloat162float<position_mode>(vector_float& dst,
 
 **The placeholders are described as follows:**
 
-- `<position_mode>` indicates the position from which `src` is read. When it is empty, the result reads the even-index positions of `src`; when its value is `_v2`, the result reads the odd-index positions of `src`.
+- `<position_mode>` indicates the read position of `src`. When empty, the result reads the position with even index of `src`; when set to `_v2`, the result reads the position with odd index of `src`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Read the even-index positions of src
+// Read the position with even index of src.
 __simd_callee__ inline void asc_bfloat162float(vector_float& dst,
                                                vector_bfloat16_t src,
                                                vector_bool mask)
@@ -85,15 +85,15 @@ __simd_callee__ inline void asc_bfloat162float(vector_float& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst  | Output      | Destination operand (vector data register). |
 | src  | Input      | Source operand (vector data register). |
-| mask | Input      | Mask register, used to control whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate in the computation. |
+| mask | Input      | Mask register, used to control whether each element participates in calculation. When the bit in `mask` corresponding to an element is 1, the element participates in calculation; when it is 0, the element does not participate in calculation. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -101,9 +101,9 @@ None
 
 ## Constraints
 
-- Function prototypes that output results through reference parameters return directly when called on non-AIV.
-- This API is called within a Vector Function (a function marked with `__simd_vf__`).
-- `mask` must be assigned a value in advance through the mask setting API before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect positions of valid elements.
+- The function prototype that outputs the result via a reference parameter returns directly when called on a non-AIV.
+- This API must be called within a Vector Function (a function marked with `__simd_vf__`).
+- `mask` must be assigned a value in advance via the mask setting API before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect valid element positions.
 - When the mask bit of `mask` is 0, the corresponding element of `dst` is set to 0.
 
 ## Examples
@@ -113,6 +113,6 @@ vector_float dst;
 vector_bfloat16_t src;
 vector_bool mask;
 mask = asc_create_mask_b16(PAT_ALL);
-asc_bfloat162float(dst, src, mask);     // Read the positions where the src index is even
-asc_bfloat162float_v2(dst, src, mask);  // Read the positions where the src index is odd
+asc_bfloat162float(dst, src, mask);     // Read the position with even index of src.
+asc_bfloat162float_v2(dst, src, mask);  // Read the position with odd index of src.
 ```

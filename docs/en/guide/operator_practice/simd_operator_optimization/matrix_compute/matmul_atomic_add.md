@@ -10,7 +10,7 @@
 
 Move the result cube C of Matmul and cube D on GM to the Unified Buffer (UB) separately, perform the Add operation, and then move the result out to GM. This requires allocating at least one additional UB memory block for cube D. Assuming execution on a processor with a decoupled architecture, three additional data movement operations are performed (moving cube C from GM to UB, moving cube D from GM to UB, and moving the Add result from UB to GM).
 
-```
+```cpp
  template <class A_TYPE, class B_TYPE, class C_TYPE, class BIAS_TYPE>
  __aicore__ inline void MatMulKernel(...)
  {
@@ -50,7 +50,7 @@ Move the result cube C of Matmul and cube D on GM to the Unified Buffer (UB) sep
 
 When computing the Matmul result, call the IterateAll API or the **GetTensorC** API to move the result to the GM address of cube D, and set the **enAtomic** parameter in the API to **1**. When the result is moved out to GM, the Matmul result cube C is accumulated to cube D, thereby obtaining the result of adding the two cubes.
 
-```
+```cpp
  template <class A_TYPE, class B_TYPE, class C_TYPE, class BIAS_TYPE>
  __aicore__ inline void MatMulKernel(...)
  {

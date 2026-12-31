@@ -1,10 +1,10 @@
 # Transferring Larger Data Blocks in One Batch If Possible<a name="ZH-CN_TOPIC_0000001893771813"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:36:30.086Z pushedAt=2026-11-19T06:32:19.779Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:16:42.044Z pushedAt=2026-12-29T02:20:27.166Z nl=2 -->
 
 [Priority] High
 
-[Description] When transferring data blocks of different sizes, the bandwidth utilization (effective bandwidth/theoretical bandwidth) differs. Based on actual test experience, when the data length of a single transfer reaches 16 KB or above, optimal bandwidth performance can usually be achieved. Therefore, for a single transfer, you should transfer data blocks as large as possible. The following figures show the actual bandwidth variation under different single transfer data volumes measured on a certain AI processor.
+[Description] When transferring data blocks of different sizes, the bandwidth utilization (effective bandwidth/theoretical bandwidth) differs. Based on actual test experience, when the data length of a single transfer reaches 16 KB or above, optimal bandwidth performance can usually be achieved. Therefore, for a single transfer, data blocks as large as possible should be transferred. The following figures show the actual variation in bandwidth under different single transfer data volumes measured on a certain AI processor.
 
 >[!NOTE] Note 
 >The test data is related to the processor model, and slight fluctuation may occur during actual testing. The specific bandwidth values may not be strictly consistent with the test data below.

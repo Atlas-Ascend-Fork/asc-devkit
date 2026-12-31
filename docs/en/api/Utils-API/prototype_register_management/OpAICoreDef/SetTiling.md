@@ -8,7 +8,7 @@ Registers a Tiling function. The prototype of the Tiling function is fixed: it a
 
 ## Prototype<a name="zh-cn_topic_0000001549507408_zh-cn_topic_0000001576923281_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpAICoreDef &SetTiling(gert::OpImplRegisterV2::TilingKernelFunc func)
 ```
 
@@ -41,4 +41,3 @@ OpAICoreDef operator definition. For details about OpAICoreDef, see [OpAICoreDef
 ## Constraints<a name="zh-cn_topic_0000001549507408_zh-cn_topic_0000001576923281_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

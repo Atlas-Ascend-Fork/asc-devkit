@@ -1,6 +1,6 @@
 # \_\_hfmax2
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-23T15:19:51.279Z pushedAt=2026-10-26T06:23:22.983Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:56:25.470Z pushedAt=2026-12-28T11:35:01.078Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_bf16.h"`.
 
-Computes the fused multiply-add result of each component of the input bfloat16x2\_t data (the first two inputs are multiplied and then added to the third input), and rounds the result following the CAST\_RINT mode.
+Calculates the multiply-accumulate result of each component of the input bfloat16x2\_t type data (the first two inputs are multiplied and then added to the third input), and rounds the result according to the CAST\_RINT mode.
 
 ## Prototype
 
@@ -114,7 +114,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -135,7 +135,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

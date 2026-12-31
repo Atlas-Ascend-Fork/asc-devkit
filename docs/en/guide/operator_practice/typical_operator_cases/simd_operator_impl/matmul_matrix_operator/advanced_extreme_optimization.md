@@ -1,8 +1,8 @@
 # Advanced Extreme Optimization
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T10:44:06.930Z pushedAt=2026-11-19T06:32:19.846Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:23:20.295Z pushedAt=2026-12-29T02:20:27.179Z nl=2 -->
 
-This section builds on the intermediate performance optimization described above and, based on the C++ tensor programming paradigm, further introduces advanced optimization methods for the Matmul basic API operator. Through five advanced optimization steps (bulk data transfer, replacing **LoadData2D** with **LoadData3D**, constant tiling, UnitFlag optimization, and L2Cache optimization), it deeply explores the hardware performance limits. 
+This section builds on the intermediate performance optimization described above and, based on the C++ tensor programming paradigm, further introduces advanced optimization methods for the Matmul basic API operator. Through five advanced optimization steps (bulk data movement, replacing **LoadData2D** with **LoadData3D**, constant tiling, UnitFlag optimization, and L2 Cache optimization), it deeply explores the hardware performance limits. 
 
 ## Optimization Path
 
@@ -16,7 +16,7 @@ This section builds on the intermediate performance optimization described above
 | **6** | **[LoadData3D Replacing LoadData2D to Reduce Instruction Queue Occupancy](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README_en.md#6-loaddata3d-replacing-loaddata2d--reducing-instruction-queue-usage)** | **Advanced** | **Instruction queue optimization** |
 | **7** | **[Constant Tiling](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README_en.md#7-constant-tiling)** | **Advanced** | **Compile-time optimization** |
 | **8** | **[UnitFlag Optimization](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README_en.md#8-unitflag-optimization)** | **Advanced** | **MMAD-FIXPIPE pipeline overlap** |
-| **9** | **[L2Cache Optimization](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README_en.md#9-l2cache-optimization)** | **Advanced** | **MTE2 bandwidth squeezing** |
+| **9** | **[L2 Cache Optimization](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_basic_api_high_performance/README_en.md#9-l2cache-optimization)** | **Advanced** | **MTE2 bandwidth squeezing** |
 
 ## From Intermediate to Advanced
 

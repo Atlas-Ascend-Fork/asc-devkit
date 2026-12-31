@@ -1,6 +1,6 @@
 # asc_copy_gm2ub_align_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:46:05.602Z pushedAt=2026-11-18T03:12:16.402Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:02:07.855Z pushedAt=2026-12-29T08:12:46.124Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,25 +30,25 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_gm2ub_align_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_2201.md) together with the synchronization interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_gm2ub_align_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_2201.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Provides non-aligned data movement, moving data from Global Memory (GM) to Unified Buffer (UB), and supports 8-bit/16-bit/32-bit data type movement.
+Provides non-aligned data copy, copying data from Global Memory (GM) to Unified Buffer (UB), and supports 8-bit/16-bit/32-bit data type copy.
 
-This interface supports the following two data movement modes:
+This API supports the following two data movement modes:
 
-- First n data movement
+- Movement of the first n data items
 
     If the length of the moved data is not 32-byte aligned, the moved data is padded to 32-byte alignment. The following two padding modes are supported:
 
-    - Manual padding: Call [asc_set_copy_pad_val](../vector_datamove/asc_set_copy_pad_val.md) to configure the padding value before the movement.
-    - Automatic padding: When `asc_set_copy_pad_val` is not called, the hardware automatically pads dummy data, and the value of the dummy data is the value of the first element of the data block.
+  - Manual padding: Call [asc_set_copy_pad_val](../vector_datamove/asc_set_copy_pad_val.md) to configure the padding value before data movement.
+  - Automatic padding: When `asc_set_copy_pad_val` is not called, dummy padding data is automatically padded by hardware. The value of the padding data is the value of the first element of the data block.
 
 - High-dimensional split movement
 
     High-dimensional split movement uses Normal mode. If the length of a single data block specified by `burst_len` is not 32-byte aligned, each data block specified by `burst_count` is padded to 32-byte alignment separately. The following two padding modes are supported for non-32-byte-aligned scenarios:
 
-    - Manual padding: call `asc_set_copy_pad_val` to set the padding value before the copy.
-    - Automatic padding: when `asc_set_copy_pad_val` is not called, the hardware automatically pads dummy data, and the value of the dummy data is the value of the first element of the data block.
+  - Manual padding: Call `asc_set_copy_pad_val` to set the padding value before data movement.
+  - Automatic padding: When `asc_set_copy_pad_val` is not called, dummy padding data is automatically padded by hardware. The value of the padding data is the value of the first element of the data block.
 
 ## Prototype
 
@@ -72,9 +72,9 @@ This interface supports the following two data movement modes:
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination UB. 32-byte alignment is required. |
-| src | Input | Start address of the source GM. 1-byte alignment is required. |
-| size | Input | Size of the data to be copied, in bytes. Value range: [0, 2097151]. |
+| dst | Output | Start address of the destination UB. Must be 32-byte aligned. |
+| src | Input | Start address of the source GM. Must be 1-byte aligned. |
+| size | Input | Size of the moved data, in bytes. Value range: [0, 2097151]. |
 
 ## Return Value
 
@@ -87,16 +87,16 @@ PIPE_MTE2
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- When either `burst_count` or `burst_len` is 0, this interface is treated as a NOP (no operation).
-- When the value of `size` is 0, this interface is treated as a NOP (no operation).
-- If this instruction overlaps with other instructions in the UB address, you must insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
-- Synchronous computation includes synchronous wait.
+- When either `burst_count` or `burst_len` is 0, this API is considered a NOP (no-op).
+- When the value of `size` is 0, this API is considered a NOP (no-op).
+- If this instruction overlaps with other instructions in UB addresses, insert the synchronous instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
+- Synchronous computation includes synchronous waiting.
 - The padding data size corresponding to `left_padding_num` and `right_padding_num` must not exceed 32 bytes.
 
 ## Examples
 
 ```cpp
-// total_length refers to the total length of data involved in the copy. src is the GM memory input from outside.
+// total_length refers to the total length of the data involved in the movement. src is the GM memory input from outside.
 constexpr uint64_t total_length = 128;
 __ubuf__ uint8_t dst[total_length];
 asc_copy_gm2ub_align_sync(dst, src, total_length * sizeof(uint8_t));

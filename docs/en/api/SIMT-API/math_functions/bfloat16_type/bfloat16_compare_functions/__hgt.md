@@ -50,8 +50,8 @@ bool __hgt(bfloat16_t x, bfloat16_t y)
 
 Returns the result of comparing whether the first input number is greater than the second.
 
--   **true**: The first number is greater than the second.
--   **false**: The first value is less than or equal to the second value, or either input is nan.
+- **true**: The first number is greater than the second.
+- **false**: The first value is less than or equal to the second value, or either input is nan.
 
 ## Constraints
 
@@ -59,7 +59,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -71,7 +71,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

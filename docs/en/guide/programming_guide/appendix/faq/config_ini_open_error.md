@@ -6,7 +6,7 @@
 
 After a custom operator package is installed and deployed, the following error message indicating a failure to obtain the json file is displayed when a deployed operator is called:
 
-```
+```text
 [INFO] Start get path and read binary_info_config.json.
 [WARNING] Get jsonfile path for */binary_info_config.json failed, errmsg:No such file or directory.
 [ERROR] Get path and read binary_info_config.json failed, please check if the opp_kernel package is installed!
@@ -14,7 +14,7 @@ After a custom operator package is installed and deployed, the following error m
 
 Based on the preceding error message, the failure to obtain the json file is caused by the inability to open **config.ini** in the preceding process. The prompt message is as follows:
 
-```
+```text
 [INFO] Start to get opp kernel base path, default custom opp kernel is in ASCEND_OPP_PATH.
 [INFO] The real path of config.ini is */opp/vendors/config.ini.
 [WARNING]  Can not open file: */opp/vendors/config.ini.
@@ -30,6 +30,6 @@ For example, the following scenario causes an execution error when the operator 
 
 Contact the user who installed the custom operator package to change the permission of **config.ini** to 644:
 
-```
+```bash
 chmod 644 config.ini
 ```

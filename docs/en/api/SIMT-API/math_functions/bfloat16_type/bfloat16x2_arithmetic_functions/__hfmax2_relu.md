@@ -1,6 +1,6 @@
 # \_\_hfmax2\_relu
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-23T15:19:13.739Z pushedAt=2026-10-26T06:23:22.981Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3863cdbe3f38e8d5b27ccdc21af38b67d8958f7f translatedAt=2026-12-09T02:56:32.350Z pushedAt=2026-12-28T11:35:01.078Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_bf16.h"`.
 
-Computes the multiply-add result of each component of the input bfloat16x2\_t data (the first two inputs are multiplied and then added to the third input), and rounds the result following the CAST\_RINT mode. Negative results are set to 0.
+Calculates the multiply-accumulate result of each component of the input bfloat16x2\_t data of type (the first two inputs are multiplied and then added to the third input), and rounds the result following the CAST\_RINT mode. Negative results are set to 0.
 
 ## Prototype
 
@@ -39,9 +39,9 @@ bfloat16x2_t __hfmax2_relu(const bfloat16x2_t x, const bfloat16x2_t y, const bfl
 
 ## Parameters
 
-**Table 1**  Parameters
+**Table 1** Parameter description
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Source operand. |
 | y | Input | Source operand. |
@@ -49,32 +49,32 @@ bfloat16x2_t __hfmax2_relu(const bfloat16x2_t x, const bfloat16x2_t y, const bfl
 
 ## Return Value
 
-Returns the fused multiply-add result of each component of the input data. The computed components a, b, and c satisfy the following conditions:
+The multiply-accumulate result of each component of the input data. The calculated components a, b, and c satisfy:
 
 <table>
   <thead>
     <tr>
       <th>x Component Value</th>
       <th>y Component Value</th>
-      <th>z component value</th>
+      <th>z Component Value</th>
       <th>Return Value</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td colspan="3">Any of x, y, or z is nan</td>
+      <td colspan="3">Any of x, y, and z is nan</td>
       <td>nan</td>
     </tr>
     <tr>
       <td>inf</td>
       <td>0</td>
-      <td>any value</td>
+      <td>arbitrary value</td>
       <td>nan</td>
     </tr>
     <tr>
       <td>0</td>
       <td>inf</td>
-      <td>any value</td>
+      <td>arbitrary value</td>
       <td>nan</td>
     </tr>
     <tr>
@@ -114,7 +114,7 @@ Returns the fused multiply-add result of each component of the input data. The c
       <td>inf</td>
     </tr>
     <tr>
-      <td colspan="3">x, y, and z are normal values, and the result is less than 0</td>
+      <td colspan="3">x, y, and z are normal values, and the result is &lt; 0</td>
       <td>0</td>
     </tr>
   </tbody>
@@ -126,16 +126,16 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
 
-    // Use short vectors to improve data transfer efficiency.
+    // Using short vectors can improve data movement efficiency
     __global__ __launch_bounds__(1024) void simt_hfmax2_relu(bfloat16_t* x, bfloat16_t* y, bfloat16_t* z, bfloat16_t* dst, uint32_t input_total_length)
     {
         uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
-        // Each thread processes one bfloat16x2_t value, that is, two bfloat16_t values. Therefore, threads with idx >= input_total_length / 2 do not process data.
+        // Each thread processes one bfloat16x2_t data, that is, two bfloat16_t data. Therefore, threads with idx >= input_total_length / 2 do not process data
         if (idx >= input_total_length / 2) {
             return;
         }
@@ -147,16 +147,16 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT hybrid programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
 
-    // Use short vectors to improve data transfer efficiency.
+    // Using short vectors can improve data movement efficiency
     __simt_vf__ __launch_bounds__(1024) inline void simt_hfmax2_relu(__gm__ bfloat16x2_t* x, __gm__ bfloat16x2_t* y, __gm__ bfloat16x2_t* z, __gm__ bfloat16x2_t* dst, uint32_t input_total_length)
     {
         uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
-        // Each thread processes one bfloat16x2_t value, that is, two bfloat16_t values. Therefore, threads with idx >= input_total_length / 2 do not process data.
+        // Each thread processes one bfloat16x2_t data, that is, two bfloat16_t data. Therefore, threads with idx >= input_total_length / 2 do not process data
         if (idx >= input_total_length / 2) {
             return;
         }

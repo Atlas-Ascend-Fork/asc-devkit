@@ -1,6 +1,6 @@
 # Operator Functional Design
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:47:47.205Z pushedAt=2026-11-19T06:32:19.867Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:33:40.186Z pushedAt=2026-12-29T02:20:27.189Z nl=2 -->
 
 This document covers basic content and describes the functional design that must be completed before writing custom operator code, including converting computation semantics into engineering implementation and identifying the engineering files to be written.
 
@@ -79,7 +79,7 @@ At the functional design stage, you only need to clarify this computation mappin
 
 ## Extending the Kernel Function Implementation for Different Scenarios
 
-After completing the basic kernel function design, you need to determine which scenarios the current implementation can cover. If you later need to support more data types, a larger shape range, or runtime configurations, you must add extension strategies on top of the basic implementation. During the functional design phase, you need to first determine the extension dimensions and trigger conditions, and then describe the specific implementation of TilingKey, kernel function templates, or differentiated compilation configurations through the [multi-branch strategy](./multi_branch_strategy.md).
+After completing the basic kernel function design, it is necessary to determine which scenarios the current implementation can cover. If more data types, a larger shape range, or runtime configurations need to be supported later, extension strategies need to be added to the basic implementation. The functional design phase requires first determining the extension dimensions and trigger conditions, and then describing the specific writing style of TilingKey, kernel function templates, or differentiated compilation configurations through the [multi-branch strategy](./multi_branch_strategy.md).
 
 ### Extending the Kernel Function Implementation by Data Type
 
@@ -112,8 +112,8 @@ For the selection criteria of TilingKey and kernel function templates, see [mult
 
 ## Next Steps
 
-  - [Operator Prototype Definition](./operator_prototype_definition.md): inputs, outputs, attributes, and dtype/format.
-  - [Host-side Tiling Implementation](./host_tiling_implementation.md): TilingData definition and tiling function writing.
-  - [Kernel Function Operator Implementation](./kernel_operator_implementation.md): data movement, computation APIs, and the kernel function programming process.
-  - [Multi-Branch Strategy](./multi_branch_strategy.md): methods for selecting TilingKey and different kernel function branches.
-  - [Passing Attribute Information Through TilingData](./tiling_data_attributes.md): introduction to attribute reading and passing.
+- [Operator Prototype Definition](./operator_prototype_definition.md): inputs, outputs, attributes, and dtype/format.
+- [Host-side Tiling Implementation](./host_tiling_implementation.md): TilingData definition and tiling function writing.
+- [Kernel Function Operator Implementation](./kernel_operator_implementation.md): data movement, computation APIs, and the kernel function programming process.
+- [Multi-Branch Strategy](./multi_branch_strategy.md): methods for selecting TilingKey and different kernel function branches.
+- [Passing Attribute Information Through TilingData](./tiling_data_attributes.md): introduction to attribute reading and passing.

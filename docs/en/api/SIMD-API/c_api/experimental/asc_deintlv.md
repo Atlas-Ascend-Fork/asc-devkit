@@ -1,6 +1,6 @@
 # asc_deintlv
 
-<!-- md-trans-meta sourceCommit=d9775184a456840aa55019c36424cc9fc4fb25d9 translatedAt=2026-11-16T15:26:39.964Z pushedAt=2026-11-18T03:12:16.709Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:15:57.387Z pushedAt=2026-12-29T08:12:46.153Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,7 +61,7 @@ __simd_callee__ inline asc_<dtype>_<dtype>_pair asc_deintlv(vector_<dtype> src0,
 
 `dtype` can be `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
 
-#### Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 // Example of returning the result through the function return value: perform deinterleave on a half vector data register.
@@ -105,12 +105,12 @@ For detailed descriptions of vector data registers and mask registers, see [reg 
 
 Returns a [dual return value structure](pair.md), and the return value is received using the variable `result`.
 
-- When the operands are vector data registers, the return type is `asc_<dtype>_<dtype>_pair`, and the types of both members are `vector_<dtype>`. `result.first` stores the set of even-indexed elements after deinterleaving, and `result.second` stores the set of odd-indexed elements.
+- When the operand is a vector data register, the return type is `asc_<dtype>_<dtype>_pair`, and the types of both members are `vector_<dtype>`. `result.first` saves the even-index element set after deinterleaving, and `result.second` saves the odd-index element set.
 - When the operands are mask registers, the return types for b8, b16, and b32 modes are all `asc_bool_bool_pair`, and the types of both members are `vector_bool`, which store the even-indexed groups and odd-indexed groups after deinterleaving at the corresponding granularity, respectively.
 
 ## Constraints
 
-- For general constraints of Reg vector computation C APIs, see [General Constraints](../reg_compute/overview.md#general-constraints).
+- For general constraints of Reg vector computation C APIs, see [General Constraints](../reg_compute/overview.md#constraints).
 - The data types of `src0` and `src1` must be the same, and they can be the same vector data register or mask register.
 
 ## Examples
@@ -153,7 +153,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

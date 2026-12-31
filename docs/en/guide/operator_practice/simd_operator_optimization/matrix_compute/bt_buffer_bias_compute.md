@@ -1,30 +1,153 @@
-# Efficient Bias Computation Through the BT Buffer<a name="ZH-CN_TOPIC_0000001918185182"></a>
+# Efficient Bias Computation Through the BT Buffer
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:34:14.837Z pushedAt=2026-11-19T06:32:19.764Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:12:45.771Z pushedAt=2026-12-29T02:20:27.158Z nl=2 -->
 
 [Priority] High
 
+## Optimization Principle
+
 [Description] When performing cube multiplication with bias in an operator, you can move the bias data to the Bias Table Buffer (C2) and call the Mmad API once to implement cube multiplication with bias, or directly call the Matmul advanced API to complete the function. Compared with the process of first moving the cube multiplication result from the L0C Buffer (CO1) to the GM and then to the Unified Buffer (UB) for bias addition, this approach reduces the number of data movements and improves memory usage efficiency. The data flow comparison is as follows:
 
-**Figure 1**  Negative example data flow<a name="fig1598718171213"></a>  
-<img src="../../../figures/bad_flow.png" alt="Negative example data flow" width="600px" height="200px">
+**Figure 1**  Negative example data stream diagram    
+<img src="../../../figures/bad_flow.png" alt="Negative example data stream diagram" width="600px" height="200px">
 
-**Figure 2**  Positive example data flow<a name="fig12618184193220"></a>  
-<img src="../../../figures/good_dataflow.png" alt="Positive example data flow" width="600px" height="147px">
+**Figure 2**  Positive example data stream diagram    
+<img src="../../../figures/good_dataflow.png" alt="Positive example data stream diagram" width="600px" height="147px">
 
 [Negative example]
 
 When this operator performs cube multiplication with bias, the process is as follows:
 
--   Move the cube multiplication result from the L0C Buffer (CO1) to the workspace;
--   Move it from the workspace to the UB;
--   Perform the bias addition operation on the UB;
--   Finally, move the result to GM.
+- Move the cube multiplication result from the L0C Buffer (CO1) to the workspace;
+- Move it from the workspace to the UB;
+- Perform the bias addition operation on the UB;
+- Finally, move the result to GM.
 
 When this computation process is looped *n* times, *n* additional data movements are added for L0C Buffer (CO1)-\>workspace and workspace-\>UB respectively.
 
+[Positive example]
+
+When this operator performs cube multiplication with bias, it first moves bias to BT, and then calls the Mmad API once to implement cube multiplication with bias.
+
+## Implementations Under Different APIs<a id="different_api_implementations"></a>
+
+<!-- npu="950" id20 -->
+
+> [!NOTE] Note
+> The C API implementation applies only to the Ascend 950PR&950DT products.
+
+### C API
+
+In the negative example, srcUb, biasUb, and dstUb reserve at least 1056, 64, and 1024 floats respectively, with start addresses aligned to 32 bytes. A full-VL load reads in the padding area beyond the valid cube and bias, so the padding area must be initialized to 0 after being moved in. The move-out covers only 1024 valid elements. The Cube and Vector code run on the corresponding types of cores respectively. The Host must wait for the Cube task to complete before starting the Vector task that reads the workspace.
+
+Use [asc_copy_l12bt](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md) to move the complete 32 floats (128B), and then call asc_mmad with the bias start address.
+
+```cpp
+#include "c_api/asc_simd.h"
+__aicore__ inline void LoadCubeInputsC(__gm__ half* aGm, __gm__ half* bGm,
+    __cbuf__ half* aL1, __cbuf__ half* bL1, __ca__ half* aL0, __cb__ half* bL0)
+{
+    constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
+    asc_set_gm2l1_nz_para(1, 1, 32, 0);
+    asc_copy_gm2l1_nd2nz(aL1, aGm, 64, cache, 32, 32, 0, false);
+    asc_copy_gm2l1_nd2nz(bL1, bGm, 64, cache, 32, 32, 0, false);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    asc_copy_l12l0a(aL0, aL1, 0, 0, 2, 2, 2, 2);
+    asc_copy_l12l0b_transpose(bL0, bL1, 0, 0, 2, 2, 2, 2);
+    asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
+}
+
+__aicore__ inline void LoadBiasC(__gm__ float* biasGm, __cbuf__ float* biasL1)
+{
+    constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
+    // bias is stored in the BT as a contiguous float vector, and no ND-to-NZ conversion is performed.
+    asc_copy_gm2l1_align(biasL1, biasGm, 1, 128, 0, 0, false, cache, 128, 128);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+}
+
+__aicore__ inline void StoreMatrixC(__gm__ float* dst, __cc__ float* src, uint16_t m, uint16_t n)
+{
+    asc_set_l0c_copy_nz_para(1, 0, 0);
+    asc_copy_l0c2gm(dst, src, n, m, n, m,
+        asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+}
+template <bool WithBias>
+__aicore__ inline void BiasC(__ca__ half* a, __cb__ half* b, __cc__ float* c,
+    __cbuf__ float* biasL1, __gm__ float* output)
+{
+    if constexpr (WithBias) {
+        asc_copy_l12bt(0, biasL1, 128);
+        asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
+        asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
+        asc_mmad(c, a, b, uint64_t(0), 32, 32, 32, asc_unit_flag_mode::DISABLE, true);
+    } else {
+        asc_mmad(c, a, b, 32, 32, 32, asc_unit_flag_mode::DISABLE, true, false, true);
+    }
+    asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
+    asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
+    StoreMatrixC(output, c, 32, 32);
+}
+
+__simd_vf__ inline void AddBiasC(__ubuf__ float* src, __ubuf__ float* bias, __ubuf__ float* dst)
+{
+    uint32_t remaining = 32;
+    auto mask = asc_update_mask_b32(remaining);
+    vector_float biasValue;
+    asc_loadalign(biasValue, bias);
+    for (uint16_t row = 0; row < 32; ++row) {
+        vector_float value;
+        asc_loadalign(value, src + row * 32);
+        asc_add(value, value, biasValue, mask);
+        asc_storealign(dst + row * 32, value, mask);
+    }
+}
+
+__aicore__ inline void FinishBiasC(__gm__ float* workspace, __gm__ float* biasGm,
+    __gm__ float* output, __ubuf__ float* srcUb, __ubuf__ float* biasUb, __ubuf__ float* dstUb)
+{
+    asc_copy_gm2ub_align(srcUb, workspace, 32 * 32 * sizeof(float));
+    asc_copy_gm2ub_align(biasUb, biasGm, 32 * sizeof(float));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_vf_call<AddBiasC>(srcUb, biasUb, dstUb);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output, dstUb, 32 * 32 * sizeof(float));
+    asc_sync();
+}
+
 ```
-// This sample is for illustration only. It is not complete code, and some synchronization control code is omitted.
+
+[Negative example]
+
+```cpp
+LoadCubeInputsC(aGm, bGm, aL1, bL1, aL0, bL0);
+BiasC<false>(aL0, bL0, cL0, biasL1, workspace);
+FinishBiasC(workspace, biasGm, output, srcUb, biasUb, dstUb);
+```
+
+[Positive example]
+
+```cpp
+LoadCubeInputsC(aGm, bGm, aL1, bL1, aL0, bL0);
+LoadBiasC(biasGm, biasL1);
+BiasC<true>(aL0, bL0, cL0, biasL1, output);
+```
+
+The negative example sequentially executes the A/B cube move-in, ordinary matrix multiplication, L0C Buffer to workspace move-out, workspace and bias move-in to UB, Vector Add, and UB to GM move-out. The positive example executes the same A/B cube move-in, and after moving the bias from GM into the L1 Buffer, uses `BiasC<true>` to complete the L1 Buffer to BiasTable Buffer move, matrix multiplication with bias, and result move-out.
+
+<!-- end id20 -->
+
+### Basic API
+
+[Negative example]
+
+```cpp
+// This example is for illustration only, it is incomplete code, and some synchronization control code is omitted.
 public:
     __aicore__ inline KernelSample()
     {
@@ -130,14 +253,14 @@ private:
         fixpipeParams.ndNum = 1;
         fixpipeParams.srcNdStride = 0;
         fixpipeParams.dstNdStride = 0;
-        // Move the cube multiplication result from the L0C Buffer (CO1) to the workspace.
+        // Move the matrix multiplication result from the L0C Buffer (CO1) to the workspace.
         Fixpipe(xGm, c1Local, fixpipeParams);
         outQueueCO1.FreeTensor(c1Local);
     }
     __aicore__ inline void CopyIn1()
     {
         PipeBarrier<PIPE_ALL>();
-        // Move the cube multiplication result from the workspace to the UB.
+        // Move the matrix multiplication result from the workspace to the UB.
         LocalTensor<float> src0Local = inQueueSrc0.AllocTensor<float>();
         DataCopy(src0Local, xGm, cSize);
         inQueueSrc0.EnQue(src0Local);
@@ -151,7 +274,7 @@ private:
         addRepeatParams.dstRepStride = 8;
         addRepeatParams.src0RepStride = 8;
         addRepeatParams.src1RepStride = 0;
-        // Add the bias.
+        // Operation of adding bias.
         Add(dstLocal, src0Local, biasLocal, 32, m, addRepeatParams);
         outQueueDst.EnQue<float>(dstLocal);
         inQueueSrc0.FreeTensor(src0Local);
@@ -176,15 +299,14 @@ private:
     GlobalTensor<float> cGM;
     GlobalTensor<float> biasGM;
     uint16_t m = 32, k = 32, n = 32;
-    uint16_t aSize, bSize, cSize;  
+    uint16_t aSize, bSize, cSize;
 ...
+
 ```
 
 [Positive example]
 
-When this operator performs cube multiplication with bias, it first moves bias to BT, and then calls the Mmad API once to implement cube multiplication with bias.
-
-```
+```cpp
 ...
 // This sample is for illustration only. It is not complete code, and some synchronization control code is omitted.
 public:
@@ -317,5 +439,5 @@ private:
     GlobalTensor<float> cGM;
     GlobalTensor<float> biasGM;
     uint16_t m = 32, k = 32, n = 32;
-    uint16_t aSize, bSize, cSize; 
+    uint16_t aSize, bSize, cSize;
 ```

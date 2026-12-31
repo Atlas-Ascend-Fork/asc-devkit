@@ -8,7 +8,7 @@ After this parameter is configured, the input type in the automatically generate
 
 ## Prototype<a name="zh-cn_topic_0000001759419021_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpParamDef &Scalar()
 ```
 
@@ -22,15 +22,14 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
 ## Constraints<a name="zh-cn_topic_0000001759419021_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
--   This parameter can be configured only for operator inputs. If it is configured for operator outputs, the configuration does not take effect.
--   This API is supported only in the following scenarios:
-    -   Developing a single operator invocation application by using the single operator API execution method.
-    -   Indirectly calling the single operator API (aclnnxxx): the scenario of directly invoking a single operator in the PyTorch framework.
+- This parameter can be configured only for operator inputs. If it is configured for operator outputs, the configuration does not take effect.
+- This API is supported only in the following scenarios:
+  - Developing a single operator invocation application by using the single operator API execution method.
+  - Indirectly calling the single operator API (aclnnxxx): the scenario of directly invoking a single operator in the PyTorch framework.
 
 ## Examples<a name="zh-cn_topic_0000001759419021_zh-cn_topic_0000001526594958_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 this->Input("x")
     .Scalar()
 ```
-

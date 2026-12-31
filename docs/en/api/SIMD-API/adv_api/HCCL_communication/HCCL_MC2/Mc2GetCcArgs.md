@@ -45,16 +45,16 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2GetCcArgs(void** ccAr
 
 ## Return Value
 
--   0 indicates that the object is created successfully.
--   A non-zero value indicates a creation failure, for example, a null pointer parameter or memory allocation failure.
+- 0 indicates that the object is created successfully.
+- A non-zero value indicates a creation failure, for example, a null pointer parameter or memory allocation failure.
 
 ## Constraints
 
--   This API applies to both the AI CPU path and the CCU path.
--   After creation, the default communication engine is AICPU_TS, the default input/output data type is HCCL_DATA_TYPE_FP16, the default Reduce operation type is HCCL_REDUCE_SUM, and the default algorithm name is empty.
--   When using the CCU path, you must call [Mc2SetCcCommEngine](Mc2SetCcCommEngine.md) to set the CCU communication engine.
--   After ccArgs is created, it must be released by calling [Mc2FreeCcArgs](Mc2FreeCcArgs.md).
--   Releasing the same ccArgs repeatedly is not supported.
+- This API applies to both the AI CPU path and the CCU path.
+- After creation, the default communication engine is AICPU_TS, the default input/output data type is HCCL_DATA_TYPE_FP16, the default Reduce operation type is HCCL_REDUCE_SUM, and the default algorithm name is empty.
+- When using the CCU path, you must call [Mc2SetCcCommEngine](Mc2SetCcCommEngine.md) to set the CCU communication engine.
+- After ccArgs is created, it must be released by calling [Mc2FreeCcArgs](Mc2FreeCcArgs.md).
+- Releasing the same ccArgs repeatedly is not supported.
 
 ## Examples
 

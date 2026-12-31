@@ -16,14 +16,15 @@ The core logic of pipeline parallelism can be intuitively understood through a s
 <img src="../../../../figures/pipe_parallel.png" alt="Pipeline parallelism schematic diagram" width="920px" height="201px">
 
 Based on the discussion in the previous chapter, it can be concluded that the Ascend C pipeline system is jointly supported by two core modules:
+
 - **[TPipe](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/TPipe.md)** resource manager: uniformly manages system memory resources and events used for synchronization.
 - **[TQue](../../../../../api/SIMD-API/basic_api/resource_management/TQue/TQue.md)** queue: completes synchronization and communication between Stage tasks.
 
 Based on this mechanism, Ascend C standardizes the pipeline programming paradigms for three types of operators: vector, cube, and fused. The following sections elaborate on each paradigm in combination with hardware characteristics and engineering examples.
 
--   **[Vector programming paradigm](./tpipe_tque_paradigm.md#section116515238815)**
--   **[Cube programming paradigm](./tpipe_tque_paradigm.md#section8213173433312)**
--   **[Fused operator programming paradigm](./tpipe_tque_paradigm.md#section57815481855)**
+- **[Vector programming paradigm](./tpipe_tque_paradigm.md#section116515238815)**
+- **[Cube programming paradigm](./tpipe_tque_paradigm.md#section8213173433312)**
+- **[Fused operator programming paradigm](./tpipe_tque_paradigm.md#section57815481855)**
 
 ## Vector Programming Paradigm<a name="section116515238815"></a>
 
@@ -41,7 +42,7 @@ From a programming perspective, the specific process (as shown in the following 
 
 <img src="../../../../figures/vec_queue.png" alt="" width="920px" height="339px">
 
-```
+```cpp
 AscendC::TPipe pipe;                                // Create the global resource manager
 AscendC::TQue<AscendC::TPosition::VecIn, 1> queIn;  // Create the CopyIn-stage queue
 AscendC::TQue<AscendC::TPosition::VecOut, 1> queOut;// Create the CopyOut-stage queue
@@ -117,7 +118,7 @@ The cube computation process can also be essentially summarized into three stage
 
 As shown in the figure: the CopyIn stage corresponds to the [SetTensorA](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorA.md), [SetTensorB](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorB.md), and [SetBias](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetBias.md) APIs; the Compute stage corresponds to the [Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) API; and the CopyOut stage corresponds to the [GetTensorC](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md) API. An example is as follows:
 
-```
+```cpp
 // Create a Matmul object. Pass the parameter type information of A, B, C, and Bias.
 // The type information is defined by MatmulType, including the memory logical position, data format, and data type.
 typedef MatmulType<TPosition::GM, CubeFormat::ND, half> aType;
@@ -164,7 +165,7 @@ The fused operator programming paradigm based on the Matmul advanced API simplif
 
 The example code is as follows (pseudocode):
 
-```
+```cpp
 template<typename aType, typename bType, typename cType, typename biasType>
 __aicore__ inline void MatmulLeakyKernel<aType, bType, cType, biasType>::Process()
 {

@@ -8,7 +8,7 @@ This structure is the final construction result of the ContextBuilder class. You
 
 ## Prototype<a name="zh-cn_topic_0000001872423361_zh-cn_topic_0000001441184464_section620mcpsimp"></a>
 
-```
+```cpp
 struct KernelRunContextHolder {
     KernelRunContextHolder();
     ~KernelRunContextHolder();
@@ -90,7 +90,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001872423361_zh-cn_topic_0000001441184464_section642mcpsimp"></a>
 
-```
+```cpp
 auto holder = context_ascendc::ContextBuilder().Inputs().Outputs().BuildKernelRunContext();
 if (holder != nullptr) {
     gert::KernelContext* tilingParseContext = holder->GetContext<gert::KernelContext>();

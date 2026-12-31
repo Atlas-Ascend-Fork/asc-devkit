@@ -1,11 +1,11 @@
 # Thread Block Count Configuration Optimization
 
-<!-- md-trans-meta sourceCommit=156fb880b1416a40ad5c7f5ad027b44c119051a5 translatedAt=2026-11-09T10:39:52.060Z pushedAt=2026-11-19T06:32:19.814Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-07T04:31:09.874Z pushedAt=2026-12-28T11:32:46.844Z nl=2 -->
 
 >[!NOTE] Note 
 >This performance optimization suggestion applies to the following models:
      <!-- npu="950" id1 -->
->-   Ascend 950PR&950DT products
+>- Ascend 950PR&950DT products
      <!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/guide/operator_practice/simd_simt_hybrid_optimization/execution_control/thread_block_config_res.md#id1 -->
 
@@ -13,7 +13,7 @@
 
 [Description] When a SIMT kernel is launched, the first parameter of the kernel call operator **<<<>>>** configures the number of thread blocks to be launched for this task. These thread blocks need to be executed on the Vector Cores (physical cores) that actually exist in the hardware. Due to hardware limitations, a physical core can host and execute only one thread block at a time, and the launch and scheduling of each thread block introduces fixed overhead. When the number of thread blocks does not exceed the physical core count, all thread blocks can occupy the physical cores at once and execute in parallel. When the number of thread blocks exceeds the physical core count, the excess thread blocks must wait for a physical core to become idle before they can be scheduled, and the scheduling overhead increases approximately linearly with the number of excess thread blocks. Therefore, the number of thread blocks should be set based on both the physical core count and the data scale.
 
-The physical core count can be queried at runtime through [aclrtGetDeviceInfo](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/04_device_management.md#aclrtGetDeviceInfo). In the following scenarios, the measured physical core count is 64.
+The number of physical cores can be queried at runtime through [aclrtGetDeviceInfo](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/04_device_management.md#aclrtGetDeviceInfo). In the following scenarios, the measured number of physical cores is 64.
 
 > [!NOTE] Note
 > There is no absolute boundary between "large" and "small" data scales. The large data volume and small data volume scenarios described below are only representatives of two orders of magnitude. The truly reliable approach is to start from the physical core count and test empirically.

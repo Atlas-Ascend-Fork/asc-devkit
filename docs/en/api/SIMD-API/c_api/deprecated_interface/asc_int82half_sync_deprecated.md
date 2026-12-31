@@ -1,6 +1,6 @@
 # asc_int82half_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:00:02.066Z pushedAt=2026-11-18T03:12:16.576Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:58:09.407Z pushedAt=2026-12-28T11:33:30.743Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_int82half_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_convert/asc_int82half.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_int82half_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_int82half.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts int8_t data to the half type.
 
@@ -50,7 +50,7 @@ Converts int8_t data to the half type.
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -68,7 +68,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the data length involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length indicates the data length participating in calculation.
 __ubuf__ int8_t src[total_length];
 __ubuf__ half dst[total_length];
 asc_int82half_sync(dst, src, total_length);    // Convert src to the half type and store the result in dst.

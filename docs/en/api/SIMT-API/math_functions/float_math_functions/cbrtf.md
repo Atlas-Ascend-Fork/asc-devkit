@@ -51,10 +51,10 @@ inline float cbrtf(float x)
 
 Returns the cube root of x.
 
--   When x is 0, the return value is 0.
--   When x is nan, the return value is nan.
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is -inf.
+- When x is 0, the return value is 0.
+- When x is nan, the return value is nan.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is -inf.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.6299605, 0.9085603, 1.077217, 1.205071
 ```

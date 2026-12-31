@@ -1,6 +1,6 @@
 # asc_set_store_atomic_config_v2 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:56:12.021Z pushedAt=2026-11-18T03:12:16.669Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:17:55.058Z pushedAt=2026-12-28T11:33:30.783Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/scalar_atomic.h"`.
+The header file path is `"c_api/atomic/scalar_atomic.h"`.
 
-**This API is deprecated. For atomic addition operations, use [asc_atomic_add](../atomic/scalar_atomic/asc_atomic_add.md) instead.**
+**This API is deprecated. Use [asc_atomic_add](../atomic/scalar_atomic/asc_atomic_add.md) for atomic addition operations.**
 
-Set the value of the atomic operation enable bit and the atomic operation type.
+Sets the atomic operation enable bit and the atomic operation type.
 
 ## Prototype
 
@@ -48,8 +48,8 @@ __aicore__ inline void asc_set_store_atomic_config_v2(uint16_t type, uint16_t op
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| type | Input | Atomic operation enable bit.<br>1: Enables the atomic operation, with the data type int32_t.<br>4: Enables the atomic operation, with the data type half.<br>5: Enables the atomic operation, with the data type float.<br>7: Enables the atomic operation, with the data type bfloat16_t.<br>9: Enables the atomic operation, with the data type int16_t.<br>10: Enables the atomic operation, with the data type int8_t.<br>Other values have no specific meaning. |
-| op | Input | Atomic operation type.<br>2: Summation operation.<br>Other values have no specific meaning. |
+| type | Input | Atomic operation enable bit.<br>1: Enables atomic operations, with int32_t as the data type for atomic operations.<br>4: Enables atomic operations, with half as the data type for atomic operations.<br>5: Enables atomic operations, with float as the data type for atomic operations.<br>7: Enables atomic operations, with bfloat16_t as the data type for atomic operations.<br>9: Enables atomic operations, with int16_t as the data type for atomic operations.<br>10: Enables atomic operations, with int8_t as the data type for atomic operations.<br>Other values have no specific meaning. |
+| op | Input | Atomic operation type.<br>2: Sum operation.<br>Other values have no specific meaning. |
 
 ## Return Value
 

@@ -1,6 +1,6 @@
 # Comment<a name="ZH-CN_TOPIC_0000002114097073"></a>
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T10:54:44.219Z pushedAt=2026-11-13T08:46:49.364Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:15:13.378Z pushedAt=2026-12-29T08:12:46.270Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000002055278364_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,11 +8,11 @@ Sets the comment for an operator attribute. It is used to generate the operator 
 
 Based on the OpDef operator prototype definition, a custom operator project can provide the following automation capabilities: automatically generate the operator prototype header file used in graph mode scenarios, so that you can use the generated operator prototype to perform operations such as graph construction, graph compilation, and graph execution.
 
-The generated comments help you understand the operator prototype, and can be used to automatically generate documentation for the operator prototype. In most cases, built-in CANN operators use these comments extensively. You can use them as needed.
+The generated comments help understand the operator prototype and can be used to automatically generate documentation for the operator prototype. Built-in CANN operators are commonly used. Developers can use them as needed.
 
 ## Prototype<a name="zh-cn_topic_0000002055278364_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAttrDef &Comment(const char *comment)
 ```
 
@@ -47,7 +47,6 @@ None
 
 ## Examples<a name="zh-cn_topic_0000002055278364_zh-cn_topic_0000001526111046_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 this->Attr("attrname").Comment("Attr cmt 1");
 ```
-

@@ -1,6 +1,6 @@
 # AI CPU Operator Compilation<a name="ZH-CN_TOPIC_0000002522571023"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:58:39.114Z pushedAt=2026-11-19T06:32:19.932Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:54:25.632Z pushedAt=2026-12-29T02:20:27.216Z nl=2 -->
 
 Unlike AI Core operators, which require only a single `.asc` file to compile and generate an executable file, AI CPU operators require both an `.aicpu` file (kernel function definition) and an `.asc` file (which calls the kernel function through the kernel call operator) to compile and generate an executable file.
 
@@ -10,7 +10,7 @@ This section uses a Hello World printing sample to explain how to compile AI CPU
 
 The content of the **hello\_world.aicpu** file is as follows:
 
-```
+```cpp
 #include "aicpu_api.h"
 
 __global__ __aicpu__ uint32_t hello_world(void *args)
@@ -22,7 +22,7 @@ __global__ __aicpu__ uint32_t hello_world(void *args)
 
 On the host side, the kernel call operator <<<...\>\>\> is used to call the AI CPU operator. The sample code of **main.asc** is as follows:
 
-```
+```cpp
 #include "acl/acl.h"
 
 struct KernelArgs {
@@ -53,32 +53,32 @@ int32_t main(int argc, char const *argv[])
 
 Developers can use the BiSheng command line to compile **hello\_world.aicpu** and **main.asc** into .o files separately, and then link them into an executable file. The compilation commands are as follows:
 
--   During compilation of **hello\_world.aicpu**, use **-I** to specify the path of the dependency header files; use **--cce-aicpu-laicpu\_api** to link the dependent libraries **libaicpu\_api.a** for the device, and use **--cce-aicpu-L** to specify the library path of **libaicpu\_api.a**; use **--cce-aicpu-toolkit-path** to specify the path of the AI CPU compilation toolchain; and use **--cce-aicpu-sysroot** to specify the system root directory used for AI CPU compilation.
--   When compiling **main.asc**, use the **--npu-arch** compilation option to specify the corresponding architecture version number.
+- During compilation of **hello\_world.aicpu**, use **-I** to specify the path of the dependency header files; use **--cce-aicpu-laicpu\_api** to link the dependent libraries **libaicpu\_api.a** for the device, and use **--cce-aicpu-L** to specify the library path of **libaicpu\_api.a**; use **--cce-aicpu-toolkit-path** to specify the path of the AI CPU compilation toolchain; and use **--cce-aicpu-sysroot** to specify the system root directory used for AI CPU compilation.
+- When compiling **main.asc**, use the **--npu-arch** compilation option to specify the corresponding architecture version number.
 
 Replace `${INSTALL_DIR}` with the file storage path after CANN software installation. For example, if you install the software as the **root** user, the default storage path is **/usr/local/Ascend/cann**.
 
 For the architecture version number corresponding to each product model, see the [mapping table](../../language_extension/simd_builtin_keywords.md#npu-arch).
 
-```
+```bash
 bisheng -O2 hello_world.aicpu --cce-aicpu-L${INSTALL_DIR}/lib64/device/lib64 --cce-aicpu-laicpu_api --cce-aicpu-toolkit-path=${INSTALL_DIR}/toolkit/toolchain/hcc/bin --cce-aicpu-sysroot=${INSTALL_DIR}/toolkit/toolchain/hcc/sysroot -I${INSTALL_DIR}/asc/include/aicpu_api -c -o hello_world.aicpu.o
 bisheng --npu-arch=dav-2201 main.asc -c -o main.asc.o
 bisheng hello_world.aicpu.o main.asc.o -o demo
 ```
 
-The preceding section uses a getting-started sample to describe how to compile and generate an executable file through the BiSheng command line. In addition, the BiSheng command line also supports compiling and generating dynamic libraries and static libraries of AI CPU operators. You can call the kernel function of an AI CPU operator in the asc code through the kernel call operator <<<...\>\>\>, and link the AI CPU dynamic library or static library when compiling the asc source file to generate an executable file. Note: If you compile the AI CPU operator code separately to generate a dynamic library or static library, you need to manually link the [library files in the table](ai_core_operator_compilation.md#built-in-libraries).
+The preceding section introduced, through a getting-started example, the method of using the bisheng command line to build and generate an executable file. In addition, the bisheng command line also supports building and generating dynamic libraries and static libraries for AI CPU operators. Users can call the kernel function (Kernel) of an AI CPU operator in the asc code via the kernel launch symbol <<<...\>\>\>, and link the AI CPU dynamic library or static library when building the asc code source file to generate an executable file. Note: When building AI CPU operator code separately to generate dynamic libraries or static libraries, the [libraries in the table](ai_core_operator_compilation.md#built-in-libraries) need to be manually linked.
 
--   Compile and generate the operator dynamic library.
+- Compile and generate the operator dynamic library.
 
-    ```
+    ```bash
     # Compile test_aicpu.cpp to generate the operator dynamic library.
     # -lxxx indicates the default link library
     # bisheng -shared -x aicpu test_aicpu.cpp -o libtest_aicpu.so -lxxx ...
     ```
 
--   Compile and generate the operator static library.
+- Compile and generate the operator static library.
 
-    ```
+    ```bash
     # Compile test_aicpu.cpp to generate the operator static library.
     # -lxxx indicates the default link library
     # bisheng -lib -x aicpu test_aicpu.cpp -o libtest_aicpu.a -lxxx ...
@@ -183,7 +183,7 @@ You can use CMake in a project to compile AI CPU operators with the BiSheng Comp
 
 Still using the Hello World printing sample described in [Compilation Using the BiSheng Command Line](#section153291123460) as an example, in addition to the code implementation files, you also need to prepare a **CMakeLists.txt** in the project directory.
 
-```
+```text
 ├── hello_world.aicpu // Definition of the AI CPU operator kernel function
 ├── main.asc // Invocation of the AI CPU operator kernel function
 └── CMakeLists.txt
@@ -191,7 +191,7 @@ Still using the Hello World printing sample described in [Compilation Using the 
 
 The content of **CMakeLists.txt** is as follows:
 
-```
+```cmake
 cmake_minimum_required(VERSION 3.16)
 # 1. find_package() is a CMake command used to find and configure the Ascend C compilation toolchain
 find_package(ASC REQUIRED) 
@@ -220,9 +220,9 @@ For the architecture version number corresponding to each product model, see the
 
 If you need to compile and generate dynamic libraries and static libraries through CMake, more detailed compilation examples are provided below:
 
--   Compile a .cpp file to generate a dynamic library.
+- Compile a .cpp file to generate a dynamic library.
 
-    ```
+    ```cmake
     # Set the .cpp file to the ASC attribute to enable compilation using the Ascend C language
     set_source_files_properties(
         add_custom_base.cpp 
@@ -267,9 +267,9 @@ If you need to compile and generate dynamic libraries and static libraries throu
     )
     ```
 
--   Compile .asc and .aicpu files to generate a static library.
+- Compile .asc and .aicpu files to generate a static library.
 
-    ```
+    ```cmake
     # .asc files are compiled using the Ascend C language by default, and .aicpu files are compiled using the AICPU language by default. You do not need to configure them through set_source_files_properties
     add_library(kernel_lib STATIC
         add_custom_base.asc 

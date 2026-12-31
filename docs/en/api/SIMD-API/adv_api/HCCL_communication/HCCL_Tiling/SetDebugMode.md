@@ -1,6 +1,6 @@
 # SetDebugMode
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-02T05:53:54.408Z pushedAt=2026-11-18T04:58:00.119Z nl=2 -->
+<!-- md-trans-meta sourceCommit=4f21721fb8b062c90a1d75ea1d1c4b3e73b45db9 translatedAt=2026-12-28T12:28:05.866Z pushedAt=2026-12-29T08:12:45.896Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Sets the debug mode.
 
 ## Prototype
 
-```
+```cpp
 uint32_t SetDebugMode(uint8_t debugMode)
 ```
 
@@ -22,24 +22,24 @@ uint32_t SetDebugMode(uint8_t debugMode)
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates failure.
+- 0 indicates success.
+- A non-zero value indicates failure.
 
 ## Constraints
 
 <!-- npu="950" id1 -->
-For Ascend 950PR&950DT products, currently only debugMode=4 (printing the timestamps and elapsed time of each stage) is supported when the AI CPU acts as the communication server in a single-communication-task scenario. Other debug modes are not supported.
+For Ascend 950PR&950DT products, currently only debugMode=4 (printing the timestamps and duration of each stage) is supported when the communication server is the AI CPU and in a single communication task scenario. Other debug modes are not supported.
 <!-- end id1 -->
 
 ## Examples
 
-```
+```cpp
 const char* groupName = "testGroup";
 uint32_t opType = HCCL_CMD_REDUCE_SCATTER;
-std::string algConfig = "ReduceScatter=level0:fullmesh";
+std::string algConfig = "ReduceScatter=level0:doublering";
 uint32_t reduceType = HCCL_REDUCE_SUM;
 AscendC::Mc2CcTilingConfig mc2CcTilingConfig(groupName, opType, algConfig, reduceType);
-mc2CcTilingConfig.SetDebugMode(3); // Set the debug mode.
+mc2CcTilingConfig.SetDebugMode(3); // Set debug mode.
 mc2CcTilingConfig.GetTiling(tiling->mc2InitTiling);
 mc2CcTilingConfig.GetTiling(tiling->reduceScatterTiling);
 ```

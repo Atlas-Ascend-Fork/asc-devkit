@@ -50,13 +50,13 @@ bfloat16_t __hadd(const bfloat16_t x, const bfloat16_t y)
 
 The result of adding the input data. This API is not affected by the global saturation mode. Special values are as follows:
 
--   \_\_hadd\(x, y\) is equivalent to \_\_hadd\(y, x\).
--   When x is a finite value and y is ±infinity, the return value is ±infinity.
--   When x is ±infinity and y is ±infinity, the return value is ±infinity.
--   When x is ±infinity and y is ∓infinity, the return value is NaN.
--   When x is ±0 and y is ±0, the return value is ±0.
--   For a finite value x (including ±0), when x = -y, the return value is +0.
--   When either **x** or **y** is **nan**, returns **nan**.
+- \_\_hadd\(x, y\) is equivalent to \_\_hadd\(y, x\).
+- When x is a finite value and y is ±infinity, the return value is ±infinity.
+- When x is ±infinity and y is ±infinity, the return value is ±infinity.
+- When x is ±infinity and y is ∓infinity, the return value is NaN.
+- When x is ±0 and y is ±0, the return value is ±0.
+- For a finite value x (including ±0), when x = -y, the return value is +0.
+- When either **x** or **y** is **nan**, returns **nan**.
 
 ## Constraints
 
@@ -64,7 +64,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -76,7 +76,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

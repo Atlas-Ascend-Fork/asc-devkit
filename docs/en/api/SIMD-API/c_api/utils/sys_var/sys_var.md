@@ -1,6 +1,6 @@
 # System Resources and Variables
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.651736+00:00 pushedAt=2026-11-16T02:10:58.071Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:21:38.057Z pushedAt=2026-12-28T11:33:31.002Z nl=2 -->
 
 - **[asc_get_arch_ver](asc_get_arch_ver.md)**
 - **[asc_get_core_id](asc_get_core_id.md)**
@@ -17,5 +17,5 @@
 - **[asc_get_system_clock](asc_get_system_clock.md)**
 - **[asc_get_vf_len](asc_get_vf_len.md)**
 - **[asc_set_ffts_base_addr](asc_set_ffts_base_addr.md)**
-- **[asc_get_block_idx (Deprecated)](../../deprecated_interface/asc_get_block_idx_deprecated.md)**
-- **[asc_get_block_num (Deprecated)](../../deprecated_interface/asc_get_block_num_deprecated.md)**
+- **[asc_get_block_idx (deprecated)](../../deprecated_interface/asc_get_block_idx_deprecated.md)**
+- **[asc_get_block_num (deprecated)](../../deprecated_interface/asc_get_block_num_deprecated.md)**

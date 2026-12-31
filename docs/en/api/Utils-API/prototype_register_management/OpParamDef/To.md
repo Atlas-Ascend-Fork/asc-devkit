@@ -8,17 +8,17 @@ After this parameter is configured, when the single operator API (aclnnxxx) is c
 
 The specified data type can be passed in either of the following ways:
 
--   Pass datatype directly.
--   Pass the name of an input, indicating that the data type is consistent with the datatype of that input.
+- Pass datatype directly.
+- Pass the name of an input, indicating that the data type is consistent with the datatype of that input.
 
 **This API is supported only in the following scenarios:**
 
--   Developing a single operator invocation application by using the single operator API execution method.
--   Indirectly calling the single operator API (aclnnxxx): the scenario of directly invoking a single operator in the PyTorch framework.
+- Developing a single operator invocation application by using the single operator API execution method.
+- Indirectly calling the single operator API (aclnnxxx): the scenario of directly invoking a single operator in the PyTorch framework.
 
 ## Prototype<a name="zh-cn_topic_0000001759578869_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &To(const ge::DataType type)
 OpParamDef &To(const char *name)
 ```
@@ -61,7 +61,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001759578869_zh-cn_topic_0000001526594958_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 this->Input("x")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
@@ -79,4 +79,3 @@ this->Input("x2")
     .ScalarList()
     .To("x1");
 ```
-

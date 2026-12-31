@@ -1,7 +1,7 @@
 # SIMT Instruction Theoretical Performance Summary
 
 <!-- npu="950" id1 -->
-<!-- md-trans-meta sourceCommit=c4d9e89621eb0ad7815a62e9faf03fd349f772e3 translatedAt=2026-11-17T03:41:59.993Z pushedAt=2026-11-17T09:52:41.772Z nl=2 -->
+<!-- md-trans-meta sourceCommit=82041cdd6a444ad8dcd89f8748b1f10c5cd47f30 translatedAt=2026-12-09T01:10:06.477Z pushedAt=2026-12-28T11:34:26.963Z nl=2 -->
 
 This section summarizes the theoretical performance of SIMT APIs, which applies only to the following models:
 
@@ -21,6 +21,7 @@ The theoretical performance metrics provided in this section are described as fo
 | --- | --- | --- | --- |
 | [asc\_all](../SIMT-API/Warp_functions/Warp_vote_functions/asc_all.md) | int32_t | int32_t | 128 |
 | [asc\_any](../SIMT-API/Warp_functions/Warp_vote_functions/asc_any.md) | int32_t | int32_t | 128 |
+| [asc\_uni](../SIMT-API/Warp_functions/Warp_vote_functions/asc_uni.md) | int32_t | int32_t | 128 |
 | [asc\_ballot](../SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.md) | int32_t | uint32_t | 128 |
 | [asc\_activemask](../SIMT-API/Warp_functions/Warp_vote_functions/asc_activemask.md) | - | uint32_t | 128 |
 
@@ -120,7 +121,6 @@ The theoretical performance metrics provided in this section are described as fo
 | [hceil](../SIMT-API/math_functions/half_type/half_math_functions/hceil.md) | half | half | 64 |
 
 For the hexp and hlog APIs, the data in the table above represents the theoretical performance in non-high-precision mode.
-
 
 #### half Precision Conversion Functions
 

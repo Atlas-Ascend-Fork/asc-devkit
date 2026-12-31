@@ -1,6 +1,6 @@
 # Scatter\(ISASI\)<a name="ZH-CN_TOPIC_0000001862055393"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:52:57.541Z pushedAt=2026-11-18T01:25:30.750Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:33:10.774Z pushedAt=2026-12-28T11:34:27.385Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,7 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-
 <!-- npu="A3,910b" id8 -->
 >[!NOTE]Note
 >
@@ -43,27 +42,27 @@ Scatters the elements in the source operand src into the destination operand dst
 
 ## Prototype<a name="section15660625202219"></a>
 
--   Tensor first n elements computation
+- Tensor first n elements computation
 
     ```cpp
     template <typename T>
     __aicore__ inline void Scatter(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint32_t>& dstOffset, const uint32_t dstBaseAddr, const uint32_t count)
     ```
 
--   Tensor high-dimensional slicing computation
-    -   **mask** bit-by-bit mode
+- Tensor high-dimensional slicing computation
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void Scatter(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint32_t>& dstOffset, const uint32_t dstBaseAddr, const uint64_t mask[], const uint8_t repeatTime, const uint8_t srcRepStride)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void Scatter(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint32_t>& dstOffset, const uint32_t dstBaseAddr, const uint64_t mask[], const uint8_t repeatTime, const uint8_t srcRepStride)
+      ```
 
-    -   **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void Scatter(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint32_t>& dstOffset, const uint32_t dstBaseAddr, const uint64_t mask, const uint8_t repeatTime, const uint8_t srcRepStride)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void Scatter(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint32_t>& dstOffset, const uint32_t dstBaseAddr, const uint64_t mask, const uint8_t repeatTime, const uint8_t srcRepStride)
+      ```
 
 ## Parameters<a name="section1619484392111"></a>
 
@@ -99,12 +98,13 @@ Atlas 200I/500 A2 inference products support the following data types: int8_t, u
 <!-- npu="310p" id11 -->
 Atlas inference products AI Core support the following data types: uint16_t, half, uint32_t, float.
 <!-- end id11 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Scatter_ISASI_res.md#id2 -->
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 - The value requirements for dstOffset are as follows:
   - Offset addresses cannot have the same value. If two or more offsets are duplicated, the behavior is unpredictable. 

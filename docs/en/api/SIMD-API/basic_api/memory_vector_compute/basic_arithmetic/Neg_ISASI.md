@@ -1,6 +1,6 @@
 # Neg\(ISASI\)<a name="ZH-CN_TOPIC_0000002193851733"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:52:49.806Z pushedAt=2026-11-18T01:25:07.036Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:44:38.352Z pushedAt=2026-12-29T08:12:45.982Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,11 +25,12 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Neg_ISASI_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
-The header file path is `"basic_api/kernel_operator_vec_binary_scalar_intf.h"`.
+The header file path is `"basic_api/kernel_operator_vec_unary_intf.h"`.
 
 Neg is a unary vector compute API that negates each element of the input tensor. The formula is as follows:
 
@@ -58,7 +59,7 @@ __aicore__ inline void Neg(const LocalTensor<T>& dst, const LocalTensor<T>& src,
 | src | Input | Source operand.<br>Type: LocalTensor. Supported TPosition values: VECIN, VECCALC, and VECOUT.<br>For address alignment constraints, see [address alignment constraints](../../../general_description_and_constraints.md). |
 | count | Input | Number of elements involved in the calculation. For details about this parameter, see [Continuous Compute](../SIMD_compute/continuous_compute.md). |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id8 -->
 For Ascend 950PR&950DT products, the supported data types are int8_t, int16_t, half, int32_t, float, and int64_t.

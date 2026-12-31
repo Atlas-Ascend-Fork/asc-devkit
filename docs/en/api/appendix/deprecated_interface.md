@@ -1,6 +1,6 @@
 # Deprecated APIs<a name="ZH-CN_TOPIC_0000001724165365"></a>
 
-<!-- md-trans-meta sourceCommit=31a38264724303fd61aceda1dcc05c8407b0c930 translatedAt=2026-11-17T03:11:42.987Z pushedAt=2026-11-17T09:52:41.765Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e8d0054387473e7dac8706b9e89af1a7c4944cdc translatedAt=2026-12-09T01:08:42.972Z pushedAt=2026-12-28T11:34:26.962Z nl=2 -->
 
 ## Basic API
 
@@ -257,7 +257,7 @@
 
     The old prototype has been deprecated. Please use the explicit position parameter overload of [asc_float2int16](../SIMD-API/c_api/reg_compute/reg_convert/asc_float2int16.md).
 
-- [asc_float2int64](../SIMD-API/c_api/deprecated_interface/asc_float2int64_deprecated.md) API (three-parameter prototype that controls the destination operand write position through the API suffix)
+- [asc_float2int64](../SIMD-API/c_api/deprecated_interface/asc_float2int64_deprecated.md) API (three-parameter prototype that uses an API suffix to control the read position of the source operand)
 
     The old prototype has been deprecated. Please use the explicit position parameter overload of [asc_float2int64](../SIMD-API/c_api/reg_compute/reg_convert/asc_float2int64.md).
 
@@ -421,7 +421,11 @@
 
 - [asc_muls](../SIMD-API/c_api/deprecated_interface/asc_muls_deprecated.md) API
 
-    This API is deprecated. Use the explicit position parameter overload of [asc_mul_scalar_float2half_rn](../SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rn.md) instead.
+    This API has been deprecated. Use the explicit position parameter overload of [asc_mul_scalar_float2half_rna](../SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rna.md) to replace it.
+
+- [asc_mul_scalar_float2half_rn (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_mul_scalar_float2half_rn_deprecated.md) API
+
+    All four overloads have been deprecated since CANN 9.3.0 and are planned to be removed after 2027/11/02. Use [asc_mul_scalar_float2half_rna](../SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rna.md) to replace them. The computation behavior remains unchanged and still uses ROUND rounding.
 
 - [asc_exp_sub](../SIMD-API/c_api/deprecated_interface/asc_exp_sub_deprecated.md) API
 
@@ -518,143 +522,143 @@
 
 - [asc_copy_gm2l0a_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l0a_sync_deprecated.md) API
 
-    `asc_copy_gm2l0a_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0a.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l0a_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0a.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l0b_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l0b_sync_deprecated.md) API
 
-    `asc_copy_gm2l0b_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0b.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l0b_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0b.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_align_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_align_sync_deprecated.md) API
 
-    `asc_copy_gm2l1_align_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_align_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_dn2nz_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_dn2nz_sync_deprecated.md) API
 
-    `asc_copy_gm2l1_dn2nz_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_dn2nz_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_nd2nz_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_nd2nz_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_gm2l1_nd2nz_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_nd2nz_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_nd2nz_sync_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_nd2nz_sync_arch_3510_deprecated.md) API
 
-    `asc_copy_gm2l1_nd2nz_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_nd2nz_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_sync_2d_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_sync_2d_arch_3510_deprecated.md) API
 
-    `asc_copy_gm2l1_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_gm2l1_sync()`, `asc_copy_gm2l1_pad1_sync()`, `asc_copy_gm2l1_pad2_sync()`, `asc_copy_gm2l1_pad3_sync()`, `asc_copy_gm2l1_pad4_sync()`, `asc_copy_gm2l1_pad5_sync()`, `asc_copy_gm2l1_pad6_sync()`, `asc_copy_gm2l1_pad7_sync()`, and `asc_copy_gm2l1_pad8_sync()` are deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_sync()`, `asc_copy_gm2l1_pad1_sync()`, `asc_copy_gm2l1_pad2_sync()`, `asc_copy_gm2l1_pad3_sync()`, `asc_copy_gm2l1_pad4_sync()`, `asc_copy_gm2l1_pad5_sync()`, `asc_copy_gm2l1_pad6_sync()`, `asc_copy_gm2l1_pad7_sync()`, and `asc_copy_gm2l1_pad8_sync()` are deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_gm2l1_sync_highdim_split_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_sync_highdim_split_arch_3510_deprecated.md) API
 
-    `asc_copy_gm2l1_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_gm2l1_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l0c2gm_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l0c2gm_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l0c2gm_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l0c2gm_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l0c2l1_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l0c2l1_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l0c2l1_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l0c2l1_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l0c2l1_sync_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l0c2l1_sync_arch_3510_deprecated.md) API
 
-    `asc_copy_l0c2l1_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l0c2l1_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12bt_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12bt_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l12bt_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12bt_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12bt_sync_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12bt_sync_arch_3510_deprecated.md) API
 
-    `asc_copy_l12bt_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12bt_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12fb_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12fb_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l12fb_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12fb_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12fb_sync_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12fb_sync_arch_3510_deprecated.md) API
 
-    `asc_copy_l12fb_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12fb_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12gm_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12gm_sync_deprecated.md) API
 
-    `asc_copy_l12gm_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12gm.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12gm_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12gm.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0a_mx_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0a_mx_sync_deprecated.md) API
 
-    `asc_copy_l12l0a_mx_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0a_mx_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0a_sync_2d_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0a_sync_2d_arch_3510_deprecated.md) API
 
-    `asc_copy_l12l0a_sync()` and `asc_copy_l12l0a_transpose_sync()` are deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0a_sync()` and `asc_copy_l12l0a_transpose_sync()` are deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0a_sync_3d_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0a_sync_3d_arch_3510_deprecated.md) API
 
-    `asc_copy_l12l0a_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0a_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0a_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0a_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l12l0a_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0a_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0a_trans_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0a_trans_sync_deprecated.md) API
 
-    `asc_copy_l12l0a_trans_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_trans.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0a_trans_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_trans.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_mx_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_mx_sync_deprecated.md) API
 
-    `asc_copy_l12l0b_mx_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_mx_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_sparse_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_sparse_sync_deprecated.md) API
 
-    `asc_copy_l12l0b_sparse_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_sparse_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_sync_2d_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_sync_2d_arch_3510_deprecated.md) API
 
-    `asc_copy_l12l0b_sync()` and `asc_copy_l12l0b_transpose_sync()` are deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_sync()` and `asc_copy_l12l0b_transpose_sync()` are deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_sync_3d_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_sync_3d_arch_3510_deprecated.md) API
 
-    `asc_copy_l12l0b_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l12l0b_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_trans_sync_arch_2201 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_trans_sync_arch_2201_deprecated.md) API
 
-    `asc_copy_l12l0b_trans_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_trans_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0b_trans_sync_arch_3510 (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0b_trans_sync_arch_3510_deprecated.md) API
 
-    `asc_copy_l12l0b_trans_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0b_trans_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12l0c_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12l0c_sync_deprecated.md) API
 
-    `asc_copy_l12l0c_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0c.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12l0c_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0c.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_copy_l12ub_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_copy_l12ub_sync_deprecated.md) API
 
-    `asc_copy_l12ub_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12ub.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_copy_l12ub_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12ub.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_fill_l0a_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_fill_l0a_sync_deprecated.md) API
 
-    `asc_fill_l0a_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0a.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_fill_l0a_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0a.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_fill_l0b_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_fill_l0b_sync_deprecated.md) API
 
-    `asc_fill_l0b_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0b.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_fill_l0b_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l0b.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_fill_l1_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_fill_l1_sync_deprecated.md) API
 
-    `asc_fill_l1_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l1.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_fill_l1_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_fill_l1.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 - [asc_load_image_to_cbuf_sync (deprecated)](../SIMD-API/c_api/deprecated_interface/asc_load_image_to_cbuf_sync_deprecated.md) API
 
-    `asc_load_image_to_cbuf_sync()` is deprecated. Please use the [corresponding asynchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_load_image_to_cbuf.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
+    `asc_load_image_to_cbuf_sync()` is deprecated. Please use the [corresponding non-synchronous API](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_load_image_to_cbuf.md) and the [asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md) API as replacements.
 
 ### Vector Data Movement
 

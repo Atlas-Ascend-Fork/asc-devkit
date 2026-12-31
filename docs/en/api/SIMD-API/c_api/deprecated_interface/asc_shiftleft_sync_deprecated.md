@@ -1,6 +1,6 @@
 # asc_shiftleft_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:57:01.199Z pushedAt=2026-11-18T03:12:16.670Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:18:19.838Z pushedAt=2026-12-28T11:33:30.784Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_shiftleft_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_logic/asc_shiftleft.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_shiftleft_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_logic/asc_shiftleft.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Shifts all elements left by distance bits. The calculation formula is as follows:
 $$
@@ -57,7 +57,7 @@ $$
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
 | distance | Input | Source operand (scalar), indicating the number of bits to shift left. |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements involved in the calculation. |
 
 ## Return Value
 
@@ -69,7 +69,7 @@ PIPE_V
 
 ## Constraints
 
-- distance does not support being set to a negative number.
+- distance does not support being set to a negative value.
 - The value of distance cannot exceed the bit width of the src data type.
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).

@@ -8,7 +8,7 @@ Obtains the corresponding Tiling function based on the operator type OpType.
 
 ## Prototype<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 TilingFunc GetTilingFunc(const char *opType) const
 ```
 
@@ -37,7 +37,7 @@ TilingFunc GetTilingFunc(const char *opType) const
 
 Returns the corresponding Tiling function pointer on success; otherwise, returns a null pointer. The Tiling function pointer is defined as follows:
 
-```
+```cpp
 using TilingFunc = uint32_t(*)(gert::TilingContext*);
 ```
 
@@ -47,7 +47,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 context_ascendc::OpTilingRegistry tmpIns;
 bool flag = tmpIns.LoadTilingLibrary("/your/path/to/so_path/liboptiling.so");
 if (flag == false) {
@@ -64,4 +64,3 @@ if (tilingFunc != nullptr) {
 }
 // ...
 ```
-

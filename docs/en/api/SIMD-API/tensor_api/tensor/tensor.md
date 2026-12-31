@@ -1,6 +1,6 @@
 # tensor
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-10-27T04:25:13.234Z pushedAt=2026-10-27T13:03:35.495Z nl=2 -->
+<!-- md-trans-meta sourceCommit=738572a8c12f54eac11ea37d9fe7c272a8821ebf translatedAt=2026-12-09T02:36:00.291Z pushedAt=2026-12-28T11:35:01.040Z nl=2 -->
 
 ## Applicable Products
 
@@ -427,40 +427,45 @@ When constructing a tensor through make_tensor: if it stores global data in Glob
 
 ---
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"
 
 using namespace asc::te;
 
-// gm_addr is the address offset in Global Memory; make_mem_ptr<location::gm, float> marks it as
-// a pointer adapter at GM location with element type float (see make_mem_ptr constraints for address and alignment requirements).
-constexpr uint64_t gm_addr = 128;
+__aicore__ inline void tensor_example(__gm__ float* gm_input, __cbuf__ float* l1_input)
+{
+    // gm_input and l1_input are existing hardware address pointers. Passing location explicitly constructs from the existing pointers.
+    // Pointer adapter for a specified physical position. If only the address offset is available, use
+    // make_mem_ptr<location::gm, float>(offset) instead.
 
-// Example 1: Construct a GM tensor.
-// shape is (128, 128) and stride is (128, 1): row-major contiguous layout, with adjacent elements spaced 1 element apart (unit: number of elements).
-auto gm_layout = make_layout(make_shape(128, 128), make_stride(128, 1));
-auto gm_tensor = make_tensor(make_mem_ptr<location::gm, float>(gm_addr), gm_layout);
+    // Example 1: Construct a GM tensor.
+    // shape is (128, 128) and stride is (128, 1): row-major contiguous layout, with adjacent elements spaced by 1 element (unit: number of elements).
+    auto gm_layout = make_layout(make_shape(128, 128), make_stride(128, 1));
+    auto gm_tensor = make_tensor(make_mem_ptr<location::gm>(gm_input), gm_layout);
 
-auto gm_shape = gm_tensor.shape();        // (128, 128)
-auto gm_stride = gm_tensor.stride();      // (128, 1)
-auto gm_size = gm_tensor.size();          // 16384
-auto gm_cap = gm_tensor.capacity();       // 16384
-gm_tensor.set_l2_cache_hint(cache_mode::normal);
+    auto gm_shape = gm_tensor.shape();        // (128, 128)
+    auto gm_stride = gm_tensor.stride();      // (128, 1)
+    auto gm_size = gm_tensor.size();          // 16384
+    auto gm_cap = gm_tensor.capacity();       // 16384
+    gm_tensor.set_l2_cache_hint(cache_mode::normal);
 
-// Example 2: Access elements by coordinates.
-auto coord = make_coord(5, 10);
-auto value = gm_tensor[coord];
+    // Example 2: Access an element by coordinate.
+    // Access a single element by multi-dimensional coordinates.
+    auto coord = make_coord(5, 10);
+    auto value = gm_tensor[coord];
 
-// Example 3: Obtain a sub-tensor.
-auto sub_tensor = gm_tensor(make_coord(16, 16));
+    // Example 3: Get a sub-tensor.
+    // Starting from the given coordinate, returns a sub-tensor beginning at the current position.
+    auto sub_tensor = gm_tensor(make_coord(16, 16));
 
-// Example 4: Slice by shape.
-auto slice_tensor = gm_tensor.slice(make_coord(0, 0), make_shape(32, 32));
+    // Example 4: Slice by shape.
+    auto slice_tensor = gm_tensor.slice(make_coord(0, 0), make_shape(32, 32));
 
-// Example 5: Construct a local_tensor.
-auto local_layout = make_frame_layout<nz_layout_ptn, layout_trait_default<float>>(32, 32);
-auto local_tensor = make_tensor(make_mem_ptr<location::l1, float>(l1_addr), local_layout);
-auto local_data = local_tensor.data();
+    // Example 5: Construct a local_tensor.
+    auto local_layout = make_frame_layout<nz_layout_ptn, layout_trait_default<float>>(32, 32);
+    auto local_tensor = make_tensor(make_mem_ptr<location::l1>(l1_input), local_layout);
+    auto local_data = local_tensor.data();
+}
 ```

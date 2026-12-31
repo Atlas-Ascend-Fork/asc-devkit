@@ -1,6 +1,6 @@
 # hrint
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T13:31:28.858Z pushedAt=2026-10-26T06:23:22.782Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:48:49.904Z pushedAt=2026-12-28T11:35:01.063Z nl=2 -->
 
 ## Applicable Products
 
@@ -47,7 +47,7 @@ inline bfloat16_t hrint(bfloat16_t x)
 
 ## Return Value
 
-The nearest integer value to the input floating-point number. Special scenarios are described as follows: This API is affected by the global saturation mode. The special values are as follows:
+Returns the nearest integer to the input floating-point value. This API is affected by the global saturation mode. The special values are as follows:
 
 | x Value | Return Value in Non-saturation Mode  | Return Value in Saturation Mode |
 | --- | --- | --- |
@@ -61,11 +61,11 @@ The nearest integer value to the input floating-point number. Special scenarios 
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, the CTRL register cannot be set, so this API executes in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -77,7 +77,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

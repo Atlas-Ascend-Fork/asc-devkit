@@ -1,6 +1,6 @@
 # Rint
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:17:09.524Z pushedAt=2026-11-18T08:54:29.615Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:23:00.661Z pushedAt=2026-12-28T11:34:27.157Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,24 +41,24 @@ Rint\(3.5\) = 4
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <const RintConfig& config = DEFAULT_RINT_CONFIG, typename T>
     __aicore__ inline void Rint(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t count)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <const RintConfig& config = DEFAULT_RINT_CONFIG, typename T>
     __aicore__ inline void Rint(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When temporary space is passed through sharedTmpBuffer, you need to allocate space for the tensor. When the API framework allocates temporary space, you need to reserve the temporary space. The size of the temporary space, BufferSize, is obtained as follows: use the API provided in [GetRintMaxMinTmpSize](GetRintMaxMinTmpSize.md) to obtain the size of the space range that needs to be reserved.
 
@@ -71,7 +71,7 @@ When temporary space is passed through sharedTmpBuffer, you need to allocate spa
 | RintConfig | Rint algorithm configuration. This parameter is optional and is of the RintConfig type. Its definition is shown in the following code, where the parameter meanings are as follows:<br><br>isReuseSource: Whether to allow modification of the source operand. This parameter is reserved. Pass the default value false. |
 | T | Data type of the operands. Supported data types: half and float. |
 
-```
+```cpp
 struct RintConfig {
     bool isReuseSource;
 };
@@ -92,17 +92,17 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
 For the complete example, see [Rint Operator Examples](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/rint).
 
--   Passed through the sharedTmpBuffer input parameter
+- Passed through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
     pipe.InitBuffer(tmpQue, 1, bufferSize); // bufferSize is obtained from the tiling parameter on the host side.
@@ -113,9 +113,9 @@ For the complete example, see [Rint Operator Examples](../../../../../../../exam
     AscendC::Rint<rintConfig, half>(dst, src, sharedTmpBuffer, 512);
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
     pipe.InitBuffer(tmpQue, 1, bufferSize); // bufferSize is obtained from the tiling parameter on the host side.
@@ -127,7 +127,7 @@ For the complete example, see [Rint Operator Examples](../../../../../../../exam
 
 The result is as follows:
 
-```
+```text
 Input data (src): [-1.5, -1.3, -0.9, -0.5, 0.5, 0.9, 1.1, 1.5, 2.2, 2.5, 2.8, 3.2]
 Output data (dst): [-2, -1, -1, 0, 0, 1, 1, 2, 2, 2, 3, 3]
 ```

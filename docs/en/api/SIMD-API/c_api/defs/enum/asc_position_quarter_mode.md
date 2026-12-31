@@ -1,12 +1,12 @@
 # asc_position_quarter_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:12:17.556Z pushedAt=2026-11-18T08:15:34.397Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:55:38.600Z pushedAt=2026-12-28T11:33:30.624Z nl=2 -->
 
-`asc_position_quarter_mode` is used to represent the quarter position of a source or destination operand, for the Reg type conversion interface to select the data position. The corresponding `ASC_DISPERSE_*_QUARTER` constants can be passed directly as interface parameters.
+`asc_position_quarter_mode` indicates the quarter position of the source or destination operand, and is used by the Reg type conversion API to select the data position. The corresponding `ASC_DISPERSE_*_QUARTER` constants can be directly used as API parameters.
 
-The header file path is: `"c_api/defs/enum.h"`.
+The header file path is `"c_api/defs/enum.h"`.
 
-## Specific Definition of the Enum Class
+## Enumeration Class Definition
 
 ```cpp
 enum class asc_position_quarter_mode {
@@ -21,7 +21,7 @@ enum class asc_position_quarter_mode {
 
 **Table 1** Enum value description
 
-| enum value | value | Description | corresponding constant |
+| Enum Value | Value | Description | Corresponding Constant |
 | --- | --- | --- | --- |
 | DISPERSE_FIRST_QUARTER | 0 | Selects the first quarter position. | ASC_DISPERSE_FIRST_QUARTER |
 | DISPERSE_SECOND_QUARTER | 1 | Selects the second quarter position. | ASC_DISPERSE_SECOND_QUARTER |

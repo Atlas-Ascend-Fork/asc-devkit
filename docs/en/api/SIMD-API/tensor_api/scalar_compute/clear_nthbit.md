@@ -1,8 +1,8 @@
 # clear_nthbit
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T03:06:12.246Z pushedAt=2026-11-19T05:54:06.682Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:58:47.181Z pushedAt=2026-12-29T08:12:46.237Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -59,7 +59,7 @@ PIPE_S
 
 - When `bit_index` is greater than 63, the actual bit index to be cleared is calculated as `bit_index % 64`.
 
-## Example
+## Examples
 
 The following example calls the `clear_nthbit` API.
 
@@ -76,5 +76,3 @@ __global__ __vector__ void clear_nthbit_kernel(__gm__ int64_t* output)
     // output[0] is 5.
 }
 ```
-
-

@@ -1,6 +1,6 @@
 # CeilDivision
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T10:12:30.713Z pushedAt=2026-11-13T08:46:49.209Z nl=2 -->
+<!-- md-trans-meta sourceCommit=104e57877e9e195bf88ed768283ac1069a72aab7 translatedAt=2026-12-09T04:04:20.369Z pushedAt=2026-12-28T11:35:01.192Z nl=2 -->
 
 ## Applicable Products
 
@@ -57,7 +57,7 @@ Returns the result of rounding up the division of two integers.
 
 ## Examples
 
-In this example, CeilDivision is used to compute the number of iterations repeatTimes. By rounding up the division of the data count by the amount of data processed per iteration, it ensures that all data, including the tail block, is fully processed.
+In this example, CeilDivision is used to calculate the number of iterations repeatTime. By rounding up the division of the data volume count by the data volume processed per iteration, all data, including the tail block, is fully processed.
 
 ```cpp
 template <typename T>

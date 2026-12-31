@@ -31,7 +31,7 @@ When not in [fine-grained communication](Iterate.md), each call to this API noti
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void Commit(HcclHandle handleId)
 ```
 
@@ -49,14 +49,14 @@ None
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
--   In non-[fine-grained communication](Iterate.md), the number of calls to this API must be consistent with the repeat count of Prepare. In [fine-grained communication](Iterate.md), the number of calls to this API must be consistent with (the total number of steps of the communication task / step size) × the repeat count of Prepare.
--   When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
+- In non-[fine-grained communication](Iterate.md), the number of calls to this API must be consistent with the repeat count of Prepare. In [fine-grained communication](Iterate.md), the number of calls to this API must be consistent with (the total number of steps of the communication task / step size) × the repeat count of Prepare.
+- When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
 
 ## Examples
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData is the structure defined in the corresponding operator header file.
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

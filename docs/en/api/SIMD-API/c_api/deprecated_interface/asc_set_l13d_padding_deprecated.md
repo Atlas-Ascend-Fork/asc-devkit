@@ -1,6 +1,6 @@
 # asc_set_l13d_padding (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:55:42.398Z pushedAt=2026-11-18T03:12:16.668Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:13:53.645Z pushedAt=2026-12-29T08:12:46.148Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 **The `asc_set_l13d_padding` API is deprecated. Use [asc_set_l12l0a_3d_padding](../cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md) instead.**
 
-The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
+Header file path: `"c_api/cube_datamove/cube_datamove.h"`.
 
-Sets the Pad attribute descriptor, which is used to configure the padding value when calling the [asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md) API.
+Sets the Pad attribute description, which is used to configure the padding value when calling the [asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md) API.
 
 ## Prototype
 
@@ -47,9 +47,9 @@ __aicore__ inline void asc_set_l13d_padding(uint16_t config)
 
 **Table 1** Parameter description
 
-|Parameter|Input/Output|Description|
+| Parameter | Input/Output | Description |
 |------------|------------|-----------|
-| config | Input     | The value of the Pad padding value.|
+| config | Input | Pad padding value. |
 
 ## Return Value
 

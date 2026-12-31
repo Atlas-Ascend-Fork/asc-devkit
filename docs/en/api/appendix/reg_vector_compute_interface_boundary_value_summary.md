@@ -1,6 +1,6 @@
 # Reg Vector Computation API Boundary Value Summary<a name="ZH-CN_TOPIC_0000002565891916"></a>
 
-<!-- md-trans-meta sourceCommit=c51e14d6a6af298868c2a79da34632849f9ac5a9 translatedAt=2026-11-17T03:43:39.492Z pushedAt=2026-11-17T09:52:41.783Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a21d6f39e5834bdb658f91239319418748a1bbe translatedAt=2026-12-28T12:14:44.332Z pushedAt=2026-12-29T08:12:45.882Z nl=2 -->
 
 ## Overview<a name="section3674181114910"></a>
 
@@ -20,7 +20,7 @@ Under boundary value input, the Reg vector computation API has two types of outp
 
 > [!NOTE] Note
 >
->- Saturation mode is configured by data type. For the data types affected by each saturation mode (`SaturationMode::FLOAT`, `SaturationMode::INT`, `SaturationMode::CAST`), see [SetSaturationFlag](../SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI.md#data-types). In the table, the "INF/NAN mode" column shows the results when the corresponding saturation mode is not enabled, and the "saturation mode" column shows the results when it is enabled.
+>- Saturation mode is configured by data type. For the data types affected by each saturation mode (`SaturationMode::FLOAT`, `SaturationMode::INT`, `SaturationMode::CAST`), see [SetSaturationFlag](../SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI.md#data-type). In the table, the "INF/NAN mode" column shows the results when the corresponding saturation mode is not enabled, and the "saturation mode" column shows the results when it is enabled.
 >
 >- **In most scenarios, the output results in INF/NAN mode are consistent with the IEEE 754 standard results. If there are inconsistencies, they are noted at the corresponding API.**
 
@@ -49,7 +49,6 @@ Note: In the following table, MAX/MIN correspond to the maximum and minimum valu
 | float | inf | inf | inf |
 | float | -inf | 0.0 | 0.0 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 2** Result description of Ln special value/boundary value input calculation
@@ -72,7 +71,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | inf | inf | inf |
 | float | -inf | nan | nan |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -97,7 +95,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | inf | inf | inf |
 | float | -inf | nan | nan |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 4** Result description of Log2 special value/boundary value input calculation
@@ -120,7 +117,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | inf | inf | inf |
 | float | -inf | nan | nan |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -145,7 +141,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | inf | inf | inf |
 | float | -inf | nan | nan |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 6** Result description of Neg special value/boundary value input calculation
@@ -168,7 +163,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | inf | -inf | -inf |
 | float | -inf | inf | inf |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -193,7 +187,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | inf | inf | inf |
 | float | -inf | inf | inf |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 8** Sqrt special value/boundary value input calculation result description
@@ -216,7 +209,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | inf | inf | inf |
 | float | -inf | nan | nan |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -242,7 +234,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | -inf | 0.0 | 0.0 |
 | int32_t | -2147483648 (MIN) | 0 | 0 |
 | int32_t | 2147483647 (MAX) | 2147483647 | 2147483647 |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -282,7 +273,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | -inf | MAX/inf | -inf | -inf |
 | float | -inf | MIN/-inf | inf | inf |
 | float | -inf | 0.0/-0.0/nan | nan | nan |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -341,7 +331,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | -1 | -1 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | -2 | 2147483647 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 12** Adds special value/boundary value input calculation result description
@@ -399,7 +388,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | -1 | -1 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | -2 | 2147483647 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 13** AddC special value/boundary value input calculation result description
@@ -412,7 +400,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | -2147483648 (MIN) | 0 | 0 |
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | -1 | -1 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | -2 | -2 |
-
 
 **Table 14** Sub special value/boundary value input calculation result description
 
@@ -477,7 +464,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | 2147483647 (MAX) | -2147483648 (MIN) | -1 | 2147483647 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 0 | 0 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 15** SubC special value/boundary value input calculation result description
@@ -491,7 +477,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | 1 | 1 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 0 | 0 |
 | int32_t | 2147483647 (MAX) | -2147483648 (MIN) | -1 | -1 |
-
 
 **Table 16** Mul special value/boundary value input calculation result description
 
@@ -550,7 +535,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | -2147483648 | -2147483648 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 1 | 2147483647 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 17** Mull special value/boundary value input calculation result description
@@ -563,7 +547,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | -2147483648 (MIN) | 0 | 1073741824 |
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | -2147483648 (MIN) | -1073741824 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 1 | 1073741823 |
-
 
 **Table 18** Div special value/boundary value input calculation result description
 
@@ -626,7 +609,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | -inf | 3.4028235e+38 (MAX)/0.0 | -inf | -inf |
 | float | -inf | nan/inf/-inf | nan | nan |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 19** Calculation result description for Max with special value/boundary value input
@@ -678,7 +660,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | 2147483647 | 2147483647 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 2147483647 | 2147483647 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 20** Calculation result description for Min with special value/boundary value input
@@ -729,7 +710,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int16_t | 32767 (MAX) | 32767 (MAX) | 32767 | 32767 |
 | int32_t | -2147483648 (MIN) | -2147483648 (MIN)/2147483647 (MAX) | -2147483648 | -2147483648 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 2147483647 | 2147483647 |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -790,7 +770,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | -2147483648 | -2147483648 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 1 | 2147483647 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 22** Calculation result description for Maxs with special value/boundary value input
@@ -841,7 +820,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | -2147483648 (MIN) | -2147483648 | -2147483648 |
 | int32_t | -2147483648 (MIN) | 2147483647 (MAX) | 2147483647 | 2147483647 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 2147483647 | 2147483647 |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -894,7 +872,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t | -2147483648 (MIN) | -2147483648 (MIN)/2147483647 (MAX) | -2147483648 | -2147483648 |
 | int32_t | 2147483647 (MAX) | 2147483647 (MAX) | 2147483647 | 2147483647 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 24** Calculation result description for special value/boundary value input of LeakyRelu
@@ -937,7 +914,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | -inf | -3.4028235e+38 (MIN)/-inf | inf | inf |
 | float | -inf | 3.4028235e+38 (MAX)/inf | -inf | -inf |
 | float | -inf | 0.0/-0.0/nan | nan | nan |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -1052,7 +1028,6 @@ Note: In the following table, MAX/MIN correspond to the maximum and minimum valu
 | float | nan/arbitrary value<br>+0/+inf<br>+0/-inf<br>-0/+inf<br>-0/-inf | MIN | nan | nan |
 | float | nan/arbitrary value<br>+0/+inf<br>+0/-inf<br>-0/+inf<br>-0/-inf | nan | nan | nan |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 26** Result description of AbsSub special value/boundary value input calculation
@@ -1104,7 +1079,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int64_t | -9223372036854775808 (MIN) | 9223372036854775808 (MAX) | 1 | 1 |
 | int64_t | 9223372036854775808 (MAX) | 9223372036854775808 (MAX) | 0 | 0 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 27** ExpSub special value/boundary value input calculation result description
@@ -1147,7 +1121,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | inf | -inf/0/-0/max/min | 0.0 | 0.0 |
 | float | -inf | inf/-inf/0/-0/max/min | 0.0 | 0.0 |
 | float | -inf | nan | nan | nan |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -1306,7 +1279,6 @@ Note: In the following table, MAX/MIN correspond to the maximum and minimum valu
 | half | -inf/+0<br>-inf/-0<br>-inf/MAX<br>-inf/MIN | nan/+0/-0 | nan | +0.0 |
 | half | nan/arbitrary value | +0/-0/MAX/MIN/nan/+inf/-inf | nan | +0.0 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 29** Calculation result description for special value/boundary value input of MulAddDst
@@ -1366,7 +1338,6 @@ Note: In the following table, MAX/MIN correspond to the maximum and minimum valu
 | half | -inf/-inf | nan/-inf | nan | 0.0 |
 | half | nan/arbitrary value | +0/-0/MAX/MIN/nan/+inf/-inf | nan | 0.0 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 30** Calculation result description for special value/boundary value input of MulsCast
@@ -1397,7 +1368,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float/half | -inf | -inf/MIN | inf | MAX |
 | float/half | -inf | inf/MAX | -inf | MIN |
 | float/half | -inf | 0/-0/nan | nan | 0.0 |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -1496,7 +1466,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t/int32_t | CMPMODE::EQ | -2147483648 (MIN) | -2147483648 (MIN)/2147483647 (MAX) | 1/0 | 1/0 |
 | int32_t/int32_t | CMPMODE::EQ | 2147483647 (MAX) | -2147483648 (MIN)/2147483647 (MAX) | 0/1 | 0/1 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 32** Calculation results for special value/boundary value inputs of Compares
@@ -1592,7 +1561,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | int32_t/int32_t | CMPMODE::EQ | -2147483648 (MIN) | -2147483648 (MIN)/2147483647 (MAX) | 1/0 | 1/0 |
 | int32_t/int32_t | CMPMODE::EQ | 2147483647 (MAX) | -2147483648 (MIN)/2147483647 (MAX) | 0/1 | 0/1 |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 ## Type Conversion
@@ -1601,7 +1569,7 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 
 <a name="table1730814818583"></a>
 
-| Data Type of src/dst | Element Values of scalar | Element Values of dst<br> (INF/NAN Mode) | Element Values of dst<br> (Saturation Mode) |
+| Data Type of src/dst | Element Values of Scalar | Element Values of dst<br> (INF/NAN Mode) | Element Values of dst<br> (Saturation Mode) |
 | --- | --- | --- | --- |
 | half | inf | inf | inf |
 | half | -inf | -inf | -inf |
@@ -1615,13 +1583,12 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | MAX | MAX | MAX |
 | float | MIN | MIN | MIN |
-| bfloat16 | inf | inf | inf |
-| bfloat16 | -inf | -inf | -inf |
-| bfloat16 | 0/-0 | 0.0 | 0.0 |
-| bfloat16 | nan | nan | nan |
-| bfloat16 | MAX | MAX | MAX |
-| bfloat16 | MIN | MIN | MIN |
-
+| bfloat16_t | inf | inf | inf |
+| bfloat16_t | -inf | -inf | -inf |
+| bfloat16_t | 0/-0 | 0.0 | 0.0 |
+| bfloat16_t | nan | nan | nan |
+| bfloat16_t | MAX | MAX | MAX |
+| bfloat16_t | MIN | MIN | MIN |
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -1811,8 +1778,7 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | fp8_e8m0_t/bfloat16_t | MAX | 1.70141e+38 | 1.70141e+38 |
 | fp8_e8m0_t/bfloat16_t | nan | nan | nan |
 
-
-Note: The results in the element values of dst (INF/NAN mode) column that involve floating-point type conversion are consistent with the IEEE 754 theoretical result.
+Note: The results in the value of dst element (INF/NAN mode) column that involve floating-point type conversion are consistent with the IEEE 754 theoretical result.
 
 ## Reduction Computation
 
@@ -1865,7 +1831,6 @@ Note: The results in the element values of dst (INF/NAN mode) column that involv
 | sum | float | inf | inf | inf |
 | sum | float | -inf | -inf | -inf |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 36** Computation results of ReduceDataBlock with special value/boundary value input
@@ -1917,7 +1882,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | sum | float | inf | inf | inf |
 | sum | float | -inf | -inf | -inf |
 
-
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 
 **Table 37** Computation results of PairReduceElem with special value/boundary value input
@@ -1940,7 +1904,6 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | Sum | float | nan | nan | nan |
 | Sum | float | inf | inf | inf |
 | Sum | float | -inf | -inf | -inf |
-
 
 Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
 

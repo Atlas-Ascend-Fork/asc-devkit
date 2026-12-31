@@ -1,6 +1,6 @@
 # SetFixPipeAddr<a name="ZH-CN_TOPIC_0000002090402209"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:16:15.381Z pushedAt=2026-11-18T01:25:06.770Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:32:43.868Z pushedAt=2026-12-28T11:34:27.280Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -29,7 +29,7 @@
 
 ## Description<a name="section618mcpsimp"></a>
 
-During **DataCopy** data movement ([L0C Buffer->GM](../cube_compute_store/Fixpipe_L0CToGM.md)) with in-line quantization, call this API to set the address of the **LocalTensor** for the Elementwise operation.
+After [accompanying quantization](../cube_compute_store/Fixpipe_L0CToGM.md) is performed during DataCopy data movement ([L0C Buffer->GM](../cube_compute_store/Fixpipe_L0CToGM.md)), call this API to set the address of the LocalTensor for the Elementwise operation.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -59,7 +59,7 @@ None
 
 None
 
-## Example<a name="section6461234123118"></a>
+## Examples<a name="section6461234123118"></a>
 
 After DataCopy performs on-the-fly quantized data movement, you can add or subtract a LocalTensor of size mSize \* nSize element by element. The specific LocalTensor address-related parameters need to be set by calling `SetFixPipeAddr`.
 

@@ -1,6 +1,6 @@
 # GetMrgSortResult<a name="ZH-CN_TOPIC_0000001790047014"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:58:42.019Z pushedAt=2026-11-18T01:25:30.755Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:07:18.886Z pushedAt=2026-12-29T08:12:46.014Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,6 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -37,21 +38,21 @@ The header file path is `"basic_api/kernel_operator_proposal_intf.h"`
 
     The preceding description applies to the following models:
 
-    <!-- npu="950" id8 -->
-    - Ascend 950PR&950DT products
-    <!-- end id8 -->
+  <!-- npu="950" id8 -->
+  - Ascend 950PR&950DT products
+  <!-- end id8 -->
 
-    <!-- npu="A3" id9 -->
-    - Atlas A3 products
-    <!-- end id9 -->
+  <!-- npu="A3" id9 -->
+  - Atlas A3 products
+  <!-- end id9 -->
 
-    <!-- npu="910b" id10 -->
-    - Atlas A2 products
-    <!-- end id10 -->
+  <!-- npu="910b" id10 -->
+  - Atlas A2 products
+  <!-- end id10 -->
 
-    <!-- npu="310b" id11 -->
-    - Atlas 200I/500 A2 inference products
-    <!-- end id11 -->
+  <!-- npu="310b" id11 -->
+  - Atlas 200I/500 A2 inference products
+  <!-- end id11 -->
 
 <!-- end id12 -->
 
@@ -86,12 +87,48 @@ __aicore__ inline void GetMrgSortResult(uint16_t &mrgSortList1, uint16_t &mrgSor
 
 ## Constraints<a name="section837496171220"></a>
 
+<!-- npu="950,A3,910b,310b" id14 -->
+For the following product models:
+
+<!-- npu="950" id18 -->
+- Ascend 950PR&950DT products
+<!-- end id18 -->
+<!-- npu="A3" id19 -->
+- Atlas A3 products
+<!-- end id19 -->
+<!-- npu="910b" id20 -->
+- Atlas A2 products
+<!-- end id20 -->
+<!-- npu="310b" id21 -->
+- Atlas 200I/500 A2 inference products
+<!-- end id21 -->
+
 It must be used together with the MrgSort API, and the ifExhaustedSuspension parameter in the MrgSort API must be set to true.
+<!-- end id14 -->
+
+<!-- npu="310p" id15 -->
+For the AI Core of Atlas inference products, this API must be used with the MrgSort4 API, and the MrgSort4Info.ifExhaustedSuspension parameter in the MrgSort4 API must be set to true.
+<!-- end id15 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult_res.md#id2 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
-- Example of use with the [MrgSort instruction](MrgSort.md).
+<!-- npu="950,A3,910b,310b" id16 -->
+- Usage example with the [MrgSort instruction](MrgSort.md), applicable to the following product models:
+
+  <!-- npu="950" id22 -->
+  - Ascend 950PR&950DT products
+  <!-- end id22 -->
+  <!-- npu="A3" id23 -->
+  - Atlas A3 products
+  <!-- end id23 -->
+  <!-- npu="910b" id24 -->
+  - Atlas A2 products
+  <!-- end id24 -->
+  <!-- npu="310b" id25 -->
+  - Atlas 200I/500 A2 inference products
+  <!-- end id25 -->
 
     ```cpp
     
@@ -160,7 +197,10 @@ It must be used together with the MrgSort API, and the ifExhaustedSuspension par
        2.   0.   1.   0.]
     ```
 
-- Example of use with the [MrgSort4 instruction](MrgSort4.md).
+<!-- end id16 -->
+
+<!-- npu="310p" id17 -->
+- For the AI Core of Atlas inference products, the following is a usage example with the [MrgSort4 instruction](MrgSort4.md).
 
     ```cpp
     uint16_t elementLengths[4] = { 0 };
@@ -186,3 +226,4 @@ It must be used together with the MrgSort API, and the ifExhaustedSuspension par
     uint16_t mrgRes4 = 0;
     AscendC::GetMrgSortResult(mrgRes1, mrgRes2, mrgRes3, mrgRes4);
     ```
+<!-- end id17 -->

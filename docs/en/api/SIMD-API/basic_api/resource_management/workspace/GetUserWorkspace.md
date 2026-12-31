@@ -1,6 +1,6 @@
 # GetUserWorkspace<a name="ZH-CN_TOPIC_0000001666932721"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:43:35.058Z pushedAt=2026-11-18T01:25:31.098Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:24:12.834Z pushedAt=2026-12-29T08:12:46.038Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,28 +25,21 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/workspace/GetUserWorkspace_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
-Obtains the pointer to the user workspace. In the kernel launch development mode of the kernel function (**Kernel**), if the HAVE\_WORKSPACE compilation option is not enabled, the framework does not automatically set the system workspace. If high-level APIs that require the system workspace, such as the [Matmul kernel function (Kernel) side API](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md), are used, the kernel function (Kernel) side must set the system workspace through [SetSysWorkSpace](SetSysWorkSpace.md). In this case, the user workspace must be obtained through this API.
+Obtains the pointer to the workspace used by the user. In the direct-call development mode of the kernel function, if the HAVE\_WORKSPACE compilation option is not enabled, the framework does not automatically set the system workspace. If a high-level API that requires the system workspace, such as the [Matmul kernel-side API](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md), is used, the kernel function side must set the system workspace through [SetSysWorkspace](SetSysWorkspace.md). In this case, the user workspace must be obtained through this API.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 __aicore__ inline GM_ADDR GetUserWorkspace(GM_ADDR workspace)
 ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1**  API parameter description
+**Table 1**  API parameters
 
 <a name="table1055216132132"></a>
 <table><thead align="left"><tr id="row105531513121315"><th class="cellrowborder" valign="top" width="16.49%" id="mcps1.2.4.1.1"><p id="p5553171319138"><a name="p5553171319138"></a><a name="p5553171319138"></a>Parameter</p>

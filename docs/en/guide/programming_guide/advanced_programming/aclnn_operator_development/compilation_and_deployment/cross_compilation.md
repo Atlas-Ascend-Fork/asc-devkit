@@ -1,15 +1,15 @@
 # Cross Compilation
 
-<!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-09T10:46:20.907Z pushedAt=2026-11-19T06:32:19.857Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:28:23.026Z pushedAt=2026-12-29T02:20:27.186Z nl=2 -->
 
 This document is extended content that describes how to perform cross compilation on an operator project when the compilation platform architecture differs from the runtime platform architecture (for example, compiling on an x86_64 development machine and then deploying to an aarch64 edge device).
-
 
 ## Overview
 
 After the operator code is implemented, if the compilation platform and runtime platform have the same architecture, directly compile by referring to the [basic process](basic_process.md). If cross compilation is required (the compilation platform architecture differs from the runtime platform architecture), refer to this document.
 
 Typical cross compilation scenarios:
+
 - Compile on an x86_64 development machine and deploy to an aarch64 edge device.
 - Compile on an aarch64 server and deploy to an x86_64 server.
 
@@ -32,37 +32,11 @@ aarch64-linux-gnu-g++ --version
 x86_64-linux-gnu-g++ --version
 ```
 
-## CMakePresets.json Configuration
+## Configuring Cross Compilation
 
-For cross compilation, you need to modify two configuration items in the **CMakePresets.json** file in the operator project directory:
+Cross-compilation requires configuring `ENABLE_CROSS_COMPILE=True` and `CMAKE_CROSS_PLATFORM_COMPILER`; to override the default cross-compilation library path, you can optionally configure `CMAKE_CROSS_LIBRARY_PATH`. It is recommended to pass them via `-D` in the CMake configuration command; alternatively, you can set them in the top-level **CMakeLists.txt** before `find_package(ASC)`. These variables cannot be assigned after ASC has been loaded.
 
-### Enabling Cross Compilation
-
-Set `ENABLE_CROSS_COMPILE` to `True`:
-
-```json
-"ENABLE_CROSS_COMPILE": {
-    "type": "BOOL",
-    "value": "True"
-}
-```
-
-### Specifying the Cross-Compilation Tool Path
-
-Use the `which` command to find the installation path of the cross-compilation tool:
-
-```bash
-which aarch64-linux-gnu-g++
-```
-
-Assuming it is installed in **/usr/bin/**, set `CMAKE_CROSS_PLATFORM_COMPILER` to the installation path of the cross-compilation tool:
-
-```json
-"CMAKE_CROSS_PLATFORM_COMPILER": {
-    "type": "PATH",
-    "value": "/usr/bin/aarch64-linux-gnu-g++"
-}
-```
+Use `which aarch64-linux-gnu-g++` or `which x86_64-linux-gnu-g++` to confirm the path of the cross-compiler for the target platform. If you choose the preset approach, first create `CMakePresets.json` as described in [Compilation Configuration](./basic_process.md#cmake-presets), then add the above variables to `cacheVariables`. The following commands do not depend on the preset file.
 
 ## Performing Cross Compilation
 
@@ -70,7 +44,6 @@ When cross-compiling the kernel binary, the compilation framework must first loa
 
 - First, generate `libcust_opmaster_rt2.0.so` in native mode.
 - Then, pass it to the cross-compilation stage through `HOST_NATIVE_TILING_LIB`.
-
 
 The following uses AddCustom from the quick start as an example to demonstrate generating an x86_64 target operator package on an aarch64 compilation machine:
 
@@ -86,7 +59,7 @@ source /usr/local/Ascend/cann/set_env.sh
 
 VENDOR_NAME=customize
 
-cmake -S . -B build_native_tiling --preset=default \
+cmake -S . -B build_native_tiling \
     -DENABLE_CROSS_COMPILE=False \
     -DCMAKE_INSTALL_PREFIX=${PWD}/build_native_tiling
 
@@ -105,10 +78,10 @@ file ${HOST_NATIVE_TILING_LIB}
 
 **Step 2: Perform cross compilation.**
 
-Ensure that `ENABLE_CROSS_COMPILE` is set to `True` in `CMakePresets.json` and that `CMAKE_CROSS_PLATFORM_COMPILER` points to the cross compiler corresponding to the target platform, and then execute:
+Run the following commands from the project root directory to enable cross-compilation via `-D` and specify the compiler for the target platform. Steps 1 and 2 use their own build directories to avoid mixing caches:
 
 ```bash
-cmake -S . -B build_out --preset=default \
+cmake -S . -B build_out \
     -DENABLE_CROSS_COMPILE=True \
     -DCMAKE_CROSS_PLATFORM_COMPILER=/usr/bin/x86_64-linux-gnu-g++ \
     -DHOST_NATIVE_TILING_LIB=${HOST_NATIVE_TILING_LIB} \

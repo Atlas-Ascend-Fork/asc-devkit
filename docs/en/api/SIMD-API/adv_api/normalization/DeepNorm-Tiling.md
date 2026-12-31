@@ -1,6 +1,6 @@
 # DeepNorm Tiling
 
-<!-- md-trans-meta sourceCommit=aa6d602ebc3dbc8f7b50f91dc72aceefdfa67b49 translatedAt=2026-11-10T06:31:55.946Z pushedAt=2026-11-18T11:07:26.798Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:34:05.124Z pushedAt=2026-12-28T11:34:27.180Z nl=2 -->
 
 ## Description
 
@@ -8,18 +8,18 @@ Ascend C provides the DeepNorm Tiling API, which helps you obtain the Tiling par
 
 Obtaining tiling parameters involves the following two steps:
 
-1.  Use **GetDeepNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for DeepNorm API computation.
+1. Use **GetDeepNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for DeepNorm API computation.
 
     The DeepNorm API computation on the kernel-side requires you to reserve/allocate temporary space. **GetDeepNormMaxMinTmpSize** is used on the host side to obtain the maximum and minimum temporary space sizes to reserve/allocate. Based on this range, you can select an appropriate space size and pass it to the kernel-side as a Tiling parameter.
 
-    -   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
-    -   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+   - To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+   - Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
-2.  Use **GetDeepNormTilingInfo** to obtain the Tiling parameters required by the DeepNorm kernel-side API.
+2. Obtain the tiling parameters required by the DeepNorm kernel-side API through **GetDeepNormTilingInfo**.
 
     The DeepNormTiling structure is defined as follows. You do not need to focus on the specific information of this Tiling structure. You only need to pass it to the kernel-side and then to the DeepNorm high-level API for direct use.
 
-    ```
+    ```cpp
     struct DeepNormTiling {
         uint32_t bLength = 0;
         uint32_t sLength = 0;
@@ -52,15 +52,15 @@ Obtaining tiling parameters involves the following two steps:
 
 ## Prototype
 
-```
+```cpp
 bool GetDeepNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, optiling::DeepNormTiling& tiling)
 ```
 
-```
+```cpp
 bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isBasicBlock, AscendC::tiling::DeepNormTiling& tiling)
 ```
 
@@ -91,8 +91,8 @@ bool GetDeepNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::
 
 ## Return Value
 
--   GetDeepNormMaxMinTmpSize returns true or false. true indicates that the maximum and minimum temporary space sizes required for the internal computation of the DeepNorm API are obtained successfully; false indicates a failure.
--   GetDeepNormTilingInfo returns true or false. true indicates that all Tiling parameter values of DeepNorm are obtained successfully; false indicates a failure.
+- GetDeepNormMaxMinTmpSize returns true or false. true indicates that the maximum and minimum temporary space sizes required for the internal computation of the DeepNorm API are obtained successfully; false indicates a failure.
+- GetDeepNormTilingInfo returns true or false. true indicates that all Tiling parameter values of DeepNorm are obtained successfully; false indicates a failure.
 
 ## Constraints
 
@@ -100,9 +100,9 @@ None
 
 ## Examples
 
-1.  Add the DeepNorm Tiling structure parameters to the TilingData structure as a field of the TilingData structure.
+1. Add the DeepNorm Tiling structure parameters to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // Add a tiling field for the total amount of computation data.
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // Add a tiling field for the number of computation data blocks on each core.
@@ -112,9 +112,9 @@ None
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the **GetDeepNormMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the DeepNorm API to complete computation. Set an appropriate space size within this range based on the actual memory usage, and then obtain the Tiling parameters required by the DeepNorm kernel-side API based on the input shape, the remaining space available for computation, and other information.
+2. In the Tiling implementation function, first call the **GetDeepNormMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the DeepNorm API to complete computation. Set an appropriate space size within this range based on the actual memory usage, and then obtain the Tiling parameters required by the DeepNorm kernel-side API based on the input shape, the remaining space available for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -149,9 +149,9 @@ None
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain TilingData, and then pass the DeepNorm Tiling information in TilingData to the DeepNorm API for computation. For the complete kernel-side sample, see [DeepNorm](DeepNorm.md).
+3. On the corresponding kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain TilingData, and then pass the DeepNorm Tiling information in TilingData to the DeepNorm API for computation. For the complete kernel-side sample, see [DeepNorm](DeepNorm.md).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void deepnorm_custom(
         GM_ADDR inputX, GM_ADDR inputGx, GM_ADDR beta, GM_ADDR gamma, GM_ADDR output, GM_ADDR outputMean,
         GM_ADDR outputVariance, GM_ADDR tiling)

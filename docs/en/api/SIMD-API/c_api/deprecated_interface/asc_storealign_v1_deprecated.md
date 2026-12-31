@@ -1,6 +1,6 @@
 # asc_storealign_pack_v2 (No Offset, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:01:17.430Z pushedAt=2026-11-18T03:12:16.678Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:19:31.170Z pushedAt=2026-12-28T11:33:30.787Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-**This API is deprecated. Use [asc_storealign_pack_quarter](../reg_compute/store/asc_storealign_pack_quarter.md) to implement this function instead.**
+**This API is deprecated. Use [asc_storealign_pack_quarter](../reg_compute/store/asc_storealign_pack_quarter.md) to implement this function.**
 
-Compresses and moves the low 8 bits of the valid 32-bit elements indicated by `mask` in the vector data register to the Unified Buffer (UB). This API does not pass in an offset, and the user needs to update the destination operand address.
+Moves the low 8 bits of the valid 32-bit elements indicated by `mask` in the vector data register out to the Unified Buffer (UB) in a compressed manner. This API does not pass in an offset, and you need to update the destination operand address by yourself.
 
 ## Prototype
 
@@ -50,9 +50,9 @@ __simd_callee__ inline void asc_storealign_pack_v2(__ubuf__ float* dst_align32b,
 | --- | --- | --- |
 | dst_align32b | Output | Start address of the destination operand, which must be 32-byte aligned. |
 | src | Input | Source operand (vector data register). Supported data types are `int32_t`, `uint32_t`, and `float`. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the move. When the corresponding bit is 1, the element participates in the move; when it is 0, the element does not participate. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the move-out. A value of 1 at the corresponding position indicates that the element participates in the move-out, and 0 indicates that it does not. |
 
-For details about the vector data register and mask register, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and mask register, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -65,7 +65,7 @@ PIPE_V
 ## Constraints
 
 - The start address of `dst_align32b` must be 32-byte aligned.
-- `mask` must be pre-assigned via the mask setting interface before being passed in.
+- `mask` must be assigned a value in advance through the mask setting API before being passed in.
 
 ## Examples
 

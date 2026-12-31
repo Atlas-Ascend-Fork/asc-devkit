@@ -1,6 +1,6 @@
 # asc_loadalign_downsample_postupdate
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.364595+00:00 pushedAt=2026-11-16T02:10:55.510Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:34:41.668Z pushedAt=2026-12-28T11:33:30.813Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,37 +28,37 @@
 
 ## Description
 
-The header file path is `"c_api/reg_compute/load/loadalign.h"`.
+The header file path is: `"c_api/reg_compute/load/loadalign.h"`.
 
-Reads contiguous data from a 32-byte-aligned start address in the Unified Buffer (UB) and performs 2x downsampling. The API uses Post Update mode and automatically updates the source address pointer after the load is complete.
+Reads consecutive data from a 32-byte-aligned start address in the Unified Buffer (UB) and performs 2x downsampling. The API uses the Post Update mode and automatically updates the source address pointer after the move is complete.
 
-- When `dst` is a vector data register, this API reads 2×VL (512 bytes) of data, retains the even-indexed elements, and writes VL bytes of data.
-- When `dst` is a mask register, this API reads VL/4 (64 bytes) of data, retains the even-indexed bits, and writes VL/8 bytes of data.
+- When `dst` is a vector data register, it reads 2×VL (512 bytes) of length data, reserves even-index elements, and writes VL length data.
+- When `dst` is a mask register, it reads VL/4 (64 bytes) of length data, reserves even-index bits, and writes VL/8 length data.
 
-**Figure 1** Downsampling load to a mask register
+**Figure 1** Downsampling load into mask register
 
 ![](../../../../figures/capi_loadalign_mask_downsample.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Load into a vector data register.
+// Load into vector data register.
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_<dtype>& dst,
                                                                 __ubuf__ <dtype>*& src,
                                                                 int32_t offset)
-// Load into a mask register.
+// Load into mask register.
 __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_bool& dst,
                                                                 __ubuf__ uint32_t*& src,
                                                                 int32_t offset)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, or `bfloat16_t`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`. When `dtype` is `int4b_t`, the actual type of dst is `vector_int4x2_t`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: int16_t type.
@@ -69,15 +69,15 @@ __simd_callee__ inline void asc_loadalign_downsample_postupdate(vector_int16_t& 
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination vector data register or mask register.<br>&bull; When `dst` is a vector data register, the dtype must be the same as `src`, and VL bytes of data are loaded.<br>&bull; When `dst` is a mask register, VL/8 bytes of data are loaded. |
-| src | Input/output | Source UB address. The actual read address must be aligned to 32 bytes. |
-| offset | Input | Post Update stride. The API updates `src` after completing the load from the current `src` address.<br>&bull; When `dst` is a vector data register, the unit is the number of elements, and `src` increases by `offset × sizeof(dtype)` bytes.<br>&bull; When `dst` is a mask register, the unit is bytes, and `src` increases by `offset` bytes. |
+| dst | Output | Destination vector data register or mask register.<br>&bull; When `dst` is a vector data register, dtype must be consistent with `src`, and VL length data is loaded.<br>&bull; When `dst` is a mask register, VL/8 length data is loaded. |
+| src | Input/Output | Source UB address. The actual read address must be aligned by 32 bytes. |
+| offset | Input | Post Update step. The API updates `src` after completing the load from the current `src` address.<br>&bull; When `dst` is a vector data register, the unit is the number of elements, and `src` increases by `offset × sizeof(dtype)` bytes.<br>&bull; When `dst` is a mask register, the unit is bytes, and `src` increases by `offset` bytes. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -87,17 +87,17 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The current actual read address and the next actual read address after the Post Update must be 32-byte aligned, and the actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The UB address after applying the offset must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The current actual read address and the next actual read address after the Post Update must be aligned by 32 bytes, and the actual read range must be within the UB address space without exceeding the boundary; otherwise an error is reported.
+- The UB capacity upper limit is 256KB. The available capacity varies with compilation options and programming scenarios (6KB SIMD VF stack + 2KB Ascend C reserved by default, leaving 248KB available; in SIMD+SIMT mixed programming, 32KB to 128KB is further allocated as Data Cache, further reducing the available capacity). The UB address offset must not exceed the actual available capacity; otherwise an error is reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -120,19 +120,19 @@ constexpr uint32_t OUTPUT_ELEMENTS = 517;
 constexpr uint32_t INPUT_BYTES = INPUT_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up by the single-round processing capability to ensure that tail blocks of non-integral register length are also processed.
 constexpr uint32_t REPEAT_COUNT = AscendC::Std::ceil_div(OUTPUT_ELEMENTS, ELEMENTS_PER_REGISTER);
 constexpr uint32_t OUTPUT_STORAGE_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t INPUT_STORAGE_ELEMENTS = REPEAT_COUNT * 512;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = OUTPUT_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadalign_downsample_postupdate_vf(__ubuf__ uint8_t* output,
                                                               __ubuf__ uint8_t* input,
                                                               uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Reserve the remaining valid element count for updating the mask to process the tail block.
     uint32_t remaining_length = OUTPUT_ELEMENTS;
     vector_uint8_t dst_reg;
     __ubuf__ uint8_t* src = input;

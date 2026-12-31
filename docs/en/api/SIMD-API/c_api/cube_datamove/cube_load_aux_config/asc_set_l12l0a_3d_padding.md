@@ -1,6 +1,6 @@
 # asc_set_l12l0a_3d_padding
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:34:16.700Z pushedAt=2026-11-18T08:15:34.334Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:53:59.027Z pushedAt=2026-12-29T08:12:46.104Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Used to set the padding value used by the transfer instruction for 3D-format fractal cube transfer (im2col expansion) when calling [asc_copy_l12l0a (NPU architecture version 3510, 3D cube transfer)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md). When the `f_matrix_ctrl` parameter in the `asc_copy_l12l0a` interface is set to `false`, the 3D-format fractal cube transfer (im2col expansion) scenario uses the value set by this interface as the padding value.
+Used to set the padding value used by the 3D-format fractal cube transfer (im2col expansion) instruction when calling [asc_copy_l12l0a (NPU architecture version 3510, 3D cube transfer)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md). When the `f_matrix_ctrl` parameter in the `asc_copy_l12l0a` API is set to `false`, the 3D-format fractal cube transfer (im2col expansion) scenario uses the value set by this API as the padding value.
 
-This interface is a configuration interface related to 3D-format cube load-in and takes effect only on the AIC.
+This API is a configuration API related to 3D-format cube load, and it takes effect only on the AIC.
 
 ## Prototype
 
@@ -41,11 +41,11 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(<dtype> padding_value)
 __aicore__ inline void asc_set_l12l0a_3d_padding(uint64_t config)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The values of `dtype` are: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+The value of `dtype` is one of the following: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: Configure the padding value of the half type.
@@ -58,8 +58,8 @@ __aicore__ inline void asc_set_l12l0a_3d_padding(half padding_value)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| padding_value | Input | The padding value used during the transfer. |
-| config | Input | The configuration register for the padding value used during the transfer.<br>&nbsp;&nbsp;&bull; If the padding value type is b32, the value represented by `[0:31]` is used as the padding value; if the padding value type is b16, the value represented by `[0:15]` is used as the padding value; if the padding value type is b8, `[15:8]` and `[7:0]` are required to have the same value, and the value represented by `[7:0]` is used as the padding value; if the padding value type is b4, `[15:12]`, `[11:8]`, `[7:4]`, and `[3:0]` are required to have the same value, and the value represented by `[3:0]` is used as the padding value;<br>&nbsp;&nbsp;&bull; For `[32:63]`, set the unused bits to `0`. |
+| padding_value | Input | Padding value used during transfer. |
+| config | Input | Padding value configuration register used during transfer.<br>&nbsp;&nbsp;&bull; If the padding value type is b32, the value represented by `[0:31]` is used as the padding value; if the padding value type is b16, the value represented by `[0:15]` is used as the padding value; if the padding value type is b8, `[15:8]` and `[7:0]` must have the same value, and the value represented by `[7:0]` is used as the padding value; if the padding value type is b4, `[15:12]`, `[11:8]`, `[7:4]`, and `[3:0]` must have the same value, and the value represented by `[3:0]` is used as the padding value;<br>&nbsp;&nbsp;&bull; Set the unused bits `[32:63]` to `0`. |
 
 ## Return Value
 
@@ -71,15 +71,15 @@ PIPE_S
 
 ## Constraints
 
-- If this interface is not called on the AIC, it returns directly.
-- The register used by the underlying implementation of this interface is the same register as that of [asc_set_gm2l1_padding](asc_set_gm2l1_padding.md). Therefore, the value set here is also the padding value used during the transfer of [asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional split data transfer)](../cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md).
+- If this API is not called on the AIC, it returns directly.
+- The register used by this API at the underlying layer is the same register as that used by [asc_set_gm2l1_padding](asc_set_gm2l1_padding.md). Therefore, the value set by this API is also the padding value used during transfer by [asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional split data movement)](../cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md).
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main

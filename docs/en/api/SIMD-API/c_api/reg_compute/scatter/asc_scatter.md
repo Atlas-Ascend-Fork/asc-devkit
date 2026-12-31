@@ -1,6 +1,6 @@
 # asc_scatter
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.280237+00:00 pushedAt=2026-11-16T02:10:57.144Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:56:16.817Z pushedAt=2026-12-28T11:33:30.941Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/reg_compute/scatter/ub_scatter.h"`.
 
-Scatters elements from the source vector data register to the Unified Buffer (UB) according to the index values in the index register. `mask` indicates the elements that participate in the scatter. Source elements with a mask of 1 are written to the corresponding index positions in `dst`, and source elements with a mask of 0 are not written to the destination address, preserving the original data at the destination address. The data format and content remain unchanged during the transfer.
+Scatters the elements in the source vector data register to the Unified Buffer (UB) according to the index values in the index register. `mask` indicates the elements that participate in the move. A source element with a mask bit of 1 is written to the corresponding index position in `dst`, while a source element with a mask bit of 0 is not written to the destination address, and the original data at the destination address is preserved. The data format and content remain unchanged during the move.
 
 The scatter process is shown in the following figure.
 
@@ -38,19 +38,19 @@ The scatter process is shown in the following figure.
 
 ![](../../../../figures/reg_scatter.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Placeholder form.
+// Placeholder form
 __simd_callee__ inline void asc_scatter(__ubuf__ <dtype>* dst,
                                         vector_<dtype> src,
                                         vector_<index_dtype> index,
                                         vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types for dtype
 
 **Table 1** Correspondence between dtype and index_dtype
 
@@ -66,7 +66,7 @@ __simd_callee__ inline void asc_scatter(__ubuf__ <dtype>* dst,
 | `uint32_t` | `uint32_t` |
 | `float` | `uint32_t` |
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_scatter(__ubuf__ int8_t* dst,
@@ -81,12 +81,12 @@ __simd_callee__ inline void asc_scatter(__ubuf__ int8_t* dst,
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Start address of the destination operand in UB. The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
-| src | Input | Source operand (vector data register). The data type must be consistent with the data type pointed to by `dst`. |
+| dst | Output | Start address of the destination operand in the UB, of type `__ubuf__ <dtype>*`. The start address must be 32-byte aligned. |
+| src | Input | Source operand (vector data register). Its data type must be consistent with the data type pointed to by `dst`. |
 | index | Input | Data index (vector data register), in elements. |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the transfer. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation, preserving the original data at the destination address. |
+| mask | Input | Source operand mask (mask register), indicating which elements participate in the move during computation. A bit of 1 indicates participation in computation, and a bit of 0 indicates no participation, in which case the original data at the destination address is preserved. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -96,25 +96,25 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
 - The source operand and index are vector data registers, and the destination operand is a UB address.
 - The start address of `dst` must be 32-byte aligned.
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD and SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The actual write address after `index` indexing must not exceed the actual available capacity.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- The UB capacity is capped at 256 KB. The capacity available to you varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are reserved, leaving 248 KB available; in mixed SIMD and SIMT programming, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity). The actual write address after `index` indexing must not exceed the actual available capacity.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Scatter Constraints
 
-- Source elements whose `mask` bit is 0 do not participate in the data movement, and the original data at their corresponding destination addresses remains unchanged.
-- When `dst` is of the `int8_t` or `uint8_t` data type, only the even-position elements in the source operand are valid. That is, the elements at positions 0, 2, 4, ..., 252, 254 in `src` are scattered and stored to the destination operand.
-- The valid index values in `index` must be unique. If duplicate valid index values exist, the system retains only the data corresponding to one of the index values and ignores the rest, and it cannot be determined which data is retained.
-- The actual write address after indexing by `index` must fall within the valid UB address range.
+- A source element with a `mask` bit of 0 does not participate in the move, and the original data at its corresponding destination address remains unchanged.
+- When `dst` is of the `int8_t` or `uint8_t` data type, only the elements at even positions in the source operand are valid. That is, the elements at positions 0, 2, 4, ..., 252, 254 in `src` are scattered to the destination operand.
+- The valid index values in `index` must be unique. If duplicate valid index values exist, the system preserves only the data corresponding to one of the index values and ignores the rest, and it is impossible to determine which data is preserved.
+- The actual write address after `index` indexing must fall within the valid UB address range.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -142,7 +142,7 @@ constexpr uint32_t INPUT_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 
 constexpr uint32_t DATA_BYTES = INPUT_BYTES;
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly, used to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 __simd_vf__ inline void scatter_vf(__ubuf__ uint16_t* output,
                                     __ubuf__ uint16_t* input,
@@ -153,7 +153,7 @@ __simd_vf__ inline void scatter_vf(__ubuf__ uint16_t* output,
     asc_loadalign(src, input);
     asc_loadalign(index, indices);
     for (uint32_t repeat = 0; repeat < REPEAT_TIMES; ++repeat) {
-        // Reset the count each time the input is traversed again. asc_update_mask_b16 automatically updates it in the inner loop.
+        // Reset the count each time the input is traversed. The inner loop is automatically updated by asc_update_mask_b16.
         uint32_t remaining_length = ELEMENT_COUNT;
         for (uint16_t i = 0; i < repeat_time; ++i) {
             const uint32_t offset = i * one_repeat_size;

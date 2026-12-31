@@ -1,6 +1,6 @@
 # asc_copy_l12ub
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:18:08.867Z pushedAt=2026-11-18T08:15:34.306Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:26:19.163Z pushedAt=2026-12-28T11:33:30.576Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Copies data from L1 Buffer to Unified Buffer (UB), implementing contiguous and non-contiguous copies based on the number of data blocks, the length of a single data block, and the source/destination gaps. The format and content remain unchanged during the data copy.
+Copies data from the L1 Buffer to the Unified Buffer (UB), implementing contiguous and non-contiguous copy based on the number of data blocks, the length of each data block, and the source/destination intervals. The format and content of the data remain unchanged during the copy.
 
-This API takes effect only when executed on the AIC.
+This API is effective only when executed on the AIC.
 
 ## Prototype
 
@@ -46,13 +46,13 @@ __aicore__ inline void asc_copy_l12ub(__ubuf__ void* dst_addr, __cbuf__ void* sr
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst_addr | Output | Destination operand, stored in UB. The destination address must be 32-byte aligned. |
-| src_addr | Input | Source operand, stored in L1 Buffer. The source address must be 32-byte aligned. |
+| dst_addr | Output | Destination operand, stored in the UB. The destination address must be 32-byte aligned. |
+| src_addr | Input | Source operand, stored in the L1 Buffer. The source address must be 32-byte aligned. |
 | sub_blockid | Input | Selects the destination Vector Core.<br>&nbsp;&nbsp;&bull; `0`: AIV0;<br>&nbsp;&nbsp;&bull; `1`: AIV1. |
 | burst_count | Input | Number of contiguous data blocks to be copied. Value range [1, 4095]. |
 | burst_len | Input | Length of each contiguous data block, in units of 32 bytes. Value range [1, 65535]. |
-| src_gap | Input | Gap between two adjacent copies of the source operand (L1 Buffer), in units of 32 bytes, from the end position of the previous copy to the start position of the next copy. Value range [0, 65535]. |
-| dst_gap | Input | Gap between two adjacent copies of the destination operand (UB Buffer), in units of 32 bytes, from the end position of the previous copy to the start position of the next copy. Value range [0, 65535]. |
+| src_gap | Input | Interval between two adjacent copies of the source operand (L1 Buffer), in units of 32 bytes, from the end position of the previous copy to the start position of the next copy. Value range [0, 65535]. |
+| dst_gap | Input | Interval between two adjacent copies of the destination operand (UB Buffer), in units of 32 bytes, from the end position of the previous copy to the start position of the next copy. Value range [0, 65535]. |
 
 ## Return Value
 
@@ -64,22 +64,22 @@ PIPE_MTE1
 
 ## Constraints
 
-- If this API is not called on the AIC, it returns directly.
-- The start address of dst_addr must be 32-byte aligned (UB alignment requirement); otherwise, the copy will be abnormal.
-- The start address of src_addr must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, the copy will be abnormal.
-- If this instruction has data dependencies with other instructions, insert [synchronization instructions](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
-- L1 Buffer capacity limit: The total L1 Buffer capacity is 512 KB. The sum of the src offset and the transfer size must not exceed the L1 Buffer capacity; otherwise, a read overflow exception is triggered.
-- UB capacity limit: The total UB capacity is 256 KB. After reserving 6 KB SIMD VF stack and 2 KB Ascend C reserved space by default, 248 KB is available. When SIMD+SIMT are mixed, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity. The sum of the dst offset and the transfer size must not exceed the actual available capacity; otherwise, a write overflow exception is triggered.
-- The values of `burst_count`, `burst_len`, `src_gap`, and `dst_gap` must satisfy the value ranges in the parameter description; otherwise, the transfer result may not meet expectations.
+- When this API is not called on the AIC, it returns directly.
+- The start address of dst_addr must be 32-byte aligned (UB alignment requirement); otherwise, a copy exception will occur.
+- The start address of src_addr must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, a copy exception will occur.
+- If this instruction has data dependencies with other instructions, insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
+- L1 Buffer capacity upper limit: The total capacity of the L1 Buffer is 512 KB. The sum of the src offset and the copy size must not exceed the L1 Buffer capacity; otherwise, a read overflow exception is triggered.
+- UB capacity upper limit: The total capacity of the UB is 256 KB. After reserving 6 KB for the SIMD VF stack and 2 KB for Ascend C reserved space by default, 248 KB is available. When SIMD and SIMT are mixed, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity. The sum of the dst offset and the copy size must not exceed the actual available capacity; otherwise, a write overflow exception is triggered.
+- The values of `burst_count`, `burst_len`, `src_gap`, and `dst_gap` must satisfy the value ranges in the parameter description; otherwise, the copy result will not meet expectations.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, it can be compiled and run via the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-This example uses `M=N=K=128`, moves 128×128 `uint8_t` elements from GM into the L1 Buffer, then transfers them to the UB through this interface and sends them back to GM, and compares them with the input on the Host side.
+This example uses `M=N=K=128`, copies 128×128 `uint8_t` elements from the GM to the L1 Buffer, then copies them to the UB via this API and transfers them back to the GM, and compares them with the input on the Host side.
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main

@@ -1,6 +1,6 @@
 # BesselI0
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:31:01.911Z pushedAt=2026-11-18T11:07:26.773Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:29:09.159Z pushedAt=2026-12-28T11:34:27.054Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: not supported
-<!-- end id2 -->
 
 ## Description
 
@@ -43,34 +37,34 @@ I0(x) = Σ_{k=0}^{+∞} (1 / (k!)^2) * (x/2)^{2k}
 ## Prototype
 
 - Pass temporary space through the sharedTmpBuffer input parameter.
-    - All or part of the source operand Tensor participates in the computation
+  - All or part of the source operand Tensor participates in the computation
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
-    - The entire source operand Tensor participates in the computation
+  - The entire source operand Tensor participates in the computation
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
 - The API framework allocates temporary space.
-    - All or part of the source operand Tensor participates in the computation
+  - All or part of the source operand Tensor participates in the computation
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+      ```
 
-    - The entire source operand Tensor participates in the computation
+  - The entire source operand Tensor participates in the computation
 
-        ```cpp
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void BesselI0(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
+      ```
 
 This API does not require temporary space for computation. In the overload that passes temporary space through the sharedTmpBuffer input parameter, sharedTmpBuffer can be any valid `LocalTensor<uint8_t>`. For the method of obtaining the temporary space size BufferSize, see [GetBesselI0MaxMinTmpSize](GetBesselI0MaxMinTmpSize.md).
 
@@ -101,7 +95,7 @@ None
 - Before using this API, include the header file. The header file path is `adv_api/experimental/bessel_i0.h`.
 - Add the compilation option `-DCANN_ASC_USE_EXPERIMENTAL` to enable the experimental feature before use.
 - **Overlapping between the source operand and destination operand addresses is not supported.**
-- For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 

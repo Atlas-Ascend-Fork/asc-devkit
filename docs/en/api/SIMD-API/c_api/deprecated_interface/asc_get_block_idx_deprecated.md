@@ -1,6 +1,6 @@
 # asc_get_block_idx (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:20:28.220Z pushedAt=2026-11-18T03:12:16.515Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:10:07.300Z pushedAt=2026-12-29T08:12:46.139Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,22 +28,22 @@
 
 ## Description
 
-The header file path is: `"c_api/utils/sys_var.h"`.
+The header file path is `"c_api/utils/sys_var.h"`.
 
-**This API is deprecated. Use the [built-in variable block_idx](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) in combination with [asc_get_sub_block_num](../utils/sys_var/asc_get_sub_block_num.md) and [asc_get_sub_block_id](../utils/sys_var/asc_get_sub_block_id.md) instead.**
+**This API is deprecated. Use the [built-in variable block_idx](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) in combination with the [asc_get_sub_block_num](../utils/sys_var/asc_get_sub_block_num.md) and [asc_get_sub_block_id](../utils/sys_var/asc_get_sub_block_id.md) APIs as a replacement.**
 
-Obtains the index of the current running core (logical core). When replacing it, calculate based on the logical position:
+Obtains the index of the current running core (logical core). For the replacement, the index is computed based on the logical position:
 
 ```cpp
-int64_t blockIdx = block_idx * asc_get_sub_block_num() + asc_get_sub_block_id();  // Replaces asc_get_block_idx()
+int64_t blockIdx = block_idx * asc_get_sub_block_num() + asc_get_sub_block_id();  // Replacement for asc_get_block_idx().
 __gm__ float* xGm = x + blockIdx * blockLength;
 ```
 
-### Migration Guide
+### Migration Description
 
-- In non-Mix scenarios, you can directly use the built-in variable `block_idx`, whose value equals the return value of `asc_get_block_idx()`.
-- In Mix scenarios (using the `__mix__` function execution space qualifier), the built-in variable `block_idx` only identifies the position of the current combination in the entire grid. The logical core index must be calculated together with sub-block information: `logic_idx = block_idx * sub_block_num + sub_block_id`, that is, `block_idx * asc_get_sub_block_num() + asc_get_sub_block_id()`. The value of this expression is consistent with the return value of the original API.
-- Before use, refer to [Built-in Variable Description](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) to confirm the applicable scenarios.
+- In non-Mix scenarios, the built-in variable `block_idx` can be used directly, and its value equals the return value of `asc_get_block_idx()`.
+- In Mix scenarios (where the `__mix__` function is used to execute the space qualifier), the built-in variable `block_idx` only identifies the position of the current combination in the entire grid. The logical core index must be computed in combination with the sub-block information: `logic_idx = block_idx * sub_block_num + sub_block_idx`, that is, `block_idx * asc_get_sub_block_num() + asc_get_sub_block_id()`. The value of this expression is the same as the return value of the original API.
+- Before use, refer to the [built-in variable description](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) to confirm the applicable scenarios.
 
 ## Prototype
 
@@ -57,7 +57,7 @@ None
 
 ## Return Value
 
-Index of the currently running core.
+Index of the current running core.
 
 ## Pipeline Type
 
@@ -70,5 +70,5 @@ None
 ## Examples
 
 ```cpp
-int64_t blockIdx = block_idx * asc_get_sub_block_num() + asc_get_sub_block_id();  // Obtain the index of the currently running core, replacing asc_get_block_idx().
+int64_t blockIdx = block_idx * asc_get_sub_block_num() + asc_get_sub_block_id();  // Obtain the index of the current running core; replacement for asc_get_block_idx().
 ```

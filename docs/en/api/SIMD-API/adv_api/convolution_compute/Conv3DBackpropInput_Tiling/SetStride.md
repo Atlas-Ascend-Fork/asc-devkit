@@ -8,7 +8,7 @@ Sets the stride information.
 
 ## Prototype
 
-```
+```cpp
 void SetStride(int64_t strideD, int64_t strideH, int64_t strideW)
 ```
 
@@ -32,7 +32,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3DBpInputTiling conv3DBpDxTiling(*ascendcPlatform);
 conv3DBpDxTiling.SetStride(strideD, strideH, strideW);

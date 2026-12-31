@@ -1,6 +1,6 @@
 # asc_int4x22int16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:55:14.896Z pushedAt=2026-11-18T03:12:16.566Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:56:30.944Z pushedAt=2026-12-28T11:33:30.739Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,24 @@
 
 ## Description
 
-**The prototype of this interface without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_int4x22int16](../reg_compute/reg_convert/asc_int4x22int16.md) instead.**
+**The prototype of this API without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_int4x22int16](../reg_compute/reg_convert/asc_int4x22int16.md) instead.**
 
-`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This interface converts the 4-bit signed integers that participate in the computation into the `int16_t` type based on `mask`.
+`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This API converts the 4-bit signed integers that participate in calculation into the `int16_t` type based on `mask`.
 
-Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing, the two 4-bit signed integers in the same `int4x2_t` storage unit jointly correspond to one mask bit in `mask`. When this mask bit is 1, the two 4-bit signed integers participate in the conversion at the same time, and the conversion result is two consecutively stored `int16_t` type elements. When it is 0, the corresponding two `int16_t` type elements are both set to 0.
+Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing, the two 4-bit signed integers in the same `int4x2_t` storage unit jointly correspond to one mask bit in `mask`. When this mask bit is 1, the two 4-bit signed integers participate in conversion simultaneously, and the conversion result is two consecutively stored `int16_t` type elements. When it is 0, the corresponding two `int16_t` type elements are both set to 0.
 
-Because the type bit-width ratio of a single source data element to a destination data element is 1:4, when reading data, one VL-sized data block must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the different interfaces.
+Because the type bit width ratio of a single source data element to a destination data element is 1:4, when reading data, one VL-sized data block is divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the specific API.
 
 ## Prototype
 
 ```cpp
-// Read data at index 0.
+// Position of data read index 0.
 __simd_callee__ inline void asc_int4x22int16(vector_int16_t& dst, vector_int4x2_t src, vector_bool mask)
-// Read data at index 1.
+// Position of data read index 1.
 __simd_callee__ inline void asc_int4x22int16_v2(vector_int16_t& dst, vector_int4x2_t src, vector_bool mask)
-// Read data at index 2.
+// Position of data read index 2.
 __simd_callee__ inline void asc_int4x22int16_v3(vector_int16_t& dst, vector_int4x2_t src, vector_bool mask)
-// Read data at index 3.
+// Position of data read index 3.
 __simd_callee__ inline void asc_int4x22int16_v4(vector_int16_t& dst, vector_int4x2_t src, vector_bool mask)
 ```
 
@@ -53,11 +53,11 @@ __simd_callee__ inline void asc_int4x22int16_v4(vector_int16_t& dst, vector_int4
 
 **Table 1** Parameter description
 
-| Parameter    | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | :------ | :----- | :----------------- |
-| dst    | Output    | Destination operand (vector data register).            |
-| src    | Input    | Source operand (vector data register).             |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, it does not. Elements not selected by mask are set to zero in the output. |
+| dst | Output | Destination operand (vector data register). |
+| src | Input | Source operand (vector data register). |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in calculation. When the corresponding position is 1, the element participates in calculation; when it is 0, the element does not participate. Elements not selected by mask are set to 0 in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -75,6 +75,6 @@ None
 vector_int4x2_t src;
 vector_int16_t dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the Unified Buffer (UB) memory space address from external input.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_int4x22int16(dst, src, mask);
 ```

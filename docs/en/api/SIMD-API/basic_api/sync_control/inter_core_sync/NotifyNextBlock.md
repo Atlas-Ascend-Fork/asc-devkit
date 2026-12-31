@@ -1,6 +1,6 @@
 # NotifyNextBlock<a name="ZH-CN_TOPIC_0000001723989788"></a>
 
-<!-- md-trans-meta sourceCommit=3bfc0e6742a9966e438f7e009014de3dc9906d53 translatedAt=2026-11-05T05:10:08.486Z pushedAt=2026-11-18T01:25:31.148Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:26:53.760Z pushedAt=2026-12-29T08:12:46.042Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_operator_determine_compute_sync_intf.h"`.
 
-Notifies the subsequent AIV core that the current core has completed the current round of operations. The API writes the completion status of the current core to global memory (`gmWorkspace`), allowing the AIV core corresponding to the next `blockIdx` to end its wait and continue execution. When the current core is the last core, the API resets the synchronization status so that all cores can proceed to the next round of sequential execution.
+Notifies the subsequent AIV cores that the current core has completed the current round of operations. The API writes the completion state of the current core to global memory (`gmWorkspace`), so that the AIV core corresponding to the next `blockIdx` can end its wait and continue execution. When the current core is the last core, the API resets the synchronization state so that all cores can proceed to the next round of sequential execution.
 
 This API must be used together with [InitDetermineComputeWorkspace](InitDetermineComputeWorkspace.md) and [WaitPreBlock](WaitPreBlock.md): call InitDetermineComputeWorkspace at the beginning of the kernel to initialize the synchronization status, call WaitPreBlock before the operations that require sequential execution, and call this API after the operations complete to notify the subsequent core. The combination of the three APIs ensures that multiple AIV cores execute strictly in ascending order of `blockIdx`, which is suitable for scenarios that require [deterministic computation](../../atomic_operations/key_features.md).
 
@@ -43,7 +43,7 @@ __aicore__ inline void NotifyNextBlock(GlobalTensor<int32_t>& gmWorkspace, Local
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1**  API parameter description
+**Table 1**  API parameters
 
 | Parameter | Input/Output | Meaning |
 | --- | --- | --- |
@@ -73,6 +73,6 @@ $$
 - Only vector computation instructions can be inserted between WaitPreBlock and NotifyNextBlock. Matrix computation instructions do not take effect.
 - When this API is used for multi-core control, the number of logical AI Core cores **numBlocks** specified during operator invocation must not exceed the actual number of AI processor cores running the operator. Otherwise, abnormal synchronization is inserted during multi-round scheduling by the framework, causing the kernel function (**Kernel**) to hang.
 
-## Example<a name="section177231425115410"></a>
+## Examples<a name="section177231425115410"></a>
 
 For the complete sample, see [InitDetermineComputeWorkspace Examples](InitDetermineComputeWorkspace.md#example).

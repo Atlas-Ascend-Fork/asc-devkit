@@ -1,6 +1,6 @@
 # asc_sflbits
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.442221+00:00 pushedAt=2026-11-16T02:10:57.448Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:07:47.519Z pushedAt=2026-12-28T11:33:30.964Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/scalar_compute/compute/scalar_bit.h"`.
 
-For a 64-bit signed integer, takes its most significant bit (the sign bit) as the reference bit and counts the number of consecutive bits, starting from the second most significant bit (the most significant value bit), that are identical to the sign bit.
+For a 64-bit signed integer, the most significant bit (the sign bit) is used as the reference bit. The API counts the number of consecutive bits identical to the sign bit, starting from the second most significant bit (the most significant numeric bit).
 
 Example: `int64_t value = 0x0f00000000000000;`
 
-The sign bit is 0, and starting from the most significant value bit (excluding the sign bit), there are 3 consecutive bits identical to the sign bit, so 3 is returned.
+The sign bit is 0. Starting from the most significant numeric bit (excluding the sign bit), the number of consecutive bits identical to the sign bit is 3, so 3 is returned.
 
-Special case: When the input is all 0s or all 1s, the API returns -1.
+Special case: when the input is all zeros or all ones, the API returns -1.
 
 ## Prototype
 
@@ -46,28 +46,28 @@ __aicore__ inline int64_t asc_sflbits(int64_t value)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| value | Input | 64-bit signed integer to be counted. Value range: [-2^63, 2^63-1]. |
+| value | Input | 64-bit signed integer to be counted, with a value range of [-2^63, 2^63-1]. |
 
 ## Return Value
 
-Returns the number of consecutive bits, starting from the most significant value bit, that are identical to the sign bit. Data type: `int64_t`.
+Returns the number of consecutive bits identical to the sign bit, starting from the most significant numeric bit. The data type is `int64_t`.
 
-When the input is -1 (all bits are 1) or 0 (all bits are 0), -1 is returned; for other inputs, the return value range is [0, 62].
+When the input is -1 (all bits are 1) or 0 (all bits are 0), -1 is returned. For other inputs, the return value ranges from 0 to 62.
 
 ## Constraints
 
-The API supports only `int64_t`. Values of other bit widths are implicitly converted to `int64_t` before participating in the bit operation, and the result is returned as `int64_t`.
+The API supports only `int64_t`. Values of other bit widths are implicitly converted to `int64_t` before the bit operation, and the result is returned as `int64_t`.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must be set to the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -100,7 +100,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

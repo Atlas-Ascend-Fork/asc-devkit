@@ -1,6 +1,6 @@
 # asc_ndim_copy_gm2ub (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:28:45.524Z pushedAt=2026-11-18T03:12:16.626Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:12:53.226Z pushedAt=2026-12-29T08:12:46.146Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,32 +28,34 @@
 
 ## Description
 
-**The following function prototype is deprecated. Use the `asc_load_l2_cache_mode` enum value to configure the L2 cache management policy. For the new API form, see [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md).**
+**The following function prototype is deprecated. Use the `asc_load_l2_cache_mode` enum value to configure the L2 Cache management policy. For the new API form, see [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md)**
 
-Multi-dimensional data movement API that moves data from Global Memory (GM) to Unified Buffer (UB). Compared with the basic data movement API, it allows more flexible configuration of the dimension information to be moved in.
-This API can process up to 5 dimensions. Each dimension can be configured with a Stride independently, and on-the-fly Padding is supported. There are many related configuration parameters, which need to be passed in through different APIs.
+Multi-dimensional data copy API that copies data from Global Memory (GM) to Unified Buffer (UB). Compared with the basic data copy API, it allows more flexible configuration of the dimension information to be copied in.
+This function can process up to five dimensions. Each dimension can be configured with a Stride independently, and in-line Padding is supported. There are many related configuration parameters, which need to be passed through different APIs.
 
-**Table 1** All parameters involved in Stride configuration and the APIs through which they are passed in, where i indicates the i-th dimension and can take a value in [0,4]
-| Parameter | API for passing in | Description |
+**Table 1** All parameters involved in Stride configuration and their input APIs, where i indicates the i-th dimension and its possible values are [0,4]
+
+| Parameter | Input API | Description |
 | :--- | :------- | :--- |
-| loopi_size | this API | Indicates the number of elements processed within the dimension (does not contain Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
-| loopi_src_stride | [asc_set_ndim_loopi_stride](../vector_datamove/asc_set_ndim_loop_stride.md) | Indicates the interval between the source operand element and the next element within the dimension.<br> The unit is the number of elements, and the value range is [0, 2^40-1]. |
-| loopi_dst_stride | [asc_set_ndim_loopi_stride](../vector_datamove/asc_set_ndim_loop_stride.md) | Indicates the interval between the destination operand element and the next element within the dimension.<br> The unit is the number of elements, and the value range is [0, 2^20-1]. |
+| loopi_size | this API | Indicates the number of elements processed within each dimension (does not include Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
+| loopi_src_stride | [asc_set_ndim_loopi_stride](../vector_datamove/asc_set_ndim_loop_stride.md) | Indicates the interval between an element of the source operand and the next element within each dimension.<br> The unit is the number of elements, and the value range is [0, 2^40-1]. |
+| loopi_dst_stride | [asc_set_ndim_loopi_stride](../vector_datamove/asc_set_ndim_loop_stride.md) | Indicates the interval between an element of the destination operand and the next element within each dimension.<br> The unit is the number of elements, and the value range is [0, 2^20-1]. |
 
-**Table 2** All parameters involved in Padding configuration and the APIs through which they are passed in, where i indicates the i-th dimension and can take a value in [0,4]
-| Parameter | API for passing in | Description |
+**Table 2** All parameters involved in Padding configuration and their input APIs, where i indicates the i-th dimension and its possible values are [0,4]
+
+| Parameter | Input API | Description |
 | :--- | :------- | :--- |
-| padding_mode | this API | Indicates the Padding value filling mode. The type is bool.<br>&bull; true: uses the constant filling mode, that is, all Padding values are the fixed value pad_value.<br>&bull; false: uses the nearest value filling mode, that is, the left and right Padding values select the leftmost or rightmost value of the current dimension for filling. |
-| pad_value | [asc_set_ndim_pad_value](../vector_datamove/asc_set_ndim_pad_value.md) | When padding_mode is true, this value is used as the fixed Padding filling value. When padding_mode is false, this value does not take effect. |
-| loopi_lp_count | <br>&bull; Dimension 0: this API <br>&bull; Dimensions 1 to 4: [asc_set_ndim_pad_count](../vector_datamove/asc_set_ndim_pad_count.md) | Indicates the number of elements to be padded on the left within the dimension.<br> The unit is the number of elements, and the value range is [0, 255]. |
-| loopi_rp_count | <br>&bull; Dimension 0: this API <br>&bull; Dimensions 1 to 4: [asc_set_ndim_pad_count](../vector_datamove/asc_set_ndim_pad_count.md) | Indicates the number of elements to be padded on the right within the dimension.<br> The unit is the number of elements, and the value range is [0, 255]. |
+| padding_mode | this API | Indicates the Padding value filling mode, of type bool.<br>&bull; true: use the constant filling mode, that is, all Padding values are the fixed value pad_value.<br>&bull; false: use the nearest value filling mode, that is, the left and right Padding values select the leftmost or rightmost value of the current dimension for filling. |
+| pad_value | [asc_set_ndim_pad_value](../vector_datamove/asc_set_ndim_pad_value.md) | When padding_mode is true, this value is used as the fixed value for Padding filling. When padding_mode is false, this value does not take effect. |
+| loopi_lp_count | <br>&bull; 0 dimension: this API <br>&bull; 1 to 4 dimensions: [asc_set_ndim_pad_count](../vector_datamove/asc_set_ndim_pad_count.md) | Indicates the number of elements to pad on the left within each dimension.<br> The unit is the number of elements, and the value range is [0, 255]. |
+| loopi_rp_count | <br>&bull; 0 dimension: this API <br>&bull; 1 to 4 dimensions: [asc_set_ndim_pad_count](../vector_datamove/asc_set_ndim_pad_count.md) | Indicates the number of elements to pad on the right within each dimension.<br> The unit is the number of elements, and the value range is [0, 255]. |
 
-The following uses a 2-dimensional example to introduce several typical usage scenarios.
+The following uses a 2D example to introduce several typical usage scenarios.
 
 - 2D Padding scenario, using the fixed value filling mode
 ![ ](../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png)
 
-- 2D Padding scenario, using nearest value filling mode
+- 2D Padding scenario, using the nearest value filling mode
 ![ ](../../../figures/asc_ndim_copy_gm2ub_2d_padding_nearest.png)
 
 - 2D Transpose scenario
@@ -86,21 +88,21 @@ __aicore__ inline void asc_ndim_copy_gm2ub(__ubuf__ float* dst, __gm__ float* sr
 
 ## Parameters
 
-**Table 3** Parameter description
+**Table 3** Parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
 | dst | Output | Destination UB address. |
 | src | Input | Source GM address. |
-| loop0_size | Input | Indicates the number of elements processed in dimension 0 (does not contain Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
-| loop1_size | Input | Indicates the number of elements processed in dimension 1 (does not contain Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
-| loop2_size | Input | Indicates the number of elements processed in dimension 2 (does not contain Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
-| loop3_size | Input | Indicates the number of elements processed in dimension 3 (does not contain Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
-| loop4_size | Input | Indicates the number of elements processed in dimension 4 (does not contain Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
-| loop0_lp_count | Input | Indicates the number of elements to be padded on the left side of dimension 0.<br> The unit is the number of elements, and the value range is [0, 255]. |
-| loop0_rp_count | Input | Indicates the number of elements to be padded on the right side of dimension 0.<br> The unit is the number of elements, and the value range is [0, 255]. |
-| padding_mode | Input | Indicates the Padding value filling mode.<br>&bull; true: Uses the constant filling mode, that is, all Padding values are the fixed value pad_value.<br>&bull; false: Uses the nearest value filling mode, that is, the left and right Padding values select the leftmost or rightmost value of the current dimension for filling. |
-| l2_cache_mode | Input | Enumeration value of the [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) type, which configures the management policy of data in the L2 Cache. |
+| loop0_size | Input | Indicates the number of elements processed in the 0 dimension (does not include Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
+| loop1_size | Input | Indicates the number of elements processed in the 1 dimension (does not include Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
+| loop2_size | Input | Indicates the number of elements processed in the 2 dimension (does not include Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
+| loop3_size | Input | Indicates the number of elements processed in the 3 dimension (does not include Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
+| loop4_size | Input | Indicates the number of elements processed in the 4 dimension (does not include Padding elements).<br> The unit is the number of elements, and the value range is [1, 2^20-1]. |
+| loop0_lp_count | Input | Indicates the number of elements to pad on the left of the 0 dimension.<br> The unit is the number of elements, and the value range is [0, 255]. |
+| loop0_rp_count | Input | Indicates the number of elements to pad on the right of the 0 dimension.<br> The unit is the number of elements, and the value range is [0, 255]. |
+| padding_mode | Input | Indicates the Padding value filling mode.<br>&bull; true: use the constant filling mode, that is, all Padding values are the fixed value pad_value.<br>&bull; false: use the nearest value filling mode, that is, the left and right Padding values select the leftmost or rightmost value of the current dimension for filling. |
+| l2_cache_mode | Input | Enum value of type [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md), configuring the management policy of data in L2 Cache. |
 
 ## Return Value
 
@@ -113,9 +115,9 @@ PIPE_MTE2
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- If this instruction has UB address overlap with other instructions, you must insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
-- The address range width of all data that one instruction can obtain must not exceed 40 bits (1TB). That is, the i-dimension size of the source operand is (loopi_lp_size + loopi_size + loopi_rp_size - 1) * loop0_src_stride, and the i-dimension size of the destination operand is (loopi_lp_size + loopi_size + loopi_rp_size - 1) * loop0_dst_stride. The sum of the sizes of all dimensions must not exceed 2^40 bits.
-- When the loopi_dst_stride of each dimension is an ascending sequence, the address spaces between different loops must not interleave or overlap.
+- If this instruction overlaps with other instructions in UB addresses, insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
+- The address range width of all data that can be obtained by a single instruction cannot exceed 40 bits (1 TB). That is, the size of the i-th dimension of the source operand is (loopi_lp_size + loopi_size + loopi_rp_size - 1) \* loop0_src_stride, the size of the i-th dimension of the destination operand is (loopi_lp_size + loopi_size + loopi_rp_size - 1)\* loop0_dst_stride, and the sum of the sizes of all dimensions does not exceed 2^40 bits.
+- When loopi_dst_stride of each dimension is an ascending sequence, the address spaces between different loops cannot interleave or overlap.
 
 ## Examples
 
@@ -123,7 +125,7 @@ PIPE_MTE2
 ![ ](../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png)
 
 ```cpp
-// total_length refers to the total length of the data to be moved. src is the half-type GM memory input externally.
+// total_length indicates the total length of the data involved in the copy. src is the externally input half-type GM memory.
 constexpr uint64_t total_length = 54;
 __ubuf__ half dst[total_length];
 

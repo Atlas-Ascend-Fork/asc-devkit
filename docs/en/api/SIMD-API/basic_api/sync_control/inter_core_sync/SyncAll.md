@@ -1,6 +1,6 @@
 # SyncAll<a id="ZH-CN_TOPIC_0000001538296817"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-05T05:10:09.436Z pushedAt=2026-11-18T01:25:31.150Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3b78762bab82ce009434e52e4196ad27dc29b8fe translatedAt=2026-12-28T14:27:47.197Z pushedAt=2026-12-29T08:12:46.044Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id1 -->
 
 ### hard synchronization (specified pipeline not supported) Prototype
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id2 -->
 
 ### Hard Synchronization (Supports Config-Specified Pipeline) Prototype
@@ -89,12 +77,6 @@
 <!-- npu="910" id25 -->
 - Atlas training products: not supported
 <!-- end id25 -->
-<!-- npu="x90" id26 -->
-- Kirin X90 processor products: Not supported
-<!-- end id26 -->
-<!-- npu="9030" id27 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id27 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id3 -->
 
 ## Description<a id="section618mcpsimp"></a>
@@ -105,8 +87,8 @@ The header file path is `"basic_api/kernel_operator_block_sync_intf.h"`.
 
 - Hardware synchronization API:
     Used for synchronization control among multiple cores, supporting the following synchronization scenarios:
-    - Full-core synchronization of pure Vector operators. For details, see [mode 0 of CrossCoreSetFlag](key_features.md).
-    - Full-core synchronization of fusion operators, which implements three inter-core synchronization capabilities at once (see [key feature description of CrossCoreSetFlag](key_features.md)): first, within a single **AI Core**, synchronize the **AIC** with all **AIVs** (the **AIC** waits for the **AIVs**); then, synchronize all **AICs** across multiple **AI Cores**; finally, within a single **AI Core**, synchronize all **AIVs** with the **AIC** (the **AIVs** wait for the **AIC**).
+  - Full-core synchronization of pure Vector operators. For details, see [mode 0 of CrossCoreSetFlag](key_features.md).
+  - Full-core synchronization of fusion operators, which implements three inter-core synchronization capabilities at once (see [key feature description of CrossCoreSetFlag](key_features.md)): first, within a single **AI Core**, synchronize the **AIC** with all **AIVs** (the **AIC** waits for the **AIVs**); then, synchronize all **AICs** across multiple **AI Cores**; finally, within a single **AI Core**, synchronize all **AIVs** with the **AIC** (the **AIVs** wait for the **AIC**).
 
 - Software synchronization API:
     Supports only multi-core synchronization of pure Vector operators (the number of cores participating in synchronization can be specified through an input parameter). Each AIV writes the signal value 1 to the corresponding location in global memory, and then each AIV continuously polls the signal values corresponding to all AIVs in global memory until the signal values corresponding to all AIV cores become 1.
@@ -123,28 +105,65 @@ In the pure Vector operator scenario, if all **AIV** cores participate in synchr
     ```
 
 - Hard synchronization
-    - **config** does not support specifying a pipeline
+  - **config** does not support specifying a pipeline
 
-        ```cpp
-        template <bool isAIVOnly = true>
-        __aicore__ inline void SyncAll()
-        ```
+      ```cpp
+      template <bool isAIVOnly = true>
+      __aicore__ inline void SyncAll()
+      ```
 
-    - **config** supports specifying a pipeline
+  - **config** supports specifying a pipeline
 
-        ```cpp
-        template <bool isAIVOnly = true, const SyncAllConfig& config = DEFAULT_SYNC_ALL_CONFIG>
-        __aicore__ inline void SyncAll()
-        ```
+      ```cpp
+      template <bool isAIVOnly = true, const SyncAllConfig& config = DEFAULT_SYNC_ALL_CONFIG>
+      __aicore__ inline void SyncAll()
+      ```
 
 ## Parameters<a id="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
 | isAIVOnly | Controls whether **SyncAll** applies to a pure Vector operator or a Mix operator (including Cube and Vector computation). Optional values:<br>&bull; **true** (default): Full-core synchronization of a pure Vector operator, which performs full-core synchronization of only the Vector cores.<br>&bull; **false**: Full-core synchronization of a Mix operator (including Cube and Vector computation), which first completes full-core synchronization of the Vector cores and the Cube cores separately, and then performs synchronization between them (the software synchronization API does not support this feature). |
-| config | **This configuration takes effect only when isAIVOnly=True.**<br>struct SyncAllConfig {&#x000A;    pipe_t triggerPipe;&#x000A;    pipe_t waitPipe;&#x000A;};&#x000A;&#x000A;// Use all pipelines for triggering and waiting by default.<br>constexpr SyncAllConfig DEFAULT_SYNC_ALL_CONFIG = {PIPE_ALL, PIPE_ALL};<br>Controls the behavior of the **SyncAll** function. When performing pipeline synchronization among multiple AI Cores, specifies which pipelines (pipe) are used for triggering and waiting.<br>&bull; **triggerPipe**: Specifies which pipeline is used to "send the trigger signal". Only MTE2, MTE3, and PIPE_ALL are supported.<br>&bull; **waitPipe**: Specifies which pipeline is used to "receive the wait signal". Only MTE2, MTE3, and PIPE_ALL are supported.<br>// Multiple AIVs perform computation.&#x000A;<br>Compute();&#x000A;<br>// Multiple AIVs copy the computation results to GM.&#x000A;<br>CopyToGM();&#x000A;<br>// Wait until all data is copied to GM, then perform accumulation.&#x000A;<br>constexpr AscendC::SyncAllConfig CustomConfig = {PIPE_MTE3, PIPE_ALL};&#x000A;<br>AscendC::SyncAll&lt;true, CustomConfig&gt;();&#x000A;<br>for (int i = 0; i &lt; blockNum; i++) {&#x000A;<br>    if (i != blockIdx) {&#x000A;<br>        CopyFromGm();&#x000A;<br>        Accumulate();&#x000A;<br>    }&#x000A;<br>}&#x000A;<br>// Write back the accumulated data.&#x000A;<br>CopyToGm(); |
+| config | **This configuration takes effect only when `isAIVOnly=true`.**<br>The type of `config` is `SyncAllConfig`, which contains two members of the `pipe_t` type, `triggerPipe` and `waitPipe`, used to configure the trigger pipeline and wait pipeline for pipeline synchronization between multiple AI Cores.<br>&bull; **triggerPipe**: Specifies the pipeline used to send the trigger signal. Only `MTE2`, `MTE3`, and `PIPE_ALL` are supported.<br>&bull; **waitPipe**: Specifies the pipeline used to receive the wait signal. Only `MTE2`, `MTE3`, and `PIPE_ALL` are supported.<br>The default configuration of `config` is `{PIPE_ALL, PIPE_ALL}`, meaning that all pipelines are used for both triggering and waiting. `config` is a reference-type non-type template parameter. The configuration object used as its actual parameter must have static storage duration, for example, defined at namespace scope or defined as a `static` object within the function. A local `constexpr` object with automatic storage duration cannot be used as a template argument. When the default configuration is used, `SyncAll<true>()` can be invoked directly. |
+
+The following positive example and counterexample show how the definition position of a custom `config` object affects whether it can be used as a template argument.
+
+Positive example: The configuration object is defined in namespace scope, with static storage duration, and can be used as a template argument.
+
+```cpp
+constexpr AscendC::SyncAllConfig CustomConfig = {PIPE_MTE3, PIPE_ALL};
+
+__aicore__ void Kernel()
+{
+    // Multiple AIVs perform computation and move the result to GM.
+    Compute();
+    CopyToGM();
+
+    // Wait for all data to be copied to GM, then accumulate.
+    AscendC::SyncAll<true, CustomConfig>();
+    for (int i = 0; i < blockNum; i++) {
+        if (i != blockIdx) {
+            CopyFromGm();
+            Accumulate();
+        }
+    }
+
+    // Write back the accumulated data.
+    CopyToGm();
+}
+```
+
+Counterexample: The configuration object is defined within the Kernel function. It is an ordinary local `constexpr` object with automatic storage duration and cannot be used as a reference-type non-type template argument. If needed, the configuration object can be defined within the function as `static constexpr` (with static storage duration), in which case it can be used as a template argument.
+
+```cpp
+__aicore__ void Kernel()
+{
+    constexpr AscendC::SyncAllConfig CustomConfig = {PIPE_MTE3, PIPE_ALL};
+    AscendC::SyncAll<true, CustomConfig>(); // Compilation fails: local objects with automatic storage duration cannot be used as template arguments.
+}
+```
 
 **Table 2**  Parameters
 
@@ -163,32 +182,32 @@ None
 The internal implementations of the **SyncAll** hardware synchronization and software synchronization APIs differ, and their constraints also differ.
 
 - Software synchronization API constraints:
-    - The space size requested for the **gmWorkspace** cache must be greater than or equal to **GetBlockNum()** * 32 bytes, and the cache value must be initialized to 0. Currently, there are two common initialization methods:
-        - Perform initialization on the host side to ensure that the **gmWorkspace** cache has been initialized to 0 before it is passed to this API.
-        - Initialize the gmWorkspace cache during kernel-side initialization. Note that the entire gmWorkspace cache space must be initialized on each core.
-    - The space size requested for **ubWorkspace** must be greater than or equal to **GetBlockNum()** * 32 bytes.
-    - In the pure Vector operator scenario, if all **AIV** cores participate in synchronization by default, the hardware synchronization API with better performance is recommended; if only some **AIV** cores need to participate in synchronization, use the software synchronization API and configure it through the input parameter **usedCores**.
-    - The value passed to **usedCores** must not exceed the number of AIVs in the logical AI Core specified during operator invocation: **GetBlockNum()** * **GetTaskRatio()**. If this parameter is not passed, full-core software synchronization is used.
+  - The space size requested for the **gmWorkspace** cache must be greater than or equal to **GetBlockNum()** * 32 bytes, and the cache value must be initialized to 0. Currently, there are two common initialization methods:
+    - Perform initialization on the host side to ensure that the **gmWorkspace** cache has been initialized to 0 before it is passed to this API.
+    - Initialize the gmWorkspace cache during kernel-side initialization. Note that the entire gmWorkspace cache space must be initialized on each core.
+  - The space size requested for **ubWorkspace** must be greater than or equal to **GetBlockNum()** * 32 bytes.
+  - In the pure Vector operator scenario, if all **AIV** cores participate in synchronization by default, the hardware synchronization API with better performance is recommended; if only some **AIV** cores need to participate in synchronization, use the software synchronization API and configure it through the input parameter **usedCores**.
+  - The value passed to **usedCores** must not exceed the number of AIVs in the logical AI Core specified during operator invocation: **GetBlockNum()** * **GetTaskRatio()**. If this parameter is not passed, full-core software synchronization is used.
 
 - Hardware synchronization API constraints:
-    - When using the hard synchronization API, use an appropriate **Kernel** modifier based on the scenario:
-        - For pure Vector operators, use \_\_mix\_\_\(0, 1\) to modify the **Kernel** instead of \_\_vector\_\_. For details, see the Kernel type configuration description in [CrossCoreSetFlag Constraints](CrossCoreSetFlag_ISASI.md#constraints).
-        - For a Mix operator (including Cube and Vector computation), use \_\_mix\_\_\(1, 1\) or \_\_mix\_\_\(1, 2\) to modify the **Kernel**.
-    - For a pure Vector operator, the template parameter **isAIVOnly** must be set to **true**; otherwise, the program will hang.
-    - For a Mix operator (including Cube and Vector computation), setting the template parameter **isAIVOnly** to **true** causes the API to actually complete only Vector full-core synchronization, which is inconsistent with the expected synchronization behavior.
-    - When using this API, enable batchmode mode so that the operator exclusively occupies all required core resources; otherwise, a deadlock may occur if the following conditions are met:
-        - Multi-stream concurrent scenario (≥ 2 execution streams).
-        - ≥ 2 operators executing concurrently.
-        - The total number of cores of all concurrent operators exceeds the number of physical cores.
-        - ≥ 2 concurrent operators use the inter-core synchronization function.
+  - When using the hard synchronization API, use an appropriate **Kernel** modifier based on the scenario:
+    - For pure Vector operators, use \_\_mix\_\_\(0, 1\) to modify the **Kernel** instead of \_\_vector\_\_. For details, see the Kernel type configuration description in [CrossCoreSetFlag Constraints](CrossCoreSetFlag_ISASI.md#constraints).
+    - For a Mix operator (including Cube and Vector computation), use \_\_mix\_\_\(1, 1\) or \_\_mix\_\_\(1, 2\) to modify the **Kernel**.
+  - For a pure Vector operator, the template parameter **isAIVOnly** must be set to **true**; otherwise, the program will hang.
+  - For a Mix operator (including Cube and Vector computation), setting the template parameter **isAIVOnly** to **true** causes the API to actually complete only Vector full-core synchronization, which is inconsistent with the expected synchronization behavior.
+  - When using this API, enable batchmode mode so that the operator exclusively occupies all required core resources; otherwise, a deadlock may occur if the following conditions are met:
+    - Multi-stream concurrent scenario (≥ 2 execution streams).
+    - ≥ 2 operators executing concurrently.
+    - The total number of cores of all concurrent operators exceeds the number of physical cores.
+    - ≥ 2 concurrent operators use the inter-core synchronization function.
 
-        Specifically, in a multi-stream scenario, the inter-core synchronization operator of a stream is assigned to n physical cores, but only n-m cores may be scheduled and executed first, while the remaining m cores have not yet started because they are preempted by inter-core synchronization operators of other streams. The n-m cores that start first wait for the remaining m cores to complete when they reach the inter-core synchronization point, while the remaining m cores cannot be released because they are occupied by inter-core synchronization operators of other streams, resulting in a deadlock.
-        In the kernel direct invocation scenario, set the batchmode mode through the [\_\_schedmode\_\_\(mode\)](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) qualifier. In the engineering operator development scenario, set the batchmode mode through the SetScheduleMode API of TilingContext. For details, see [*Basic Data Structures and APIs*](https://gitcode.com/cann/metadef/blob/master/docs/zh/api/README.md).
-    - The internal implementation of the SyncAll hardware synchronization API uses [CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md) for inter-core synchronization control. Therefore, when developers use CrossCoreSetFlag (or CrossCoreWaitFlag) together with the SyncAll hardware synchronization API, they must avoid flagId conflicts. For a complete description of the flagId usage of each API, see [Inter-core Synchronization flagId Usage](key_features.md#inter_core_sync_flagid_usage).
+      Specifically, in a multi-stream scenario, although the inter-core synchronization operator of a stream is assigned to n physical cores, only n-m cores may be scheduled and executed first, while the remaining m cores have not started because they are preempted by inter-core synchronization operators of other streams. The n-m cores that start first wait for the remaining m cores to complete during inter-core synchronization, while the remaining m cores cannot be released because they are occupied by inter-core synchronization operators of other streams, resulting in a deadlock.
+      In the kernel function direct invocation scenario, the batchmode mode is set through the [\_\_schedmode\_\_\(mode\)](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) qualifier. In the engineering operator development scenario, the batchmode mode is set through the SetScheduleMode API of TilingContext. For details, see [Basic Data Structures and APIs](https://gitcode.com/cann/metadef/blob/9.3.0/docs/en/api/README.md).
+  - The internal implementation of the SyncAll hardware synchronization API uses [CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md) for inter-core synchronization control. Therefore, when developers use CrossCoreSetFlag (or CrossCoreWaitFlag) together with the SyncAll hardware synchronization API, they must avoid flagId conflicts. For a complete description of the flagId usage of each API, see [Inter-core Synchronization flagId Usage](key_features.md#inter_core_sync_flagid_usage).
 
-- Common constraints of the hardware synchronization API and the software synchronization API: When this API is used for multi-core control, the number of logical AI Core cores **numBlocks** specified during operator invocation must not be greater than the number of AI processor cores that actually run the operator. Otherwise, the framework inserts abnormal synchronization during multi-round scheduling, causing the kernel function (Kernel) to "hang".
+- Common constraints of the hardware synchronization API and the software synchronization API: When this API is used for multi-core control, the number of logical AI Core cores **numBlocks** specified during operator invocation must not be greater than the number of AI processor cores that actually run the operator. Otherwise, the framework inserts abnormal synchronization during multi-round scheduling, causing the kernel function to "hang".
 
-## Example<a id="section642mcpsimp"></a>
+## Examples<a id="section642mcpsimp"></a>
 
 This example uses eight cores to process data, with each core processing 32 float-type data elements. Each core multiplies its data by 2 and then adds the result to the data that has been similarly multiplied by 2 on other cores. The intermediate results are saved to **workGm**, so data synchronization is required among multiple cores. In this example, software synchronization is used, and the values in **syncGm** passed in by the entry function have all been initialized to 0 on the host side. If the following example is changed to use hard synchronization, **syncGm** does not need to be passed in, and **workQueue** is not required.
 

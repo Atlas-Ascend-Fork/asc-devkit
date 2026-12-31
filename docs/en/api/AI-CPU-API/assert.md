@@ -36,13 +36,13 @@ During operator execution, if the internal condition of **assert** is not true, 
 
 ## Required Header Files<a name="section78885814919"></a>
 
-```
+```cpp
 #include "aicpu_api.h"
 ```
 
 ## Prototype<a name="section2067518173415"></a>
 
-```
+```text
 assert(expr)
 ```
 
@@ -67,14 +67,14 @@ None
 
 ## Constraints<a name="section43265506459"></a>
 
--   This API can only be invoked through <<<...\>\>\> and is used in heterogeneous compilation scenarios.
--   Do not include the system assert.h in kernel function (Kernel) development, as this causes macro definition conflicts.
--   The **assert** API is invoked in the same form as in the C language and does not require the **AscendC** namespace.
+- This API can only be invoked through <<<...\>\>\> and is used in heterogeneous compilation scenarios.
+- Do not include the system assert.h in kernel function (Kernel) development, as this causes macro definition conflicts.
+- The **assert** API is invoked in the same form as in the C language and does not require the **AscendC** namespace.
 
--   This API uses the Dump function. For all APIs that use the Dump function, the amount of data dumped at a time on each core must not exceed 1 MB. You must control the amount of content to be printed; otherwise, the content will not be printed.
--   When using this API, if compilation is performed with the bisheng command line, developers need to manually link the relevant static libraries. When compilation is performed with CMake, the framework automatically handles the linking, and no additional attention is required from developers. The specific compilation commands are as follows: link libaicpu\_api.a for the Device through --cce-aicpu-laicpu\_api, and specify the library path of libaicpu\_api.a through --cce-aicpu-L.
+- This API uses the Dump function. For all APIs that use the Dump function, the amount of data dumped at a time on each core must not exceed 1 MB. You must control the amount of content to be printed; otherwise, the content will not be printed.
+- When using this API, if compilation is performed with the bisheng command line, developers need to manually link the relevant static libraries. When compilation is performed with CMake, the framework automatically handles the linking, and no additional attention is required from developers. The specific compilation commands are as follows: link libaicpu\_api.a for the Device through --cce-aicpu-laicpu\_api, and specify the library path of libaicpu\_api.a through --cce-aicpu-L.
 
-    ```
+    ```bash
     $bisheng -O2 foo.aicpu --cce-aicpu-L${INSTALL_DIR}/lib64/device/lib64 --cce-aicpu-laicpu_api -I${INSTALL_DIR}/asc/include/aicpu_api -c -o foo.aicpu.o
     ```
 
@@ -84,7 +84,7 @@ None
 
 Use **assert** to add an assertion check at the location in the operator kernel-side implementation code where an assertion is needed, as shown in the following example:
 
-```
+```cpp
 int assertFlag = 10;
 // Assertion condition.
 assert(assertFlag == 12);
@@ -92,7 +92,6 @@ assert(assertFlag == 12);
 
 When the program runs, **assert** is triggered and prints output similar to the following:
 
-```
+```text
 [ASSERT]` assertFlag == 12 ' at /home/.../test.cpp:36
 ```
-

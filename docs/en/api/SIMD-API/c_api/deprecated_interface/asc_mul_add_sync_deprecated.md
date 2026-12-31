@@ -1,6 +1,6 @@
 # asc_mul_add_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:23:54.708Z pushedAt=2026-11-18T03:12:16.615Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:05:46.507Z pushedAt=2026-12-28T11:33:30.758Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_mul_add_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_fused/asc_mul_add.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_mul_add_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_mul_add.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs vector multiply-add operation. The calculation formula is as follows:
+Performs a multiply-add operation on vectors. The calculation formula is as follows:
 
 $$
 dst_i = (src0_i * dst_i) + src1_i
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_mul_add_sync(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
@@ -51,12 +51,12 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src0 | Input | Start address of the source operand (vector). |
 | src1 | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -74,13 +74,13 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length refers to the data length involved in the calculation.
+constexpr uint64_t total_length = 128;    // total_length indicates the data length participating in calculation.
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];
 __ubuf__ half dst[total_length];
 asc_mul_add_sync(dst, src0, src1, total_length);    // dst = (src0 * dst) + src1
 // src0 [1, 2, 3, ..., 128]
 // src1 [1, 1, 1, ..., 1]
-// Before calculation, dst [2, 2, 2, ..., 2]
-// After calculation, dst [3, 5, 7, ..., 257]
+// Before calculation, dst is [2, 2, 2, ..., 2].
+// After calculation, dst is [3, 5, 7, ..., 257].
 ```

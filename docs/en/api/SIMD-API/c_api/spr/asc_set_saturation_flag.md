@@ -1,6 +1,6 @@
 # asc_set_saturation_flag
 
-<!-- md-trans-meta sourceCommit=04b533bbb005268b1c783a360ecc336709d6540e translatedAt=2026-11-16T01:40:03.481837+00:00 pushedAt=2026-11-16T02:10:57.615Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:31:47.492Z pushedAt=2026-12-29T08:12:46.181Z nl=2 -->
 
 ## Applicable Products
 
@@ -69,7 +69,7 @@ PIPE_S
 ## Constraints
 
 - `enable_sat` is an API semantic parameter: the same Boolean value has different disable semantics in different modes (truncation for INT, non-saturation or truncation for FLOAT/FLOAT8/CAST). Refer to Table 1.
-- Before enabling saturation mode for `FLOAT`, enable the global saturation configuration through [asc_set_saturation_strategy](asc_set_saturation_strategy.md) for it to take effect. When `saturation_mode` is `FLOAT8`, you must first enable saturation mode for `FLOAT` for it to take effect.
+- Before enabling saturation mode for `FLOAT`, enable the global saturation configuration through [asc_set_saturation_strategy](asc_set_saturation_strategy.md) for it to take effect. When `saturation_mode` is `FLOAT8`, saturation mode for `FLOAT` must be enabled first for it to take effect.
 - When `saturation_mode` is `CAST`, set the saturation strategy to `asc_override_strategy::USE_GLOBAL` for CAST to take effect. It can be configured through [asc_set_saturation_strategy](asc_set_saturation_strategy.md).
 - This API only modifies the saturation configuration of the corresponding mode and does not affect other modes.
 

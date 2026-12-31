@@ -6,12 +6,12 @@
 
 The computation of the TransData API on the kernel function (Kernel) side requires you to reserve/allocate temporary space. This API is used to obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side. Based on this range, you select an appropriate space size and pass it to the kernel function (Kernel) side as a Tiling parameter.
 
--   To ensure correct functionality, the reserved/allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel function (Kernel) side API is optimized to a certain extent. To achieve better performance, you can reserve/allocate space based on the actual memory usage. For this API, **the maximum temporary space is currently equal to the minimum temporary space**.
+- To ensure correct functionality, the reserved/allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel function (Kernel) side API is optimized to a certain extent. To achieve better performance, you can reserve/allocate space based on the actual memory usage. For this API, **the maximum temporary space is currently equal to the minimum temporary space**.
 
 ## Prototype
 
-```
+```cpp
 bool GetTransDataMaxMinTmpSize(const platform_ascendc::PlatformAscendC& platform, const AscendC::TensorShape& srcShape, const AscendC::TensorShape& dstShape,const AscendC::TensorDataType dataType, const TransDataConfig& config, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -29,7 +29,7 @@ bool GetTransDataMaxMinTmpSize(const platform_ascendc::PlatformAscendC& platform
 | maxValue | Output | Maximum temporary space size required for the TransData API to complete computation, in bytes. Space exceeding this value is not used by this API. <br>maxValue is only a reference value and may be larger than the remaining UB space. In this scenario, you need to select an appropriate temporary space size based on the remaining UB space. |
 | minValue | Output | Minimum temporary space size required for the TransData API to complete computation, in bytes. To ensure correct functionality, the temporary space reserved/allocated during API computation must not be smaller than this value. |
 
-```
+```cpp
 struct TransDataConfig {
     DataFormat srcFormat;
     DataFormat dstFormat;
@@ -59,7 +59,7 @@ None
 
 For the complete call example, see [More Examples](../math_compute/more_examples.md).
 
-```
+```cpp
 // Convert the input shape (1,16,2,4,4) in NCDHW to the output shape (1,2,1,4,4,16) in NDC1HWC0. The input data type of the operator is half.
 uint32_t maxSize;
 uint32_t minSize;

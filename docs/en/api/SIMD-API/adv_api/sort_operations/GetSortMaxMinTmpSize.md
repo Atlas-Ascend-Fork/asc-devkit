@@ -6,12 +6,12 @@
 
 The computation of the kernel-side Sort API with the SortConfig template parameter requires developers to reserve/allocate temporary space. This API is used to obtain the maximum and minimum temporary space sizes to be reserved/allocated on the host side. Based on this range, developers select an appropriate space size as the Tiling parameter and pass it to the kernel side for use.
 
--   To ensure functional correctness, the reserved/allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, developers can reserve/allocate space based on the actual memory usage.
+- To ensure functional correctness, the reserved/allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, developers can reserve/allocate space based on the actual memory usage.
 
 ## Prototype
 
-```
+```cpp
 void GetSortMaxMinTmpSize(const AscendC::TensorShape& srcShape, AscendC::TensorDataType valueType, AscendC::TensorDataType indexType, bool isReuseSource, const SortConfig& config, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -29,7 +29,7 @@ void GetSortMaxMinTmpSize(const AscendC::TensorShape& srcShape, AscendC::TensorD
 | maxValue | Output | Maximum temporary space size required for the Sort API to complete the computation, in bytes. Space exceeding this value is not used by this API. Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, developers can reserve/allocate space based on the actual memory usage. A maximum space size of 0 indicates that no temporary space is required for the computation.<br> Note: maxValue is only a reference value and may be larger than the remaining space of the Unified Buffer (UB). In this case, developers need to select an appropriate temporary space size based on the remaining UB space. |
 | minValue | Output | Minimum temporary space size required for the Sort API to complete the computation, in bytes. To ensure functional correctness, the temporary space reserved/allocated during API computation must not be smaller than this value. A minimum space size of 0 indicates that no temporary space is required for the computation. |
 
-```
+```cpp
 enum class SortType {
     RADIX_SORT, // Use the radix sort algorithm.
     MERGE_SORT  // Use the merge sort algorithm.
@@ -54,7 +54,7 @@ None
 
 For the complete call example, see [More Examples](../math_compute/more_examples.md).
 
-```
+```cpp
 // The input shape information is 1024; the input data type of the operator is uint32_t; the source operand cannot be modified.
 std::vector<int64_t> shape_vec = {1024};
 AscendC::TensorShape srcShape(shape_vec);

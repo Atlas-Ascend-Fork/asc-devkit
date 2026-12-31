@@ -1,6 +1,6 @@
 # asc_get_ffts_base_addr
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.609090+00:00 pushedAt=2026-11-16T02:10:57.932Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:35:10.002Z pushedAt=2026-12-29T08:12:46.187Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Obtains the base address of the inter-core synchronization register. You need to call the API aclrtGetHardwareSyncAddr on the Host side to obtain the base address of the inter-core synchronization register, and pass it as a parameter to [asc_set_ffts_base_addr](asc_set_ffts_base_addr.md) before use.
+Obtains the base address of the inter-core synchronization register. Call aclrtGetHardwareSyncAddr on the Host side to obtain the hardware synchronization address, and pass it as a parameter to [asc_set_ffts_base_addr](asc_set_ffts_base_addr.md) before use.
 
 ## Prototype
 
@@ -44,7 +44,7 @@ None
 
 ## Return Value
 
-Returns the base address of the inter-core synchronization register.
+Base address of the inter-core synchronization register.
 
 ## Pipeline Type
 
@@ -52,16 +52,16 @@ PIPE_S
 
 ## Constraints
 
-This API is a read-only query API that reads the base address of the inter-core synchronization register. The caller cannot directly set or modify the returned base address value. The base address must be configured in advance through [asc_set_ffts_base_addr](asc_set_ffts_base_addr.md) before it can be used for inter-core synchronization.
+This API is a read-only query API. It reads the base address of the inter-core synchronization register, and the caller cannot directly set or modify the returned base address value. The base address must be configured in advance through [asc_set_ffts_base_addr](asc_set_ffts_base_addr.md) before it can be used for inter-core synchronization.
 
 ## Examples
 
-This example simulates an inter-core synchronization initialization check scenario: the host obtains the hardware synchronization address through `aclrtGetHardwareSyncAddr`, the kernel function converts the address to the `uint64_t` type and calls `asc_set_ffts_base_addr` to complete the setting, and then reads it back through `asc_get_ffts_base_addr`. The host checks whether the set value is consistent with the read-back value. Only after this configuration is complete can [asc_sync_block_arrive](../../sync/inter_core_sync/asc_sync_block_arrive.md) and [asc_sync_block_wait](../../sync/inter_core_sync/asc_sync_block_wait.md) be used for inter-core synchronization.
+This example simulates an inter-core synchronization initialization check scenario: the Host side obtains the hardware synchronization address through `aclrtGetHardwareSyncAddr`, the kernel function converts the address to the `uint64_t` type and calls `asc_set_ffts_base_addr` to complete the setting, and then reads it back through `asc_get_ffts_base_addr`. The Host side checks whether the set value matches the read-back value. Only after this configuration is complete can [asc_sync_block_arrive](../../sync/inter_core_sync/asc_sync_block_arrive.md) and [asc_sync_block_wait](../../sync/inter_core_sync/asc_sync_block_wait.md) be used for inter-core synchronization.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="A3,910b" id8 -->
-Taking [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the compilation and execution commands are as follows:
+Taking [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-2201 && ./main
@@ -83,10 +83,10 @@ constexpr uint32_t BYTES = ELEMENTS * sizeof(uint64_t);
 constexpr uint64_t UNSET_VALUE = ~0ULL;
 
 /*
- * This example shows:
- * - ffts_addr is obtained by the host through aclrtGetHardwareSyncAddr.
- * - The kernel function (Kernel) converts ffts_addr to uint64_t and sets the inter-core synchronization register base address.
- * - The kernel function (Kernel) reads back the base address, and the host checks whether the set value matches the read-back value.
+ * Description of this example:
+ * - ffts_addr is obtained by calling aclrtGetHardwareSyncAddr on the Host side.
+ * - The kernel function converts ffts_addr to the uint64_t type and sets the base address of the inter-core synchronization register.
+ * - The kernel function reads back the base address, and the Host side checks whether the set value matches the read-back value.
  */
 __global__ __vector__ void asc_get_ffts_base_addr_kernel(
     __gm__ uint64_t* output, __gm__ uint64_t* ffts_addr)

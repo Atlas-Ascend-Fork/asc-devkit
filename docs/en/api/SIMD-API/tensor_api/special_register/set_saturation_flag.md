@@ -88,4 +88,3 @@ __global__ __vector__ void set_saturation_flag_kernel()
     set_saturation_flag(saturation_mode::float_mode, true);
 }
 ```
-

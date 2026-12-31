@@ -1,6 +1,6 @@
 # asc_div
 
-<!-- md-trans-meta sourceCommit=b6d299af52cd9016f303f8fab15badf94e2ceb7d translatedAt=2026-11-16T01:40:02.499894+00:00 pushedAt=2026-11-16T02:10:55.670Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:46:17.224Z pushedAt=2026-12-28T11:33:30.831Z nl=2 -->
 
 ## Applicable Products
 
@@ -94,7 +94,7 @@ For details about vector data registers and mask registers, see [Register Type D
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - Watch for division-by-zero errors. For the results, see [Div Special Value/Boundary Value Input Computation Result Description](../../../../appendix/reg_vector_compute_interface_boundary_value_summary.md#table1325925915217).
 - The computation results of `half` and `float` data types may differ from standard `IEEE 754` binary floating-point division by 1 ULP.
 
@@ -141,7 +141,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

@@ -1,6 +1,6 @@
 # asc_e2m1x22bfloat16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:49:49.328Z pushedAt=2026-11-18T03:12:16.467Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:32:04.670Z pushedAt=2026-12-28T11:33:30.694Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The overload without explicit position parameters of this interface is deprecated. Use the explicit position parameter overload of [asc_e2m1x22bfloat16](../reg_compute/reg_convert/asc_e2m1x22bfloat16.md) instead.**
+**The prototype of this API without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_e2m1x22bfloat16](../reg_compute/reg_convert/asc_e2m1x22bfloat16.md) instead.**
 
 Converts the fp4x2_e2m1_t type to the bfloat16_t type.
 
-Because the bit width ratio between the source operand and the destination operand types is 1:4, when reading data, one VL-sized data must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the interface.
+Because the bit-width ratio between the source operand and the destination operand is 1:4, the data of one VL size must be divided into four parts when reading data, and index 0, index 1, index 2, or index 3 is selected according to the API.
 
 ## Prototype
 
@@ -57,9 +57,9 @@ __simd_callee__ inline void asc_e2m1x22bfloat16_v4(vector_bfloat16_t& dst, vecto
 | :----- | :------- | :------- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (vector register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (vector register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position indicates participation in the computation, and 0 indicates no participation. Elements not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 

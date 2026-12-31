@@ -1,12 +1,12 @@
 # Implementing Multi-Pipeline Synchronization Based on Mutex
 
-<!-- md-trans-meta sourceCommit=8945ab8ed6d1d6230b1aa7819ed166e4be5d8dc7 translatedAt=2026-11-09T10:50:48.154Z pushedAt=2026-11-19T06:32:19.887Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f1ee4326e55ba94afac809c5da19e78e355efe77 translatedAt=2026-12-28T12:34:56.662Z pushedAt=2026-12-29T02:20:27.190Z nl=2 -->
 
 ## Overview
 
 When data dependencies exist between different pipelines of a vector operator, such as data loading, vector computation, and data storing, use `Mutex` to establish a synchronization relationship between the pipelines so that operations with data dependencies in different pipelines are executed serially. This prevents data errors caused by concurrent access to the same resource by different pipelines.
 
-This document uses [Mutex::Lock](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md) and [Mutex::Unlock](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md) in the basic API as examples to describe the principle of [implementing double-buffer multi-pipeline synchronization with Mutex](../../../../../../../examples/01_simd_cpp_api/03_basic_api/05_sync_control/mutex/README.md). The same synchronization principle also applies to [asc_lock](../../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md) and [asc_unlock](../../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_unlock.md) in the C API. For a C API double-buffer example, see the [add_double_buffer example](../../../../../../../examples/02_simd_c_api/02_features/01_reg_vector_compute/00_add_double_buffer/README.md).
+This document uses [Mutex::Lock](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md) and [Mutex::Unlock](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md) in the basic API as examples to describe the principle of [implementing double-buffer multi-pipeline synchronization with Mutex](../../../../../../../examples/01_simd_cpp_api/03_basic_api/05_sync_control/mutex/README_en.md). The same synchronization principle also applies to [asc_lock](../../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md) and [asc_unlock](../../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_unlock.md) in the C API. For a C API double-buffer example, see the [add_double_buffer example](../../../../../../../examples/02_simd_c_api/02_features/01_reg_vector_compute/00_add_double_buffer/README_en.md).
 
 This document first introduces the forward data dependency and reverse data dependency in double-buffer operators, then describes how to plan `MutexID` and establish a pipeline synchronization relationship, then explains how to use `Mutex` by comparing `Lock`/`Unlock` with `SetFlag`/`WaitFlag`, and finally introduces the usage constraints of the `Mutex` API.
 
@@ -14,7 +14,7 @@ This document first introduces the forward data dependency and reverse data depe
 
 A typical vector operator consists of three stages: data loading, vector computation, and data storing, which use the `PIPE_MTE2`, `PIPE_V`, and `PIPE_MTE3` pipelines, respectively. When the data volume exceeds the Unified Buffer (UB) capacity, the operator usually splits the data into multiple slices and processes these slices in a loop.
 
-After [double buffering](../../../../operator_practice/simd_operator_impl/vector_programming/double_buffer_scenario.md) is adopted, two groups of buffer resources are used alternately. While the current slice uses one group of resources for computation, other pipelines can use the other group of resources to process adjacent slices.
+After [double buffer](../../../../operator_practice/simd_operator_impl/vector_programming_basic_api/double_buffer_scenario.md) is adopted, two groups of buffer resources are used alternately. While the current slice uses one group of resources for computation, other pipelines can use the other group of resources to process adjacent slices.
 
 Pipelines within the same slice have a forward data dependency, which must be resolved through pipeline synchronization to ensure the processing order:
 
@@ -49,7 +49,7 @@ Double buffering uses two groups of Buffer resources and two `MutexID` values:
 The acquisition and release of `MutexID` depend on the programming paradigm. For complete constraints, see [Lock Constraint Description](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Lock.md#constraints):
 
 - In the TPipe-TQue framework programming paradigm, `MutexID` must be applied for through [AllocMutexID](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/AllocMutexID_ISASI.md) and released through [ReleaseMutexID](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/ReleaseMutexID_ISASI.md) after use.
-- In the static tensor programming paradigm, `MutexID` can be applied for and released through `AllocMutexID`/`ReleaseMutexID`, or managed by developers themselves. When managed by developers, ensure that the `MutexID` does not conflict with `MutexID` values used by other synchronization or resource management APIs. It is recommended to use 0-27; 28-31 are reserved for internal system planning and are not recommended for use.
+- Under the static tensor programming paradigm, `MutexID` must be planned and managed by the developer, and `AllocMutexID`/`ReleaseMutexID` cannot be called. It must be ensured that `MutexID` does not conflict with the `MutexID` used by other synchronization or resource management APIs. It is recommended to use 0 to 27. 28 to 31 are reserved for internal system planning and are not recommended for use.
 
 ## Mutex and Other Intra-Core Synchronization APIs
 

@@ -51,9 +51,9 @@ inline float log10f(float x)
 
 Computes the base-10 logarithm of x.
 
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 1, 2, 3, 4
 result: 0, 0.30103, 0.4771213, 0.60206
 ```

@@ -1,6 +1,6 @@
 # asc_bitsort
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.035716+00:00 pushedAt=2026-11-16T02:10:59.341Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:42:55.487Z pushedAt=2026-12-28T11:33:31.069Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_sort.h"`.
 
-This API implements descending sorting of 32 numbers within one iteration. It supports sorting multiple iterations through the `repeat` parameter. Each iteration processes 32 elements; in the next iteration, `src0` and `src1` each skip 32 elements, and `dst` skips 256 bytes. No sorting is performed between different iterations.
+This API sorts 32 numbers in descending order within a single iteration. It supports sorting multiple iterations separately through the `repeat` parameter. 32 elements are processed per iteration; in the next iteration, `src0` and `src1` each skip 32 elements, and `dst` skips 256 bytes. No sorting is performed between different iterations.
 
-As shown in the following figure, src0 and src1 represent the data score to be sorted and the index of the corresponding RP, respectively. After sorting is complete, the result is stored in dst in the (score, index) structure.
+As shown in the following figure, src0 and src1 represent the score to be sorted and the index of the corresponding RP, respectively. After sorting, the result is stored in dst as a (score, index) structure.
 
-src1 is fixed as the uint32\_t type. Regardless of whether src0 is of the float or half type, the (score, index) structure in dst always occupies 8B of space. Specifically:
+src1 is fixed as the uint32\_t type. Regardless of whether src0 is of the float or half type, the (score, index) structure in dst always occupies 8B. Specifically:
 
 - When src0 is of the float type, the index in dst is stored in the upper 4B, and the score is stored in the lower 4B.
 - When src0 is of the half type, the index in dst is stored in the upper 4B, the score is stored in the lower 2B, and the middle 2B are reserved.
 
 **Figure 1**  asc_bitsort sorting diagram
 
-![](../../../../figures/sort32.png)<a id="figure-1-asc_bitsort-sorting-diagram"></a>
+![](../../../../figures/sort32.png)<a id="figure1-asc_bitsort-diagram"></a>
 
 ## Prototype
 
@@ -53,9 +53,9 @@ __aicore__ inline void asc_bitsort(__ubuf__ <dtype>* dst,
                                    int32_t repeat)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types for dtype
 
-`dtype` values: `half`, `float`.
+The value of `dtype` is `half` or `float`.
 
 ### Typical Prototype Example
 
@@ -68,14 +68,14 @@ __aicore__ inline void asc_bitsort(__ubuf__ float* dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | dst | Output | Start address of the destination operand in UB. |
 | src0 | Input | Start address of score in UB. |
 | src1 | Input | Start address of index in UB. |
-| repeat | Input | Number of iterations, with a value range of [0, 255]. Each iteration processes 32 elements. In the next iteration, `src0` and `src1` each skip 32 elements, and `dst` skips 256 bytes. No sorting is performed between different iterations. |
+| repeat | Input | Number of iterations, in the range [0, 255]. 32 elements are processed per iteration; in the next iteration, `src0` and `src1` each skip 32 elements, and `dst` skips 256 bytes. No sorting is performed between different iterations. |
 
 ## Return Value
 
@@ -92,10 +92,10 @@ PIPE_V
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must be set to the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

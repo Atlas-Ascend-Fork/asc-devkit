@@ -1,6 +1,6 @@
 # Tensor API List
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T02:07:50.425Z pushedAt=2026-11-19T05:54:06.620Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6259b3363dcccaf0810ce22252d27cfe29c75ad translatedAt=2026-12-09T01:02:18.931Z pushedAt=2026-12-28T11:35:00.960Z nl=2 -->
 
 ## Basic Data Structures
 
@@ -105,97 +105,96 @@
 
 **Table 6**  Vector computation API list
 
-| Type or API Name | Function Description |
+| API or Type Name | Function Description |
 | --- | --- |
 | [cast_layout](reg_vector_compute/aux_data_types/cast_layout.md) | Specifies the data layout position in register type conversion. |
 | [cast_round_mode](reg_vector_compute/aux_data_types/cast_round_mode.md) | Specifies the rounding method for register type conversion. |
 | [cast_sat_mode](reg_vector_compute/aux_data_types/cast_sat_mode.md) | Specifies whether to use saturation mode in register type conversion. |
 | [merge_mode](reg_vector_compute/aux_data_types/merge_mode.md) | Specifies how unselected elements of the destination register are processed in a masked register write operation. |
-| [reg_tensor](reg_vector_compute/reg_tensor/reg_tensor.md) | Encapsulates a vector data register and its mask register for register data computation. |
-| [reg_pair](reg_vector_compute/reg_tensor/reg_pair.md) | Stores two `reg_tensor` objects whose element types can be the same or different, used for register APIs with dual results. |
-| [all_mask](reg_vector_compute/mask_reg_compute/all_mask.md) | Creates an all-valid Mask register matching the bit width of the specified element type. |
-| [make_mask](reg_vector_compute/mask_reg_compute/make_mask.md) | Creates a Mask register based on the Mask mode and data element width. |
-| [none_mask](reg_vector_compute/mask_reg_compute/none_mask.md) | Creates an all-invalid Mask register matching the bit width of the specified element type. |
-| [update_mask](reg_vector_compute/mask_reg_compute/update_mask.md) | Generates a valid-bit Mask based on the number of remaining elements to be processed, and updates the remaining element count. |
-| [interleave (mask register interleave)](reg_vector_compute/mask_reg_compute/interleave.md) | Interleaves two Mask registers by the specified element width and returns the low-half and high-half results. |
-| [deinterleave (mask register deinterleave)](reg_vector_compute/mask_reg_compute/deinterleave.md) | Deinterleaves two Mask registers by the specified element width and returns the even-group and odd-group results. |
-| [move](reg_vector_compute/reg_data_copy/move.md) | Copies the valid elements selected by the Mask in the source register to the corresponding positions in the destination register. |
-| [move_mask](reg_vector_compute/reg_data_copy/move_mask.md) | Extracts and expands bits from the specified data block of the source vector data register to generate a Mask register. |
-| [load](reg_vector_compute/reg_data_load/load.md) | Moves data in the UB into `reg_tensor`, supporting multiple data arrangement modes. |
-| [load_broadcast](reg_vector_compute/reg_data_load/load_broadcast.md) | Moves data in from the UB and broadcasts it to `reg_tensor` by the specified mode. |
-| [load_gather](reg_vector_compute/reg_data_load/load_gather.md) | Collects data from discrete positions of the UB Tensor into `reg_tensor` based on index. |
-| [unalign_load](reg_vector_compute/reg_data_load/unalign_load.md) | Moves UB data that is not 32-byte aligned into `reg_tensor`, supporting continuous move-in. |
-| [store](reg_vector_compute/reg_data_store/store.md) | Moves data in `reg_tensor` out to the UB, supporting multiple data arrangement modes. |
-| [store_scatter](reg_vector_compute/reg_data_store/store_scatter.md) | Scatters the valid elements in `reg_tensor` into the UB Tensor based on index. |
-| [unalign_store](reg_vector_compute/reg_data_store/unalign_store.md) | Continuously moves the specified number of elements in `reg_tensor` out to a UB address that is not 32-byte aligned, and provides a wrap-up operation. |
-| [Rounding Mode and Saturation Mode](reg_vector_compute/type_conversion/rounding_mode.md) | Introduces the rounding rules, saturated and non-saturated behavior, and configuration methods for register type conversion. |
-| [cast](reg_vector_compute/type_conversion/cast.md) | Converts the register data type, supporting configuration of data layout, rounding, and saturation modes. |
-| [trunc](reg_vector_compute/type_conversion/trunc.md) | Rounds the floating-point elements selected by the Mask toward zero while preserving the original data type. |
-| [abs](reg_vector_compute/basic_arithmetic/abs.md) | Computes the absolute value element-by-element on the source operand. |
-| [add_carry](reg_vector_compute/basic_arithmetic/add_carry.md) | Performs addition with carry element-by-element on the source operand. |
-| [exp](reg_vector_compute/basic_arithmetic/exp.md) | Computes the exponential element-by-element on the effective elements in the source operand. |
-| [leaky_relu](reg_vector_compute/basic_arithmetic/leaky_relu.md) | Performs Leaky ReLU computation element-by-element on the source operand. |
-| [log](reg_vector_compute/basic_arithmetic/log.md) | Computes the natural logarithm element-by-element on the effective elements in the source operand. |
-| [ln](reg_vector_compute/basic_arithmetic/ln.md) | Computes the natural logarithm element-by-element on the effective elements in the source operand. |
-| [log10](reg_vector_compute/basic_arithmetic/log10.md) | Computes the base-10 logarithm element-by-element on the effective elements in the source operand. |
-| [log2](reg_vector_compute/basic_arithmetic/log2.md) | Computes the base-2 logarithm element-by-element on the effective elements in the source operand. |
-| [max](reg_vector_compute/basic_arithmetic/max.md) | Computes the maximum value element-by-element on two source operands. |
-| [min](reg_vector_compute/basic_arithmetic/min.md) | Computes the minimum value element-by-element on two source operands. |
-| [mull](reg_vector_compute/basic_arithmetic/mull.md) | Performs high-low bit multiplication element-by-element on two source operands. |
-| [neg](reg_vector_compute/basic_arithmetic/neg.md) | Negates the source operand element-by-element. |
-| [+](reg_vector_compute/basic_arithmetic/operator_add.md) | Performs addition element-by-element on two source operands. |
-| [-](reg_vector_compute/basic_arithmetic/operator_sub.md) | Performs subtraction element-by-element on two source operands. |
-| [*](reg_vector_compute/basic_arithmetic/operator_mul.md) | Performs multiplication element-by-element on two source operands. |
-| [/](reg_vector_compute/basic_arithmetic/div.md) | Performs division element-by-element on two source operands. |
-| [div](reg_vector_compute/basic_arithmetic/div_software.md) | Performs element-wise division on two source operands, supporting division precision and algorithm configuration via template parameters. |
-| [prelu](reg_vector_compute/basic_arithmetic/prelu.md) | Performs PReLU computation element-by-element on the source operand. |
-| [relu](reg_vector_compute/basic_arithmetic/relu.md) | Performs ReLU computation element-by-element on the source operand. |
-| [sqrt](reg_vector_compute/basic_arithmetic/sqrt.md) | Computes the square root element-by-element on the source operand. |
-| [sub_carry](reg_vector_compute/basic_arithmetic/sub_carry.md) | Performs subtraction with borrow element-by-element on the source operand. |
-| [axpy](reg_vector_compute/composite_compute/axpy.md) | Multiplies the source register by a scalar element-by-element, then adds the result to the original value of the destination register. |
-| [abs_diff](reg_vector_compute/composite_compute/abs_diff.md) | Computes the absolute value of the difference element-by-element on two source registers. |
-| [exp_diff](reg_vector_compute/composite_compute/exp_diff.md) | Computes the difference element-by-element on two source registers, and calculates the exponential function with the difference as the exponent. |
-| [madd](reg_vector_compute/composite_compute/madd.md) | Multiplies the destination register by the first source register element-by-element, then adds the result to the second source register. |
-| [mula](reg_vector_compute/composite_compute/mula.md) | Multiplies two source registers element-by-element, then adds the result to the original value of the destination register. |
-| [fma](reg_vector_compute/composite_compute/fma.md) | Performs fused multiply-add computation element-by-element on three source registers. |
-| [muls_cast](reg_vector_compute/composite_compute/muls_cast.md) | Multiplies the source register by a scalar element-by-element, and converts the result to the destination data type. |
-| [not](reg_vector_compute/logical_compute/not.md) | Performs logical NOT computation element-by-element on the source operand. |
-| [&](reg_vector_compute/logical_compute/and.md) | Performs bitwise AND computation element-by-element on two source operands. |
-| [\|](reg_vector_compute/logical_compute/or.md) | Performs bitwise OR computation element-by-element on two source operands. |
-| [^](reg_vector_compute/logical_compute/xor.md) | Performs bitwise XOR computation element-by-element on two source operands. |
-| [&lt;&lt;](reg_vector_compute/logical_compute/shift_left.md) | Performs left shift computation element-by-element on the source operand. |
-| [&gt;&gt;](reg_vector_compute/logical_compute/shift_right.md) | Performs right shift computation element-by-element on the source operand. |
-| [Select and compare](reg_vector_compute/compare_and_select/compare_and_select.md) | Selects elements from source operands src0 and src1 based on the bit values of the mask to obtain the destination operand. |
-| [operator==](reg_vector_compute/compare_and_select/operator_compare.md#operator-eq) | Performs equality comparison element-by-element on two source operands. |
-| [operator!=](reg_vector_compute/compare_and_select/operator_compare.md#operator-ne) | Performs inequality comparison element-by-element on two source operands. |
-| [operator<](reg_vector_compute/compare_and_select/operator_compare.md#operator-lt) | Performs less-than comparison element-by-element on two source operands. |
-| [operator<=](reg_vector_compute/compare_and_select/operator_compare.md#operator-le) | Performs less-than-or-equal comparison element-by-element on two source operands. |
-| [operator>](reg_vector_compute/compare_and_select/operator_compare.md#operator-gt) | Performs greater-than comparison element-by-element on two source operands. |
-| [operator>=](reg_vector_compute/compare_and_select/operator_compare.md#operator-ge) | Performs greater-than-or-equal comparison element-by-element on two source operands. |
-| [select](reg_vector_compute/compare_and_select/select.md) | Selects data element-by-element from two source registers based on the condition Mask. |
-| [Data padding](reg_vector_compute/data_padding/data_padding.md) | Fills the lowest-bit element of source operand src or a scalar operand into the destination operand based on the mask. |
-| [fill](reg_vector_compute/data_padding/fill.md) | Broadcasts and fills a scalar or the lowest-bit element of the source register into the destination register. |
-| [Data reorder](reg_vector_compute/data_reorder/data_reorder.md) | Performs interleave, deinterleave, index-based gather, bit-width compression and expansion, mask-based filtering, and prefix counting on register data. |
-| [interleave (data register interleave)](reg_vector_compute/data_reorder/interleave.md) | Interleaves the elements in two source registers into two result registers. |
-| [deinterleave (data register deinterleave)](reg_vector_compute/data_reorder/deinterleave.md) | Deinterleaves the elements in two source registers into two result registers. |
-| [gather](reg_vector_compute/data_reorder/gather.md) | Collects data in the source register element-by-element based on the index register. |
-| [pack](reg_vector_compute/data_reorder/pack.md) | Extracts the low-half bit-width data of the source elements, compresses them, and writes them into the low half or high half of the result register. |
-| [unpack](reg_vector_compute/data_reorder/unpack.md) | Selects the low half or high half of the source register and expands the element width to twice the original. |
-| [compress](reg_vector_compute/data_reorder/compress.md) | Arranges the selected source elements contiguously in the low bits of the result register in their original order based on the selection mask. |
-| [expand](reg_vector_compute/data_reorder/expand.md) | Generates a prefix count index that excludes the current position based on the mask. |
-| [Index generation](reg_vector_compute/reg_index/reg_index.md) | Generates a register index sequence with a scalar as the base value. |
-| [iota](reg_vector_compute/reg_index/iota.md) | Generates an increasing or decreasing sequence with a step of 1 using a scalar as the base value. |
-| [histograms](reg_vector_compute/histogram_compute/histograms.md) | Counts the frequency distribution or cumulative distribution of input values, and accumulates the statistical result onto the original value of the destination register. |
-| [reduce_sum](reg_vector_compute/reduction_compute/reduce_sum.md) | Sums the effective elements in the source register by the specified reduction range. |
-| [reduce_max](reg_vector_compute/reduction_compute/reduce_max.md) | Computes the maximum value of the effective elements in the source register by the specified reduction range. |
-| [reduce_min](reg_vector_compute/reduction_compute/reduce_min.md) | Computes the minimum value of the effective elements in the source register by the specified reduction range. |
-| [mem_bar](reg_vector_compute/reg_sync_control/mem_bar.md) | Synchronizes UB access between different pipelines within the Reg vector computation function. |
+| [reg_tensor](reg_vector_compute/register_tensor/reg_tensor.md) | Encapsulates a vector data register and its mask register for register data computation. |
+| [reg_pair](reg_vector_compute/register_tensor/reg_pair.md) | Stores two `reg_tensor` objects whose element types can be the same or different, used for register APIs with dual results. |
+| [all_mask](reg_vector_compute/register_mask/all_mask.md) | Creates an all-valid Mask register matching the bit width of the specified element type. |
+| [make_mask](reg_vector_compute/register_mask/make_mask.md) | Creates a Mask register based on the Mask mode and data element width. |
+| [none_mask](reg_vector_compute/register_mask/none_mask.md) | Creates an all-invalid Mask register matching the bit width of the specified element type. |
+| [update_mask](reg_vector_compute/register_mask/update_mask.md) | Generates a valid-bit Mask based on the number of remaining elements to be processed, and updates the remaining element count. |
+| [move](reg_vector_compute/register_copy/move.md) | Copies the valid elements selected by the Mask in the source register to the corresponding positions in the destination register. |
+| [move_mask](reg_vector_compute/register_copy/move_mask.md) | Extracts and expands bits from the specified data block of the source vector data register to generate a Mask register. |
+| [load](reg_vector_compute/register_load/load.md) | Moves data in the UB into `reg_tensor`, supporting multiple data arrangement modes. |
+| [load_broadcast](reg_vector_compute/register_load/load_broadcast.md) | Moves data in from the UB and broadcasts it to `reg_tensor` by the specified mode. |
+| [load_gather](reg_vector_compute/register_load/load_gather.md) | Collects data from discrete positions of the UB Tensor into `reg_tensor` based on index. |
+| [unalign_load](reg_vector_compute/register_load/unalign_load.md) | Moves UB data that is not 32-byte aligned into `reg_tensor`, supporting continuous move-in. |
+| [store](reg_vector_compute/register_store/store.md) | Moves data in `reg_tensor` out to the UB, supporting multiple data arrangement modes. |
+| [store_scatter](reg_vector_compute/register_store/store_scatter.md) | Scatters the valid elements in `reg_tensor` into the UB Tensor based on index. |
+| [unalign_store](reg_vector_compute/register_store/unalign_store.md) | Continuously moves the specified number of elements in `reg_tensor` out to a UB address that is not 32-byte aligned, and provides a wrap-up operation. |
+| [Rounding Mode and Saturation Mode](reg_vector_compute/register_convert/rounding_mode.md) | Introduces the rounding rules, saturated and non-saturated behavior, and configuration methods for register type conversion. |
+| [cast](reg_vector_compute/register_convert/cast.md) | Converts the register data type, supporting configuration of data layout, rounding, and saturation modes. |
+| [trunc](reg_vector_compute/register_convert/trunc.md) | Rounds the floating-point elements selected by the Mask toward zero while preserving the original data type. |
+| [abs](reg_vector_compute/register_arith/abs.md) | Computes the absolute value element-by-element on the source operand. |
+| [add_carry](reg_vector_compute/register_arith/add_carry.md) | Performs addition with carry element-by-element on the source operand. |
+| [exp](reg_vector_compute/register_arith/exp.md) | Computes the exponential element-by-element on the effective elements in the source operand. |
+| [log](reg_vector_compute/register_arith/log.md) | Computes the natural logarithm element-by-element on the effective elements in the source operand. |
+| [ln](reg_vector_compute/register_arith/ln.md) | Computes the natural logarithm element-by-element on the effective elements in the source operand. |
+| [log10](reg_vector_compute/register_arith/log10.md) | Computes the base-10 logarithm element-by-element on the effective elements in the source operand. |
+| [log2](reg_vector_compute/register_arith/log2.md) | Computes the base-2 logarithm element-by-element on the effective elements in the source operand. |
+| [max](reg_vector_compute/register_arith/max.md) | Computes the maximum value element-by-element on two source operands. |
+| [min](reg_vector_compute/register_arith/min.md) | Computes the minimum value element-by-element on two source operands. |
+| [mull](reg_vector_compute/register_arith/mull.md) | Performs high-low bit multiplication element-by-element on two source operands. |
+| [neg](reg_vector_compute/register_arith/neg.md) | Negates the source operand element-by-element. |
+| [+](reg_vector_compute/register_arith/operator_add.md) | Performs addition element-by-element on two source operands. |
+| [-](reg_vector_compute/register_arith/operator_sub.md) | Performs subtraction element-by-element on two source operands. |
+| [*](reg_vector_compute/register_arith/operator_mul.md) | Performs multiplication element-by-element on two source operands. |
+| [/](reg_vector_compute/register_arith/div.md) | Performs division element-by-element on two source operands. |
+| [div](reg_vector_compute/register_arith/div_software.md) | Performs element-wise division on two source operands, supporting division precision and algorithm configuration via template parameters. |
+| [sqrt](reg_vector_compute/register_arith/sqrt.md) | Computes the square root element-by-element on the source operand. |
+| [sub_carry](reg_vector_compute/register_arith/sub_carry.md) | Performs subtraction with borrow element-by-element on the source operand. |
+| [axpy](reg_vector_compute/register_fused/axpy.md) | Multiplies the source register by a scalar element-by-element, then adds the result to the original value of the destination register. |
+| [abs_diff](reg_vector_compute/register_fused/abs_diff.md) | Computes the absolute value of the difference element-by-element on two source registers. |
+| [exp_diff](reg_vector_compute/register_fused/exp_diff.md) | Computes the difference element-by-element on two source registers, and calculates the exponential function with the difference as the exponent. |
+| [madd](reg_vector_compute/register_fused/madd.md) | Multiplies the destination register by the first source register element-by-element, then adds the result to the second source register. |
+| [mula](reg_vector_compute/register_fused/mula.md) | Multiplies two source registers element-by-element, then adds the result to the original value of the destination register. |
+| [fma](reg_vector_compute/register_fused/fma.md) | Performs fused multiply-add computation element-by-element on three source registers. |
+| [muls_cast](reg_vector_compute/register_fused/muls_cast.md) | Multiplies the source register by a scalar element-by-element, and converts the result to the destination data type. |
+| [leaky_relu](reg_vector_compute/register_fused/leaky_relu.md) | Performs Leaky ReLU computation element-by-element on the source operand. |
+| [prelu](reg_vector_compute/register_fused/prelu.md) | Performs PReLU computation element-by-element on the source operand. |
+| [relu](reg_vector_compute/register_fused/relu.md) | Performs ReLU computation element-by-element on the source operand. |
+| [not](reg_vector_compute/register_logic/not.md) | Performs logical NOT computation element-by-element on the source operand. |
+| [&](reg_vector_compute/register_logic/and.md) | Performs bitwise AND computation element-by-element on two source operands. |
+| [\|](reg_vector_compute/register_logic/or.md) | Performs bitwise OR computation element-by-element on two source operands. |
+| [^](reg_vector_compute/register_logic/xor.md) | Performs bitwise XOR computation element-by-element on two source operands. |
+| [&lt;&lt;](reg_vector_compute/register_logic/shift_left.md) | Performs left shift computation element-by-element on the source operand. |
+| [&gt;&gt;](reg_vector_compute/register_logic/shift_right.md) | Performs right shift computation element-by-element on the source operand. |
+| [Comparison Computation](reg_vector_compute/register_compare/register_compare.md) | Compares registers or scalars element by element and returns a mask. |
+| [operator==](reg_vector_compute/register_compare/operator_compare.md#operator-eq) | Performs equality comparison element-by-element on two source operands. |
+| [operator!=](reg_vector_compute/register_compare/operator_compare.md#operator-ne) | Performs inequality comparison element-by-element on two source operands. |
+| [operator<](reg_vector_compute/register_compare/operator_compare.md#operator-lt) | Performs less-than comparison element-by-element on two source operands. |
+| [operator<=](reg_vector_compute/register_compare/operator_compare.md#operator-le) | Performs less-than-or-equal comparison element-by-element on two source operands. |
+| [operator>](reg_vector_compute/register_compare/operator_compare.md#operator-gt) | Performs greater-than comparison element-by-element on two source operands. |
+| [operator>=](reg_vector_compute/register_compare/operator_compare.md#operator-ge) | Performs greater-than-or-equal comparison element-by-element on two source operands. |
+| [Broadcast Operations](reg_vector_compute/register_broadcast/register_broadcast.md) | Fills the lowest-bit element of source operand src or a scalar operand into the destination operand based on the mask. |
+| [fill](reg_vector_compute/register_broadcast/fill.md) | Broadcasts and fills a scalar or the lowest-bit element of the source register into the destination register. |
+| [Layout Transformation](reg_vector_compute/register_permute_select/register_permute_select.md) | Rearranges or selects elements in a register. |
+| [interleave](reg_vector_compute/register_permute_select/interleave.md) | Interleaves elements from two source registers into two result registers. Interleaves two Mask registers by the specified element width and returns the low-half and high-half results. |
+| [deinterleave](reg_vector_compute/register_permute_select/deinterleave.md) | Deinterleaves elements from two source registers into two result registers. Deinterleaves two Mask registers by the specified element width and returns the even-group and odd-group results. |
+| [select](reg_vector_compute/register_permute_select/select.md) | Selects data element-by-element from two source registers based on the condition Mask. |
+| [pack](reg_vector_compute/register_permute_select/pack.md) | Extracts the low-half bit-width data of the source elements, compresses them, and writes them into the low half or high half of the result register. |
+| [unpack](reg_vector_compute/register_permute_select/unpack.md) | Selects the low half or high half of the source register and expands the element width to twice the original. |
+| [compress](reg_vector_compute/register_permute_select/compress.md) | Arranges the selected source elements contiguously in the low bits of the result register in their original order based on the selection mask. |
+| [expand](reg_vector_compute/register_permute_select/expand.md) | Generates a prefix count index that excludes the current position based on the mask. |
+| [Gather Operations](reg_vector_compute/register_gather/register_gather.md) | Collects register elements according to the index. |
+| [gather](reg_vector_compute/register_gather/gather.md) | Collects data in the source register element-by-element based on the index register. |
+| [Index Operations](reg_vector_compute/register_index/register_index.md) | Generates a register index sequence with a scalar as the base value. |
+| [iota](reg_vector_compute/register_index/iota.md) | Generates an increasing or decreasing sequence with a step of 1 using a scalar as the base value. |
+| [histograms](reg_vector_compute/register_histogram/histograms.md) | Counts the frequency distribution or cumulative distribution of input values, and accumulates the statistical result onto the original value of the destination register. |
+| [reduce_sum](reg_vector_compute/register_reduce/reduce_sum.md) | Sums the effective elements in the source register by the specified reduction range. |
+| [reduce_max](reg_vector_compute/register_reduce/reduce_max.md) | Computes the maximum value of the effective elements in the source register by the specified reduction range. |
+| [reduce_min](reg_vector_compute/register_reduce/reduce_min.md) | Computes the minimum value of the effective elements in the source register by the specified reduction range. |
+| [mem_bar](reg_vector_compute/register_sync/mem_bar.md) | Synchronizes UB access between different pipelines within the Reg vector computation function. |
 
 ## Utility APIs
 
 **Table 7**  Utility API list
 
-| Type or API Name | Function Description |
+| API or Type Name | Function Description |
 | --- | --- |
 | [Compile-time Integer Aliases](utils/compile_time_integer_aliases.md) | Provides type aliases for expressing compile-time integer values. |
 | [Dimension Keep Mark](utils/dimension_keep_mark.md) | Provides types and constants for marking dimension-keeping behavior. |
@@ -207,7 +206,7 @@
 | [get_sub_block_num](utils/get_sub_block_num.md) | Gets the quantity of AICs or AIVs on the current AI Core. |
 | [get_vf_len](utils/get_vf_len.md) | Gets the vector register length in bytes. |
 | [get_phy_buf_addr](utils/get_phy_buf_addr.md) | Gets the actual on-chip physical address based on the offset. |
-| [get_arch_ver](utils/get_arch_ver.md) | Gets the architecture version number of the current AI processor. |
+| [get_arch_version](utils/get_arch_version.md) | Obtains the architecture version number of the current AI processor. |
 | [get_core_id](utils/get_core_id.md) | Gets the number of the current AI Core. |
 | [get_phy_stack_base](utils/get_phy_stack_base.md) | Gets the physical stack base address. |
 | [get_program_counter](utils/get_program_counter.md) | Gets the program counter pointer. |
@@ -306,6 +305,8 @@
 | [datacache_clean](cache_control/datacache_clean.md) | Marks the entire Data Cache as invalid without writing back dirty data. |
 | [datacache_preload](cache_control/datacache_preload.md) | Prefetches one cache line of data from Global Memory to the DCache. |
 | [datacache_clean_and_invalid_line](cache_control/datacache_clean_and_invalid_line.md) | Cleans and invalidates the Data Cache line where the Global Memory or Unified Buffer address resides. |
+| [enable_scalar_ub_dcache](cache_control/enable_scalar_ub_dcache.md) | Configures the scalar unit to access the Unified Buffer through the DCache. |
+| [disable_scalar_ub_dcache](cache_control/disable_scalar_ub_dcache.md) | Configures the scalar unit to access the Unified Buffer directly. |
 | [get_icache_preload_status](cache_control/get_icache_preload_status.md) | Gets the ICache prefetch status. |
 | [icache_preload](cache_control/icache_preload.md) | Prefetches instructions from Global Memory to the ICache. |
 | [get_scalar_load_cache_mode](cache_control/get_scalar_load_cache_mode.md) | Reads the L2 Cache management strategy for the scalar load path. |

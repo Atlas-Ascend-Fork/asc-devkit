@@ -1,6 +1,6 @@
 # Interleave<a name="ZH-CN_TOPIC_0000002166544241"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:32:18.879Z pushedAt=2026-11-18T01:25:07.139Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:56:29.610Z pushedAt=2026-12-29T08:12:45.999Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -37,14 +37,14 @@ Given source operands src0 and src1, interleave the elements of src0 and src1 in
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 template <typename T>
 __aicore__ inline void Interleave(const LocalTensor<T>& dst0, const LocalTensor<T>& dst1, const LocalTensor<T>& src0, const LocalTensor<T>& src1, const int32_t count)
 ```
 
 ## Parameters<a name="section176711403104"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -58,7 +58,7 @@ __aicore__ inline void Interleave(const LocalTensor<T>& dst0, const LocalTensor<
 | src0/src1 | Input | Source operand. Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT. The start address of LocalTensor must be 32-byte aligned. The data type of the source operand must be the same as that of the destination operand. |
 | count | Input | Number of input/output data elements. The length of dst0/dst1/src0/src1 is count. count must be an even number. |
 
-## Data Types
+## Data Type
 
 Supported data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, and uint64_t. The data type of the source operand must be the same as that of the destination operand.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave_res.md#id2 -->
@@ -72,17 +72,25 @@ None
 Overlapping addresses between the source operand and the destination operand are not supported.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave_res.md#id3 -->
 
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave_res.md#id3 -->
+
 ## Examples<a name="section176061616102911"></a>
 
-```
+```cpp
 AscendC::Interleave(dst0Local, dst1Local, src0Local, src1Local, 512);
 ```
 
 The result is as follows:
 
-```
+```text
 Input data src0Local: [1 2 3 ... 512]
 Input data src1Local: [513 514 515 ... 1024]
 Output data dst0Local: [1 513 2 ... 768]
 Output data dst1Local: [257 769 258 ... 1024]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [DeInterleave](DeInterleave.md) | Use **DeInterleave** when you must separate an element sequence from the interleaved result. |

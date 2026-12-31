@@ -1,6 +1,6 @@
 # asc_set_l13d_fmatrix
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:39:04.267Z pushedAt=2026-11-18T08:15:34.337Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:33:14.702Z pushedAt=2026-12-28T11:33:30.589Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,29 +28,29 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to configure the Feature Map attribute description parameters of the left cube in 3D img2col transfer mode. This configuration is used by the [asc_copy_l12l0a (3D cube transfer)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) interface whose `f_matrix_ctrl` parameter is set to `false`.
+This API is used to configure the Feature Map attribute description parameters of the left matrix in 3D img2col move mode. This configuration is used by the [asc_copy_l12l0a (3D cube move)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) API whose `f_matrix_ctrl` parameter value is `false`.
 
-This interface is a cube load-in related configuration interface and takes effect only on the AIC.
+This API is a cube move-in related configuration API and takes effect only on the AIC.
 
 ## Prototype
 
 ```cpp
-// Parameter-by-parameter form
+// Parameter-by-parameter form.
 __aicore__ inline void asc_set_l13d_fmatrix(uint16_t fmatrix_w,
                                             uint16_t fmatrix_h,
                                             uint8_t pad_left,
                                             uint8_t pad_right,
                                             uint8_t pad_top,
                                             uint8_t pad_bottom)
-// Bit-field parameter form
+// Bit field parameter form.
 __aicore__ inline void asc_set_l13d_fmatrix(asc_l13d_fmatrix_config& config)
 ```
 
 ## Parameters
 
-**Table 1** Interface parameter description
+**Table 1** API parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ __aicore__ inline void asc_set_l13d_fmatrix(asc_l13d_fmatrix_config& config)
 | pad_right | Input | Right padding size. Value range: [0, 255]. |
 | pad_top | Input | Top padding size. Value range: [0, 255]. |
 | pad_bottom | Input | Bottom padding size. Value range: [0, 255]. |
-| config | Input | Feature Map attribute configuration. Used only by the interface that takes the config bit-field type parameter. For details, see [asc_l13d_fmatrix_config](../../defs/union/asc_l13d_fmatrix_config.md). |
+| config | Input | Feature Map attribute configuration. Used only by APIs that accept the config bit field type parameter. For details, see [asc_l13d_fmatrix_config](../../defs/union/asc_l13d_fmatrix_config.md). |
 
 ## Return Value
 
@@ -72,17 +72,17 @@ PIPE_S
 
 ## Constraints
 
-- This interface takes effect only on the AIC. Calls from non-AIC return directly.
-- This interface must be called before the corresponding 3D transfer interface. The configuration takes effect only when the `f_matrix_ctrl` parameter of the 3D transfer interface is set to `false`.
-- After the call, the configuration remains in effect until it is overwritten by calling this interface again. If different 3D transfer tasks use different configurations, you must reconfigure before the corresponding transfer interface is executed.
+- This API takes effect only on the AIC. Calls from non-AIC contexts return directly.
+- This API must be called before the corresponding 3D move API. The configuration takes effect only when the `f_matrix_ctrl` parameter of the 3D move API is `false`.
+- After the call, the configuration remains in effect until this API is called again to overwrite it. When different 3D move tasks use different configurations, reconfigure before the corresponding move API is executed.
 
 <!-- npu="950" id8 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the code as `example.asc` and compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+For the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`), the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

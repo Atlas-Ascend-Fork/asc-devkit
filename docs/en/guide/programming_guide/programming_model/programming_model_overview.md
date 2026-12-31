@@ -23,17 +23,20 @@ For simplicity, SIMD and SIMT are used below to refer to the corresponding progr
 **Core concept**: SIMD (Single Instruction, Multiple Data) is a **data parallelism** model. Its core logic is that a single instruction performs exactly the same operation on multiple data elements within the same clock cycle, enabling batch parallel processing of data.
 
 **Core features**:
+
 - Single-instruction driven: All parallel compute units execute the same instruction synchronously, with completely identical operations.
 - Data homogeneity: The data types involved in computation must be uniform and of the same length, ensuring that the instruction can process them in batches.
 - Synchronous execution: Operations on all data are completed within the same instruction cycle, with no independent scheduling logic and a fully unified execution rhythm.
 
 **Applicable scenarios**: mainly suited to computation tasks that are data-intensive, have regular operations, and involve no branching or very little branching. Typical scenarios include:
+
 - Image pixel processing (such as grayscale conversion, filtering, and pixel scaling);
 - Audio signal analysis (such as noise reduction and signal preprocessing);
 - Core deep learning operations such as cube multiplication and convolution;
 - Element-wise math functions (such as vector addition/subtraction, multiplication/division, and exponential/logarithmic operations).
 
 **Four-step programming of the SIMD [kernel function](./ai_core_simd_programming/kernel_function.md)**: In the SIMD programming model, each AI Core runs the same kernel function and processes different data blocks. The specific steps are as follows:
+
 1. **Tiling design**: Evenly partition the global ultra-large data, allocate balanced independent data tiles to each AI Core, avoid single-core compute bottlenecks, and achieve full-domain load balancing.
 2. **Data copy-in**: Call SIMD-specific APIs to move the data required for computation from device memory (usually HBM) to the local cache of the AI Core, reducing global memory access latency.
 3. **Data computation**: Call vector instructions to process multiple homogeneous data elements at a time. Note that data movement and computation are usually executed asynchronously, so synchronization instructions must be inserted to ensure that the data is ready before computation, guaranteeing accurate results.
@@ -44,16 +47,19 @@ For simplicity, SIMD and SIMT are used below to refer to the corresponding progr
 **Core concept**: SIMT is a **thread parallelism** model. Its core logic is that a single instruction drives multiple independent threads simultaneously, with each thread processing only one data element. Instructions are issued synchronously, but threads can execute independently according to code branches (such as if-else), offering higher flexibility.
 
 **Core features**:
+
 - Single instruction controlling multiple threads: A single instruction synchronously schedules a group of threads (such as a warp of 32 threads) and uniformly initiates and executes them.
 - Thread independence: Each thread has its own program counter, registers, and execution state, can process one data element independently, and supports complex branching logic.
 - Automatic hardware scheduling and masking: Thread scheduling, switching, and masking of inactive threads are all handled automatically by the hardware, requiring no manual management by the programmer and reducing development complexity.
 
 **Applicable scenarios**: Mainly suited to tasks such as irregular data access, branch-intensive, and sparse computation. Typical scenarios include:
+
 - Sparse operators in deep learning (such as sparse convolution and sparse cube operations);
 - Element-wise operations with complex if-else branching;
 - Algorithms with dynamic data dependencies (such as parallel prefix sum and sorting networks).
 
 **Four-step SIMT [kernel function](./ai_core_simt_programming/kernel_function.md) programming**: In the SIMT programming mode, the same program runs on each thread, and each thread processes different data elements. The specific steps are as follows:
+
 1. **Tiling design**: Split the overall task into multiple independent threads so that thread indices map with data indices in one-to-one manner, ensuring that each thread processes a unique data element and avoiding data duplication or omission.
 2. **Data copy-in**: Directly access device memory through pointers, without the need to call dedicated APIs as in SIMD. The hardware automatically loads the required data from device memory into the thread registers, simplifying the development process.
 3. **Data computation**: The programming style is similar to CPU scalar code, supporting complex control logic such as branching and loops. Data movement and computation generally do not require explicit synchronization. If multi-thread collaboration is involved (for example, using shared memory), synchronization instructions must be inserted.

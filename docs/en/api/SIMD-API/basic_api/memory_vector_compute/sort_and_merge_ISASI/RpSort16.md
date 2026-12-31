@@ -1,6 +1,6 @@
 # RpSort16<a name="ZH-CN_TOPIC_0000001443137898"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T02:05:33.761Z pushedAt=2026-11-18T01:25:30.768Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:09:34.621Z pushedAt=2026-12-29T08:12:46.017Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,99 +27,68 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/RpSort16_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Sorts Region Proposals based on their score field (larger scores come first), processing 16 Region Proposals at a time.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 template <typename T>
 __aicore__ inline void RpSort16(const LocalTensor<T>& dst, const LocalTensor<T>& src, const int32_t repeatTime)
 ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table4835205712588"></a>
-<table><thead align="left"><tr id="zh-cn_topic_0000001429830437_row118356578583"><th class="cellrowborder" valign="top" width="13.58%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001429830437_p48354572582"><a name="zh-cn_topic_0000001429830437_p48354572582"></a><a name="zh-cn_topic_0000001429830437_p48354572582"></a>Parameter Name</p>
-</th>
-<th class="cellrowborder" valign="top" width="86.42%" id="mcps1.2.3.1.2"><p id="zh-cn_topic_0000001429830437_p583535795817"><a name="zh-cn_topic_0000001429830437_p583535795817"></a><a name="zh-cn_topic_0000001429830437_p583535795817"></a>Description</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="zh-cn_topic_0000001429830437_row1835857145817"><td class="cellrowborder" valign="top" width="13.58%" headers="mcps1.2.3.1.1 "><p id="zh-cn_topic_0000001429830437_p5835457165816"><a name="zh-cn_topic_0000001429830437_p5835457165816"></a><a name="zh-cn_topic_0000001429830437_p5835457165816"></a>T</p>
-</td>
-<td class="cellrowborder" valign="top" width="86.42%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001429830437_p168351657155818"><a name="zh-cn_topic_0000001429830437_p168351657155818"></a><a name="zh-cn_topic_0000001429830437_p168351657155818"></a>Data type of the operand.</p>
-<p id="p489919112302"><a name="p489919112302"></a><a name="p489919112302"></a><span id="ph389915183019"><a name="ph389915183019"></a><a name="ph389915183019"></a><term id="zh-cn_topic_0000001312391781_term71949488213_1"><a name="zh-cn_topic_0000001312391781_term71949488213_1"></a><a name="zh-cn_topic_0000001312391781_term71949488213_1"></a>Atlas training products</term></span>, supported data type: half</p>
-<p id="p690016111305"><a name="p690016111305"></a><a name="p690016111305"></a><span id="ph199001173011"><a name="ph199001173011"></a><a name="ph199001173011"></a><term id="zh-cn_topic_0000001312391781_term1964153212227_1"><a name="zh-cn_topic_0000001312391781_term1964153212227_1"></a><a name="zh-cn_topic_0000001312391781_term1964153212227_1"></a>Atlas inference products</term>AI Core</span>, supported data types: half/float</p>
-</td>
-</tr>
-</tbody>
-</table>
+
+| Parameter | Description |
+| --- | --- |
+| T | Data type of the operands. |
 
 **Table 2**  Parameters
 
 <a name="table16397194910519"></a>
-<table><thead align="left"><tr id="row14397114985110"><th class="cellrowborder" valign="top" width="13.661366136613662%" id="mcps1.2.4.1.1"><p id="p10397449125111"><a name="p10397449125111"></a><a name="p10397449125111"></a>Parameter Name</p>
-</th>
-<th class="cellrowborder" valign="top" width="12.591259125912593%" id="mcps1.2.4.1.2"><p id="p83971498517"><a name="p83971498517"></a><a name="p83971498517"></a>Input/Output</p>
-</th>
-<th class="cellrowborder" valign="top" width="73.74737473747375%" id="mcps1.2.4.1.3"><p id="p339754919510"><a name="p339754919510"></a><a name="p339754919510"></a>Description</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="row19397104975114"><td class="cellrowborder" valign="top" width="13.661366136613662%" headers="mcps1.2.4.1.1 "><p id="p15397104905113"><a name="p15397104905113"></a><a name="p15397104905113"></a>dst</p>
-</td>
-<td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p639784985113"><a name="p639784985113"></a><a name="p639784985113"></a>Output</p>
-</td>
-<td class="cellrowborder" valign="top" width="73.74737473747375%" headers="mcps1.2.4.1.3 "><p id="p23620781116"><a name="p23620781116"></a><a name="p23620781116"></a>Destination operand, which stores the sorted Region Proposals.</p>
-<p id="p16703131355116"><a name="p16703131355116"></a><a name="p16703131355116"></a><span id="zh-cn_topic_0000001530181537_ph173308471594"><a name="zh-cn_topic_0000001530181537_ph173308471594"></a><a name="zh-cn_topic_0000001530181537_ph173308471594"></a><span id="zh-cn_topic_0000001530181537_ph9902231466"><a name="zh-cn_topic_0000001530181537_ph9902231466"></a><a name="zh-cn_topic_0000001530181537_ph9902231466"></a><span id="zh-cn_topic_0000001530181537_ph1782115034816"><a name="zh-cn_topic_0000001530181537_ph1782115034816"></a><a name="zh-cn_topic_0000001530181537_ph1782115034816"></a>Type: <a href="../../data_structures/LocalTensor/LocalTensor.md">LocalTensor</a>. Supported TPosition: VECIN/VECCALC/VECOUT.</span></span></span></p>
-<p id="p5170152413011"><a name="p5170152413011"></a><a name="p5170152413011"></a><span id="ph1479701815419"><a name="ph1479701815419"></a><a name="ph1479701815419"></a>The start address of LocalTensor must be 32-byte aligned.</span></p>
-</td>
-</tr>
-<tr id="row9397134918514"><td class="cellrowborder" valign="top" width="13.661366136613662%" headers="mcps1.2.4.1.1 "><p id="p8397849185111"><a name="p8397849185111"></a><a name="p8397849185111"></a>src</p>
-</td>
-<td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p153971249195113"><a name="p153971249195113"></a><a name="p153971249195113"></a>Input</p>
-</td>
-<td class="cellrowborder" valign="top" width="73.74737473747375%" headers="mcps1.2.4.1.3 "><p id="p2042185715113"><a name="p2042185715113"></a><a name="p2042185715113"></a>Source operand, which stores the unsorted Region Proposals.</p>
-<p id="p557485981119"><a name="p557485981119"></a><a name="p557485981119"></a><span id="zh-cn_topic_0000001530181537_ph173308471594_1"><a name="zh-cn_topic_0000001530181537_ph173308471594_1"></a><a name="zh-cn_topic_0000001530181537_ph173308471594_1"></a><span id="zh-cn_topic_0000001530181537_ph9902231466_1"><a name="zh-cn_topic_0000001530181537_ph9902231466_1"></a><a name="zh-cn_topic_0000001530181537_ph9902231466_1"></a><span id="zh-cn_topic_0000001530181537_ph1782115034816_1"><a name="zh-cn_topic_0000001530181537_ph1782115034816_1"></a><a name="zh-cn_topic_0000001530181537_ph1782115034816_1"></a>Type: <a href="../../data_structures/LocalTensor/LocalTensor.md">LocalTensor</a>. Supported TPosition: VECIN/VECCALC/VECOUT.</span></span></span></p>
-<p id="p131511267302"><a name="p131511267302"></a><a name="p131511267302"></a><span id="ph3760152613303"><a name="ph3760152613303"></a><a name="ph3760152613303"></a>The start address of LocalTensor must be 32-byte aligned.</span></p>
-</td>
-</tr>
-<tr id="row139734965111"><td class="cellrowborder" valign="top" width="13.661366136613662%" headers="mcps1.2.4.1.1 "><p id="p1839754914514"><a name="p1839754914514"></a><a name="p1839754914514"></a>repeatTime</p>
-</td>
-<td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p103974492515"><a name="p103974492515"></a><a name="p103974492515"></a>Input</p>
-</td>
-<td class="cellrowborder" valign="top" width="73.74737473747375%" headers="mcps1.2.4.1.3 "><p id="p539774915112"><a name="p539774915112"></a><a name="p539774915112"></a>Number of repeated iterations, of type int32_t. Each iteration sorts 16 Region Proposals. Value range: repeatTime∈[0,255].</p>
-</td>
-</tr>
-</tbody>
-</table>
+
+| Parameter | Input/Output | Meaning |
+| --- | --- | --- |
+| dst | Output | Destination operand, storing the sorted Region Proposals.<br>The type is [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor requires 32-byte alignment. |
+| src | Input | Source operand, storing the unsorted Region Proposals.<br>The type is [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor requires 32-byte alignment. |
+| repeatTime | Input | Repeat iteration count, of type int32_t, each sort processing 16 Region Proposals. Value range: repeatTime∈[0,255]. |
+
+## Data Type
+
+<!-- npu="910" id8 -->
+Atlas training products support the following data type: half.
+<!-- end id8 -->
+
+<!-- npu="310p" id9 -->
+Atlas inference products AI Core supports the following data type: half/float.
+<!-- end id9 -->
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   You must ensure that the number of Region Proposals stored in src and dst is greater than the actual required data; otherwise, a tensor out-of-bounds error occurs.
--   When the score values of proposal\[i\] and proposal\[j\] are the same, if i\>j, proposal\[j\] is selected first and placed ahead.
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- You must ensure that the number of Region Proposals stored in src and dst is greater than the actual required data; otherwise, a tensor out-of-bounds error occurs.
+- When the score values of proposal\[i\] and proposal\[j\] are the same, if i\>j, proposal\[j\] is selected first and placed ahead.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/RpSort16_res.md#id2 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For a detailed example, see [RegionProposalSort example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/region_proposal_sort).
 
--   API usage example
+- API usage example
 
-    ```
+    ```cpp
     // ProposalConcat merges consecutive elements into the corresponding positions within a Region Proposal.
     // repeatTime = 2, sort two Region Proposals, with model = 4 and the start position at 4.
     AscendC::ProposalConcat(dstLocal, srcLocal, 2, 4);
     AscendC::RpSort16(dstLocal, dstLocal, 2);
     ```
 
-    ```
+    ```text
     Example result
     Input data srcLocal:
     [ -1.624 -42.3   -54.12   91.25  -99.4    36.72   67.44  -66.3   -52.53
@@ -199,3 +168,9 @@ For a detailed example, see [RegionProposalSort example](../../../../../../../ex
      -98.7   0.      0.      0.
      ]
     ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [MrgSort4](MrgSort4.md) | Use MrgSort4 when you need to merge multiple Region Proposal queues that have been sorted by RpSort16. |

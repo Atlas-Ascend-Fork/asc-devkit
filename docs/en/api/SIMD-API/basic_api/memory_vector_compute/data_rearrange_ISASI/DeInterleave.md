@@ -1,6 +1,6 @@
 # DeInterleave<a name="ZH-CN_TOPIC_0000002131264492"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:29:39.343Z pushedAt=2026-11-18T01:25:07.138Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:56:33.780Z pushedAt=2026-12-29T08:12:46.003Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -37,23 +37,23 @@ Given source operands src0 and src1, deinterleave the elements in src0 and src1 
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Two inputs
+- Two inputs
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void DeInterleave(const LocalTensor<T>& dst0, const LocalTensor<T>& dst1, const LocalTensor<T>& src0, const LocalTensor<T>& src1, const int32_t count)
     ```
 
--   One input
+- One input
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void DeInterleave(const LocalTensor<T>& dst0, const LocalTensor<T>& dst1, const LocalTensor<T>& src, const int32_t srcCount)
     ```
 
 ## Parameters<a name="section176711403104"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -68,7 +68,7 @@ Given source operands src0 and src1, deinterleave the elements in src0 and src1 
 | count | Input | Number of input/output data elements. The length of dst0/dst1/src0/src1 is count. count must be an even number. |
 | srcCount | Input | Number of input data elements. The size of each output is half of the input. srcCount must be an even number. |
 
-## Data Types
+## Data Type
 
 Supported data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, and uint64_t. The data type of the source operand must be the same as that of the destination operand.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/DeInterleave_res.md#id2 -->
@@ -82,33 +82,41 @@ None
 Overlapping addresses between the source operand and the destination operand are not supported. 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/DeInterleave_res.md#id3 -->
 
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/DeInterleave_res.md#id3 -->
+
 ## Examples<a name="section176061616102911"></a>
 
--   Two inputs
+- Two inputs
 
-    ```
+    ```cpp
     AscendC::DeInterleave(dst0Local, dst1Local, src0Local, src1Local, 512);
     ```
 
     The result is as follows:
 
-    ```
+    ```text
     Input data src0Local: [1 2 3 ... 512]
     Input data src1Local: [513 514 515 ... 1024]
     Output data dst0Local: [1 3 5 ... 1023]
     Output data dst1Local: [2 4 6 ... 1024]
     ```
 
--   One input
+- One input
 
-    ```
+    ```cpp
     AscendC::DeInterleave(dst0Local, dst1Local, srcLocal, 512);
     ```
 
     The result is as follows:
 
-    ```
+    ```text
     Input data srcLocal: [1 2 3 ... 512]
     Output data dst0Local: [1 3 5 ... 511]
     Output data dst1Local: [2 4 6 ... 512]
     ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [Interleave](Interleave.md) | Use **Interleave** when the separated element sequences need to be re-interleaved. |

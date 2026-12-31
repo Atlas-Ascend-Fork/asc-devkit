@@ -1,6 +1,6 @@
 # h2rcp
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T06:35:41.824Z pushedAt=2026-10-26T11:03:37.172Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:02:54.592Z pushedAt=2026-12-28T11:35:01.089Z nl=2 -->
 
 ## Applicable Products
 
@@ -62,8 +62,10 @@ Returns the reciprocal of each element of the input data. This API is affected b
 ## Constraints
 
 <!-- npu="950" id7 -->
-For the Ascend 950PR&950DT products, this API does not support the Subnormal scenario: the internal implementation of this API uses the division operator. Since the division operator does not support the Subnormal scenario, when the input x is Subnormal data, the final result of this API is ±inf.
+- For Ascend 950PR&950DT products, this API does not support the Subnormal scenario: the internal implementation of this API uses the division operator, which does not support the Subnormal scenario. When the input x is Subnormal data, the final result of this API is ±inf.
 <!-- end id7 -->
+
+- The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API is executed in non-saturation mode. To set the saturation mode, set it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # asc_load
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.293889+00:00 pushedAt=2026-11-16T02:10:55.410Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:30:39.489Z pushedAt=2026-12-28T11:33:30.807Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,29 +30,29 @@
 
 The header file path is `"c_api/composite/loadunalign_composite.h"`.
 
-Reads VL bytes of data from the Unified Buffer (UB) starting at a dtype-aligned address and returns it through the function return value or writes it to the destination vector data register. The data format and content remain unchanged during the load. For consecutive loads, the source address must be manually updated before each call. This is a convenience API; when performance is a concern, use [asc_loadunalign](asc_loadunalign.md) or [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md).
+Reads VL-length data from the Unified Buffer (UB) at a start address aligned by dtype, and returns it via the function return value or writes it to the destination vector data register. The data format and content remain unchanged during the move. For consecutive loads, the source address must be updated manually before each call. This API is an ease-of-use API. When performance is a concern, use [asc_loadunalign](asc_loadunalign.md) or [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md).
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value.
+// Return the result via the function return value.
 __simd_callee__ inline vector_<dtype> asc_load(__ubuf__ <dtype>* src)
 
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_load(vector_<dtype>& dst,
                                      __ubuf__ <dtype>* src)
 ```
 
 ### Data Types Supported by dtype
 
-- The return-value API supports the following data types: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
-- The void-returning API supports the following data types: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, and `int64_t`.
+- The data types supported by the API with return type are `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
+- The data types supported by the API without return type are `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, and `int64_t`.
 
 When dtype is `int4b_t`, the actual type of the destination vector data register is `vector_int4x2_t`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: float type.
@@ -64,34 +64,34 @@ __simd_callee__ inline void asc_load(vector_float& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination vector data register. Only the void-returning API contains this parameter. The dtype must be the same as `src`, and VL bytes of data are loaded. |
-| src | Input | Source UB address. The actual read address must be aligned to dtype. |
+| dst | Output | Destination vector data register. Only the API without return type includes this parameter. dtype must be consistent with `src`, and VL-length data is loaded into it. |
+| src | Input | Source UB address. The actual read address must be aligned by dtype. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register that stores the load result is returned, and its data type is consistent with `src`.
+For the API with return type, the vector data register that stores the loaded result is returned, and its data type is consistent with `src`.
 
 ## Constraints
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The src start address must be aligned to dtype and must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The src start address plus VL bytes must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The src start address must be aligned by dtype and must be within the UB address space without exceeding the boundary; otherwise an error is reported.
+- The UB capacity is capped at 256 KB. The capacity available to you varies with compile options and programming scenarios (by default, 6 KB SIMD VF stack + 2 KB Ascend C reserved, leaving 248 KB available; in SIMD+SIMT mixed programming, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity). The src start address plus VL bytes must not exceed the actual available capacity; otherwise an error is reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -114,17 +114,17 @@ constexpr uint32_t OUTPUT_ELEMENTS = 517;
 constexpr uint32_t INPUT_BYTES = INPUT_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up by the single-round processing capacity to ensure that the tail block of non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT = AscendC::Std::ceil_div(OUTPUT_ELEMENTS, ELEMENTS_PER_REGISTER);
 constexpr uint32_t OUTPUT_STORAGE_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly for computing the iteration count and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = OUTPUT_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_load_vf(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
                                     uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the remaining valid element count for updating the mask to process the tail block.
     uint32_t remaining_length = OUTPUT_ELEMENTS;
     vector_uint8_t dst_reg;
     for (uint16_t i = 0; i < repeat_time; ++i) {

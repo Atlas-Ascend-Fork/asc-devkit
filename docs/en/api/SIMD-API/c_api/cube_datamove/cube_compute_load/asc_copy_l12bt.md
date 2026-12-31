@@ -1,6 +1,6 @@
 # asc_copy_l12bt
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:38:44.797Z pushedAt=2026-11-18T08:15:34.262Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:06:17.244Z pushedAt=2026-12-28T11:33:30.553Z nl=2 -->
 
 - **[asc_copy_l12bt (NPU Architecture Version 2201)](asc_copy_l12bt_arch_2201.md)**
 

@@ -8,11 +8,11 @@ Used to customize the MatmulConfig parameters in [Table 1](#table9646134355611) 
 
 ## Prototype
 
-```
+```cpp
 void SetMatmulConfigParams(int32_t mmConfigTypeIn = 1, bool enableL1CacheUBIn = false, ScheduleType scheduleTypeIn = ScheduleType::INNER_PRODUCT, MatrixTraverse traverseIn = MatrixTraverse::NOSET, bool enVecND2NZIn = false)
 ```
 
-```
+```cpp
 void SetMatmulConfigParams(const MatmulConfigParams& configParams)
 ```
 
@@ -31,7 +31,7 @@ void SetMatmulConfigParams(const MatmulConfigParams& configParams)
 | enVecND2NZIn | Input | Whether to enable ND2NZ. |
 | configParams | Input | Config-related parameters, of the type **MatmulConfigParams**. The structure is defined in the code below. For parameter descriptions, see [Table 2](#table15780447181917). |
 
-```
+```cpp
 struct MatmulConfigParams {
     int32_t mmConfigType;
     bool enableL1CacheUB;
@@ -70,12 +70,12 @@ None
 
 ## Constraints
 
--   This API must be called before the [GetTiling](GetTiling.md) API.
--   If the Matmul object uses the NBuffer33 template policy, that is, MatmulPolicy is [NBuffer33MatmulPolicy](../Matmul_Kernel/MatmulPolicy.md#li194081238103913), then before calling the [GetTiling](GetTiling.md) API to generate Tiling parameters, the **scheduleTypeIn** parameter must be set to ScheduleType::N\_BUFFER\_33 through this API to enable the Tiling generation logic of the NBuffer33 template policy.
+- This API must be called before the [GetTiling](GetTiling.md) API.
+- If the Matmul object uses the NBuffer33 template policy, that is, MatmulPolicy is [NBuffer33MatmulPolicy](../Matmul_Kernel/MatmulPolicy.md#li194081238103913), then before calling the [GetTiling](GetTiling.md) API to generate Tiling parameters, the **scheduleTypeIn** parameter must be set to ScheduleType::N\_BUFFER\_33 through this API to enable the Tiling generation logic of the NBuffer33 template policy.
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);

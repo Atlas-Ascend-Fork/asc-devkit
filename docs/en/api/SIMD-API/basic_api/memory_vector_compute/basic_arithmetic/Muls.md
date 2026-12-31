@@ -1,6 +1,6 @@
 # Muls<a name="ZH-CN_TOPIC_0000001475120361"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:51:16.436Z pushedAt=2026-11-18T01:25:07.032Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:43:49.753Z pushedAt=2026-12-29T08:12:45.983Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Muls_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -51,19 +45,19 @@ $dst_i = src_i \times scalarValue$
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.md) type, the data type TensorTrait is inconsistent with the data type of scalarValue (corresponding to the LiteType type in TensorTrait). Therefore, a new template type U is introduced to represent the data type of scalarValue, and std::enable\_if is used to check whether the LiteType extracted from T is exactly the same as U. If they are the same, the API passes compilation; otherwise, compilation fails. The API prototype is defined as follows:
 
@@ -75,19 +69,19 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
-        __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+      __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
-        __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+      __aicore__ inline void Muls(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -111,7 +105,7 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
 | repeatTime | Input | Number of repeated iterations. The vector compute unit reads 256 consecutive bytes of data for calculation each time. To process all input data, multiple iterations (repeat) are required to read and compute all data. repeatTime indicates the number of iterations.<br>For details about this parameter, see [High-Dimensional Split](../SIMD_compute/high_dim_split.md). |
 | repeatParams | Input | Parameter that controls the address stride of the operand. Type: [UnaryRepeatParams](../../aux_data_structures/UnaryRepeatParams.md), which contains parameters such as the address stride of the same DataBlock between adjacent iterations of the operand and the address stride of different DataBlocks within the same iteration of the operand.<br>For details about the address stride parameter between adjacent iterations, see [repeatStride](../SIMD_compute/high_dim_split.md). For details about the address stride parameter of DataBlock within the same iteration, see [dataBlockStride](../SIMD_compute/high_dim_split.md). |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id13 -->
 - For Ascend 950PR&950DT products, the data types supported by T and U are int16_t, half, bfloat16_t, int32_t, float, complex32, int64_t, uint64_t, and complex64. The data types complex32, int64_t, uint64_t, and complex64 are supported only by the API for computing the first n data elements of a tensor.
@@ -131,12 +125,6 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
 <!-- npu="910" id18 -->
 - For Atlas training products, the data types supported by T and U are half and float.
 <!-- end id18 -->
-<!-- npu="x90" id19 -->
-- For Kirin X90 processor products, the data types supported by T and U are int16_t, half, int32_t, and float.
-<!-- end id19 -->
-<!-- npu="9030" id20 -->
-- For Kirin 9030 processor products, the data types supported by T and U are int16_t, half, int32_t, and float.
-<!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Muls_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -171,7 +159,7 @@ None
 <!-- end id32 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Muls_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Tensor high-dimensional split calculation example - mask continuous mode
 

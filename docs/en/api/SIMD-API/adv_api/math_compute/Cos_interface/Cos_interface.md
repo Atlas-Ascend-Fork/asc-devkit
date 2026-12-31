@@ -1,10 +1,9 @@
 # Cos APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:06:52.828Z pushedAt=2026-11-18T08:54:29.308Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:00:28.758Z pushedAt=2026-12-28T11:34:27.107Z nl=2 -->
 
--   **[Cos](Cos.md)**
+- **[Cos](Cos.md)**
 
--   **[GetCosMaxMinTmpSize](GetCosMaxMinTmpSize.md)**
+- **[GetCosMaxMinTmpSize](GetCosMaxMinTmpSize.md)**
 
--   **[GetCosTmpBufferFactorSize](GetCosTmpBufferFactorSize.md)**
-
+- **[GetCosTmpBufferFactorSize](GetCosTmpBufferFactorSize.md)**

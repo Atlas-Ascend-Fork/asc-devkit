@@ -51,7 +51,7 @@ A pointer to the Global Memory space. This API does not verify whether the input
 
 | Input Scenario | Return Value |
 | --- | --- |
-| rawbits is 0 | The returned pointer is determined as 0 by __isGlobal(), __isUbuf(), and __isLocal(). |
+| rawbits is 0 | The returned pointer is determined as 0 by \_\_isGlobal(), \_\_isUbuf(), and \_\_isLocal(). |
 | rawbits is all 1s | The returned pointer is determined as 1 by __isGlobal(), but the pointer is not a safely accessible Global Memory address. |
 
 ## Constraints

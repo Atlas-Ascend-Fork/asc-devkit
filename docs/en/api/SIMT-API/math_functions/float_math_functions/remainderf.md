@@ -50,10 +50,10 @@ inline float remainderf(float x, float y)
 
 Returns the remainder of input data x divided by y.
 
--   If y is 0, the return value is nan.
--   If x is inf or -inf, the return value is nan.
--   If x is a finite number and y is inf or -inf, the return value is x.
--   When either **x** or **y** is **nan**, returns **nan**.
+- If y is 0, the return value is nan.
+- If x is inf or -inf, the return value is nan.
+- If x is a finite number and y is inf or -inf, the return value is x.
+- When either **x** or **y** is **nan**, returns **nan**.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.25, 2.25, 3.25, 4.25
 result: 0.25, 0.75, 1.25, 1.75

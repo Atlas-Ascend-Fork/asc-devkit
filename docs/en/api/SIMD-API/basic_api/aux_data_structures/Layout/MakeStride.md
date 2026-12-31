@@ -1,38 +1,37 @@
 # MakeStride<a name="ZH-CN_TOPIC_0000002298317784"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:29:11.178Z pushedAt=2026-11-18T01:25:06.620Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T12:44:02.371Z pushedAt=2026-12-29T08:12:45.909Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: not supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
-- Atlas A3 products: supported
+- Atlas A3 products: Supported
 <!-- end id2 -->
 <!-- npu="910b" id3 -->
-- Atlas A2 products: supported
+- Atlas A2 products: Supported
 <!-- end id3 -->
 <!-- npu="310b" id4 -->
-- Atlas 200I/500 A2 inference products: not supported
+- Atlas 200I/500 A2 inference products: Not supported
 <!-- end id4 -->
 <!-- npu="310p" id5 -->
-- Atlas inference products AI Core: not supported
+- Atlas inference products AI Core: Not supported
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas inference products Vector Core: not supported
+- Atlas inference products Vector Core: Not supported
 <!-- end id6 -->
 <!-- npu="910" id7 -->
-- Atlas training products: not supported
+- Atlas training products: Not supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/MakeStride_res.md#id1 -->
-
 
 ## Description<a name="section530317554214"></a>
 
 Packs the input data into a **Stride** data structure.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 template <typename... Ts>
@@ -54,7 +53,7 @@ __aicore__ inline constexpr Stride<Ts...> MakeStride(const Ts&... t)
 </td>
 <td class="cellrowborder" valign="top" width="15.340000000000002%" headers="mcps1.1.4.1.2 "><p id="p9731042114910"><a name="p9731042114910"></a><a name="p9731042114910"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><p id="p39081929172310"><a name="p39081929172310"></a><a name="p39081929172310"></a>Parameter pack representing the input types. The usage and constraints are the same as those of <a href="../../../../Utils-API//cpp_stdlib/container_functions/container_functions.md">Std::tuple</a>.</p>
+<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><p id="p39081929172310"><a name="p39081929172310"></a><a name="p39081929172310"></a>Parameter pack representing the input types. The usage and constraints are the same as those of <a href="../../../../Utils-API/cpp_stdlib/container_functions/container_functions.md">Std::tuple</a>.</p>
 </td>
 </tr>
 </tbody>
@@ -73,6 +72,6 @@ using Stride = Std::tuple<Strides...>;
 
 Same as [Std::tuple](../../../../Utils-API/cpp_stdlib/container_functions/container_functions.md).
 
-## Example<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
 
 See [Example](MakeLayout.md#zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363).

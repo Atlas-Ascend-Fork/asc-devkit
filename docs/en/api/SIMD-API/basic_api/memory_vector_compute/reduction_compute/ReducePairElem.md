@@ -1,6 +1,6 @@
 # ReducePairElem
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:38:14.904Z pushedAt=2026-11-18T01:25:30.730Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:02:27.037Z pushedAt=2026-12-29T08:12:46.012Z nl=2 -->
 
 ## Applicable Products
 
@@ -39,7 +39,7 @@ For example, the sum of [a1, a2, a3, a4, a5, a6, ...] is [a1+a2, a3+a4, a5+a6, .
 
 ![ReducePairElem<ReduceType::SUM> schematic diagram](../../../../figures/ReducePairElem.png "ReducePairElem<ReduceType::SUM> schematic diagram")
 
-## Function Prototype
+## Prototype
 
 - `mask` bit-by-bit mode:
 
@@ -57,7 +57,7 @@ For example, the sum of [a1, a2, a3, a4, a5, a6, ...] is [a1+a2, a3+a4, a5+a6, .
 
 ## Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -74,13 +74,13 @@ For example, the sum of [a1, a2, a3, a4, a5, a6, ...] is [a1+a2, a3+a4, a5+a6, .
 | src | Input | Source operand.<br>The type is [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md), with supported TPosition values of VECIN, VECCALC, and VECOUT. |
 | mask[]/mask | Input | `mask` controls the source operands involved in the computation within each iteration. See [Mask Overview](../SIMD_compute/mask.md) for detailed settings. |
 | repeatTime | Input | Number of iterations. The value range is [0, 255]. |
-| dstRepStride | Input | Address stride between adjacent iterations of the destination operand, in units of the length after one repeatTime reduction, that is, 128 bytes. The value range is [0, $2^{16}-1$].<!-- npu="910" id28 --><br>**Note that Atlas training products do not support setting this parameter to 0.**<!-- end id28 --> |
+| dstRepStride | Input | Address step between adjacent iterations of the destination operand, in units of the length after one repeatTime reduction, that is, 128 bytes. The value range is [0, $2^{16}-1$].<!-- npu="910" id28 --><br>**Note that Atlas training products do not support setting this parameter to 0.**<!-- end id28 --> |
 | srcBlkStride | Input | Address stride of the DataBlock within a single iteration, in units of 32 bytes. The value range is [0, $2^{16}-1$]. |
 | srcRepStride | Input | Address stride between adjacent iterations of the source operand, that is, the number of DataBlocks skipped by the source operand in each iteration. The value range is [0, $2^{16}-1$]. |
 
 **Note: For the high-dimensional split related parameters `mask`, `repeatTime`, `dstRepStride`, `srcBlkStride`, and `srcRepStride` above, see [High-dimensional Split](../SIMD_compute/high_dim_split.md).**
 
-## Data Types
+## Data Type
 
 The supported data types are as follows:
 
@@ -166,7 +166,7 @@ None
 <!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReducePairElem_res.md#id3 -->
 
-## Example
+## Examples
 
 This sample shows only part of the code in the `Compute` process. For more samples, see [ReducePairElem sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/reduce_pair_elem).
 

@@ -8,45 +8,45 @@ Creates a Matmul single-core Tiling object, a multi-core Tiling object, or a Bat
 
 ## Prototype
 
--   Parameterized constructor, which requires the hardware platform information to be passed in. It is recommended to use this type of constructor for better compatibility.
-    -   Passes information using the **PlatformAscendC** class.
+- Parameterized constructor, which requires the hardware platform information to be passed in. It is recommended to use this type of constructor for better compatibility.
+  - Passes information using the **PlatformAscendC** class.
 
-        ```
-        explicit MatmulApiTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit MatmulApiTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-        ```
-        explicit MultiCoreMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit MultiCoreMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-        ```
-        explicit BatchMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit BatchMatmulTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-    -   Passes information using **PlatformInfo**.
+  - Passes information using **PlatformInfo**.
 
-        When platform\_ascendc::PlatformAscendC cannot be obtained at Tiling runtime, you need to construct the **PlatformInfo** structure yourself and pass it to the **MatmulApiTiling** constructor.
+      When platform\_ascendc::PlatformAscendC cannot be obtained at Tiling runtime, you need to construct the **PlatformInfo** structure yourself and pass it to the **MatmulApiTiling** constructor.
 
-        ```
-        explicit MatmulApiTiling(const PlatformInfo& platform)
-        ```
+      ```cpp
+      explicit MatmulApiTiling(const PlatformInfo& platform)
+      ```
 
-        ```
-        explicit MultiCoreMatmulTiling(const PlatformInfo& platform)
-        ```
+      ```cpp
+      explicit MultiCoreMatmulTiling(const PlatformInfo& platform)
+      ```
 
 <!-- npu="A3,910b" id3 -->
--   No-argument constructor
+- No-argument constructor
 
-    ```
+    ```cpp
     MatmulApiTiling()
     ```
 
-    ```
+    ```cpp
     MultiCoreMatmulTiling()
     ```
 
-    ```
+    ```cpp
     BatchMatmulTiling()
     ```
 
@@ -61,19 +61,19 @@ Creates a Matmul single-core Tiling object, a multi-core Tiling object, or a Bat
     <!-- end id2 -->
 <!-- end id3 -->
 
--   Base class constructor
+- Base class constructor
 
     **MatmulApiTiling**, **MultiCoreMatmulTiling**, and **BatchMatmulTiling** all inherit from the base class **MatmulApiTilingBase**, whose constructor is as follows:
 
-    ```
+    ```cpp
     MatmulApiTilingBase()
     ```
 
-    ```
+    ```cpp
     explicit MatmulApiTilingBase(const platform_ascendc::PlatformAscendC& ascendcPlatform)
     ```
 
-    ```
+    ```cpp
     explicit MatmulApiTilingBase(const PlatformInfo& platform)
     ```
 
@@ -86,7 +86,7 @@ Creates a Matmul single-core Tiling object, a multi-core Tiling object, or a Bat
 | ascendcPlatform | Input | Passes the hardware platform information. For the definition of **PlatformAscendC**, see [Constructor and Destructor](../../../../Utils-API/platform_info/PlatformAscendC/constructor_and_destructor.md). |
 | platform | Input | Passes the hardware version and the memory size provided by each hardware unit in the AI Core. **PlatformInfo** obtains this information through [Constructor and Destructor](../../../../Utils-API/platform_info/PlatformAscendC/constructor_and_destructor.md) during construction.<br><br>The **PlatformInfo** structure is defined as shown in the following code. **socVersion** is obtained and passed through [GetSocVersion](../../../../Utils-API/platform_info/PlatformAscendC/GetSocVersion.md), and the sizes of various hardware storage spaces are obtained and passed through [GetCoreMemSize](../../../../Utils-API/platform_info/PlatformAscendC/GetCoreMemSize.md).<br><br>It is not recommended to call the constructor by directly filling in values to construct **PlatformInfo**, for example, PlatformInfo(socVersion, 1024, 1024, ..); |
 
-```
+```cpp
 struct PlatformInfo {
     platform_ascendc::SocVersion socVersion;
     uint64_t l1Size = 0;
@@ -107,9 +107,9 @@ None
 
 ## Examples
 
--   No-argument constructor
+- No-argument constructor
 
-    ```
+    ```cpp
     // Single-core tiling.
     matmul_tiling::MatmulApiTiling tiling;
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
@@ -123,9 +123,9 @@ None
     bmmTiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     ```
 
--   parameterized constructor
+- parameterized constructor
 
-    ```
+    ```cpp
     // Single-core tiling.
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);

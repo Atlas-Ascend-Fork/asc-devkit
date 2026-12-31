@@ -8,7 +8,7 @@ When using graph mode, call this API to register a DataType inference function.
 
 ## Prototype<a name="zh-cn_topic_0000001549667388_zh-cn_topic_0000001526432182_zh-cn_topic_0000001575944081_section13230182415108"></a>
 
-```
+```cpp
 OpDef &SetInferDataType(gert::OpImplRegisterV2::InferDataTypeKernelFunc func)
 ```
 
@@ -41,4 +41,3 @@ OpDef operator definition. For details about OpDef, see [OpDef](OpDef.md).
 ## Constraints<a name="zh-cn_topic_0000001549667388_zh-cn_topic_0000001526432182_zh-cn_topic_0000001575944081_section19165124931511"></a>
 
 None
-

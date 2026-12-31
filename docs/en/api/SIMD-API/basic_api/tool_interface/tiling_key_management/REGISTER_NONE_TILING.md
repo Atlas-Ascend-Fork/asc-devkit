@@ -1,8 +1,8 @@
 # REGISTER\_NONE\_TILING<a name="ZH-CN_TOPIC_0000002473236240"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:09:09.040Z pushedAt=2026-11-19T05:58:49.125Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:32:48.014Z pushedAt=2026-12-29T08:12:46.059Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_NONE_TILING_res.md#id1 -->
 
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
-
-When a user-defined TilingData structure using standard C++ syntax is used on the kernel function (Kernel) side, if the user is uncertain about which structures need to be registered, this API can be used to notify the framework side that an unregistered standard C++ syntax is to be used to define TilingData, together with [GET\_TILING\_DATA\_WITH\_STRUCT](../tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT.md), [GET\_TILING\_DATA\_MEMBER](../tiling_data_acquisition/GET_TILING_DATA_MEMBER.md), and [GET\_TILING\_DATA\_PTR\_WITH\_STRUCT](../tiling_data_acquisition/GET_TILING_DATA_PTR_WITH_STRUCT.md) to obtain the corresponding TilingData.
+When a user-defined TilingData structure using standard C++ syntax is used on the kernel function side, if the user is uncertain about which structures need to be registered, this API can be used to notify the framework side that an unregistered standard C++ syntax is to be used to define TilingData, together with [GET\_TILING\_DATA\_WITH\_STRUCT](../tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT.md), [GET\_TILING\_DATA\_MEMBER](../tiling_data_acquisition/GET_TILING_DATA_MEMBER.md), and [GET\_TILING\_DATA\_PTR\_WITH\_STRUCT](../tiling_data_acquisition/GET_TILING_DATA_PTR_WITH_STRUCT.md) to obtain the corresponding TilingData.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```cpp
 REGISTER_NONE_TILING
 ```
 
@@ -44,13 +43,13 @@ None
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   The kernel function (Kernel) direct invocation project is not supported for the time being.
--   Using [GET\_TILING\_DATA](../tiling_data_acquisition/GET_TILING_DATA.md) requires providing a default registered TilingData structure, but this API does not register the TilingData structure. Therefore, it is not supported to be used in combination with [5.11.1-GET\_TILING\_DATA](../tiling_data_acquisition/GET_TILING_DATA.md).
--   It is not supported to be mixed with [REGISTER\_TILING\_DEFAULT](REGISTER_TILING_DEFAULT.md) or [REGISTER\_TILING\_FOR\_TILINGKEY](REGISTER_TILING_FOR_TILINGKEY.md), that is, the scenario of registering a TilingData structure is not supported to be mixed with the non-registration scenario.
+- The kernel function direct invocation project is not supported for the time being.
+- Using [GET\_TILING\_DATA](../tiling_data_acquisition/GET_TILING_DATA.md) requires providing a default registered TilingData structure, but this API does not register the TilingData structure. Therefore, it is not supported to be used in combination with [5.11.1-GET\_TILING\_DATA](../tiling_data_acquisition/GET_TILING_DATA.md).
+- It is not supported to be mixed with [REGISTER\_TILING\_DEFAULT](REGISTER_TILING_DEFAULT.md) or [REGISTER\_TILING\_FOR\_TILINGKEY](REGISTER_TILING_FOR_TILINGKEY.md), that is, the scenario of registering a TilingData structure is not supported to be mixed with the non-registration scenario.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 # Tiling template library provider, unable to predict which TilingData structure the user instantiates
 template <class BrcDag>
 struct BroadcastBaseTilingData {
@@ -104,7 +103,7 @@ public:
 };
 ```
 
-```
+```cpp
 # The user instantiates the template library by passing schMode and OpDag template parameters
 using namespace AscendC;
 template <uint64_t schMode>
@@ -123,4 +122,3 @@ __global__ __aicore__ void mul(GM_ADDR x1, GM_ADDR x2, GM_ADDR y, GM_ADDR worksp
     }
 }
 ```
-

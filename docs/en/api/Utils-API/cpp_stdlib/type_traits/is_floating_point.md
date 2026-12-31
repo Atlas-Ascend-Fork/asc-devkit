@@ -31,7 +31,7 @@ Detects whether a type is a floating-point type at compile time, which can be us
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 struct is_floating_point;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_floating\_point is used to obtain the returned Boolean value. is\_floating\_point<Tp\>::value takes the following values:
 
--   true: Tp is a floating-point type.
--   false: Tp is not a floating-point type.
+- true: Tp is a floating-point type.
+- false: Tp is not a floating-point type.
 
 ## Examples
 
-```
+```cpp
 // Custom test type.
 struct MyStruct{};
 
@@ -84,7 +84,7 @@ AscendC::printf("AscendC::Std::is_floating_point::value:%d\n", AscendC::Std::is_
 AscendC::printf("AscendC::Std::is_floating_point::value:%d\n", AscendC::Std::is_floating_point<void>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_floating_point::value:1
 AscendC::Std::is_floating_point::value:1

@@ -8,7 +8,7 @@ Sets the shape of GradOutput: Batch, Channel, Depth, Height, and Width.
 
 ## Prototype
 
-```
+```cpp
 void SetGradOutputShape(int64_t n, int64_t c, int64_t d, int64_t h, int64_t w)
 ```
 
@@ -34,7 +34,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3dBpFilterTiling conv3dBpDwTiling(*ascendcPlatform);
 conv3dBpDwTiling.SetGradOutputShape(n, c, d, h, w);

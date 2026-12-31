@@ -1,6 +1,6 @@
 # \_\_ull2bfloat16\_rz
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T15:08:11.729Z pushedAt=2026-10-26T06:23:22.961Z nl=2 -->
+<!-- md-trans-meta sourceCommit=84d7a0c8725c547b8712a985edb085a0b5a36c1d translatedAt=2026-12-09T02:55:11.129Z pushedAt=2026-12-28T11:35:01.076Z nl=2 -->
 
 ## Applicable Products
 
@@ -55,7 +55,7 @@ Returns bfloat16 data converted from the input following the CAST\_TRUNC mode. T
 | 257 | 256 |
 | 513 | 512 |
 | 65537 | 65536 |
-| 18446744073709551615(ULLONG_MAX) | 1.84467e+19 |
+| 18446744073709551615 (ULLONG_MAX) | 1.83747e+19 |
 
 ## Constraints
 
@@ -63,7 +63,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -75,7 +75,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -91,5 +91,5 @@ The input and output examples are as follows:
 
 ```text
 x: 129, 257, 258, 259, 1000000000000, 9223372036854775808, 18446744073709551615, 0
-result: 129.0, 256.0, 258.0, 258.0, 996432412672.0, 9.22337e+18, 1.84467e+19, 0.0
+result: 129.0, 256.0, 258.0, 258.0, 996432412672.0, 9.22337e+18, 1.83747e+19, 0.0
 ```

@@ -8,11 +8,11 @@ This API is used to obtain maxLiveNodeCount and extraBuf. Given a fixed space si
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the AscendDequant API. You reserve a space of currBuff size for it, and use the GetAscendDequantTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf. The maximum number of elements that the operator can compute in a single pass can then be derived as:
+- The operator implementation needs to call the AscendDequant API. You reserve a space of currBuff size for it, and use the GetAscendDequantTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf. The maximum number of elements that the operator can compute in a single pass can then be derived as:
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-order APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
+- The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-order APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
 
@@ -24,7 +24,7 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetAscendDequantTmpBufferFactorSize(const AscendC::TensorShape& srcShape, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -48,7 +48,7 @@ When the currentShapeSize  \* typeSize derived from maxLiveNodeCount and extraBu
 
 ## Examples
 
-```
+```cpp
 std::vector<int64_t> shape_vec = {2, 1024};
 AscendC::TensorShape srcShape(shape_vec);
 uint32_t maxLiveNodeCount = 0;

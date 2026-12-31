@@ -8,13 +8,13 @@ Different hardware forms may define operator prototypes differently. You can add
 
 To use this registration macro, include the following header file:
 
-```
+```cpp
 #include "register/op_config_registry.h"
 ```
 
 ## Prototype<a name="zh-cn_topic_0000001600307121_zh-cn_topic_0000001576870453_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 REGISTER_OP_AICORE_CONFIG(opType, socVersion, opFunc)
 ```
 
@@ -66,7 +66,7 @@ If an operator uses [AddConfig](OpAICoreDef/AddConfig.md) to register both the A
 
 Assume that the existing prototype registration file op\_host/add\_custom.cpp is implemented as follows, configuring the AI processor type ascendxxx1 supported by the operator and the operator input and output prototype information:
 
-```
+```cpp
 ...
 namespace ops {
 class AddCustom : public OpDef {
@@ -97,7 +97,7 @@ OP_ADD(AddCustom);
 
 You can create a new file op\_host/add\_custom\_xxx.cpp and use REGISTER\_OP\_AICORE\_CONFIG to separately register the AI processor type ascendxxx2 supported by the operator, as shown in the following example:
 
-```
+```cpp
 #include "register/op_config_registry.h"
 namespace ops {
 REGISTER_OP_AICORE_CONFIG(AddCustom, ascendxxx2, []() {
@@ -106,4 +106,3 @@ REGISTER_OP_AICORE_CONFIG(AddCustom, ascendxxx2, []() {
 });
 }
 ```
-

@@ -93,9 +93,9 @@ Returns the var value of the specified thread within the Warp.
 
 ## Constraints
 
--   If the target thread is inactive, an uninitialized value in the register is obtained.
--   If delta \>=width, all threads return the var value of the current thread.
--   If width is not a multiple of 2 or exceeds 32, the return value is abnormal.
+- If the target thread is inactive, an uninitialized value in the register is obtained.
+- If delta \>=width, all threads return the var value of the current thread.
+- If width is not a multiple of 2 or exceeds 32, the return value is abnormal.
 
 ## Examples
 
@@ -103,7 +103,7 @@ For the complete example, see [Sobel edge detection example](../../../../../../e
 
 The following examples include two usage scenarios: Example 1 uses asc\_shfl\_down to obtain the input value of the thread that is offset backward by delta relative to the current thread within the Warp group; Example 2 uses asc\_shfl\_down to perform a reduction sum within each Warp.
 
--   Example 1:
+- Example 1:
 
     SIMT programming scenario:
 
@@ -138,7 +138,7 @@ The following examples include two usage scenarios: Example 1 uses asc\_shfl\_do
     }
     ```
 
--   Example 2:
+- Example 2:
 
     SIMT programming scenario:
 

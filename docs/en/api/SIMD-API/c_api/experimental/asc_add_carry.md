@@ -115,7 +115,7 @@ The function prototype that outputs results through the function return value re
 
 - Before using this interface, include the header file: `#include "c_api/experimental/reg_arith_exp.h"`.
 - Before use, add the compilation option `-DCANN_ASC_USE_EXPERIMENTAL` to enable the experimental feature.
-- For the general constraints of the Reg vector computation C API, see [general constraints](../reg_compute/overview.md#general-constraints).
+- For the general constraints of the Reg vector computation C API, see [general constraints](../reg_compute/overview.md#constraints).
 - The operation output contains the low 32-bit addition result and the carry flag, which is not affected by [asc_set_ctrl](../spr/asc_set_ctrl.md), and the hardware does not perform saturation processing on the result.
 - The carry output is generated according to 32-bit unsigned addition and does not indicate signed overflow. Without input carry, the corresponding elements of `src0` and `src1` are added as unsigned numbers; with input carry, the input carry (0 or 1) of the corresponding element in `carry_src` is also added. If the sum exceeds `0xFFFFFFFF`, the output carry flag is 1; otherwise, it is 0.
 - `result.first` stores only the low 32 bits of the sum, and the portion exceeding 32 bits is reflected through the carry output of `result.second`.

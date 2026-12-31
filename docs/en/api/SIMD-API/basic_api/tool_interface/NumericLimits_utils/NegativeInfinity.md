@@ -1,6 +1,6 @@
 # NegativeInfinity
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:34:19.927Z pushedAt=2026-11-18T01:25:31.194Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0a0dba034148f8686f1da6e84546ead22677ad13 translatedAt=2026-12-09T06:53:27.996Z pushedAt=2026-12-28T11:34:27.512Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,7 +41,7 @@ Returns the negative infinity value of the specified data type.
     constexpr __aicore__ static inline T NegativeInfinity()
     ```
 
-- Vector API, which assigns negative infinity to the first **count** elements of **dst**:
+- Vector API, which assigns the negative infinity value to the first count elements of dst:
 
     ```cpp
     __aicore__ static inline void NegativeInfinity(const LocalTensor<T>& dst, uint32_t count)
@@ -53,7 +53,7 @@ Returns the negative infinity value of the specified data type.
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination operand.<br><br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br><br>The start address of LocalTensor must be 32-byte aligned. |
+| dst | Output | Destination operand.<br><br>The type is [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>The start address of LocalTensor must be 32-byte aligned. |
 | count | Input | Number of input data elements. |
 
 ## Data Type
@@ -80,7 +80,7 @@ The vector API has no return value.
 
 The scalar API has no constraints. The vector API uses [duplicate](../../memory_vector_compute/data_padding/Duplicate.md) to fill the first count elements with negative infinity, following the constraints of the duplicate data padding API under Memory vector computation.
 
-## Example
+## Examples
 
 - Scalar API:
 

@@ -1,6 +1,6 @@
 # asc_set_mask_norm
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.926576+00:00 pushedAt=2026-11-16T02:10:59.066Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:36:07.885Z pushedAt=2026-12-28T11:33:31.053Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_mask_config.h"`.
 
-Sets the mask mode to Normal mode, which is the system default mode. In this mode, the Mask parameter controls the elements that participate in computation within a single iteration during high-dimensional slicing computation.
+Sets the Mask mode to Normal mode, which is the system default mode. In this mode, the Mask parameter controls the elements participating in calculation within a single iteration during high-dimensional split calculation.
 
 ## Prototype
 
@@ -58,15 +58,15 @@ This API must be used together with [asc_set_vector_mask](asc_set_vector_mask.md
 
 ```cpp
 asc_set_mask_norm();
-asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements in each iteration to participate in the computation.
+asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements within each iteration to participate in calculation.
 
-// Perform high-dimensional slicing computation.
-constexpr uint32_t total_length = 128; //total_length refers to the total length of the data involved in the computation.
+// Perform high-dimensional split calculation.
+constexpr uint32_t total_length = 128; //total_length refers to the total length of the data participating in calculation.
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];
 __ubuf__ half dst[total_length];
 
-uint8_t repeat = 1; // 1 repeat can process 128 half-type data elements.
+uint8_t repeat = 1; // One repeat can process 128 half-type data elements.
 uint8_t dst_block_stride = 1;
 uint8_t src0_block_stride = 1;
 uint8_t src1_block_stride = 1;

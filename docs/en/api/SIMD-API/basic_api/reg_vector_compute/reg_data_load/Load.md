@@ -1,6 +1,6 @@
 # Load<a name="ZH-CN_TOPIC_0000002581346834"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T03:20:16.463Z pushedAt=2026-11-18T01:25:30.921Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:06:48.115Z pushedAt=2026-12-28T11:34:27.437Z nl=2 -->
 
 ## Applicable Products<a name="section129404119114"></a>
 
@@ -31,9 +31,9 @@
 
 The header file path is: `"basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h"`.
 
-Reg vector data copy API that copies data from the source address srcAddr, which is not 32-byte aligned, in the Unified Buffer (UB) to a RegTensor. When the RegTensor template parameter regTrait is RegTraitNumOne, the copy size is VL (256B); when regTrait is RegTraitNumTwo, the copy size is 2*VL (512B). For continuous copy, you need to manually update the srcAddr address.
+Reg vector computation data copy API, which supports copying data from the source address srcAddr that is not 32-byte aligned in the Unified Buffer (UB) to [RegTensor](../register_data_types/RegTensor.md). When the RegTensor template parameter regTrait is RegTraitNumOne, the copy size is VL (256B); when regTrait is RegTraitNumTwo, the copy size is 2*VL (512B). For continuous copy, you need to manually update the srcAddr address.
 
-This API encapsulates [LoadUnAlignPre and LoadUnAlign](LoadUnAlign_continuous.md).
+This API encapsulates [LoadUnalignPre and LoadUnalign](LoadUnalign_continuous.md).
 
 ## Prototype<a name="section429122319217"></a>
 
@@ -48,17 +48,17 @@ __simd_callee__ inline void Load(U& dstReg, __ubuf__ T* srcAddr)
 
 | Parameter | Description |
 | --- | --- |
-| T | Operand data type. For supported data types, see [Data Types](#data-types). |
-| U | RegTensor type of the target operand, for example RegTensor\<half>, which is automatically deduced by the compiler and does not need to be filled in by the user. |
+| T | Operand data type. For supported data types, see [Data Types](#data-type). |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor\<half>, automatically deduced by the compiler and not required to be filled in manually by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand, of type [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand, type is RegTensor. |
 | srcAddr | Input | Source operand, the UB start address, which does not need to be 32-byte aligned. |
 
-## Data Types
+## Data Type
 
 The data types of the destination operand and the source operand must be consistent.
 
@@ -74,7 +74,7 @@ None
 - When the RegTensor template parameter regTrait is RegTraitNumTwo, the srcAddr start position must have at least 2*VL (512B) of readable data.
 - The API internally defines an [UnalignRegForLoad](../register_data_types/UnalignRegForLoad-UnalignRegForStore.md), whose register count is capped at 4. Exceeding this limit causes a compiler error.
 
-## Example
+## Examples
 
 ```cpp
 template<typename T>

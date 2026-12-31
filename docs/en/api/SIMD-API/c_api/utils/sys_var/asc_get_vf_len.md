@@ -1,6 +1,6 @@
 # asc_get_vf_len
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.645707+00:00 pushedAt=2026-11-16T02:10:58.049Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:21:27.823Z pushedAt=2026-12-28T11:33:31.000Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Gets the vector register length VL ([Vector Length](../../defs/type/data_type_definition.md)) of the current chip, in bytes. It is commonly used in the form `asc_get_vf_len() / sizeof(dtype)` to indirectly derive parameters such as the number of loop iterations and the number of elements to process (`dtype` represents the data type). This API can be called on both AIC and AIV, and its return value has the same meaning on both.
+This API obtains the vector register length VL ([Vector Length](../../defs/type/data_type_definition.md)) of the current chip, in bytes. It is commonly used to indirectly derive parameters such as the number of loop iterations and the number of processed elements through `asc_get_vf_len() / sizeof(dtype)` (where `dtype` indicates the data type). This API can be called on both AIC and AIV, and the return value has the same meaning on both.
 
 ## Prototype
 
@@ -44,7 +44,7 @@ None
 
 ## Return Value
 
-Vector register length VL (Vector Length), in bytes.
+The size of the vector register length VL (Vector Length), in bytes.
 
 ## Pipeline Type
 
@@ -52,16 +52,16 @@ PIPE_S
 
 ## Constraints
 
-- This API does not trigger hardware instructions and does not depend on any special register or prior setter API configuration. It can be called in both AIC and AIV contexts.
-- The return value reflects the vector register length of the current chip. Repeated calls within the same kernel (Kernel) return the same value.
-- This API does not support pure SIMT compilation mode. In this mode, including the corresponding header file triggers a compilation error.
+- This API does not trigger hardware instructions and does not depend on any special register or prerequisite setter API configuration. It can be called in both AIC and AIV contexts.
+- The return value reflects the vector register length of the current chip. Multiple calls within the same kernel return the same value.
+- This API does not support the pure SIMT compilation mode. In this mode, including the corresponding header file triggers a compilation error.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must be set to the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

@@ -31,7 +31,7 @@ Blocks the BatchWrite communication tasks on the specified queues of the server 
 
 ## Prototype
 
-```
+```cpp
 template <ScopeType type = ScopeType::ALL>
 __aicore__ inline void QueueBarrier(uint16_t queueID)
 ```
@@ -44,7 +44,7 @@ __aicore__ inline void QueueBarrier(uint16_t queueID)
 | --- | --- | --- |
 | type | Input | Indicates the range of communication tasks on the server to be blocked. The type is **ScopeType**, defined as shown in the following code, where the parameter meanings are as follows:<br> **ALL**: Blocks communication tasks on all queues.<br> **QUEUE**: Not supported yet.<br> **BLOCK**: Not supported yet.<br> **INVALID_TYPE**: Not supported yet.<br><br> The default value of this parameter is **ScopeType::ALL**. Currently, this parameter supports only the value **ScopeType::ALL**.|
 
-```
+```cpp
 enum class ScopeType : uint8_t { ALL, QUEUE, BLOCK, INVALID_TYPE };
 ```
 

@@ -1,6 +1,6 @@
 # ICPU_RUN_KF<a name="ZH-CN_TOPIC_0000002080882157"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T05:47:52.513Z pushedAt=2026-11-18T01:25:06.947Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:33:36.720Z pushedAt=2026-12-29T08:12:45.973Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,19 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/debug_interface/cpu_twin_debug/ICPU_RUN_KF_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000001963799134_zh-cn_topic_0000001541924164_section259105813316"></a>
 
 The header file path is `"tools/cpudebug/include/kern_fwk.h"`.
 
-The overall entry point for CPU debugging when performing CPU-side execution verification of the kernel function (Kernel), which completes the operator program invocation on the CPU side.
+The overall entry point for CPU debugging when performing CPU-side execution verification of the kernel function, which completes the operator program invocation on the CPU side.
 
 ## Prototype<a name="zh-cn_topic_0000001963799134_zh-cn_topic_0000001541924164_section2067518173415"></a>
 
@@ -47,11 +41,11 @@ The overall entry point for CPU debugging when performing CPU-side execution ver
 
 ## Parameters<a name="zh-cn_topic_0000001963799134_zh-cn_topic_0000001541924164_section158061867342"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Input/Output | Description |
 | ------ | ------ | ------ |
-| func | Input | Pointer to the operator's kernel function (Kernel). |
+| func | Input | Pointer to the operator's kernel function. |
 | numBlocks | Input | Number of cores of the operator, corenum. |
 | ... | Input | All input and output parameters, filled in sequence. The current number of parameters is limited to 32. A compilation error occurs when it exceeds 32. |
 
@@ -62,13 +56,13 @@ None
 ## Constraints<a name="zh-cn_topic_0000001963799134_zh-cn_topic_0000001541924164_section794123819592"></a>
 
 - To preserve API compatibility, it is recommended to compile with [<<<>>>](../../../../../guide/programming_guide/debug_and_tuning/functional_debug/cpu_twin_debug.md).
-- Except for func and blkdim, all other variables must be pointers to shared memory allocated by [GmAlloc](GmAlloc.md); the number and order of the passed parameters must be consistent with the kernel function (Kernel).
+- Except for func and numBlocks, all other variables must be pointers to shared memory allocated by [GmAlloc](GmAlloc.md); the number and order of the passed parameters must be consistent with the kernel function.
 
-## Example<a name="zh-cn_topic_0000001963799134_zh-cn_topic_0000001541924164_section82241477610"></a>
+## Examples<a name="zh-cn_topic_0000001963799134_zh-cn_topic_0000001541924164_section82241477610"></a>
 
 The following code uses the **add_custom** operator as an example to describe how to write the application that invokes the operator when the operator kernel function is verified on the CPU side. When implementing your own application, pay attention to the modifications caused by different operator kernel functions, including the operator kernel function name and the differences in input and output parameters, and properly arrange the corresponding memory allocation, memory copy, and file read/write operations. The calling methods of the related APIs can be directly reused.
 
-1.  Include header files as needed, and use the **ASCENDC_CPU_DEBUG** macro to distinguish the header files to be included on the CPU and NPU sides.
+1. Include header files as needed, and use the **ASCENDC_CPU_DEBUG** macro to distinguish the header files to be included on the CPU and NPU sides.
 
     ```cpp
     #include "data_utils.h"
@@ -80,7 +74,7 @@ The following code uses the **add_custom** operator as an example to describe ho
     #endif
     ```
 
-2.  CPU-side run verification. The steps to complete the CPU-side run verification of the operator kernel function are as follows:
+2. CPU-side run verification. The steps to complete the CPU-side run verification of the operator kernel function are as follows:
 
     **Figure 1**  CPU-side run test steps<a name="fig13576112114442"></a>  
     ![](../../../../figures/cpu_verification_steps.png "CPU-side run test steps")
@@ -101,7 +95,7 @@ The following code uses the **add_custom** operator as an example to describe ho
         ReadFile("./input/input_y.bin", inputByteSize, y, inputByteSize);
         // Set the kernel mode to AIV mode for vector operators.
         AscendC::SetKernelMode(KernelMode::AIV_MODE);
-        // Call the ICPU_RUN_KF debugging macro to complete the CPU-side invocation of the kernel function (Kernel).
+        // Call the ICPU_RUN_KF debugging macro to complete the CPU-side invocation of the kernel function.
         ICPU_RUN_KF(add_custom, numBlocks, x, y, z);
         // Write out the output data.
         WriteFile("./output/output_z.bin", z, outputByteSize);

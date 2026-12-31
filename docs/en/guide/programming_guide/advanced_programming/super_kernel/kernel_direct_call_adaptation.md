@@ -1,6 +1,6 @@
 # Additional Adaptation Description for Kernel Direct-Call Operators
 
-<!-- md-trans-meta sourceCommit=2c4c7ba2cf913729d4bb0932feba9566179f48fe translatedAt=2026-11-09T10:55:18.531Z pushedAt=2026-11-19T06:32:19.908Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:44:59.161Z pushedAt=2026-12-29T02:20:27.203Z nl=2 -->
 
 For Ascend C operators developed using the `<<<>>>` method, in addition to following the general constraints in [Operator Adaptation Description](operator_adaptation.md), you need to add a SuperKernel entrypoint function on the operator kernel function entry side. This document describes the specific adaptation method.
 
@@ -96,6 +96,7 @@ struct MyArgs {
 ```
 
 > **Note**:
+>
 > - The structure must be defined based on the parameters of the actual operator kernel function (global function). Do not directly copy the field names in the example.
 > - The structure fields must be arranged in the same order as the original function parameters.
 > - For types smaller than 4 bytes (such as `int16_t`, `int8_t`, `uint16_t`, and `uint8_t`), you must use `alignas(4)` to ensure memory alignment (as required by the ABI).
@@ -130,11 +131,12 @@ __sk__ __vector__ void func_sk(const ArgsStruct *args)
 ```
 
 > **Note**:
-> - The `sk::SkSystemArgs *sysArgs` parameter is optional. If the operator does not need the system information provided by this structure or does not need to initialize system variables, the `sysArgs` parameter does not need to be passed to the function entrypoint. For structure members and APIs, see [SkSystemArgs](../../../../api/Utils-API/SuperKernel/SkSystemArgs.md).
-> - The user needs to modify the `AscendC::GetBlockNum()` call in the original code according to the actual situation:
+>
+> - The `sk::SkSystemArgs *sysArgs` parameter is optional. If the operator does not need to use the system information provided by the structure or initialize system variables, there is no need to pass the `sysArgs` parameter at the function entry. For structure members and APIs, see [SkSystemArgs](../../../../api/Utils-API/SuperKernel/SkSystemArgs.md).
+> - The user needs to modify the `AscendC::GetBlockNum()` call in the original code based on actual conditions:
 >   - Directly use `sysArgs->skNumBlocks` to access the member variable.
 >   - Or use the `sysArgs->SkGetNumBlocks()` API to obtain it.
-> - The logical difference from `AscendC::GetBlockNum()` is that in the MIX 1:2 scenario, `skNumBlocks` in the vector kernel is twice the original block num. During adaptation, adjust it according to the original operator's core count compute logic to avoid multiplying by 2 again.
+> - The logic difference from `AscendC::GetBlockNum()` is that in the MIX 1:2 scenario, `skNumBlocks` in the vector kernel is twice the original block num. During adaptation, adjust based on the core count calculation logic of the original operator to avoid repeated multiplication by 2.
 
 #### Rule 5: Manually Calling the DestroyWithoutPipeAll API When TPipe Is Used
 
@@ -186,6 +188,7 @@ SK_BIND(original_func, 0, sk_func<0>, sk_func<1>, sk_func<2>, sk_func<3>);
 | 16 | blockdim_scale_up |
 
 > **Note**:
+>
 > - SK sub-functions use template parameters to instantiate multiple symbols (recommended, as the code is more concise).
 > - Template parameters are only used to instantiate different symbols and do not affect the function logic.
 

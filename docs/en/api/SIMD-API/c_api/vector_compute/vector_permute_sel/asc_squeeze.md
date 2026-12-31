@@ -1,6 +1,6 @@
 # asc_squeeze
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.943907+00:00 pushedAt=2026-11-16T02:10:59.121Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:37:13.715Z pushedAt=2026-12-28T11:33:31.056Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_permute_sel.h"`.
 
-Compresses the vector in src0 into a shorter vector by comparing it with the mask src1, and stores the result in dst.
+Compresses the vectors in src0 into a shorter vector by comparing the mask src1, and stores the result in dst.
 
 ## Prototype
 
@@ -41,12 +41,12 @@ Compresses the vector in src0 into a shorter vector by comparing it with the mas
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description                                |
 |:----------| :-----|:----------------------------------|
 | dst       | Output | Start address of the destination operand (vector).                   |
-| src0, src1 | Input | Start address of the source operand (vector).                        |
+| src0, src1 | Input | Start address of the source operands (vectors).                        |
 | repeat | Input | Number of iterations.                       |
 | dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
 | src0_block_stride | Input | Address stride between different DataBlocks of source operand 0 within a single iteration. |
@@ -85,3 +85,9 @@ uint8_t src0_repeat_stride = 8;
 uint8_t src1_repeat_stride = 8;
 asc_squeeze(dst, src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_select](asc_select.md) | Use asc_select when elements need to be selected position by position between two source vectors. asc_squeeze compresses the selected elements into a compact arrangement. |

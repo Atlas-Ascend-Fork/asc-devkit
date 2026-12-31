@@ -1,6 +1,6 @@
 # asc_leakyrelu
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.870974+00:00 pushedAt=2026-11-16T02:10:58.811Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:32:49.991Z pushedAt=2026-12-28T11:33:31.042Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_fused.h"`.
 
-Performs the vector Leaky Relu operation. The calculation formula is as follows:
+Performs the vector Leaky ReLU operation. The calculation formula is as follows:
 
 $$
 dst_i =
@@ -42,14 +42,14 @@ $$
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_leakyrelu(__ubuf__ half* dst, __ubuf__ half* src, half value, uint32_t count)
     __aicore__ inline void asc_leakyrelu(__ubuf__ float* dst, __ubuf__ float* src, float value, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_leakyrelu(__ubuf__ half* dst, __ubuf__ half* src, half value, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -58,14 +58,14 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description                |
 | --------- | ----- | ----------------- |
 | dst       | Output    | Start address of the destination operand (vector).            |
 | src | Input    | Start address of the source operand (vector), which is the data to be processed.             |
 | value | Input    | Source operand (scalar), which is the value of alpha in leaky_relu.             |
-| count     | Input    | Number of elements involved in the computation.        |
+| count     | Input    | Count of elements participating in calculation.        |
 | dst_block_stride   | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
 | src_block_stride  | Input | Address stride between different DataBlocks of the source operand within a single iteration. |
 | dst_repeat_stride  | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
@@ -82,13 +82,13 @@ PIPE_V
 
 ## Constraints
 
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
+- For the operand address overlap constraint, see [General Address Overlap Constraint](../../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-//total_length indicates the length of data involved in the computation.
+//total_length indicates the length of data participating in calculation.
 constexpr uint64_t total_length = 64;
 half alpha = 0.1;
 __ubuf__ half src[total_length];

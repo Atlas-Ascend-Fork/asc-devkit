@@ -1,6 +1,6 @@
 # HCCL Tiling Usage Guide
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T05:51:22.211Z pushedAt=2026-11-18T04:57:50.063Z nl=2 -->
+<!-- md-trans-meta sourceCommit=5c99301deb63df0ddf768f759b1789974a761408 translatedAt=2026-12-09T02:44:03.631Z pushedAt=2026-12-28T11:34:27.070Z nl=2 -->
 
 > [!NOTE] Note
 >This chapter details the TilingData structure required by communication operators. This chapter provides three versions of TilingData. It is recommended to use the [TilingData structure](TilingData_struct.md), while the [v1 TilingData (deprecated)](v1_TilingData_deprecated.md) and [v2 TilingData (deprecated)](v2_TilingData_deprecated.md) are not recommended.
@@ -10,19 +10,19 @@ Ascend C provides a set of HCCL Tiling APIs to help you obtain the Tiling parame
 
 The process of obtaining Tiling parameters through the HCCL Tiling API is as follows:
 
-1.  Create a [Mc2CcTilingConfig](HCCL_Tiling_constructor.md) class object.
+1. Create a [Mc2CcTilingConfig](HCCL_Tiling_constructor.md) class object.
 
-    ```
+    ```cpp
     const char* groupName = "testGroup";
     uint32_t opType = HCCL_CMD_REDUCE_SCATTER;
-    std::string algConfig = "ReduceScatter=level0:fullmesh";
+    std::string algConfig = "ReduceScatter=level0:doublering";
     uint32_t reduceType = HCCL_REDUCE_SUM;
     AscendC::Mc2CcTilingConfig mc2CcTilingConfig(groupName, opType, algConfig, reduceType);
     ```
 
-2.  Set communication information through the configuration APIs (optional).
+2. Set communication information through the configuration APIs (optional).
 
-    ```
+    ```cpp
     mc2CcTilingConfig.SetSkipLocalRankCopy(0);
     mc2CcTilingConfig.SetSkipBufferWindowCopy(1);
     ```
@@ -42,9 +42,9 @@ The process of obtaining Tiling parameters through the HCCL Tiling API is as fol
     | [SetSkipBufferWindowCopy](SetSkipBufferWindowCopy.md) | Sets the location from which the communication algorithm obtains input data. |
     | [SetDebugMode](SetDebugMode.md) | Sets the debug mode. |
 
-3.  Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
+3. Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
 
-    ```
+    ```cpp
     mc2CcTilingConfig.GetTiling(tiling->mc2InitTiling); // tiling is the TilingData structure assembled by the operator.
     mc2CcTilingConfig.GetTiling(tiling->reduceScatterTiling);
     ```

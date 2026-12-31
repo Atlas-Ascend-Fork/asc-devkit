@@ -8,40 +8,40 @@ Used to create a Conv3DBackpropInput single-core Tiling object.
 
 ## Prototype
 
--   Parameterized constructor, which requires hardware platform information to be . This type of constructor is recommended for better compatibility.
-    -   Pass information using the PlatformAscendC class
+- Parameterized constructor, which requires hardware platform information to be . This type of constructor is recommended for better compatibility.
+  - Pass information using the PlatformAscendC class
 
-        ```
-        explicit Conv3DBpInputTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
-        ```
+      ```cpp
+      explicit Conv3DBpInputTiling(const platform_ascendc::PlatformAscendC& ascendcPlatform)
+      ```
 
-    -   Pass information using PlatformInfo
+  - Pass information using PlatformInfo
 
-        When platform\_ascendc::PlatformAscendC cannot be obtained at Tiling runtime, you need to construct the PlatformInfo structure yourself and pass it to the Conv3DBpInputTiling constructor.
+      When platform\_ascendc::PlatformAscendC cannot be obtained at Tiling runtime, you need to construct the PlatformInfo structure yourself and pass it to the Conv3DBpInputTiling constructor.
 
-        ```
-        explicit Conv3DBpInputTiling(const PlatformInfo& platform)
-        ```
+      ```cpp
+      explicit Conv3DBpInputTiling(const PlatformInfo& platform)
+      ```
 
--   Parameterless constructor
+- Parameterless constructor
 
-    ```
+    ```cpp
     Conv3DBpInputTiling()
     ```
 
--   Base class constructor
+- Base class constructor
 
     Conv3DBpInputTiling inherits from the base class Conv3DBpInputTilingBase, whose constructor is as follows:
 
-    ```
+    ```cpp
     Conv3DBpInputTilingBase()
     ```
 
-    ```
+    ```cpp
     explicit Conv3DBpInputTilingBase(const platform_ascendc::PlatformAscendC& ascendcPlatform)
     ```
 
-    ```
+    ```cpp
     explicit Conv3DBpInputTilingBase(const PlatformInfo& platform)
     ```
 
@@ -54,7 +54,7 @@ Used to create a Conv3DBackpropInput single-core Tiling object.
 | ascendcPlatform | Input | Hardware platform information. For the definition of PlatformAscendC, see [Constructors and Destructors](../../../../Utils-API/platform_info/PlatformAscendC/constructor_and_destructor.md). |
 | platform | Input | Hardware version and the memory size provided by each hardware unit in the AI Core. When PlatformInfo is constructed, it is obtained through [Constructors and Destructors](../../../../Utils-API/platform_info/PlatformAscendC/constructor_and_destructor.md).<br><br>The PlatformInfo structure is defined as shown in the following code. socVersion is obtained and passed through [GetSocVersion](../../../../Utils-API/platform_info/PlatformAscendC/GetSocVersion.md), and the size of each type of hardware storage space is obtained and passed through [GetCoreMemSize](../../../../Utils-API/platform_info/PlatformAscendC/GetCoreMemSize.md).<br><br>It is not recommended to call the constructor by directly filling in values to construct PlatformInfo, for example, PlatformInfo(, 1024, 1024, ..); |
 
-```
+```cpp
 struct PlatformInfo {
     platform_ascendc::SocVersion socVersion;
     uint64_t l1Size = 0;
@@ -75,9 +75,9 @@ None
 
 ## Examples
 
--   Parameterless constructor
+- Parameterless constructor
 
-    ```
+    ```cpp
     ConvBackpropApi::Conv3DBpInputTiling tiling;
     tiling.SetWeightType(ConvCommonApi::TPosition::GM,ConvCommonApi::ConvFormat::FRACTAL_Z_3D,ConvCommonApi::ConvDtype::FLOAT16);
     ...
@@ -86,9 +86,9 @@ None
     ...
     ```
 
--   Parameterized constructor
+- Parameterized constructor
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     ConvBackpropApi::Conv3DBpInputTiling tiling(ascendcPlatform);
     tiling.SetWeightType(

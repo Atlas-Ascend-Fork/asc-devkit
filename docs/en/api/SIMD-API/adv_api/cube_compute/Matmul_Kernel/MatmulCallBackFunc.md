@@ -1,6 +1,6 @@
 # MatmulCallBackFunc
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:33:06.095Z pushedAt=2026-11-18T04:53:14.670Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:13:59.138Z pushedAt=2026-12-28T11:34:27.031Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulCallBackFunc_res.md#id1 -->
 
 ## Description
@@ -46,11 +40,11 @@ The **MatmulCallBackFunc** template parameter allows users to customize the load
 
 | Callback Function Functionality | Callback Function API | Parameters |
 | --- | --- | --- |
-| Customize parameters such as the number of data segments to be stored to implement the function of copying the Matmul computation result from L0C Buffer (CO1) to GM | void DataCopyOut(const __gm__ void* gm, const LocalTensor<int8_t>& co1Local, const void* dataCopyOutParams, const uint64_t tilingPtr, const uint64_t dataPtr) | gm: Output GM address.<br><br>co1Local: Computation result on L0C Buffer (CO1).<br><br>dataCopyOutParams: Pointer to the DataCopyOutParams structure defined by Matmul. The specific definition is shown in the code below for your reference.<br><br>tilingPtr: Tiling parameter address set by the user through [SetUserDefInfo](SetUserDefInfo.md).<br><br>dataPtr: Computation data address set by the user through [SetSelfDefineData](SetSelfDefineData.md). |
-| Customize left cube loading start address, transfer block position, and transfer block size to implement the function of loading the left cube from GM to L1 | void CopyA1(const LocalTensor<int8_t>& aMatrix, const __gm__ void* gm, int row, int col, int useM, int useK, const uint64_t tilingPtr, const uint64_t dataPtr) | aMatrix: Target L1 Buffer address.<br><br>gm: Left cube GM start address.<br><br>row, col: Indices of the transfer block in the M and K directions, that is, the sequence numbers of the transfer block in the M and K directions, starting from 0.<br><br>useM, useK: Sizes of the transfer block in the M and K directions, in elements. The address offset of the upper-left corner of the transfer block in the left cube is calculated from row, col, useM, and useK.<br><br>tilingPtr: Tiling parameter address set by the user through [SetUserDefInfo](SetUserDefInfo.md).<br><br>dataPtr: Computation data address set by the user through [SetSelfDefineData](SetSelfDefineData.md). |
-| Customize right cube loading start address, transfer block position, and transfer block size to implement the function of loading the right cube from GM to L1 | void CopyB1(const LocalTensor<int8_t>& bMatrix, const __gm__ void* gm, int row, int col, int useK, int useN, const uint64_t tilingPtr, const uint64_t dataPtr) | bMatrix: Target L1 Buffer address.<br><br>gm: Right cube GM start address.<br><br>row, col: Indices of the transfer block in the K and N directions, that is, the sequence numbers of the transfer block in the K and N directions, starting from 0.<br><br>useK, useN: Sizes of the transfer block in the K and N directions, in elements. The address offset of the upper-left corner of the transfer block in the right cube is calculated from row, col, useK, and useN.<br><br>tilingPtr: Tiling parameter address set by the user through [SetUserDefInfo](SetUserDefInfo.md).<br><br>dataPtr: Computation data address set by the user through [SetSelfDefineData](SetSelfDefineData.md). |
+| Custom parameters such as the number of data blocks copied out can be set to implement the function of copying the Matmul computation result from the L0C Buffer (CO1) to GM. | void DataCopyOut(const \_\_gm\_\_ void\* gm, const LocalTensor<int8_t>& co1Local, const void\* dataCopyOutParams, const uint64_t tilingPtr, const uint64_t dataPtr) | gm: Output GM address.<br><br>co1Local: Computation result on the L0C Buffer (CO1).<br><br>dataCopyOutParams: Pointer to the DataCopyOutParams structure defined by Matmul. The specific definition is shown in the following code for user reference.<br><br>tilingPtr: Address of the tiling parameter set by the user using [SetUserDefInfo](SetUserDefInfo.md).<br><br>dataPtr: Address of the computed data set by the user using [SetSelfDefineData](SetSelfDefineData.md). |
+| The copy-in start address, copy block position, and copy block size of the left cube can be customized to implement the function of copying the left cube from GM to L1. | void CopyA1(const LocalTensor<int8_t>& aMatrix, const \_\_gm\_\_ void* gm, int row, int col, int useM, int useK, const uint64_t tilingPtr, const uint64_t dataPtr) | aMatrix: Target L1 Buffer address.<br><br>gm: Start address of the left cube in GM.<br><br>row, col: Index of the copy block in the M and K directions, that is, the sequence number of the copy block in the M and K directions, numbering from 0.<br><br>useM, useK: Size of the copy block in the M and K directions, in number of elements. The address offset of the upper-left corner of the copy block in the left cube is calculated through row, col, useM, and useK.<br><br>tilingPtr: Address of the tiling parameter set by the user using [SetUserDefInfo](SetUserDefInfo.md).<br><br>dataPtr: Address of the computed data set by the user using [SetSelfDefineData](SetSelfDefineData.md). |
+| The copy-in start address, copy block position, and copy block size of the right cube can be customized to implement the function of copying the right cube from GM to L1. | void CopyB1(const LocalTensor<int8_t>& bMatrix, const \_\_gm\_\_ void* gm, int row, int col, int useK, int useN, const uint64_t tilingPtr, const uint64_t dataPtr) | bMatrix: Target L1 Buffer address.<br><br>gm: Start address of the right cube in GM.<br><br>row, col: Index of the copy block in the K and N directions, that is, the sequence number of the copy block in the K and N directions, numbering from 0.<br><br>useK, useN: Size of the copy block in the K and N directions, in number of elements. The address offset of the upper-left corner of the copy block in the right cube is calculated through row, col, useK, and useN.<br><br>tilingPtr: Address of the tiling parameter set by the user using [SetUserDefInfo](SetUserDefInfo.md).<br><br>dataPtr: Address of the computed data set by the user using [SetSelfDefineData](SetSelfDefineData.md). |
 
-```
+```cpp
 struct DataCopyOutParams {
     uint16_t cBurstNum;         // Number of data fragments to transfer.
     uint16_t burstLen;          // Length of consecutive data fragments to transfer.
@@ -69,7 +63,7 @@ None
 
 ## Examples
 
-```
+```cpp
 // User-defined callback function.
 void DataCopyOut(
     const __gm__ void* gm, const LocalTensor<int8_t>& co1Local, const void* dataCopyOutParams, const uint64_t tilingPtr,

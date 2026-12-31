@@ -1,8 +1,8 @@
 # GET\_TILING\_DATA\_MEMBER<a name="ZH-CN_TOPIC_0000001820923774"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:04:01.733Z pushedAt=2026-11-19T05:58:49.120Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:32:03.513Z pushedAt=2026-12-29T08:12:46.055Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_MEMBER_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 Used to obtain the member variable of the tiling structure.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```cpp
 GET_TILING_DATA_MEMBER(struct_name, mem_name, tiling_data, tiling_arg)
 ```
 
@@ -82,24 +81,23 @@ GET_TILING_DATA_MEMBER(struct_name, mem_name, tiling_data, tiling_arg)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   This function must be used in the operator kernel function (Kernel) code, and the passed-in tiling\_data parameter does not need a declared type.
--   The kernel function (Kernel) direct invocation project is not supported.
+- This function must be used in the operator kernel function code, and the passed-in tiling\_data parameter does not need a declared type.
+- The kernel function direct invocation project is not supported.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
     KernelAdd op;
     if ASCEND_IS_AIV {
         GET_TILING_DATA(tilingData, tiling);   // The Vector side uses the complete structure registered by default for the operator.
-	op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
+        op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
         op.Process();
     } else {
         GET_TILING_DATA_MEMBER(Add_Struct, tCubeTiling, tCubeTilingVar, tiling); // The Cube side uses only the member variable tCubeTiling of the structure registered by the operator.
-	op.Init(x, y, z, tCubeTilingVar);
-	op.Process();
+        op.Init(x, y, z, tCubeTilingVar);
+        op.Process();
     }
 }
 ```
-

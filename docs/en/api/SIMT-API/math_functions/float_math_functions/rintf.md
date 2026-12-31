@@ -49,12 +49,12 @@ inline float rintf(float x)
 
 Returns the integer value closest to the input floating-point number. Special cases are described as follows:
 
--   When `x` is 0, the return value is 0.
--   When `x` is 0.5, the return value is 0.
--   When `x` is 1.5, the return value is 2.
--   When `x` is nan, the return value is nan.
--   When `x` is inf, the return value is inf.
--   When `x` is -inf, the return value is -inf.
+- When `x` is 0, the return value is 0.
+- When `x` is 0.5, the return value is 0.
+- When `x` is 1.5, the return value is 2.
+- When `x` is nan, the return value is nan.
+- When `x` is inf, the return value is inf.
+- When `x` is -inf, the return value is -inf.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0, 1, 1, 2
 ```

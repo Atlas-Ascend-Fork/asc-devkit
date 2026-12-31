@@ -8,7 +8,7 @@ Obtains the workspace size required by the AscendC API.
 
 ## Prototype<a name="zh-cn_topic_0000001663835704_zh-cn_topic_0000001391767420_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetLibApiWorkSpaceSize(void) const
 ```
 

@@ -10,7 +10,7 @@ After obtaining the value, use SetSimdNumBlocks to set numBlocks.
 
 ## Prototype<a name="zh-cn_topic_0000001675021153_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```cpp
 uint32_t CalcTschNumBlocks(uint32_t sliceNum, uint32_t aicCoreNum, uint32_t aivCoreNum) const
 ```
 

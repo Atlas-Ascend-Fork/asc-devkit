@@ -1,6 +1,6 @@
 # ClearSpr<a name="ZH-CN_TOPIC_0000002186694092"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T03:49:51.911Z pushedAt=2026-11-18T01:25:30.962Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:19:05.144Z pushedAt=2026-12-29T08:12:46.030Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/system_variable_access/ClearSpr_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 The header file path is: `"basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h"`.
 
 This API clears the specified special-purpose register (SpecialPurposeReg). The target special register is specified by the template parameter spr. After the API is called, the value of the register is set to 0. For the currently supported special registers, see [SpecialPurposeReg template parameter description](#table2).
 
-The AR special register is typically used together with the scenario 3 APIs of [Squeeze](../compare_and_select/Squeeze.md) and [continuous unaligned store-out](../reg_data_store/StoreUnAlign_continuous.md) (no explicit offset needs to be passed). When the template parameter `store` of Squeeze is set to `GatherMaskMode::STORE_REG`, the total number of bytes of valid elements is stored in the AR register and used as the address offset for continuous unaligned store-out. Before the first call to the continuous unaligned store-out operation, call this API to clear the AR register.
+The AR special register is usually used with [Squeeze](../compare_and_select/Squeeze.md) and scenario 3 of [continuous unaligned move-out](../reg_data_store/StoreUnalign_continuous.md) (no explicit offset required). When the template parameter `store` of Squeeze is set to `GatherMaskMode::STORE_REG`, the total bytes of valid elements are stored in the AR register and used as the address offset for continuous unaligned move-out. Before the first call to the continuous unaligned move-out operation, call this API to clear the AR register.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -45,7 +44,7 @@ __simd_callee__ inline void ClearSpr()
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | ------ | ------ |
@@ -55,7 +54,7 @@ __simd_callee__ inline void ClearSpr()
 
 | Value | Meaning |
 | ------ | ------ |
-| AR | A special address register, typically used together with the [Squeeze](../compare_and_select/Squeeze.md) Reg vector calculation API. The [Squeeze](../compare_and_select/Squeeze.md) Reg vector calculation API stores the total number of bytes of valid elements in the AR register. |
+| AR | A special address register, typically used together with the [Squeeze](../compare_and_select/Squeeze.md) Reg vector computation API. The [Squeeze](../compare_and_select/Squeeze.md) Reg vector computation API stores the total number of bytes of valid elements in the AR register. |
 
 ## Return Value<a name="section640mcpsimp"></a>
 
@@ -65,9 +64,9 @@ None
 
 This API can be called only within a VF function. The namespace is AscendC::Reg and the function qualifier is __simd_callee__. To call it outside a VF function, use the namespace AscendC and the function qualifier __aicore__. For details, see [ClearSpr](../../special_register_access/ClearSpr.md).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-In the following example, the `GatherMaskMode::STORE_REG` mode of the [Squeeze](../../reg_vector_compute/compare_and_select/Squeeze.md) Reg vector calculation API stores the total number of bytes of valid elements in the AR register. Before the for loop in the macro function starts, ClearSpr is used to clear the AR register.
+In the following example, the `GatherMaskMode::STORE_REG` mode of the [Squeeze](../../reg_vector_compute/compare_and_select/Squeeze.md) Reg vector computation API stores the total number of bytes of valid elements in the AR register. Before the for loop in the macro function starts, ClearSpr is used to clear the AR register.
 
 ```cpp
 template <typename T>
@@ -82,8 +81,8 @@ __simd_vf__ inline void SqueezeVF(__ubuf__ T* xAddr, __ubuf__ T* yAddr, uint32_t
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         AscendC::Reg::LoadAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(xReg, xAddr, oneRepeatSize);
         AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(yReg, xReg, mask);
-        AscendC::Reg::StoreUnAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(yAddr, yReg, ureg);
+        AscendC::Reg::StoreUnalign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(yAddr, yReg, ureg);
     }
-    AscendC::Reg::StoreUnAlignPost(yAddr, ureg);
+    AscendC::Reg::StoreUnalignPost(yAddr, ureg);
 }
 ```

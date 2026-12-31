@@ -8,7 +8,7 @@ Sets the position, data format, data type, and other information of the C cube. 
 
 ## Prototype
 
-```
+```cpp
 int32_t SetCType(TPosition pos, CubeFormat type, DataType dataType)
 ```
 
@@ -32,7 +32,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 

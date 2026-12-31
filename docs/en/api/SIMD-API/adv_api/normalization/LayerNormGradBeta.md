@@ -1,6 +1,6 @@
 # LayerNormGradBeta
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:33:28.728Z pushedAt=2026-11-18T11:07:26.824Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:35:16.580Z pushedAt=2026-12-28T11:34:27.182Z nl=2 -->
 
 ## Applicable Products
 
@@ -39,20 +39,20 @@ The algorithm formula is as follows:
 
 Because the internal implementation of this API involves complex computation, additional temporary space is required to store intermediate variables during computation. To obtain the temporary space size BufferSize, call the GetLayerNormGradBetaMaxMinTmpSize API provided in [LayerNormGradBeta Tiling](LayerNormGradBeta-Tiling.md) to obtain the required maximum and minimum temporary space sizes. The minimum space guarantees functional correctness, while the maximum space improves performance.
 
-Temporary space can be **allocated by the framework** or ** by you through the sharedTmpBuffer parameter**. Therefore, the LayerNormGradBeta API has two prototypes:
+Temporary space can be **allocated by the framework** or **by you through the sharedTmpBuffer parameter**. Therefore, the LayerNormGradBeta API has two prototypes:
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void LayerNormGradBeta(const LocalTensor<T>& outputPdGamma, const LocalTensor<T>& outputPdBeta, const LocalTensor<T>& resForGamma, const LocalTensor<T>& inputDy, const LocalTensor<uint8_t>& sharedTmpBuffer, const LayerNormGradBetaTiling& tiling)
     ```
 
     In this mode, you need to allocate and manage the temporary memory space themselves, and reuse this part of the memory after the API call completes. The memory is not repeatedly allocated and released, providing high flexibility and high memory utilization.
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void LayerNormGradBeta(const LocalTensor<T>& outputPdGamma, const LocalTensor<T>& outputPdBeta, const LocalTensor<T>& resForGamma, const LocalTensor<T>& inputDy, LayerNormGradBetaTiling& tiling)
     ```
@@ -85,15 +85,15 @@ None
 
 ## Constraints
 
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   The tensor space of the source operands and destination operands can be reused.
--   Only ND-format input shapes are supported.
--   When the input data does not meet the alignment requirements, you need to pad it. The padded data must be set to 0 to prevent abnormal values from affecting network computation.
--   Splitting the last axis H is not supported.
+- For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- The tensor space of the source operands and destination operands can be reused.
+- Only ND-format input shapes are supported.
+- When the input data does not meet the alignment requirements, you need to pad it. The padded data must be set to 0 to prevent abnormal values from affecting network computation.
+- Splitting the last axis H is not supported.
 
 ## Examples
 
-```
+```cpp
 // outputPdGamma: Gradient of the output with respect to the gamma parameter, with shape [H].
 // outputPdBeta: Gradient of the output with respect to the beta parameter, with shape [H].
 // resForGamma: Intermediate result output by LayerNormGrad in the previous step, that is, normalizedX * inputDy, with shape [B, S, H].
@@ -112,7 +112,7 @@ AscendC::LayerNormGradBeta<T, isReuseSource>(
 
 The example result is as follows:
 
-```
+```text
 Input data (inputDy, shape: [1, 8, 8]):
 [  0.  1.  2.  3.  4.  5.  6.  7.
    8.  9. 10. 11. 12. 13. 14. 15.

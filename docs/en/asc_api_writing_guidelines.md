@@ -49,6 +49,7 @@ Clauses in these guidelines are organized in the following structure:
 [Positive Example]
 
 Assume we want to present the following directory tree navigation structure (the effect displayed on static pages or Ascend community documentation pages):
+
 ``` text 
 |-- SIMD API  
 |--|-- Basic API
@@ -63,6 +64,7 @@ Assume we want to present the following directory tree navigation structure (the
 ```
 
 The corresponding source file directory structure should be organized as follows:
+
 ``` text
 |-- README.md  
 |-- SIMD-API  
@@ -118,6 +120,7 @@ In the following index file, both Cube Compute (Tensor_API) and the GEMV node un
         -   [Cube Compute (Tensor_API)](SIMD-API/basic_api/cube_compute_TensorAPI/cube_compute_TensorAPI.md)
             -   [GEMV](SIMD-API/basic_api/cube_compute/mmad_compute/features/GEMV.md)
 ``` 
+
 ### API-STRUCT-02 API Source Directory and File Naming Conventions
 
 [Level] Mandatory
@@ -127,10 +130,10 @@ In the following index file, both Cube Compute (Tensor_API) and the GEMV node un
 Source directories and file names must use lowercase English letters, with multiple words connected by underscores (_).
 
 [Exception]
+
 - When the API name uses uppercase English camel case, the file name should be consistent with the API name in uppercase style, such as Add.md in the basic API.
 
 - For concepts and terms named in uppercase English, the uppercase style may be retained, such as Neg_ISASI.md in the basic API (ISASI is a concept term).
-
 
 ### API-STRUCT-03 Navigation Directory Levels Must Not Exceed 5
 
@@ -175,6 +178,7 @@ The Key Features directory has only one node, making this level unnecessary.
 ``` 
 
 [Positive Example]
+
 ``` text
 -   [SIMD API](SIMD-API/SIMD-API.md)
     -   [Basic API](SIMD-API/basic_api/basic_api.md)
@@ -183,16 +187,14 @@ The Key Features directory has only one node, making this level unnecessary.
                 -   [GEMV Key Features](SIMD-API/basic_api/cube_compute/mmad_compute/GEMV_feature.md)
 ```   
 
-
 ### API-STRUCT-05 Complex APIs Must Be Split by Functional Scenario
 
 [Level] Recommended
 
 [Description] If a complex API has different functional scenarios, split the content by functional scenario.
 
-  - When different chip versions support different API functions, split by chip version.
-  - When the same chip version supports different API functions, split by functional scenario.
-
+- When different chip versions support different API functions, split by chip version.
+- When the same chip version supports different API functions, split by functional scenario.
 
 [Positive Example]
 
@@ -218,7 +220,6 @@ The DataCopy and LoadData interfaces in the basic API each correspond to multipl
                 -   [DataCopy (GMToL1 Continuous Data Transfer)](SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md)
                 -   [DataCopy (GMToL1 High-Dimensional Split Data Transfer)](SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split.md)
 ```
-
 
 ### API-STRUCT-06 The First-Level Heading in Each API Must Match the Navigation Title
 
@@ -269,7 +270,6 @@ Constraints
 Key Features
 Usage Example
 ```
-
 
 ## 3 Product Support
 
@@ -358,16 +358,15 @@ Some interfaces are Host interfaces that do not differentiate by product. In thi
 
 [Description] The function description must clearly address the following:
 
-  - Function Purpose: What is the function (purpose, objective) of the API?
-  - User Value: What changes in the user experience after using this API?
-  - Basic Usage: How to use this API?
+- Function Purpose: What is the function (purpose, objective) of the API?
+- User Value: What changes in the user experience after using this API?
+- Basic Usage: How to use this API?
 
 [Positive Example]
 
 ```text  
 Set the Mask mode to Counter mode. In this mode, developers do not need to be aware of iteration counts or handle unaligned tail blocks. The calculation data volume can be passed directly, and the actual iteration count is automatically inferred by the Vector compute unit. This interface is recommended for use with the isSetMask template parameter in the API. When isSetMask is false, users can call this interface to manually manage Counter mode and set the number of elements participating in the calculation in Counter mode through [SetVectorMask](./SetVectorMask.md).
 ```
-
 
 The above interface description clearly defines the function purpose, user value, and basic usage.
 
@@ -393,6 +392,7 @@ Obtain the preload status of ICache.
 The header file path is: `"basic_api/kernel_operator_vec_binary_intf.h"`.
 
 [Exception]  
+
 - If the required header files for a class of interfaces have been described in an earlier section, this section is not needed.
 
 ### API-FUNC-02 New Concepts Must Include Necessary Explanations or Hyperlinks
@@ -424,7 +424,7 @@ Set parameters related to image preprocessing (AIPP, AI Core pre-process). Used 
 [Positive Example]
 The TransDataTo5HD interface describes the difference from the Transpose interface when performing transpose operations.
 
-```
+```text
 Data format conversion, generally used to convert NCHW format to NC1HWC0 format. Specifically, it can also be used for transposing two-dimensional matrix data blocks. When performing transpose operations, compared to the [Transpose](./Transpose.md) interface, Transpose only supports 16x16 matrix transposition; this interface can process 512 Byte of data (16 datablocks) in a single repeat. Depending on the data type, it supports matrix transposition of different shapes (for example, when the data type is half, a single repeat can complete a 16x16 matrix transposition), and it also supports multiple repeat operations.
 ```
 
@@ -451,7 +451,6 @@ $$
 dstReg_i = srcReg0_i \times srcReg1_i
 $$
 ```
-
 
 [Negative Example]
 The following interface provides the multiplication formula using the non-standard `*` notation.
@@ -503,14 +502,14 @@ Given an input tensor and an address offset tensor, the Gather instruction colle
 
     ```cpp
     dst = src0 + src1;
-    ```
+    ```text
 
 - First n elements of tensor computation
 
     ```cpp
     template <typename T>
     __aicore__ inline void Add(const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, const int32_t& count)
-    ```
+        ```text
 
 - High-dimensional split computation
     - Mask bit-by-bit mode
@@ -518,14 +517,14 @@ Given an input tensor and an address offset tensor, the Gather instruction colle
         ```cpp
         template <typename T, bool isSetMask = true>
         __aicore__ inline void Add(const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, uint64_t mask[], const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
-        ```
+        ```text
 
     - Mask continuous mode
 
         ```cpp
         template <typename T, bool isSetMask = true>
         __aicore__ inline void Add(const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, uint64_t mask, const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
-        ```
+```text
 ```
 
 [Exception]
@@ -544,7 +543,7 @@ For scenarios with too many function prototypes, using only unordered lists woul
     __aicore__ inline void asc_half2int16_ru(__ubuf__ int16_t* dst, __ubuf__ half* src, uint32_t count)
     // TRUNC rounding mode
     __aicore__ inline void asc_half2int16_rz(__ubuf__ int16_t* dst, __ubuf__ half* src, uint32_t count)
-    ```
+    ```text
 
 - High-dimensional split computation
     ```cpp
@@ -558,7 +557,7 @@ For scenarios with too many function prototypes, using only unordered lists woul
     __aicore__ inline void asc_half2int16_ru(__ubuf__ int16_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
     // TRUNC rounding mode
     __aicore__ inline void asc_half2int16_rz(__ubuf__ int16_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-    ```
+```text
 ```
 
 ### API-PROTO-01 Function Prototype Must Be Strictly Consistent with Header File
@@ -582,7 +581,7 @@ For scenarios with too many function prototypes, using only unordered lists woul
     ```cpp
     template <typename T>
     __aicore__ inline void Add(const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, const int32_t& count)
-    ```
+```text
 
 ```
 
@@ -623,7 +622,7 @@ For scenarios with too many function prototypes, using only unordered lists woul
     ```cpp
     template<pipe_t AIV_PIPE = PIPE_MTE3, pipe_t AIC_PIPE = PIPE_FIX, bool FORCE = false>
     __aicore__ inline void SetNextTaskStart()
-    ```
+    ```text
 <!-- end id15 -->
 
 <!-- npu="310p,910" id22 -->
@@ -644,7 +643,7 @@ For scenarios with too many function prototypes, using only unordered lists woul
     ```cpp
     template<pipe_t AIV_PIPE = PIPE_MTE3, pipe_t AIC_PIPE = PIPE_MTE3, bool FORCE = false>
     __aicore__ inline void SetNextTaskStart()
-    ```
+```text
 <!-- end id22 -->
 ```
 
@@ -699,6 +698,7 @@ For scenarios with too many function prototypes, using only unordered lists woul
 [Description] For numeric parameters, list the unit (no space between the number and the unit; use standard units such as 16 bytes or 16B), value range, default value, and supported data types. If the unit, value range, and default value are already defined in the interface prototype and do not require special explanation, they may be omitted. Parameter values with special meanings must not use "magic numbers"; add an explanation of the meaning of the value. Parameter value information that varies by hardware model must be listed separately by model.
 
 Parameter value data types:
+
 - Data types that are fixed in the prototype do not need separate explanation.
 - Data types with multiple possibilities must specify the supported data types.
 - When the interface supports data types only related to bit width, they can be expressed by bit width: b8, b16, b32, b64. For the complete ordering and writing of data types, refer to [Data Type Guidelines](#api-software-01-data-types-must-be-arranged-in-a-fixed-order).
@@ -809,12 +809,12 @@ When isHasfinish is configured as false, finishedLocal only needs to be defined 
 |---|---|---|
 | finishedLocal | Input | Source operand. Used to specify that certain rows have invalid sorting, with shape (outter, 1). Type is LocalTensor, supported TPosition is VECIN/VECCALC/VECOUT. This parameter works with the template parameter isHasfinish. In Normal mode, isHasfinish can be configured as true/false; in Small mode, isHasfinish can only be configured as false. |
 
-  - When isHasfinish is configured as true
-    - When the value of the outter row corresponding to finishedLocal is true, the row sorting is invalid, and the k index values in the output dstIndexLocal after sorting will all be set to n.
-    - When the value of the outter row corresponding to finishedLocal is false, the row sorting is valid.
-  - When isHasfinish is configured as false, finishedLocal only needs to be defined without assignment. Pass the defined finishedLocal to the interface. The definition example is as follows:
+- When isHasfinish is configured as true
+  - When the value of the outter row corresponding to finishedLocal is true, the row sorting is invalid, and the k index values in the output dstIndexLocal after sorting will all be set to n.
+  - When the value of the outter row corresponding to finishedLocal is false, the row sorting is valid.
+- When isHasfinish is configured as false, finishedLocal only needs to be defined without assignment. Pass the defined finishedLocal to the interface. The definition example is as follows:
 
-```
+```cpp
 LocalTensor<bool> finishedLocal;
 ```
 
@@ -882,16 +882,16 @@ The return value is true/false. true indicates that the maximum and minimum temp
 
 [Description] Excessive constraints impose a burden on users and affect the documentation and software usage experience. When adding constraints, fully consider whether the software design and implementation have room for optimization, and avoid adding unreasonable constraints. Consider the following aspects when determining which constraints to add:
 
-  - Whether there are constraints on address reuse between source and destination operands (such constraints are mandatory for basic APIs).
-  - Whether operand address alignment has requirements (such constraints are mandatory for basic APIs).
-  - Constraints on combinations of multiple parameters or between parameters.
-  - Parameter names in the description must be consistent with those in the function prototype.
-  - In terms of parameter configuration, whether there are additional considerations compared to the general API parameter introduction.
-  - Whether there are aspects in API usage, parameter configuration, or calculation result layout that developers may easily misunderstand or confuse.
-  - Consider the impact of the interface on the current environment: after calling this interface, whether other APIs need to be called to restore the current environment.
-  - Whether the API has differences in support for special data types (such as int4_t) and what to note when using them.
-  - Whether the API has constraints on development methods, and whether both direct kernel function calls and project-based development are supported.
-  - Whether the API has performance constraints, such as reduce fp16 performance being worse than fp32.
+- Whether there are constraints on address reuse between source and destination operands (such constraints are mandatory for basic APIs).
+- Whether operand address alignment has requirements (such constraints are mandatory for basic APIs).
+- Constraints on combinations of multiple parameters or between parameters.
+- Parameter names in the description must be consistent with those in the function prototype.
+- In terms of parameter configuration, whether there are additional considerations compared to the general API parameter introduction.
+- Whether there are aspects in API usage, parameter configuration, or calculation result layout that developers may easily misunderstand or confuse.
+- Consider the impact of the interface on the current environment: after calling this interface, whether other APIs need to be called to restore the current environment.
+- Whether the API has differences in support for special data types (such as int4_t) and what to note when using them.
+- Whether the API has constraints on development methods, and whether both direct kernel function calls and project-based development are supported.
+- Whether the API has performance constraints, such as reduce fp16 performance being worse than fp32.
 
 Interface constraints must be comprehensive to ensure documentation completeness.
 
@@ -922,7 +922,7 @@ AscendC::Cos(dstLocal, srcLocal, sharedTmpBuffer, 512);
 
 Result example:
 
-```
+```text
 Input data (srcLocal): [0.5047314 0.1864135 ... -0.73319215 0.84544605]
 Output data (dstLocal): [0.8753044 0.98267525 ... 0.7430419 0.6633976]
 ```
@@ -944,7 +944,7 @@ For a detailed example, refer to [ReduceMax Sample](../../examples/01_simd_cpp_a
     // dstLocal, srcLocal, and sharedTmpBuffer are all half type, srcLocal computation data volume is 8320, and continuously arranged, index values are needed, use tensor high-dimensional split computation interface, set repeatTime to 65, mask for all elements participating in the calculation
     int32_t mask = 128;
     AscendC::ReduceMax<half>(dstLocal, srcLocal, sharedTmpBuffer, mask, 65, 8, true);
-    ```
+    ```text
 
 - High-dimensional split computation sample - `mask` bit-by-bit mode:
 
@@ -952,8 +952,9 @@ For a detailed example, refer to [ReduceMax Sample](../../examples/01_simd_cpp_a
     // dstLocal, srcLocal, and sharedTmpBuffer are all half type, srcLocal computation data volume is 8320, and continuously arranged, index values are needed, use tensor high-dimensional split computation interface, set repeatTime to 65, mask for all elements participating in the calculation
     uint64_t mask[2] = { 0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF };
     AscendC::ReduceMax<half>(dstLocal, srcLocal, sharedTmpBuffer, mask, 65, 8, true);
-    ```
+```text
 ```
+
 ### API-EXAMPLE-02 Sample Code Must Include Comments
 
 [Level] Recommended
@@ -978,8 +979,7 @@ For a detailed example, refer to [ReduceMax Sample](../../examples/01_simd_cpp_a
 
 [Description] Usage examples must not be strongly coupled to operator development methods (direct kernel function calls and project-based development). APIs that can only be used in one development method are exceptions.
 
- ### API-EXAMPLE-06 Sample Code Must Use Standard Namespace and Macro Definitions 
- 
+### API-EXAMPLE-06 Sample Code Must Use Standard Namespace and Macro Definitions 
  
  [Level] Mandatory 
 
@@ -1079,7 +1079,6 @@ For figure templates, refer to [Ascend C Drawing Templates](../zh/figures/asc_te
 
 [Description] Connections between figures must use no-jump line style to avoid line crossings that cause visual confusion and affect readability.
 
-
 ## 13 Format Guidelines
 
 ### API-FORMAT-00 Code Blocks Under Lists Must Be Indented
@@ -1166,13 +1165,13 @@ __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src,
 
 [Negative Example]
 
-```
+```text
 For details, refer to [Lock Constraints](Lock.md#section184751024101111).
 ```
 
 [Positive Example]
 
-```
+```text
 For supported pipelines, refer to [Hardware Pipeline Types][../core_sync_overview.md#hardware_pipeline_types].
 ```
 

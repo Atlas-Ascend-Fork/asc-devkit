@@ -57,8 +57,8 @@ int __ffs(long x)
 
 Position of the first bit whose value is 1, counted from the least significant bit of the binary data.
 
--   When x = 0, returns 0.
--   When x = 1, returns 1.
+- When x = 0, returns 0.
+- When x = 1, returns 1.
 
 ## Constraints
 
@@ -66,7 +66,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -88,7 +88,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

@@ -1,6 +1,6 @@
 # Log10<a name="ZH-CN_TOPIC_0000002044509269"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T02:25:58.400Z pushedAt=2026-11-18T01:25:30.808Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:44:15.340Z pushedAt=2026-12-28T11:34:27.399Z nl=2 -->
 
 ## Applicable Products
 
@@ -54,14 +54,14 @@ __simd_callee__ inline void Log10(U& dstReg, U& srcReg, MaskReg& mask)
 | --- | --- |
 | T | Operand data type. For supported data types, see [Data Type](#data-type). |
 | mode | Configurable as a [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration value or a pointer to the **Log10SpecificMode** structure.<br>&bull; Configure **MaskMergeMode**: Select MERGING mode or ZEROING mode.<br>&nbsp;&nbsp;&bull; In ZEROING mode, elements not filtered by the mask are set to zero in **dstReg**.<br>&nbsp;&nbsp;&bull; MERGING mode is currently not supported.<br>&bull; Configure **Log10SpecificMode**, which is defined as follows:<br><code>enum class Log10Algo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct Log10SpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    Log10Algo algo = Log10Algo::INTRINSIC;<br>};</code><br>&bull; **mrgMode**: Select MERGING mode or ZEROING mode.<br>&bull; **algo**: Used to select the Log10 algorithm and configure the Subnormal mode. For details, see [Key Features](#key-features).<br>&nbsp;&nbsp;&bull; **Log10Algo::INTRINSIC**: Default algorithm, the maximum precision error is 1 ulp. For half and float types, Subnormal handling is controlled by the compilation option **--cce-ftz** (default value: **true**).<br>&nbsp;&nbsp;&bull; **Log10Algo::PRECISION_1ULP_FTZ_TRUE**: Uses a single instruction for computation, the maximum precision error is 1 ulp.<br>&nbsp;&nbsp;&bull; **Log10Algo::PRECISION_1ULP_FTZ_FALSE**: Implemented through software simulation, supports Subnormal data computation, the maximum precision error is 1 ulp. |
-| U | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not require you to fill in. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).|
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -103,7 +103,7 @@ FTZ (Flush-To-Zero): A floating-point operation mode in which a Subnormal result
 
 Because the computation behavior that preserves Subnormal is implemented through software simulation, when --cce-ftz=true (the default value), it is recommended to use the default **Log10Algo::INTRINSIC** or explicitly select **Log10Algo::PRECISION_1ULP_FTZ_TRUE** in general scenarios to achieve better performance. When precise Subnormal output is required, use **Log10Algo::PRECISION_1ULP_FTZ_FALSE**.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

@@ -1,6 +1,6 @@
 # Log2<a name="ZH-CN_TOPIC_0000002008231220"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T02:27:31.048Z pushedAt=2026-11-18T01:25:30.809Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:44:32.158Z pushedAt=2026-12-28T11:34:27.401Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,6 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Log2_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -54,14 +55,14 @@ __simd_callee__ inline void Log2(U& dstReg, U& srcReg, MaskReg& mask)
 | --- | --- |
 | T | Operand data type. For supported data types, see [Data Type](#data-type). |
 | mode | Can be configured as a [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration value or a pointer to the Log2SpecificMode structure.<br>&bull; Configure MaskMergeMode: selects the MERGING mode or the ZEROING mode.<br>&nbsp;&nbsp;&bull; In the ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>&nbsp;&nbsp;&bull; The MERGING mode is currently not supported.<br>&bull; Configure Log2SpecificMode, which is defined as follows:<br><code>enum class Log2Algo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct Log2SpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    Log2Algo algo = Log2Algo::INTRINSIC;<br>};</code><br>&bull; mrgMode: selects the MERGING mode or the ZEROING mode.<br>&bull; algo: used to select the Log2 algorithm and configure the Subnormal mode. For details, see [Key Features](#key-features).<br>&nbsp;&nbsp;&bull; Log2Algo::INTRINSIC: default algorithm, with a maximum precision error of 1 ulp. For the half and float types, Subnormal handling is controlled by the compilation option --cce-ftz (default value: true).<br>&nbsp;&nbsp;&bull; Log2Algo::PRECISION_1ULP_FTZ_TRUE: computed using a single instruction, with a maximum precision error of 1 ulp.<br>&nbsp;&nbsp;&bull; Log2Algo::PRECISION_1ULP_FTZ_FALSE: implemented through software simulation, supports Subnormal data computation, with a maximum precision error of 1 ulp. |
-| U | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically inferred by the compiler and does not need to be specified by you. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -103,7 +104,7 @@ FTZ (Flush-To-Zero): A floating-point operation mode in which a Subnormal result
 
 Because the computation behavior that preserves Subnormal is implemented through software simulation, when **--cce-ftz=true** (the default value), it is recommended to use the default **Log2Algo::INTRINSIC** or explicitly select **Log2Algo::PRECISION_1ULP_FTZ_TRUE** in general scenarios to achieve better performance; when precise Subnormal output is required, use **Log2Algo::PRECISION_1ULP_FTZ_FALSE**.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

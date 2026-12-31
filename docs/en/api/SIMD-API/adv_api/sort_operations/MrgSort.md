@@ -1,6 +1,6 @@
 # MrgSort
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T05:11:42.886Z pushedAt=2026-11-18T04:58:58.201Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:54:23.851Z pushedAt=2026-12-28T11:34:27.217Z nl=2 -->
 
 ## Applicable Products
 
@@ -45,25 +45,25 @@ Atlas A2 products adopt method 1.
 The AI Core of Atlas inference products adopts method 2.
 <!-- end id10 -->
 
--   Layout method 1:
+- Layout method 1:
 
     The data processed by **MrgSort** is generally the data processed by **Sort**, that is, the output of the **Sort** API. The queue structure is as follows:
 
-    -   The data type is float, and each structure occupies 8 bytes.
+  - The data type is float, and each structure occupies 8 bytes.
 
-        ![](../../../figures/image_0000002043076745.png)
+      ![](../../../figures/image_0000002043076745.png)
 
-    -   The data type is half, and each structure also occupies 8 bytes, with 2 bytes reserved in the middle.
+  - The data type is half, and each structure also occupies 8 bytes, with 2 bytes reserved in the middle.
 
-        ![](../../../figures/image_0000002006877740.png)
+      ![](../../../figures/image_0000002006877740.png)
 
--   Layout method 2: Region Proposal layout
+- Layout method 2: Region Proposal layout
 
     Both the input and output data are Region Proposal. For details, see layout method 2 in [Sort](Sort.md).
 
 ## Prototype
 
-```
+```cpp
 template <typename T, bool isExhaustedSuspension = false>
 __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T>& sortList, const uint16_t elementCountList[4], uint32_t sortedNum[4], uint16_t validBit, const int32_t repeatTime)
 ```
@@ -75,7 +75,7 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
 | Parameter | Description |
 | --- | --- |
 | T | Data type of the operand. Supported data types: half and float. |
-| isExhaustedSuspension | Whether to stop merging after a queue is exhausted (that is, all elements of the queue have been sorted into the destination operand). The type is bool. The value options are as follows:<br>false: Merging stops only after all queues are exhausted.<br>true: Merging stops after a queue is exhausted.<br><br>The default value is false. |
+| isExhaustedSuspension | Whether to stop merging after a queue is exhausted (that is, all elements of the queue have been sorted to the destination operand). The type is bool, and the parameter values are as follows:<br>false: Merging stops only after all queues are exhausted.<br>true: Merging stops after a queue is exhausted.<br><br>The default value is false. |
 
 **Table 2** API parameters
 
@@ -88,7 +88,7 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
 | validBit | Input | Number of valid queues. The value options are as follows:<br>0b11: The first two queues are valid.<br>0b111: The first three queues are valid.<br>0b1111: All four queues are valid. |
 | repeatTime | Input | Number of iterations. In each iteration, the source operand and destination operand skip the total length of the four queues. Value range: repeatTime∈[1,255].<br>The repeatTime parameter takes effect only when all the following four conditions are met:<br>srcLocal contains four queues and validBit=15.<br>The four source queues have the same length.<br>The four source queues are stored contiguously.<br>isExhaustedSuspension is false. |
 
-```
+```cpp
 template <typename T>
 struct MrgSortSrcList {
     LocalTensor<T> src1;
@@ -113,13 +113,13 @@ None
 
 ## Constraints
 
--   When score\[i\] and score\[j\] are equal, if i\>j, then score\[j\] is selected first and placed in front, that is, the order of index is consistent with the input order.
--   Data within each iteration is sorted, while data across different iterations is not sorted.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
+- When score\[i\] and score\[j\] are equal, if i\>j, then score\[j\] is selected first and placed in front, that is, the order of index is consistent with the input order.
+- Data within each iteration is sorted, while data across different iterations is not sorted.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples<a name="section642mcpsimp"></a>
 
--   Handles 128 half-type data elements.
+- Handles 128 half-type data elements.
 
     This sample applies to:
 
@@ -135,7 +135,7 @@ None
     Atlas A3 products
     <!-- end id13 -->
 
-    ```
+    ```cpp
     uint32_t elementCount = 128;                // Number of elements.
     uint32_t calcBufferSize = elementCount * 8; // Each element occupies 8 bytes.
     uint32_t tmpBufferSize = elementCount * 8;
@@ -156,7 +156,7 @@ None
     AscendC::MrgSort<half, false>(sortTmpLocal, sortList, elementCountList, sortedNum, 0b1111, 1);
     ```
 
-    ```
+    ```text
     Example result
     Input data (srcValueGm): 128 half-type data items
     [31 30 29 ... 2 1 0
@@ -174,7 +174,7 @@ None
     [127 126 125 ... 2 1 0]
     ```
 
--   Handles 64 half-type data elements.
+- Handles 64 half-type data elements.
 
     This sample applies to:
 
@@ -182,7 +182,7 @@ None
     AI Core of Atlas inference products
     <!-- end id14 -->
 
-    ```
+    ```cpp
     uint32_t elementCount = 64; // Element count.
     // Number of elements in a single queue.
     uint32_t singleMergeTmpElementCount = elementCount / 4;
@@ -197,7 +197,7 @@ None
     AscendC::MrgSort<half, false>(sortTmpLocal, sortList, elementCountList, sortedNum, 0b1111, 1);
     ```
 
-    ```
+    ```text
     Example result
     Input data (srcValueGm): 64 half-type data items
     [15 14 13 ... 2 1 0

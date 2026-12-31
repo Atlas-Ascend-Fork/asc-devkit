@@ -1,6 +1,6 @@
 # asc_ne_scalar
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.674371+00:00 pushedAt=2026-11-16T02:10:55.910Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:05:09.148Z pushedAt=2026-12-28T11:33:30.856Z nl=2 -->
 
 ## Applicable Products
 
@@ -40,7 +40,7 @@ dst_i =
 \end{cases}
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -57,11 +57,11 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst,
                                           vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+`dtype` can be `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: Perform a not-equal comparison between a half vector data register and a half scalar.
@@ -73,7 +73,7 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -82,26 +82,26 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst,
 | value | Input | Source operand (scalar). |
 | mask | Input | Mask register that controls whether each element participates in the comparison. When the bit corresponding to an element in `mask` is 1, the element participates in the comparison; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg Data Type Definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- Outputting the result through a reference parameter: the comparison result is written to `dst`.
-- Returning the result through the function return value: returns the comparison result as a mask register (`vector_bool`). Elements with a mask bit of 0 in `mask` have their corresponding bits set to 0 in the return value.
+- Output the result through a reference parameter: the comparison result is written to `dst`.
+- Return the result through the function return value: returns the comparison result, whose type is a mask register (`vector_bool`). For elements whose `mask` bit is 0, the corresponding bit in the return value is set to 0.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
 - The data types of `src` and `value` must be consistent.
-- When a mask bit in `mask` is 0, the corresponding result bit is set to 0.
+- When the `mask` bit is 0, the corresponding result bit is set to 0.
 - When a floating-point comparison input contains nan, the corresponding result bit is written as 1.
 
 ## Examples
 
-Save the following code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the following code as `example.asc` and compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -127,19 +127,19 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the single-round processing capability to ensure that the tail block of a non-whole-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to the whole register in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr float COMPARE_VALUE = 3.0f;
 
@@ -150,7 +150,7 @@ __simd_vf__ inline void compare(__ubuf__ float* dst, __ubuf__ float* src, uint32
     vector_float zeros;
     vector_float src_reg;
     vector_bool predicate;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

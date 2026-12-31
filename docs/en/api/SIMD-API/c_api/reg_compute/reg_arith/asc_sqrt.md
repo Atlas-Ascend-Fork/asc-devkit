@@ -1,6 +1,6 @@
 # asc_sqrt
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.560598+00:00 pushedAt=2026-11-16T02:10:55.748Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:53:18.370Z pushedAt=2026-12-28T11:33:30.841Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_arith.h"`.
 
-This API performs an element-wise square root operation on the source operand src based on mask, and writes the result to the destination operand dst.
+This API performs an element-wise square root operation on the source operand src according to the mask and writes the result to the destination operand dst.
 
 The calculation formula is as follows:
 
@@ -38,7 +38,7 @@ $$
 dst_i = \sqrt{src_i}
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -53,11 +53,11 @@ __simd_callee__ inline vector_<dtype> asc_sqrt(vector_<dtype> src,
                                                vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `half`, `float`.
+`dtype` can be `half` or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example of outputting the result through a reference parameter: float type.
@@ -72,39 +72,39 @@ __simd_callee__ inline vector_float asc_sqrt(vector_float src,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs the result through a reference parameter. |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), which indicates which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by the mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. An element participates in the computation when the corresponding position is 1 and does not participate when it is 0. Elements not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The prototype that returns the result through the function return value returns the element-wise square root computation result, and the return value type is the same as the source operand type.
+- The function prototype that outputs the result through a reference parameter has no return value.
+- The function prototype that returns the result through the function return value returns the element-wise square root computation result, and the return value type is the same as the source operand type.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - When the input is a negative number, the result is nan.
 - When the input is -0, the result is -0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must be set to the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Take Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 
-**Note:** The host-side golden calculation in this example calls a mathematical function provided by libm: `std::sqrt`. Keep `-lm` in the compilation command to link the math library.
+**Note:** The host-side golden computation in this example calls the mathematical function `std::sqrt` provided by libm. The compile command must retain `-lm` to link the math library.
 <!-- end id8 -->
 
 ```c
@@ -138,26 +138,26 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to compute the number of iterations and limit the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-iteration processing capability to ensure that the tail block with a non-entire-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to the entire register in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void sqrt_vf(__ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_float dst_reg;
     vector_float src_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Reserve the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

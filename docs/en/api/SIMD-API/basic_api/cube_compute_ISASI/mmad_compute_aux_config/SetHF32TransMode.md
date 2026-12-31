@@ -1,6 +1,6 @@
 # SetHF32TransMode
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:40:44.948Z pushedAt=2026-11-18T01:25:06.813Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:38:23.910Z pushedAt=2026-12-28T11:34:27.294Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 ## Description
 
-Sets the specific rounding mode for HF32. You must first use [SetHF32Mode](SetHF32Mode.md) to enable the HF32 rounding mode.
+Sets the specific rounding mode of [HF32](../mmad_compute_key_features/HF32.md). You must first use [SetHF32Mode](SetHF32Mode.md) to enable the HF32 rounding mode.
 
 ## Function Prototype
 
@@ -53,7 +53,7 @@ None
 
 None
 
-## Example
+## Examples
 
 - Sets the specific rounding mode for HF32. You must first use [SetHF32Mode](SetHF32Mode.md) to enable the HF32 rounding mode.
 - This API is compatible with the enumeration value `NEAREST_ZERO`, but its use is not recommended; the actual behavior is equivalent to `NEAREST_AWAY`.

@@ -1,6 +1,6 @@
 # asc_set_fp32_mode (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:47:47.521Z pushedAt=2026-11-18T03:12:16.658Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:15:09.586Z pushedAt=2026-12-28T11:33:30.777Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-**The `asc_set_fp32_mode` interface is deprecated. Use [asc_disable_hf32](../cube_compute/mmad_compute_aux_config/asc_disable_hf32.md) instead.**
+**The `asc_set_fp32_mode` API is deprecated. Use the [asc_disable_hf32](../cube_compute/mmad_compute_aux_config/asc_disable_hf32.md) API instead.**
 
 The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This interface is used to disable the HF32 mode for Mmad computation. Its effect is opposite to that of [asc_enable_hf32](../cube_compute/mmad_compute_aux_config/asc_enable_hf32.md), and the two interfaces do not take effect at the same time. After the HF32 mode is disabled, the `float` data in the L0A Buffer and L0B Buffer is not rounded before participating in Mmad computation.
+This API is used to disable the HF32 mode for Mmad computation. Its effect is opposite to that of [asc_enable_hf32](../cube_compute/mmad_compute_aux_config/asc_enable_hf32.md), and the two APIs do not take effect at the same time. After the HF32 mode is disabled, the `float` data in the L0A Buffer and L0B Buffer is not rounded before participating in Mmad computation.
 
 ## Prototype
 
@@ -54,15 +54,15 @@ PIPE_S
 
 ## Constraints
 
-- This interface must be called before the matrix multiply-accumulate instruction ([asc_mmad](../cube_compute/mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the matrix multiply-accumulate computation.
-- Once enabled, the FP32 mode remains in effect and is not automatically disabled. Subsequent matrix multiply-accumulate instructions will keep using the current mode unless explicitly reconfigured. To enable the HF32 mode, call the [asc_enable_hf32](../cube_compute/mmad_compute_aux_config/asc_enable_hf32.md) interface again.
+- This API must be called before the matrix multiplication and addition instruction ([asc_mmad](../cube_compute/mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the matrix multiplication and addition computation.
+- Once enabled, the FP32 mode remains in effect and is not automatically disabled. Subsequent matrix multiplication and addition instructions continue to use the current mode unless explicitly reconfigured. To enable the HF32 mode, call the [asc_enable_hf32](../cube_compute/mmad_compute_aux_config/asc_enable_hf32.md) API again.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

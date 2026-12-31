@@ -1,6 +1,6 @@
 # Mean
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:22:53.368Z pushedAt=2026-11-18T08:54:29.768Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:46:30.458Z pushedAt=2026-12-28T11:34:27.198Z nl=2 -->
 
 ## Applicable Products
 
@@ -43,14 +43,14 @@ Before understanding the specific functions of the API, you need to understand s
 
 - Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, typename accType = T, bool isReuseSource = false, bool isBasicBlock = false, int32_t reduceDim = -1>
     __aicore__ inline void Mean(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const MeanParams& meanParams)
     ```
 
 - The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, typename accType = T, bool isReuseSource = false, bool isBasicBlock = false, int32_t reduceDim = -1>
     __aicore__ inline void Mean(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const MeanParams& meanParams)
     ```
@@ -69,7 +69,7 @@ When the temporary space is passed through sharedTmpBuffer, you need to allocate
 | Parameter | Description |
 | --- | --- |
 | T | Data type of the operands. Supported data types: half and float. |
-| accType | Data type that actually participates in the computation. When the precision of accType is higher than that of the input T, the input is converted to accType before computation, the computation is performed using accType, and the result is converted back to the original data type after computation. Setting accType to a higher precision can prevent data type overflow. When T is half, you can set accType to float to increase the precision of the half input to float for computation. A case where the precision of accType is lower than that of the input T is not supported. |
+| accType | Data type actually used in computation. If the precision of accType is higher than that of the input T, the input is converted to accType before computation, the computation is performed using accType, and the result is converted back to the original data type after completion. Promoting accType to a higher precision prevents data type overflow. When T is half, you can set accType to float to promote the half input to float for computation. The case where the precision of accType is lower than that of the input T is not supported. |
 | isReuseSource | Whether the source operand is allowed to be modified. This parameter is reserved. Pass the default value false. |
 | isBasicBlock | Reserved parameter, not supported yet. |
 | reduceDim | Specifies the dimension along which the data is summed. This API implements summation along the last dimension and does not support the reduceDim parameter. Pass the default value -1. |
@@ -79,11 +79,11 @@ When the temporary space is passed through sharedTmpBuffer, you need to allocate
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | dstTensor | Output | Destination operand.<br><br>The type is [LocalTensor](../../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>The output value requires outter * sizeof(T) bytes of space for storage. You need to allocate the actual memory space for dstTensor based on this size and the alignment requirements of the framework. |
-| srcTensor | Input | Source operand.<br><br>The type is [LocalTensor](../../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>The data type of the source operand must be consistent with that of the destination operand.<br><br>The shape of the input data is outter * inner. You need to allocate outter * inner * sizeof(T) bytes of space for it. |
+| srcTensor | Input | Source operand.<br><br>The type is [LocalTensor](../../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>The data type of the source operand must be consistent with that of the destination operand.<br><br>The input data shape is outter \* inner. The developer needs to allocate space of size outter \* inner \* sizeof(T) for it. |
 | sharedTmpBuffer | Input | Temporary buffer.<br><br>The type is [LocalTensor](../../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>Used to store intermediate variables during the complex internal computation of Mean. It is provided by you.<br><br>For how to obtain the temporary space size BufferSize, see [GetMeanMaxMinTmpSize](GetMeanMaxMinTmpSize.md). |
-| MeanParams | Input | Shape information of srcTensor. The type is MeanParams, and its definition is shown in the following code. The meanings of the parameters are as follows:<br>outter: Outer axis length of the input data.<br>inner: Number of elements on the inner axis of the input data after the actual number of elements is padded to 32 bytes. inner\*sizeof(T) must be an integer multiple of 32 bytes.<br>n: Actual number of elements on the inner axis of the input data.<br>Note: MeanParams.inner is the value obtained by aligning MeanParams.n upward to 32 bytes, that is, inner = (n * sizeof(T) + 32 - 1) / 32 * 32 / sizeof(T). Therefore, MeanParams.n must satisfy: 1 <= MeanParams.n <= MeanParams.inner. |
+| MeanParams | Input | Shape information of srcTensor. The type is MeanParams, and its specific definition is shown in the following code, where the parameters mean:<br>outter: outer axis length of the input data.<br>inner: number of elements in the inner axis of the input data after padding to a 32-byte alignment, inner\*sizeof(T) must be an integer multiple of 32 bytes.<br>n: actual number of elements in the inner axis of the input data.<br>Note that MeanParams.inner is the value of MeanParams.n after upward 32-byte alignment, inner = (n \*sizeof(T) + 32 - 1) / 32 \* 32 / sizeof(T). Therefore, the size of MeanParams.n should satisfy: 1 <= MeanParams.n <= MeanParams.inner. |
 
-```
+```cpp
 struct MeanParams {
     uint32_t outter = 1;
     uint32_t inner;
@@ -97,7 +97,7 @@ None
 
 ## Constraints
 
-- For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For the operand address alignment requirement, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - **Overlapping between the source operand and destination operand addresses is not supported.**
 - Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
 - Currently, only ND-format input is supported. Other formats are not supported.
@@ -105,7 +105,7 @@ None
 
 ## Examples
 
-```
+```cpp
 #include "kernel_operator.h"
 // Define the shape information of srcTensor. The input element type is half, and the data is a 2*3 two-dimensional array.
 AscendC::MeanParams meanParams;
@@ -124,7 +124,7 @@ meanParams.inner = inner;
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal): [[1 2 3 0 0 0 0 0 0 0 0 0 0 0 0 0],
                      [4 5 6 0 0 0 0 0 0 0 0 0 0 0 0 0]]
 Output data (dstLocal): [2 5 0 0 0 0 0 0 0 0 0 0 0 0 0 0]

@@ -1,6 +1,5 @@
 # Synchronization API
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-10-27T03:58:00.232Z pushedAt=2026-10-27T09:21:55.750Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:58:32.939Z pushedAt=2026-12-28T11:35:01.181Z nl=2 -->
 
--   **[asc\_syncthreads](asc_syncthreads.md)**
-
+- **[asc\_syncthreads](asc_syncthreads.md)**

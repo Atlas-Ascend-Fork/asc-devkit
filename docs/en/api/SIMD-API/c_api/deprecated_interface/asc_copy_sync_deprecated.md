@@ -1,6 +1,6 @@
 # asc_copy_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:33:14.685Z pushedAt=2026-11-18T03:12:16.443Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:25:13.131Z pushedAt=2026-12-28T11:33:30.682Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_datamove/asc_copy.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_datamove/asc_copy.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves data from Unified Buffer (UB) to UB. Supports high-dimensional slicing.
+Copies data from the Unified Buffer (UB) to the UB. Supports high-dimensional slicing.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
 ```cpp
 __aicore__ inline void asc_copy_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, uint32_t count)
@@ -52,11 +52,11 @@ __aicore__ inline void asc_copy_sync(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* 
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -74,7 +74,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-//total_length refers to the data length involved in the computation.
+//total_length refers to the data length participating in calculation.
 constexpr uint32_t total_length = 128;
 __ubuf__ int16_t src[total_length];
 __ubuf__ int16_t dst[total_length];

@@ -1,6 +1,6 @@
 # Tensor API
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T02:06:54.039Z pushedAt=2026-11-19T05:54:06.594Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6259b3363dcccaf0810ce22252d27cfe29c75ad translatedAt=2026-12-09T01:01:52.568Z pushedAt=2026-12-28T11:35:00.959Z nl=2 -->
 
 Tensor API is a set of fundamental programming APIs for Ascend C operator development. It uses Tensor and Layout to uniformly describe the storage location, data type, size, and arrangement rules of data, and performs movement, cube computation, and Vector Computation based on this information, reducing the workload of manually organizing hardware instruction parameters and data layout for developers.
 
@@ -31,7 +31,7 @@ When using the Tensor API, include the unified entry header file:
 - [Movement](data_move/data_move.md): Describes multiple movement paths, including bidirectional movement between Global Memory and Unified Buffer (UB), and movement from Global Memory to L1 Buffer.
 - [Cube Computation](matrix_compute/matrix_compute.md): Describes cube data loading, cube multiply-accumulate, cube result unloading, and related key features.
 - [Cube Data Padding](matrix_compute/cube_data_fill/cube_data_fill.md): Describes the L1 physical block initialization capability before cube computation.
-- [reg Vector Computation](reg_vector_compute/reg_vector_compute.md): Describes vector computation load-in, vector computation load-out, register data load-in and load-out, Mask register computation, and type conversion.
+- [Reg Vector Computation](reg_vector_compute/reg_vector_compute.md): Describes vector computation load-in, vector computation load-out, register data load-in and load-out, Mask register computation, and type conversion.
 - [Tool APIs](utils/tool_functions.md): Describes the usage of tool APIs such as compile-time integers, dimension-preserving markers, Layout Pattern query, type judgment, debug printing, and system variable query.
 - [Special Registers](special_register/special_register.md): Describes the APIs for saturation control and squeeze state query.
 - [Scalar Computation](scalar_compute/scalar_compute.md): Describes the APIs for scalar bitwise operations and scalar GM read/write.

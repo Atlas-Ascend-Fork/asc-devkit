@@ -1,6 +1,6 @@
 # Algorithm
 
-<!-- md-trans-meta sourceCommit=9bfdf41ea5ec539a90d71bf0d1a3098d7cd16c53 translatedAt=2026-10-27T04:30:33.182Z pushedAt=2026-10-27T13:03:35.499Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:41:54.094Z pushedAt=2026-12-29T08:12:46.204Z nl=2 -->
 
 The Algorithm layer of the Tensor API provides a unified invocation entry for Tensor-based movement and cube computation. The `copy` and `mmad` APIs are used to perform movement and cube computation, respectively, and the `make_copy` and `make_mmad` APIs are used to construct the corresponding atomic objects.
 

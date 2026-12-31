@@ -1,6 +1,6 @@
 # asc_set_atomic_max
 
-<!-- md-trans-meta sourceCommit=b31f8bdaed16db5f3a14393c0665e0940dcd6f52 translatedAt=2026-11-16T09:22:06.269Z pushedAt=2026-11-18T08:15:34.168Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T14:36:02.224Z pushedAt=2026-12-29T08:12:46.064Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/datamove_atomic.h"`.
+The header file path is `"c_api/atomic/datamove_atomic.h"`.
 
-Atomic max process: compares the data to be moved to GM with the existing data on GM, and then writes the larger value of the two to GM. This API enables atomic compare-and-max for subsequent data move instructions whose destination address is GM. For the data movement paths supported by different products, see [Constraints](#constraints).
+The atomic maximum process compares the data to be transferred to GM with the existing data on GM, and then writes the larger of the two to GM. This API enables atomic compare-and-max for subsequent data transfer instructions whose destination address is GM. For the data transfer paths supported by different products, see [Constraints](#constraints).
 
-The API provides different prototypes for setting different data types for compare-and-max.
+The API can select different function prototypes to set different compare-and-max data types.
 
 ## Prototype
 
@@ -59,44 +59,48 @@ PIPE_S
 
 ## Constraints
 
-- Due to different hardware architectures, each product supports different data paths, as follows:
-    <!-- npu="950" id11 -->
-    - Ascend 950PR&950DT products support the data path UB/L0C Buffer->GM.
-    <!-- end id11 -->
-    <!-- npu="A3" id8 -->
-    - Atlas A3 products support the data path UB/L0C Buffer/L1 Buffer->GM.
-    <!-- end id8 -->
-    <!-- npu="910b" id9 -->
-    - Atlas A2 products support the data path UB/L0C Buffer/L1 Buffer->GM.
-    <!-- end id9 -->
-- After this API is called, atomic operations are enabled for all subsequent data move instructions whose destination address is GM. You can call [asc_disable_dma_atomic](asc_disable_dma_atomic.md) to disable atomic operations.
-- This API does not automatically zero the existing data on GM before execution. If you expect the original data on GM to be zero before atomic max, you must clear it manually.
-- This API takes effect only on subsequent data move instructions whose destination address is GM (moved through the MTE3 and Fixpipe units), and does not take effect on instructions that write to GM via scalar operations (for example, [asc_store_dev](../../scalar_compute/scalar_store/asc_store_dev.md)).
-- The synchronization between this API and the immediately following data move instruction is guaranteed by hardware, so the multi-pipeline synchronization inserted in the following example is unnecessary:
+- Due to different hardware architectures, the supported data paths vary by product, as follows:
+  <!-- npu="950" id11 -->
+  - For Ascend 950PR&950DT products, the supported data path is UB/L0C Buffer->GM.
+  <!-- end id11 -->
+  <!-- npu="A3" id8 -->
+  - For Atlas A3 products, the supported data path is UB/L0C Buffer/L1 Buffer->GM.
+  <!-- end id8 -->
+  <!-- npu="910b" id9 -->
+  - For Atlas A2 products, the supported data path is UB/L0C Buffer/L1 Buffer->GM.
+  <!-- end id9 -->
+- After this API is called, atomic operations are enabled for all subsequent data transfer instructions whose destination address is GM. The [asc_disable_dma_atomic](asc_disable_dma_atomic.md) API can be called to disable atomic operations.
+- This API does not automatically zero the existing data on GM before execution. If the original data on GM is expected to be zero before atomic maximum, it must be cleared manually.
+- This API takes effect only on subsequent data transfer instructions whose destination address is GM (transferred through the MTE3 and Fixpipe units). It does not take effect on scalar write-to-GM instructions, such as [asc_store_dev](../../scalar_compute/scalar_store/asc_store_dev.md).
+- The synchronization between this API and the immediately following data transfer instruction is guaranteed by hardware. Therefore, the multi-pipeline synchronization inserted in the following example is unnecessary:
 
     ```c
     asc_set_atomic_max_int8();
 
     /*
-    The synchronization between asc_set_atomic_max_int8 and asc_copy_ub2gm is guaranteed by hardware, so the following synchronization is unnecessary.
+    The synchronization between asc_set_atomic_max_int8 and asc_copy_ub2gm is guaranteed by hardware. Therefore, the following synchronization is unnecessary.
     asc_sync_notify(PIPE_S, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_S, PIPE_MTE3, EVENT_ID0);
     */
 
     asc_copy_ub2gm(dst, src1, total_length * sizeof(int8_t));
-    // Disable the atomic operation.
+    // Disable atomic operations.
     asc_disable_dma_atomic();
     ```
 
-- The operation data type of the subsequent data move instruction must be consistent with the data type set by the selected API.
-- This API does not guarantee the execution order of subsequent data move instructions. To ensure a deterministic execution order, see [Key Features](../key_features.md).
+- The operation data type of subsequent data transfer instructions must be consistent with the data type set by the selected API.
+- This API does not guarantee the execution order of subsequent data transfer instructions. To guarantee a deterministic execution order, see [Key Features](../key_features.md).
+
+<!-- npu="950" id12 -->
+- For Ascend 950PR&950DT products, when the destination address in the UB->GM path is host memory accessed through PCIe (Peripheral Component Interconnect Express), only normal write is supported and atomic write is not supported. Therefore, this API cannot be used together with the data movement of this path.
+<!-- end id12 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id10 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

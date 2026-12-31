@@ -1,6 +1,6 @@
 # asc_e4m32float (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:50:09.412Z pushedAt=2026-11-18T03:12:16.469Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:09:16.328Z pushedAt=2026-12-29T08:12:46.137Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,24 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface without an explicit position parameter has been deprecated. Use the explicit position parameter overload of [asc_e4m32float](../reg_compute/reg_convert/asc_e4m32float.md) instead.**
+**The prototype of this API without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_e4m32float](../reg_compute/reg_convert/asc_e4m32float.md) instead.**
 
 Converts the fp8_e4m3fn_t type to the float type.
 
-Because the bit width ratio between the source operand and the destination operand is 1:4, when reading data, one VL-sized data block must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the interface.
+Because the bit-width ratio between the source operand and the destination operand is 1:4, the data of one VL size must be divided into four parts when reading data. Index 0, index 1, index 2, or index 3 is selected depending on the API.
 
 ## Prototype
 
 ```cpp
-// Data read at index 0 position
+// Position of data read index 0.
 __simd_callee__ inline void asc_e4m32float(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask)
-// Data read at index 1 position
+// Position of data read index 1.
 __simd_callee__ inline void asc_e4m32float_v2(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask)
-// Data read at index 2 position
+// Position of data read index 2.
 __simd_callee__ inline void asc_e4m32float_v3(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask)
-// Data read at index 3 position
+// Position of data read index 3.
 __simd_callee__ inline void asc_e4m32float_v4(vector_float& dst, vector_fp8_e4m3fn_t src, vector_bool mask)
 ```
 
@@ -53,13 +53,13 @@ __simd_callee__ inline void asc_e4m32float_v4(vector_float& dst, vector_fp8_e4m3
 
 **Table 1** Parameter description
 
-| Parameter    | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | :------ | :----- | :----------------- |
-| dst    | Output    | Destination operand (vector data register).            |
-| src    | Input    | Source operand (vector data register).             |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
+| dst    | Output    | Destination operand (vector data register). |
+| src    | Input    | Source operand (vector data register). |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -79,6 +79,6 @@ None
 vector_fp8_e4m3fn_t src;
 vector_float dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
+asc_loadalign(src, src_addr); // src_addr is the address of the externally input Unified Buffer (UB) memory space.
 asc_e4m32float(dst, src, mask);
 ```

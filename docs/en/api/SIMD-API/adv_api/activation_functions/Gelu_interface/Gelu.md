@@ -1,6 +1,6 @@
 # Gelu
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:14:23.661Z pushedAt=2026-11-18T11:07:26.363Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T01:20:20.556Z pushedAt=2026-12-28T11:34:26.972Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id9 -->
 - Atlas training products: Not supported
 <!-- end id9 -->
-<!-- npu="x90" id1 -->
-- KirinX90 products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/Gelu_interface/Gelu_res.md#id1 -->
 
 ## Description
@@ -41,16 +35,16 @@ In neural networks, GELU is an important activation function inspired by ReLU an
 
 ## Prototype
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool highPrecision = false, bool highPerformance = false>
     __aicore__ inline void Gelu(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dataSize)
     ```
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool highPrecision = false, bool highPerformance = false>
     __aicore__ inline void Gelu(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t dataSize)
     ```
@@ -80,20 +74,20 @@ None
 
 ## Constraints
 
--   The tensor space of the source operands and destination operands can be reused.
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   Only ND-format input shapes are supported.
+- The tensor space of the source operands and destination operands can be reused.
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- Only ND-format input shapes are supported.
 
 <!-- npu="950" id10 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id10 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the Gelu computation result.
 // srcLocal: Tensor that stores the Gelu input.
 // sharedTmpBuffer: Tensor that stores the temporary buffer during Gelu computation.
@@ -107,7 +101,7 @@ AscendC::Gelu<srcType, false>(dstLocal, srcLocal, sharedTmpBuffer, 32);
 
 The result is as follows:
 
-```
+```text
 // Input data (srcLocal):
 [-2.56   -2.395  -2.23   -2.066  -1.9    -1.735  -1.571  -1.406
  -1.241  -1.076  -0.9116 -0.7466 -0.582  -0.417  -0.2522 -0.0874

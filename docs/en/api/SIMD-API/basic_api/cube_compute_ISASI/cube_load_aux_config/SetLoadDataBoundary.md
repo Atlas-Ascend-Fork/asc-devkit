@@ -1,6 +1,6 @@
 # SetLoadDataBoundary<a name="ZH-CN_TOPIC_0000001787861430"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:10:40.310Z pushedAt=2026-11-18T01:25:06.760Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T04:30:47.336Z pushedAt=2026-12-28T11:34:27.277Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -58,9 +58,9 @@ None
 - If the boundary value is set using the **SetLoadDataBoundary** API, when used together with the **LoadData** (convolution data movement) instruction, the initial address of the L1 Buffer (A1/B1) of the **LoadData** (convolution data movement) instruction must be within the set boundary.
 - If **boundaryValue** is set to 0, it indicates no boundary, and the entire L1 Buffer (A1/B1) can be used.
 - When used together with the [LoadData (convolution data movement)](../cube_compute_load/LoadData_3D.md) instruction, the minimum boundary value is 1024. Setting a value from 1 to 1023 results in undefined behavior.
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 See [Example](SetFmatrix.md#section642mcpsimp).
 

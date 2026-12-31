@@ -8,7 +8,7 @@ Passes a pointer to gert::ContinuousVector.
 
 ## Prototype<a name="zh-cn_topic_0000001820490272_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 ContextBuilder &Workspace(gert::ContinuousVector *workspace)
 ```
 
@@ -43,7 +43,7 @@ Because the internal data ordering of TilingContext differs from that of KernelC
 
 ## Examples<a name="zh-cn_topic_0000001820490272_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 void AddWorkspaceData(gert::ContinuousVector *ws)
 {
     ......
@@ -53,4 +53,3 @@ void AddWorkspaceData(gert::ContinuousVector *ws)
     ......
 }
 ```
-

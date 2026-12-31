@@ -33,7 +33,7 @@ For the role of the index cube in densification, see [MmadWithSparse](../../../b
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetSparseIndex(const GlobalTensor<uint8_t>& indexGlobal)
 ```
 
@@ -51,12 +51,12 @@ None
 
 ## Constraints
 
--   The Format of the index cube must be the NZ format.
--   This API can be used only in pure Cube mode (cube computation only) with the [MDL template](MatmulConfig.md#mdl-template).
+- The Format of the index cube must be the NZ format.
+- This API can be used only in pure Cube mode (cube computation only) with the [MDL template](MatmulConfig.md#mdl-template).
 
 ## Examples
 
-```
+```cpp
 #define ASCENDC_CUBE_ONLY // Enable pure Cube mode (cube computation only).
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);

@@ -1,6 +1,6 @@
 # Ceil
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:06:04.456Z pushedAt=2026-11-18T08:54:29.278Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T02:58:47.311Z pushedAt=2026-12-28T11:34:27.104Z nl=2 -->
 
 ## Applicable Products
 
@@ -39,24 +39,24 @@ Ceil \(-3.9\) = -3.0
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void Ceil(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void Ceil(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When temporary space is passed through sharedTmpBuffer, you need to allocate space for the tensor. When the API framework allocates temporary space, you need to reserve the temporary space. The size of the temporary space, BufferSize, is obtained as follows: obtain the size of the space range to be reserved through the API provided in [GetCeilMaxMinTmpSize](GetCeilMaxMinTmpSize.md).
 
@@ -85,15 +85,15 @@ None
 ## Constraints
 
 <!-- npu="310p" id7 -->
--   For the Atlas inference products AI Core, the input data is limited to the range of \[-2147483647.0, 2147483647.0\].
+- For the Atlas inference products AI Core, the input data is limited to the range of \[-2147483647.0, 2147483647.0\].
 <!-- end id7 -->
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the computation result.
 // srcLocal: Input tensor that participates in the computation.
 // sharedTmpBuffer: Temporary buffer that stores intermediate variables during complex internal computation.
@@ -103,7 +103,7 @@ AscendC::Ceil(dstLocal, srcLocal, sharedTmpBuffer, 512);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal): [-1.1  0.0  0.9  1.9  2.9  3.9  4.9  5.9]
 Output data (dstLocal): [-1.0  0.0  1.0  2.0  3.0  4.0  5.0  6.0]
 ```

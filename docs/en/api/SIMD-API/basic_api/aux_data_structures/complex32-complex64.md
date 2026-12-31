@@ -1,6 +1,6 @@
 # complex32/complex64<a name="ZH-CN_TOPIC_0000002187413378"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:41:04.184Z pushedAt=2026-11-18T01:25:06.652Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:34:38.454Z pushedAt=2026-12-29T08:12:45.902Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
@@ -27,7 +27,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/complex32-complex64_res.md#id1 -->
 
-
 Complex types. **complex32** represents a complex number whose real part and imaginary part are both of the **half** type, with a bit width of 32 bits; **complex64** represents a complex number whose real part and imaginary part are both of the **float** type, with a bit width of 64 bits.
 
 The specific definition is as follows:
@@ -47,7 +46,7 @@ using complex64 = AscendC::Complex<float>;
 **Table 1** **Complex** template parameter description
 
 <a name="zh-cn_topic_0000001441184464_table18149577913"></a>
-<table><thead align="left"><tr id="zh-cn_topic_0000001441184464_row61411571196"><th class="cellrowborder" valign="top" width="19.59%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001441184464_p2093713281104"><a name="zh-cn_topic_0000001441184464_p2093713281104"></a><a name="zh-cn_topic_0000001441184464_p2093713281104"></a>Parameter Name</p>
+<table><thead align="left"><tr id="zh-cn_topic_0000001441184464_row61411571196"><th class="cellrowborder" valign="top" width="19.59%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001441184464_p2093713281104"><a name="zh-cn_topic_0000001441184464_p2093713281104"></a><a name="zh-cn_topic_0000001441184464_p2093713281104"></a>Parameter</p>
 </th>
 <th class="cellrowborder" valign="top" width="80.41%" id="mcps1.2.3.1.2"><p id="zh-cn_topic_0000001441184464_p393813285106"><a name="zh-cn_topic_0000001441184464_p393813285106"></a><a name="zh-cn_topic_0000001441184464_p393813285106"></a>Description</p>
 </th>

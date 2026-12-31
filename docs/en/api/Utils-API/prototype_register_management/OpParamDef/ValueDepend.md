@@ -1,14 +1,14 @@
 # ValueDepend<a name="ZH-CN_TOPIC_0000002078492704"></a>
 
-<!-- md-trans-meta sourceCommit=ca3b72f6b4f376702407e982cf2cc174087341f5 translatedAt=2026-11-10T11:17:30.501Z pushedAt=2026-11-13T08:46:49.473Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f0e647a45ae881d1c4dae5824a00287aae61cfb7 translatedAt=2026-12-09T04:08:53.306Z pushedAt=2026-12-28T11:35:01.203Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001626329929_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-Identifies whether the input is a data-dependent input. A data-dependent input is an input whose specific data is required when implementing functions such as Tiling and InferShape. This input data is host-side data. In the Tiling function or InferShape function, you can obtain this input data through GetInputTensor of the TilingContext class or GetInputTensor of the InferShapeContext class.
+Identifies whether the input is a "data dependency input". A data dependency input refers to an input whose specific data is depended on when implementing functions such as Tiling/InferShape/InferSymbol. This input data is host-side data. You can obtain this input data through the GetInputTensor API of the TilingContext class, the **GetInputTensor** API of the **InferShapeContext** class, or the **GetInputSymbolTensor** API of the **InferSymbolContext** class in the Tiling function/InferShape function/InferSymbol function.
 
 ## Prototype<a name="zh-cn_topic_0000001626329929_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpParamDef &ValueDepend(Option value_depend)
 OpParamDef &ValueDepend(Option value_depend, DependScope scope)
 ```
@@ -20,7 +20,7 @@ OpParamDef &ValueDepend(Option value_depend, DependScope scope)
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | `value_depend` | Input | `REQUIRED`: The operator input must be of the Const type. When [SetCheckSupport](../OpAICoreDef/SetCheckSupport.md) of the operator is called, it checks whether the operator input is of the Const type. If the check passes, the value of this input is delivered to the operator; otherwise, an error is reported. `OPTIONAL`: The operator input can be of the Const type or not. If the input is of the Const type, its value is delivered to the operator; otherwise, it is not delivered. |
-| `scope` | Input | `ALL`: The Tiling/InferShape and other functions all depend on the specific data of this input during implementation, and the behavior is the same as calling the single-parameter ValueDepend overload. `TILING`: Only the Tiling function depends on the tensor value, which supports Tiling sinking. |
+| `scope` | Input | `ALL`: refers to depending on the specific data of this input when implementing functions such as Tiling/InferShape/InferSymbol, with behavior consistent with calling the single-parameter ValueDepend overload API. `TILING`: refers to depending on the value of the Tensor only during Tiling, which can support Tiling offloading. |
 
 ## Return Value<a name="zh-cn_topic_0000001626329929_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section25791320141317"></a>
 
@@ -40,7 +40,7 @@ This feature can be configured only for operator inputs. The input [parameter da
 
 The following uses input y of the AddCustom operator as an example. Before configuration, y is a regular tensor input:
 
-```
+```cpp
 this->Input("y")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT})
@@ -49,7 +49,7 @@ this->Input("y")
 
 If Tiling depends on the specific value of y, add the ValueDepend configuration:
 
-```
+```cpp
 this->Input("y")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT})
@@ -63,7 +63,7 @@ ValueDepend declares whether Tiling depends on the specific value of input y. Af
 
 The aclnn APIs generated before and after configuration are as follows:
 
-```
+```cpp
 // Without ValueDepend.
 aclnnStatus aclnnAddCustomGetWorkspaceSize(
     const aclTensor *x,
@@ -94,7 +94,7 @@ The operator execution API `aclnnAddCustom` remains unchanged. When upgrading to
 
 When the specific data of input y is known on the host side, use `aclnnAddCustomGetWorkspaceSize`:
 
-```
+```cpp
 float yValues[] = {1.0f, 2.0f, 3.0f, 4.0f};
 aclFloatArray *yArray = aclCreateFloatArray(yValues, 4);
 
@@ -104,19 +104,19 @@ aclnnStatus ret = aclnnAddCustomGetWorkspaceSize(
 
 When input y is a regular tensor at runtime, use `aclnnAddCustomTensorGetWorkspaceSize`:
 
-```
+```cpp
 aclnnStatus ret = aclnnAddCustomTensorGetWorkspaceSize(
     xTensor, yTensor, outTensor, &workspaceSize, &executor);
 ```
 
 Both APIs are used to create an executor, and the same operator execution API is called subsequently:
 
-```
+```cpp
 aclnnAddCustom(workspace, workspaceSize, executor, stream);
 ```
 
 When aclFloatArray is used, release the object after the operator execution is complete and the execution stream is synchronized:
 
-```
+```cpp
 aclDestroyFloatArray(yArray);
 ```

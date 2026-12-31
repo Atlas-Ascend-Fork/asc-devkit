@@ -1,6 +1,6 @@
 # ExpSub\(ISASI\)<a name="ZH-CN_TOPIC_0000002158484948"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:35:53.873Z pushedAt=2026-11-18T01:25:07.077Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:52:48.251Z pushedAt=2026-12-29T08:12:45.990Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -50,7 +50,7 @@ __aicore__ inline void ExpSub(const LocalTensor<T>& dst, const LocalTensor<U>& s
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
@@ -78,16 +78,16 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 <!-- npu="950" id9 -->
 - This API is implemented for compatibility by calling the [Reg vector compute API](../../reg_vector_compute/reg_vector_compute.md) through VF. When the count parameter is 0, it is not guaranteed that this API is treated as a NOP (no operation).
-  <!-- end id9 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/ExpSub_ISASI_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 AscendC::ExpSub(dstLocal, src0Local, src1Local, 512);

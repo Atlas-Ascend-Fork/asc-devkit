@@ -31,7 +31,7 @@ Determines whether a type is a pointer type at compile time, which can be used f
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct is_pointer;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_pointer is used to obtain the returned Boolean value. is\_pointer<Tp\>::value takes the following values:
 
--   true: Tp is a pointer type.
--   false: Tp is not a pointer type.
+- true: Tp is a pointer type.
+- false: Tp is not a pointer type.
 
 ## Examples
 
-```
+```cpp
 // Custom test type.
 struct MyStruct{int val;};
 // Function type.
@@ -86,7 +86,7 @@ AscendC::printf("AscendC::Std::is_pointer::value:%d\n", AscendC::Std::is_pointer
 AscendC::printf("AscendC::Std::is_pointer::value:%d\n", AscendC::Std::is_pointer<void>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_pointer::value:1
 AscendC::Std::is_pointer::value:1

@@ -1,6 +1,6 @@
 # asc_fill_l1
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:26:19.044Z pushedAt=2026-11-18T08:15:34.318Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:52:58.585Z pushedAt=2026-12-29T08:12:46.102Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Writes a scalar fill value to the destination address of the L1 Buffer and broadcasts the fill value to multiple 32-byte fractal blocks, which can be used for memory initialization of the L1 Buffer. The repetition count, the number of fractal blocks per repetition, and the gap between adjacent repetitions need to be configured through [asc_fill_value_config](../../defs/union/asc_fill_value_config.md).
+Writes a scalar fill value to the destination address of the L1 Buffer and broadcasts the fill value to multiple 32-byte fractal blocks. It can be used for memory initialization of the L1 Buffer. The repeat count, the number of fractal blocks per single fill, and the interval between adjacent repeats must be configured through [asc_fill_value_config](../../defs/union/asc_fill_value_config.md).
 
-This interface is valid only when executed on the AIC.
+This API is valid only when executed on the AIC.
 
-The fill operation is used to prepare the cube input buffer. For the connection between subsequent data loading and cube multiply-accumulate, see [Cube Computation Flow](../../cube_compute/overview.md#cube-computation-flow); for the input buffer layout, see [Introduction to L1 Buffer, L0A Buffer/L0B Buffer Memory Structure](../cube_compute_load/L1_L0A_B_memory_structure_intro.md).
+The fill operation is used to prepare the cube input buffer. For the subsequent data move-in and matrix multiplication-accumulation connection, see [Matrix Computation Flow](../../cube_compute/overview.md#cube-computation-flow). For the input buffer layout, see [L1 Buffer, L0A Buffer/L0B Buffer Memory Structure Introduction](../cube_compute_load/L1_L0A_B_memory_structure_intro.md).
 
 ## Prototype
 
@@ -44,14 +44,14 @@ __aicore__ inline void asc_fill_l1(__cbuf__ <dst_dtype>* dst,
                                    const asc_fill_value_config& config)
 ```
 
-### Data Types Supported by dtype
+### dtype supported data types
 
-dst dtype and value dtype support the following combinations:
+The dst dtype and value dtype support the following combinations:
 
 - When `dst_dtype` is `int16_t`, `uint16_t`, `half`, `int32_t`, `uint32_t`, or `float`, `value_dtype` supports `half` and `uint32_t`.
 - When `dst_dtype` is `bfloat16_t`, `value_dtype` supports `half`, `bfloat16_t`, and `uint32_t`.
 
-### Prototype Example
+### Typical function prototype example
 
 ```cpp
 // Example: Fill an L1 Buffer of type half with a value of type half.
@@ -64,24 +64,24 @@ __aicore__ inline void asc_fill_l1(__cbuf__ half* dst,
 
 **Table 1** Parameter description
 
-| Parameter | Input/Output | meaning |
+| Parameter | Input/Output | Meaning |
 |---|---|---|
-| dst | Output | Destination operand, the start address of the destination cube, stored in the L1 Buffer. The start address must be 32-byte aligned. |
-| value | Input | Source operand, the scalar fill value.|
-| config | Input | The structure [asc_fill_value_config](../../defs/union/asc_fill_value_config.md) for fill configuration. See [Table 2](#fill_value_config_fields) for the structure description. |
+| dst | Output | Destination operand, the start address of the destination cube, stored in the L1 Buffer. The start address must be aligned to 32 bytes. |
+| value | Input | Source operand, the scalar fill value. |
+| config | Input | Structure [asc_fill_value_config](../../defs/union/asc_fill_value_config.md) for fill configuration. See [Table 2](#fill_value_config_fields) for the structure description. |
 
-**Table 2** Description of config fields <a id="fill_value_config_fields"></a>
+**Table 2** config field description <a id="fill_value_config_fields"></a>
 
-| Field name | Meaning |
+| Field | Meaning |
 |---|---|
-| repeat | Number of repetitions, that is, the total number of times the fill value is written to the L1 Buffer in `blk_num` 32-byte blocks and then repeatedly written at intervals of `dst_gap`. Value range: [1, 32767]. |
-| blk_num | Number of 32-byte blocks written in a single repetition, that is, the number of 32-byte blocks filled consecutively within one repetition. Value range: [1, 32767]. |
-| dst_gap | Interval between two adjacent repetitions, in units of 32-byte blocks. The start address offset between two adjacent fills is $(\mathrm{blk}_{\mathrm{num}} + \mathrm{dst}_{\mathrm{gap}}) \times 32$ bytes. Value range: [0, 32767]. |
+| repeat | Repeat count, that is, the total number of times the fill value is written to the L1 Buffer in `blk_num` 32-byte blocks and then repeatedly written at intervals of `dst_gap`. Value range: [1, 32767]. |
+| blk_num | Number of 32-byte blocks written in a single repeat, that is, the number of 32-byte blocks filled continuously within one repeat. Value range: [1, 32767]. |
+| dst_gap | Interval between two adjacent repeats, in 32-byte blocks. The start address offset between two adjacent fills is $(\mathrm{blk}_{\mathrm{num}} + \mathrm{dst}_{\mathrm{gap}}) \times 32$ bytes. Value range: [0, 32767]. |
 
-As shown in [Figure 1](#fill_l1_layout), `value = 0` indicates that the fill value is 0, `repeat = 5` indicates that filling is performed 5 times, `blk_num = 3` indicates that 3 32-byte blocks are filled consecutively each time, and `dst_gap = 5` indicates that the interval between two adjacent fills is 5 32-byte blocks.
+As shown in [Figure 1](#fill_l1_layout), `value = 0` indicates that the fill value is 0, `repeat = 5` indicates that five fills are executed, `blk_num = 3` indicates that three 32-byte blocks are filled continuously each time, and `dst_gap = 5` indicates that the interval between two adjacent fills is five 32-byte blocks.
 
-**Figure 1** Fill diagram in L1 Buffer<a id="fill_l1_layout"></a>
-![Data layout of Fill in L1 Buffer](../../../../figures/Fill_L1.png "Fill diagram in L1 Buffer")
+**Figure 1** Fill layout in the L1 Buffer<a id="fill_l1_layout"></a>
+![Fill data layout in the L1 Buffer](../../../../figures/Fill_L1.png "Fill layout in the L1 Buffer")
 
 ## Return Value
 
@@ -93,25 +93,25 @@ PIPE_MTE2
 
 ## Constraints
 
-- This interface returns directly for non-AIC calls.
-- The start address of `dst` must be aligned to 32 bytes (L1 Buffer alignment requirement); otherwise, an address alignment exception is triggered.
+- When this API is not called on the AIC, it returns directly.
+- The `dst` start address must be aligned to 32 bytes (L1 Buffer alignment requirement); otherwise, an address alignment exception is triggered.
 - The total capacity of the L1 Buffer is 512 KB. The sum of the `dst` offset and the actual occupied space must not exceed the L1 Buffer capacity; otherwise, an address overflow exception is triggered.
-- If this instruction has a data dependency with other instructions, a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) must be inserted to ensure that multiple instructions are serialized and to prevent abnormal data.
-- The data type of `value` must satisfy the combination relationship with the data type of `dst` described in the Function Prototype section. When the two data types are different, the value of `value` must be converted according to the data type of `dst`. For details, see the Calling Example.
+- If this instruction has data dependencies with other instructions, insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
+- The data type of `value` and the data type of `dst` must satisfy the combination relationship in the function prototype section. When the two data types differ, convert the value of `value` according to the data type of `dst`. For details, see the call example.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id9 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id9 -->
 
-The sample occupies 64KB L1 Buffer, 32KB L0A Buffer, 32KB L0B Buffer, and 64KB L0C Buffer on a single core. The sample reuses `EVENT_ID0` in sequence to complete the synchronization from MTE2 to MTE1, MTE1 to M, and M to FIX.
+The sample occupies 64 KB of L1 Buffer, 32 KB of L0A Buffer, 32 KB of L0B Buffer, and 64 KB of L0C Buffer on a single core. The sample reuses `EVENT_ID0` in sequence to complete the synchronization from MTE2 to MTE1, from MTE1 to M, and from M to FIX.
 
 ```cpp
 #include <cstdint>
@@ -136,7 +136,7 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     __cb__ half b_l0[K * N];
     __cc__ float c_l0[ELEMENTS];
 
-    // Use two value types to fill all A and B cubes in L1 with 1.
+    // Use two value types to fill both matrices A and B in L1 with 1.
     asc_fill_value_config config;
     config.repeat = M;
     config.blk_num = K * sizeof(half) / BLOCK_BYTES;
@@ -144,12 +144,12 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     asc_fill_l1(a_l1, static_cast<half>(1.0f), config);
 
     config.repeat = N;
-    // 0x3C00 is 1.0 of the half type, and two such values are packed in uint32_t.
+    // 0x3C00 is 1.0 of type half, packed twice in uint32_t.
     asc_fill_l1(b_l1, 0x3C003C00U, config);
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
-    // Move the filled cubes into L0A and L0B.
+    // Move the filled matrices into L0A and L0B.
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_BLOCK, K / CUBE_BLOCK,
         M / CUBE_BLOCK, M / CUBE_BLOCK);
     asc_copy_l12l0b(b_l0, b_l1, 0, 0, N / CUBE_BLOCK, K / CUBE_BLOCK,
@@ -157,7 +157,7 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
-    // Compute the cube multiplication; both input cubes are 1, so each result element is K.
+    // Compute matrix multiplication; both input matrices are 1, so each result element is K.
     asc_mmad(c_l0, a_l0, b_l0, M, K, N, asc_unit_flag_mode::DISABLE, true, false, true);
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);

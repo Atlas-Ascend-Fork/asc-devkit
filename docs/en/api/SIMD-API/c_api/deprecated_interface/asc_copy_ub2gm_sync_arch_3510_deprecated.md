@@ -1,6 +1,6 @@
 # asc_copy_ub2gm_sync (NPU Architecture Version 3510, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:38:12.375Z pushedAt=2026-11-18T03:12:16.450Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:08:41.829Z pushedAt=2026-12-29T08:12:46.137Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is `"c_api/composite/vector_compute_composite.h"`.
+The header file path is: `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_ub2gm_sync` interface is deprecated. Use the [corresponding non-sync interface](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) and the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_ub2gm_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves data from Unified Buffer (UB) to Global Memory (GM).
+Moves data from the Unified Buffer (UB) to Global Memory (GM).
 
 ## Prototype
 
@@ -50,7 +50,7 @@ __aicore__ inline void asc_copy_ub2gm_sync(__gm__ void* dst, __ubuf__ void* src,
 | :--- | :--- | :--- |
 | dst | Output | Destination GM address. |
 | src | Input | Source UB address. |
-| size | Input | Size of data to transfer (in bytes). |
+| size | Input | Size of data to copy (in bytes). |
 
 ## Return Value
 
@@ -63,15 +63,15 @@ PIPE_MTE3
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- If this instruction has UB address overlap with other instructions, you must insert the sync instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
+- If this instruction overlaps with other instructions in UB addresses, insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
 - Synchronous computation includes synchronous waiting.
-- When using the first n data transfer interfaces, the transferred data size must be 32-byte aligned.
+- When the first n data copy APIs are used, the size of data to copy must be 32-byte aligned.
 - When src_stride is not equal to burst_len, src_stride must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// total_length indicates the total length of data involved in the copy. dst is the externally input GM memory of the half type.
+// total_length indicates the total length of data involved in the copy. dst is the externally input half-type GM memory.
 constexpr uint64_t total_length = 128;
 __ubuf__ half src[total_length];
 asc_copy_ub2gm_sync(dst, src, total_length * sizeof(half));

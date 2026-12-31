@@ -1,6 +1,6 @@
 # asc_int162half
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.822450+00:00 pushedAt=2026-11-16T02:10:58.650Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:30:32.744Z pushedAt=2026-12-28T11:33:31.035Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,64 +30,65 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
-Converts int16_t data to the half type, supporting multiple rounding modes:
+Converts int16_t data to half type, supporting multiple rounding modes:
+
 - No rounding mode specified: no rounding.
-- RINT rounding mode: round to nearest, ties to even.
-- ROUND rounding mode: round half up.
+- RINT rounding mode: round half to even.
+- ROUND rounding mode: round to nearest.
 - FLOOR rounding mode: round toward negative infinity.
 - CEIL rounding mode: round toward positive infinity.
 - TRUNC rounding mode: round toward zero.
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation of the first n data elements
 
   ```cpp
-  // When the conversion involves precision loss, it represents the RINT rounding mode; when no precision loss is involved, it represents no rounding.
+  // Indicates the RINT rounding mode when there is precision loss during conversion, and indicates no rounding when there is no precision loss.
   __aicore__ inline void asc_int162half(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
-  // RINT rounding mode.
+  // RINT rounding mode
   __aicore__ inline void asc_int162half_rn(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
-  // ROUND rounding mode.
+  // ROUND rounding mode
   __aicore__ inline void asc_int162half_rna(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
-  // FLOOR rounding mode.
+  // FLOOR rounding mode
   __aicore__ inline void asc_int162half_rd(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
-  // CEIL rounding mode.
+  // CEIL rounding mode
   __aicore__ inline void asc_int162half_ru(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
-  // TRUNC rounding mode.
+  // TRUNC rounding mode
   __aicore__ inline void asc_int162half_rz(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
-  // When the conversion involves precision loss, it represents the RINT rounding mode; when no precision loss is involved, it represents no rounding.
+  // Indicates the RINT rounding mode when there is precision loss during conversion, and indicates no rounding when there is no precision loss.
   __aicore__ inline void asc_int162half(__ubuf__ half* dst, __ubuf__ int16_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // RINT rounding mode.
+  // RINT rounding mode
   __aicore__ inline void asc_int162half_rn(__ubuf__ half* dst, __ubuf__ int16_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // ROUND rounding mode.
+  // ROUND rounding mode
   __aicore__ inline void asc_int162half_rna(__ubuf__ half* dst, __ubuf__ int16_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // FLOOR rounding mode.
+  // FLOOR rounding mode
   __aicore__ inline void asc_int162half_rd(__ubuf__ half* dst, __ubuf__ int16_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // CEIL rounding mode.
+  // CEIL rounding mode
   __aicore__ inline void asc_int162half_ru(__ubuf__ half* dst, __ubuf__ int16_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // TRUNC rounding mode.
+  // TRUNC rounding mode
   __aicore__ inline void asc_int162half_rz(__ubuf__ half* dst, __ubuf__ int16_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
   ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----| :-----| :-----|
 | dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
-| repeat |Input| Number of iterations. |
-| dst_block_stride |Input| Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input| Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input| Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input| Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| src  | Input | Start address of the source operand (vector). |
+| count | Input | Number of elements used in the computation. |
+| repeat | Input | Number of iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride | Input | Address stride between the same DataBlock across adjacent iterations of the destination operand. |
+| src_repeat_stride | Input | Address stride between the same DataBlock across adjacent iterations of the source operand. |
 
 ## Return Value
 
@@ -105,7 +106,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length indicates the data length used in the computation.
 __ubuf__ half dst[total_length];
 __ubuf__ int16_t src[total_length];
 asc_int162half(dst, src, total_length);

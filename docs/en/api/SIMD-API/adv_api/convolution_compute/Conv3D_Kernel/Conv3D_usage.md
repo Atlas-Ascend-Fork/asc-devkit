@@ -6,10 +6,10 @@ Ascend C provides a set of Conv3D high-level APIs to help you quickly implement 
 
 ![](../../../../figures/formulaimage_0000002359552057.png)
 
--   X is the feature matrix Input of the Conv3D convolution.
--   W is the weight matrix Weight of the Conv3D convolution.
--   B is the bias matrix Bias of the Conv3D convolution.
--   Y is the result matrix Output after the convolution and bias operations are completed.
+- X is the feature matrix Input of the Conv3D convolution.
+- W is the weight matrix Weight of the Conv3D convolution.
+- B is the bias matrix Bias of the Conv3D convolution.
+- Y is the result matrix Output after the convolution and bias operations are completed.
 
 **Figure 1**  3D forward convolution diagram<a name="fig198021635102613"></a>  
 ![](../../../../figures/conv3d_forward_diagram.png "3D forward convolution diagram")
@@ -20,9 +20,9 @@ Ascend C provides a set of Conv3D high-level APIs to help you quickly implement 
 
 In addition to the basic operations described above, the Padding, Stride, and Dilation parameters can be set in Conv3D computation. Their meanings are as follows.
 
--   Padding indicates zero padding on the three dimensions of the input matrix. See [Figure 2](#fig16852164019363).
--   Stride indicates the sliding distance of the convolution kernel on its three dimensions. See [Figure 3](#fig137769564018).
--   Dilation indicates the spacing between data points on the three dimensions of the convolution kernel. See [Figure 4](#fig1015315044111).
+- Padding indicates zero padding on the three dimensions of the input matrix. See [Figure 2](#fig16852164019363).
+- Stride indicates the sliding distance of the convolution kernel on its three dimensions. See [Figure 3](#fig137769564018).
+- Dilation indicates the spacing between data points on the three dimensions of the convolution kernel. See [Figure 4](#fig1015315044111).
 
 **Figure 2**  Forward 3D convolution padding diagram<a name="fig16852164019363"></a>  
 ![](../../../../figures/conv3d_padding.png "Forward 3D convolution padding diagram")
@@ -35,17 +35,17 @@ In addition to the basic operations described above, the Padding, Stride, and Di
 
 The steps for implementing the Conv3D operation on the kernel side are summarized as follows:
 
-1.  Create a Conv3D object.
-2.  Initialize the operation.
-3.  Set the 3D convolution input Input, Weight, Bias, and output Output.
-4.  Complete the 3D convolution operation.
-5.  End the 3D convolution operation.
+1. Create a Conv3D object.
+2. Initialize the operation.
+3. Set the 3D convolution input Input, Weight, Bias, and output Output.
+4. Complete the 3D convolution operation.
+5. End the 3D convolution operation.
 
 The specific steps for implementing forward convolution using the Conv3D high-level API are as follows:
 
-1.  Create a Conv3D object.
+1. Create a Conv3D object.
 
-    ```
+    ```cpp
     #include "lib/conv/conv3d/conv3d_api.h"
 
     using inputType = ConvApi::ConvType<AscendC::TPosition::GM, ConvFormat::NDC1HWC0, bfloat16_t>;
@@ -58,7 +58,7 @@ The specific steps for implementing forward convolution using the Conv3D high-le
 
     When creating the object, you need to pass the type information of the Input, Weight, and Output parameters. The Bias parameter type is optional; for convolution computation scenarios without Bias input, this parameter is not passed. The type information is defined by ConvType, including the logical memory position, data format, and data type.
 
-    ```
+    ```cpp
     template <TPosition POSITION, ConvFormat FORMAT, typename TYPE>
     struct ConvType {
         constexpr static TPosition pos = POSITION;   // Position of the Conv3d input or output in memory.
@@ -69,7 +69,7 @@ The specific steps for implementing forward convolution using the Conv3D high-le
 
     The following briefly introduces the related data structures used when creating the object. You may optionally learn about this content. The data structures used to create the Conv3D object are defined as follows:
 
-    ```
+    ```cpp
     template <
         class INPUT_TYPE, class WEIGHT_TYPE, class OUTPUT_TYPE, class BIAS_TYPE = biasType, class CONV_CFG = Conv3dParam>
     using Conv3D =
@@ -78,7 +78,7 @@ The specific steps for implementing forward convolution using the Conv3D high-le
 
     The definitions of the Conv3dIntfExt and Conv3dParam data structures are as follows:
 
-    ```
+    ```cpp
     template <
         class Conv3dCfg, template <typename, class, bool> class Impl = Conv3dApiImpl,
         template <class, template <typename, class, bool> class> class Intf = Conv3dIntf>
@@ -92,7 +92,7 @@ The specific steps for implementing forward convolution using the Conv3D high-le
 
     Here, Conv3dIntf is the base class of Conv3dIntfExt, and Conv3dCfg is the template parameter of Conv3dIntf. Their data structure definitions are as follows:
 
-    ```
+    ```cpp
     template <class Config, template <typename, class, bool> class Impl>
     struct Conv3dIntf {
         using InputT = typename Config::SrcAT;
@@ -132,17 +132,17 @@ The specific steps for implementing forward convolution using the Conv3D high-le
 
     <!-- end id5 -->
 
-2.  Initialize the operation.
+2. Initialize the operation.
 
-    ```
+    ```cpp
     Conv3dApi::Conv3D<inputType, weightType, outputType, biasType> conv3dApi;
     TPipe pipe;                                                        // Initialize TPipe.
     conv3dApi.Init(&tiling);                                           // Initialize conv3dApi.
     ```
 
-3.  Set the input, weight, bias, and output of the 3D convolution.
+3. Set the input, weight, bias, and output of the 3D convolution.
 
-    ```
+    ```cpp
     conv3dApi.SetWeight(weightGm);               // Set the GM address of the input weight for the current core.
     if (biasFlag) {
         conv3dApi.SetBias(biasGm);               // Set the GM address of the input bias for the current core.
@@ -158,11 +158,11 @@ The specific steps for implementing forward convolution using the Conv3D high-le
     }
     ```
 
-4.  Complete the 3D convolution operation.
+4. Complete the 3D convolution operation.
 
     Call [IterateAll](IterateAll.md) to complete the computation of all data on a single core.
 
-    ```
+    ```cpp
     for (uint64_t batchIter = 0; batchIter < singleCoreBatch; ++batchIter) {
         ...
         conv3dApi.IterateAll(outputGm[batchIter * outputOneBatchSize]);    // Call IterateAll to complete the Conv3D computation.
@@ -170,9 +170,9 @@ The specific steps for implementing forward convolution using the Conv3D high-le
     }
     ```
 
-5.  End the 3D convolution operation.
+5. End the 3D convolution operation.
 
-    ```
+    ```cpp
     for (uint64_t batchIter = 0; batchIter < singleCoreBatch; ++batchIter) {
         ...
         conv3dApi.End();    // Clear the event ID and release the internally allocated temporary memory.
@@ -181,6 +181,6 @@ The specific steps for implementing forward convolution using the Conv3D high-le
 
 ## Header Files to Include
 
-```
+```cpp
 #include "lib/conv/conv3d/conv3d_api.h"
 ```

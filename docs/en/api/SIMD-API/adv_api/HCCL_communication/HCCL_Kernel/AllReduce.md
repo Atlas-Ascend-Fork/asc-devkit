@@ -1,6 +1,6 @@
 # AllReduce
 
-<!-- md-trans-meta sourceCommit=ff08ce34f762ef327d03181f997e9759eb37718b translatedAt=2026-11-02T05:16:07.876Z pushedAt=2026-11-18T04:56:13.493Z nl=2 -->
+<!-- md-trans-meta sourceCommit=b64a52a7f372a4775799254bcfde76f7fa307ff8 translatedAt=2026-12-28T12:24:13.465Z pushedAt=2026-12-29T08:12:45.891Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ The task dispatch API of the collective communication operator **AllReduce** ret
 
 ## Prototype
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t count, HcclDataType dataType, HcclReduceOp op, uint8_t repeat = 1)
 ```
@@ -46,19 +46,56 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 | --- | --- | --- |
 | commit | Input | bool type. The parameter values are as follows:<br>**true**: When the **Prepare** API is called, Commit synchronously notifies the server that it can execute the communication task.<br>**false**: When the **Prepare** API is called, the server is not notified to execute the communication task. |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | sendBuf | Input | Source data buffer address. |
 | recvBuf | Output | Destination data buffer address. The collective communication result is output to this buffer. |
 | count | Input | Number of data elements participating in the AllReduce operation. For example, if only one int32 data element participates, count=1. |
-| dataType | Input | Data type of the AllReduce operation. Currently supported data types are float, half (float16), int8_t, int16_t, int32_t, and bfloat16_t, that is, the supported values are HCCL_DATA_TYPE_FP32, HCCL_DATA_TYPE_FP16, HCCL_DATA_TYPE_INT8, HCCL_DATA_TYPE_INT16, HCCL_DATA_TYPE_INT32, and HCCL_DATA_TYPE_BFP16. For details about the HcclDataType data type, see [Table 1](HCCL_usage.md#table116710585514). |
-| op | Input | Reduce operation type. Currently supports sum, max, min, and prod operation types, that is, HCCL_REDUCE_SUM, HCCL_REDUCE_MAX, HCCL_REDUCE_MIN, and HCCL_REDUCE_PROD. The prod operation does not support int16_t and bfloat16_t data types. For details about the HcclReduceOp data type, see [Table 2](HCCL_usage.md#table2469980529). |
-| repeat | Input | Number of AllReduce communication tasks issued at a time. The value of repeat is ≥1, and the default value is 1. When repeat>1, the sendBuf and recvBuf addresses of each AllReduce task are automatically calculated by the server using the following formulas:<br><br>sendBuf[i] = sendBuf + count* sizeof(datatype) * i, i∈[0, repeat)<br><br>recvBuf[i] = recvBuf + count* sizeof(datatype) * i, i∈[0, repeat)<br><br>Note: When repeat>1 is set, it must be used together with the count parameter to plan the communication data addresses. |
+| dataType | Input | Data type of the AllReduce operation. For the data types supported by different products and communication servers, see [Data Type](#data-type). For details about the HcclDataType data type, see [Table 1](HCCL_usage.md#table116710585514). |
+| op | Input | Operation type of Reduce. For the supported operation types and constraints, see [op Description](#op-description). For details about the HcclReduceOp data type, see [Table 2](HCCL_usage.md#table2469980529). |
+| repeat | Input | Number of AllReduce communication tasks delivered at a time. The value of repeat must be greater than or equal to 1, and the default value is 1. When repeat is greater than 1, the sendBuf and recvBuf addresses of each AllReduce task are automatically calculated by the server using the following formulas:<br><br>sendBuf[i] = sendBuf + count\* sizeof(datatype) \* i, i∈[0, repeat)<br><br>recvBuf[i] = recvBuf + count\* sizeof(datatype) \* i, i∈[0, repeat)<br><br>Note: When repeat is set to a value greater than 1, it must be used together with the count parameter to plan the communication data addresses. |
 
-**Figure 1**  AllReduce three-round split communication example  
-![AllReduce three-round split communication example](../../../../figures/allreduce_3split_example.png)
+### Data Type
+
+The data types supported by different products and communication servers are as follows.
+
+<!-- npu="950" id10 -->
+- For Ascend 950PR&950DT products:
+
+  - When the communication server is the AI CPU, int8_t, int16_t, half, bfloat16_t, int32_t, float, int64_t, uint64_t, and double are supported.
+  - When the communication server is the CCU, int16_t, half, bfloat16_t, int32_t, and float are supported. The use of int8_t must meet the operation type and algorithm constraints in [op description](#op-description).
+<!-- end id10 -->
+
+<!-- npu="A3" id11 -->
+- For Atlas A3 products, int8_t, int16_t, half, bfloat16_t, int32_t, float, and int64_t are supported.
+<!-- end id11 -->
+
+<!-- npu="910b" id12 -->
+- For Atlas A2 products, int8_t, int16_t, half, bfloat16_t, int32_t, float, and int64_t are supported.
+<!-- end id12 -->
+
+### op Description
+
+<!-- npu="950" id13 -->
+- For Ascend 950PR&950DT products:
+
+  - AI CPU server: Supports sum, prod, max, and min operations. The prod operation does not support the int16_t and bfloat16_t data types.
+  - CCU server: Supports only sum, max, and min operations. int8_t applies only to max and min operations. Whether it is supported depends on the selected communication algorithm. You can use the [asccomm_api_bench](https://gitcode.com/cann/asc-comm/tree/9.3.0/tools/asccomm_api_bench) tool to query the algorithms supported in the current environment. For details, see [usage instructions](https://gitcode.com/cann/asc-comm/blob/9.3.0/tools/asccomm_api_bench/docs/en/usage.md).
+<!-- end id13 -->
+
+<!-- npu="A3" id14 -->
+- For Atlas A3 products, the communication server is the AI CPU, which supports sum, prod, max, and min operations. The prod operation does not support the int16_t and bfloat16_t data types.
+<!-- end id14 -->
+
+<!-- npu="910b" id15 -->
+- For Atlas A2 products, the communication server is the AI CPU, which supports sum, prod, max, and min operations. The prod operation does not support the int16_t and bfloat16_t data types.
+<!-- end id15 -->
+
+**Figure 1**  AllReduce three-round splitting communication example
+
+![AllReduce three-round splitting communication example](../../../../figures/allreduce_3split_example.png)
 
 ## Return Value
 
@@ -66,22 +103,23 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- Within the same communicator, all ranks participating in the same round of AllReduce must use the same count, dataType, and op.
+- If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
 <!-- npu="910b" id7 -->
--   For Atlas A2 products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
+- For Atlas A2 products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
 <!-- end id7 -->
 <!-- npu="A3" id8 -->
--   For Atlas A3 products, within a communicator, the total call count of all Prepare APIs and InterHcclGroupSync APIs must not exceed 63.
+- For Atlas A3 products, within a communicator, the total call count of all Prepare APIs and InterHcclGroupSync APIs must not exceed 63.
 <!-- end id8 -->
 <!-- npu="950" id9 -->
--   For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
--   For Ascend 950PR&950DT products, when the communication server is CCU, a maximum of 8 cards in full connection are supported, only the FullMesh algorithm is supported by default, and the maximum communication data volume in a single operation must not exceed 256 MB.
+- For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
+- For Ascend 950PR&950DT products, when the communication server is the CCU, the communication scale and network topology must satisfy the requirements of the selected communication algorithm and communication resources. For algorithm configuration, see [SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md). The data size of each rank participating in a single round of AllReduce must not exceed 256 MiB (268435456 bytes).
 <!-- end id9 -->
 
 ## Examples
 
--   Non-multi-round split scenario
+- Non-multi-round split scenario
 
     As shown in the following figure, each of the four cards has count=300 float16 data elements. Each card obtains its own data from the xGM memory, performs reduce sum on the data from all cards, and outputs the result to the yGM of each card.
 
@@ -89,7 +127,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
     ![](../../../../figures/250902140829537_gai.png)
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void all_reduce_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         auto sendBuf = xGM;       // xGM is the input GM address of AllReduce.
@@ -100,7 +138,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
         GET_TILING_DATA_WITH_STRUCT(AllReduceCustomTilingData, tilingData, tilingGM);
 
         Hccl hccl;
-        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In the AscendC custom operator kernel function (Kernel), obtain the HCCL context in this way.
+        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In the AscendC custom operator kernel function, obtain the HCCL context in this way.
 
         if (AscendC::g_coreType == AIV) { // Specify AIV core communication.
             hccl.InitV2(contextGM, &tilingData);
@@ -117,7 +155,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
     }
     ```
 
--   Multi-round split scenario
+- Multi-round split scenario
 
     When multi-round split is enabled, the communication in the non-multi-round split example above is processed equivalently. As shown in the following figure, the 300 float16 data elements on each card are split into two head blocks and one tail block. The data size of each head block, **tileLen**, is 128 float16 data elements, and the data size of the tail block, **tailLen**, is 44 float16 data elements. During the internal implementation of the operator, the split data must be processed in three rounds of AllReduce communication tasks, which yields the same communication result as the non-multi-round split described above.
 
@@ -129,7 +167,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
     **Figure 4**  AllReduce diagram for four cards  
     ![AllReduce diagram for four cards](../../../../figures/allreduce_4rank_diagram.png)
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void all_reduce_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t tileNum = 2U;   // Number of head blocks.
@@ -143,7 +181,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
         GET_TILING_DATA_WITH_STRUCT(AllReduceCustomTilingData, tilingData, tilingGM);
 
         Hccl hccl;
-        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // Obtain the HCCL context in this way in the AscendC custom operator kernel function (Kernel).
+        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // Obtain the HCCL context in this way in the AscendC custom operator kernel function.
         if (AscendC::g_coreType == AIV) {                 // Specify AIV core communication.
             hccl.InitV2(contextGM, &tilingData);
             auto ret = hccl.SetCcTilingV2(offsetof(AllReduceCustomTilingData, mc2CcTiling));

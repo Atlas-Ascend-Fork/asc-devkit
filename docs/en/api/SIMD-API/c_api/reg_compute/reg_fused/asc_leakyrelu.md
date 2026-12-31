@@ -1,6 +1,6 @@
 # asc_leakyrelu
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.048463+00:00 pushedAt=2026-11-16T02:10:56.635Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:35:15.314Z pushedAt=2026-12-28T11:33:30.906Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,42 +30,42 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_fused.h"`.
 
-Performs a Leaky ReLU operation on the elements in the source vector data register according to the mask, and returns the result through the function return value or writes it to the destination vector data register. Elements greater than 0 in the source operand are directly written to the output result, and elements less than or equal to 0 are multiplied by a scalar immediate value and then written to the output result. Elements whose mask bit is 1 participate in the computation, and elements whose mask bit is 0 are set to zero in the output result. The calculation formula is as follows:
+Performs the Leaky ReLU operation on the elements in the source vector data register based on the mask, and returns the result via the function return value or writes it to the destination vector data register. Elements greater than 0 in the source operand are written directly to the output result, and elements less than or equal to 0 are multiplied by a scalar immediate value before being written to the output result. Elements whose corresponding mask position is 1 participate in the computation, and elements whose corresponding mask position is 0 are set to zero in the output result. The calculation formula is as follows:
 
 $$
 dst_i = \begin{cases} src_i & src_i > 0 \\ src_i \times \alpha & src_i \leq 0 \end{cases}
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return the result via the function return value (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_leakyrelu(vector_<dtype> src,
                                                     <dtype> alpha,
                                                     vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_leakyrelu(vector_<dtype>& dst,
                                           vector_<dtype> src,
                                           <dtype> alpha,
                                           vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `half`, `float`.
+`dtype` can be `half` or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Return the result through the function return value.
+// Return the result via the function return value.
 __simd_callee__ inline vector_half asc_leakyrelu(vector_half src,
                                                  half alpha,
                                                  vector_bool mask)
 
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_leakyrelu(vector_half& dst,
                                           vector_half src,
                                           half alpha,
@@ -74,38 +74,38 @@ __simd_callee__ inline void asc_leakyrelu(vector_half& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination operand (vector data register). Only the void-returning API contains this parameter, and the data type must be the same as `src`. |
+| dst | Output | Destination operand (vector data register). This parameter is included only in the return type API, and its data type must be consistent with `src`. |
 | src | Input | Source operand (vector data register). |
-| alpha | Input | Negative half-axis slope (scalar). The data type must be the same as `src`. |
-| mask | Input | Source operand mask (mask register), which indicates which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by `mask` are set to zero in the output. |
+| alpha | Input | Slope of the negative half-axis (scalar). Its data type must be consistent with `src`. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. Elements whose corresponding position is 1 participate in the computation, and elements whose corresponding position is 0 do not participate. Elements not selected by `mask` are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register that stores the Leaky ReLU computation result is returned, and its data type is consistent with `src`.
+For the return type API, a vector data register that saves the Leaky ReLU computation result is returned, and its data type is consistent with `src`.
 
 ## Constraints
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- Elements whose mask bit is 0 do not participate in the operation, and 0 is written to the corresponding positions in the output result.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- Elements whose mask bit is 0 do not participate in the computation, and 0 is written to the corresponding position of the output result.
 
 ### Computation Constraints
 
-- When the data in the source vector data register is negative zero (-0), it is treated as a negative number, and the multiplication complies with IEEE 754 floating-point multiplication rules.
+- When the data in the source vector data register is negative zero (-0), it is processed as a negative number, and the multiplication complies with the IEEE 754 floating-point multiplication rules.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -126,12 +126,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-iteration processing capability to ensure that the tail block of a non-full register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by full register blocks to avoid out-of-bounds full register access in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(float);
 constexpr float ALPHA = 0.1f;
@@ -139,7 +139,7 @@ constexpr float ALPHA = 0.1f;
 __simd_vf__ inline void leakyrelu_vf(__ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_float src;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

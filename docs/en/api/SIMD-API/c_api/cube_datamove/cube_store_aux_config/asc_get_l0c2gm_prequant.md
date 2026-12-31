@@ -1,6 +1,6 @@
 # asc_get_l0c2gm_prequant
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:46:10.274Z pushedAt=2026-11-18T08:15:34.346Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:34:39.378Z pushedAt=2026-12-28T11:33:30.592Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-When accompanying quantization is performed during data movement, call this API to obtain the start address of the vector before the quantization operation.
+During real-time quantization in the data movement process, call this API to obtain the start address of the vector before the quantization operation.
 
-For the quantization mode, parameter encoding, and preparation process, see [Accompanying Quantization](../cube_store_key_features/accompanying_quantization.md); for the coordination between quantization and activation parameters, see [Accompanying Quantization and ReLU Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
+For the quantization mode, parameter encoding, and preparation process, see [real-time quantization](../cube_store_key_features/accompanying_quantization.md). For the combination of quantization and activation parameters, see [real-time quantization and real-time ReLU scenario combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
 
 This state is configured by [asc_set_l0c_copy_config](asc_set_l0c_copy_config.md). For the meaning and configuration override behavior of its `quant_pre_addr` parameter, see the corresponding API. The return value is a configuration field in the FPC register, not the data after quantization or activation computation.
 
@@ -48,7 +48,7 @@ None
 
 ## Return Value
 
-The start address of the vector before the quantization operation.
+Returns the start address of the vector before the quantization operation.
 
 ## Pipeline Type
 

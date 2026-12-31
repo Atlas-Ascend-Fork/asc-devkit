@@ -1,6 +1,6 @@
 # LoadData (2D matrix movement)
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:20:06.922Z pushedAt=2026-11-18T01:25:06.710Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:02:51.048Z pushedAt=2026-12-29T08:12:45.931Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_res.md#id1 -->
 
 ## Description
@@ -52,7 +46,7 @@ For different data types, the matrix corresponding to each data fractal is as fo
 
 For the implementation principle, see the pseudocode: [LoadData (2D matrix move) pseudocode](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_l12l0/scripts/load2d.py).
 
-## Function Prototype
+## Prototype
 
 ```cpp
 template <typename T>
@@ -93,7 +87,7 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | ifTranspose | Whether to enable transpose, which transposes each fractal matrix. Defaults to **false**:<br>&nbsp;&nbsp;&bull; **true**: Enabled<br>&nbsp;&nbsp;&bull; **false**: Disabled<br>For feature details, see [Fractal Transpose](#fractal-transpose).<br>**Note: Transpose can be enabled only on the L1 Buffer->L0A Buffer and L1 Buffer->L0B Buffer paths. When transpose is enabled, the source operand and destination operand support only the b16 data type.** |
 | addrMode | Controls whether the fractal matrix index ID of each iteration in the source operand increments or decrements in multi-iteration scenarios:<br>&nbsp;&nbsp;&bull; **0** (default): Increment, next repeat index = startIndex + srcStride \* repeatTimes;<br>&nbsp;&nbsp;&bull; **1**: Decrement, next repeat index = startIndex - srcStride \* repeatTimes.<br>For feature details, see [Control Address Update Mode](#control-address-update-mode).<br>**Note: Currently, only the GM->L1 Buffer path supports this configuration. Keep the default value 0; this parameter does not affect performance.** |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id12 -->
 Ascend 950PR&950DT products support the following data types: uint8_t, int8_t, uint16_t, int16_t, half, bfloat16_t, uint32_t, int32_t, and float.
@@ -119,14 +113,6 @@ Atlas training products support the following data types: uint8_t, int8_t, uint1
 Atlas inference products AI Core support the following data types: int4b_t, uint8_t, int8_t, uint16_t, int16_t, and half. **Note: int4b_t supports only the L1 Buffer->L0A Buffer and L1 Buffer->L0B Buffer paths.**
 <!-- end id17 -->
 
-<!-- npu="x90" id18 -->
-Kirin X90 processor products support the following data types: int8_t and half.
-<!-- end id18 -->
-
-<!-- npu="9030" id19 -->
-Kirin 9030 processor products support the following data type: half.
-<!-- end id19 -->
-
 ## Return Value
 
 None
@@ -142,10 +128,10 @@ None
 - For the AI Core of Atlas inference products, when used with the **Mmad** API and the B matrix data type is **S4**, if transpose is enabled through the **ifTranspose** parameter, only the 64×64 fractal is supported.
 <!-- end id20 -->
 - The physical storage locations vary by model. Developers can refer to the following:
-    - The supported physical storage locations are Global Memory (TPosition: GM)/L1 Buffer (TPosition: A1/B1).
-    <!-- npu="950" id21 -->
-    - Specifically for the Ascend 950PR&950DT products, the supported physical storage location is the L1 Buffer (TPosition: A1/B1).
-    <!-- end id21 -->
+  - The supported physical storage locations are Global Memory (TPosition: GM)/L1 Buffer (TPosition: A1/B1).
+  <!-- npu="950" id21 -->
+  - Specifically for the Ascend 950PR&950DT products, the supported physical storage location is the L1 Buffer (TPosition: A1/B1).
+  <!-- end id21 -->
 
 <!-- npu="950" id22 -->
 - Especially for the Ascend 950PR&950DT products, this API is a compatibility implementation. Compared with the Atlas A3 products and the Atlas A2 products, because the fractal supported on the L0A Buffer has changed from Zz to Nz, the operator implementation code cannot be directly reused and must be re-adapted according to the fractal change. For the specific adaptation solution, see the matrix computation section in [Basic API Migration Guide](../../../../../guide/cross_gen_migration_guide/3510_arch_migration/2201_to_3510_guide/basic_api_migration.md#cube-computation).
@@ -251,7 +237,7 @@ Move four **float** fractals from GM to L1 Buffer, and set **addrMode** to 1 to 
 
 ![](../../../../figures/load2d_l12l0a_control_update_addr.png)
 
-## Example
+## Examples
 
 First, in the following example, when matrix A is not transposed and the data type is half, you can directly call the **LoadData** (2D matrix move) API without enabling transpose-related parameters.
 

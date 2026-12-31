@@ -8,7 +8,7 @@ This API is used to configure the server type of HCCL.
 
 ## Prototype<a name="zh-cn_topic_0000001962490173_zh-cn_topic_0000001339105488_section13230182415108"></a>
 
-```
+```cpp
 void HcclServerType(enum HcclServerType type, const char *soc=nullptr)
 ```
 
@@ -53,12 +53,12 @@ enum HcclServerType : uint32_t {
 
 ## Constraints<a name="zh-cn_topic_0000001962490173_zh-cn_topic_0000001339105488_section19165124931511"></a>
 
--   Before using this API, the operator must be registered as a general-purpose compute fusion operator through the [MC2](../OpDef/MC2.md) API. After registration, an [OpMC2Def](OpMC2Def.md) structure is returned.
--   When the server type is configured for both a specific AI Processor Type and all AI Processor Types, the configuration for the specific AI Processor Type takes precedence.
+- Before using this API, the operator must be registered as a general-purpose compute fusion operator through the [MC2](../OpDef/MC2.md) API. After registration, an [OpMC2Def](OpMC2Def.md) structure is returned.
+- When the server type is configured for both a specific AI Processor Type and all AI Processor Types, the configuration for the specific AI Processor Type takes precedence.
 
 ## Examples<a name="zh-cn_topic_0000001962490173_section163549032418"></a>
 
-```
+```cpp
 class MC2Custom : public OpDef {
 public:
     MC2Custom(const char* name) : OpDef(name)

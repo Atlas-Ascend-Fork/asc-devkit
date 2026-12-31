@@ -1,6 +1,6 @@
 # asc_storeunalign_post (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:04:46.918Z pushedAt=2026-11-18T03:12:16.682Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:20:45.343Z pushedAt=2026-12-28T11:33:30.790Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,22 +28,24 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/store/storeunalign.h"`.
+The header file path is `"c_api/reg_compute/store/storeunalign.h"`.
 
-**This API is deprecated. Use [asc_squeeze_and_storeunalign_finalize](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md) to implement this function instead.**
+**This API is deprecated. Use [asc_squeeze_and_storeunalign_finalize](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md) to implement this function.**
 
-A reg compute data transfer API, applicable to the tail block scenario where data is continuously moved from a non-32B-aligned start address in a vector data register to the Unified Buffer (UB).
+A reg compute data movement API for the tail block scenario where data is moved out continuously from a non-32B-aligned start address in a vector data register to the Unified Buffer (UB).
 
-You need to call one of the following APIs before calling this API.
+Call one of the following APIs before calling this API.
+
 - The [asc_storeunalign_postupdate](asc_storeunalign_postupdate_deprecated.md) API.
 
-The transfer principle is as follows:
+The movement principle is as follows:
 Let the start address of the destination operand be dst_start, the end address be dst_end, and the number of tail block elements be unalign_count = (dst_end - dst_end / 32 * 32) / sizeof(T).
-Then the transferred data is divided into two parts:
+The moved data is divided into two parts:
+
 - The 32B-aligned main block part UB[dst_start, dst_end - unalign_count * sizeof(T)].
 - The non-32B-aligned tail block part UB[dst_end - unalign_count * sizeof(T), dst_end].
 When the store_unalign or store_unalign_postupdate API is executed, the main block is moved out to the UB, and the tail block is temporarily stored in the unaligned register [0, unalign_count].
-When this API is executed, the tail block is moved from the unaligned register to the UB.
+When this API is executed, the tail block is moved out from the unaligned register to the UB.
 
 ## Prototype
 
@@ -77,7 +79,7 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ int64_t* dst, vector_
     | dst | Output | Start address of the destination operand (vector). |
     | src | Input | Unaligned register used to store unaligned data, with a length of 32B. |
 
-For details about the unaligned register and address register, see [reg Data Type Definition](../defs/type/data_type_definition.md).
+For details about the unaligned register and the address register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -89,16 +91,16 @@ PIPE_V
 
 ## Constraints
 
-- The dst in this API does not need to be 32B aligned, but dst of data type T needs to be sizeof(T) Byte aligned.
-- Before calling this API, you need to call the [asc_storeunalign_postupdate](asc_storeunalign_postupdate_deprecated.md) API, and the unaligned register of this API must be consistent with that of the preceding API.
-- You need to ensure that the destination operand address plus the offset address corresponding to offset equals the end address of the data movement. For details, see the calling example.
+- The dst in this API does not need to be 32B-aligned, but dst of data type T needs to be sizeof(T) Byte-aligned.
+- Before calling this API, call the [asc_storeunalign_postupdate](asc_storeunalign_postupdate_deprecated.md) API, and the unaligned register of this API must be consistent with that of the preceding API.
+- Ensure that the address of the destination operand plus the offset address corresponding to offset equals the end address of the data movement. For details, see the example.
 
 ## Examples
 
 - No offset specified
 
     ```cpp
-    // The dst address is 8, which is not 32B aligned. The range is [8:520].
+    // The dst address is 8, which is not 32B-aligned. The range is [8:520].
     __ubuf__ uint32_t* dst = (__ubuf__ uint32_t*)asc_get_phy_buf_addr(8);
     vector_store_unalign ureg;
     vector_uint32_t src;

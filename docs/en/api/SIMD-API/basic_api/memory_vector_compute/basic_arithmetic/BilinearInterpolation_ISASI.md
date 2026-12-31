@@ -1,6 +1,6 @@
 # BilinearInterpolation\(ISASI\)<a name="ZH-CN_TOPIC_0000001786742102"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:23:21.950Z pushedAt=2026-11-18T01:25:07.010Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:36:21.332Z pushedAt=2026-12-29T08:12:45.976Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -64,13 +64,13 @@ The detailed computation process is broken down as follows:
 
     This step is processed as follows:
 
-    - Total iteration count: hRepeat × vRepeat = 2 × 2 = 4;
-    - Number of src0 elements processed in each iteration: 8 × 32 / × = 128 (8: number of DataBlocks; 32: size of each DataBlock is 32B);
-    - Collection result of each iteration
-        - Iteration 0: sharedTmpBuffer\[0:127\] = \[1, 2, ..., 128\];
-        - Iteration 1: sharedTmpBuffer\[128:255\] = \[129, 130, ..., 256\];
-        - Iteration 2: sharedTmpBuffer\[256:383\] = \[257, 258, ..., 384\];
-        - Iteration 3: sharedTmpBuffer\[384:511\] = \[385, 386, ..., 512\].
+  - Total iteration count: hRepeat × vRepeat = 2 × 2 = 4;
+  - Number of src0 elements processed in each iteration: 8 × 32 / × = 128 (8: number of DataBlocks; 32: size of each DataBlock is 32B);
+  - Collection result of each iteration
+    - Iteration 0: sharedTmpBuffer\[0:127\] = \[1, 2, ..., 128\];
+    - Iteration 1: sharedTmpBuffer\[128:255\] = \[129, 130, ..., 256\];
+    - Iteration 2: sharedTmpBuffer\[256:383\] = \[257, 258, ..., 384\];
+    - Iteration 3: sharedTmpBuffer\[384:511\] = \[385, 386, ..., 512\].
 
 - Step 2. Broadcast and pad the input tensor src1.
 
@@ -78,11 +78,11 @@ The detailed computation process is broken down as follows:
 
     This step is processed as follows:
 
-    - The space occupied by the src0 tensor collected in step 1 = total iteration count \* number of elements processed in each iteration = 4 \* 128 = 512. Therefore, the broadcast src1 elements are stored starting from sharedTmpBuffer\[512\];
-    - The Brcb instruction iteration count repeatTime = data length of src1 / 8 = 32 / 8 = 4 (the Brcb instruction takes 8 numbers in each iteration);
-    - Fill the 8 data elements in the input src1 tensor into the 8 DataBlocks starting from the sharedTmpBuffer\[512\] position. The input is of the half data type, so each element is replicated 32 / sizeof\(half\) = 16 times.
+  - The space occupied by the src0 tensor collected in step 1 = total iteration count \* number of elements processed in each iteration = 4 \* 128 = 512. Therefore, the broadcast src1 elements are stored starting from sharedTmpBuffer\[512\];
+  - The Brcb instruction iteration count repeatTime = data length of src1 / 8 = 32 / 8 = 4 (the Brcb instruction takes 8 numbers in each iteration);
+  - Fill the 8 data elements in the input src1 tensor into the 8 DataBlocks starting from the sharedTmpBuffer\[512\] position. The input is of the half data type, so each element is replicated 32 / sizeof\(half\) = 16 times.
 
-        Result: sharedTmpBuffer\[512:1024\] = \[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, ..., 33, 33\].
+      Result: sharedTmpBuffer\[512:1024\] = \[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, ..., 33, 33\].
 
 - Step 3. For the gathered src0 tensor and the broadcast src1 tensor, call [Mul](Mul.md) to perform element-wise multiplication, with the result overwriting sharedTmpBuffer.
 
@@ -90,52 +90,52 @@ The detailed computation process is broken down as follows:
 
     Two computation modes are supported, controlled by the input parameter repeatMode (configured as true or false).
 
-    - repeatMode=false
-        In each iteration, src0 (data storage position is sharedTmpBuffer\[0:511\]) reads 8 DataBlocks, and each value of each DataBlock is multiplied by a single value of src1 (data storage position is sharedTmpBuffer\[512:1024\]).
+  - repeatMode=false
+      In each iteration, src0 (data storage position is sharedTmpBuffer\[0:511\]) reads 8 DataBlocks, and each value of each DataBlock is multiplied by a single value of src1 (data storage position is sharedTmpBuffer\[512:1024\]).
 
-        - The entire process is as follows:
-            - Iteration 0 computation process: the 1st DataBlock (sharedTmpBuffer\[0:15\]) to the 8th DataBlock (sharedTmpBuffer\[112:127\]), all with multiplied by 2 of src1.
+    - The entire process is as follows:
+      - Iteration 0 computation process: the 1st DataBlock (sharedTmpBuffer\[0:15\]) to the 8th DataBlock (sharedTmpBuffer\[112:127\]), all with multiplied by 2 of src1.
 
-                That is, sharedTmpBuffer\[0:127\] = \[1 \* 2, ..., 128 \* 2\];
+          That is, sharedTmpBuffer\[0:127\] = \[1 \* 2, ..., 128 \* 2\];
 
-            - Iteration 1 computation process: The 1st DataBlock (sharedTmpBuffer\[128:143\]) through the 8th DataBlock (sharedTmpBuffer\[240:255\]) are all multiplied by 3 of src1.
+      - Iteration 1 computation process: The 1st DataBlock (sharedTmpBuffer\[128:143\]) through the 8th DataBlock (sharedTmpBuffer\[240:255\]) are all multiplied by 3 of src1.
 
-                That is, sharedTmpBuffer\[128:255\] = \[129 \* 3, ..., 256 \* 3\];
+          That is, sharedTmpBuffer\[128:255\] = \[129 \* 3, ..., 256 \* 3\];
 
-            - Iteration 2 computation process: The 1st DataBlock (sharedTmpBuffer\[256:271\]) through the 8th DataBlock (sharedTmpBuffer\[368:383\]) are all multiplied by 4 of src1.
+      - Iteration 2 computation process: The 1st DataBlock (sharedTmpBuffer\[256:271\]) through the 8th DataBlock (sharedTmpBuffer\[368:383\]) are all multiplied by 4 of src1.
 
-                That is, sharedTmpBuffer\[256:383\] = \[257 \* 4, ..., 384 \* 4\];
+          That is, sharedTmpBuffer\[256:383\] = \[257 \* 4, ..., 384 \* 4\];
 
-            - Iteration 3 computation process: The 1st DataBlock (sharedTmpBuffer\[384:399\]) through the 8th DataBlock (sharedTmpBuffer\[496:511\]) are all multiplied by 5 of src1.
+      - Iteration 3 computation process: The 1st DataBlock (sharedTmpBuffer\[384:399\]) through the 8th DataBlock (sharedTmpBuffer\[496:511\]) are all multiplied by 5 of src1.
 
-                That is, sharedTmpBuffer\[384:511\] = \[385 \* 5, ..., 512 \* 5\].
+          That is, sharedTmpBuffer\[384:511\] = \[385 \* 5, ..., 512 \* 5\].
 
-    - repeatMode=true
-        In each iteration, src0 (data storage position is sharedTmpBuffer\[0:511\]) reads 8 DataBlocks, and each DataBlock is multiplied by one value of src1 (storage position is sharedTmpBuffer\[512:1024\]). That is, the 8 DataBlocks of src0 correspond to the 8 values of src1 respectively.
+  - repeatMode=true
+      In each iteration, src0 (data storage position is sharedTmpBuffer\[0:511\]) reads 8 DataBlocks, and each DataBlock is multiplied by one value of src1 (storage position is sharedTmpBuffer\[512:1024\]). That is, the 8 DataBlocks of src0 correspond to the 8 values of src1 respectively.
 
-        - The entire process is as follows:
-            - Iteration 0 computation process: The 1st DataBlock (sharedTmpBuffer\[0:15\]) is multiplied by 2 of src1, the 2nd DataBlock (sharedTmpBuffer\[16:31\]) is multiplied by 3 of src1; ... and so on, the 8th DataBlock (sharedTmpBuffer\[112:127\]) is multiplied by 9 of src1.
+    - The entire process is as follows:
+      - Iteration 0 calculation process: The first DataBlock (sharedTmpBuffer\[0:15\]) is multiplied by 2 of src1, the second DataBlock (sharedTmpBuffer\[16:31\]) is multiplied by 3 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[112:127\]) is multiplied by 9 of src1.
 
-                That is, sharedTmpBuffer\[0:127\] = \[1 \* 2, ..., 16 \* 2, 17 \* 3, ..., 128 \* 9\];
+          That is, sharedTmpBuffer\[0:127\] = \[1 \* 2, ..., 16 \* 2, 17 \* 3, ..., 128 \* 9\];
 
-            - Iteration 1 computation process: the first DataBlock (sharedTmpBuffer\[128:143\]) is multiplied by 10 of src1, the second DataBlock (sharedTmpBuffer\[144:159\]) is multiplied by 11 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[240:255\]) is multiplied by 17 of src1.
+      - Iteration 1 calculation process: The first DataBlock (sharedTmpBuffer\[128:143\]) is multiplied by 10 of src1, the second DataBlock (sharedTmpBuffer\[144:159\]) is multiplied by 11 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[240:255\]) is multiplied by 17 of src1.
 
-                That is, sharedTmpBuffer\[128:255\] = \[129 \* 10, ..., 144 \* 10, 145 \* 11, ..., 256 \* 17\];
+          That is, sharedTmpBuffer\[128:255\] = \[129 \* 10, ..., 144 \* 10, 145 \* 11, ..., 256 \* 17\];
 
-            - Iteration 2 computation process: the first DataBlock (sharedTmpBuffer\[256:271\]) is multiplied by 18 of src1, the second DataBlock (sharedTmpBuffer\[272:287\]) is multiplied by 19 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[368:383\]) is multiplied by 25 of src1.
+      - Iteration 2 calculation process: The first DataBlock (sharedTmpBuffer\[256:271\]) is multiplied by 18 of src1, the second DataBlock (sharedTmpBuffer\[272:287\]) is multiplied by 19 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[368:383\]) is multiplied by 25 of src1.
 
-                That is, sharedTmpBuffer\[256:383\] = \[257 \* 18, ..., 272 \* 18, 273 \* 19, ..., 384 \* 25\];
+          That is, sharedTmpBuffer\[256:383\] = \[257 \* 18, ..., 272 \* 18, 273 \* 19, ..., 384 \* 25\];
 
-            - Iteration 3 computation process: the first DataBlock (sharedTmpBuffer\[384:399\]) is multiplied by 26 of src1, the second DataBlock (sharedTmpBuffer\[400:415\]) is multiplied by 27 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[496:511\]) is multiplied by 33 of src1.
+      - Iteration 3 calculation process: The first DataBlock (sharedTmpBuffer\[384:399\]) is multiplied by 26 of src1, the second DataBlock (sharedTmpBuffer\[400:415\]) is multiplied by 27 of src1; ... and so on, the eighth DataBlock (sharedTmpBuffer\[496:511\]) is multiplied by 33 of src1.
 
-                That is, sharedTmpBuffer\[384:511\] = \[385 \* 26, ..., 400 \* 26, 401 \* 27, ..., 512 \* 33\].
+          That is, sharedTmpBuffer\[384:511\] = \[385 \* 26, ..., 400 \* 26, 401 \* 27, ..., 512 \* 33\].
 
 - Step 4. Perform horizontal iterative accumulation and output the result to dst.
 
     Call the [Add](Add.md) API to complete the following processing:
 
-    - dst\[0:127\] = sharedTmpBuffer\[0:127\] + sharedTmpBuffer\[128:255\];
-    - dst\[128:255\] = sharedTmpBuffer\[256:383\] + sharedTmpBuffer\[384:511\].
+  - dst\[0:127\] = sharedTmpBuffer\[0:127\] + sharedTmpBuffer\[128:255\];
+  - dst\[128:255\] = sharedTmpBuffer\[256:383\] + sharedTmpBuffer\[384:511\].
 
 ## Prototype<a name="zh-cn_topic_0000002560891889_section82039854412"></a>
 
@@ -190,16 +190,16 @@ The detailed computation process is broken down as follows:
 - For Ascend 950PR&950DT products, no temporary space needs to be allocated.
 <!-- end id10 -->
 <!-- npu="A3" id11 -->
-- For Atlas A3 products, you must ensure that at least src0.GetSize() * 32 + src1.GetSize() * 32 bytes of space are allocated.
+- For Atlas A3 products, need to ensure at least allocated space of src0.GetSize() \* 32 + src1.GetSize() \* 32 bytes.
 <!-- end id11 -->
 <!-- npu="910b" id12 -->
-- For Atlas A2 products, you must ensure that at least src0.GetSize() * 32 + src1.GetSize() * 32 bytes of space are allocated.
+- For Atlas A2 products, need to ensure at least allocated space of src0.GetSize() \* 32 + src1.GetSize() \* 32 bytes.
 <!-- end id12 -->
 <!-- npu="310p" id13 -->
 - For Atlas inference products AI Core, you must ensure that at least src0OffsetLocal.GetSize() * sizeof(uint32_t) bytes of space are allocated.
 <!-- end id13 -->
 
-## Data Types
+## Data Type
 
 The supported data type is half.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/BilinearInterpolation_ISASI_res.md#id2 -->
@@ -217,14 +217,14 @@ None
 - The vertical iteration count has a value range of \[1, 255\].
 - For the input temporary space sharedTmpBuffer, see [sharedTmpBuffer space description](#sharedtmpbuffer-space-description) for the space size requirement.
 - The value requirements for src0Offset are as follows:
-    - The value must ensure bit-width alignment of the src0 element type.
-    - The offset address must be 32-byte aligned.
-    - The offset address must not exceed the range of the Unified Buffer (UB) size data.
-    - Value range of the address offset: must not exceed the range of uint32\_t.
+  - The value must ensure bit-width alignment of the src0 element type.
+  - The offset address must be 32-byte aligned.
+  - The offset address must not exceed the range of the Unified Buffer (UB) size data.
+  - Value range of the address offset: must not exceed the range of uint32\_t.
 - When the repeatMode parameter is set to true, ensure that the valid data length of src1 * 16 ≥ the data length of src0.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/BilinearInterpolation_ISASI_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Example - mask continuous mode
 

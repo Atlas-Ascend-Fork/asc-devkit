@@ -1,6 +1,6 @@
 # DataTypeList<a name="ZH-CN_TOPIC_0000002078492700"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T11:08:32.856Z pushedAt=2026-11-13T08:46:49.431Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a79ea201929c13308471eccbd5b0dbf3dcd54a90 translatedAt=2026-12-09T04:07:43.221Z pushedAt=2026-12-28T11:35:01.200Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001991854801_zh-cn_topic_0000001526115138_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,7 +8,7 @@ Defines the data type of an operator parameter. If the data type supported by an
 
 When you use [DataType](DataType.md) to configure data types, the data types and formats of operator parameters must be configured through explicit combinations, where each combination contains the complete correspondence between input/output data types and data formats. The following example indicates that when the data types of inputs x and y are DT\_FLOAT16, the data type of the corresponding output z is also DT\_FLOAT16, and the supported data format is required to be FORMAT\_ND.
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -30,9 +30,9 @@ public:
 };
 ```
 
-If the data types supported by an input/output can be combined with the data types and data formats supported by all other inputs/outputs, using the DataType API requires the following format, which indicates that when input x is DT\_FLOAT16, all combinations of data types and data formats of inputs y and z are supported.
+If the data types supported by a certain input/output can be used in combination with the data types and data formats supported by all other inputs/outputs, the DataType API must be written in the following format, which indicates that when input x is DT\_FLOAT16, all data type and data format combinations of input y and output z are supported.
 
-```
+```cpp
 class XxxCustom : public OpDef {
 public:
     XxxCustom(const char* name) : OpDef(name)
@@ -56,7 +56,7 @@ public:
 
 In this case, you can use DataTypeList to specify the data type without listing it repeatedly, for example:
 
-```
+```cpp
 class XxxCustom : public OpDef {
 public:
     XxxCustom(const char* name) : OpDef(name)
@@ -80,7 +80,7 @@ public:
 
 ## Prototype<a name="zh-cn_topic_0000001991854801_zh-cn_topic_0000001526115138_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &DataTypeList(std::vector<ge::DataType> types)
 ```
 
@@ -111,12 +111,12 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
 ## Constraints<a name="zh-cn_topic_0000001991854801_zh-cn_topic_0000001526115138_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
--   DataType and DataTypeList cannot be set at the same time for the same input/output.
--   This API cannot be used together with [UnknownShapeFormat](UnknownShapeFormat_deprecated.md).
+- DataType and DataTypeList cannot be set at the same time for the same input/output.
+- This API cannot be used together with [UnknownShapeFormat](UnknownShapeFormat_deprecated.md).
 
 ## Examples<a name="zh-cn_topic_0000001991854801_zh-cn_topic_0000001526115138_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -130,4 +130,3 @@ public:
     }
 };
 ```
-

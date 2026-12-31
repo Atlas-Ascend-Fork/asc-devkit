@@ -1,14 +1,14 @@
 # OpkernelLib<a name="ZH-CN_TOPIC_0000002489252002"></a>
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T10:54:13.542Z pushedAt=2026-11-13T08:46:49.359Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:14:35.131Z pushedAt=2026-12-29T08:12:46.270Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-Configures the kernelLib invoked by the operator. The kernelLib invoked by an AICPU custom operator is fixed to "CUSTAICPUKernel".
+Configures the kernelLib that an operator calls. For AI CPU custom operators, the kernelLib is fixed to "CUSTAICPUKernel".
 
 ## Prototype<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICPUDef &OpkernelLib(const char *value)
 ```
 
@@ -40,4 +40,3 @@ OpAICPUDef operator definition. For details about OpAICPUDef, see [OpAICPUDef](O
 ## Constraints<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

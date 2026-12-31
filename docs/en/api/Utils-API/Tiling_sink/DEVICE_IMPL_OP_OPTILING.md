@@ -1,6 +1,6 @@
 # DEVICE\_IMPL\_OP\_OPTILING<a name="ZH-CN_TOPIC_0000002269484441"></a>
 
-<!-- md-trans-meta sourceCommit=e2a2709368f65375f9b4d904990c7884199bd22e translatedAt=2026-11-13T10:03:46.557Z pushedAt=2026-11-16T07:07:41.694Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T16:20:34.055Z pushedAt=2026-12-29T08:12:46.286Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section36583473819"></a>
 
@@ -8,7 +8,7 @@ In the [Tiling sinking](../../../guide/programming_guide/advanced_programming/op
 
 ## Prototype<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 namespace optiling {
 using SinkTilingFunc = std::function<ge::graphStatus(gert::TilingContext *context)>;
 
@@ -88,6 +88,6 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
-DEVICE_IMPL_OP_OPTILING(TestOptype).Tiling(TestTilingFunc); // Register the Tiling function and its OpType for Tiling sinking.
+```cpp
+DEVICE_IMPL_OP_OPTILING(TestOptype).Tiling(TestTilingFunc); // Register the Tiling function and its OpType to Tiling Sink.
 ```

@@ -1,6 +1,6 @@
 # TRACE\_START
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-13T09:21:32.860Z pushedAt=2026-11-16T07:07:41.611Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:12:33.321Z pushedAt=2026-12-28T11:35:01.209Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,11 +32,12 @@ In SIMD scenarios, when you use the simulator to perform operator performance si
 Used to start position logging, generally used together with [TRACE\_STOP](TRACE_STOP.md).
 
 > [!CAUTION] Caution
->This feature is mainly used for **debugging and performance analysis**. Enabling it affects operator performance to a certain extent. It is usually used in the debugging phase, and **it is recommended that you disable it in the production environment**.
->By default, this feature is disabled. You can enable tracing as needed in the following way.
->Modify the npu\_lib.cmake file in the cmake directory of the kernel direct-call project, and add the -DASCENDC\_TRACE\_ON compilation option to the ascendc\_compile\_definitions command to enable tracing. The following is an example:
->```
->// Enable tracing for the operator.
+>This feature is mainly used for **debugging and performance analysis**. When enabled, it affects operator performance to a certain extent. It is usually used in the debugging and testing phase, and **it is recommended to disable it in the production environment**.
+>By default, this feature is disabled. You can enable logging as needed in the following way.
+>Modify the npu\_lib.cmake file in the cmake directory of the kernel function direct call project, and add the -DASCENDC\_TRACE\_ON compilation option to the ascendc\_compile\_definitions command to enable logging. Example:
+>
+>```text
+>// Enable logging for the operator.
 >ascendc_compile_definitions(ascendc_kernels_${RUN_MODE} PRIVATE
 >    -DASCENDC_TRACE_ON
 >)
@@ -44,7 +45,7 @@ Used to start position logging, generally used together with [TRACE\_STOP](TRACE
 
 ## Prototype
 
-```
+```cpp
 #define TRACE_START(TraceId apid)
 #define TRACE_START(pipe_t pipe, TraceId apid)
 ```
@@ -62,16 +63,16 @@ None
 
 ## Constraints
 
--   TRACE\_START/TRACE\_STOP must be used in conjunction. If no trace point is displayed on the Trace diagram, the two are not paired.
--   Cross-core use is not supported. For example, if TRACE\_START inserts a trace point on the AI Cube, the trace point of TRACE\_STOP must also be on the AI Cube, not on the AI Vector.
--   The macro supports all product models, but the model used in actual calls must be consistent with the models supported by the debugging tool.
--   Logging is supported only in kernel function direct call projects, not in custom operator projects.
+- TRACE\_START/TRACE\_STOP must be used in conjunction. If no trace point is displayed on the Trace diagram, the two are not paired.
+- Cross-core use is not supported. For example, if TRACE\_START inserts a trace point on the AI Cube, the trace point of TRACE\_STOP must also be on the AI Cube, not on the AI Vector.
+- The macro supports all product models, but the model used in actual calls must be consistent with the models supported by the debugging tool.
+- Logging is supported only in kernel function direct call projects, not in custom operator projects.
 
 ## Examples
 
 Insert TRACE\_START/TRACE\_STOP at the position of a specific instruction in the kernel code:
 
-```
+```cpp
 TRACE_START(0x2);
 Add(zLocal, xLocal, yLocal, dataSize);
 TRACE_STOP(0x2);

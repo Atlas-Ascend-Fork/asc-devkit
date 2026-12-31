@@ -1,14 +1,16 @@
 # UnknownShapeFormat (Deprecated)<a name="ZH-CN_TOPIC_0000002078497970"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T11:17:28.271Z pushedAt=2026-11-13T08:46:49.471Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:17:05.318Z pushedAt=2026-12-29T08:12:46.277Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001549347680_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-> [!CAUTION] Caution
->-   This API is deprecated and will be removed in a later version. Do not use it. You do not need to set the format separately for dynamic/static shapes. Use the [Format](Format.md) API to set the format uniformly.
->-   If you use this API and enable the -Werror -Wall compilation options to treat all warnings as errors, a compilation error will be reported. You can eliminate it by adding the -Wno-deprecated compilation option. However, there is a risk of compilation errors after the API is removed in a later version. Therefore, you are advised not to use this API and to use the [Format](Format.md) API to set the format uniformly.
->    Add the compilation option to the cust_optiling and cust_opproto compilation targets in op_host/CMakeLists.txt in the custom operator project directory. The following is an example:
->    ```
+> [!CAUTION] Caution 
+>
+>- This API is deprecated and will be removed in a later version. Do not use it. There is no need to set the format separately for dynamic or static shapes. Use the [Format](Format.md) API to set it uniformly.
+>- If you use this API and enable the -Werror -Wall compilation options to treat all warnings as errors, a compilation error will be reported. In this case, you can add the -Wno-deprecated compilation option to eliminate it. However, there is a risk of compilation errors after the API is removed in a later version. Therefore, do not use this API. Use the [Format](Format.md) API to set it uniformly.
+>    Add the compilation options to the op\_host/CMakeLists.txt, cust\_optiling, and cust\_opproto compilation targets in the custom operator project directory. The following is an example:
+>
+>    ```cmake
 >    target_compile_options(cust_optiling PRIVATE
 >            -Wno-deprecated
 >    )
@@ -18,7 +20,7 @@ Default value of Format when the shape is unknown.
 
 ## Prototype<a name="zh-cn_topic_0000001549347680_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &UnknownShapeFormat(std::vector<ge::Format> formats)
 ```
 
@@ -45,7 +47,7 @@ OpParamDef &UnknownShapeFormat(std::vector<ge::Format> formats)
 
 ## Return Value<a name="zh-cn_topic_0000001549347680_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section25791320141317"></a>
 
-OpDef operator definition. For details about OpDef, see [OpDef](../OpDef/OpDef.md).
+Returns a reference to the current operator parameter definition object (OpParamDef &). For details about OpParamDef, see [OpParamDef](OpParamDef.md).
 
 ## Constraints<a name="zh-cn_topic_0000001549347680_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section19165124931511"></a>
 

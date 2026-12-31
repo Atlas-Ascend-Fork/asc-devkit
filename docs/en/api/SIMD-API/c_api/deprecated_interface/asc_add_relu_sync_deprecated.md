@@ -1,6 +1,6 @@
 # asc_add_relu_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:14:04.996Z pushedAt=2026-11-18T08:20:52.056Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:00:49.705Z pushedAt=2026-12-28T11:33:30.638Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_add_relu_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_fused/asc_add_relu.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_add_relu_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_fused/asc_add_relu.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs element-wise summation, then applies ReLU computation (compares the result with 0 and takes the larger value), and provides the capability to convert the data type of the final result (s162s8, f322f16, f162s8). The calculation formula is as follows:
+Performs element-wise addition, then applies ReLU (comparing the result with 0 and taking the larger value), and provides the function of converting the data type of the final result (s162s8, f322f16, f162s8). The calculation formula is as follows:
 
 $$
 dst_i = relu(src0_i + src1_i)
@@ -55,11 +55,11 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description                                |
+| Parameter | Input/Output | Description |
 |:----------| :-----|:----------------------------------|
-| dst       | Output | Start address of the destination operand (vector).                   |
-| src0, src1 | Input | Start address of the source operand (vector).                        |
-| count     | Input | Number of elements involved in the computation.                        |
+| dst       | Output | Starting address of the destination operand (vector). |
+| src0, src1 | Input | Starting addresses of the source operands (vector). |
+| count     | Input | Number of elements participating in the computation. |
 
 ## Return Value
 
@@ -71,14 +71,14 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst, src0, and src1 must be 32-byte aligned.
+- The starting addresses of dst, src0, and src1 must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-// The data types of the destination operand and source operands are the same.
-// total_length refers to the total length of the data involved in the computation.
+// The data types of the destination operand and the source operand are consistent.
+// total_length refers to the total length of the data participating in the computation.
 constexpr uint64_t total_length = 128;
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];
@@ -87,8 +87,8 @@ asc_add_relu_sync(dst, src0, src1, total_length);
 ```
 
 ```cpp
-// The data types of the destination operand and source operands are different (s162s8).
-// total_length refers to the length of the data involved in the computation.
+// The data types of the destination operand and the source operand are inconsistent (s162s8).
+// total_length refers to the length of the data participating in the computation.
 constexpr uint32_t total_length = 32;
 __ubuf__ int8_t dst[total_length];
 __ubuf__ int16_t src0[total_length];

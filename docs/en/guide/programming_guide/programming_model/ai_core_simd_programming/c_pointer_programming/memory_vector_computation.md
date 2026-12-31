@@ -1,6 +1,6 @@
 # Memory Vector Computation Programming<a name="ZH-CN_TOPIC_0000002600000002"></a>
 
-<!-- md-trans-meta sourceCommit=fea3eb525c3418cb979b51bf12361b10de4163fd translatedAt=2026-11-09T11:05:26.788Z pushedAt=2026-11-19T06:32:19.962Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:06:10.673Z pushedAt=2026-12-29T02:20:27.233Z nl=2 -->
 
 This document describes the Ascend C vector computation development method based on the Unified Buffer (UB). This computation capability, abbreviated as Memory vector computation programming, is the most basic and most widely used vector programming method in Ascend C. [NPU architecture version 2201](../../../language_extension/simd_builtin_keywords.md) natively supports the complete UB direct programming capability. [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) introduces the register computation capability, and Reg vector computation programming is recommended for higher performance.
 
@@ -182,9 +182,9 @@ If repeat_time (number of iterations) is set to 2, the unit executes two iterati
 
 #### Address Stride Configuration
 
-The vector computation unit also supports vector computation with strides, which is configured through `data_block_stride` (the address stride between different DataBlocks within a single iteration) and `repeat_stride` (the address stride of the same DataBlock between adjacent iterations). `data_block_stride` refers to the address stride between different DataBlocks within a single iteration. Its value cannot exceed the UB size limit.
+The vector compute unit also supports vector computation with intervals, which is configured through `data_block_stride` (the address stride between different DataBlocks within a single iteration) and `repeat_stride` (the address stride of the same DataBlock between adjacent iterations). Their values cannot exceed the UB size limit.
 For contiguous computation, `data_block_stride` is set to 1, and the 8 DataBlocks within the same iteration are processed contiguously.
-For non-contiguous computation, `data_block_stride` is greater than 1 (for example, 2), and a gap of one DataBlock appears between different DataBlocks within the same iteration when data is read, as shown in the following figure.
+For non-continuous computation, the value of `data_block_stride` is greater than 1 (for example, 2), and an interval of one DataBlock occurs between different DataBlocks within the same iteration when reading data, as shown in the figure below.
 
 <img src="../../../../figures/db_stride_c.png" alt="data_block_stride example" width="800"/>
 
@@ -325,8 +325,8 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     // ...
     // 1. Step 1: Data transfer in, execution pipeline is PIPE_MTE2
     asc_lock(PIPE_MTE2, mutex_id);
-    asc_copy_gm2ub_align(x_local, x_gm, 1, 48 * sizeof(half), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
-    asc_copy_gm2ub_align(y_local, y_gm, 1, 48 * sizeof(half), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_gm2ub_align(x_local, x_gm, 1, 4096 * sizeof(float), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_gm2ub_align(y_local, y_gm, 1, 4096 * sizeof(float), 0, 0, false, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
     asc_unlock(PIPE_MTE2, mutex_id);
 
     // 2. Step 2: Compute, execution pipeline is PIPE_V
@@ -336,7 +336,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     
     // 3. Step 3: Data transfer out, execution pipeline is PIPE_MTE3
     asc_lock(PIPE_MTE3, mutex_id);
-    asc_copy_ub2gm_align(z_gm, z_local, 1, 48 * sizeof(int8_t), asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
+    asc_copy_ub2gm_align(z_gm, z_local, 1, 4096 * sizeof(float), asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
     asc_unlock(PIPE_MTE3, mutex_id);
 }
 ```

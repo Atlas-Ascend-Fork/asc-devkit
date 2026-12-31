@@ -1,6 +1,6 @@
 # CheckLocalMemoryIA\(ISASI\)<a name="ZH-CN_TOPIC_0000001834740621"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:53:48.165Z pushedAt=2026-11-18T01:25:06.952Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T04:48:45.920Z pushedAt=2026-12-28T11:34:27.311Z nl=2 -->
 
 ## Applicable Products
 
@@ -66,9 +66,9 @@ __aicore__ inline void CheckLocalMemoryIA(const CheckLocalMemoryIAParam& checkPa
 
 - The unit of **startAddr**/**endAddr** is 32B. The check range excludes **startAddr** and includes **endAddr**, that is, (startAddr,endAddr].
 - After each call to this API, a reset is required (set **isEnable** to **false** to reset).
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 This example checks whether the vector write access is within the specified (startAddr, endAddr] range. In this example, the check detects that the vector write is within the specified range, and an error is reported (ACL_ERROR_RT_VECTOR_CORE_EXCEPTION).
 

@@ -1,6 +1,6 @@
 # asc_get_block_num (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:21:53.632Z pushedAt=2026-11-18T03:12:16.516Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:42:27.843Z pushedAt=2026-12-28T11:33:30.717Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,19 +28,19 @@
 
 ## Description
 
-The header file path is: `"c_api/utils/sys_var.h"`.
+The header file path is `"c_api/utils/sys_var.h"`.
 
-**This API is deprecated. Use the [built-in variable block_num](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) instead.**
+**This API is deprecated. Use the [built-in variable block_num](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) as a replacement.**
 
-Obtains the number of cores configured for the current task, which is used for multi-core logic control within the code. It is recommended to directly use the built-in variable `block_num` in the code:
+Obtains the number of cores configured for the current task, which is used for multi-core logic control within the code. It is recommended to use the built-in variable `block_num` directly in the code:
 
 ```cpp
-uint32_t blockLength = C_API_TOTAL_LENGTH / block_num;  // Replace asc_get_block_num().
+uint32_t blockLength = C_API_TOTAL_LENGTH / block_num;  // Replacement for asc_get_block_num()
 ```
 
-### Migration Instructions
+### Migration Notes
 
-The value of the built-in variable `block_num` is the number of cores configured for the current task, which is consistent with the return value of the original API. You can use it directly as a replacement. Before use, refer to [Built-in Variable Description](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) to confirm the applicable scenarios.
+The value of the built-in variable `block_num` is the number of cores configured for the current task, which is consistent with the return value of the original API. Use it directly as a replacement. Before use, refer to [Built-in Variable Description](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#built-in-variables) to confirm the applicable scenarios.
 
 ## Prototype
 
@@ -67,5 +67,5 @@ None
 ## Examples
 
 ```cpp
-uint32_t blockLength = C_API_TOTAL_LENGTH / block_num;  // Obtain the number of cores configured for the current task, replacing asc_get_block_num().
+uint32_t blockLength = C_API_TOTAL_LENGTH / block_num;  // Obtain the number of cores configured for the current task, replacing asc_get_block_num()
 ```

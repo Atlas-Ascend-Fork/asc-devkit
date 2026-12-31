@@ -1,6 +1,6 @@
 # QuietNaN
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:35:54.578Z pushedAt=2026-11-18T01:25:31.201Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0a0dba034148f8686f1da6e84546ead22677ad13 translatedAt=2026-12-09T06:53:35.556Z pushedAt=2026-12-28T11:34:27.513Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,7 +41,7 @@ Returns the [quiet NaN value](../../data_structures/builtin_data_types.md) of th
     constexpr __aicore__ static inline T QuietNaN()
     ```
 
-- Vector API, which assigns the quiet NaN value to the first count elements of dst:
+- Vector API, which sets the first count elements of dst to quiet NaN values:
 
     ```cpp
     __aicore__ static inline void QuietNaN(const LocalTensor<T>& dst, uint32_t count)
@@ -53,7 +53,7 @@ Returns the [quiet NaN value](../../data_structures/builtin_data_types.md) of th
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination operand.<br><br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br><br>The start address of LocalTensor must be 32-byte aligned. |
+| dst | Output | Destination operand.<br><br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition values: VECIN/VECCALC/VECOUT.<br><br>The start address of LocalTensor must be 32-byte aligned. |
 | count | Input | Number of input data elements. |
 
 ## Data Type
@@ -80,7 +80,7 @@ The vector API has no return value.
 
 The scalar API has no constraints. The vector API uses [duplicate](../../memory_vector_compute/data_padding/Duplicate.md) to fill the first count elements with quiet NaN values. For details, see the constraints of the duplicate data padding API under Memory vector computation.
 
-## Example
+## Examples
 
 - Scalar API:
 

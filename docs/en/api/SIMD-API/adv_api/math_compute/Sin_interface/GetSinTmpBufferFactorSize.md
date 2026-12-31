@@ -1,6 +1,6 @@
 # GetSinTmpBufferFactorSize
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T11:18:16.878Z pushedAt=2026-11-18T08:54:29.644Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:25:28.144Z pushedAt=2026-12-28T11:34:27.162Z nl=2 -->
 
 ## Description
 
@@ -8,11 +8,11 @@ This API is used to obtain maxLiveNodeCount and extraBuf. Given a fixed space si
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the Sin API. You reserve a space of currBuff size for it, and use the GetSinTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf. The maximum number of elements that can be computed in a single pass can then be derived as follows:
+- The operator implementation needs to call the Sin API. You reserve a space of currBuff size for it, and use the GetSinTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf. The maximum number of elements that can be computed in a single pass can then be derived as follows:
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-level APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
+- The operator implementation needs to call two kernel function-side APIs **KernelIntf1** and **KernelIntf2**. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two **GetXxxTmpBufferFactorSize** APIs (where Xxx is the two advanced APIs to be called) and the current temporary space, the maximum number of elements **currentShapeSize** that can be computed at a time is derived as follows:
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
 
@@ -24,11 +24,11 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetSinTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
-```
+```cpp
 void GetSinTmpBufferFactorSize(const SinConfig& config, const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -55,7 +55,7 @@ When the currentShapeSize  \* typeSize derived from maxLiveNodeCount and extraBu
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;
 AscendC::GetSinTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuf);

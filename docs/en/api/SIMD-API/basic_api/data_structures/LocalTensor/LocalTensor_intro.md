@@ -1,8 +1,8 @@
-# LocalTensor Introduction<a name="ZH-CN_TOPIC_0000002364805793"></a>
+# LocalTensor Overview<a name="ZH-CN_TOPIC_0000002364805793"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T05:33:45.256Z pushedAt=2026-11-18T01:25:06.918Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:27:07.175Z pushedAt=2026-12-29T08:12:45.963Z nl=2 -->
 
-**LocalTensor** represents the data in the L1/L0A/L0B/L0C buffers and the **Unified Buffer** (**UB**) within the Local Memory (internal storage) of the AI Core.
+LocalTensor represents the data in the L1/L0A/L0B/L0C Buffer and Unified Buffer (UB) within the Local Memory (internal storage) of the AI Core.
 
 ## Header File to Include<a name="zh-cn_topic_0000002213064918_section78885814919"></a>
 
@@ -48,7 +48,7 @@ public:
         "Please do not use it!")]]
     __aicore__ inline void SetAddrWithOffset(LocalTensor<T1> &src, uint32_t offset);
 #endif
-    __aicore__ inline LocalTensor<T>(AscendC::TPosition pos, uint32_t addr, uint32_t tieSize);
+    __aicore__ inline LocalTensor<T>(AscendC::TPosition pos, uint32_t addr, uint32_t tileSize);
     __aicore__ inline int32_t GetPosition() const;
     __aicore__ inline void SetSize(const uint32_t size);
     __aicore__ inline uint32_t GetSize() const;
@@ -67,7 +67,7 @@ public:
 
 ## Template Parameters<a name="section116801320102618"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table13588175515344"></a>
 <table><thead align="left"><tr id="row1160915519346"><th class="cellrowborder" valign="top" width="21.8%" id="mcps1.2.3.1.1"><p id="p9609105553412"><a name="p9609105553412"></a><a name="p9609105553412"></a>Parameter</p>
@@ -78,8 +78,8 @@ public:
 </thead>
 <tbody><tr id="row1545073919457"><td class="cellrowborder" valign="top" width="21.8%" headers="mcps1.2.3.1.1 "><p id="p1745103924512"><a name="p1745103924512"></a><a name="p1745103924512"></a>T</p>
 </td>
-<td class="cellrowborder" valign="top" width="78.2%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001441184464_p1742518920145"><a name="zh-cn_topic_0000001441184464_p1742518920145"></a><a name="zh-cn_topic_0000001441184464_p1742518920145"></a>Type T can be a basic data type or a <a href="../../aux_data_structures/TensorTrait/TensorTrait.md">TensorTrait</a> type, but it must comply with the data type support of this LocalTensor API.</p>
-<p id="p2740141254519"><a name="p2740141254519"></a><a name="p2740141254519"></a>In particular, for constructors that return a Tensor object based on a specified logical position/address/length, type T supports only basic data types.</p>
+<td class="cellrowborder" valign="top" width="78.2%" headers="mcps1.2.3.1.2 "><p id="zh-cn_topic_0000001441184464_p1742518920145"><a name="zh-cn_topic_0000001441184464_p1742518920145"></a><a name="zh-cn_topic_0000001441184464_p1742518920145"></a>Type T can be a basic data type or a <a href="../../aux_data_structures/TensorTrait/TensorTrait.md">TensorTrait</a> type, subject to the data type support of this LocalTensor API.</p>
+<p id="p2740141254519"><a name="p2740141254519"></a><a name="p2740141254519"></a>In particular, for the constructor that returns a Tensor object based on the specified logical position/address/length, type T supports only basic data types.</p>
 </td>
 </tr>
 </tbody>

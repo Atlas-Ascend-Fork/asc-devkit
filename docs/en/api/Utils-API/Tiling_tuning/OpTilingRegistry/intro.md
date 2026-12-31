@@ -6,20 +6,19 @@ The OpTilingRegistry class belongs to the context\_ascendc namespace. It is main
 
 ## Required Header Files and Library Files<a name="section78885814919"></a>
 
--   Required Header File
+- Required Header File
 
-    ```
+    ```cpp
     #include "tiling/context/context_builder.h"
     ```
 
--   Library files to be linked: libtiling\_api.a.
+- Library files to be linked: libtiling\_api.a.
 
 ## Public Member Functions<a name="section1173524710"></a>
 
-```
+```text
 [OpTilingRegistry](constructor_and_destructor.md)()
 [~OpTilingRegistry](constructor_and_destructor.md)()
 TilingFunc [GetTilingFunc](GetTilingFunc.md)(const char *opType) const
 bool [LoadTilingLibrary](LoadTilingLibrary.md)(const char *tilingSoPath) const
 ```
-

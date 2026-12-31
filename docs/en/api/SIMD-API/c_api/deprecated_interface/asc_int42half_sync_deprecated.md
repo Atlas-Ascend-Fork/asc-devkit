@@ -1,6 +1,6 @@
 # asc_int42half_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:52:48.086Z pushedAt=2026-11-18T03:12:16.565Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:55:16.702Z pushedAt=2026-12-28T11:33:30.736Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_int42half_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_convert/asc_int42half.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_int42half_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_int42half.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts int4_t data to the half type.
 
@@ -48,8 +48,8 @@ Converts int4_t data to the half type.
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | count | Input | Number of elements involved in the computation. |
 
 ## Return Value
@@ -62,9 +62,9 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- When src is int4b_t, the count of the first n data computation interfaces and the synchronous computation interface must be an even number.
+- When src is int4b_t, the count of the first n data computation APIs and the synchronous computation API must be an even number.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # PhiloxRandom
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:38:36.432Z pushedAt=2026-11-18T11:07:26.923Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:43:20.987Z pushedAt=2026-12-28T11:34:27.194Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,20 +29,20 @@
 
 Generates a specified number of random numbers based on the Philox random number generation algorithm, given a random seed.
 
-The core of the Philox random number generation algorithm is a counter-based pseudo-random number generation algorithm. It takes a 128-bit counter C and two 32-bit keys (k0 and k1) as input and outputs four 32-bit integers.
+The core algorithm of Philox random number generation is a counter-based pseudorandom number generation algorithm. It takes a 128-bit counter C and two 32-bit keys (k0 and k1) as input, and outputs four 32-bit integers.
 
 ## Prototype
 
--   Continuous mode
+- Continuous mode
 
-    ```
+    ```cpp
     template <uint16_t Rounds = 7, typename T>
     __aicore__ inline void PhiloxRandom(const LocalTensor<T>& dstLocal, const PhiloxKey& philoxKey, const PhiloxCounter& philoxCounter, uint16_t count)
     ```
 
--   Stride mode
+- Stride mode
 
-    ```
+    ```cpp
     template <uint16_t Rounds = 7, typename T>
     __aicore__ inline void PhiloxRandom(const LocalTensor<T>& dstLocal, const PhiloxKey& philoxKey, const PhiloxCounter& philoxCounter, const PhiloxRandomParams& params)
     ```
@@ -62,11 +62,11 @@ The core of the Philox random number generation algorithm is a counter-based pse
 | --- | --- | --- |
 | dstLocal | Output | Destination operand.<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>The start address of the LocalTensor must be 32-byte aligned. |
 | philoxKey | Input | Random seed. Two 32-bit keys, defined as follows:<br>using PhiloxKey = uint32_t[2]; |
-| philoxCounter | Input | Random seed. A 128-bit counter C (consisting of four 32-bit values), defined as follows:<br>using PhiloxCounter = uint32_t[4]; |
+| philoxCounter | Input | Random number seed. A 128-bit counter C (consisting of four 32-bit values), defined as follows: <br>using PhiloxCounter = uint32_t[4]; |
 | count | Input | Number of elements to generate in the destination operand. |
 | params | Input | Parameter information required for stride mode computation. The type is PhiloxRandomParams, defined in the following code. The parameters are described as follows:<br>stride: interval between elements of two rows.<br>row: number of rows to generate.<br>column: number of elements in each generated row.<br>Note:<br>row * column must be greater than 0 and not greater than the size of the LocalTensor.<br>column % 4 == 0, stride % 4 == 0, and stride >= column. |
 
-```
+```cpp
 struct PhiloxRandomParams {
     uint32_t stride;
     uint32_t row;
@@ -79,8 +79,8 @@ struct PhiloxRandomParams {
 
 The preceding figure is a diagram of random number generation.
 
--   In continuous mode, use philoxCounter=\{0, 0, 0, 0\} with count=32 to generate 32 random numbers.
--   In stride mode, you can generate data in two passes by column, calling the API twice. The first call uses philoxCounter=\{0, 0, 0, 0\}, with stride=8, row=4, and column=4; the second call uses philoxCounter=\{1, 0, 0, 0\} (each auto-increment of counter C generates a 128-bit random number), with stride=8, row=4, and column=4.
+- In continuous mode, use philoxCounter=\{0, 0, 0, 0\} with count=32 to generate 32 random numbers.
+- In stride mode, generation can be performed in two column-wise passes by calling the API twice. The first call uses parameters philoxCounter=\{0, 0, 0, 0\}, with stride=8, row=4, and column=4; the second call uses parameters philoxCounter=\{1, 0, 0, 0\} (each increment of counter C generates 128 bits of random numbers), with stride=8, row=4, and column=4.
 
 ## Return Value
 
@@ -94,7 +94,7 @@ None
 
 For the complete operator example, see [PhiloxRandom Examples](../../../../../../examples/01_simd_cpp_api/04_advanced_api/09_random/philoxrandom).
 
-```
+```cpp
 // dstLocal: Tensor that stores the computation result.
 // philoxKey={0,0}, philoxCounter={0,0,0,0}
 
@@ -106,6 +106,6 @@ PhiloxRandom<10>(dstLocal, philoxKey, philoxCounter, 1024);
 
 The result is as follows:
 
-```
+```text
 [0.31179297 0.8263413  0.6849456 ... 0.10521233 0.29894042 0.96700084]
 ```

@@ -1,6 +1,6 @@
 # asc_int162uint32 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:44:33.729Z pushedAt=2026-11-18T03:12:16.548Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:51:00.107Z pushedAt=2026-12-28T11:33:30.732Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,20 +28,20 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface that controls the destination operand write position through the interface suffix (including only the three parameters: source operand, destination operand, and mask register) is deprecated. Use the explicit position parameter overload of [asc_int162uint32](../reg_compute/reg_convert/asc_int162uint32.md) instead.**
+**The prototype of this API, which controls the source operand read position through the API suffix (including only the three parameters: source operand, destination operand, and mask register), is deprecated. Use the explicit position parameter overload of [asc_int162uint32](../reg_compute/reg_convert/asc_int162uint32.md) instead.**
 
-Converts the int16_t elements in src to uint32_t type and writes the results to dst. The conversion process converts 16-bit signed integers to 32-bit unsigned integers.
+Converts the int16_t elements in src to uint32_t and writes the results to dst. The conversion process converts 16-bit signed integers to 32-bit unsigned integers.
 
-Because the bit-width ratio of the source operand to the destination operand type is 1:2, when reading data, one VL-sized data block must be divided into two parts. Depending on the interface, select the input data at odd-indexed positions or even-indexed positions.
+Because the bit-width ratio between the source operand and the destination operand type is 1:2, the data of one VL size is divided into two parts when reading data. Depending on the API, the input data elements at odd index positions or even index positions are selected.
 
 ## Prototype
 
 ```cpp
-// Take the even-indexed elements of src (indexes 0, 2, 4, ...) for conversion. mask is grouped in units of 2 bits, and only when the LSB within a group is 1 is the int16_t element at the corresponding position selected.
+// Select the even-index elements of src (indexes 0, 2, 4, ...) for conversion. The mask is grouped every 2 bits, and the int16_t element at the corresponding position is selected only when the LSB within the group is 1.
 __simd_callee__ inline void asc_int162uint32(vector_uint32_t& dst, vector_int16_t src, vector_bool mask)
-// Take the odd-indexed elements of src (indexes 1, 3, 5, ...) for conversion. mask is grouped in units of 2 bits, and only when the LSB within a group is 1 is the int16_t element at the corresponding position selected.
+// Select the odd-index elements of src (indexes 1, 3, 5, ...) for conversion. The mask is grouped every 2 bits, and the int16_t element at the corresponding position is selected only when the LSB within the group is 1.
 __simd_callee__ inline void asc_int162uint32_v2(vector_uint32_t& dst, vector_int16_t src, vector_bool mask)
 ```
 
@@ -53,9 +53,9 @@ __simd_callee__ inline void asc_int162uint32_v2(vector_uint32_t& dst, vector_int
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in calculation during the computation process. Elements at positions with a value of 1 participate in calculation, and elements at positions with a value of 0 do not participate in calculation. Elements of src that are not selected by the mask are set to zero in the output. |
 
-For detailed descriptions of vector data registers and mask registers, see [reg data type definitions](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -63,7 +63,7 @@ None
 
 ## Constraints
 
-mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
+The mask controls whether the source operand participates in calculation. Elements of the source operand that do not participate in calculation are set to zero at the corresponding positions in the output.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # asc_copy_l12l0b_sparse
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:57:32.954Z pushedAt=2026-11-18T08:15:34.284Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:18:02.753Z pushedAt=2026-12-28T11:33:30.564Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Used to move a 512B dense weight cube stored in the L1 Buffer to the L0B Buffer, while reading a 128B index cube for sparsification of the dense cube.
+Moves a dense weight cube of 512B stored in the L1 Buffer to the L0B Buffer, and simultaneously reads an index cube of 128B to sparsify the dense cube.
 
-The index cube is arranged in reverse order within an int8_t address. For example, the index cube 1 2 0 1 0 2 1 0 is arranged in the address as 1 0 2 1 0 1 2 0, where 1 0 2 1 (corresponding to the first four bits 1 2 0 1 of the index cube) is combined into one int8_t value, and 0 1 2 0 (corresponding to the last four bits 0 2 1 0 of the index cube) is combined into one int8_t value.
+The index cube is laid out in reverse order within an int8_t address. For example, for the index cube 1 2 0 1 0 2 1 0, the layout in the address is 1 0 2 1 0 1 2 0, where 1 0 2 1 (corresponding to the first four digits 1 2 0 1 of the index cube) is combined into one int8_t data, and 0 1 2 0 (corresponding to the last four digits 0 2 1 0 of the index cube) is combined into another int8_t data.
 
-For the data layout before moving, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md); for address alignment and move granularity requirements, see [Cube Computation Input Move Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this API.
+For the data layout before the move, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and move granularity requirements, see [Cube Compute Input Move Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this API.
 
-For how the compressed weight and the index cube work together, see [Auxiliary Cube Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md); for the subsequent sparse cube multiply-add, see [asc_mmad_sparse](../../cube_compute/mmad_compute/asc_mmad_sparse.md).
+For how the compressed weight and the index cube work together, see [Auxiliary Cube Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md). For the subsequent sparse cube multiply-accumulate, see [asc_mmad_sparse](../../cube_compute/mmad_compute/asc_mmad_sparse.md).
 
 ## Prototype
 
@@ -55,8 +55,8 @@ For how the compressed weight and the index cube work together, see [Auxiliary C
 | dst | Output | Start address of the destination operand in the L0B Buffer. |
 | src | Input | Start address of the source operand in the L1 Buffer. |
 | index | Input | Start address of the index cube in the L1 Buffer. |
-| start_index | Input | Fractal cube ID, indicating that the move start position is the Nth fractal in the source operand (0 is the first fractal cube in the source operand). Value range: [0, 65535]. Unit: 512B. |
-| repeat | Input | Number of iterations, where each iteration can process 512B of data. Value range: [1, 255]. |
+| start_index | Input | Fractal cube ID, indicating the move start position as the ordinal number of the fractal in the source operand (0 indicates the first fractal cube in the source operand). Value range: [0, 65535]. Unit: 512B. |
+| repeat | Input | Number of iterations, where each iteration processes 512B of data. Value range: [1, 255]. |
 
 ## Return Value
 
@@ -70,7 +70,7 @@ PIPE_MTE1
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- If repeat is 0, no operation is performed.
+- When repeat is 0, no operation is performed.
 - start_index cannot be less than 0.
 - Transposition is not supported.
 

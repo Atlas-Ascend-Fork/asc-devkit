@@ -1,11 +1,11 @@
 # aclrtcGetBinDataSize<a name="ZH-CN_TOPIC_0000002466837745"></a>
 
-<!-- md-trans-meta sourceCommit=13f1af5a09ac01160909f73c31bb7f8d23f4ec30 translatedAt=2026-11-13T10:15:53.043Z pushedAt=2026-11-16T07:07:41.732Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:18:49.904Z pushedAt=2026-12-29T08:12:46.284Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id3 -->
-- Ascend 950PR&950DT product: Supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id3 -->
 <!-- npu="A3" id4 -->
 - Atlas A3 products: Supported
@@ -26,7 +26,6 @@
 - Atlas training products: Not supported
 <!-- end id9 -->
 
-
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/RTC/aclrtcGetBinDataSize_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -35,7 +34,7 @@ Obtains the size of the compiled binary data. It is used to allocate memory of t
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 aclError aclrtcGetBinDataSize(aclrtcProg prog, size_t *binDataSizeRet)
 ```
 
@@ -79,7 +78,7 @@ None
 
 ## Examples<a name="section837496171220"></a>
 
-```
+```cpp
 aclrtcProg prog;
 size_t binDataSizeRet = 0;
 aclError result = aclrtcGetBinDataSize(prog, &binDataSizeRet);

@@ -1,6 +1,6 @@
 # sincospif
 
-<!-- md-trans-meta sourceCommit=6e11244b08ff98f28bdfed28700f33faca049b68 translatedAt=2026-10-27T03:20:55.991Z pushedAt=2026-10-27T09:21:55.656Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f03f9d015a5c92310c569a94cf6284046c59b8cf translatedAt=2026-12-09T03:09:18.672Z pushedAt=2026-12-28T11:35:01.099Z nl=2 -->
 
 ## Applicable Products
 
@@ -49,14 +49,16 @@ inline void sincospif(float x, float *s, float *c)
 | s | Output | Address in UB, Global Memory, or stack space for storing the sine value of the input data multiplied by π. |
 | c | Output | Address in UB, Global Memory, or stack space for storing the cosine value of the input data multiplied by π. |
 
-## Return Value
-
 - When the input x is a finite value and Abs\(x\)\>=2^24, the output parameter s is 0.0 and the output parameter c is 1.0.
 - When the input x is an integer and Abs\(x\)\<2^24, the output parameter s is 0.0.
 - When the input x is an integer and Abs\(x\)\<2^24, if x is even, the output parameter c returns 1.0; if x is odd, the output parameter c returns -1.0.
 - When the input x = n + 0.5, the output parameter s returns 1.0 if n is even, and returns -1.0 if n is odd.
 - When the input x = n + 0.5, the output parameter c returns 0.0.
 - When the input x is inf, -inf, or nan, both output parameters s and c return nan.
+
+## Return Value
+
+None
 
 ## Constraints
 
@@ -101,7 +103,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 sin_result: 0.7071068, 0.7071068, -0.7071069, -0.7071065
 cos_result: 0.7071068, -0.7071068, -0.7071066, 0.707107

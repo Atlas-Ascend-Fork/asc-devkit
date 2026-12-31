@@ -1,6 +1,6 @@
-# DataCopy (GMToL1 High-Dimensional Splitting Data Copy)<a id="ZH-CN_TOPIC_0000002538231128"></a>
+# DataCopy (GMToL1 High-Dimensional Sharding Data Movement)<a id="ZH-CN_TOPIC_0000002538231128"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T02:59:51.932Z pushedAt=2026-11-18T01:25:06.687Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T04:10:24.462Z pushedAt=2026-12-28T11:34:27.249Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002566658905_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002566658905_section106841136114319"></a>
@@ -39,7 +33,11 @@ The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
 This API mainly moves the matrix from Global Memory to L1 Buffer (TPosition is A1/B1), and the format and content remain unchanged during data movement.
 
-High-dimensional slicing means that non-continuous movement can be implemented by configuring movement parameters such as the number of data blocks, the length of a single data block, and the address offset.
+<!-- npu="950" id23 -->
+For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id23 -->
+
+High-dimensional sharding means that non-continuous movement can be implemented by configuring movement parameters such as the number of data blocks, the length of a single data block, and the address offset.
 
 ## Prototype<a id="zh-cn_topic_0000002566658905_section82039854412"></a>
 
@@ -100,14 +98,6 @@ For the AI Core of Atlas inference products, the supported data types are: int8_
 <!-- npu="910" id14 -->
 For Atlas training products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
 <!-- end id14 -->
-
-<!-- npu="x90" id15 -->
-For Kirin X90 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-For Kirin 9030 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
-<!-- end id16 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split_res.md#id2 -->
 
@@ -182,7 +172,7 @@ Take the half data type as an example. The shape of the source operand is 1 * 11
 
 ![](../../../../figures/discontinuous_data_copy_diagram.png)
 
-## Example<a id="zh-cn_topic_0000002566658905_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002566658905_section088124295117"></a>
 
 The continuous copy uses the scenario shown in [Figure 1 Continuous copy diagram](#zh-cn_topic_0000002566658905_fig769164701717) as an example:
 

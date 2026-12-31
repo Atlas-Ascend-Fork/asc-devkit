@@ -1,6 +1,6 @@
 # SIMD and SIMT Hybrid Operator Performance Optimization Overview
 
-<!-- md-trans-meta sourceCommit=454debe879aaeb4ed401ecbc8ef7478283d74eca translatedAt=2026-11-09T10:40:34.098Z pushedAt=2026-11-19T06:32:19.819Z nl=2 -->
+<!-- md-trans-meta sourceCommit=00d842ce2489a7d48f7297b3effa1165c09786c4 translatedAt=2026-12-28T12:20:32.604Z pushedAt=2026-12-29T02:20:27.173Z nl=2 -->
 
 SIMD and SIMT mixed programming on the AI Core combines the multi-data parallel computing capability of SIMD with the discrete memory access and complex branch handling capability of SIMT. It allows SIMD and SIMT execution logic to be flexibly organized within the same operator using the Vector Function (VF) as the basic scheduling unit. SIMD programming is suitable for processing continuous and regular vector or cube computations, while SIMT programming is suitable for processing irregular logic such as branch judgment, index mapping, and discrete memory access. Using both programming approaches in a program can balance high hardware throughput and programming flexibility.
 
@@ -16,7 +16,7 @@ The core of performance analysis is to first establish a theoretical baseline, a
 
 2. Actual data measurement
 
-   Actual data measurement is used to observe the GM access behavior during operator execution and the proportion of SIMT VF in the AIV core execution time. You can use the msOpProf tool in [Operator Development Tools](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md) to collect performance data:
+   Actual data measurement is used to observe the GM access of the operator at runtime and the proportion of SIMT VF in the AIV core execution time. The msOpProf tool in the [Operator Development Tool](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/en/user_guide/msopprof_user_guide.md) can be used to collect performance data:
    - View the overall GM read/write bandwidth and read/write data volume of the AIV core through `Memory.csv`. The related performance data fields are: `aiv_main_mem_read_bw`, `aiv_main_mem_write_bw`, `read_main_memory_datas`, `write_main_memory_datas`.
    - View the execution time of the operator on the AIV core and the cycle ratio of SIMT VF instructions through `ArithmeticUtilization.csv`. The related performance data fields are: `aiv_time`, `aiv_vec_simt_vf_ratio`.
 
@@ -42,7 +42,7 @@ After completing the theoretical performance evaluation and actual data measurem
 
 - Memory access optimization
 
-  Memory access optimization is the highest-priority optimization direction. In hybrid programming, SIMT VF is often used to handle irregular logic such as scattered memory access and index mapping. The purpose of memory access optimization is to use access coalescing in SIMT VF to reduce invalid GM access and improve effective bandwidth and data reuse.
+  Memory access optimization is the highest-priority optimization direction. In hybrid programming, SIMT VF is often used to handle irregular logic such as scattered memory access and index mapping. The purpose of memory access optimization is to use access merging in SIMT VF to reduce invalid GM access and improve effective bandwidth and data reuse.
 
   In SIMT programming, if the GM access requests from threads in the same warp fall within the same region (sector), they can be coalesced into a single memory request. Scattered access causes access requests to be distributed across multiple sectors, resulting in low memory access efficiency. During optimization, you should first adjust the mapping between threads and data so that threads in the same warp access GM addresses that are as close or contiguous as possible, thereby improving the effective bandwidth utilization. For scattered data scenarios in SIMT VF where contiguous GM access is difficult, you can first use the MTE transfer API to move the relevant data from GM to the Unified Buffer (UB) cache, and then access the UB data in SIMT VF to reduce the overhead of scattered GM access and improve bandwidth utilization. During analysis, you should also pay attention to the change in the amount of read data caused by Data Cache hits, and whether UB access introduces new conflicts.
 
@@ -73,7 +73,6 @@ Table 2 Overview table of memory access optimization suggestions
 | [Using Unified Buffer to Improve Memory Access Efficiency](./memory_access/ub_memory_access.md) | [simd_simt_high_performance](../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_high_performance) |
 | [Memory Access Merging](../simt_operator_optimization/memory_access/memory_access_merge.md) | [simd_simt_matrix_transpose](../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_matrix_transpose) |
 | [Avoiding UB Bank Conflicts](../simt_operator_optimization/memory_access/avoid_ub_bank_conflict_simt.md) | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
-| [DCache Access Optimization](../simt_operator_optimization/memory_access/dcache_access.md) | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |
 | [Using Short Vector Types to Improve Efficiency](../simt_operator_optimization/memory_access/short_vector_efficiency.md) | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [Improving Transfer Efficiency Through Type Alignment](../simt_operator_optimization/memory_access/type_alignment_transfer.md) | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
 

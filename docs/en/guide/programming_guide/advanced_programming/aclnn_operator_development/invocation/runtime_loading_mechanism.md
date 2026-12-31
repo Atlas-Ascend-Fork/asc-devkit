@@ -1,6 +1,6 @@
 # Runtime Loading Mechanism
 
-<!-- md-trans-meta sourceCommit=fbd15d5df1f452aabb0f40f2b83dd25017ebaa8f translatedAt=2026-11-09T10:48:25.509Z pushedAt=2026-11-19T06:32:19.871Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:34:23.770Z pushedAt=2026-12-29T02:20:27.188Z nl=2 -->
 
 This document is supplementary content that describes how the compilation artifacts are loaded and executed after kernel function development is complete, and how design decisions made during the development phase affect runtime behavior. From the perspective of a kernel function developer, this document outlines the basic model of runtime calls and the impact of code writing style on runtime behavior.
 
@@ -17,12 +17,14 @@ aclnnXxxGetWorkspaceSize(input0, input1, output, &workspaceSize, &executor);
 ```
 
 This stage mainly completes pre-execution preparation on the host side:
+
 1. Based on information such as OpType, SoC, input/output dtype/format/shape, and attributes, it first attempts to match the aclnn parameter cache. On a cache hit, the saved binary and Tiling execution information are reused, skipping subsequent binary matching and TilingFunc calls.
 2. On a cache miss, it matches the available kernel function binary based on the operator registration information and current parameters, or calls the TilingFunc registered by the operator to compute the TilingData, TilingKey, and BlockDim corresponding to the current input.
 3. Based on the matched binary configuration and TilingKey, it determines the kernel function entry for this execution.
 4. It returns workspaceSize (the size of Device memory to be allocated) and the executor (which carries the scheduling context).
 
 Time-consuming operations that may be triggered in this stage:
+
 - **TilingFunc call**: Executes a Host-side C++ function.
 - **Binary lookup**: Searches for the .o file in the file system, involving file I/O.
 
@@ -66,9 +68,11 @@ An operator supports two mutually exclusive branch strategies: [numeric TilingKe
 
 **Development phase recommendation**: Use fewer branches or use selective compilation options to compile only the branch currently being verified, accelerating iteration. **Production deployment**: Ensure that the published binary configuration covers the dtype/format, attributes, TilingKey, or template parameter combinations that will actually be called.
 
-#### ASCEND_SOC_SERIES/ASCEND_COMPUTE_UNIT Scope
+#### ASCEND_SOC_SERIES Scope
 
-The offline compilation artifact must contain the kernel function binary corresponding to the chip model currently running. During the development phase, if you only verify a single chip, you can narrow down `ASCEND_SOC_SERIES` or `ASCEND_COMPUTE_UNIT`; the two cannot be configured at the same time. When cross-chip deployment is required, configure multiple series or models according to the target environment. The input of `ASCEND_SOC_SERIES` is case-insensitive; the artifact directory and runtime lookup rules remain unchanged. If the offline compilation artifact does not contain the kernel function binary of the currently running chip, the runtime will fail.
+The offline compilation artifact must include the kernel binary corresponding to the chip model currently running. If only a single chip is being verified during development, `ASCEND_SOC_SERIES` can be narrowed down; when cross-chip deployment is required, configure multiple series according to the target environment. The input of `ASCEND_SOC_SERIES` is case-insensitive; the artifact directory and runtime lookup rules remain unchanged. If the offline compilation artifact does not include the kernel binary for the chip model currently running, it will fail at runtime.
+
+**Note on existing projects**: The same applies to existing projects that use `ASCEND_COMPUTE_UNIT` — simply narrow down that variable. The two cannot be configured at the same time.
 
 ### Coding Patterns That Affect Host-Side Runtime Overhead
 

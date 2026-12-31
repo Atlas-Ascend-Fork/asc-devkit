@@ -1,6 +1,6 @@
 # Enabling Cube-Only Mode for the Matmul Advanced API<a name="ZH-CN_TOPIC_0000002326915590"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:26:33.602Z pushedAt=2026-11-19T06:32:19.714Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:40:35.291Z pushedAt=2026-12-28T11:32:46.794Z nl=2 -->
 
 ## Case Introduction<a name="section1698917333"></a>
 
@@ -9,7 +9,7 @@ This case demonstrates the effect of enabling the cube-only mode of the Matmul a
 **Figure 1**  Process diagram of Matmul in the default MIX mode<a name="fig0672118378"></a>  
 ![](../../../figures/mix_matmul.png "Process diagram of Matmul in the default MIX mode")
 
--   Scenarios for enabling the cube-only mode
+- Scenarios for enabling the cube-only mode
 
     Non-fusion operators, that is, scenarios involving only cube computation. In other words, compared with the MIX mode (which includes cube computation and vector computation), these scenarios involve no vector computation. The operator specifications in this case are as follows:
 
@@ -50,13 +50,13 @@ The AI processor used in this case has 24 cores in total, each containing one AI
 
 The tiling parameters are as follows:
 
--   Original shape: M=128, N=30720, K=64.
--   Single-core shape:
-    -   MIX scenario: split across 48 AIV cores, with singleCoreM=128, singleCoreN=640, and singleCoreK=64.
-    -   Cube-only scenario: split across 24 AIC cores, with singleCoreM=128, singleCoreN=1280, and singleCoreK=64.
+- Original shape: M=128, N=30720, K=64.
+- Single-core shape:
+  - MIX scenario: split across 48 AIV cores, with singleCoreM=128, singleCoreN=640, and singleCoreK=64.
+  - Cube-only scenario: split across 24 AIC cores, with singleCoreM=128, singleCoreN=1280, and singleCoreK=64.
 
--   Base block shape: baseM=128, baseN=256, baseK=64.
--   L1-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
+- Base block shape: baseM=128, baseN=256, baseK=64.
+- L1-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
 
 ## Obtaining Performance Data<a name="section1910315281533"></a>
 
@@ -64,23 +64,23 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section145803332032"></a>
 
--   The following shows the profiling data before optimization. As shown by the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 17.85 us. As shown by the **aic\_scalar\_time** data in column G, the average scalar time is 15.02 us, indicating that the performance bottleneck lies in the scalar pipeline.
+- The following shows the profiling data before optimization. As shown by the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 17.85 us. As shown by the **aic\_scalar\_time** data in column G, the average scalar time is 15.02 us, indicating that the performance bottleneck lies in the scalar pipeline.
 
     ![](../../../figures/image_0000002411013306.png)
 
--   The following shows the pipeline diagram before optimization. Because the default mode is MIX, each Matmul computation involves the message communication framework processing messages, which makes the scalar pipeline heavy and incurs significant performance overhead, as highlighted in the red box in the following figure.
+- The following shows the pipeline diagram before optimization. Because the default mode is MIX, each Matmul computation involves the message communication framework processing messages, which makes the scalar pipeline heavy and incurs significant performance overhead, as highlighted in the red box in the following figure.
 
     ![](../../../figures/image_0000002390760922.png)
 
 ## Designing an Optimization Solution<a name="section81265422311"></a>
 
-In the default MIX mode, the user initiates a message on the AIV side, and after the message is relayed through the message communication framework, the Matmul computation is executed on the AIC side. Based on this process, when the user uses the Matmul advanced API to write operator code, the [REGIST\_MATMUL\_OBJ](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md) macro can be used without distinguishing between AIV and AIC. However, this message processing mechanism also introduces additional performance overhead, as shown in [Figure 1 Process diagram of Matmul in the default MIX mode](#fig0672118378).
+In the default MIX mode, the user initiates a message on the AIV side, and after the message is relayed through the message communication framework, the Matmul computation is executed on the AIC side. Based on this process, when the user uses the Matmul advanced API to write operator code, the [REGIST\_MATMUL\_OBJ](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md) macro can be used without distinguishing between AIV and AIC. However, this message processing mechanism also introduces additional performance overhead, as shown in [Figure 1 Matmul flowchart in the default MIX mode](#fig0672118378).
 
 The specific steps to implement the default MIX mode are as follows:
 
-1.  On the kernel function side, define the Matmul object.
+1. On the kernel function side, define the Matmul object.
 
-    ```
+    ```cpp
     #include "lib/matmul_intf.h"
     
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, AType>;
@@ -90,18 +90,18 @@ The specific steps to implement the default MIX mode are as follows:
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_NORM> matmulObj;
     ```
 
-2.  On the host side, the Matmul multi-core tiling object calls the **SetDim** API to set the number of cores involved in the computation.
+2. On the host side, the Matmul multi-core tiling object calls the **SetDim** API to set the number of cores involved in the computation.
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
     matmul_tiling::MultiCoreMatmulTiling cubeTiling(*ascendcPlatform);
     int32_t numBlocks = ascendcPlatform->GetCoreNumAiv(); // In MIX mode, use GetCoreNumAiv to obtain the number of cores available on the AI processor.
     cubeTiling.SetDim(numBlocks);
     ```
 
-3.  Call the kernel function. For details, see [Kernel Function Definition and Call](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220). Set the **numBlocks** parameter of the kernel function.
+3. Call the kernel function. For details, see [Kernel Function Definition and Call](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220). Set the **numBlocks** parameter of the kernel function.
 
-    ```
+    ```cpp
     matmul_custom_do(ascendcPlatform->GetCoreNumAic(), stream, x1, x2, bias, y, workspaceDevice, tilingDevice); // In MIX mode, the kernel is launched as a combination of AIV and AIC, and numBlocks specifies the number of AI Cores to launch.
     ```
 
@@ -112,9 +112,9 @@ In operator scenarios without vector computation, you can skip the message commu
 
 For the complete sample of enabling the cube-only mode for the Matmul API, see [Matmul sample in cube-only mode](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul). The main steps for enabling the cube-only mode are as follows:
 
-1.  On the kernel function side, in the code that defines the Matmul object, set the **ASCENDC\_CUBE\_ONLY** macro before including the **matmul\_intf.h** header file.
+1. On the kernel function side, in the code that defines the Matmul object, set the **ASCENDC\_CUBE\_ONLY** macro before including the **matmul\_intf.h** header file.
 
-    ```
+    ```cpp
     #define ASCENDC_CUBE_ONLY // Set the ASCENDC_CUBE_ONLY macro before #include "lib/matmul_intf.h"
     #include "lib/matmul_intf.h"
     
@@ -125,24 +125,24 @@ For the complete sample of enabling the cube-only mode for the Matmul API, see [
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_NORM> matmulObj;
     ```
 
-2.  On the host side, the Matmul multi-core Tiling object calls the **SetDim** API to set the number of cores involved in the computation.
+2. On the host side, the Matmul multi-core Tiling object calls the **SetDim** API to set the number of cores involved in the computation.
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
     matmul_tiling::MultiCoreMatmulTiling cubeTiling(*ascendcPlatform);
     int32_t numBlocks = ascendcPlatform->GetCoreNumAic(); // In cube-only mode, use GetCoreNumAic to obtain the number of cores available on the AI processor.
     cubeTiling.SetDim(numBlocks);
     ```
 
-3.  Call the kernel function. For details, see [Kernel Function Definition and Call](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220). Set the **numBlocks** parameter of the kernel function.
+3. Call the kernel function. For details, see [Kernel Function Definition and Call](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220). Set the **numBlocks** parameter of the kernel function.
 
-    ```
+    ```cpp
     matmul_custom_do(ascendcPlatform->GetCoreNumAic(), stream, x1, x2, bias, y, workspaceDevice, tilingDevice); // Operator that contains only cube computation. numBlocks specifies the number of AICs to launch.
     ```
 
-4.  On the kernel function side, add a return branch on the AIV side in the kernel function implementation.
+4. On the kernel function side, add a return branch on the AIV side in the kernel function implementation.
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b,
         __gm__ uint8_t* bias, __gm__ uint8_t* c, __gm__ uint8_t* workspace, __gm__ uint8_t* tilingGm)
     {
@@ -156,11 +156,11 @@ For the complete sample of enabling the cube-only mode for the Matmul API, see [
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section36229589310"></a>
 
--   The optimized profiling data is as follows. According to the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 11.21 us, a significant improvement over the 17.85 us before optimization. According to the **aic\_scalar\_time** data in column G, the average scalar time decreases from 15.02 us before optimization to 5.17 us.
+- The optimized profiling data is as follows. According to the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 11.21 us, a significant improvement over the 17.85 us before optimization. According to the **aic\_scalar\_time** data in column G, the average scalar time decreases from 15.02 us before optimization to 5.17 us.
 
     ![](../../../figures/image_0000002411013940.png)
 
--   The optimized pipeline diagram is as follows. Compared with the pipeline diagram before optimization, the scalar pipeline at the position marked by the red box is noticeably sparser. Compared with the MIX mode, the cube-only mode reduces the processing of message communication and optimizes the overall scalar performance overhead.
+- The optimized pipeline diagram is as follows. Compared with the pipeline diagram before optimization, the scalar pipeline at the position marked by the red box is noticeably sparser. Compared with the MIX mode, the cube-only mode reduces the processing of message communication and optimizes the overall scalar performance overhead.
 
     ![](../../../figures/image_0000002377887318.png)
 

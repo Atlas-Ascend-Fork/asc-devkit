@@ -1,6 +1,6 @@
 # asc_uint82uint16
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.989037+00:00 pushedAt=2026-11-16T02:10:56.524Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:24:04.918Z pushedAt=2026-12-29T08:12:46.165Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-Converts each `uint8_t` element in the source operand `src` to the `uint16_t` type according to `mask`, and writes the results to `dst`. Because the bit-width ratio of the source operand type to the destination operand type is 1:2, when reading data, one `VL`-sized data block needs to be divided into two parts. According to the `src_pos` parameter, data is read from the even-indexed positions or the odd-indexed positions of `src`. The reference pseudocode is as follows:
+Converts each `uint8_t` element in the source operand `src` to the `uint16_t` type according to `mask`, and writes the result to `dst`. Because the bit width ratio between the source operand and the destination operand is 1:2, the data of one `VL` size must be divided into two parts when reading. According to the parameter `src_pos`, the even-indexed positions or the odd positions of `src` are selectively read. The reference pseudocode is as follows:
 
 ```python
-# The position check is only used to explain the API semantics. The actual position parameter is a compile-time constant.
-# VL indicates the vector data register bit width, which is 256 bytes.
+# The position check is only used to illustrate the API semantics. The actual position parameter is a compile-time constant.
+# VL indicates the bit width of the vector data register, with a value of 256 bytes.
 def asc_uint82uint16(dst, src, mask, src_pos):
     offset = 0 if src_pos == ASC_POSITION_EVEN else 1
     for i in range(VL // 2):
@@ -42,12 +42,12 @@ def asc_uint82uint16(dst, src, mask, src_pos):
         dst[i] = uint16(src[src_index]) if mask[src_index] else 0
 ```
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_uint82uint16(vector_uint16_t& dst,
                                              vector_uint8_t src,
                                              vector_bool mask,
@@ -58,7 +58,7 @@ __simd_callee__ inline void asc_uint82uint16(vector_uint16_t& dst,
                                              vector_bool mask,
                                              std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
 
-// Return the result through the function return value.
+// Return the result via function returns.
 __simd_callee__ inline vector_uint16_t asc_uint82uint16(vector_uint8_t src,
                                                         vector_bool mask,
                                                         std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
@@ -70,42 +70,41 @@ __simd_callee__ inline vector_uint16_t asc_uint82uint16(vector_uint8_t src,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ------------------------------------------------------------------------------------------------------------------ |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
-| src_pos | Input | Position selection tag (compile-time tag dispatch; the corresponding implementation is selected through compile-time overloading). Values are as follows:<br>&bull; `ASC_POSITION_EVEN`: Selects the even-indexed positions of the source operand.<br>&bull; `ASC_POSITION_ODD`: Selects the odd-indexed positions of the source operand. |
+| mask | Input | Mask register, used to control whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| src_pos | Input | Position selection label (compile-time label distribution, with the corresponding implementation selected via compile-time overload). Values are as follows:<br>&bull; `ASC_POSITION_EVEN`: Selectively read the even-indexed positions of the source operand.<br>&bull; `ASC_POSITION_ODD`: Selectively read the odd positions of the source operand. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the function return value returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype for outputting the result via a reference parameter has no return value.
+- The function prototype for outputting the result via function returns returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The position selection tag parameter can only use compile-time constants. The compiler dispatches to the corresponding overload at compile time based on this parameter.
+- For the general constraints of Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- The position selection label parameter can only use a compile-time constant, based on which the compiler distributes to the corresponding overload at compile time.
 - The data types of `src` and `dst` must match the function prototype.
 - When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
-- When reading the odd-indexed positions of `src`, the elements at even-indexed positions do not participate in the computation. When reading the even-indexed positions, the elements at odd-indexed positions do not participate in the computation.
+- When the odd-indexed positions of `src` are read, the elements at even-indexed positions do not participate in the computation; when the even-indexed positions are read, the elements at odd positions do not participate in the computation.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
-
 
 ```c
 #include <cstdint>
@@ -134,22 +133,22 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 260;
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly, used to compute the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capability to ensure that the tail block of a non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint8_t);
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
@@ -162,7 +161,7 @@ __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* inpu
         asc_storealign(reinterpret_cast<__ubuf__ uint16_t*>(output + offset), dst_0, mask);
         vector_uint16_t dst_1;
         vector_uint8_t src_1;
-        // Different destination registers reuse the same UB region. Wait for the preceding write to complete before reading.
+        // Different destination registers reuse the same UB segment. Read after the previous write completes.
         asc_mem_bar(VST_VLD);
         asc_loadalign(dst_1, reinterpret_cast<__ubuf__ uint16_t*>(output + offset));
         asc_loadalign(src_1, reinterpret_cast<__ubuf__ uint8_t*>(input + offset));

@@ -1,6 +1,6 @@
 # asc_disable_hif8
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:10:28.570Z pushedAt=2026-11-18T08:15:34.219Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:56:34.546Z pushedAt=2026-12-28T11:33:30.533Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_compute/cube_compute.h"`.
+The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This interface is used to disable HiF8 mode for Mmad computation. Its effect is opposite to that of [asc_enable_hif8](asc_enable_hif8.md), and the two interfaces do not take effect simultaneously. After HiF8 mode is disabled, when both the left cube A and the right cube B of a cube multiply-accumulate instruction use `fp8_e4m3fn_t` as the input data type, the data in the L0A Buffer and L0B Buffer is not converted to `hifloat8_t` before participating in the cube multiplication operation; instead, it directly participates in the computation as the `fp8_e4m3fn_t` type.
+This API is used to disable HiF8 mode for Mmad computation. Its function is opposite to that of [asc_enable_hif8](asc_enable_hif8.md), and the two APIs do not take effect at the same time. After HiF8 mode is disabled, when both the left matrix A and the right matrix B of a matrix multiplication and addition instruction use `fp8_e4m3fn_t` as the input data type, the data in L0A Buffer and L0B Buffer is not converted to `hifloat8_t` before participating in the matrix multiplication operation; instead, it directly participates in the computation as the `fp8_e4m3fn_t` type.
 
-This interface is a cube computation related configuration interface and takes effect only on the AIC.
+This API is a configuration API related to cube computation and takes effect only on the AIC.
 
 ## Prototype
 
@@ -54,23 +54,23 @@ PIPE_S
 
 ## Constraints
 
-- This interface must be called before the cube multiply-accumulate instruction ([asc_mmad](../mmad_compute/asc_mmad.md), [asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)) is executed, to ensure that the mode configuration takes effect before the cube multiply-accumulate result is generated.
-- After HiF8 mode is disabled, it remains in effect. Subsequent cube multiply-accumulate instructions will continue to use the current mode unless it is explicitly reconfigured. To enable HiF8 mode, call the [asc_enable_hif8](asc_enable_hif8.md) interface again.
-- This interface takes effect only when the cube multiply-accumulate input data type is `fp8_e4m3fn_t`×`fp8_e4m3fn_t`. For other FP8 data type combinations (`fp8_e4m3fn_t`×`fp8_e5m2_t`, `fp8_e5m2_t`×`fp8_e4m3fn_t`, `fp8_e5m2_t`×`fp8_e5m2_t`), HiF8 mode selection is not supported, and calling this interface has no actual effect.
+- This API must be called before the matrix multiplication and addition instruction ([asc_mmad](../mmad_compute/asc_mmad.md), [asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)) is executed to ensure that the mode configuration takes effect before the matrix multiplication and addition result is generated.
+- After HiF8 mode is disabled, it remains in effect. Subsequent matrix multiplication and addition instructions continue to use the current mode unless it is explicitly reconfigured. To enable HiF8 mode, call the [asc_enable_hif8](asc_enable_hif8.md) API again.
+- This API takes effect only for the scenario where the matrix multiplication and addition input data type is `fp8_e4m3fn_t`×`fp8_e4m3fn_t`. Other FP8 data type combinations (`fp8_e4m3fn_t`×`fp8_e5m2_t`, `fp8_e5m2_t`×`fp8_e4m3fn_t`, `fp8_e5m2_t`×`fp8_e5m2_t`) do not support HiF8 mode selection, and calling this API has no actual function.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following call example code is supported only by the Ascend 950PR&950DT products.
+The following call example code is supported only by Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

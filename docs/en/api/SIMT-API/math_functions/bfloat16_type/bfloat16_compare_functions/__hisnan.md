@@ -49,8 +49,8 @@ inline bool __hisnan(bfloat16_t x)
 
 The API function is not affected by the global saturation mode. The return value is:
 
--   **false**: The input is not nan.
--   **true**: The input is nan.
+- **false**: The input is not nan.
+- **true**: The input is nan.
 
 ## Constraints
 
@@ -58,7 +58,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -70,7 +70,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

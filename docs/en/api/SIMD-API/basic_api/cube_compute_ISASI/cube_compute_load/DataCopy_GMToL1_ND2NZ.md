@@ -1,6 +1,6 @@
 # DataCopy (GMToL1 Inline Conversion - ND2NZ Copy)<a id="ZH-CN_TOPIC_0000002569070913"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:01:24.832Z pushedAt=2026-11-18T01:25:06.691Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:00:15.194Z pushedAt=2026-12-29T08:12:45.928Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002566538879_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 Processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 Processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002566538879_section106841136114319"></a>
@@ -38,6 +32,10 @@
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
 This API mainly moves the matrix from Global Memory to L1 Buffer (TPosition is A1/B1), and supports ND-to-NZ format conversion during data movement.
+
+<!-- npu="950" id26 -->
+For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id26 -->
 
 The ND-to-NZ format conversion is equivalent to the DN-to-ZN format conversion, as shown in [Figure 1](#zh-cn_topic_0000002566538879_fig444462417355).
 
@@ -119,14 +117,6 @@ For the Atlas A2 products, the supported data types are: **b4** (**int4b_t**), *
 For the Atlas inference products AI Core, the supported data types are: **int16_t**, **uint16_t**, **int32_t**, **uint32_t**, **half**, **float**.
 <!-- end id15 -->
 
-<!-- npu="x90" id16 -->
-Kirin X90 Processor products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half.
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-Kirin 9030 Processor products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half.
-<!-- end id17 -->
-
 ## Return Value
 
 None
@@ -200,7 +190,7 @@ The ND2NZ conversion diagram in enableSmallC0 enabled mode is as follows:
 
 ![](../../../../figures/nd2nz_small_c0_half.png "ND2NZ conversion diagram in enableSmallC0 mode (half data type)")
 
-## Example<a id="zh-cn_topic_0000002566538879_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002566538879_section088124295117"></a>
 
 In the following example, **DataCopy** is used to perform inline ND2NZ data copy in a scenario where matrix A is not transposed and the data type is half.
 
@@ -223,7 +213,7 @@ nd2nzA1Params.dValue = k;
 nd2nzA1Params.srcNdMatrixStride = 0;
 // Number of elements in one row of the source matrix.
 nd2nzA1Params.srcDValue = k;
-// The following parameter takes the aligned length of matrix A in the height direction on the L1 Buffer.
+// The following parameter takes the length of matrix A on the L1 Buffer after alignment in the height direction.
 nd2nzA1Params.dstNzC0Stride = CeilAlign(m, fractalShape[0]);
 nd2nzA1Params.dstNzNStride = 1;
 nd2nzA1Params.dstNzMatrixStride = 0;

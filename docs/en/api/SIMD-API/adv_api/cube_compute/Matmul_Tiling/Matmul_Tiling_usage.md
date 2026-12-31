@@ -1,20 +1,20 @@
 # Matmul Tiling Class Usage
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-02T07:06:19.364Z pushedAt=2026-11-18T04:54:53.731Z nl=2 -->
+<!-- md-trans-meta sourceCommit=45d8f3f3d32743fde16f4cee8e4da8f10f6576a2 translatedAt=2026-12-28T12:21:15.776Z pushedAt=2026-12-29T08:12:45.887Z nl=2 -->
 
 Ascend C provides a set of Matmul Tiling APIs to help users obtain the Tiling parameters required for [Matmul kernel computation](../Matmul_Kernel/Matmul_usage.md#li5878185413338). Users only need to pass in information such as the Position, Format, and DType of the A/B/C cubes, and call the API to obtain the relevant parameters in the TCubeTiling structure in [Init](../Matmul_Kernel/Init.md).
 
 The Matmul Tiling APIs are divided into the Matmul single-core Tiling API, the multi-core Tiling API, and the BatchMatmul Tiling API, which are used for Matmul single-core computation, multi-core computation, and BatchMatmul computation scenarios, respectively. The process of obtaining Tiling parameters is as follows:
 
-1.  Create a single-core Tiling object, a multi-core Tiling object, or a BatchMatmul Tiling object.
-2.  Set the parameter type information of A, B, C, and Bias; the shape information of M, N, Ka, and Kb; and so on.
-3.  Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
+1. Create a single-core Tiling object, a multi-core Tiling object, or a BatchMatmul Tiling object.
+2. Set the parameter type information of A, B, C, and Bias; the shape information of M, N, Ka, and Kb; and so on.
+3. Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
 
 The following are examples of obtaining Tiling parameters using the Matmul single-core Tiling API, the multi-core Tiling API, and the BatchMatmul Tiling API:
 
--   Matmul single-core Tiling
+- Matmul single-core Tiling
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
     // Set the Position, Format, and DType information of the A, B, C, and Bias cubes.
@@ -31,18 +31,18 @@ The following are examples of obtaining Tiling parameters using the Matmul singl
     int64_t ret = tiling.GetTiling(tilingData); // if ret = -1, get tiling failed
     ```
 
--   Matmul multi-core Tiling
+- Matmul multi-core Tiling
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
-    tiling.SetDim(1); // Set the number of cores participating in the computation to 1.
+    tiling.SetDim(ascendcPlatform.GetCoreNumAic()); // Set the number of cores for multi-core compute, which is the number of available cores of the AI processor.
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     tiling.SetBType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     tiling.SetCType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     tiling.SetBiasType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     tiling.SetShape(1024, 1024, 1024);
-    tiling.SetSingleShape(1024, 1024, 1024);
+    tiling.SetSingleShape(-1, -1, -1); // Set the shape of single-core compute. -1 indicates that singleCoreM/N/K is not specified and the Tiling compute splits it automatically.
     tiling.SetOrgShape(1024, 1024, 1024);
     tiling.EnableBias(true);
     tiling.SetBufferSpace(-1, -1, -1); // Set the allowed space. By default, all space of the AI Processor is used.
@@ -50,9 +50,9 @@ The following are examples of obtaining Tiling parameters using the Matmul singl
     int64_t ret = tiling.GetTiling(tilingData); // if ret = -1, get tiling failed
     ```
 
--   BatchMatmul Tiling
+- BatchMatmul Tiling
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::BatchMatmulTiling bmmTiling(ascendcPlatform);
 
@@ -129,20 +129,20 @@ The API list is as follows:
 
 ## Required Header File
 
--   Matmul single-core Tiling
+- Matmul single-core Tiling
 
-    ```
+    ```cpp
     #include "lib/matmul/matmul_tiling.h"
     ```
 
--   Matmul multi-core Tiling
+- Matmul multi-core Tiling
 
-    ```
+    ```cpp
     #include "lib/matmul/bmm_tiling.h"
     ```
 
--   BatchMatmul Tiling
+- BatchMatmul Tiling
 
-    ```
+    ```cpp
     #include "lib/matmul/bmm_tiling.h"
     ```

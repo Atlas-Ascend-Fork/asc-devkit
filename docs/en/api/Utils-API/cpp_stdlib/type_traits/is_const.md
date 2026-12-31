@@ -31,7 +31,7 @@ At compile time, checks whether a type is const-qualified, which can be used for
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct is_const;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_const is used to obtain the returned Boolean value. is\_const<Tp\>::value takes the following values:
 
--   true: Tp is a const type.
--   false: Tp is not a const type.
+- true: Tp is a const type.
+- false: Tp is not a const type.
 
 ## Examples
 
-```
+```cpp
 // Custom test type.
 struct MyStruct{int val;};
 
@@ -81,7 +81,7 @@ AscendC::printf("AscendC::Std::is_const::value:%d\n", AscendC::Std::is_const<con
 AscendC::printf("AscendC::Std::is_const::value:%d\n", AscendC::Std::is_const<const MyStruct>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_const::value:0
 AscendC::Std::is_const::value:0

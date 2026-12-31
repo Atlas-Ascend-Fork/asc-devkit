@@ -1,14 +1,14 @@
 # PrecisionReduceFlag<a name="ZH-CN_TOPIC_0000002078492736"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T10:46:03.763Z pushedAt=2026-11-13T08:46:49.319Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:13:29.292Z pushedAt=2026-12-29T08:12:46.267Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001575772044_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-This field controls the precision mode of operators during ATC model conversion or network debugging. It takes effect only when the precision mode \("precision\_mode"\) is set to mixed precision \("allow\_mix\_precision"\).
+This field controls the operator's precision mode during ATC model conversion or network debugging. It takes effect only when the precision mode \("precision\_mode"\) is configured as mixed precision \("allow\_mix\_precision"\).
 
 ## Prototype<a name="zh-cn_topic_0000001575772044_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICoreConfig& PrecisionReduceFlag(bool flag)
 ```
 
@@ -27,7 +27,7 @@ OpAICoreConfig& PrecisionReduceFlag(bool flag)
 </td>
 <td class="cellrowborder" valign="top" width="15.340000000000002%" headers="mcps1.1.4.1.2 "><p id="zh-cn_topic_0000001575772044_zh-cn_topic_0000001576875005_zh-cn_topic_0000001575944081_p320343694214"><a name="zh-cn_topic_0000001575772044_zh-cn_topic_0000001576875005_zh-cn_topic_0000001575944081_p320343694214"></a><a name="zh-cn_topic_0000001575772044_zh-cn_topic_0000001576875005_zh-cn_topic_0000001575944081_p320343694214"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><a name="zh-cn_topic_0000001575772044_ul67628222412"></a><a name="zh-cn_topic_0000001575772044_ul67628222412"></a><ul id="zh-cn_topic_0000001575772044_ul67628222412"><li>If this field is set to "false", it is treated as a blocklist, and the operator must retain its original data type.</li><li>If this field is set to "true", it is treated as an allowlist. If the operator supports both float32 and float16 data types, and the original graph format of the operator is float32 or float16, float16 is preferentially selected for the operator.</li><li>If this field is not configured, it is treated as a graylist. If there is a preceding operator, the data type of the preceding operator is selected; otherwise, the original data type of the current operator is selected.</li></ul>
+<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><a name="zh-cn_topic_0000001575772044_ul67628222412"></a><a name="zh-cn_topic_0000001575772044_ul67628222412"></a><ul id="zh-cn_topic_0000001575772044_ul67628222412"><li>If configured as "false", the operator is treated as a blacklist entry and must retain its original data type.</li><li>If configured as "true", the operator is treated as a whitelist entry. If the operator supports both float32 and float16 data types and its original graph format is float32 or float16, float16 is preferentially selected for the operator.</li><li>If this field is not configured, the operator is treated as a graylist entry. If a preceding operator exists, the same data type as the preceding operator is selected; otherwise, the operator's original data type is selected.</li></ul>
 </td>
 </tr>
 </tbody>

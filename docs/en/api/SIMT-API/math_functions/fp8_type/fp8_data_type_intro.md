@@ -1,6 +1,6 @@
 # Introduction to fp8 Data Types
 
-<!-- md-trans-meta sourceCommit=4952d23d863568f8976789364b7af331909bb993 translatedAt=2026-10-26T08:41:57.785Z pushedAt=2026-10-26T11:03:37.435Z nl=2 -->
+<!-- md-trans-meta sourceCommit=469aed2f5d74d6ccb4caa70ba692072826672661 translatedAt=2026-12-09T03:10:12.406Z pushedAt=2026-12-28T11:35:01.101Z nl=2 -->
 
 SIMT programming supports three fp8 data types: float8\_e4m3\_t, float8\_e5m2\_t, and hifloat8\_t. Their data ranges are as follows:
 
@@ -12,21 +12,21 @@ SIMT programming supports three fp8 data types: float8\_e4m3\_t, float8\_e5m2\_t
 
 A floating-point number consists of three parts: the sign bit (S), the exponent (E), and the mantissa (M). Different floating-point types may allocate different numbers of bits to these three parts.
 
--   float8\_e4m3\_t
+- float8\_e4m3\_t
 
-    The following figure shows an example of the fp8\_e4m3fn\_t type, where the sign bit occupies 1 bit, the exponent occupies 4 bits, and the mantissa occupies 3 bits. The represented result is \(-1\)^1 × 2^-3 × 2^-6.
+    The following figure is an float8\_e4m3\_t example of the type, where its sign bit occupies 1 bit, the exponent occupies 4 bits, and the mantissa occupies 3 bits. The result is represented as \(-1\)^1 × 2^-3 × 2^-6.
 
     **Figure 1**  float8\_e4m3\_t example diagram  
     ![](../../../figures/float8_e4m3_t_example.png "float8_e4m3_t example diagram")
 
--   float8\_e5m2\_t
+- float8\_e5m2\_t
 
-    The following figure shows an example of the fp8\_e5m2\_t type, where the sign bit occupies 1 bit, the exponent occupies 5 bits, and the mantissa occupies 2 bits. The represented result is \(-1\)^0 × \(2 - 0.25\) × 2^\(30 -15\)=1.75 × 2^15.
+    The following figure is an float8\_e5m2\_t example of the type, where its sign bit occupies 1 bit, the exponent occupies 5 bits, and the mantissa occupies 2 bits. The result is represented as \(-1\)^0 × \(2 - 0.25\) × 2^\(30 -15\)=1.75 × 2^15.
 
     **Figure 2**  float8\_e5m2\_t example diagram  
     ![](../../../figures/float8_e5m2_t_example.png "float8_e5m2_t example diagram")
 
--   hifloat8\_t
+- hifloat8\_t
 
     Compared with other types, the  hifloat8\_t type adds an exponent bit width control field D, which indicates the encoding scheme of the exponent bits and mantissa bits.
 

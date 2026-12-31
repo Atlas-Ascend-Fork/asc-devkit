@@ -14,7 +14,7 @@ The Unified Buffer (UB) cache has a total size of 256 KB and contains 8 bank gro
 
 The UB address encoding format:
 
-```
+```text
 UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
 ```
 
@@ -38,9 +38,9 @@ Each bank can be divided into four subbanks, each with a width of 8B. Subbanks a
 
 A single bank group supports two read operations, or one read operation and one write operation, in a single cycle. It does not support two write operations in a single cycle within the same bank group. Based on the memory structure, bank conflicts can be classified into the following three types:
 
--   **Read-write conflict**: A read operation and a write operation simultaneously attempt to access the same bank, or two read operations and one write operation simultaneously attempt to access the same bank group.
--   **Write-write conflict**: Multiple write operations attempt to access the same bank group at the same time.
--   **Read-read conflict**: Two read operations attempt to access the same bank at the same time, or more than two read operations attempt to access the same bank group at the same time.
+- **Read-write conflict**: A read operation and a write operation simultaneously attempt to access the same bank, or two read operations and one write operation simultaneously attempt to access the same bank group.
+- **Write-write conflict**: Multiple write operations attempt to access the same bank group at the same time.
+- **Read-read conflict**: Two read operations attempt to access the same bank at the same time, or more than two read operations attempt to access the same bank group at the same time.
 
 **Note: Bank conflict scenarios are closely related to the UB specifications. Changes in the specifications usually lead to changes in bank conflict scenarios.**
 
@@ -48,7 +48,7 @@ A single bank group supports two read operations, or one read operation and one 
 
 The following describes the conflict types in contiguous memory access:
 
--   Read-write conflict
+- Read-write conflict
 
     A read-write conflict occurs when a read operation and a write operation simultaneously attempt to access the same bank. The detailed analysis is as follows:
 
@@ -172,7 +172,7 @@ The following describes the conflict types in contiguous memory access:
     </tbody>
     </table>
 
--   Write-write conflict
+- Write-write conflict
 
     Simultaneously writing to a bank group causes a write-write conflict. The detailed analysis is as follows:
 
@@ -208,7 +208,7 @@ The following describes the conflict types in contiguous memory access:
     </tbody>
     </table>
 
--   Read-read conflict
+- Read-read conflict
     
     **Table 4** Read-read conflict example
     <table><thead align="left"><tr id="row134631185514"><th class="cellrowborder" valign="top" width="5.9988002399520095%" id="mcps1.2.7.1.1"><p id="p16461312553"><a name="p16461312553"></a><a name="p16461312553"></a>Sequence Number</p>
@@ -245,10 +245,10 @@ The following describes the conflict types in contiguous memory access:
 
 The following interprets conflicts under scatter memory access:
 
--   When gather/scatter memory access data is distributed across different subbanks, no conflict occurs.
--   When gather/scatter data exists at the same start address of the same subbank, no conflict occurs; therefore, accesses with the same index value do not conflict.
--   When gather/scatter data exists at different start addresses of the same subbank, a conflict occurs.
--   Gather/scatter conflicts with continuous access instructions/MTE transfer instructions.
+- When gather/scatter memory access data is distributed across different subbanks, no conflict occurs.
+- When gather/scatter data exists at the same start address of the same subbank, no conflict occurs; therefore, accesses with the same index value do not conflict.
+- When gather/scatter data exists at different start addresses of the same subbank, a conflict occurs.
+- Gather/scatter conflicts with continuous access instructions/MTE transfer instructions.
 
 ## How to Avoid Bank Conflicts<a name="section12501642143515"></a>
 

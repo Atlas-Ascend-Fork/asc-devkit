@@ -1,6 +1,6 @@
 # NPU On-Board Debugging<a name="ZH-CN_TOPIC_0000001663882793"></a>
 
-<!-- md-trans-meta sourceCommit=34ad17a8d87870317d5b7893a20bc79eb5a6bd50 translatedAt=2026-11-09T11:00:24.170Z pushedAt=2026-11-19T06:32:19.940Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:58:45.853Z pushedAt=2026-12-29T02:20:27.221Z nl=2 -->
 
 NPU on-board debugging mainly includes on-board data printing, msSanitizer memory exception detection, and msDebug single-step debugging. Data printing provides two methods: printf and DumpTensor. DumpTensor is a feature exclusive to SIMD programming and is used to print the data of a specified tensor.
 
@@ -10,7 +10,7 @@ NPU on-board debugging mainly includes on-board data printing, msSanitizer memor
 
 The following is an example of **printf**. For details about how to use the **printf** API and its specific constraints, see [printf](../../../../api/Utils-API/tuning_interface/printf.md).
 
-```
+```cpp
 printf("fmt string %d", 0x123);
 ```
 
@@ -27,13 +27,13 @@ Call the **DumpTensor** API at the location in the operator kernel function impl
 
 As shown below, **srcLocal** indicates the tensor to be printed; **5** indicates the user-defined additional information, such as the current code line number; and **dataLen** indicates the number of elements. For details about the usage and specific constraints of the **DumpTensor** API, see [DumpTensor](../../../../api/SIMD-API/basic_api/debug_interface/onboard_print/DumpTensor.md).
 
-```
+```cpp
 DumpTensor(srcLocal,5, dataLen);
 ```
 
 During dumping, a corresponding header DumpHead (32 bytes) is added before the dump information of each block core to record the core number and resource usage information. A header DumpTensorHead (32 bytes) is also added before the tensor data of each dump to record the relevant information of the tensor. The following is an example of the printing result:
 
-```
+```text
 DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 [19.000000, 4.000000, 38.000000, 50.000000, 39.000000, 67.000000, 84.000000, 98.000000, 21.000000, 36.000000, 18.000000, 46.000000, 10.000000, 92.000000, 26.000000, 38.000000, 39.000000, 9.000000, 82.000000, 37.000000, 35.000000, 65.000000, 97.000000, 59.000000, 89.000000, 63.000000, 70.000000, 57.000000, 35.000000, 3.000000, 16.000000,
 42.000000]
@@ -54,12 +54,12 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 
 The msSanitizer tool is an exception detection tool based on the AI processor. It provides four sub-functions for single-operator development scenarios: memory detection, race detection, uninitialized detection, and synchronization detection. Currently, it supports program debugging only in SIMD programming scenarios, and does not support program debugging in SIMT programming scenarios.
 
--   Memory detection: During operator development, the tool helps you locate memory issues such as illegal read/write, multi-core trampling, unaligned access, memory leaks, and illegal release. It also supports memory detection for the CANN software stack, helping you identify the module where a software stack memory exception occurs.
--   Race detection: The tool helps you locate data race issues that may be caused by race risks, including intra-core and inter-core race issues. Intra-core races include inter-pipeline races and intra-pipeline races.
--   Uninitialized detection: The tool helps you locate dirty data read issues that may be caused by uninitialized memory.
--   Synchronization detection: The tool helps you locate the issue where a subsequent operator fails to synchronize due to unpaired synchronization instructions in a preceding operator.
+- Memory detection: During operator development, the tool helps you locate memory issues such as illegal read/write, multi-core trampling, unaligned access, memory leaks, and illegal release. It also supports memory detection for the CANN software stack, helping you identify the module where a software stack memory exception occurs.
+- Race detection: The tool helps you locate data race issues that may be caused by race risks, including intra-core and inter-core race issues. Intra-core races include inter-pipeline races and intra-pipeline races.
+- Uninitialized detection: The tool helps you locate dirty data read issues that may be caused by uninitialized memory.
+- Synchronization detection: The tool helps you locate the issue where a subsequent operator fails to synchronize due to unpaired synchronization instructions in a preceding operator.
 
-For details about how to use the tool, see [msSanitizer User Guide](https://gitcode.com/Ascend/mssanitizer/blob/master/docs/en/user_guide/mssanitizer_user_guide.md).
+For details about how to use the tool, see [msSanitizer User Guide](https://gitcode.com/Ascend/mssanitizer/blob/26.3.0/docs/en/user_guide/mssanitizer_user_guide.md).
 
 **Compiling the exception detection program**
 
@@ -177,7 +177,7 @@ Enable core file dumping upon operator exception through environment variables.
 ```shell
 # aic_err_detail_dump: Exports the memory storage, registers, and call stack information of the AI Core.
 export ASCEND_DUMP_SCENE=aic_err_detail_dump
-# Specifies the storage path of the Dump information of the abnormal operator, which can be configured as an absolute path or a path relative to the execution program.
+# Specifies the storage path of the Dump information of the exception operator, which can be configured as an absolute path or a path relative to the execution program.
 export ASCEND_DUMP_PATH=./
 ```
 
@@ -187,4 +187,4 @@ Use msDebug to parse the core file:
 msdebug --core output2/extra-info/data-dump/0/xxx.core add_custom
 ```
 
-For more details, see [msDebug User Guide](https://gitcode.com/Ascend/msdebug/blob/master/docs/en/user_guide/msdebug_user_guide.md).
+For more details, see [msDebug User Guide](https://gitcode.com/Ascend/msdebug/blob/26.3.0/docs/en/user_guide/msdebug_user_guide.md).

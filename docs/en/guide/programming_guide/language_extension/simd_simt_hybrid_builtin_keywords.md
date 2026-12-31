@@ -1,6 +1,6 @@
 # SIMD&SIMT Built-In Keywords<a name="ZH-CN_TOPIC_0000002593949295"></a>
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-09T11:01:37.588Z pushedAt=2026-11-19T06:32:19.945Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T05:21:58.572Z pushedAt=2026-12-28T11:32:46.886Z nl=2 -->
 
 ## Function Execution Space Qualifiers<a name="section1074418132518"></a>
 
@@ -36,9 +36,9 @@ asc_vf_call<function_name>(dim3(blockDim), arg1, arg2, ...);
 
 A SIMT VF function has the following constraints:
 
--   Input parameters support only Ascend C [built-in data types](simt_builtin_keywords.md#section1835494915576) (int32\_t, uint32\_t, float, half, etc.) and pointers, arrays, and structures composed of them. Pointer types must point to GM or UB memory.
--   The function return type must be void.
--   Only \_\_simt\_callee\_\_ functions or \_\_callee\_\_ functions can be called within a SIMT VF function.
+- Input parameters support only Ascend C [built-in data types](simt_builtin_keywords.md#section1835494915576) (int32\_t, uint32\_t, float, half, etc.) and pointers, arrays, and structures composed of them. Pointer types must point to GM or UB memory.
+- The function return type must be void.
+- Only \_\_simt\_callee\_\_ functions or \_\_callee\_\_ functions can be called within a SIMT VF function.
 
 ### \_\_simt\_callee\_\_
 
@@ -56,9 +56,9 @@ uint32_t result = simt_helper(arg1, arg2, ...);
 
 This function has the following constraints:
 
--   The input parameters support only Ascend C [built-in data types](simt_builtin_keywords.md#section1835494915576) (int32\_t, uint32\_t, float, half, and so on) and their corresponding pointer types.
--   The function return value can only be an Ascend C [built-in data type](simt_builtin_keywords.md#section1835494915576) (int32\_t, uint32\_t, float, half, and so on) or its corresponding pointer type.
--   Only \_\_simt\_callee\_\_ functions or \_\_callee\_\_ functions can be called inside the function.
+- The input parameters support only Ascend C [built-in data types](simt_builtin_keywords.md#section1835494915576) (int32\_t, uint32\_t, float, half, and so on) and their corresponding pointer types.
+- The function return value can only be an Ascend C [built-in data type](simt_builtin_keywords.md#section1835494915576) (int32\_t, uint32\_t, float, half, and so on) or its corresponding pointer type.
+- Only \_\_simt\_callee\_\_ functions or \_\_callee\_\_ functions can be called inside the function.
 
 ### \_\_simd\_vf\_\_ and \_\_simd\_callee\_\_
 
@@ -80,14 +80,14 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 The key modifiers are described as follows:
 
--   **\_\_global\_\_**: a mandatory modifier that identifies a kernel function, indicating that it can be called from the host side through <<<...\>\>\>.
--   **\_\_vector\_\_**: a mandatory modifier that identifies that the function is executed on the AIV core on the device side.
+- **\_\_global\_\_**: a mandatory modifier that identifies a kernel function, indicating that it can be called from the host side through <<<...\>\>\>.
+- **\_\_vector\_\_**: a mandatory modifier that identifies that the function is executed on the AIV core on the device side.
 
 A kernel function definition has the following constraints:
 
--   The return value type must be void;
--   The input parameters support pointer types (which must be modified with \_\_gm\_\_) and Ascend C built-in data types;
--   A pointer parameter must point to a memory address in Global Memory and be modified with \_\_gm\_\_.
+- The return value type must be void;
+- The input parameters support pointer types (which must be modified with \_\_gm\_\_) and Ascend C built-in data types;
+- A pointer parameter must point to a memory address in Global Memory and be modified with \_\_gm\_\_.
 
 ### \_\_launch\_bounds\_\_\(N\)
 
@@ -146,7 +146,7 @@ The template parameters are the specified SIMT VF function name and the SIMT VF 
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| threadNums | Input | A dim3 structure defined as {dimx, dimy, dimz}, used to specify the number of threads within a SIMT thread block. The total number of threads is dimx * dimy * dimz, which must be less than or equal to 2048 and is recommended to be a multiple of 32. |
+| threadNums | Input | A dim3 structure defined as {dimx, dimy, dimz}, used to specify the number of threads within a SIMT thread block. The total number of threads is dimx \* dimy \* dimz, which must be less than or equal to 2048 and is recommended to be a multiple of 32. |
 | args | Input | Variable parameters used to pass arguments to the SIMT entry kernel function. |
 
 The following example shows how to use asc\_vf\_call to call a \_\_simt\_vf\_\_ function in a SIMD and SIMT hybrid programming scenario.
@@ -187,28 +187,29 @@ Both SIMT VF and SIMD VF launch VF subtasks in a kernel function or a `__aicore_
 
 ## Built-In Variables<a name="zh-cn_topic_0000002571575581_section13165113520576"></a>
 
-The following built-in variables are available only within SIMT VF:  
--   **gridDim**<a name="zh-cn_topic_0000002571575581_li20760123812911"></a>
+The following built-in variables are available only within SIMT VF:
+
+- **gridDim**<a name="zh-cn_topic_0000002571575581_li20760123812911"></a>
 
     A built-in global variable that can be used only in SIMT VF functions. It indicates how many thread blocks constitute the entire computing task in each dimension. gridDim.x <= 65535; gridDim.y and gridDim.z must be 1.
 
--   **blockDim**<a name="zh-cn_topic_0000002571575581_li076017381191"></a>
+- **blockDim**<a name="zh-cn_topic_0000002571575581_li076017381191"></a>
 
     A built-in global variable that can be used directly in SIMT VF functions to obtain the three-dimensional thread hierarchy of the threads configured in a thread block. blockDim.x, blockDim.y, and blockDim.z indicate the number of threads in the three dimensions of the thread block, respectively. The number of threads in each dimension must satisfy blockDim.x \* blockDim.y \* blockDim.z <= 2048.
 
--   **blockIdx**
+- **blockIdx**
 
     A built-in global variable that can be used only in SIMT VF functions to obtain the block index. It indicates the position coordinates of the thread block where the current thread resides in the entire grid. blockIdx.x ranges from 0 to gridDim.x - 1. blockIdx.y and blockIdx.z can only return 0 currently.
 
--   **threadIdx**
+- **threadIdx**
 
     A built-in global variable that can be used only in SIMT VF functions to obtain the index of the current thread within the thread block. threadIdx.x, threadIdx.y, and threadIdx.z indicate the index of the current thread in the three dimensions, respectively. threadIdx.x ranges in \[0, blockDim.x\), threadIdx.y ranges in \[0, blockDim.y\), and threadIdx.z ranges in \[0, blockDim.z\). The index of a thread within a thread block is computed as follows:
 
-    -   For a one-dimensional thread block, the index of a thread within the thread block is threadIdx.x.
-    -   For a two-dimensional thread block, the index of a thread within the thread block is \(threadIdx.x + threadIdx.y \* blockDim.x\).
-    -   For a three-dimensional thread block, the index of a thread within the thread block is \(threadIdx.x + threadIdx.y \* blockDim.x + threadIdx.z \* blockDim.x \* blockDim.y\).
+  - For a one-dimensional thread block, the index of a thread within the thread block is threadIdx.x.
+  - For a two-dimensional thread block, the index of a thread within the thread block is \(threadIdx.x + threadIdx.y \* blockDim.x\).
+  - For a three-dimensional thread block, the index of a thread within the thread block is \(threadIdx.x + threadIdx.y \* blockDim.x + threadIdx.z \* blockDim.x \* blockDim.y\).
 
--   **warpSize**
+- **warpSize**
 
     A runtime variable that indicates the number of threads in a warp. Its current value is fixed at 32.
 
@@ -220,8 +221,8 @@ The <<<...\>\>\> call configuration on the host side configures the logical core
 
 | Built-In Variable or Method | Level | Usage Location | Meaning |
 | --- | --- | --- | --- |
-| `AscendC::GetBlockNum()` | SIMD kernel function level | Kernel function (Kernel) or `__aicore__` function, invisible inside SIMT VF | Obtains the logical core count of the kernel function configured by the <<<...\>\>\> call on the host side, that is, `block_num`. |
-| `AscendC::GetBlockIdx()` | SIMD kernel function level | Kernel function (Kernel) or `__aicore__` function, invisible inside SIMT VF | Obtains the logical core index of the currently executing kernel function. |
+| `AscendC::GetBlockNum()` | SIMD kernel function level | Kernel function or `__aicore__` function, invisible inside SIMT VF | Obtains the logical core count of the kernel function configured by the <<<...\>\>\> call on the host side, that is, `block_num`. |
+| `AscendC::GetBlockIdx()` | SIMD kernel function level | Kernel function or `__aicore__` function, invisible inside SIMT VF | Obtains the logical core index of the currently executing kernel function. |
 | `gridDim` | SIMT VF thread level | `__simt_vf__` or `__simt_callee__` function; externally inaccessible outside SIMT VF | Obtains the grid dimension in the SIMT VF thread hierarchy, indicating the number of thread blocks in each dimension of this SIMT VF subtask. Its value is determined by the logical core count of the kernel function configured by the <<<...\>\>\> call on the host side. |
 | `blockIdx` | SIMT VF thread level | `__simt_vf__` or `__simt_callee__` function; externally inaccessible outside SIMT VF | Obtains the thread block index in the SIMT VF thread hierarchy, indicating the position of the SIMT thread block where the current thread resides in the VF execution grid. |
 | `blockDim` | SIMT VF thread level | `__simt_vf__` or `__simt_callee__` function; externally inaccessible outside SIMT VF | Obtains the three-dimensional thread structure within the SIMT VF thread block. Its value is specified by the first `dim3` parameter of `asc_vf_call` when calling SIMT VF. |
@@ -229,8 +230,8 @@ The <<<...\>\>\> call configuration on the host side configures the logical core
 
 Note the following when using them:
 
--   The SIMD-side kernel function cannot use built-in variables related to the SIMT VF thread level, and SIMT VF cannot perceive the logical core number or logical core count at the SIMD kernel function level.
--   If SIMT VF needs to use the logical core number or logical core count from the outer SIMD process, it is recommended to obtain the corresponding values in the kernel function or `__aicore__` function through `AscendC::GetBlockIdx()` and `AscendC::GetBlockNum()`, and then pass them to SIMT VF as ordinary parameters.
+- The SIMD-side kernel function cannot use built-in variables related to the SIMT VF thread level, and SIMT VF cannot perceive the logical core number or logical core count at the SIMD kernel function level.
+- If SIMT VF needs to use the logical core number or logical core count from the outer SIMD process, it is recommended to obtain the corresponding values in the kernel function or `__aicore__` function through `AscendC::GetBlockIdx()` and `AscendC::GetBlockNum()`, and then pass them to SIMT VF as ordinary parameters.
 
 ## Built-In Data Types<a name="zh-cn_topic_0000002571575581_section1880403364916"></a><a name="cn_topic_0000002571575581_section1880403364916"></a>
 

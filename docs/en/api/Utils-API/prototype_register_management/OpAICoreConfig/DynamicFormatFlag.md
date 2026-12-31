@@ -8,7 +8,7 @@ Determines whether to automatically infer the supported dtype and format of the 
 
 ## Prototype<a name="zh-cn_topic_0000001575453116_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICoreConfig &DynamicFormatFlag(bool flag)
 ```
 
@@ -44,4 +44,3 @@ None
 ## Examples<a name="zh-cn_topic_0000001575453116_zh-cn_topic_0000001576875005_zh-cn_topic_0000001575944081_section320753512363"></a>
 
 See [SetOpSelectFormat](../OpAICoreDef/SetOpSelectFormat.md) for examples.
-

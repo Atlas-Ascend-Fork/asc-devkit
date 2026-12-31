@@ -1,6 +1,6 @@
 # tiled_partition
 
-<!-- md-trans-meta sourceCommit=9e88a90fcdb188f1c617d6165494ce195fe2a52b translatedAt=2026-10-23T12:31:15.341Z pushedAt=2026-10-26T06:23:22.633Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:41:53.172Z pushedAt=2026-12-28T11:35:01.050Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/cooperative_groups.h"`.
 
-The `tiled_partition` API divides a thread group into multiple smaller, fixed-size subgroups so that threads can collaborate at a finer granularity. It provides both a template version and a non-template version, which are used for scenarios where the partition size is determined at compile time and at runtime, respectively. The template version supports creating a `thread_block_tile` that spans warps.
+The `tiled_partition` API partitions a thread group into multiple smaller, fixed-size subgroups so that threads can cooperate at a finer granularity. It provides both template and non-template versions of the API for scenarios where the partition size is determined at compile time and at runtime, respectively. The template version supports creation of cross-warp `thread_block_tile`.
 
 ## Prototype
 

@@ -50,9 +50,9 @@ inline float modff(float x, float *n)
 
 Returns the fractional part of the input parameter.
 
--   When x is nan, the return value is nan.
--   When x is inf, the return value is 0.
--   When x is -inf, the return value is 0.
+- When x is nan, the return value is nan.
+- When x is inf, the return value is 0.
+- When x is -inf, the return value is 0.
 
 ## Constraints
 
@@ -97,7 +97,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.25, 0.75, 0.25, 0.75
 integer_part: 0 0 1 1

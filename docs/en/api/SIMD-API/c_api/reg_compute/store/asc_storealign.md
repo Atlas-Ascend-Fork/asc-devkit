@@ -1,6 +1,6 @@
 # asc_storealign
 
-<!-- md-trans-meta sourceCommit=b6d299af52cd9016f303f8fab15badf94e2ceb7d translatedAt=2026-11-16T01:40:03.294688+00:00 pushedAt=2026-11-16T02:10:57.172Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:01:26.273Z pushedAt=2026-12-28T11:33:30.950Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,24 +32,25 @@ The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
 Stores data from a vector data register or mask register to the Unified Buffer (UB) in an aligned manner. When the source operand is a vector data register, the store size per operation is VL (256 bytes), and a mask can be configured to indicate the elements that participate in the store: elements with a mask of 1 are written to the destination address, and elements with a mask of 0 retain the original data at the destination address. When the source operand is a mask register, the store size per operation is the mask register length (32 bytes), and the data in the mask register is stored directly without mask configuration. The data format and content remain unchanged during the movement. The destination operand is a UB address.
 
-The vector data register store scenario provides the following four modes:
+The vector data register move-out scenario provides the following three modes:
 
-- **Contiguous aligned store mode**: Stores data from the vector data register to the UB destination address, with the destination address updated by the user.
-- **Immediate offset store mode**: Specifies the offset relative to the destination start address through an immediate value, in elements. The user can choose to update the offset or the destination address.
-- **Address register offset store mode**: Specifies the offset relative to the destination start address through an address register. It is commonly used in aligned store scenarios within a Hardware Loop where the offset changes with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
-- **Non-contiguous aligned store mode**: A single instruction stores 8 DataBlocks, with each DataBlock being 32 bytes. The stride between adjacent DataBlocks and the offset relative to the destination start address are configured through parameters.
+- **Contiguous aligned move-out mode**: Stores data from the vector data register to the UB destination address, with the destination address updated by the user.
+- **Immediate offset move-out mode**: Specifies the offset relative to the destination start address through an immediate value, in elements. The user can choose to update the offset or the destination address.
+- **Address register offset move-out mode**: Specifies the offset relative to the destination start address through an address register. It is commonly used in aligned store scenarios within a Hardware Loop where the offset changes with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
 
 The mask register store scenario provides the following three modes:
 
-- **Contiguous aligned store mode**: Stores data from the mask register to the UB destination address, with the destination address updated by the user.
-- **Immediate offset store mode**: Specifies the offset relative to the destination start address through an immediate value, in bytes. The user can choose to update the offset or the destination address.
-- **Address register offset store mode**: Specifies the offset relative to the destination start address through an address register. It is commonly used in aligned store scenarios within a Hardware Loop where the offset changes with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
+- **Contiguous aligned move-out mode**: Stores data from the mask register to the UB destination address, with the destination address updated by the user.
+- **Immediate offset move-out mode**: Specifies the offset relative to the destination start address through an immediate value, in bytes. The user can choose to update the offset or the destination address.
+- **Address register offset move-out mode**: Specifies the offset relative to the destination start address through an address register. It is commonly used in aligned store scenarios within a Hardware Loop where the offset changes with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
+
+For the non-contiguous alignment move-out mode, see [asc_storealign (non-contiguous alignment spill of vector data register)](asc_storealign_uncontinue.md).
 
 This API is a Reg vector data movement API and takes effect only on AIV.
 
 ## Prototype
 
-### Vector Data Register Contiguous Aligned Store Mode
+### Vector Data Register Contiguous Aligned Move-Out Mode
 
 ```c
 // Placeholder form.
@@ -70,7 +71,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ int8_t* dst,
                                            vector_bool mask)
 ```
 
-### Vector Data Register Immediate Offset Store Mode
+### Vector Data Register Immediate Offset Move-Out Mode
 
 ```c
 __simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
@@ -92,7 +93,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ int8_t* dst,
                                            vector_bool mask)
 ```
 
-### Vector Data Register Address Register Offset Store Mode
+### Vector Data Register Address Register Offset Move-Out Mode
 
 ```c
 __simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
@@ -114,31 +115,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ int8_t* dst,
                                            vector_bool mask)
 ```
 
-### Vector Data Register Non-Contiguous Aligned Store Mode
-
-```c
-__simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
-                                           vector_<dtype> src,
-                                           uint16_t block_stride,
-                                           uint16_t repeat_stride,
-                                           vector_bool mask)
-```
-
-#### Data Types Supported by dtype
-
-`dtype` can be: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
-
-#### Typical Prototype Example
-
-```c
-__simd_callee__ inline void asc_storealign(__ubuf__ int8_t* dst,
-                                           vector_int8_t src,
-                                           uint16_t block_stride,
-                                           uint16_t repeat_stride,
-                                           vector_bool mask)
-```
-
-### Mask Register Contiguous Aligned Store Mode
+### Mask Register Contiguous Aligned Move-Out Mode
 
 ```c
 __simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
@@ -156,7 +133,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
                                            vector_bool src)
 ```
 
-### Mask Register Immediate Offset Store Mode
+### Mask Register Immediate Offset Move-Out Mode
 
 ```c
 __simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
@@ -176,7 +153,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
                                            int32_t offset)
 ```
 
-### Mask Register Address Register Offset Store Mode
+### Mask Register Address Register Offset Move-Out Mode
 
 ```c
 __simd_callee__ inline void asc_storealign(__ubuf__ <dtype>* dst,
@@ -198,7 +175,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 
 ## Parameters
 
-### Vector Data Register Contiguous Aligned Store Mode
+### Vector Data Register Contiguous Aligned Move-Out Mode
 
 **Table 1** Parameters
 
@@ -208,7 +185,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 | src | Input | Source operand (vector data register). dtype must be consistent with dst. |
 | mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
 
-### Vector Data Register Immediate Offset Store Mode
+### Vector Data Register Immediate Offset Move-Out Mode
 
 **Table 2** Parameters
 
@@ -219,7 +196,7 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 | offset | Input | Offset relative to the start address of dst, of type `int32_t`, in units of elements. |
 | mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
 
-### Vector Data Register Address Register Offset Store Mode
+### Vector Data Register Address Register Offset Move-Out Mode
 
 **Table 3** Parameters
 
@@ -230,19 +207,16 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 | offset | Input | Address register offset, of type `addr_reg`, which must be constructed in advance through the corresponding address register construction API. |
 | mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
 
-### Vector Data Register Non-Contiguous Aligned Store Mode
+### Mask Register Contiguous Alignment Move-Out Mode
 
 **Table 4** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand (vector). The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
-| src | Input | Source operand (vector data register). |
-| block_stride | Input | Stride between the start addresses of adjacent DataBlocks of the destination operand, of type `uint16_t`, in units of 32 bytes. |
-| repeat_stride | Input | Offset of the start address of the destination operand, of type `uint16_t`, in units of 32 bytes. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
+| src | Input | Source operand (mask register). |
 
-### Mask Register Contiguous Aligned Store Mode
+### Mask Register Immediate Offset Move-Out Mode
 
 **Table 5** Parameters
 
@@ -250,20 +224,11 @@ __simd_callee__ inline void asc_storealign(__ubuf__ uint8_t* dst,
 |---|---|---|
 | dst | Output | Start address of the destination operand (vector). The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
 | src | Input | Source operand (mask register). |
-
-### Mask Register Immediate Offset Store Mode
-
-**Table 6** Parameters
-
-| Parameter | Input/Output | Description |
-|---|---|---|
-| dst | Output | Start address of the destination operand (vector). The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
-| src | Input | Source operand (mask register). |
 | offset | Input | Offset relative to the start address of dst, of type `int32_t`, in units of bytes. |
 
-### Mask Register Address Register Offset Store Mode
+### Mask Register Address Register Offset Move-Out Mode
 
-**Table 7** Parameters
+**Table 6** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
@@ -281,7 +246,7 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - The start address of dst must be 32-byte aligned; otherwise, an error is reported.
 - The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The destination operand address after applying the offset must not exceed the actual available capacity; otherwise, an error is reported.
 - If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
@@ -289,7 +254,7 @@ None
 ### Vector Data Register Store Scenario
 
 - Positions where the mask bit is 0 use the hold mode: the corresponding positions of dst keep their original values, and src data is not written.
-- The actual access address after applying parameters such as offset, block_stride, and repeat_stride must fall within the UB address range, and the actual access address must still be 32-byte aligned; otherwise, an error is reported.
+- The actual access address after the offset parameter offset falls within the UB address range, and the actual access address must still be 32-byte aligned; otherwise, an error is reported.
 
 ### Mask Register Store Scenario
 

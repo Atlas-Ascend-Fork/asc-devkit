@@ -8,7 +8,7 @@ Sets the group size for grouped convolution. A group size of 1 indicates standar
 
 ## Prototype
 
-```
+```cpp
 void SetGroups(int64_t groups)
 ```
 
@@ -28,7 +28,7 @@ This API can be optionally called before calling the GetTiling API. If this API 
 
 ## Examples
 
-```
+```cpp
 // Instantiate Conv3D API.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);

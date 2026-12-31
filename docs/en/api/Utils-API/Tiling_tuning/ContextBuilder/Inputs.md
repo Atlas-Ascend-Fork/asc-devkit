@@ -8,7 +8,7 @@ Sets a vector of void* pointers as the inputs of KernelContext.
 
 ## Prototype<a name="zh-cn_topic_0000001820490260_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 ContextBuilder &Inputs(std::vector<void *> inputs)
 ```
 
@@ -43,8 +43,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001820490260_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 PlatformInfo platformInfo;
 auto contextBuilder = context_ascendc::ContextBuilder().Inputs({nullptr, reinterpret_cast<void *>(&platformInfo)});
 ```
-

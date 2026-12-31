@@ -15,7 +15,7 @@ After intermediate optimization, the IPC is 1.20, which is still far from the th
 
 **Principle**: Use `#pragma unroll N` to instruct the compiler to unroll the loop N times, eliminating loop control overhead. This also allows the VF instructions of multiple iterations to be interleaved, improving instruction-level parallelism (ILP) so that more instructions can be dual-issued consecutively.
 
-```
+```text
 Unrolled:                          After unrolling:
 Iter0: Load→Mul→...→Store       Iter0: Load→Mul→...→Store
   ↓ (loop control overhead)               Iter1: Load→Mul→...→Store
@@ -27,6 +27,7 @@ Iter2: Load→Mul→...→Store       ... (no loop control overhead, instruction
 **Optimization**: Add `#pragma unroll 6` before the for loop in the VF function. The unroll factor 6 is an empirical value and should be tuned according to the actual scenario.
 
 **Suggestions for choosing the unroll factor**:
+
 - Too much unrolling: increases register pressure and may cause spilling, degrading performance instead.
 - Too little unrolling: the optimization effect is not obvious.
 - Suggestion: Try values such as 2, 4, 6, and 8 in sequence to find the optimal unrolling factor.
@@ -40,6 +41,7 @@ Iter2: Load→Mul→...→Store       ... (no loop control overhead, instruction
 | IPC | - | 1.20 | **1.25** |
 
 **Key verification metrics**:
+
 - The vector instruction time drops from 147.895 μs in the entry-level version to **63.655 μs**, a reduction of **56.9%**
 - The IPC increases from 1.20 in the intermediate optimization version to **1.25**, an improvement of **4.2%**
 - The current IPC is 1.25, still below the theoretical limit of 2.0, mainly limited by the dependency chain length of the eight GELU instructions

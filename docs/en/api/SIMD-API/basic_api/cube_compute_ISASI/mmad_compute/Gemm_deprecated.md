@@ -1,6 +1,6 @@
 # Gemm (Deprecated)
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:29:02.845Z pushedAt=2026-11-18T01:25:06.795Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T04:35:52.229Z pushedAt=2026-12-28T11:34:27.289Z nl=2 -->
 
 ## Applicable Products
 
@@ -122,8 +122,8 @@ None
 ## Constraints
 
 - The parameters **m**, **k**, and **n** may not be aligned to 16. However, due to hardware reasons, the shapes of the operands **dst**, **Src0Local**, and **Src1Local** must meet the alignment requirements, that is, the **m** and **n** dimensions must be rounded up to a multiple of 16, and the **k** dimension must be rounded up to a multiple of 16 or 32 depending on the data type of the operand.
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-## Example
+## Examples
 
 This API is deprecated. Use the **Mmad** API instead.

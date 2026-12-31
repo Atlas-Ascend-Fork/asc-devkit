@@ -1,6 +1,6 @@
 # \_\_lows2half2
 
-<!-- md-trans-meta sourceCommit=6e11244b08ff98f28bdfed28700f33faca049b68 translatedAt=2026-10-27T03:27:04.451Z pushedAt=2026-10-27T09:21:55.675Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:28:32.260Z pushedAt=2026-12-28T11:35:01.140Z nl=2 -->
 
 ## Applicable Products
 
@@ -67,7 +67,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -82,13 +82,13 @@ None
         }
         output[idx] = __lows2half2(input1[idx], input2[idx]);
     }
-    __global__ __launch_bounds__(1024)void cast_kernel(half* input1, half* input2, half* output, uint32_t input_total_length)
+    __global__ __launch_bounds__(1024) void cast_kernel(half* input1, half* input2, half* output, uint32_t input_total_length)
     {
         simt_lows2half2((half2*)input1, (half2*)input2, (half2*)output, input_total_length);
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

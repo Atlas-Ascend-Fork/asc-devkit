@@ -1,6 +1,6 @@
 # ReduceSum
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:44:58.892Z pushedAt=2026-11-18T01:25:30.737Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:03:27.346Z pushedAt=2026-12-29T08:12:46.011Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id1 -->
 
 ## Description
@@ -43,7 +37,7 @@ The `ReduceSum` API sums all input data. The computation process is as follows.
 
 ![](../../../../figures/ReduceSum_basic_api.png "ReduceSum computation diagram")
 
-## Function Prototype
+## Prototype
 
 - Computation of the first n data elements of the tensor:
 
@@ -53,23 +47,23 @@ The `ReduceSum` API sums all input data. The computation process is as follows.
     ```
 
 - Tensor high-dimensional split computation:
-    - `mask` bit-by-bit mode:
+  - `mask` bit-by-bit mode:
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void ReduceSum(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime, const int32_t srcRepStride)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void ReduceSum(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime, const int32_t srcRepStride)
+      ```
 
-    - `mask` continuous mode:
+  - `mask` continuous mode:
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void ReduceSum(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const int32_t mask, const int32_t repeatTime, const int32_t srcRepStride)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void ReduceSum(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const int32_t mask, const int32_t repeatTime, const int32_t srcRepStride)
+      ```
 
 ## Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -112,12 +106,6 @@ The supported data types are as follows:
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 Processor products support half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 Processor products support half and float.
-<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id2 -->
 
 ## Return Value
@@ -126,7 +114,7 @@ None
 
 ## Constraints
 
-- For the address alignment constraints of the source operand and `sharedTmpBuffer`, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912). The start address must be 32-byte aligned. For the start address alignment constraint of the destination operand, see [ReduceRepeat-Table 3](./ReduceRepeat.md#tab3).
+- For the address alignment constraints of the source operand and `sharedTmpBuffer`, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements). The start address must be 32-byte aligned. For the start address alignment constraint of the destination operand, see [ReduceRepeat-Table 3](./ReduceRepeat.md#tab3).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - When `sharedTmpBuffer` is required, address overlap between `dst` and `sharedTmpBuffer` is supported (typically `dst` requires less space than `sharedTmpBuffer`). In this case, `sharedTmpBuffer` must meet the required space. For details, see [Key Features](#key-features).
 
@@ -149,8 +137,8 @@ None
 
 - The value range of `srcRepStride` is [0, $2^{16}-1$]. It must be used in combination with the actual UB size to avoid out-of-bounds access.
 
-<!-- npu="950,910,310p,310b,x90,9030" id23 -->
-- For the following models, the `isSetMask` template parameter does not take effect. Keep its default value:
+<!-- npu="950,910,310p,310b" id23 -->
+- For the following models, the `isSetMask` template parameter is not effective. Keep its default value:
   <!-- npu="950" id24 -->
   - Ascend 950PR&950DT products
   <!-- end id24 -->
@@ -163,12 +151,6 @@ None
   <!-- npu="910" id27 -->
   - Atlas training products
   <!-- end id27 -->
-  <!-- npu="x90" id28 -->
-  - Kirin X90 Processor products
-  <!-- end id28 -->
-  <!-- npu="9030" id29 -->
-  - Kirin 9030 Processor products
-  <!-- end id29 -->
 <!-- end id23 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id3 -->
 
@@ -221,14 +203,8 @@ The `ReduceSum` API performs summation within each repeat using binary tree accu
 <!-- npu="910" id35 -->
 - Atlas training products use Method Two.
 <!-- end id35 -->
-<!-- npu="x90" id36 -->
-- Kirin X90 processor products use method 2.
-<!-- end id36 -->
-<!-- npu="9030" id37 -->
-- Kirin 9030 processor products use method 2.
-<!-- end id37 -->
 
-## Example
+## Examples
 
 For more examples, see [ReduceSum example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/reduce_computation).
 

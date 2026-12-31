@@ -1,6 +1,6 @@
 # asc_lt_scalar
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.750803+00:00 pushedAt=2026-11-16T02:10:58.435Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:27:02.872Z pushedAt=2026-12-28T11:33:31.021Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_compare.h"`.
 
-Compares each position in the vector with a scalar. If the value is less than the scalar value, the result is 1; otherwise, it is 0. The result is arranged in little-endian order for each bit.
+Compares each position in the vector with the scalar. If the value is less than the scalar value, the result is 1; otherwise, it is 0. The result is arranged in little-endian order for each bit.
 
 ## Prototype
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_lt_scalar(__ubuf__ uint8_t* dst, __ubuf__ half* src, half value, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -43,17 +43,17 @@ Compares each position in the vector with a scalar. If the value is less than th
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | value | Input | Source operand (scalar). |
-| dst_block_stride |  Input |Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |  Input |Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride | Input | Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the source operand. |
 | repeat | Input | Number of iterations. |
 
 ## Return Value
@@ -67,14 +67,14 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
-- dst is arranged into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- The starting addresses of dst and src must be 32-byte aligned.
+- dst is arranged in little-endian order into a binary result, corresponding to the comparison result of the data at the corresponding position in src.
 - When the result is output to the destination address, the mask parameter does not take effect.
 
 ## Examples
 
 ```cpp
-// Write the result to the destination address, fixed at 128 elements.
+// Output the result to the destination address, fixed to 128 elements.
 constexpr uint32_t total_length = 128;
 __ubuf__ uint8_t dst[total_length / 8];
 __ubuf__ half src[total_length];
@@ -84,7 +84,7 @@ uint8_t dst_block_stride = 1;
 uint8_t src_block_stride = 1;
 uint8_t dst_repeat_stride = 8;
 uint8_t src_repeat_stride = 8;
-…… // data movement and synchronization operations.
+…… // Data transfer and synchronization operations.
 asc_lt_scalar(dst, src, scalar, repeat, dst_block_stride, src_block_stride, dst_repeat_stride, src_repeat_stride);
 …… // Synchronization operation.
 ```

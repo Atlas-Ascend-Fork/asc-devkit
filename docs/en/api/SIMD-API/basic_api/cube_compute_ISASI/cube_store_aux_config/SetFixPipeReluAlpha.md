@@ -1,8 +1,8 @@
 # SetFixPipeReluAlpha<a name="ZH-CN_TOPIC_0000002738231208"></a>
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-19T06:05:58.440Z pushedAt=2026-11-19T06:14:22.740Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:07:15.255Z pushedAt=2026-12-29T08:12:45.935Z nl=2 -->
 
-## Supported Products<a name="section18204144912492"></a>
+## Applicable Products<a name="section18204144912492"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Not supported
@@ -25,21 +25,9 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not supported
-<!-- end id8 -->
-<!-- npu="9020" id9 -->
-- Kirin9020 processor products: not supported
-<!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030 processor products: not supported
-<!-- end id10 -->
-<!-- npu="9050" id11 -->
-- Kirin9050 processor products: supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixPipeReluAlpha_res.md#id1 -->
 
-## Function Description<a name="section618mcpsimp"></a>
+## Description<a name="section618mcpsimp"></a>
 
 The header file path is `"basic_api/kernel_operator_macro_intf.h"`.
 
@@ -65,9 +53,9 @@ __aicore__ inline void SetFixPipeReluAlpha(const FixPipeReluAlphaParams& params)
 
 | Parameter | Input/Output | Meaning |
 | ---------- | ---------- | ---------- |
-| params | Input | Activation-related parameters, of type FixPipeReluAlphaParams or FixPipeReluAlphaBitModeParams.<br>For the specific definition of FixPipeReluAlphaParams, see `${INSTALL_DIR}/asc/include/basic_api/kernel_struct_macro.h`. For the specific definition of FixPipeReluAlphaBitModeParams, see `${INSTALL_DIR}/asc/include/basic_api/kernel_operator_macro_bitmode_intf.h`. Replace `${INSTALL_DIR}` with the file storage path after the CANN software is installed.<br>For the parameter description of FixPipeReluAlphaParams, see [Table 2](#table2fixpipereulalpha). For the parameter description of FixPipeReluAlphaBitModeParams, see [Table 3](#table3fixpipereulalpha). |
+| params | Input | Activation-related parameters, whose type is FixPipeReluAlphaParams or FixPipeReluAlphaBitModeParams.<br>For the specific definition of FixPipeReluAlphaParams, see `${INSTALL_DIR}/asc/include/basic_api/kernel_struct_macro.h`. For the specific definition of FixPipeReluAlphaBitModeParams, see `${INSTALL_DIR}/asc/include/basic_api/kernel_operator_macro_bitmode_intf.h`. Replace `${INSTALL_DIR}` with the file storage path after the CANN software is installed.<br>For the parameter description of FixPipeReluAlphaParams, see [Table 2](#table2fixpiperelualpha). For the parameter description of FixPipeReluAlphaBitModeParams, see [Table 3](#table3fixpipereulalpha). |
 
-<a name="table2fixpipereulalpha"></a>
+<a name="table2fixpiperelualpha"></a>
 **Table 2** Parameter description of the FixPipeReluAlphaParams structure
 
 | Parameter | Meaning |
@@ -113,9 +101,9 @@ None
 ## Constraints<a name="section633mcpsimp"></a>
 
 - This API must be used together with MacroCube series computation APIs (such as [MmadFix](../mmad_compute/MmadFix.md) and ConvFix), and must be called before the MacroCube computation API.
-- The registers involved in this section maintain their state within the same kernel function (Kernel) until they are manually changed, and do not inherit the previous state across different kernel functions (Kernel).
+- The registers involved in this section maintain their state within the same kernel function until they are manually changed, and do not inherit the previous state across different kernel functions (Kernel).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // Set the LUT mode and preValue parameter of the activation function.

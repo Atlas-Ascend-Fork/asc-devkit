@@ -50,15 +50,15 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2AcquireCcResCtx(
 
 ## Return Value
 
--   0 indicates that the communication resource allocation is successful.
--   Non-zero indicates that the communication resource allocation failed, for example, due to invalid parameters, unsupported communication task type, unsupported algorithm, or insufficient resources.
+- 0 indicates that the communication resource allocation is successful.
+- Non-zero indicates that the communication resource allocation failed, for example, due to invalid parameters, unsupported communication task type, unsupported algorithm, or insufficient resources.
 
 ## Constraints
 
--   Both the AI CPU path and the CCU path require the number of ranks in the communicator to be greater than 1.
--   ccResCtx is managed by the communicator lifecycle, and you do not need to release it separately.
--   The AI CPU path uses AICPU_TS; the CCU path uses CCU_MS or CCU_SCHED.
--   The returned ccResCtx must be passed to both [Mc2CcKernelLaunch](Mc2CcKernelLaunch.md) and the AI Core-side [InitV2](../HCCL_Kernel/InitV2.md) API.
+- Both the AI CPU path and the CCU path require the number of ranks in the communicator to be greater than 1.
+- ccResCtx is managed by the communicator lifecycle, and you do not need to release it separately.
+- The AI CPU path uses AICPU_TS; the CCU path uses CCU_MS or CCU_SCHED.
+- The returned ccResCtx must be passed to both [Mc2CcKernelLaunch](Mc2CcKernelLaunch.md) and the AI Core-side [InitV2](../HCCL_Kernel/InitV2.md) API.
 
 ## Examples
 

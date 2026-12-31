@@ -1,6 +1,6 @@
 # asc_brcb_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:22:23.889Z pushedAt=2026-11-18T03:12:16.373Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:04:19.407Z pushedAt=2026-12-28T11:33:30.646Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_brcb_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_broadcast/asc_brcb.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_brcb_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_broadcast/asc_brcb.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Given an input vector, each time 8 numbers from the input vector are taken and filled into the 8 datablocks (32 bytes) of the result vector, with each number corresponding to one datablock.
+Given an input vector, each time 8 numbers are taken from the input vector and filled into 8 datablocks (32 bytes) of the result vector, with each number corresponding to one datablock.
 
 ## Prototype
 
@@ -51,8 +51,8 @@ Given an input vector, each time 8 numbers from the input vector are taken and f
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the target operand. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the target operand. |
+| dst_block_stride | Input | Address stride between different datablocks of the destination operand within a single iteration. |
+| dst_repeat_stride | Input | Address stride of the same datablock of the destination operand between adjacent iterations. |
 | repeat | Input | Number of iterations. |
 
 ## Return Value
@@ -65,7 +65,7 @@ PIPE_V
 
 ## Constraints
 
-- src and dst cannot be the same memory address.
+- src and dst must not be the same memory address.
 
 ## Examples
 
@@ -79,7 +79,7 @@ asc_brcb_sync(dst, src, 1, 8, 2);
 
 Result example:
 
-```
+```text
 Input data src: [1 2 3 ... 16]
 Output data dst: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 ... 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16]
 ```

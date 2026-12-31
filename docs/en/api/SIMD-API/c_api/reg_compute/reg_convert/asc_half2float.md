@@ -1,6 +1,6 @@
 # asc_half2float
 
-<!-- md-trans-meta sourceCommit=b6d299af52cd9016f303f8fab15badf94e2ceb7d translatedAt=2026-11-16T01:40:02.794112+00:00 pushedAt=2026-11-16T02:10:56.138Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:14:09.800Z pushedAt=2026-12-28T11:33:30.870Z nl=2 -->
 
 ## Applicable Products
 
@@ -78,7 +78,7 @@ For details about vector data registers and mask registers, see [Register Type D
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - The position selection tag parameter can only use compile-time constants. The compiler dispatches to the corresponding overload at compile time based on this parameter.
 - When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
 
@@ -121,7 +121,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

@@ -49,9 +49,9 @@ inline float roundf(float x)
 
 The integer obtained by rounding the input. Special cases are described as follows:
 
--   When x is nan, the return value is nan.
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is -inf.
+- When x is nan, the return value is nan.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is -inf.
 
 ## Constraints
 
@@ -96,7 +96,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0, 1, 1, 2
 ```

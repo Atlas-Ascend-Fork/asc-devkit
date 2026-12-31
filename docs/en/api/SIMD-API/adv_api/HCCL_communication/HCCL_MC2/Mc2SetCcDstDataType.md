@@ -46,13 +46,13 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2SetCcDstDataType(void
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates that the setting failed, for example, the parameter is a null pointer or the data type is not supported.
+- 0 indicates success.
+- A non-zero value indicates that the setting failed, for example, the parameter is a null pointer or the data type is not supported.
 
 ## Constraints
 
--   Different communication tasks support different output data types. For specific constraints, see the corresponding communication task API documentation.
--   If this API is not called, the default output data type is HCCL_DATA_TYPE_FP16.
+- Different communication tasks support different output data types. For specific constraints, see the corresponding communication task API documentation.
+- If this API is not called, the default output data type is HCCL_DATA_TYPE_FP16.
 
 ## Examples
 

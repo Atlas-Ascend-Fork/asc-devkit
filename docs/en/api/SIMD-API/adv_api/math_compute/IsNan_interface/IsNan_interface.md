@@ -1,10 +1,9 @@
 # IsNan APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:12:30.612Z pushedAt=2026-11-18T08:54:29.481Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:14:23.818Z pushedAt=2026-12-28T11:34:27.136Z nl=2 -->
 
--   **[IsNan](IsNan.md)**
+- **[IsNan](IsNan.md)**
 
--   **[GetIsNanMaxMinTmpSize](GetIsNanMaxMinTmpSize.md)**
+- **[GetIsNanMaxMinTmpSize](GetIsNanMaxMinTmpSize.md)**
 
--   **[GetIsNanTmpBufferFactorSize](GetIsNanTmpBufferFactorSize.md)**
-
+- **[GetIsNanTmpBufferFactorSize](GetIsNanTmpBufferFactorSize.md)**

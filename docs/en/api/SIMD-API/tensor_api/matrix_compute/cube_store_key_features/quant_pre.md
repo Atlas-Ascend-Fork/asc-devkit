@@ -1,6 +1,6 @@
 # In-Transit Quantization
 
-<!-- md-trans-meta sourceCommit=46a50d69bd092786e44495d519df57743eefbfc6 translatedAt=2026-10-27T03:07:12.710Z pushedAt=2026-10-27T13:03:35.347Z nl=2 -->
+<!-- md-trans-meta sourceCommit=738572a8c12f54eac11ea37d9fe7c272a8821ebf translatedAt=2026-12-09T01:16:58.612Z pushedAt=2026-12-28T11:35:00.974Z nl=2 -->
 
 In-transit quantization is a data conversion capability applied when cube computation results are moved from the L0C Buffer to Global Memory or the Unified Buffer (UB). Depending on whether the `quant` parameter is passed, the movement from the L0C Buffer to Global Memory/UB automatically selects the no-quantization, direct cast, scalar quantization, or tensor quantization mode.
 
@@ -33,6 +33,19 @@ copy(atom, dst, src, quant);
 ## Quantization Parameters
 
 The element type of both scalar quantization parameters and tensor quantization parameters is `uint64_t`.
+
+<!-- npu="950" id1 -->
+For Ascend 950PR&950DT products, the bit meanings of the quantization parameters are as follows:
+
+| Bit | Meaning |
+| :--- | :--- |
+| 0 to 12 | Invalid bits. No attention is required. |
+| 13 to 31 | M1. The data type is treated as float. The hardware uses the (1, 8, 10) format, that is, 1 sign bit, 8 exponent bits, and 10 mantissa bits, as the value to be multiplied in the quantization calculation. Bit 31 is the sign bit, bits 23 to 30 are the exponent bits, and bits 13 to 22 are the mantissa bits. The value cannot be inf/nan. |
+| 32 to 36 | Invalid bits. No attention is required. |
+| 37 to 45 | Offset. 9-bit integer data. The calculation result of multiplying the source data by the quantization coefficient or the accompanying coefficient can be added to the integer value indicated by Offset. If offset is not used, set it to 0. |
+| 46 | Sign flag. If set to 1, the quantization result is signed (int8). If set to 0, the quantization result is unsigned (uint8). |
+| 47 to 63 | Invalid bits. No attention is required. |
+<!-- end id1 -->
 
 ## Constraints
 

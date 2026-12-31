@@ -1,6 +1,6 @@
 # Non-contiguous Aligned Load (LoadAlign)<a name="ZH-CN_TOPIC_0000001928912110"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:23:01.646Z pushedAt=2026-11-18T01:25:30.926Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:15:52.983Z pushedAt=2026-12-29T08:12:46.024Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/LoadAlign_noncontinuous_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -66,7 +54,7 @@ LoadAlign copies data non-contiguously from the Unified Buffer (UB) to [RegTenso
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |-----|-----|
@@ -82,7 +70,7 @@ LoadAlign copies data non-contiguously from the Unified Buffer (UB) to [RegTenso
 | dstReg | Output | Destination operand, of type [RegTensor](../register_data_types/RegTensor.md). |
 | srcAddr | Input/Output | Source operand, the UB start address, which must be 32-byte aligned. |
 | dataBlockStride | Input | A single instruction copies eight DataBlocks at a time. This parameter indicates the interval between adjacent DataBlocks (the interval between the head of the preceding DataBlock and the head of the following DataBlock), in DataBlock (32B).<br>Note: When dataBlockStride=0, the first DataBlock is copied repeatedly. |
-| repeatStride | Input | Address update step, in DataBlock (32B). repeatStride * sizeof(T) must be 32-byte aligned. Depending on the value of postMode, there are two cases:<br>&bull; POST_MODE_NORMAL: The actual UB start address for copying is srcAddr + repeatStride * 32B / sizeof(T), and the address is not updated after copying.<br>&bull; POST_MODE_UPDATE: The actual UB start address for copying is srcAddr, and after copying, the address is updated as srcAddr += repeatStride * 32B / sizeof(T). |
+| repeatStride | Input | Address update stride, unit: DataBlock (32B). Depending on the value of postMode, there are two cases:<br>&bull; POST_MODE_NORMAL: The actual UB start address for the move is srcAddr + repeatStride \* 32B / sizeof(T), and the address will not be updated after the move.<br>&bull; POST_MODE_UPDATE: The actual UB start address for the move is srcAddr, and after the move, the address update srcAddr += repeatStride \* 32B / sizeof(T) is performed. |
 | mask | Input | Valid indication of the operation on source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md).<br>&bull; Because this API uses DataBlock as the data copy unit, when any element in a DataBlock is filtered as a valid element by mask, all data in that DataBlock is copied into RegTensor.<br>&bull; When all elements in a DataBlock are filtered as invalid elements by mask, the data in that DataBlock is not copied into RegTensor, and the elements at the corresponding positions are set to 0. No error is reported even if the UB is out of bounds. |
 
 <a id="table-3-datacopymode-parameter-description"></a>
@@ -104,9 +92,8 @@ None
 
 - The address in the UB must be 32-byte aligned.
 - The **regTrait** template parameter of **RegTensor** supports only **RegTraitNumOne**.
-- **repeatStride** * 32B / **sizeof(T)** must be 32-byte aligned.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T>
@@ -120,4 +107,3 @@ __simd_vf__ inline void Compute(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint16
     }
 }
 ```
-

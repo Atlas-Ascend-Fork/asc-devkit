@@ -1,6 +1,6 @@
 # HasTensorInQue<a name="ZH-CN_TOPIC_0000001500187481"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:26:50.726Z pushedAt=2026-11-18T01:25:31.054Z nl=2 -->
+<!-- md-trans-meta sourceCommit=276d821514c636612961a54674849428e40df4fb translatedAt=2026-12-09T06:34:21.982Z pushedAt=2026-12-28T11:34:27.481Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQue/HasTensorInQue_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -55,13 +49,13 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   true - Indicates that the Queue contains enqueued Tensors.
--   false - Indicates that the Queue is completely idle.
+- true - Indicates that the Queue contains enqueued Tensors.
+- false - Indicates that the Queue is completely idle.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
-// Determine whether the current queue contains enqueued tensors based on VacantInQue. The current queue depth is 4, no memory EnQue operation is performed, so false is returned.
+// Determine whether the current queue contains enqueued tensors based on VacantInQue. The current queue depth is 4, no memory EnQue operation is performed, and false is returned.
 AscendC::TPipe pipe;
 AscendC::TQue<AscendC::TPosition::VECOUT, 4> que;
 int num = 4;
@@ -69,3 +63,9 @@ int len = 1024;
 pipe.InitBuffer(que, num, len);
 bool ret = que.HasTensorInQue();
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [GetTensorCountInQue](GetTensorCountInQue.md) | Use **GetTensorCountInQue** when the subsequent operation depends on the number of enqueued tensors. |

@@ -1,6 +1,6 @@
-# DataCopy (L1ToGM High-Dimensional Split Data Copy)<a name="ZH-CN_TOPIC_0000002594407261"></a>
+# DataCopy (L1ToGM High-Dimensional Sharding Data Movement)<a name="ZH-CN_TOPIC_0000002594407261"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:47:48.752Z pushedAt=2026-11-18T01:25:06.736Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:20:41.151Z pushedAt=2026-12-28T11:34:27.265Z nl=2 -->
 
 ## Applicable Products<a name="zh-cn_topic_0000002540558032_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L1ToGM_highdim_split_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002540558032_section106841136114319"></a>
@@ -39,7 +33,7 @@ The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
 This API mainly moves the matrix from the L1 Buffer to Global Memory. The format and content remain unchanged during data movement.
 
-High-dimensional slicing means that non-continuous movement can be implemented by configuring movement parameters such as the number of data blocks, the length of a single data block, and the address offset.
+High-dimensional sharding means that non-continuous movement can be implemented by configuring movement parameters such as the number of data blocks, the length of a single data block, and the address offset.
 
 ## Prototype<a name="zh-cn_topic_0000002540558032_section82039854412"></a>
 
@@ -92,14 +86,6 @@ For Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, u
 <!-- npu="910b" id11 -->
 For Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, double.
 <!-- end id11 -->
-
-<!-- npu="x90" id12 -->
-For Kirin X90 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id12 -->
-
-<!-- npu="9030" id13 -->
-For Kirin 9030 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id13 -->
 
 ## Return Value
 
@@ -164,7 +150,7 @@ Take the half data type as an example. The shape of the source operand is 1 \* 1
 
 ![](../../../../figures/discontinuous_data_copy_diagram.png)
 
-## Example<a name="zh-cn_topic_0000002540558032_section088124295117"></a>
+## Examples<a name="zh-cn_topic_0000002540558032_section088124295117"></a>
 
 Using the scenario shown in [Figure 2](#zh-cn_topic_0000002540558032_fig123821924175312) as an example, the following shows a call example for non-contiguous copy:
 

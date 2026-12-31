@@ -1,6 +1,6 @@
 # LoadData (BitMode Convolution Data Load)<a id="ZH-CN_TOPIC_0000002517284408"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:22:47.098Z pushedAt=2026-11-18T01:25:06.712Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:14:20.011Z pushedAt=2026-12-28T11:34:27.259Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -25,19 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_BitMode_res.md#id1 -->
 
 ## Description<a id="section618mcpsimp"></a>
 
 **LoadData** (BitMode convolution data load) performs the image to column operation, converting a multi-dimensional feature map into a two-dimensional matrix. The supported data paths are: L1 Buffer -> L0A Buffer and L1 Buffer -> L0B Buffer.
 
-The difference between this API and the **LoadData** (convolution data load) API lies in how parameters are passed. This API passes a union structure **Load3DBitModeParam**.
+The difference between this API and the [LoadData (convolution data movement)](LoadData_3D.md) API lies in the way parameters are passed. This API passes in a union structure Load3DBitModeParam.
 
 ## Prototype<a id="section620mcpsimp"></a>
 
@@ -127,9 +121,9 @@ None
 
 ## Constraints<a id="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-## Example<a id="section6461234123118"></a>
+## Examples<a id="section6461234123118"></a>
 
 The sample code snippet is as follows:
 

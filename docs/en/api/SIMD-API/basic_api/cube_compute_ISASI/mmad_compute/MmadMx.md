@@ -1,6 +1,6 @@
 # MmadMx<a name="ZH-CN_TOPIC_000000253823118102"></a>
 
-<!-- md-trans-meta sourceCommit=4c69e532383a1f7cc3ed035990d20d08668f50f8 translatedAt=2026-11-02T04:32:20.119Z pushedAt=2026-11-18T01:25:06.803Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:09:30.660Z pushedAt=2026-12-29T08:12:45.939Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx_res.md#id1 -->
 
 ### Prototype with bias passed in
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Not supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx_res.md#id2 -->
 
 ## Description
@@ -78,8 +66,8 @@ The computation formula of MmadMx is C=(scaleA⊗A)*(scaleB⊗B)+Bias, where "�
 - **C** is the destination operand, which is the matrix storing the matrix multiplication result, with shape [M,N].
 - **Bias** is the matrix multiplication bias with shape [1,N]. This **Bias** is applied to each row of the result matrix of (scaleA⊗A)*(scaleB⊗B).
 
-**Figure 1** MmadMx API matrix multiplication fractal diagram<a id="zh_cn_topic_mmadmx_section2_figure1"></a>
-![MmadMx API matrix multiplication fractal diagram](../../../../figures/mxmmad_demo_950.png "MmadMx API matrix multiplication fractal diagram")
+**Figure 1** Fractal diagram of MmadMx API matrix multiplication<a id="zh_cn_topic_mmadmx_section2_figure1"></a>
+![Fractal diagram of MmadMx API matrix multiplication](../../../../figures/mxmmad_demo_950.png "Fractal diagram of MmadMx API matrix multiplication")
 
 **Table 1** Explanation of matrices A, B, and C in matrix computation
 
@@ -128,7 +116,7 @@ The computation formula of MmadMx is C=(scaleA⊗A)*(scaleB⊗B)+Bias, where "�
     </tbody>
   </table>
 
-## Function Prototype
+## Prototype
 
 - Without passing in bias
 
@@ -156,7 +144,8 @@ The computation formula of MmadMx is C=(scaleA⊗A)*(scaleB⊗B)+Bias, where "�
 | bias | Input | Source operand, Bias matrix, of type **LocalTensor**. The supported physical storage location is BT Buffer (TPosition: C2).<br>The start address of **LocalTensor** must be 64-byte aligned. |
 | mmadParams | Input | Matrix multiplication related parameters.<br>For the specific definition of this parameter type, see `${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`. Replace `${INSTALL_DIR}` with the file storage path after the CANN software is installed.<br>For the description of MmadParams parameters, see [MmadParams Structure Parameter Description](Mmad.md#zh_cn_topic_mmad_section4_table4). |
 
-## Data Types<a id="zh_cn_topic_mmadmx_section_datatype"></a>
+<!-- npu="950" id23 -->
+## Data Type<a id="zh_cn_topic_mmadmx_section_datatype"></a>
 
 **Table 3** Supported precision type combinations for the left matrix, right matrix, Scale matrix, Bias matrix, and result matrix of the MmadMx API (Ascend 950PR&950DT products)
 
@@ -170,6 +159,7 @@ The computation formula of MmadMx is C=(scaleA⊗A)*(scaleB⊗B)+Bias, where "�
 | fp8_e4m3fn_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
 | fp8_e5m2_t | fp8_e4m3fn_t | fp8_e8m0_t | float | float |
 | fp8_e5m2_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
+<!-- end id23 -->
 
 ## Return Value
 
@@ -178,7 +168,7 @@ None
 ## Constraints
 
 - Storage location constraints for different matrices:
-  - The result matrix C only supports the physical storage location **L0C Buffer** (**TPosition**: CO1), with a size of 256 KB.
+  - The result matrix C only supports the physical storage location L0C Buffer (TPosition: CO1), with a size of 256 KB.
   - The left matrix A only supports the physical storage location **L0A Buffer** (**TPosition**: A2), with a size of 64 KB.
   - The right matrix B only supports the physical storage location **L0B Buffer** (**TPosition**: B2), with a size of 64 KB.
   - The Bias matrix only supports the physical storage location **BT Buffer** (**TPosition**: C2), with a size of 4 KB.
@@ -205,6 +195,6 @@ None
 
   - For boundary value calculation results, see [MmadMx API boundary value summary](../../../../appendix/mmad_mx_interface_boundary_value_summary.md).
 
-## Example
+## Examples
 
 For a complete usage example, see [MmadMx Best Practices](../../../../../../../examples/01_simd_cpp_api/05_best_practices/01_matrix_compute/matmul_mxfp4_basic_api_high_performance).

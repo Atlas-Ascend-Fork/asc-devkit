@@ -12,12 +12,12 @@ Matmul quantization scenario: During Matmul computation, the input of the left a
 
 There are two modes for quantization or dequantization: one is the quantization/dequantization mode with the same coefficient, and the other is the vector quantization/dequantization mode.
 
--   Quantization or dequantization mode with the same coefficient: The same coefficient is used to quantize or dequantize all values of the output cube.
--   Vector quantization or dequantization mode: A parameter vector is provided, and each column of the output cube is quantized or dequantized using the coefficient of the corresponding column in the vector.
+- Quantization or dequantization mode with the same coefficient: The same coefficient is used to quantize or dequantize all values of the output cube.
+- Vector quantization or dequantization mode: A parameter vector is provided, and each column of the output cube is quantized or dequantized using the coefficient of the corresponding column in the vector.
 
 ## Prototype
 
-```
+```cpp
 int32_t SetDequantType(DequantType dequantType)
 ```
 
@@ -29,7 +29,7 @@ int32_t SetDequantType(DequantType dequantType)
 | --- | --- | --- |
 | dequantType | Input | Sets the mode for quantization or dequantization. The type is **DequantType**, whose definition is shown in the following code. The values and meanings of the parameters are as follows:<br>**SCALAR**: Indicates the quantization or dequantization mode with the same coefficient.<br>**TENSOR**: Indicates the vector quantization or dequantization mode. |
 
-```
+```cpp
 enum class DequantType {
     SCALAR = 0,
     TENSOR = 1,
@@ -46,7 +46,7 @@ The quantization/dequantization mode with the same coefficient and the vector qu
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_INT8);

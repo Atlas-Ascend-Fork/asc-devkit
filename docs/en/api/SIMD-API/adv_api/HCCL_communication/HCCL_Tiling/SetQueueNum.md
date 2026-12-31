@@ -8,7 +8,7 @@ Sets the number of BatchWrite communication queues on each core that sends tasks
 
 ## Prototype
 
-```
+```cpp
 uint32_t SetQueueNum(uint16_t num)
 ```
 
@@ -22,8 +22,8 @@ uint32_t SetQueueNum(uint16_t num)
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates failure.
+- 0 indicates success.
+- A non-zero value indicates failure.
 
 ## Constraints
 
@@ -33,7 +33,7 @@ This API takes effect only on Atlas A3 products when the communication type is H
 
 ## Examples
 
-```
+```cpp
 const char* groupName = "testGroup";
 uint32_t opType = HCCL_CMD_BATCH_WRITE;
 std::string algConfig = "BatchWrite=level0:fullmesh";

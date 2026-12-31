@@ -1,6 +1,6 @@
 # asc_shiftright_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:57:51.436Z pushedAt=2026-11-18T03:12:16.672Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:18:30.468Z pushedAt=2026-12-28T11:33:30.785Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_shiftright_sync` and `asc_shiftright_round_sync` interfaces are deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_logic/asc_shiftright.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_shiftright_sync` and `asc_shiftright_round_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_logic/asc_shiftright.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs a right shift on each element in src, with the shift amount being value.
+Performs a right shift on each element in src by value bits.
 
-- For int16_t/int32_t, performs an arithmetic right shift (the lowest bit is removed, and the highest bit is filled with the sign bit).
-- For uint16_t/uint32_t, performs a logical right shift (the lowest bit is removed, and the highest bit is filled with 0).
+- For int16_t/int32_t, performs an arithmetic right shift (removes the least significant bit and replicates the sign bit in the most significant bit).
+- For uint16_t/uint32_t, performs a logical right shift (removes the least significant bit and fills the most significant bit with 0).
 
 ## Prototype
 
@@ -56,10 +56,10 @@ Performs a right shift on each element in src, with the shift amount being value
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
 | value | Input | Source operand (scalar), indicating the number of bits to shift right. |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -72,21 +72,21 @@ PIPE_V
 ## Constraints
 
 - value does not support being set to a negative number.
-- The value of value cannot exceed the bit width of the src data type.
-- The start addresses of dst and src must be 32-byte aligned.
+- The value of value must not exceed the bit width of the src data type.
+- The starting addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation
+constexpr uint64_t total_length = 128;    // total_length indicates the length of data participating in calculation.
 int32_t value = 1;
 __ubuf__ int16_t src[total_length];
 __ubuf__ int16_t dst[total_length];
-asc_shiftright_sync(dst, src, value, total_length);    // Perform an arithmetic right shift by one bit on each element in src, and store the result in dst.
+asc_shiftright_sync(dst, src, value, total_length);    // Arithmetic right shift each element in src by one bit and store the result to dst.
 // src[0] = 0b1010, dst[0] = 0b0101
 
-asc_shiftright_round_sync(dst, src, value, total_length);    // Perform an arithmetic right shift by one bit on each element in src and round the result, then store it in dst.
-// src[0] = 0b1010, dst[0] = 0b0101, the last bit rounded off is 0, so no carry occurs
-// src[0] = 0b1001, dst[0] = 0b0101, the last bit rounded off is 1, so a carry occurs
+asc_shiftright_round_sync(dst, src, value, total_length);    // Arithmetic right shift each element in src by one bit, round the result, and store it to dst.
+// src[0] = 0b1010, dst[0] = 0b0101. The last bit rounded to 0, no carry.
+// src[0] = 0b1001, dst[0] = 0b0101. The last bit rounded to 1, carry 1.
 ```

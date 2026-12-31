@@ -1,6 +1,6 @@
 # asc_float2int16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:11:22.208Z pushedAt=2026-11-18T03:12:16.497Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:38:52.070Z pushedAt=2026-12-28T11:33:30.710Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,58 +28,58 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface that control the destination operand write position through the interface suffix (including only the source operand, destination operand, and mask register parameters) have been deprecated. Use the explicit position parameter overloads of [asc_float2int16](../reg_compute/reg_convert/asc_float2int16.md) instead.**
+**The prototype of this API, which controls the write position of the destination operand through the API suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_float2int16](../reg_compute/reg_convert/asc_float2int16.md) instead.**
 
-Converts float data to int16_t type, and supports multiple rounding modes and saturation/non-saturation modes.
+Converts float data to int16_t data, supporting multiple rounding modes and saturation/non-saturation modes.
 
-For details about rounding modes and saturation/non-saturation modes, see [Rounding Modes and Saturation Modes](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Modes and Saturation Modes](../reg_compute/reg_convert/rounding_mode.md).
 
-Since the type bit width ratio of the source operand to the destination operand is 2:1, when writing data, one VL-sized data needs to be divided into two parts. Depending on the interface, the data is written to positions with odd indices or positions with even indices.
+Because the bit-width ratio between the source operand and the destination operand is 2:1, data of one VL size must be divided into two parts when written. Depending on the API, data is written to the position at an odd index or the position at an even index.
 
 ## Prototype
 
 ```cpp
-// RINT rounding mode, non-saturation mode, data written to positions with even indices
+// RINT rounding mode, non-saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rn(vector_int16_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, saturation mode, data written to positions with even indices
+// RINT rounding mode, saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rn_sat(vector_int16_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, non-saturation mode, data written to positions with odd indices
+// RINT rounding mode, non-saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rn_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, saturation mode, data written to positions with odd indices
+// RINT rounding mode, saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rn_sat_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturation mode, data is written to the even index position.
+// ROUND rounding mode, non-saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rna(vector_int16_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturation mode, data is written to the even index position.
+// ROUND rounding mode, saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rna_sat(vector_int16_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturation mode, data is written to the odd index position.
+// ROUND rounding mode, non-saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rna_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturation mode, data is written to the odd index position.
+// ROUND rounding mode, saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rna_sat_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, non-saturation mode, data is written to the even index position.
+// FLOOR rounding mode, non-saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rd(vector_int16_t& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, saturation mode, data is written to the even index position.
+// FLOOR rounding mode, saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rd_sat(vector_int16_t& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, non-saturation mode, data is written to the odd index position.
+// FLOOR rounding mode, non-saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rd_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// FLOOR rounding mode, saturation mode, data is written to the odd index position.
+// FLOOR rounding mode, saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rd_sat_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, non-saturation mode, data is written to the even index position.
+// CEIL rounding mode, non-saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_ru(vector_int16_t& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, saturation mode, data is written to the even index position.
+// CEIL rounding mode, saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_ru_sat(vector_int16_t& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, non-saturation mode, data written to odd-indexed positions.
+// CEIL rounding mode, non-saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_ru_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// CEIL rounding mode, saturation mode, data written to odd-indexed positions.
+// CEIL rounding mode, saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_ru_sat_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, non-saturation mode, data written to even-indexed positions.
+// TRUNC rounding mode, non-saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rz(vector_int16_t& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, saturation mode, data written to even-indexed positions.
+// TRUNC rounding mode, saturation mode, data is written to the position at an even index.
 __simd_callee__ inline void asc_float2int16_rz_sat(vector_int16_t& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, non-saturation mode, data written to odd-indexed positions.
+// TRUNC rounding mode, non-saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rz_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
-// TRUNC rounding mode, saturation mode, data written to odd-indexed positions.
+// TRUNC rounding mode, saturation mode, data is written to the position at an odd index.
 __simd_callee__ inline void asc_float2int16_rz_sat_v2(vector_int16_t& dst, vector_float src, vector_bool mask)
 ```
 
@@ -91,9 +91,9 @@ __simd_callee__ inline void asc_float2int16_rz_sat_v2(vector_int16_t& dst, vecto
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements filtered out by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates which elements participate in the calculation. A value of 1 at the corresponding position indicates participation in the calculation, and 0 indicates no participation. Elements of the source operand that are not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -101,9 +101,9 @@ None
 
 ## Constraints
 
-- mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
-- When data is written to odd-indexed positions of the destination operand, the values at even-indexed positions are set to zero. The reverse is also true.
-- When saturation mode and non-saturation mode are enabled, configure the ctrl register. For details about the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
+- mask controls whether the source operand participates in the calculation. Elements of the source operand that do not participate in the calculation are set to zero at the corresponding position in the output.
+- When data is written to the position at an odd index of the destination operand, the value at the position at an even index is set to zero, and vice versa.
+- When saturation mode and non-saturation mode are enabled, the ctrl register must be configured. For a detailed description of the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
 
 ## Examples
 

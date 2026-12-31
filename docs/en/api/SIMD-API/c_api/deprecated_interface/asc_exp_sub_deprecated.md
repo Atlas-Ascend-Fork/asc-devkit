@@ -1,6 +1,6 @@
 # asc_exp_sub (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:57:16.915Z pushedAt=2026-11-18T03:12:16.477Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:33:53.288Z pushedAt=2026-12-28T11:33:30.698Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,17 +28,17 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/compute/reg_fused.h"`.
+The header file path is `"c_api/reg_compute/compute/reg_fused.h"`.
 
-**The `asc_exp_sub` prototype whose input data type is `half` and that does not carry the `src_pos` parameter, as well as the `asc_exp_sub_v2` prototype, have been deprecated. For the new interface, see [asc_exp_sub](../reg_compute/reg_fused/asc_exp_sub.md).**
+**The `asc_exp_sub` prototype with the `half` input data type and without the `src_pos` parameter, as well as the `asc_exp_sub_v2` prototype, are deprecated. For the new API, see [asc_exp_sub](../reg_compute/reg_fused/asc_exp_sub.md).**
 
-These interfaces perform element-wise subtraction of `src1` from `src0`, compute the natural exponential function with the difference as the exponent, and write the result to `dst`.
+These APIs subtract `src1` from `src0` element by element, compute the natural exponential function with the difference as the exponent, and write the result to `dst`.
 
 ### Migration Notes
 
-**Table 1** Correspondence between legacy and new prototypes
+**Table 1** Correspondence between old and new prototypes
 
-| Legacy prototype | New prototype |
+| Old Prototype | New Prototype |
 | ------ | ------ |
 | `asc_exp_sub(dst, vector_half src0, vector_half src1, mask)` | `asc_exp_sub_half2float(dst, src0, src1, mask, ASC_POSITION_EVEN)` |
 | `asc_exp_sub_v2(dst, vector_half src0, vector_half src1, mask)` | `asc_exp_sub_half2float(dst, src0, src1, mask, ASC_POSITION_ODD)` |
@@ -66,16 +66,16 @@ __simd_callee__ inline void asc_exp_sub_v2(vector_float& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst | Output | Destination operand (vector data register). |
 | src0 | Input | Source operand 0 (vector data register). |
 | src1 | Input | Source operand 1 (vector data register). |
-| mask | Input | Mask register, used to indicate the elements that participate in the computation. When the corresponding bit is 1, the element participates in the computation; when it is 0, the element does not participate. Elements that do not participate in the computation are set to 0 in the output. |
+| mask | Input | Mask register that indicates the elements participating in the calculation. A value of 1 at the corresponding position indicates participation in the calculation, and 0 indicates no participation; elements that do not participate are set to 0 in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -97,9 +97,9 @@ vector_half src0;
 vector_half src1;
 vector_bool mask;
 
-// Legacy interface: Read the even-indexed elements of the half source operand.
+// Old API: Read the even-indexed elements of the half source operand.
 asc_exp_sub(dst, src0, src1, mask);
 
-// Replacement interface: Explicitly specify the read position of the source operand.
+// Replacement API: Explicitly specify the read position of the source operand.
 asc_exp_sub_half2float(dst, src0, src1, mask, ASC_POSITION_EVEN);
 ```

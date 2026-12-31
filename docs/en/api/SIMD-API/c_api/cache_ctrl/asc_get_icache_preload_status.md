@@ -1,6 +1,6 @@
 # asc_get_icache_preload_status
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:49:45.391Z pushedAt=2026-11-18T08:15:34.194Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:50:43.149Z pushedAt=2026-12-28T11:33:30.523Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,12 +28,12 @@
 
 ## Description
 
-The header file path is: `"c_api/cache_ctrl/cache_ctrl.h"`.
+The header file path is `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-This interface is a debug interface. It is called after [asc_icache_preload](./asc_icache_preload.md) to obtain the PreLoad status of the ICache:
+This API is a debug API. It is called after [asc_icache_preload](./asc_icache_preload.md) to get the ICache PreLoad status:
 
-- When the return value is 0, it indicates that the ICache PreLoad has completed.
-- When the return value is 1, it indicates that the ICache PreLoad has not completed.
+- When the return value is 0, the ICache PreLoad is completed.
+- When the return value is 1, the ICache PreLoad is not complete.
 
 ## Prototype
 
@@ -47,10 +47,10 @@ None
 
 ## Return Value
 
-Returns the ICache preload status value of the `int64_t` type. Only the valid bits take the following values:
+Returns the ICache prefetch status value of the `int64_t` type. Only the valid bits take the following values:
 
-- Returns `0`: The ICache preload is idle, and the previous preload has completed.
-- Returns `1`: The ICache preload is in progress and has not yet completed.
+- Returns `0`: ICache prefetch idle, and the last prefetch completed.
+- Returns `1`: ICache prefetch in progress, and not yet completed.
 
 ## Pipeline Type
 
@@ -58,8 +58,8 @@ PIPE_S
 
 ## Constraints
 
-This interface is used only for status query in debugging and performance analysis scenarios, and does not affect the execution flow of the preload itself.
+This API is used only for status query in debug and performance analysis scenarios, and it does not affect the execution flow of the prefetch itself.
 
 ## Examples
 
-This API must be used after calling [asc_icache_preload](./asc_icache_preload.md). For a complete call example, see [examples of asc_icache_preload](./asc_icache_preload.md#examples).
+This API must be used after calling [asc_icache_preload](./asc_icache_preload.md). For a complete example, see [Examples of asc_icache_preload](./asc_icache_preload.md#examples).

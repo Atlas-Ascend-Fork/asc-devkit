@@ -8,7 +8,7 @@ Configures the name of the kernel function API called by the custom operator. Th
 
 ## Prototype<a name="zh-cn_topic_0000001575610072_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICPUDef &FunctionName(const char *value)
 ```
 
@@ -40,4 +40,3 @@ OpAICPUDef operator definition. For details about OpAICPUDef, see [OpAICPUDef](O
 ## Constraints<a name="zh-cn_topic_0000001575610072_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

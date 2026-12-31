@@ -1,6 +1,6 @@
 # Built-in Data Types
 
-<!-- md-trans-meta sourceCommit=48e42aa35a1805ae6fb11284c8f00f4270426156 translatedAt=2026-10-27T03:40:08.783Z pushedAt=2026-10-27T09:21:55.708Z nl=2 -->
+<!-- md-trans-meta sourceCommit=469aed2f5d74d6ccb4caa70ba692072826672661 translatedAt=2026-12-09T03:54:59.260Z pushedAt=2026-12-28T11:35:01.174Z nl=2 -->
 
 SIMD and SIMT mixed programming provides a set of data types applicable to the Device side, including scalars, short vectors, and the dim3 structure.
 
@@ -31,7 +31,7 @@ Scalar types cover the Boolean type (bool), integer types (uint8/int8 through ui
 
 The short vector type is a fixed-length vector type provided in the SIMD and SIMT mixed programming model, used to simplify the representation and manipulation of vector data. This type is suitable for processing data containing multiple components, such as coordinates, colors, and vector operations.
 
--   Memory characteristics:
+- Memory characteristics:
 
     Compact storage: Short vector types are stored contiguously in memory without padding.
 
@@ -41,7 +41,7 @@ The short vector type is a fixed-length vector type provided in the SIMD and SIM
 
     Direct memory access: Loading and storing directly from **Global Memory** are supported.
 
--   Application scenarios:
+- Application scenarios:
 
     Color processing: Operations on RGB/RGBA color values.
 
@@ -51,7 +51,7 @@ The short vector type is a fixed-length vector type provided in the SIMD and SIM
 
     Memory access optimization: Improve memory bandwidth utilization through vectorization.
 
--   Short vector variable access:
+- Short vector variable access:
 
     Variables are accessed through .x, .y, .z, and .w.
 
@@ -71,8 +71,10 @@ The currently supported short vector data types are as follows:
 | signed long long (64bit) | longlong2 | longlong4 |
 | unsigned long (64bit) | ulong2 | ulong4 |
 | signed long (64bit) | long2 | long4 |
-| Floating-point type, 1 sign bit, 2 exponent bits, 1 mantissa bit | float4_e2m1x2_t | - |
-| Floating-point type, 1 sign bit, 1 exponent bit, 2 mantissa bits | float4_e1m2x2_t | - |
+| unsigned long (64bit) | - | ulong4_16a |
+| signed long (64bit) | - | long4_16a |
+| unsigned long (64bit) | - | ulong4_32a |
+| signed long (64bit) | - | long4_32a |
 | Floating-point type, 1 sign bit, 4 exponent bits, 3 mantissa bits | float8_e4m3x2_t | - |
 | Floating-point type, 1 sign bit, 5 exponent bits, 2 mantissa bits | float8_e5m2x2_t | - |
 | Floating-point type hif8 | hifloat8x2_t | - |
@@ -94,155 +96,180 @@ The memory size and address alignment size of each short vector are as follows:
 | int4, uint4 | 16 | 16 |
 | long2, ulong2 | 16 | 16 |
 | long4, ulong4 | 32 | 32 |
+| long4_16a, ulong4_16a | 32 | 16 |
+| long4_32a, ulong4_32a | 32 | 32 |
 | longlong2, ulonglong2 | 16 | 16 |
 | longlong4, ulonglong4 | 32 | 32 |
 | float2 | 8 | 8 |
 | float4 | 16 | 16 |
-| float4_e2m1x2_t, float4_e1m2x2_t | 1 | 1 |
 | float8_e4m3x2_t, float8_e5m2x2_t, hifloat8x2_t | 2 | 2 |
 | half2, bfloat16x2_t | 4 | 4 |
 
 SIMD and SIMT mixed programming provides functions for constructing short vectors. These constructors combine a fixed number of scalar values of the same type into a short vector type. For example, the make\_int2 function takes two int scalars as input and combines them into an int2 short vector type as output. The function list is as follows:
 
--   make_int2
+- make_int2
 
     ```cpp
     inline int2 make_int2(int x, int y)
     ```
 
--   make_int4
+- make_int4
 
     ```cpp
     inline int4 make_int4(int x, int y, int z, int w)
     ```
 
--   make_uint2
+- make_uint2
 
     ```cpp
     inline uint2 make_uint2(unsigned int x, unsigned int y)
     ```
 
--   make_uint4
+- make_uint4
 
     ```cpp
     inline uint4 make_uint4(unsigned int x, unsigned int y, unsigned int z, unsigned int w)
     ```
 
--   make_ulonglong2
+- make_ulonglong2
 
     ```cpp
     inline ulonglong2 make_ulonglong2(unsigned long long int x, unsigned long long int y)
     ```
 
--   make_ulonglong4
+- make_ulonglong4
 
     ```cpp
     inline ulonglong4 make_ulonglong4(unsigned long long int x, unsigned long long int y, unsigned long long int z, unsigned long long int w)
     ```
 
--   make_longlong2
+- make_longlong2
 
     ```cpp
     inline longlong2 make_longlong2(long long int x, long long int y)
     ```
 
--   make_longlong4
+- make_longlong4
 
     ```cpp
     inline longlong4 make_longlong4(long long int x, long long int y, long long int z, long long int w)
     ```
 
--   make_ulong2
+- make_ulong2
 
     ```cpp
     inline ulong2 make_ulong2(unsigned long int x, unsigned long int y)
     ```
 
--   make_ulong4
+- make_ulong4
 
     ```cpp
     inline ulong4 make_ulong4(unsigned long int x, unsigned long int y, unsigned long int z,unsigned long int w)
     ```
 
--   make_long2
+- make_long2
 
     ```cpp
     inline long2 make_long2(long int x, long int y)
     ```
 
--   make_long4
+- make_long4
 
     ```cpp
     inline long4 make_long4(long int x, long int y, long int z, long int w)
     ```
 
--   make_float2
+- make_long4_16a
+
+    ```cpp
+    inline long4_16a make_long4_16a(long x, long y, long z, long w)
+    ```
+
+- make_ulong4_16a
+
+    ```cpp
+    inline ulong4_16a make_ulong4_16a(unsigned long x, unsigned long y, unsigned long z, unsigned long w)
+    ```
+
+- make_long4_32a
+
+    ```cpp
+    inline long4_32a make_long4_32a(long x, long y, long z, long w)
+    ```
+
+- make_ulong4_32a
+
+    ```cpp
+    inline ulong4_32a make_ulong4_32a(unsigned long x, unsigned long y, unsigned long z, unsigned long w)
+    ```
+
+- make_float2
 
     ```cpp
     inline float2 make_float2(float x, float y)
     ```
 
--   make_float4
+- make_float4
 
     ```cpp
     inline float4 make_float4(float x, float y, float z, float w)
     ```
 
--   make_short2
+- make_short2
 
     ```cpp
     inline short2 make_short2(short x, short y)
     ```
 
--   make_short4
+- make_short4
 
     ```cpp
     inline short4 make_short4(short x, short y, short z, short w)
     ```
 
--   make_ushort2
+- make_ushort2
 
     ```cpp
     inline ushort2 make_ushort2(unsigned short x, unsigned short y)
     ```
 
--   make_ushort4
+- make_ushort4
 
     ```cpp
     inline ushort4 make_ushort4(unsigned short x, unsigned short y, unsigned short z,unsigned short w)
     ```
 
--   make_uchar2
+- make_uchar2
 
     ```cpp
     inline uchar2 make_uchar2(unsigned char x, unsigned char y)
     ```
 
--   make_uchar4
+- make_uchar4
 
     ```cpp
     inline uchar4 make_uchar4(unsigned char x, unsigned char y, unsigned char z, unsigned char w)
     ```
 
--   make_char2
+- make_char2
 
     ```cpp
     inline char2 make_char2(signed char x, signed char y)
     ```
 
--   make_char4
+- make_char4
 
     ```cpp
     inline char4 make_char4(signed char x, signed char y, signed char z, signed char w)
     ```
 
--   make_half2
+- make_half2
 
     ```cpp
     inline half2 make_half2(half x, half y)
     ```
 
--   make_bfloat162
+- make_bfloat162
 
     ```cpp
     inline bfloat16x2_t make_bfloat162(bfloat16_t x, bfloat16_t y)
@@ -271,7 +298,7 @@ struct dim3{
 };
 ```
 
-It is used to specify the sizes of three different dimensions, with the total 3D count being x * y * z. You can create a dim3 struct in the following ways.
+It is used to specify the sizes of three different dimensions, with the total 3D count being x \* y \* z. You can create a dim3 struct in the following ways.
 
 ```cpp
 dim3(x); // Create a one-dimensional structure, with dimy and dimz defaulting to 1.

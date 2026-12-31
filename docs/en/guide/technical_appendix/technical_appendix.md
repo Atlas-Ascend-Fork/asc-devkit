@@ -1,6 +1,6 @@
 # Technical Appendix
 
-<!-- md-trans-meta sourceCommit=f9418c38fe93669ca5095ef7e8f02cab935baa1e translatedAt=2026-11-09T11:12:46.918Z pushedAt=2026-11-19T06:32:20.003Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-07T05:36:11.752Z pushedAt=2026-12-28T11:32:46.903Z nl=2 -->
 
 - [Concepts and Terms](./concepts_and_terms/concepts_and_terms.md)
   - [Glossary](./concepts_and_terms/glossary.md)
@@ -20,3 +20,8 @@
     - [Lambda Expressions](./cpp_standard_support/cpp_language_feature/lambda_expressions.md)
   - [Device-Side C/C++ Language Restrictions](./cpp_standard_support/cpp_language_restrictions/cpp_language_restrictions.md)
     - [General Restrictions](./cpp_standard_support/cpp_language_restrictions/general_restrictions.md)
+- [Floating-Point Computation](./floating_point_computation/floating_point_computation.md)
+  - [Overview](./floating_point_computation/overview.md)
+  - [Floating-Point Basics](./floating_point_computation/floating_point_basics.md)
+  - [Ascend C Data Type Summary](./floating_point_computation/ascendc_data_type_summary.md)
+  - [Floating-Point Operation](./floating_point_computation/floating_point_operation.md)

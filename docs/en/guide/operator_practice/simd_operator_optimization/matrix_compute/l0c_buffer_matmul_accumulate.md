@@ -1,30 +1,161 @@
-# Efficient Cube Multiplication Result Accumulation Through L0C Buffer Data Staging<a name="ZH-CN_TOPIC_0000001918025254"></a>
+# Efficiently Accumulating Matrix Multiplication Results by Temporarily Storing Data in the L0C Buffer
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:34:46.620Z pushedAt=2026-11-19T06:32:19.767Z nl=2 -->
+<!-- md-trans-meta sourceCommit=21fb54d4cc5173ff743e58a5b090d754a3f8fd15 translatedAt=2026-12-07T04:16:26.426Z pushedAt=2026-12-28T11:32:46.830Z nl=2 -->
 
-[Priority] High  __
+[Priority] High
+
+> [!NOTE] Note
+> The optimization suggestions described in this document do not depend on a specific API. For ease of understanding, the "Optimization Principle" section uses the APIs and terminology of the Basic API for description. For the specific implementation under different APIs, see [Implementation Under Different APIs](#different_api_implementations).
+
+## Optimization Principle
 
 [Description] When accumulating cube multiplication results in operator implementation (for example, the accumulation of A1 \* B1 + A2 \* B2... results), you can stage the result of the previous cube multiplication in the L0C Buffer (CO1) and call the Mmad API to implement cube multiplication result accumulation. Compared with moving the result of each cube multiplication from the L0C Buffer (CO1) to GM and then to the Unified Buffer (UB) for accumulation, this approach reduces the number of data transfers and improves memory usage efficiency.
 
-**Figure 1**  Negative example data flow diagram<a name="fig1739115131882"></a>  
-<img src="../../../figures/bad_flow_80.png" alt="Counter-example data flow diagram-80" width="920px" height="264px">
+**Figure 1**  Negative example data stream diagram    
+<img src="../../../figures/bad_flow_80.png" alt="negative example data stream diagram-80" width="920px" height="264px">
 
-**Figure 2**  Positive example data flow diagram<a name="fig1831565712115"></a>  
-<img src="../../../figures/good_dataflow_81.png" alt="Positive example data flow diagram-81" width="920px" height="181px">
+**Figure 2**  Positive example data stream diagram    
+<img src="../../../figures/good_dataflow_81.png" alt="positive example data stream diagram-81" width="920px" height="181px">
 
 [Negative example]
 
 Before optimization, the process of accumulating the results of two cube multiplications is as follows:
 
--   Move the result of the previous cube multiplication from the L0C Buffer (CO1) to the workspace, and then from the workspace to the UB;
--   For the next cube multiplication, repeat the preceding steps to move the result to the UB;
--   Add the results of the two cube multiplications in the UB.
+- Move the result of the previous cube multiplication from the L0C Buffer (CO1) to the workspace, and then from the workspace to the UB;
+- For the next cube multiplication, repeat the preceding steps to move the result to the UB;
+- Add the results of the two cube multiplications in the UB.
 
 When *n* subcube multiplications need to be accumulated, *n* additional L0C Buffer (CO1)-\>workspace, workspace-\>UB transfers and n additional Add operations are required respectively.
 
+[Positive example]
+
+Through this optimization, when the operator accumulates matrix multiplication results, the result of the previous matrix multiplication can be temporarily stored in the L0C Buffer, and the initial value for accumulation of each matrix multiplication can be controlled through the `cmatrixInitVal` and `cmatrixSource` parameters of the Mmad API:
+
+- When Mmad is called for the first time, set `cmatrixInitVal` to `true` to set the initial value of matrix C to 0, and compute `C = A1 × B1`. The result is retained in the L0C Buffer.
+- When Mmad is called for the second time, set `cmatrixInitVal` to `false` and `cmatrixSource` to `false`, indicating that matrix C is not cleared to zero and the existing result in the L0C Buffer is used as the initial value of matrix C, and compute `C = C + A2 × B2`.
+
+In this way, `C = A1 × B1 + A2 × B2` can be obtained in the L0C Buffer by calling the Mmad API only twice, without moving the results of the two matrix multiplications to the UB and then executing the Add operation.
+
+## Implementation Under Different APIs<a id="different_api_implementations"></a>
+
+<!-- npu="950" id20 -->
+
+> [!NOTE] Note
+> The C API implementation applies only to Ascend 950PR&950DT products.
+
+### C API
+
+Use the c_matrix_init_val of [asc_mmad](../../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md) to control whether to clear to zero. For the second computation, select the L0C Buffer as the source of the initial value.
+
+The four inputs are all 32×32 half cubes, and each input needs 2048 bytes of L1 Buffer and L0A or L0B Buffer respectively. The L0C Buffer and each GM result need 4096 bytes. In the negative example, the three UB arrays in the Vector stage each reserve 1024 floats, which satisfies the complete VL read/write range and the 32-byte address alignment requirement. LoadAccumulateInputsC and AccumulateC are executed in the Cube kernel function, and FinishAccumulateC is executed in a separate Vector kernel function. The Host must ensure that the Vector kernel function is started only after the Cube kernel function completes. For example, the two kernel functions can be issued in sequence in the same Stream, or events can be used to establish a dependency across Streams. Intra-core synchronization cannot replace the dependency between the Cube and Vector kernel functions.
+
+```cpp
+#include "c_api/asc_simd.h"
+__aicore__ inline void LoadAccumulateInputsC(__gm__ half* a1Gm, __gm__ half* b1Gm,
+    __gm__ half* a2Gm, __gm__ half* b2Gm, __cbuf__ half* a1L1, __cbuf__ half* b1L1,
+    __cbuf__ half* a2L1, __cbuf__ half* b2L1, __ca__ half* a1, __cb__ half* b1,
+    __ca__ half* a2, __cb__ half* b2)
+{
+    constexpr auto cache = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
+    asc_set_gm2l1_nz_para(1, 1, 32, 0);
+    asc_copy_gm2l1_nd2nz(a1L1, a1Gm, 64, cache, 32, 32, 0, false);
+    asc_copy_gm2l1_nd2nz(b1L1, b1Gm, 64, cache, 32, 32, 0, false);
+    asc_copy_gm2l1_nd2nz(a2L1, a2Gm, 64, cache, 32, 32, 0, false);
+    asc_copy_gm2l1_nd2nz(b2L1, b2Gm, 64, cache, 32, 32, 0, false);
+    asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    asc_copy_l12l0a(a1, a1L1, 0, 0, 2, 2, 2, 2);
+    asc_copy_l12l0b_transpose(b1, b1L1, 0, 0, 2, 2, 2, 2);
+    asc_copy_l12l0a(a2, a2L1, 0, 0, 2, 2, 2, 2);
+    asc_copy_l12l0b_transpose(b2, b2L1, 0, 0, 2, 2, 2, 2);
+    asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
+}
+
+__aicore__ inline void StoreMatrixC(__gm__ float* dst, __cc__ float* src, uint16_t m, uint16_t n)
+{
+    asc_set_l0c_copy_nz_para(1, 0, 0);
+    asc_copy_l0c2gm(dst, src, n, m, n, m,
+        asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE,
+        asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
+}
+
+__simd_vf__ inline void AddMatrixResultsC(__ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* dst)
+{
+    uint32_t remaining = 64;
+    auto mask = asc_update_mask_b32(remaining);
+    for (uint16_t row = 0; row < 16; ++row) {
+        vector_float x, y, z;
+        asc_loadalign(x, src0 + row * 64);
+        asc_loadalign(y, src1 + row * 64);
+        asc_add(z, x, y, mask);
+        asc_storealign(dst + row * 64, z, mask);
+    }
+}
+
+__aicore__ inline void FinishAccumulateC(__gm__ float* first, __gm__ float* second,
+    __gm__ float* output, __ubuf__ float* firstUb, __ubuf__ float* secondUb, __ubuf__ float* outputUb)
+{
+    asc_copy_gm2ub_align(firstUb, first, 32 * 32 * sizeof(float));
+    asc_copy_gm2ub_align(secondUb, second, 32 * 32 * sizeof(float));
+    asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
+    asc_vf_call<AddMatrixResultsC>(firstUb, secondUb, outputUb);
+    asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
+    asc_copy_ub2gm_align(output, outputUb, 32 * 32 * sizeof(float));
+    asc_sync();
+}
+template <bool KeepL0C>
+__aicore__ inline void AccumulateC(__ca__ half* a1, __cb__ half* b1,
+    __ca__ half* a2, __cb__ half* b2, __cc__ float* c,
+    __gm__ float* first, __gm__ float* second)
+{
+    constexpr uint16_t m = 32, n = 32, k = 32;
+    asc_mmad(c, a1, b1, m, k, n, asc_unit_flag_mode::DISABLE, true, false, true);
+    asc_sync_pipe(PIPE_M);
+    if constexpr (!KeepL0C) {
+        asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
+        asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
+        StoreMatrixC(first, c, m, n);
+        asc_sync_notify(PIPE_FIX, PIPE_M, EVENT_ID0);
+        asc_sync_wait(PIPE_FIX, PIPE_M, EVENT_ID0);
+    }
+    asc_mmad(c, a2, b2, m, k, n, asc_unit_flag_mode::DISABLE, true, false, !KeepL0C);
+    asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
+    asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
+    StoreMatrixC(second, c, m, n);
+    asc_sync(); // Wait until the move-out is complete before the caller can reuse the L0C Buffer.
+}
 ```
+
+[Negative example]
+
+```cpp
+LoadAccumulateInputsC(a1Gm, b1Gm, a2Gm, b2Gm, a1L1, b1L1, a2L1, b2L1, a1, b1, a2, b2);
+AccumulateC<false>(a1, b1, a2, b2, c, first, second);
+// The Cube kernel function ends. After the Host confirms its completion, call it in the Vector kernel function:
+FinishAccumulateC(first, second, output, firstUb, secondUb, outputUb);
+```
+
+[Positive example]
+
+```cpp
+LoadAccumulateInputsC(a1Gm, b1Gm, a2Gm, b2Gm, a1L1, b1L1, a2L1, b2L1, a1, b1, a2, b2);
+AccumulateC<true>(a1, b1, a2, b2, c, first, second);
+```
+
+In the negative example, the four input cubes are moved from GM into the L1 Buffer and L0A/L0B Buffer in sequence, the results of two matrix multiplications are moved to first and second respectively, and then moved into the UB on the Vector side to be added and written back to GM. In the positive example, the same input movement is used, the second matrix multiplication directly accumulates the first result in the L0C Buffer, and the result is then moved back to GM.
+
+<!-- end id20 -->
+
+### Basic API
+
+[Negative example]
+
+```cpp
 ...
-// This sample is for illustration only. It is not complete code, and some synchronization control code is omitted.
+// This example is for illustration only, incomplete code, and some synchronization control code is omitted.
 public:
     __aicore__ inline KernelSample()
     {
@@ -49,22 +180,22 @@ public:
     }
     __aicore__ inline void Process()
     {
-        // Perform the first cube multiplication.
+        // First matrix multiplication computation.
         CopyIn();
         SplitA();
         SplitB();
         Compute();
-        // Transfer out the result of the first cube multiplication.
+        // Move out the result of the first matrix multiplication.
         CopyOut();
-        // Transfer the result of the first cube multiplication to the UB.
+        // Move the result of the first matrix multiplication to UB.
         CopyIn1();
-        // Perform the second cube multiplication.
+        // Second matrix multiplication computation.
         Compute1();
-        // Transfer out the result of the first cube multiplication.
+        // Move out the result of the first matrix multiplication.
         CopyOut1();
-        // Transfer the result of the second cube multiplication to the UB.
+        // Move the result of the second matrix multiplication to UB.
         CopyIn1();
-        // Accumulate the results of the two cube multiplications.
+        // Accumulate the results of two matrix multiplications.
         Compute2();
         CopyOut2();
     }
@@ -116,7 +247,7 @@ private:
         mmadParams.m = m;
         mmadParams.n = n;
         mmadParams.k = k;
-        // Cube multiplication
+        // Matrix multiplication.
         Mmad(c1Local, a2Local, b2Local, mmadParams);
         outQueueCO1.EnQue<float>(c1Local);
         inQueueA2.EnQue<half>(a2Local);
@@ -135,14 +266,14 @@ private:
         fixpipeParams.ndNum = 1;
         fixpipeParams.srcNdStride = 0;
         fixpipeParams.dstNdStride = 0;
-        // Transfer the cube multiplication result from L0C Buffer (CO1) to workspace.
+        // Move the computation result of matrix multiplication from L0C Buffer (CO1) to workspace.
         Fixpipe(xGm, c1Local, fixpipeParams);
         outQueueCO1.EnQue<float>(c1Local);
     }
     __aicore__ inline void CopyIn1()
     {
         LocalTensor<float> src0Local = inQueueSrc0.AllocTensor<float>();
-        // Transfer the cube multiplication result from workspace to UB.
+        // Move the computation result of matrix multiplication from workspace to UB.
         DataCopy(src0Local, xGm, cSize);
         inQueueSrc0.EnQue<float>(src0Local);
     }
@@ -155,7 +286,7 @@ private:
         mmadParams.m = m;
         mmadParams.n = n;
         mmadParams.k = k;
-        // Cube multiplication
+        // Matrix multiplication.
         Mmad(c1Local, a2Local, b2Local, mmadParams);
         outQueueCO1.EnQue<float>(c1Local);
         inQueueA2.FreeTensor(a2Local);
@@ -172,7 +303,7 @@ private:
         fixpipeParams.ndNum = 1;
         fixpipeParams.srcNdStride = 0;
         fixpipeParams.dstNdStride = 0;
-        // Transfer the cube multiplication result from L0C Buffer (CO1) to workspace.
+        // Move the computation result of matrix multiplication from L0C Buffer (CO1) to workspace.
         Fixpipe(xGm, c1Local, fixpipeParams);
         outQueueCO1.FreeTensor(c1Local);
     }
@@ -180,7 +311,7 @@ private:
     {
         PipeBarrier<PIPE_ALL>();
         LocalTensor<float> src1Local = inQueueSrc1.AllocTensor<float>();
-        // Transfer the cube multiplication result from workspace to UB.
+        // Move the computation result of matrix multiplication from workspace to UB.
         DataCopy(src1Local, xGm, cSize);
         inQueueSrc1.EnQue<float>(src1Local);
     }
@@ -189,7 +320,7 @@ private:
         LocalTensor<float> src0Local = inQueueSrc0.DeQue<float>();
         LocalTensor<float> src1Local = inQueueSrc1.DeQue<float>();
         LocalTensor<float> dstLocal = outQueueDst.AllocTensor<float>();
-        // Add the results of the two cube multiplications.
+        // Add the results of two matrix multiplications.
         Add(dstLocal, src0Local, src1Local, cSize);
         outQueueDst.EnQue<float>(dstLocal);
         inQueueSrc0.FreeTensor(src0Local);
@@ -214,17 +345,15 @@ private:
     GlobalTensor<half> bGM;
     GlobalTensor<float> cGM;
     uint16_t m = 32, k = 32, n = 32;
-    uint16_t aSize, bSize, cSize;  
+    uint16_t aSize, bSize, cSize;
 ...
 ```
 
 [Positive example]
 
-After optimization, when the operator accumulates cube multiplication results, it can temporarily store the result of the previous cube multiplication in the L0C, configure the initial value of the cube C through the Mmad API parameters **cmatrixInitVal** and **cmatrixSource**, and call the Mmad API only twice to implement the result accumulation of two cube multiplications.
-
-```
+```cpp
 ...
-// This sample is for illustration only, not complete code, and some synchronization control code is omitted.
+// This example is for illustration only, incomplete code, and some synchronization control code is omitted.
 public:
     __aicore__ inline KernelSample()
     {
@@ -299,10 +428,10 @@ private:
         mmadParams.m = m;
         mmadParams.n = n;
         mmadParams.k = k;
-        // First cube multiplication
+        // First matrix multiplication.
         Mmad(c1Local, a2Local, b2Local, mmadParams);
         PipeBarrier<PIPE_M>();
-        // Second cube multiplication accumulates the result of the first cube multiplication.
+        // Second matrix multiplication accumulates the result of the first matrix multiplication.
         mmadParams.cmatrixInitVal = false;
         Mmad(c1Local, a2Local, b2Local, c1Local, mmadParams);
         outQueueCO1.EnQue<float>(c1Local);
@@ -336,5 +465,5 @@ private:
     GlobalTensor<half> bGM;
     GlobalTensor<dst_T> cGM;
     uint16_t m = 32, k = 32, n = 32;
-    uint16_t aSize, bSize, cSize; 
+    uint16_t aSize, bSize, cSize;
 ```

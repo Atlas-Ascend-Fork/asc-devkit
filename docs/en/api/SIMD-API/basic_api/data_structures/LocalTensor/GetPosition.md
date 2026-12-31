@@ -1,6 +1,6 @@
 # GetPosition<a name="ZH-CN_TOPIC_0000002364845741"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:29:32.984Z pushedAt=2026-11-18T01:25:06.910Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:44:00.895Z pushedAt=2026-12-28T11:34:27.303Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,10 +27,9 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/GetPosition_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
-Obtains the logical position of the **TPosition** where the **LocalTensor** resides. The supported **TPosition** values are **VECIN**, **VECOUT**, **VECCALC**, **A1**, **A2**, **B1**, **B2**, **CO1**, and **CO2**.
+Obtains the [TPosition](../../aux_data_structures/TPosition.md) logical position of the LocalTensor. Supports TPosition values VECIN, VECOUT, VECCALC, A1, A2, B1, B2, CO1, and CO2.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -50,7 +49,7 @@ The [TPosition](../../aux_data_structures/TPosition.md) logical position where t
 
 None
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 // Example.

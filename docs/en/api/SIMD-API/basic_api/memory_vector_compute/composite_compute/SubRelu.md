@@ -1,6 +1,6 @@
 # SubRelu<a name="ZH-CN_TOPIC_0000001834651005"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:45:12.292Z pushedAt=2026-11-18T01:25:07.090Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:53:22.875Z pushedAt=2026-12-29T08:12:45.992Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -69,7 +69,7 @@ $$
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
@@ -87,7 +87,7 @@ $$
 | repeatTime | Input | Number of repeated iterations.<br>The vector computation unit reads 256 bytes of consecutive data for computation each time. To complete processing of the input data, multiple iterations (repeats) are required to read and compute all the data.<br>For details about this parameter, see [High-Dimensional Splitting](../SIMD_compute/high_dim_split.md). |
 | repeatParams | Input | Parameters that control the address stride of the operands. Type: [BinaryRepeatParams](../../aux_data_structures/BinaryRepeatParams.md), which contains parameters such as the address stride of the same data block between adjacent iterations of the operands and the address stride of different data blocks within the same iteration of the operands.<br>For details about the address stride parameters between adjacent iterations, see [repeatStride](../SIMD_compute/high_dim_split.md). For details about the address stride parameters of data blocks within the same iteration, see [dataBlockStride](../SIMD_compute/high_dim_split.md). |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id8 -->
 Ascend 950PR&950DT products support the following data types: int16_t, half, float, int64_t, and uint64_t. Among them, the uint64\_t/int64\_t data type supports only the API for computing the first n data of a tensor.
@@ -108,6 +108,7 @@ Atlas 200I/500 A2 inference products support the following data types: half and 
 <!-- npu="310p" id12 -->
 Atlas inference products AI Core supports the following data types: int16_t, half, and float.
 <!-- end id12 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubRelu_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -116,8 +117,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [Generic Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [Generic Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 <!-- npu="A3,910b,950" id13 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id14 -->
@@ -140,7 +141,7 @@ None
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubRelu_res.md#id3 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 - Tensor high-dimensional splitting computation sample - mask continuous mode.
 

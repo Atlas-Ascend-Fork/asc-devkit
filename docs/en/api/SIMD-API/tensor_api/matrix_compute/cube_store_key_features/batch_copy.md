@@ -1,6 +1,6 @@
-# batch copy
+# Batch Movement
 
-<!-- md-trans-meta sourceCommit=b38421a18edbe36d6f465d239cd723c961016ef1 translatedAt=2026-10-27T03:01:07.386Z pushedAt=2026-10-27T13:03:35.341Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:54:09.054Z pushedAt=2026-12-29T08:12:46.228Z nl=2 -->
 
 Batch movement is the capability of adding a Batch dimension to the outermost level of a cube when moving from L0C Buffer to Global Memory or Unified Buffer (UB), and is used to move the computation results of multiple cubes at once.
 
@@ -10,10 +10,9 @@ The source tensor is in the `NZ` format, and the destination tensor supports the
 
 The source tensor can be constructed through `make_frame_layout<nz_layout_ptn>(batch, m, n)`. The destination tensor can be constructed through `make_frame_layout<nd_layout_ptn>(batch, m, n)`, `make_frame_layout<dn_layout_ptn>(batch, m, n)`, `make_frame_layout<nd_ext_layout_ptn>(batch, m, n)`, `make_frame_layout<dn_ext_layout_ptn>(batch, m, n)`, or `make_frame_layout<nz_layout_ptn, DstType>(batch, m, n)`.
 
-## Copy Behavior
+## Movement Behavior
 
 When `quant` is not passed in, or when a scalar quantization parameter of the `uint64_t` type is passed in, Batch dimension matching of the quantized tensor is not involved. The API completes the movement according to the number of Batches in the source tensor. In the scalar quantization scenario, all Batches share the same quantization parameter:
-
 
 ```cpp
 auto l0c = make_tensor(make_mem_ptr(l0c_addr), make_frame_layout<nz_layout_ptn>(batch, m, n));

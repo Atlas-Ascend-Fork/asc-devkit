@@ -8,7 +8,7 @@ Sets the Dilation information, that is, the dilation size of the convolution ker
 
 ## Prototype
 
-```
+```cpp
 void SetDilation(int64_t dilationD, int64_t dilationH, int64_t dilationW)
 ```
 
@@ -32,7 +32,7 @@ None
 
 ## Examples
 
-```
+```cpp
 optiling::Conv3DBackpropFilterTilingData tilingData;
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3dBpFilterTiling conv3dBpDwTiling(*ascendcPlatform);

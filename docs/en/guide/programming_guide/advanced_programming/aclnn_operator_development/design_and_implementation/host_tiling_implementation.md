@@ -1,6 +1,6 @@
 # Basic Process
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:47:24.188Z pushedAt=2026-11-19T06:32:19.863Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:32:58.888Z pushedAt=2026-12-29T02:20:27.187Z nl=2 -->
 
 This document covers the basics and describes the basic process of writing host-side tiling in the aclnn engineering-based operator development approach. Host-side tiling takes the tiling design conclusions from [Operator Function Design](./operator_function_design.md), and converts the input shape, attributes, and running scenarios into the parameters required before the kernel function is launched.
 
@@ -34,7 +34,7 @@ The outputs of host-side tiling mainly include `TilingData`, `numBlocks`, worksp
 
 The AddCustom basic sample defines only `totalLength` and `tileNum`. `totalLength` indicates the total number of elements, and `tileNum` indicates the number of blocks into which the total data is divided in the sample. The kernel function computes the amount of data processed at a time through `totalLength / tileNum`, and together with `numBlocks` determines the number of loops for each Block.
 
-AscendC recommends using **standard C++ syntax** to define the tiling structure. This approach makes it easy to organize fixed-size, directly copyable fields, and allows different operators to use structures with the same name. For constraints on field types, array syntax, and host/kernel function side consistency, see [Usage Constraints](#tilingdata-constraints).
+Ascend C recommends using **standard C++ syntax** to define the tiling structure. This approach makes it easy to organize fixed-size, directly copied fields, and allows different operators to use structures with the same name. For constraints on field types, array syntax, and host/kernel function (Kernel) side consistency, see [Usage Constraints](#tilingdata-constraints).
 
 > [!NOTE] When to Use the Macro Definition Approach
 > When a specific API has special requirements on how the tiling structure is defined, follow the corresponding API documentation. When maintaining legacy projects developed with `BEGIN_TILING_DATA_DEF`, you can also continue to use the macro definition approach.
@@ -56,9 +56,9 @@ The workspace is temporary memory in device-side Global Memory, used as auxiliar
 
     User workspace needs to be allocated only when the operator requires additional device memory for data exchange or caching. Allocate it as needed. The usage scenarios are as follows:
 
-    - When the space on the Unified Buffer (UB) and L1 Buffer is required but insufficient, data can be temporarily stored in the workspace.
-    - When calling APIs such as [SyncAll](../../../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll.md), the workspace is required as an input parameter.
-    - Other scenarios where memory space in the Global Memory is required.
+  - When the space on the Unified Buffer (UB) and L1 Buffer is required but insufficient, data can be temporarily stored in the workspace.
+  - When calling APIs such as [SyncAll](../../../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll.md), the workspace is required as an input parameter.
+  - Other scenarios where memory space in the Global Memory is required.
 
 The overall workspace memory is the sum of the system workspace and the user workspace, and is set through the `GetWorkspaceSizes` API in the tiling function. The specific usage is as follows:
 
@@ -192,9 +192,9 @@ In the standard C++ structure mode, the host side obtains the structure pointer 
 <!-- npu="950" id1 -->
 > [!NOTE] Dynamic UB Configuration in SIMD and SIMT Hybrid Scenarios
 >
-> When SIMD and SIMT hybrid programming is enabled, at least 32 KB of Data Cache must be reserved for SIMT. The host-side tiling must determine the dynamic UB size based on the static UB used by the kernel function, the reserved space, and the Data Cache size, and call [`SetDynUBufSize`](https://gitcode.com/cann/metadef/blob/master/docs/en/api/gert_namespace/tilingcontext/SetDynUBufSize.md) to set it. You can call [`GetDynUBufSize`](https://gitcode.com/cann/metadef/blob/master/docs/en/api/gert_namespace/tilingcontext/GetDynUBufSize.md) to query the dynamic UB size that has been set.
+> When SIMD and SIMT hybrid programming is enabled, at least 32 KB Data Cache needs to be reserved for SIMT. Tiling on the host needs to determine the dynamic UB size based on the static UB used by the kernel function, the reserved space, and the Data Cache size, and call [`SetDynUBufSize`](https://gitcode.com/cann/metadef/blob/9.3.0/docs/en/api/gert_namespace/tilingcontext/SetDynUBufSize.md) to set it. The configured dynamic UB size can be queried by calling [`GetDynUBufSize`](https://gitcode.com/cann/metadef/blob/9.3.0/docs/en/api/gert_namespace/tilingcontext/GetDynUBufSize.md).
 >
-> Assume that TilingFunc has computed `dynUBufSize` based on the actual requirements of the kernel function. The call example is as follows:
+> Assume that TilingFunc has calculated `dynUBufSize` based on the actual requirements of the kernel function. The following is an example of the call:
 >
 > ```cpp
 > ge::graphStatus ret = context->SetDynUBufSize(dynUBufSize);
@@ -203,7 +203,7 @@ In the standard C++ structure mode, the host side obtains the structure pointer 
 > }
 > ```
 >
-> For details about the dynamic application method, size limit, and Data Cache layout of shared memory, see [Shared Memory](../../../programming_model/ai_core_simt_programming/memory_hierarchy.md#section66329146410).
+> For details about the dynamic application method, size limit, and Data Cache layout of shared memory, see [shared memory](../../../programming_model/ai_core_simt_programming/memory_hierarchy.md#section66329146410).
 <!-- end id1 -->
 
 ### Associating the Operator Prototype

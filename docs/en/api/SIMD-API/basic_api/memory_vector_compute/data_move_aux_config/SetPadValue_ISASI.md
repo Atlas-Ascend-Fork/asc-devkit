@@ -36,8 +36,8 @@ The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
-    - GM -> VECOUT
+  - GM -> VECIN
+  - GM -> VECOUT
 
 ## Prototype<a name="section620mcpsimp"></a>
 

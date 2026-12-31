@@ -1,6 +1,6 @@
 # DumpAccChkPoint<a name="ZH-CN_TOPIC_0000001877958569"></a>
 
-<!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-02T05:57:35.341Z pushedAt=2026-11-18T01:25:06.959Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:49:14.258Z pushedAt=2026-12-28T11:34:27.311Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpAccChkPoint_res.md#id1 -->
 
 ## Description<a name="section259105813316"></a>
@@ -72,7 +66,7 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
 | ------ | ------ | ------ |
 | tensor | Input | Tensor to be dumped.<br>• When the tensor to be dumped resides in UB/L1 Buffer/L0C Buffer, pass the tensor parameter of the **LocalTensor** type.<br>• When the tensor to be dumped resides in Global Memory, pass the tensor parameter of the **GlobalTensor** type.|
 | index | Input | User-defined additional information (line number or other custom number).|
-| countOff | Input | Number of offset elements. The Tensor address after the offset must satisfy the alignment constraints of its physical location. For details, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).|
+| countOff | Input | Offset element count. The Tensor address after offset must meet the alignment constraint of the physical position. For details, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements). |
 | dumpSize | Input | Number of elements to be dumped.|
 
 ## Data Types
@@ -85,10 +79,6 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
 - Atlas A2 products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id103 -->
 <!-- npu="310p" id105 -->
 - On the AI Core of Atlas inference products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id105 -->
-<!-- npu="x90" id107 -->
-- Kirin X90 processor products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id107 -->
-<!-- npu="9030" id108 -->
-- Kirin 9030 processor products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id108 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
 
@@ -100,10 +90,26 @@ None
 <!-- npu="950" id100 -->
 - For the Ascend 950PR&950DT products, when using this API to print L1 Tensor data, the HDK version is required to be upgraded to at least 25.7.RC1.6 or later.
 <!-- end id100 -->
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- The total amount of data printed by a single DumpAccChkPoint call must not exceed 30KB (including a small amount of header and trailer information required by the framework, which can usually be ignored). Note that if this limit is exceeded, the data will not be printed.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+<!-- npu="950,A3,910b,310p" id109 -->
+- Oversized tensor printing is supported for the following products:
+  <!-- npu="950" id110 -->
+  - Ascend 950PR&950DT products
+  <!-- end id110 -->
+  <!-- npu="A3" id111 -->
+  - Atlas A3 products
+  <!-- end id111 -->
+  <!-- npu="910b" id112 -->
+  - Atlas A2 products
+  <!-- end id112 -->
+  <!-- npu="310p" id113 -->
+  - Atlas inference products AI Core
+  <!-- end id113 -->
 
-## Example<a name="section82241477610"></a>
+  In SIMD scenarios, on-board debugging on the NPU supports printing oversized tensors, that is, tensors whose data volume printed in a single call exceeds the per-core print buffer size. Data sharding and transfer are automatically completed by the framework. When the data volume of an oversized tensor exceeds 32KB, only the content corresponding to the first 32KB of data is printed, the excess part is represented by `...`, and a warning is output. To view the complete data, enable debug information dumping and parse it using the [show_kernel_debug_data tool](../../../../../guide/programming_guide/appendix/show_kernel_debug_data_tool.md).
+<!-- end id109 -->
+
+## Examples<a name="section82241477610"></a>
 
 ```cpp
 constexpr uint32_t totalLength = 256;    // Number of elements involved in the data movement.

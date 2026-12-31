@@ -1,6 +1,6 @@
 # asc_get_sub_block_id
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.629135+00:00 pushedAt=2026-11-16T02:10:57.999Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:20:32.422Z pushedAt=2026-12-28T11:33:30.997Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-In [separate mode](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md), obtains the logical index of the Cube Core (AIC) or Vector Core (AIV) on a logical AI Core.
+Obtains the logical index of the Cube Core (AIC) or Vector Core (AIV) on the logical AI Core in [separate mode](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md).
 
 ## Prototype
 
@@ -44,9 +44,9 @@ None
 
 ## Return Value
 
-Returns the logical index of the Cube Core (AIC) or Vector Core (AIV) on a logical AI Core.
+Returns the logical index of the Cube Core (AIC) or Vector Core (AIV) on the logical AI Core.
 
-The value range of SubBlockIdx is [0, SubBlockNum), and SubBlockNum can be obtained through [GetSubBlockNum](asc_get_sub_block_num.md).
+The value range of SubBlockIdx is [0, SubBlockNum). SubBlockNum can be obtained via [GetSubBlockNum](asc_get_sub_block_num.md).
 
 ## Pipeline Type
 
@@ -54,14 +54,14 @@ PIPE_S
 
 ## Constraints
 
-This API is a read-only query API and does not modify any registers or storage state.
+This API is a read-only query API and does not modify any register or memory state.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it via the `bisheng` command. The `--npu-arch` parameter must be set to the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

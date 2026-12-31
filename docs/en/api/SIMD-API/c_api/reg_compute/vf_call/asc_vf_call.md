@@ -1,6 +1,6 @@
 # asc\_vf\_call
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.417637+00:00 pushedAt=2026-11-16T02:10:57.391Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:06:13.950Z pushedAt=2026-12-28T11:33:30.958Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"utils/base/helpers.h"`.
 
-Used in SIMD C API programming scenarios. It is used to launch a Vector Function (VF) subtask in the Kernel. Reg vector computation C APIs can be called inside the VF function to complete register-level data movement and computation.
+It is used in SIMD C API programming scenarios. It starts a Vector Function (VF) subtask in the Kernel. Within the VF function, the Reg vector computation C API can be called to perform register-level data movement and computation.
 
 ## Prototype
 
@@ -45,14 +45,14 @@ __aicore__ inline void asc_vf_call(Args &&...args)
 
 | Parameter | Description |
 | :-- | :------------ |
-| funcPtr | Used to specify the Vector Function entrypoint function. |
-| Args | Defines variable arguments used to pass actual arguments to the Vector Function entrypoint function. |
+| funcPtr | Specifies the Vector Function entrypoint function. |
+| Args | Defines variable parameters for passing arguments to the Vector Function entrypoint function. |
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | :-- | :------------ | :-- |
-| args | Input | Variable arguments used to pass actual arguments to the Vector Function entrypoint function. |
+| args | Input | Variable parameters for passing arguments to the Vector Function entrypoint function. |
 
 ## Return Value
 
@@ -60,13 +60,13 @@ None
 
 ## Constraints
 
-- When `asc_vf_call` launches a Vector Function subtask, the subtask function cannot be a class member function. A regular function or a class static function is recommended, and the entrypoint function must use the `__simd_vf__` modifier macro.
-- When `asc_vf_call` launches a Vector Function subtask, the input arguments support only Ascend C built-in data types and pointers, arrays, and structures composed of them. When passing source/destination addresses to Reg vector computation C APIs, the pointer type must point to Unified Buffer (UB) memory.
-- The pipeline type of the Vector Function is `PIPE_V`. If UB address overlap or cross-pipeline dependencies exist inside the Vector Function, insert [asc_mem_bar](../reg_sync/asc_mem_bar.md) according to the constraints of the specific API.
+- When `asc_vf_call` starts a Vector Function subtask, the subtask function cannot be a member function of a class. A regular function or a class static function is recommended, and the entrypoint function must be decorated with the `__simd_vf__` macro.
+- When `asc_vf_call` starts a Vector Function subtask, the input parameters support only Ascend C built-in data types and pointers, arrays, and structures composed of them. When the source/destination addresses are passed to the Reg vector computation C API, the pointer type must point to Unified Buffer (UB) memory.
+- The pipeline type of the Vector Function is `PIPE_V`. If UB address overlap or cross-pipeline dependency exists within the Vector Function, insert [asc_mem_bar](../reg_sync/asc_mem_bar.md) according to the constraints of the specific API.
 
 ## Examples
 
-Use Reg vector computation C APIs to perform addition on UB data in the Vector Function.
+Use the Reg vector computation C API to perform addition computation on UB data in the Vector Function.
 
 ```cpp
 #include <iostream>
@@ -77,16 +77,16 @@ Use Reg vector computation C APIs to perform addition on UB data in the Vector F
 #include "acl/acl.h"
 
 constexpr uint32_t ELEMENT_COUNT = 67;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to whole registers in the tail wheel; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = 128;
 
 constexpr uint32_t DATA_BYTES = ELEMENT_COUNT * sizeof(float);
 constexpr uint32_t PADDED_DATA_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail wheel.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
 __simd_vf__ inline void add_vf(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -1,6 +1,6 @@
 # asc_set_mmad_direction_n
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:17:54.028Z pushedAt=2026-11-18T08:15:34.229Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T14:42:27.050Z pushedAt=2026-12-29T08:12:46.081Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,14 +30,14 @@
 
 The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This API is used to set the row-by-row generation of cube computation result fractals during cube multiply-accumulate (Mmad) computation. This configuration only changes the generation order of result fractals on the L0C Buffer, and does not change the computation result, the number of multiply-accumulate operations, or the output format.
+This API is used to set the row-by-row generation of the matrix computation result fractal during matrix multiply-accumulate (Mmad) computation. This configuration only changes the generation order of the result fractal on the L0C Buffer, without changing the computation result, the number of multiply-accumulate operations, or the output format.
 
-When UnitFlag is enabled, better performance can be achieved when the generation order of result fractals on the L0C Buffer is consistent with the move-out order of the data move-out instruction. Therefore, this API can be used in the following scenarios:
+In scenarios where UnitFlag is enabled, better performance can be achieved when the generation order of the result fractal on the L0C Buffer is consistent with the move-out order of the data move-out instruction. Therefore, this API can be used in the following scenarios:
 
-- UnitFlag is enabled and Nz2ND in-place format conversion is enabled during move-out.
-- UnitFlag is enabled, no in-place format conversion is performed during move-out, and B8/B4 quantization is enabled to trigger the Channel Merge feature.
+- UnitFlag is enabled and the Nz2ND real-time format conversion is enabled when moving out.
+- UnitFlag is enabled, no real-time format conversion is performed when moving out, and B8/B4 quantization is enabled to trigger the Channel Merge function.
 
-For the coordination between the computation direction and the result move-out order, see [UnitFlag Feature Description](../mmad_compute_key_features/UnitFlag.md). For the difference in output layouts, see [NZ2NZ](../../cube_datamove/cube_store_key_features/NZ2NZ.md), [NZ2ND](../../cube_datamove/cube_store_key_features/NZ2ND.md), and [NZ2DN](../../cube_datamove/cube_store_key_features/NZ2DN.md). The specific applicable scenarios are subject to the move-out API of the current architecture.
+For the coordination between the computation direction and the result move-out order, see [UnitFlag feature description](../mmad_compute_key_features/UnitFlag.md). For the differences in output layout, see [Nz2Nz](../../cube_datamove/cube_store_key_features/NZ2NZ.md), [Nz2ND](../../cube_datamove/cube_store_key_features/NZ2ND.md), and [Nz2DN](../../cube_datamove/cube_store_key_features/NZ2DN.md). The specific applicable scenarios are subject to the move-out API of the current architecture.
 
 ## Prototype
 
@@ -59,22 +59,22 @@ PIPE_S
 
 ## Constraints
 
-- This API must be called before the multiply-accumulate instruction ([asc_mmad](../mmad_compute/asc_mmad.md), [asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)) is executed, to ensure that the mode configuration takes effect during the cube multiply-accumulate computation.
-- Once written, the direction configuration remains in effect. Subsequent multiply-accumulate instructions will continue to use the current direction configuration unless explicitly reconfigured. To switch to column-by-column generation of cube computation result fractals, call the [asc_set_mmad_direction_m](asc_set_mmad_direction_m.md) API again.
+- This API must be called before the matrix multiply-accumulate instructions ([asc_mmad](../mmad_compute/asc_mmad.md) and [asc_mmad_mx](../mmad_compute/asc_mmad_mx.md)) are executed, to ensure that the mode configuration takes effect during the matrix multiply-accumulate computation.
+- Once written, the direction configuration remains in effect. Subsequent matrix multiply-accumulate instructions continue to use the current direction configuration unless it is explicitly reconfigured. To switch to column-by-column generation of the matrix computation result fractal, call the [asc_set_mmad_direction_m](asc_set_mmad_direction_m.md) API again.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following sample code is supported only by the Ascend 950PR&950DT products.
+The following call example code is supported only by the Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

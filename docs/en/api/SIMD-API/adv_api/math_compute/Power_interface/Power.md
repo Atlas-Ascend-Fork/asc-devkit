@@ -1,6 +1,6 @@
 # Power
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:16:42.287Z pushedAt=2026-11-18T08:54:29.602Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:22:30.176Z pushedAt=2026-12-28T11:34:27.155Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,104 +35,104 @@ Implements element-wise exponentiation and provides three types of APIs. The pro
 
 ## Prototype
 
--   Power\(dstTensor, src0Tensor, src1Tensor\)
-    -   Pass temporary space through the sharedTmpBuffer input parameter.
-        -   All or part of the source operand Tensor participates in the computation
+- Power\(dstTensor, src0Tensor, src1Tensor\)
+  - Pass temporary space through the sharedTmpBuffer input parameter.
+    - All or part of the source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
+        ```
 
-        -   The entire source operand Tensor participates in the computation
+    - The entire source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+        ```
 
-    -   The API framework allocates temporary space.
-        -   All or part of the source operand Tensor participates in the computation
+  - The API framework allocates temporary space.
+    - All or part of the source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor, uint32_t calCount)
+        ```
 
-        -   The entire source operand Tensor participates in the computation
+    - The entire source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const LocalTensor<T>& src1Tensor)
+        ```
 
--   Power\(dstTensor, src0Tensor, src1Scalar\)
-    -   Pass temporary space through the sharedTmpBuffer input parameter.
-        -   All or part of the source operand Tensor participates in the computation
+- Power\(dstTensor, src0Tensor, src1Scalar\)
+  - Pass temporary space through the sharedTmpBuffer input parameter.
+    - All or part of the source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
+        ```
 
-        -   The entire source operand Tensor participates in the computation
+    - The entire source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, const LocalTensor<uint8_t>& sharedTmpBuffer)
+        ```
 
-    -   The API framework allocates temporary space.
-        -   All or part of the source operand Tensor participates in the computation
+  - The API framework allocates temporary space.
+    - All or part of the source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar, uint32_t calCount)
+        ```
 
-        -   The entire source operand Tensor participates in the computation
+    - The entire source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const LocalTensor<T>& src0Tensor, const T& src1Scalar)
+        ```
 
--   Power\(dstTensor, src0Scalar, src1Tensor\)
-    -   Pass temporary space through the sharedTmpBuffer input parameter.
-        -   All or part of the source operand Tensor participates in the computation
+- Power\(dstTensor, src0Scalar, src1Tensor\)
+  - Pass temporary space through the sharedTmpBuffer input parameter.
+    - All or part of the source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer, uint32_t calCount)
+        ```
 
-        -   The entire source operand Tensor participates in the computation
+    - The entire source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+        ```
 
-    -   The API framework allocates temporary space.
-        -   All or part of the source operand Tensor participates in the computation
+  - The API framework allocates temporary space.
+    - All or part of the source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, uint32_t calCount)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor, uint32_t calCount)
+        ```
 
-        -   The entire source operand Tensor participates in the computation
+    - The entire source operand Tensor participates in the computation
 
-            ```
-            template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
-            __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor)
-            ```
+        ```cpp
+        template <typename T, bool isReuseSource = false, const PowerConfig& config = defaultPowerConfig>
+        __aicore__ inline void Power(const LocalTensor<T>& dstTensor, const T& src0Scalar, const LocalTensor<T>& src1Tensor)
+        ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed by you through the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 In the method where the API framework allocates the temporary space, you need to reserve the temporary space. In the case where the temporary space is passed through sharedTmpBuffer, you need to request space for sharedTmpBuffer. The temporary space size BufferSize is obtained as follows: use the GetPowerMaxMinTmpSize API provided in [GetPowerMaxMinTmpSize](GetPowerMaxMinTmpSize.md) to obtain the size range of the space to be reserved.
 
@@ -144,9 +144,9 @@ In the method where the API framework allocates the temporary space, you need to
 | --- | --- |
 | T | Data type of the operands. For the data types supported by different models, see [supported data types](#li559613463410). |
 | isReuseSource | Whether the source operand is allowed to be modified. This parameter is reserved. Pass the default value false. |
-| config | <!-- npu="950" id7 -->This parameter is supported only on Ascend 950PR&950DT products.<br><br><!-- end id7 -->Power computation configuration. This parameter is optional and of the PowerConfig type. Its definition is shown in the following code, where the parameters have the following meanings:<br>algo: Different Power algorithms supported by different data types. The supported values of this parameter are as follows: INTRINSIC: default value. If the data type is an integer, the INTRINSIC algorithm uses the fast exponentiation algorithm to implement Power computation, and the supported data types are uint8_t, int8_t, uint16_t, int16_t, uint32_t, and int32_t. If the data type is a floating-point type, the INTRINSIC algorithm performs Power computation according to the formula Power(x, y) = exp(y * ln(x)), and the supported data types are half and float. DOUBLE_FLOAT_TECH: The DOUBLE_FLOAT_TECH algorithm is a high-precision floating-point algorithm. It improves the precision of the source operand and then performs Power computation according to the formula Power(x, y) = exp(y * ln(x)), reducing precision loss during the computation process. The supported data types are bfloat16_t, half, and float. |
+| config | <!-- npu="950" id7 -->This parameter is supported only on Ascend 950PR&950DT products.<br><br><!-- end id7 -->Configuration related to Power calculation. This parameter is optional and of the PowerConfig type. Its definition is shown in the following code, where the parameters have the following meanings:<br>algo: Different Power algorithms supported by different data types. The supported values of this parameter are as follows: INTRINSIC: default value. If the data type is an integer type, the INTRINSIC algorithm uses the fast exponentiation algorithm to implement Power calculation, and the supported data types are uint8_t, int8_t, uint16_t, int16_t, uint32_t, and int32_t. If the data type is a floating-point type, the INTRINSIC algorithm performs Power calculation according to the formula Power(x, y) = exp(y \* ln(x)), and the supported data types are half and float. DOUBLE_FLOAT_TECH: The DOUBLE_FLOAT_TECH algorithm is a high-precision floating-point algorithm. It improves the precision of the source operand and then performs Power calculation according to the formula Power(x, y) = exp(y \* ln(x)), reducing precision loss during calculation. The supported data types are bfloat16_t, half, and float. |
 
-```
+```cpp
 enum class PowerAlgo {
     INTRINSIC = 0,
     DOUBLE_FLOAT_TECH,
@@ -176,10 +176,10 @@ None
 
 - **Overlapping between the source operand and destination operand addresses is not supported.**
 <!-- npu="310p" id8 -->
--   For the AI Core of Atlas inference products, the exponent of the exponentiation must be less than 2<sup>31</sup>-1.
+- For the AI Core of Atlas inference products, the exponent of the exponentiation must be less than 2<sup>31</sup>-1.
 <!-- end id8 -->
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   Supported data types<a id="li559613463410"></a>
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- Supported data types<a id="li559613463410"></a>
 
     <!-- npu="950" id9 -->
     For Ascend 950PR&950DT products, the supported data types are: uint8\_t, int8\_t, uint16\_t, int16\_t, uint32\_t, int32\_t, half, bfloat16\_t, float.
@@ -195,16 +195,16 @@ None
     <!-- end id12 -->
 
 <!-- npu="950" id13 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id13 -->
 
 ## Examples
 
 For the complete call example, see [Power Examples](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/power).
 
-```
+```cpp
 // dstLocal: Tensor that stores the computation result.
 // srcLocalExp: Exponent tensor used by the Power computation.
 // srcLocalBase: Base tensor used by the Power computation.
@@ -228,7 +228,7 @@ AscendC::Power<T, false>(dstLocal, srcLocalBase, scalarValueExp);
 
 AscendC::Power<T, false\>\(dstLocal, srcLocalBase, srcLocalExp\) Example data is as follows:
 
-```
+```text
 Input data (srcLocalBase): [2 3 4 5 6 7 8 9]
 Input data (srcLocalExp): [4 3 2 1 4 3 2 1]
 Output data (dstLocal): [16 27 16 5 1296 343 64 9]
@@ -236,7 +236,7 @@ Output data (dstLocal): [16 27 16 5 1296 343 64 9]
 
 AscendC::Power<T, false\>\(dstLocal, scalarValueBase, srcLocalExp\) Example data is as follows:
 
-```
+```text
 Input data (scalarValueBase): 2
 Input data (srcLocalExp): [4 3 2 1 4 3 2 1]
 Output data (dstLocal): [16 8 4 2 16 8 4 2]
@@ -244,7 +244,7 @@ Output data (dstLocal): [16 8 4 2 16 8 4 2]
 
 AscendC::Power<T, false\>\(dstLocal, srcLocalBase, scalarValueExp\) Example data is as follows:
 
-```
+```text
 Input data (srcLocalBase): [2 3 4 5 6 7 8 9]
 Input data (scalarValueExp): 4
 Output data (dstLocal): [16 81 256 625 1296 2401 4096 6561]

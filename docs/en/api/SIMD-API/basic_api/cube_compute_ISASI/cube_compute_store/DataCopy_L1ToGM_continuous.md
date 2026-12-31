@@ -1,6 +1,6 @@
 # DataCopy (L1ToGM Continuous Data Transfer)<a name="ZH-CN_TOPIC_0000002563687928"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:46:56.283Z pushedAt=2026-11-18T01:25:06.734Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:19:45.597Z pushedAt=2026-12-28T11:34:27.265Z nl=2 -->
 
 ## Applicable Products<a name="zh-cn_topic_0000002540198372_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L1ToGM_continuous_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002540198372_section106841136114319"></a>
@@ -80,14 +74,6 @@ For Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, u
 For Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, double.
 <!-- end id11 -->
 
-<!-- npu="x90" id12 -->
-For Kirin X90 processor family products, supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id12 -->
-
-<!-- npu="9030" id13 -->
-For Kirin 9030 processor family products, supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id13 -->
-
 ## Return Value
 
 None
@@ -107,6 +93,6 @@ None
     In the cross-card communication operator development scenario, the **DataCopy** class APIs support cross-card data copy only over the HCCS physical link, and do not support other paths. During development, pay attention to the physical path involved in inter-card communication. You can run the npu-smi info -t topo command to query the HCCS physical link.
 <!-- end id14 -->
 
-## Example<a name="zh-cn_topic_0000002540198372_section088124295117"></a>
+## Examples<a name="zh-cn_topic_0000002540198372_section088124295117"></a>
 
 For an example of contiguous data copy from L1 to GM, see [L1-to-GM Copy Example](../../../../../../../examples/01_simd_cpp_api/06_compatibility_guide/data_copy_l1togm).

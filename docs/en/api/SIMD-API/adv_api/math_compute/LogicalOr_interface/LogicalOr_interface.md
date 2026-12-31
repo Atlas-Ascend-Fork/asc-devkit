@@ -1,10 +1,9 @@
 # LogicalOr APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:14:43.486Z pushedAt=2026-11-18T08:54:29.557Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:19:08.559Z pushedAt=2026-12-28T11:34:27.148Z nl=2 -->
 
--   **[LogicalOr](LogicalOr.md)**
+- **[LogicalOr](LogicalOr.md)**
 
--   **[GetLogicalOrMaxMinTmpSize](GetLogicalOrMaxMinTmpSize.md)**
+- **[GetLogicalOrMaxMinTmpSize](GetLogicalOrMaxMinTmpSize.md)**
 
--   **[GetLogicalOrTmpBufferFactorSize](GetLogicalOrTmpBufferFactorSize.md)**
-
+- **[GetLogicalOrTmpBufferFactorSize](GetLogicalOrTmpBufferFactorSize.md)**

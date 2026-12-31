@@ -1,6 +1,6 @@
 # Reduce<a name="ZH-CN_TOPIC_0000001938595870"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:15:34.538Z pushedAt=2026-11-18T01:25:30.913Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:05:27.442Z pushedAt=2026-12-28T11:34:27.435Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/Reduce_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -68,20 +56,20 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | T | Data type of the destination operand `dstReg`. |
 | U | Data type of the source operand `srcReg`. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md), which selects the MERGING mode or the ZEROING mode.<br>&bull; ZEROING: Elements not selected by the mask are set to zero in `dst`.<br>&bull; MERGING: Currently not supported. |
-| S | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example RegTensor&lt;half&gt;, which is automatically inferred by the compiler and does not need to be specified by you. |
 | V | RegTensor type of the source operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2** Function parameter description
 
 | Parameter | Description |
 | --- | --- |
-| dstReg | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Destination operand.<br>Type: RegTensor. |
+| srcReg | Source operand.<br>Type: RegTensor. |
 | mask | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Types
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id19 -->
 **Table 3** Data type support for ReduceType::SUM on Ascend 950PR&950DT products
 
 | dstReg | srcReg |
@@ -107,7 +95,8 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | float | float |
 | int64_t | int64_t |
 | uint64_t | uint64_t |
-<!-- end id12 -->
+<!-- end id19 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/Reduce_res.md#id2 -->
 
 ## Return Value
@@ -177,7 +166,7 @@ Taking the summation of **half** type data as an example, **srcReg** contains 12
 
 ### Extracting MAX/MIN Results (Value + Index)
 
-MAX/MIN reduction produces two valid results that need to be extracted separately. In the following example, dstAddr is a 32B-aligned address. If you need to write to a non-aligned address, see [continuous non-aligned move-out \(StoreUnAlign\)](../reg_data_store/StoreUnAlign_continuous.md).
+MAX/MIN reduction produces two valid results, which need to be extracted separately. In the following example, dstAddr is a 32B-aligned address. If the result needs to be written to an unaligned address, see [contiguous unaligned move-out \(StoreUnalign\)](../reg_data_store/StoreUnalign_continuous.md).
 
 ```cpp
 AscendC::Reg::Reduce<AscendC::Reg::ReduceType::MAX>(dstReg, srcReg, pregFull); 
@@ -199,7 +188,7 @@ AscendC::Reg::MaskReg pregVL1 = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPa
 AscendC::Reg::StoreAlign(dstAddr, dstReg, pregVL1); 
 ```
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Reduction sum:
 

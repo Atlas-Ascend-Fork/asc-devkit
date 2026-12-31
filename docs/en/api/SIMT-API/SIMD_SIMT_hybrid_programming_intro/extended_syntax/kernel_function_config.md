@@ -1,6 +1,6 @@
 # Kernel Function Configuration
 
-<!-- md-trans-meta sourceCommit=57ffc0e98dc1ae7768d3eaadf217e1d94fdb6424 translatedAt=2026-10-27T03:44:52.209Z pushedAt=2026-10-27T09:21:55.717Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:55:24.544Z pushedAt=2026-12-28T11:35:01.175Z nl=2 -->
 
 ## Kernel Function Definition
 
@@ -12,23 +12,23 @@ __global__ __vector__ void kernel_name(__gm__ type* param1, __gm__ type* param2,
 
 The key modifiers are described as follows:
 
--   `__global__`: A required modifier that identifies the kernel function, indicating that it can be invoked from the Host side through <<<...\>\>\>.
--   `__vector__`: A required modifier that identifies the function as executing on the AIV core on the Device side.
+- `__global__`: A required modifier that identifies the kernel function, indicating that it can be invoked from the Host side through <<<...\>\>\>.
+- `__vector__`: A required modifier that identifies the function as executing on the AIV core on the Device side.
 
 The kernel function definition has the following constraints:
 
--   The return value type must be void.
--   Input parameters support pointer types (which must be modified with `__gm__`) and Ascend C built-in data types.
--   Pointer parameters must point to memory addresses in Global Memory and must be decorated with `__gm__`.
+- The return value type must be void.
+- Input parameters support pointer types (which must be modified with `__gm__`) and Ascend C built-in data types.
+- Pointer parameters must point to memory addresses in Global Memory and must be decorated with `__gm__`.
 
 ## \_\_launch\_bounds\_\_\(N\)
 
-When multiple threads execute concurrently, each thread using fewer registers allows more threads to be launched within a single thread block, thereby improving performance. Therefore, the compiler uses a heuristic algorithm to keep register spilling and the instruction count at a minimum while reducing register usage as much as possible. The application can restrict the launch bounds by using the `__launch_bounds__()` qualifier in the `__global__` function definition, providing additional information to help the compiler optimize this process. This is an optional configuration.
+During concurrent execution of multiple threads, using fewer registers per thread allows more threads to be launched within a thread block, thereby improving performance. Therefore, the compiler uses a heuristic algorithm to keep register spilling and the instruction count at a minimum while reducing register usage as much as possible.
 
 `__launch_bounds__(N)`: A function marker macro, optionally configured on the SIMT VF entry function, used to specify the maximum number of threads launched by SIMT VF at compile time. If `__launch_bounds__` is not configured, the maximum number of threads defaults to 1024. The parameter N must satisfy the following conditions:
 
--   N \>= dimx \* dimy \* dimz, where dimx, dimy, and dimz are the components of the dim3 structure representing the thread grid dimensions.
--   The value range of N is from 1 to 2048.
+- N \>= dimx \* dimy \* dimz, where dimx, dimy, and dimz are the components of the dim3 structure representing the thread grid dimensions.
+- The value range of N is from 1 to 2048.
 
     The maximum number of threads determines the number of registers that can be allocated to each thread. For the specific correspondence, see the following table. Registers are used to store local variables in a thread. If the number of local variables exceeds the number of registers, issues such as register spilling are likely to occur. It is recommended that the maximum number of threads be consistent with the number of dim3 threads used to launch the VF task.
 
@@ -83,7 +83,7 @@ The template parameters are the specified SIMT VF function name and the SIMT VF 
 
 | Name | Input/Output | Description |
 | --- | --- | --- |
-| threadNums | Input | [dim3 type](./builtin_data_types.md#dim3), used to specify the number of threads in a SIMT thread block. The total number of threads is x * y * z, which must be less than or equal to 2048 and is recommended to be a multiple of 32. |
+| threadNums | Input | [dim3 type](./builtin_data_types.md#dim3), used to specify the number of threads within a SIMT thread block. The total number of threads is x \* y \* z, and the value must be less than or equal to 2048. A multiple of 32 is recommended. |
 | args | Input | Variadic parameters for passing arguments to the SIMT entry kernel function (Kernel). |
 
 The following example shows how to use asc\_vf\_call to call the \_\_simt\_vf\_\_ function in SIMD and SIMT mixed programming scenarios.

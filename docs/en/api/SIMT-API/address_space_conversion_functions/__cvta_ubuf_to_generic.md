@@ -52,7 +52,7 @@ Pointer to the UB space. This API does not verify whether the input is a valid U
 | Input Scenario | Return Value |
 | --- | --- |
 | rawbits is 0 or 1 | The returned pointer is determined as 1 by __isUbuf(), but the pointer is not necessarily a UB address that can be safely accessed. |
-| rawbits is all 1s | The returned pointer is determined as 0 by __isGlobal(), __isUbuf(), and __isLocal(). |
+| rawbits is all 1s | The returned pointer is determined as 0 by \_\_isGlobal(), \_\_isUbuf(), and \_\_isLocal(). |
 
 ## Constraints
 

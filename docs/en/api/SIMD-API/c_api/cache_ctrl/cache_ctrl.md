@@ -1,6 +1,6 @@
 # Cache Control
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:54:16.612Z pushedAt=2026-11-18T08:15:34.200Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:51:35.803Z pushedAt=2026-12-28T11:33:30.526Z nl=2 -->
 
 - **[Overview](overview.md)**
 - **[asc_datacache_preload](asc_datacache_preload.md)**

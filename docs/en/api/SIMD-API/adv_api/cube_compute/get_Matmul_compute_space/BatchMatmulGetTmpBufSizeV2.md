@@ -8,7 +8,7 @@ After BatchMatmul Tiling calls the [GetTiling](../Matmul_Tiling/GetTiling.md) AP
 
 ## Prototype
 
-```
+```cpp
 int32_t BatchMatmulGetTmpBufSizeV2(AscendC::tiling::TCubeTiling& tiling, matmul_tiling::SysTilingTempBufSize& bufSize)
 ```
 
@@ -21,7 +21,7 @@ int32_t BatchMatmulGetTmpBufSizeV2(AscendC::tiling::TCubeTiling& tiling, matmul_
 | tiling | Input | BatchMatmul Tiling structure, that is, the **TCubeTiling** structure obtained from the **BatchMatmulTiling** object.<br><br>**TCubeTiling** is the Matmul TilingData defined on the kernel function (Kernel) side, and is used together with the [GetTiling](../Matmul_Tiling/GetTiling.md) API whose input parameter is the **TCubeTiling** structure with the **AscendC::tiling** namespace. |
 | bufSize | Output | Usage sizes of the L1 Buffer/UB/L0C Buffer based on the TCubeTiling structure information.<br><br>The SysTilingTempBufSize structure is defined as shown in the following code. |
 
-```
+```cpp
 struct SysTilingTempBufSize {
     int32_t ubSize = 0;  // UB size.
     int32_t l1Size = 0;  // L1 Buffer size.
@@ -39,7 +39,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::BatchMatmulTiling tiling(ascendcPlatform);
 AscendC::tiling::TCubeTiling tilingData;

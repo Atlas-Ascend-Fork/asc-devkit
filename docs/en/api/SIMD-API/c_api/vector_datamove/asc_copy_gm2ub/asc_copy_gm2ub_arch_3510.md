@@ -1,6 +1,6 @@
 # asc_copy_gm2ub (NPU architecture version 3510)
 
-<!-- md-trans-meta sourceCommit=1398d4baddf82d4b412922bb4a32a05abf2ada8a translatedAt=2026-11-16T01:40:04.057288+00:00 pushedAt=2026-11-16T02:10:59.406Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:40:07.391Z pushedAt=2026-12-29T08:12:46.201Z nl=2 -->
 
 ## Applicable Products
 
@@ -107,6 +107,10 @@ PIPE_MTE2
 - Calling this API on a non-AIV returns directly.
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
 - If there is a data dependency between this instruction and other instructions, you must insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API supports accessing host memory via PCIe (Peripheral Component Interconnect Express). When PCIe through is enabled, the L2 Cache mode set by [asc_load_l2_cache_mode](../../defs/enum/asc_load_l2_cache_mode.md) is ignored.
+<!-- end id9 -->
 
 ### Contiguous Data Movement Constraints
 

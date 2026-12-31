@@ -1,6 +1,6 @@
 # DataSyncBarrier\(ISASI\)<a name="ZH-CN_TOPIC_0000001787873298"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:17:28.126Z pushedAt=2026-11-18T01:25:31.163Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a91f6d994f9757422da48c8401b1c2989a640d2 translatedAt=2026-12-09T06:49:13.900Z pushedAt=2026-12-28T11:34:27.504Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_operator_block_sync_intf.h"`.
 
-Blocks the execution of subsequent instructions until all previous memory access instructions (the memory locations to wait for can be controlled through parameters) have completed. It is used to resolve Scalar memory dependencies.
+Blocks subsequent instruction execution until the memory access instructions that have been issued but not yet completed on the memory location specified by the template parameter finish. This API resolves the memory dependency of scalar.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -56,7 +56,7 @@ None
 
 When the memory location to wait for is set to **ALL**, only the access instructions of GM and Unified Buffer (UB) are waited for, excluding other memory locations such as L0C Buffer and L1 Buffer.
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 ```cpp
     if (blockIdx == 0) {
@@ -84,3 +84,9 @@ When the memory location to wait for is set to **ALL**, only the access instruct
 ```
 
 For the complete sample, see [DataSyncBarrier API sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/05_sync_control/data_sync_barrier).
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [PipeBarrier(ISASI)](PipeBarrier_ISASI.md) | Use PipeBarrier when you need to wait for preceding instructions of a specified pipeline. DataSyncBarrier is used to wait for access completion at a specified memory location. |

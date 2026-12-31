@@ -1,6 +1,6 @@
 # asc_set_scalar_cache_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:53:53.920Z pushedAt=2026-11-18T08:15:34.202Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:51:38.278Z pushedAt=2026-12-28T11:33:30.525Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,21 +28,21 @@
 
 ## Description
 
-The header file path is: `"c_api/cache_ctrl/cache_ctrl.h"`.
+The header file path is `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-Configure the L2 Cache management policy when the scalar unit accesses Global Memory:
+Configures the L2 Cache management policy for scalar unit access to Global Memory:
 
-- When [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) is passed in, set the scalar load policy.
-- When [asc_store_l2_cache_mode](../defs/enum/asc_store_l2_cache_mode.md) is passed in, set the scalar store policy.
+- When [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) is passed in, the scalar load policy is set.
+- When [asc_store_l2_cache_mode](../defs/enum/asc_store_l2_cache_mode.md) is passed in, the scalar store policy is set.
 
-After the setting, subsequent GM reads and writes on the scalar path access the L2 Cache according to this policy until this interface is called again to modify it.
+After the setting, subsequent GM reads and writes on the scalar path access the L2 Cache according to the policy until this API is called again to modify it.
 
 ## Prototype
 
 ```c
-// Configure the L2 Cache management policy for the scalar load interface.
+// Configure the L2 Cache management policy for the scalar load API.
 __aicore__ inline void asc_set_scalar_cache_mode(asc_load_l2_cache_mode l2_cache_mode)
-// Configure the L2 Cache management policy for the scalar store interface.
+// Configure the L2 Cache management policy for the scalar store API.
 __aicore__ inline void asc_set_scalar_cache_mode(asc_store_l2_cache_mode l2_cache_mode)
 ```
 
@@ -52,7 +52,7 @@ __aicore__ inline void asc_set_scalar_cache_mode(asc_store_l2_cache_mode l2_cach
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| l2_cache_mode | Input | L2 Cache management policy:<br>&bull; The overload for configuring the L2 Cache management policy of the scalar load interface passes in the [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) enumeration value.<br>&bull; The overload for configuring the L2 Cache management policy of the scalar store interface passes in the [asc_store_l2_cache_mode](../defs/enum/asc_store_l2_cache_mode.md) enumeration value. |
+| l2_cache_mode | Input | L2 Cache management policy:<br>&bull; The overload for configuring the L2 Cache management policy of the scalar load API passes in an [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) enumeration value.<br>&bull; The overload for configuring the L2 Cache management policy of the scalar store API passes in an [asc_store_l2_cache_mode](../defs/enum/asc_store_l2_cache_mode.md) enumeration value. |
 
 ## Return Value
 
@@ -65,21 +65,21 @@ PIPE_S
 ## Constraints
 
 - The two function prototypes of this API act on the scalar load and scalar store paths respectively. The scalar-related operation APIs affected by each are as follows:
-    - For the overload that configures the L2 Cache management policy of the scalar load API, the APIs within the scope are:
-        - [asc_load_dev](../scalar_compute/scalar_load/asc_load_dev.md)
-        - [asc_datacache_preload](asc_datacache_preload.md)
-        - [asc_icache_preload](asc_icache_preload.md)
-    - For the overload that configures the L2 Cache management policy of the scalar store API, the APIs within the scope are:
-        - [asc_store_dev](../scalar_compute/scalar_store/asc_store_dev.md)
-        - [scalar atomic operations](../atomic/scalar_atomic/scalar_atomic.md)
-- This API only affects the default L2 Cache policy of the **scalar memory access path**. It does not change the `l2_cache_mode` input parameter of vector data movement APIs (such as [asc_copy_gm2ub_align](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md), [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md), [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md), etc.). The two are mutually independent. For L2 Cache optimization of large tile data, it is recommended to configure it through the input parameters of vector data movement APIs. For details, see [L2 Cache Mode best practice example](../../../../../../examples/02_simd_c_api/02_features/00_data_movement/00_set_l2_cache_mode).
+  - For the overload that configures the L2 Cache management policy of the scalar load API, the APIs within the scope include:
+    - [asc_load_dev](../scalar_compute/scalar_load/asc_load_dev.md)
+    - [asc_datacache_preload](asc_datacache_preload.md)
+    - [asc_icache_preload](asc_icache_preload.md)
+  - For the overload that configures the L2 Cache management policy of the scalar store API, the APIs within the scope include:
+    - [asc_store_dev](../scalar_compute/scalar_store/asc_store_dev.md)
+    - [scalar atomic operations](../atomic/scalar_atomic/scalar_atomic.md)
+- This API only affects the default L2 Cache policy of the **scalar memory access path**. It does not change the `l2_cache_mode` input parameter of vector data movement APIs (such as [asc_copy_gm2ub_align](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md), [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md), and [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md)). The two are independent of each other. For L2 Cache optimization of large tile data, configure it through the input parameters of the vector data movement APIs. For details, see [L2 Cache Mode best practice examples](../../../../../../examples/02_simd_c_api/02_features/00_data_movement/00_set_l2_cache_mode).
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -88,7 +88,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 
 - Scenario A: The scalar load uses `NORMAL_FIRST_VICTIM` to read the GM tiling table.<a id="asc_set_scalar_cache_mode_scenario_a"></a>
 
-  Dynamic tiling is stored in GM: `tiling_gm[0]` is `tile_count`, followed by the `length` and `offset` of each tile in sequence. The same tiling region is read repeatedly within the loop, which is suitable for enabling L2 reuse.
+  The dynamic tiling is stored in GM: `tiling_gm[0]` is `tile_count`, followed by the `length` and `offset` of each tile. The same tiling region is read repeatedly within the loop, which is suitable for enabling L2 reuse.
 
     ```cpp
     #include <array>
@@ -155,7 +155,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 
 - Scenario B: The scalar store uses `NOTALLOC_CLEAN` to update the GM shared counter.<a id="asc_set_scalar_cache_mode_scenario_b"></a>
 
-  Multiple cores update the same GM counter through scalar atomic addition. Temporarily disable L2 allocation on the scalar store path to avoid unnecessary Cache Line allocation for control fields.
+  Multiple cores update the same GM counter through scalar atomic addition. Temporarily disable L2 allocation on the scalar write path to avoid unnecessary Cache Line allocation for control fields.
 
     ```cpp
     #include <cstdint>

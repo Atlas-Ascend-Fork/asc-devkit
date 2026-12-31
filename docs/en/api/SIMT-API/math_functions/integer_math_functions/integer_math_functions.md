@@ -1,63 +1,83 @@
 # Integer Math Library Functions
 
-<!-- md-trans-meta sourceCommit=4bef2673224f2ecd631f3b9ed21091b32691ffef translatedAt=2026-10-26T14:43:00.492Z pushedAt=2026-10-27T02:14:54.313Z nl=2 -->
+<!-- md-trans-meta sourceCommit=09883cdf32b744188ec809e530700f26e5f38855 translatedAt=2026-12-09T03:52:53.432Z pushedAt=2026-12-28T11:35:01.169Z nl=2 -->
 
--   **[labs](labs.md)**
+- **[labs](labs.md)**
 
--   **[llabs](llabs.md)**
+- **[llabs](llabs.md)**
 
--   **[llmax](llmax.md)**
+- **[llmax](llmax.md)**
 
--   **[ullmax](ullmax.md)**
+- **[ullmax](ullmax.md)**
 
--   **[umax](umax.md)**
+- **[umax](umax.md)**
 
--   **[llmin](llmin.md)**
+- **[llmin](llmin.md)**
 
--   **[ullmin](ullmin.md)**
+- **[ullmin](ullmin.md)**
 
--   **[umin](umin.md)**
+- **[umin](umin.md)**
 
--   **[\_\_mulhi](__mulhi.md)**
+- **[\_\_mulhi](__mulhi.md)**
 
--   **[\_\_umulhi](__umulhi.md)**
+- **[\_\_umulhi](__umulhi.md)**
 
--   **[\_\_mul64hi](__mul64hi.md)**
+- **[\_\_mul64hi](__mul64hi.md)**
 
--   **[\_\_umul64hi](__umul64hi.md)**
+- **[\_\_umul64hi](__umul64hi.md)**
 
--   **[asc_uintdiv](asc_uintdiv.md)**
+- **[asc_uintdiv](asc_uintdiv.md)**
 
--   **[asc_get_uintdiv_magic_and_shift](asc_get_uintdiv_magic_and_shift.md)**
+- **[asc_get_uintdiv_magic_and_shift](asc_get_uintdiv_magic_and_shift.md)**
 
--   **[\_\_mul\_i32toi64](__mul_i32toi64.md)**
+- **[\_\_mul\_i32toi64](__mul_i32toi64.md)**
 
--   **[\_\_brev](__brev.md)**
+- **[\_\_dp2a\_lo](__dp2a_lo.md)**
 
--   **[\_\_clz](__clz.md)**
+- **[\_\_dp2a\_hi](__dp2a_hi.md)**
 
--   **[\_\_ffs](__ffs.md)**
+- **[\_\_dp4a](__dp4a.md)**
 
--   **[\_\_popc](__popc.md)**
+- **[__asc\_bswap16](__asc_bswap16.md)**
 
--   **[\_\_byte\_perm](__byte_perm.md)**
+- **[__asc\_bswap32](__asc_bswap32.md)**
 
--   **[\_\_sad](__sad.md)**
+- **[__asc\_bswap64](__asc_bswap64.md)**
 
--   **[\_\_usad](__usad.md)**
+- **[\_\_funnelshift\_l](__funnelshift_l.md)**
 
--   **[\_\_mul24](__mul24.md)**
+- **[\_\_funnelshift\_lc](__funnelshift_lc.md)**
 
--   **[\_\_umul24](__umul24.md)**
+- **[\_\_funnelshift\_r](__funnelshift_r.md)**
 
--   **[\_\_hadd](__hadd.md)**
+- **[\_\_funnelshift\_rc](__funnelshift_rc.md)**
 
--   **[\_\_rhadd](__rhadd.md)**
+- **[\_\_brev](__brev.md)**
 
--   **[\_\_uhadd](__uhadd.md)**
+- **[\_\_clz](__clz.md)**
 
--   **[\_\_urhadd](__urhadd.md)**
+- **[\_\_ffs](__ffs.md)**
 
--   **[max](max.md)**
+- **[\_\_popc](__popc.md)**
 
--   **[min](min.md)**
+- **[\_\_byte\_perm](__byte_perm.md)**
+
+- **[\_\_sad](__sad.md)**
+
+- **[\_\_usad](__usad.md)**
+
+- **[\_\_mul24](__mul24.md)**
+
+- **[\_\_umul24](__umul24.md)**
+
+- **[\_\_hadd](__hadd.md)**
+
+- **[\_\_rhadd](__rhadd.md)**
+
+- **[\_\_uhadd](__uhadd.md)**
+
+- **[\_\_urhadd](__urhadd.md)**
+
+- **[max](max.md)**
+
+- **[min](min.md)**

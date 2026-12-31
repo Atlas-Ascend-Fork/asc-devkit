@@ -1,10 +1,9 @@
 # Digamma APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:07:48.688Z pushedAt=2026-11-18T08:54:29.337Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:03:42.309Z pushedAt=2026-12-28T11:34:27.114Z nl=2 -->
 
--   **[Digamma](Digamma.md)**
+- **[Digamma](Digamma.md)**
 
--   **[GetDigammaMaxMinTmpSize](GetDigammaMaxMinTmpSize.md)**
+- **[GetDigammaMaxMinTmpSize](GetDigammaMaxMinTmpSize.md)**
 
--   **[GetDigammaTmpBufferFactorSize](GetDigammaTmpBufferFactorSize.md)**
-
+- **[GetDigammaTmpBufferFactorSize](GetDigammaTmpBufferFactorSize.md)**

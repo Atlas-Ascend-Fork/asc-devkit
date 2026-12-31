@@ -1,6 +1,6 @@
 # SetHF32Mode
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:37:30.170Z pushedAt=2026-11-18T01:25:06.810Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:38:09.656Z pushedAt=2026-12-28T11:34:27.293Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 ## Description
 
-Used to set whether HF32 mode is enabled for Mmad computation. After this mode is enabled, the FP32 data in L0A Buffer/L0B Buffer is rounded to HF32 before participating in Mmad computation.
+Sets whether to enable the [HF32](../mmad_compute_key_features/HF32.md) mode for Mmad computation. When this mode is enabled, the FP32 data in the L0A Buffer/L0B Buffer will be rounded to HF32 before participating in Mmad computation.
 
 ## Function Prototype
 
@@ -53,7 +53,7 @@ None
 
 None
 
-## Example
+## Examples
 
 ```cpp
 AscendC::SetHF32Mode(HF32Mode::ENABLE); // Control whether HF32 precision is used for mmad computation.

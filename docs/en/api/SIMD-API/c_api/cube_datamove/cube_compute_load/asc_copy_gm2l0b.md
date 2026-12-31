@@ -1,6 +1,6 @@
 # asc_copy_gm2l0b
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:25:42.171Z pushedAt=2026-11-18T08:15:34.244Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:00:22.507Z pushedAt=2026-12-28T11:33:30.545Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
 Moves cube data from Global Memory to the L0B Buffer.
 
-For the data layout before the move, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and move granularity requirements, see [Cube Compute Input Move Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this API.
+For the data layout before the move, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and move granularity requirements, see [Cube Compute Input Move Constraints](cube_compute_input_move_constraint.md), and use them together with the parameters and constraint description of this API.
 
 ## Prototype
 
@@ -57,10 +57,10 @@ For the data layout before the move, see [Key Fractal Format Details](../../cube
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| base_idx | Input | Starting block ID of the move. The cube is divided into blocks of 16*16 elements. |
-| repeat | Input | Number of iterations. |
-| src_stride | Input | Gap between the start addresses of the previous fractal and the next fractal of the source operand in adjacent iterations. |
-| dst_gap | Input | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand between adjacent iterations. |
+| base_idx | Input | Start block ID of the move, where the cube is divided into blocks of 16*16 elements. |
+| repeat | Input | Iteration count. |
+| src_stride | Input | Interval between the start addresses of the previous fractal and the next fractal of the source operand across adjacent iterations. |
+| dst_gap | Input | Interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand across adjacent iterations. |
 
 ## Return Value
 
@@ -77,9 +77,9 @@ PIPE_MTE2
 ## Examples
 
 ```cpp
-//The start block of the move is 1.
+// The start block of the move is 1.
 constexpr uint16_t base_idx = 1;
-//The number of move iterations is 2.
+// The iteration count of the move is 2.
 constexpr uint8_t repeat = 2;
 // The input move stride is 0 bytes, and the output move stride is 1024 bytes.
 constexpr uint16_t src_stride = 0;

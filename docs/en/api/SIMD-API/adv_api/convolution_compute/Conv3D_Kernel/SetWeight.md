@@ -31,7 +31,7 @@ Sets the weight matrix Weight.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetWeight(const AscendC::GlobalTensor<WeightT>& weight)
 ```
 
@@ -51,7 +51,7 @@ None
 
 ## Examples
 
-```
+```cpp
 GlobalTensor<half> weightGm;
 weightGm.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(weight));
 conv3dApi.SetWeight(weightGm);

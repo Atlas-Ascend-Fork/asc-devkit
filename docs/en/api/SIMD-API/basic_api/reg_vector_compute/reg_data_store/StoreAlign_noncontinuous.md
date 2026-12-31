@@ -1,6 +1,6 @@
 # Non-Contiguous Aligned Store (StoreAlign)<a name="ZH-CN_TOPIC_0000001956110781"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:34:47.876Z pushedAt=2026-11-18T01:25:30.941Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:16:01.601Z pushedAt=2026-12-29T08:12:46.025Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlign_noncontinuous_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -66,7 +54,7 @@ StoreAlign moves data from [RegTensor](../register_data_types/RegTensor.md) to t
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |-----|-----|
@@ -82,7 +70,7 @@ StoreAlign moves data from [RegTensor](../register_data_types/RegTensor.md) to t
 | dstAddr | Input/Output | Destination operand, the UB start address, which must be 32-byte aligned. |
 | srcReg | Input | Source operand, of type [RegTensor](../register_data_types/RegTensor.md). |
 | dataBlockStride | Input | A single instruction copies 8 DataBlocks at a time. This parameter indicates the interval between adjacent DataBlocks (the interval between the head of the preceding DataBlock and the head of the following DataBlock), in DataBlock (32B). |
-| repeatStride | Input | Address update step, in DataBlock (32B). repeatStride * sizeof(T) must be 32-byte aligned.<br>&bull; POST_MODE_NORMAL: The actual UB start address for the copy is dstAddr + repeatStride * 32B / sizeof(T), and the address is not updated after the copy.<br>&bull; POST_MODE_UPDATE: The actual UB start address for the copy is dstAddr, and after the copy the address is updated as dstAddr += repeatStride * 32B / sizeof(T). |
+| repeatStride | Input | Address update stride, unit: DataBlock (32B).<br>&bull; POST_MODE_NORMAL: The actual UB start address for copy is dstAddr + repeatStride \* 32B / sizeof(T), and the address will not be updated after copy.<br>&bull; POST_MODE_UPDATE: The actual UB start address for copy is dstAddr, and after copy the address is updated as dstAddr += repeatStride \* 32B / sizeof(T). |
 | mask | Input | Valid indication of the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md).<br>Note: When all elements in a DataBlock are filtered out as invalid by the mask, no error is reported even if the UB is out of bounds. |
 
 <a id="table-3-datacopymode-parameter-description"></a>
@@ -104,9 +92,8 @@ None
 
 - The address in the UB must be 32-byte aligned.
 - The **regTrait** template parameter of **RegTensor** supports only **RegTraitNumOne**.
-- **repeatStride** * 32B / **sizeof(T)** must be 32-byte aligned.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T>
@@ -120,4 +107,3 @@ __simd_vf__ inline void Compute(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint16
     }
 }
 ```
-

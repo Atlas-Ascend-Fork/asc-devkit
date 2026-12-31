@@ -1,6 +1,6 @@
 # asc_int162float_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:42:09.489Z pushedAt=2026-11-18T03:12:16.543Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:49:06.592Z pushedAt=2026-12-28T11:33:30.729Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,11 +32,11 @@ The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
 **The `asc_int162float_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_int162float.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts int16_t data to float.
+Converts int16_t data to float type.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_int162float_sync(__ubuf__ float* dst, __ubuf__ int16_t* src, uint32_t count)
@@ -50,7 +50,7 @@ Converts int16_t data to float.
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -68,8 +68,8 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the data length involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length is the data length participating in calculation.
 __ubuf__ int16_t src[total_length];
 __ubuf__ float dst[total_length];
-asc_int162float_sync(dst, src, total_length);    // Convert src to float and store the result in dst.
+asc_int162float_sync(dst, src, total_length);    // Convert src to float type and store the result in dst.
 ```

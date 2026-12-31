@@ -6,12 +6,12 @@
 
 Indicates whether to invoke the operator parameter validation function during the operator fusion stage to validate the data type and shape.
 
--   If set to "true", the framework invokes the operator parameter validation function set through [SetCheckSupport](../OpAICoreDef/SetCheckSupport.md) to check whether the operator supports the specified inputs. In this scenario, you need to implement the callback function for operator parameter validation.
--   If set to "false", no validation is required.
+- If set to "true", the framework invokes the operator parameter validation function set through [SetCheckSupport](../OpAICoreDef/SetCheckSupport.md) to check whether the operator supports the specified inputs. In this scenario, you need to implement the callback function for operator parameter validation.
+- If set to "false", no validation is required.
 
 ## Prototype<a name="zh-cn_topic_0000001626211657_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICoreConfig &NeedCheckSupportFlag(bool flag)
 ```
 
@@ -47,4 +47,3 @@ None
 ## Examples<a name="zh-cn_topic_0000001626211657_zh-cn_topic_0000001576875005_zh-cn_topic_0000001575944081_section320753512363"></a>
 
 See the examples in [SetCheckSupport](../OpAICoreDef/SetCheckSupport.md).
-

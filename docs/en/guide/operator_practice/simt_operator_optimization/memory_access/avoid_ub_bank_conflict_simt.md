@@ -1,6 +1,6 @@
 # Avoiding UB Bank Conflicts
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T10:41:56.238Z pushedAt=2026-11-19T06:32:19.830Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:21:44.387Z pushedAt=2026-12-29T02:20:27.176Z nl=2 -->
 
 [Priority] High
 
@@ -45,7 +45,7 @@ __global__ __launch_bounds__(THREADS_PER_BLOCK) void transpose_ub_kernel(float* 
 
 The preceding implementation uses UB as an intermediate buffer to keep GM reads and writes contiguous. Here, the `tile` array in UB represents a two-dimensional UB array used to temporarily store a 32x32 cube block. The data of the `tile` array is laid out in UB as 32x32. Each row contains 32 `float` values, totaling 128B, which exactly spans 4 banks. During the transpose write-back, threads in the same warp read one column of elements in UB, that is, they access `tile[tx][ty]`. Because the row stride is fixed at 32 `float` values, when 32 threads read the same column, the access addresses concentrate on subbank 0 of two bank groups, which is a read-read conflict scenario.
 
-The following figure shows the row-major layout of the first 12 rows of the `tile` array in UB, where the blue marks indicate the first element of each row. According to the low-bit interleaving rule of addresses, row 1 of the tile array covers bank0 to bank3, row 2 covers bank4 to bank7, row 3 covers bank8 to bank11, and so on for the remaining rows. In a 32x32 UB tile, when 32 threads in the same warp read the same column, they concentrate their accesses on subbank 0 of two bank groups.
+The following figure shows the row-major layout of the first 12 rows of the `tile` array in UB, where the blue marks indicate the first element of each row. According to the address low-bit interleaving rule, row 1 of the tile array covers bank0 to bank3, row 2 covers bank4 to bank7, row 3 covers bank8 to bank11, and so on for the remaining rows. In a 32×32 UB tile, when 32 threads in the same warp read the same column, they concentrate their accesses on subbank 0 of two bank groups.
 
 <img src="../../../figures/bank_bad.png">
 

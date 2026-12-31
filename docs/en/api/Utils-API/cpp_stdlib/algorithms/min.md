@@ -31,7 +31,7 @@ Compares two numbers of the same data type and returns the minimum value.
 
 ## Prototype
 
-```
+```cpp
 template <typename T, typename U>
 __host__ __aicore__ inline constexpr auto min(const T& src0, const U& src1)
 ```
@@ -62,7 +62,7 @@ Returns the minimum value of the two input items.
 
 ## Examples
 
-```
+```cpp
 int64_t src0 = 1;
 int64_t src1 = 2;
 

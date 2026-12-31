@@ -1,6 +1,6 @@
 # asc_storeunalign
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.368908+00:00 pushedAt=2026-11-16T02:10:57.296Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:05:27.348Z pushedAt=2026-12-28T11:33:30.956Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,17 +30,18 @@
 
 The header file path is `"c_api/reg_compute/store/storeunalign.h"`.
 
-Contiguously stores the first `count` elements of a vector data register to an address in the Unified Buffer (UB) that is not aligned to 32 bytes. `src0` is an unaligned register passed by reference. After this API is called, it is updated with the tail data of the current store for concatenation by the next call to this API or an unaligned store finalization API. After each call, the user must manually update the destination operand address in UB.
+Moves the first `count` elements in the vector data register consecutively to a Unified Buffer (UB) address that is not 32-byte aligned. `src0` is an unaligned register, passed by reference and updated after the call to this API with the tail data of this move-out, for continued concatenation by the next call to this API or the unaligned move-out finalization API. After each call, you must manually update the address of the destination operand in the UB.
 
-The vector data register store principle is as follows:
+The vector data register move-out principle is as follows:
 Let the start address of the destination operand be `dst_start`, the end address be `dst_end`, and the number of tail block elements be `unalign_count = (dst_end - dst_end / 32 * 32) / sizeof(T)`.
-The stored data is then divided into two parts:
+The moved data is then divided into two parts:
+
 - The 32B-aligned main block part `UB[dst_start, dst_end - unalign_count * sizeof(T)]`.
-- The tail block part `UB[dst_end - unalign_count * sizeof(T), dst_end]` that is not aligned to 32 bytes.
+- The non-32B-aligned tail block part `UB[dst_end - unalign_count * sizeof(T), dst_end]`.
 
-When this API executes, it stores the main block to UB and temporarily stores the tail block in the unaligned register [0, `unalign_count`]. In consecutive calls, this API can concatenate the previous **contiguous tail block** with the main block of the current store, and simultaneously update the current tail block data to the unaligned register. The first store can use an uninitialized unaligned register. If the tail block of the previous store and the main block of the current store are not contiguous, the post-processing API [asc_storeunalign_post](asc_storeunalign_post.md) must be called for each tail block processing. If they are contiguous, the post-processing API needs to be called only for the last tail block processing.
+When this API is executed, it moves the main block out to the UB and temporarily stores the tail block in the unaligned register [0, `unalign_count`]. When called consecutively, this API can concatenate the previous **consecutive tail block** with the main block part of this move, and simultaneously update the tail block data of this move into the unaligned register. The first move can use an uninitialized unaligned register. If the tail block of the previous move and the main block of this move are not consecutive, each tail block process requires calling the post-processing API [asc_storeunalign_post](asc_storeunalign_post.md). If they are consecutive, only the last tail block process requires calling the post-processing API.
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -52,11 +53,11 @@ __simd_callee__ inline void asc_storeunalign(__ubuf__ <dtype>* dst,
                                              uint32_t count)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, or `int64_t`. The corresponding vector register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
+The values of `dtype` are: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, and `int64_t`. The corresponding vector register type is `vector_<dtype>`, and `int4b_t` corresponds to `vector_int4x2_t`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_storeunalign(__ubuf__ uint8_t* dst,
@@ -67,16 +68,16 @@ __simd_callee__ inline void asc_storeunalign(__ubuf__ uint8_t* dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Start address of the destination operand in UB, of type `__ubuf__ <dtype>*`. The address does not need to be 32-byte aligned, but must be aligned to `sizeof(dtype)` bytes. |
-| src0 | Input/output | Unaligned register of type `vector_store_unalign`, with a length of 32 bytes. Holds the tail block from the preceding store and temporarily stores the tail block from the current store. No initialization is required before the first call. |
-| src1 | Input | Source operand (vector data register). The data type must be the same as that of `dst`. |
-| count | Input | Number of elements stored this time, of type `uint32_t`. The maximum value does not exceed the number of elements that a single vector data register can hold. |
+| dst | Output | Start address of the destination operand in the UB, of type `__ubuf__ <dtype>*`. The address does not need to be 32-byte aligned, but must be aligned to `sizeof(dtype)` bytes. |
+| src0 | Input/Output | Unaligned register, of type `vector_store_unalign`, with a length of 32 bytes. It carries the tail block moved out previously and temporarily stores the tail block moved out this time. No initialization is required before the first call. |
+| src1 | Input | Source operand (vector data register). Its data type must be consistent with `dst`. |
+| count | Input | Number of elements moved out this time, of type `uint32_t`, not exceeding the maximum number of elements that a single vector data register can hold. |
 
-For details about vector data registers and unaligned registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and unaligned registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -86,22 +87,22 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The destination operand address after applying the offset must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The UB capacity upper limit is 256KB. The available capacity for users varies with compile options and programming scenarios (by default, 6KB SIMD VF stack + 2KB Ascend C reserved, leaving 248KB available; in SIMD+SIMT mixed programming, an additional 32KB to 128KB is allocated as Data Cache, further reducing the available capacity). After the destination operand address is offset, it must not exceed the actual available capacity; otherwise an error is reported.
+- If this instruction has a data dependency with other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Instruction Constraints
 
-- In consecutive calls, you must reuse the same `src0` and update `dst` according to the number of elements stored.
-- After calling this API, call [asc_storeunalign_post](asc_storeunalign_post.md) to process the tail block of the unaligned store. The tail block data is stored in the same unaligned register.
-- The maximum value of `count` does not exceed the number of elements that a single vector data register can hold. The destination access range must not exceed the available UB capacity; otherwise, an error is reported.
+- When called consecutively, the same `src0` must be reused, and `dst` must be updated according to the number of elements moved out.
+- After calling this API, call [asc_storeunalign_post](asc_storeunalign_post.md) to process the tail block of the unaligned move-out. The tail block data is stored in the same unaligned register.
+- The maximum value of `count` does not exceed the number of elements that a single vector data register can hold. The destination access range must not exceed the UB available capacity upper limit; otherwise an error is reported.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -121,12 +122,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 300 * sizeof(uint8_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly, to compute the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up by the per-round processing capacity to ensure that tail blocks of non-whole-register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by whole register blocks to avoid out-of-bounds whole-register access in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t START_OFFSET = 8;
 constexpr uint32_t PADDED_OUTPUT_BYTES = START_OFFSET + PADDED_ELEMENT_COUNT;

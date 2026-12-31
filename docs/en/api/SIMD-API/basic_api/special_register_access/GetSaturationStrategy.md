@@ -1,6 +1,6 @@
 # GetSaturationStrategy
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:54:17.662Z pushedAt=2026-11-18T01:25:31.124Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:39:10.363Z pushedAt=2026-12-28T11:34:27.492Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 
 ## Description
 
@@ -66,7 +60,7 @@ The return value type is `OverrideStrategy`, which indicates the currently used 
 
 None
 
-## Example
+## Examples
 
 The following example queries whether the global saturation mode set by `SetSaturationFlag` is currently in use.
 

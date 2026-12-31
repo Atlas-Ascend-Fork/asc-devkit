@@ -1,6 +1,8 @@
 # Release Notes
 
-<!-- md-trans-meta sourceCommit=14bf1c237af8b1d4f46af5f5f87f5d0281931fcf translatedAt=2026-11-17T03:58:32.987Z pushedAt=2026-11-17T09:52:41.788Z nl=2 -->
+<!-- md-trans-meta sourceCommit=eade10dc3d5731fc26d1226d667052ce1b7eb11d translatedAt=2026-12-28T12:11:40.376Z pushedAt=2026-12-29T08:12:45.878Z nl=2 -->
+
+- **[CANN 9.3.0](CANN_9_3_0.md)**
 
 - **[CANN 9.2.0](CANN_9_2_0.md)**
 

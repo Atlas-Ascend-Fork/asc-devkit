@@ -1,6 +1,6 @@
-# asc_repeat_reduce_min_sync (deprecated)
+# asc_repeat_reduce_min_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:40:08.547Z pushedAt=2026-11-18T03:12:16.643Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:12:56.368Z pushedAt=2026-12-28T11:33:30.771Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,20 +30,20 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_repeat_reduce_min_index_value_sync`, `asc_repeat_reduce_min_value_index_sync`, `asc_repeat_reduce_min_only_value_sync`, and `asc_repeat_reduce_min_only_index_sync` interfaces are deprecated. Use [the corresponding non-sync interface](../vector_compute/vector_reduce/asc_repeat_reduce_min.md) and the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_repeat_reduce_min_index_value_sync`, `asc_repeat_reduce_min_value_index_sync`, `asc_repeat_reduce_min_only_value_sync`, and `asc_repeat_reduce_min_only_index_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_reduce/asc_repeat_reduce_min.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Computes the minimum of all elements in each Repeat, and the index of the first minimum element within the current Repeat. One Repeat computes 256 bytes.
+For each Repeat, this API calculates the minimum value of all elements and the index of the first minimum value element within the current Repeat. One Repeat calculation processes 256 bytes.
 
-index_value interface: indicates that index is in the lower half, and the return result storage order is [index, value]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
-value_index interface: indicates that value is in the lower half, and the return result storage order is [value, index]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
-only_value interface: indicates that only the extreme value is returned, and the return result storage order is [value].
-only_index interface: indicates that only the extreme value index is returned, and the return result storage order is [index]. The index data type is fixed to uint32
+index_value API: The index is in the lower half, and the returned result is stored in the order [index, value]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
+value_index API: The value is in the lower half, and the returned result is stored in the order [value, index]. When the input data type is half, the index data type is uint16; when the input data type is float, the index data type is uint32.
+only_value API: Only the minimum value is returned, and the returned result is stored in the order [value].
+only_index API: Only the index of the minimum value is returned, and the returned result is stored in the order [index]. The index data type is fixed to uint32.
 
-After executing this interface, you can continue to execute [asc_get_reduce_min_cnt](../vector_compute/vector_reduce/asc_get_reduce_min_cnt.md) to obtain the minimum value across all repeats, and the index of the first minimum value.
+After this API is executed, you can continue to execute [asc_get_reduce_min_cnt](../vector_compute/vector_reduce/asc_get_reduce_min_cnt.md) to obtain the minimum value of all Repeats and the index of the first minimum value.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_repeat_reduce_min_index_value_sync(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
@@ -64,7 +64,7 @@ After executing this interface, you can continue to execute [asc_get_reduce_min_
 |----|-----|-----|
 | dst | Output | Start address of the destination operand (vector). |
 | src  | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements involved in the calculation. |
 
 ## Return Value
 
@@ -76,28 +76,28 @@ PIPE_V
 
 ## Constraints
 
-- The index data in the output is stored according to the data type of dst. For example, the index data of a float output should be uint32, so when reading, float must be reinterpreted as uint32.
+- The index data in the output is stored according to the data type of dst. For example, the index data of a float output should be uint32, so when reading it, reinterpret float as uint32.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start address of dst must be 4-byte aligned when the input type is half, and 8-byte aligned when the input type is float.
-- The start address of src must be 32-byte aligned.
+- The start address of dst requires 4-byte alignment when the input type is half, and 8-byte alignment when the input type is float.
+- The start address of src requires 32-byte alignment.
 
 ## Examples
 
 ```cpp
-// Compute the minimum and index of 256 half values in 2 iterations, producing 2 groups of value_index results.
+// Calculate the minimum value and index of 256 half elements in two iterations, producing two groups of value_index.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 constexpr uint32_t dst_length = 4;
 __ubuf__ half dst[dst_length];
 
-// The sync interface uses count to specify the total number of elements involved in the computation, without the need to manually set the mask.
+// The synchronous API uses count to specify the total number of elements involved in the calculation, without manually setting the mask.
 asc_repeat_reduce_min_value_index_sync(dst, src, total_length);
 ```
 
 Result example:
 
-```
+```text
 Input data src: [256, 255, 254, ..., 129, 128, ..., 2, 1]
 Output data dst: [129, 7.6e-6, 1, 7.6e-6]
-Output description: The binary representation of the half type 7.6e-6 is 0x007F, which, when reinterpreted as uint32, is the minimum index 127.
+Output description: The binary representation of the half value 7.6e-6 is 0x007F. After reinterpretation as uint32, it is the minimum value index 127.
 ```

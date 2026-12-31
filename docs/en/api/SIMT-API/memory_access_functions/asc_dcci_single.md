@@ -57,7 +57,7 @@ The input must be a valid Global Memory address. When a non-Global Memory addres
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -81,7 +81,7 @@ The input must be a valid Global Memory address. When a non-Global Memory addres
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

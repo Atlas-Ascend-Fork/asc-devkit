@@ -1,6 +1,6 @@
 # asc_reduce_min_datablock
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.256018+00:00 pushedAt=2026-11-16T02:10:57.090Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:53:29.107Z pushedAt=2026-12-28T11:33:30.936Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,39 +28,39 @@
 
 ## Description
 
-The header file path is `"c_api/reg_compute/compute/reg_reduce.h"`.
+The header file path is: `"c_api/reg_compute/compute/reg_reduce.h"`.
 
-Finds the minimum value of the elements in each `DataBlock` (32B) according to `mask` to obtain the reduction result of each `DataBlock`. The results are stored sequentially in the low bits of `dst`. The calculation formula is as follows:
+Computes the minimum value of the elements within each `DataBlock` (32B) according to `mask`, obtaining the reduction result of each `DataBlock`. The results are saved sequentially in the low bits of `dst`. The calculation formula is as follows:
 
 $$
 dst_k = \min\{src_i \mid kB \le i < (k + 1)B,\ mask_i = 1\}
 $$
 
-Where $k$ represents the index of the `DataBlock`, and $B$ is the number of elements in one `DataBlock`.
+where $k$ represents the index of the `DataBlock`, and $B$ is the number of elements within a `DataBlock`.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return the result via the function return value (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_reduce_min_datablock(vector_<dtype> src,
                                                                vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_reduce_min_datablock(vector_<dtype>& dst,
                                                      vector_<dtype> src,
                                                      vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values are `int16_t`, `uint16_t`, `half`, `int32_t`, `uint32_t`, and `float`.
+The value of `dtype` is: `int16_t`, `uint16_t`, `half`, `int32_t`, `uint32_t`, `float`.
 
 ### Typical Prototype Example
 
 ```c
-// Example: Perform a DataBlock reduction minimum operation on a half vector data register.
+// Example: Perform a minimum-value reduction on the half vector data register by DataBlock.
 __simd_callee__ inline void asc_reduce_min_datablock(vector_half& dst,
                                                      vector_half src,
                                                      vector_bool mask)
@@ -68,7 +68,7 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_half& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---------------------------------------- |
@@ -76,27 +76,27 @@ __simd_callee__ inline void asc_reduce_min_datablock(vector_half& dst,
 | src | Input | Source operand (vector data register). |
 | mask | Input | Mask register, used to control whether each element participates in the reduction. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg Data Type Definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- Outputting the result through a reference parameter: the reduction result is written to `dst`.
-- Returning the result through the function return value: the reduction result is returned, and its type is a vector data register consistent with the data type of `src`.
+- Output the result via a reference parameter: the reduction result is written to `dst`.
+- Return the result via the function return value: returns the reduction result, whose type is a vector data register consistent with the data type of `src`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - The comparison follows $min(-0, +0) = -0$.
-- The minimum value in each `DataBlock` is written consecutively to the first 8 elements of `dst`. These 8 elements are valid outputs, and the other elements in `dst` are set to 0.
-- Elements not selected by `mask` are treated as the maximum value of the corresponding data type. For floating-point types, the maximum value is `+inf`. If none of the elements in a `DataBlock` are selected by `mask`, this maximum value is written to the corresponding position in `dst`.
-- Only the minimum value is output, without the index.
+- The minimum value within each `DataBlock` is written consecutively to the first 8 elements of `dst`. These 8 elements are the valid output, and the other elements in `dst` are set to 0.
+- Elements not selected by `mask` are treated as the maximum value of the corresponding data type. For floating-point types, the maximum value is `+inf`. If all elements in a `DataBlock` are not selected by `mask`, this maximum value is written to the corresponding position in `dst`.
+- Only the minimum value is output, not the index.
 
 ## Examples
 
-Save the following code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the following code as `example.asc`, and then compile and run it via the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -120,25 +120,25 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 133 * sizeof(uint32_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint32_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capacity to ensure that tail blocks of non-integral register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to the entire register in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint8_t MUTEX_ID = 0;
 
 __simd_vf__ inline void reduce(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
@@ -146,7 +146,7 @@ __simd_vf__ inline void reduce(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, u
         vector_bool mask = asc_update_mask_b32(remaining_length);
         asc_loadalign(src_reg, src + offset);
         asc_reduce_min_datablock(dst_reg, src_reg, mask);
-        // Write only 8 reduction results per iteration; the input mask cannot be used as the output mask.
+        // Write only 8 reduction values per round; the input mask cannot be used as the output mask.
         uint32_t result_count = 8;
         vector_bool dst_mask = asc_update_mask_b32(result_count);
         asc_storealign(dst + i * (ELEMENTS_PER_REGISTER / 8), dst_reg, dst_mask);

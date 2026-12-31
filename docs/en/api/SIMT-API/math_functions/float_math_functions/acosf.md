@@ -53,11 +53,11 @@ inline float acosf(float x)
 
 Returns arccosine value of the input data.
 
--   When x is inf, the return value is nan.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
--   When x is 1, the return value is 0.
--   When x\>1 or x<-1, the return value is nan.
+- When x is inf, the return value is nan.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
+- When x is 1, the return value is 0.
+- When x\>1 or x<-1, the return value is nan.
 
 ## Constraints
 
@@ -102,7 +102,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: -0.75, -0.25, 0.25, 0.75
 result: 2.418875, 1.823477, 1.318116, 0.7227179
 ```

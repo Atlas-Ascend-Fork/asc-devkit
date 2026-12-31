@@ -1,6 +1,6 @@
 # AlltoAllV
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:22:46.047Z pushedAt=2026-11-18T04:56:17.532Z nl=2 -->
+<!-- md-trans-meta sourceCommit=45c74101677ba2f17d8fd114b063cc7d2dfc219d translatedAt=2026-12-28T12:25:45.237Z pushedAt=2026-12-29T08:12:45.893Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ The function of **AlltoAllV** is as follows: cards within the communicator send 
 
 ## Prototype
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AlltoAllV(GM_ADDR sendBuf, void* sendCounts, void* sdispls, HcclDataType sendType, GM_ADDR recvBuf, void* recvCounts, void* rdispls, HcclDataType recvType, uint8_t repeat = 1)
 ```
@@ -48,7 +48,7 @@ __aicore__ inline HcclHandle AlltoAllV(GM_ADDR sendBuf, void* sendCounts, void* 
 | --- | --- | --- |
 | commit | Input | bool type. The parameter values are as follows:<br>**true**: When the **Prepare** API is called, Commit synchronously notifies the server that it can execute the communication task.<br>**false**: When the **Prepare** API is called, the server is not notified to execute the communication task. |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
@@ -68,28 +68,30 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
--   Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
--   The data size sendCounts\[j\] sent by each card to card rank\_j must be equal to the data size recvCounts\[i\] received by rank\_j from the corresponding card rank\_i.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- This API does not support in-place operation. The start addresses of `sendBuf` and `recvBuf` must be different, and the memory address ranges occupied by the source data read and the destination data written in this communication must not overlap.
+- If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
+- Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
+- The data size sendCounts\[j\] sent by each card to card rank\_j must be equal to the data size recvCounts\[i\] received by rank\_j from the corresponding card rank\_i.
 <!-- npu="A3" id7 -->
--   For Atlas A3 products, a communicator supports communication among a maximum of 128 cards.
+- For Atlas A3 products, a communicator supports communication among a maximum of 128 cards.
 <!-- end id7 -->
 <!-- npu="950" id8 -->
--   For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
--   For Ascend 950PR&950DT products, when the communication server is the CCU, only the FullMesh algorithm is supported by default, and the maximum communication data size per operation cannot exceed 256M.
+- For Ascend 950PR&950DT products, when the communication server is CCU, the number of ranks within the communicator must not exceed 64. With the default algorithm configuration, a single-layer one-dimensional mesh (MESH_1D) topology supports up to 16 cards, and a single-layer pure CLOS topology supports up to 64 cards. The communication scale and network topology must also meet the requirements of the selected communication algorithm. For algorithm configuration, see [SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md).
+- For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
+- For Ascend 950PR&950DT products, in the scenario where the communication server is CCU, the maximum communication data size between any two cards in a single communication task must not exceed 256M.
 <!-- end id8 -->
 
 ## Examples
 
--   Use the AlltoAllV API to equivalently implement AlltoAll communication among four cards.
+- Use the AlltoAllV API to equivalently implement AlltoAll communication among four cards.
 
     Four cards call the AlltoAllV API. In a non-split scenario, the data blocks and data sizes on each card are the same, as shown by the A\\B\\C\\D data blocks on each card in the following figure, where the data size is dataCount.
 
     **Figure 1**  AlltoAllV diagram for four cards in a non-split scenario  
     ![](../../../../figures/alltoallv_4rank_no_split.png "AlltoAllV diagram for four cards in a non-split scenario")
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void alltoallv_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t rankNum = 4U;
@@ -111,7 +113,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
         GET_TILING_DATA_WITH_STRUCT(AllToAllVCustomTilingData, tilingData, tilingGM);
 
         Hccl hccl;
-        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In an AscendC custom operator kernel function (Kernel), obtain the HCCL context in this way.
+        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In an AscendC custom operator kernel function, obtain the HCCL context in this way.
 
         if (AscendC::g_coreType == AIV) { // Specify AIV core communication.
             hccl.InitV2(contextGM, &tilingData);
@@ -129,14 +131,14 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
     }
     ```
 
--   Use the AlltoAllV API to send and receive data of different sizes across 4 cards.
+- Use the AlltoAllV API to send and receive data of different sizes across 4 cards.
 
     As shown in the following figure, the number in each cell under each rank indicates the number of data elements sent or received. Take rank1 as an example: rank1 sends 2, 2, 3, and 2 data elements to rank0, rank1, rank2, and rank3, respectively, and receives 3, 2, 4, and 3 data elements from rank0, rank1, rank2, and rank3, respectively. The corresponding code example is as follows.
 
     **Figure 2**  Uneven send/receive across 4 cards in the non-split scenario  
     ![](../../../../figures/4rank_unequal_no_split.png "Uneven send/receive across 4 cards in the non-split scenario")
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void alltoallv_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t rankNum = 4U;

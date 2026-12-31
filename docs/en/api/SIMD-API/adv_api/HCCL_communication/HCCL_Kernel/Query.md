@@ -1,6 +1,6 @@
 # Query
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:35:55.398Z pushedAt=2026-11-18T04:56:58.070Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:39:30.862Z pushedAt=2026-12-28T11:34:27.065Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Queries the number of rounds completed by the communication task corresponding t
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline int32_t Query(HcclHandle handleId)
 ```
 
@@ -45,22 +45,22 @@ __aicore__ inline int32_t Query(HcclHandle handleId)
 
 ## Return Value
 
--   Returns the number of times the communication task corresponding to **handleId** has been executed, with a maximum value of **repeat**.
--   Returns -1 when an exception occurs during execution.
+- Returns the number of times the communication task corresponding to **handleId** has been executed, with a maximum value of **repeat**.
+- Returns -1 when an exception occurs during execution.
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
--   When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
+- When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
 
 ## Examples
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData is the structure defined in the corresponding operator header file.
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;
-GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In an AscendC custom operator kernel function (Kernel), obtain the HCCL context in this way.
+GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In an AscendC custom operator kernel function, obtain the HCCL context in this way.
 hccl.InitV2(contextGM, &tilingData);
 auto ret = hccl.SetCcTilingV2(offsetof(ReduceScatterCustomTilingData, mc2CcTiling));
 if (ret != HCCL_SUCCESS) {
@@ -74,6 +74,6 @@ if (AscendC::g_coreType == AIC) {
     int32_t finishedCount = hccl.Query(handleId);
     while (hccl.Query(handleId) < repeat) {
     }                // Wait until the communication task corresponding to handleId has been executed repeat times.
-    hccl.Finalize(); // No further communication tasks remain. Notify the server that it can exit after executing the ReduceScatter task above.
+    hccl.Finalize(); // No subsequent communication tasks. Notify the server to exit after executing the above ReduceScatter task.
 }
 ```

@@ -1,6 +1,6 @@
 # asc_ffz
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.431687+00:00 pushedAt=2026-11-16T02:10:57.423Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:07:13.911Z pushedAt=2026-12-28T11:33:30.962Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/scalar_compute/compute/scalar_bit.h"`.
 
-The FindFirstZero API searches the binary representation of the input `uint64_t` data from the least significant bit to the most significant bit for the first bit whose value is 0, and returns its bit index. If no such bit is found, it returns -1.
+The FindFirstZero API searches the binary representation of the input `uint64_t` data from the least significant bit to the most significant bit for the first bit whose value is 0, and returns its bit index. If no 0 bit is found, it returns -1.
 
 ## Prototype
 
@@ -40,27 +40,27 @@ __aicore__ inline int64_t asc_ffz(uint64_t value)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :------ | :--- | :------------ |
-| value | Input | Input data. Data type: `uint64_t`. Value range: [0, 2^64-1]. |
+| value | Input | Input data. The data type is `uint64_t`, and the value range is [0, 2^64-1]. |
 
 ## Return Value
 
-Type `int64_t`, indicating the bit index of the first 0 in the binary representation of `value`. When no 0 is found, -1 is returned.
+`int64_t` type, representing the bit index of the first 0 in the binary representation of `value`. Returns -1 when no 0 is found.
 
 ## Constraints
 
-- The return value range is [0, 63] or -1 (when no 0 is found). After receiving the return value, the caller must first check whether it is -1 before using it as a bit index; otherwise, using -1 as a bit index will cause an out-of-bounds access.
-- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by instruction execution order, and no additional synchronization is required.
+- The return value range is [0, 63] or -1 (when 0 is not found). After receiving the return value, the caller must first check whether it is -1 before using it as a bit index; otherwise, using -1 as a bit index will be out of bounds.
+- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by the instruction execution order, and no additional synchronization is required.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -93,7 +93,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

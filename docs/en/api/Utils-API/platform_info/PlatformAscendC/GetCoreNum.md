@@ -8,7 +8,7 @@ Obtains the core count of the current hardware platform. If the AI Core architec
 
 ## Prototype<a name="zh-cn_topic_0000001647201621_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetCoreNum(void) const
 ```
 

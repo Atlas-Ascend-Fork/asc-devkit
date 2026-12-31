@@ -1,6 +1,6 @@
 # \_\_hdivx2
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T13:41:54.693Z pushedAt=2026-10-27T02:14:54.144Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:35:03.789Z pushedAt=2026-12-28T11:35:01.151Z nl=2 -->
 
 ## Applicable Products
 
@@ -108,11 +108,11 @@ Division result of each component of the input data. This API is affected by the
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -132,7 +132,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

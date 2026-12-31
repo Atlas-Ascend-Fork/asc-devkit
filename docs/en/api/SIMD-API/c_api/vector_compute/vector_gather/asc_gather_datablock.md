@@ -1,6 +1,6 @@
 # asc_gather_datablock
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.904535+00:00 pushedAt=2026-11-16T02:10:58.963Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:34:29.193Z pushedAt=2026-12-28T11:33:31.047Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_gather.h"`.
 
-Given an input vector and an address offset vector, gathers the input vector into the destination vector at the granularity of a DataBlock according to the offset addresses.
+Given an input vector and an address offset vector, this API gathers the input vector into the destination vector at the DataBlock granularity based on the offset addresses.
 
 ## Prototype
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
   __aicore__ inline void asc_gather_datablock(__ubuf__ uint16_t* dst, __ubuf__ uint16_t* src, __ubuf__ uint32_t* src_offset, uint16_t dst_repeat_stride, uint8_t dst_block_stride, uint8_t repeat)
@@ -43,16 +43,16 @@ Given an input vector and an address offset vector, gathers the input vector int
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| src_offset | Input | Address offset of each Datablock in the source operand. |
-| dst_repeat_stride |Input| Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| dst_block_stride |Input| Address stride between different DataBlocks of the destination operand within a single iteration. |
-| repeat |Input| Number of iterations. |
+| src_offset | Input | Address offset of each DataBlock in the source operand. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations in the destination operand. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration in the destination operand. |
+| repeat | Input | Number of iterations. |
 
 ## Return Value
 
@@ -64,20 +64,26 @@ PIPE_V
 
 ## Constraints
 
-- The value of src_offset must ensure alignment with the bit width of the src element type.
-- The address obtained by adding the offset in src_offset to src must not exceed the range of the Unified Buffer (UB) data size.
+- The value of src_offset must ensure bit-width alignment of the src element type.
+- The address obtained by adding src_offset to src must not exceed the range of the Unified Buffer (UB) data size.
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length is the data length involved in the computation.
 __ubuf__ uint32_t src_offset[total_length * sizeof(uint32_t) / 32];
 __ubuf__ uint32_t dst[total_length];
 __ubuf__ uint32_t src[total_length];
 asc_gather_datablock(dst, src, src_offset, 8, 1, 2);
-// src [1, 2, 3, ..., 126, 127, 128] 128 uint32_t data elements.
+// src [1, 2, 3, ..., 126, 127, 128] 128 uint32_t data elements
 // src_offset [0, 32, 64, ..., 416, 448, 480]
 // dst [1, 2, 3, ..., 126, 127, 128]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_gather](asc_gather.md) | Use asc_gather when individual elements need to be gathered by offset. |

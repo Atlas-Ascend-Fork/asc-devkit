@@ -1,6 +1,6 @@
 # SetBias
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:44:41.269Z pushedAt=2026-11-18T04:53:32.857Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:16:00.272Z pushedAt=2026-12-28T11:34:27.033Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetBias_res.md#id1 -->
 
 ## Description
@@ -34,11 +31,11 @@ Sets the Bias for cube multiplication.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetBias(const GlobalTensor<BiasT>& biasGlobal)
 ```
 
-```
+```cpp
 __aicore__ inline void SetBias(const LocalTensor<BiasT>& inputBias)
 ```
 
@@ -57,13 +54,13 @@ None
 
 ## Constraints
 
--   In Matmul Tiling computation, you must set the [isBias](../Matmul_Tiling/TCubeTiling_struct.md#p2051215216314) parameter in the TCubeTiling structure to 1, that is, enable Bias, before you can call this API to set the Bias cube.
--   The size of the Bias address space passed in must be no less than singleN.
+- In Matmul Tiling computation, you must set the [isBias](../Matmul_Tiling/TCubeTiling_struct.md#p2051215216314) parameter in the TCubeTiling structure to 1, that is, enable Bias, before you can call this API to set the Bias cube.
+- The size of the Bias address space passed in must be no less than singleN.
 <!-- npu="950" id13 -->
--   For Ascend 950PR&950DT products, when the memory logical position of the Bias cube is TSCM and the data type is float or int32\_t, the LocalTensor space of the Bias cube must be 64-byte aligned.
+- For Ascend 950PR&950DT products, when the memory logical position of the Bias cube is TSCM and the data type is float or int32\_t, the LocalTensor space of the Bias cube must be 64-byte aligned.
 <!-- end id13 -->
-<!-- npu="950,A3,910b,310p,310b,x90" id14 -->
--   Supported data types<a id="li12616155731720"></a>
+<!-- npu="950,A3,910b,310p,310b" id14 -->
+- Supported data types<a id="li12616155731720"></a>
 
     <!-- npu="950" id8 -->
     For Ascend 950PR&950DT products, the supported data types are half, bfloat16_t, float, and int32_t. Only when the data types of A and B are int8_t can the data type of Bias be set to int32_t.
@@ -85,17 +82,13 @@ None
     Atlas 200I/500 A2 inference products support the following data types: half, float, and int32_t. Only when the data types of A and B are int8_t can the data type of Bias be set to int32_t.
     <!-- end id12 -->
 
-    <!-- npu="x90" id15 -->
-    Kirin X90 processor products support the following data types: half and int32_t. Only when the data types of A and B are int8_t can the data type of Bias be set to int32_t.
-    <!-- end id15 -->
-
 <!-- end id14 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetBias_res.md#id2 -->
 
 ## Examples
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

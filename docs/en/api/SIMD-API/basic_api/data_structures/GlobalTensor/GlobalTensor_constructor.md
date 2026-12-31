@@ -1,6 +1,6 @@
 # GlobalTensor Constructor<a name="ZH-CN_TOPIC_0000002167642833"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:22:32.329Z pushedAt=2026-11-18T01:25:06.891Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:17:34.830Z pushedAt=2026-12-29T08:12:45.952Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,7 +27,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/GlobalTensor_constructor_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 **GlobalTensor** constructor.
@@ -40,7 +39,7 @@ __aicore__ inline GlobalTensor<T>() {}
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table4835205712588"></a>
 <table><thead align="left"><tr id="zh-cn_topic_0000001429830437_row118356578583"><th class="cellrowborder" valign="top" width="16.28%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000001429830437_p48354572582"><a name="zh-cn_topic_0000001429830437_p48354572582"></a><a name="zh-cn_topic_0000001429830437_p48354572582"></a>Parameter</p>
@@ -65,6 +64,6 @@ None.
 
 None.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 See [Example](SetGlobalBuffer.md#section17531157161314).

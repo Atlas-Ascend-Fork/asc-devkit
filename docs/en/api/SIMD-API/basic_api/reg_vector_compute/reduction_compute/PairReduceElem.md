@@ -1,6 +1,6 @@
 # PairReduceElem<a name="ZH-CN_TOPIC_0000002045329737"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T03:14:07.224Z pushedAt=2026-11-18T01:25:30.911Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:04:41.007Z pushedAt=2026-12-28T11:34:27.434Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -29,7 +29,7 @@
 
 ## Description<a name="section618mcpsimp"></a>
 
-The header file path is `"basic_api/kernel_operator_vec_reduce_intf.h"`.
+The header file path is `"basic_api/reg_compute/kernel_reg_compute_vec_reduce_intf.h"`.
 
 Adds two adjacent values in the input srcReg and stores the result in the lower bits of dstReg.
 
@@ -51,14 +51,14 @@ __simd_callee__ inline void PairReduceElem(U& dstReg, U srcReg, MaskReg mask)
 | type | Specific PairReduce type. Currently, only reduction sum is supported.<br>enum class PairReduce {<br>    SUM = 0,<br>}; |
 | T | Data type of the destination operand and source operand. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md), which selects the MERGING mode or the ZEROING mode.<br>&bull; ZEROING: Elements not filtered by the mask are set to zero in dst. Currently, only this mode is supported.<br>&bull; MERGING: Currently not supported. |
-| U | RegTensor type of the target operand and the source operand. It is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand and source operand, automatically inferred by the compiler and does not need to be filled in by the user. |
 
 **Table 2** Function parameter description
 
 | Parameter | Description |
 | --- | --- |
-| dstReg | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Destination operand.<br>Type is RegTensor. |
+| srcReg | Source operand.<br>Type is RegTensor. |
 | mask | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -78,7 +78,7 @@ None
 
 - After summation, only the first half of the elements in **dst** are valid data, and the second half is filled with 0. Avoid data overwriting when moving data out to the Unified Buffer (UB).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

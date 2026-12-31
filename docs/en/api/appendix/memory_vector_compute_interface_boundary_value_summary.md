@@ -1,6 +1,6 @@
 # Memory Vector Computation API Boundary Value Summary<a name="ZH-CN_TOPIC_0000002533514388"></a>
 
-<!-- md-trans-meta sourceCommit=80163306fef56d84a11a9d782c71c5d3edf60fba translatedAt=2026-11-17T03:21:46.195Z pushedAt=2026-11-17T09:52:41.757Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a21d6f39e5834bdb658f91239319418748a1bbe translatedAt=2026-12-28T12:22:43.661Z pushedAt=2026-12-29T08:12:45.889Z nl=2 -->
 
 ## Overview<a name="section3674181114910"></a>
 
@@ -25,7 +25,7 @@ Under boundary value input, Memory vector computation APIs produce two types of 
 
 Note:
 
-- Saturation mode is configured by data type. For the data types affected by each saturation mode (`SaturationMode::FLOAT`, `SaturationMode::INT`, `SaturationMode::CAST`), see [SetSaturationFlag](../SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI.md#data-types). In the tables, the "INF/NAN mode" column shows the result when the corresponding saturation mode is not enabled, and the "saturation mode" column shows the result when it is enabled.
+- Saturation mode is configured by data type. For the data types affected by each saturation mode (`SaturationMode::FLOAT`, `SaturationMode::INT`, `SaturationMode::CAST`), see [SetSaturationFlag](../SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI.md#data-type). In the tables, the "INF/NAN mode" column shows the result when the corresponding saturation mode is not enabled, and the "saturation mode" column shows the result when it is enabled.
 - **In most scenarios, the output result in INF/NAN mode is consistent with the IEEE754 standard result. If there is any inconsistency, it is noted at the corresponding API.**
 
 ## Scenarios Where Memory Vector Computation APIs Output inf/nan
@@ -1112,6 +1112,7 @@ Note: The results in the Element Values of dst (INF/NAN mode) column are consist
 | int16_t/int16_t/int8_t | MIN/MIN | 0 | 0 | 0 |
 
 Note:
+
 - The value of dst elements (INF/NAN mode) column result is consistent with the IEEE 754 theoretical result.
 - When the input is int16_t, src0+src1 is computed with int16_t bit-width wraparound (two's complement). The intermediate stage 1 result of MAX/MAX addition is -2, and the intermediate stage 1 result of MIN/MIN addition is 0. ReLU and saturation conversion to int8_t are then performed.
 
@@ -1140,6 +1141,7 @@ Note:
 | int16_t/int16_t/int8_t | MIN/MAX | 1 | 1 | 1 |
 
 Note:
+
 - The value of dst elements (INF/NAN mode) column result is consistent with the IEEE 754 theoretical result.
 - When the input is int16_t, src0-src1 is computed with int16_t bit-width wraparound (two's complement). The intermediate stage 1 result of MAX/MIN subtraction is -1, and the intermediate stage 1 result of MIN/MAX subtraction is 1. ReLU and saturation conversion to int8_t are then performed.
 
@@ -1155,7 +1157,7 @@ Note:
 | MAX/MIN<br>+inf/MIN<br>-inf/MAX | -inf | MIN | MIN | MIN |
 | such that src0*src1=MAX | MAX | MAX | MAX | MAX |
 | such that src0*src1=MIN | MIN | MIN | MIN | MIN |
-| nan/arbitrary number<br>+0/+inf<br>+0/-inf<br>-0/+inf<br>-0/-inf | nan | +0 | 0 | 0 |
+| nan/arbitrary value<br>+0/+inf<br>+0/-inf<br>-0/+inf<br>-0/-inf | nan | +0 | 0 | 0 |
 
 Note: The results in the Element Values of dst (INF/NAN mode) column are consistent with the IEEE 754 theoretical result.
 
@@ -1179,6 +1181,7 @@ Note: The results in the Element Values of dst (INF/NAN mode) column are consist
 ## Comparison and Selection<a name="section829519484517"></a>
 
 Note:
+
 - In the following table, MAX/MIN correspond to the maximum value and minimum value under the data type of the corresponding operand.
 - GetCmpMask is a data movement operation that sets the comparison mask register and does not involve special values/boundary values.
 
@@ -1186,7 +1189,7 @@ Note:
 
 <a name="table1961220798"></a>
 
-| src Data Type/src1 Data Type | cmpMode Comparison Mode | src0 Data Type | src1 Data Type | dst Output Data (INF/NAN mode) | dst Output Data (Saturation Mode) |
+| `src0` data type/`src1` data type | cmpMode comparison mode | `src0` input value | `src1` input value | dst output data (INF/NAN mode) | dst output data (saturation mode) |
 | --- | --- | --- | --- | --- | --- |
 | half/half | CMPMODE::EQ | -65504.0 (MIN) | -65504.0 (MIN)/65504.0 (MAX)/+0/-0/nan/+inf/-inf | 1/0/0/0/0/0/0 | 1/0/0/0/0/0/0 |
 | half/half | CMPMODE::EQ | 65504.0 (MAX) | -65504.0 (MIN)/65504.0 (MAX)/+0/-0/nan/+inf/-inf | 0/1/0/0/0/0/0 | 0/1/0/0/0/0/0 |
@@ -1277,17 +1280,17 @@ Note:
 
 Note:
 
--   In CMPMODE::NE mode, when the data type is half or float, the computation result of the Compare API differs from the IEEE754 theoretical result:
-    -   When src0=nan and src1=MIN/MAX/+0/-0/nan/+inf/-inf, the actual result: the output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, while the IEEE754 theoretical result is 1/1/1/1/1/1/1.
-    -   When src0=MIN/MAX/+0/-0/nan/+inf/-inf and src1=nan, the actual result is: output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, and the IEEE754 theoretical result is 1/1/1/1/1/1/1.
+- In CMPMODE::NE mode, when the data type is half or float, the computation result of the Compare API differs from the IEEE754 theoretical result:
+  - When src0=nan and src1=MIN/MAX/+0/-0/nan/+inf/-inf, the actual result: the output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, while the IEEE754 theoretical result is 1/1/1/1/1/1/1.
+  - When src0=MIN/MAX/+0/-0/nan/+inf/-inf and src1=nan, the actual result is: output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, and the IEEE754 theoretical result is 1/1/1/1/1/1/1.
 
--   In the remaining modes, the output data of dst (INF/NAN mode) and output data of dst (saturation mode) are consistent with the IEEE754 theoretical result.
+- In the remaining modes, the output data of dst (INF/NAN mode) and output data of dst (saturation mode) are consistent with the IEEE754 theoretical result.
 
 **Table 31** Computation results of Compares for special value/boundary value inputs
 
 <a name="table1126411512176"></a>
 
-| src/src1 Data Type | cmpMode Comparison Mode | Data Type of src0 | Data Type of scalar | dst Output Data (INF/NAN Mode) | dst Output Data (Saturation Mode) |
+| `src0` data type/`src1Scalar` data type | cmpMode comparison mode | `src0` input value | `src1Scalar` input value | dst output data (INF/NAN mode) | dst output data (saturation mode) |
 | --- | --- | --- | --- | --- | --- |
 | half/half | CMPMODE::EQ | -65504.0 (MIN) | -65504.0 (MIN)/65504.0 (MAX)/+0/-0/nan/+inf/-inf | 1/0/0/0/0/0/0 | 1/0/0/0/0/0/0 |
 | half/half | CMPMODE::EQ | 65504.0 (MAX) | -65504.0 (MIN)/65504.0 (MAX)/+0/-0/nan/+inf/-inf | 0/1/0/0/0/0/0 | 0/1/0/0/0/0/0 |
@@ -1378,11 +1381,11 @@ Note:
 
 Note:
 
--   In CMPMODE::NE mode, when the data type is half or float, the computation result of the Compares API differs from the IEEE754 theoretical result:
-    -   When src0=nan and scalar=MIN/MAX/+0/-0/nan/+inf/-inf, the actual result is: output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, and the IEEE754 theoretical result is 1/1/1/1/1/1/1.
-    -   When src0=MIN/MAX/+0/-0/nan/+inf/-inf and scalar=nan, the actual result is: output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, and the IEEE754 theoretical result is 1/1/1/1/1/1/1.
+- In CMPMODE::NE mode, when the data type is half or float, the computation result of the Compares API differs from the IEEE754 theoretical result:
+  - When src0=nan and scalar=MIN/MAX/+0/-0/nan/+inf/-inf, the actual result is: output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, and the IEEE754 theoretical result is 1/1/1/1/1/1/1.
+  - When src0=MIN/MAX/+0/-0/nan/+inf/-inf and scalar=nan, the actual result is: output data of dst (INF/NAN mode and saturation mode) is 0/0/0/0/0/0/0, and the IEEE754 theoretical result is 1/1/1/1/1/1/1.
 
--   In the remaining modes, the output data of dst (INF/NAN mode) and output data of dst (saturation mode) are consistent with the IEEE754 theoretical result.
+- In the remaining modes, the output data of dst (INF/NAN mode) and output data of dst (saturation mode) are consistent with the IEEE754 theoretical result.
 
 ## Type Conversion<a name="section3558104315715"></a>
 

@@ -1,14 +1,14 @@
 # GetResCubeGroupWorkSpaceSize<a name="ZH-CN_TOPIC_0000002114052985"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-16T08:11:10.192Z pushedAt=2026-11-16T08:13:19.309Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a986a96353685a65c2fa527df7d5cf4911ac2afc translatedAt=2026-12-09T04:05:20.886Z pushedAt=2026-12-28T11:35:01.193Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001969965338_zh-cn_topic_0000001391767420_section36583473819"></a>
 
-AI Core group computation based on [CreateCubeResGroup](../../../SIMD-API/basic_api/sync_control/inter_core_communication/CubeResGroupHandle/CreateCubeResGroup.md) requires a workspace for message communication. This API is provided on the host side to obtain the workspace size required by CreateCubeResGroup.
+AI Core group computation based on [CreateCubeResGroup](../../../SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/CreateCubeResGroup.md) requires a workspace for message communication. This API is provided on the Host side to get the workspace space size required by CreateCubeResGroup.
 
 ## Prototype<a name="zh-cn_topic_0000001969965338_zh-cn_topic_0000001391767420_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetResCubeGroupWorkSpaceSize(void) const
 ```
 
@@ -52,7 +52,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 }
 ```
 
-### Kernel Direct Invocation
+### Kernel Direct Call
 
 ```cpp
 uint32_t GetCubeGroupWorkspaceSize()

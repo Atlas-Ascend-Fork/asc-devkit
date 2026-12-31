@@ -50,14 +50,14 @@ float min(float x, float y)
 
 Returns the minimum value of the two input data items.
 
--   When **x** is **-0** and **y** is **+0**, returns **x**.
--   When **x** is **+0** and **y** is **-0**, returns **y**.
--   When x is nan, returns y.
--   When y is nan, returns x.
--   When both x and y are nan, returns nan.
--   When either **x** or **y** is **-inf**, the return value is **-inf**.
--   When **x** is **inf**, the return value is **y**.
--   When **y** is **inf**, the return value is **x**.
+- When **x** is **-0** and **y** is **+0**, returns **x**.
+- When **x** is **+0** and **y** is **-0**, returns **y**.
+- When x is nan, returns y.
+- When y is nan, returns x.
+- When both x and y are nan, returns nan.
+- When either **x** or **y** is **-inf**, the return value is **-inf**.
+- When **x** is **inf**, the return value is **y**.
+- When **y** is **inf**, the return value is **x**.
 
 ## Constraints
 

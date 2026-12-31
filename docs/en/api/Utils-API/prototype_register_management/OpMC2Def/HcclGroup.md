@@ -8,7 +8,7 @@ Configures communication domain names, each corresponding to a communication dom
 
 ## Prototype<a name="zh-cn_topic_0000001962490173_zh-cn_topic_0000001339105488_section13230182415108"></a>
 
-```
+```cpp
 OpMC2Def &HcclGroup(const char *value)
 OpMC2Def &HcclGroup(std::vector<const char *> value)
 ```
@@ -42,7 +42,7 @@ The communication domain name must first be configured as an attribute of the RE
 
 ## Examples<a name="zh-cn_topic_0000001962490173_section163549032418"></a>
 
-```
+```cpp
 class MC2Custom : public OpDef {
 public:
     MC2Custom(const char* name) : OpDef(name)
@@ -57,4 +57,3 @@ public:
 };
 OP_ADD(MC2Custom);
 ```
-

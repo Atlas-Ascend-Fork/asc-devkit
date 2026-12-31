@@ -1,6 +1,6 @@
 # \_\_brev
 
-<!-- md-trans-meta sourceCommit=5a612c9c4dbf0f1c9dfd3ccb3b7c6edb3aaab4e0 translatedAt=2026-10-26T14:31:23.096Z pushedAt=2026-10-27T02:14:54.277Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:43:09.147Z pushedAt=2026-12-28T11:35:01.161Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/device_functions.h"`.
 
-Reverses the bit order of the input data and returns the reversed value.
+Performs bit reversal of the input data and returns the reversed value.
 
 ## Prototype
 

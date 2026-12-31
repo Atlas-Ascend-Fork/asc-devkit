@@ -1,6 +1,6 @@
 # asc_copy_ub2ub
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.104000+00:00 pushedAt=2026-11-16T02:10:59.519Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:43:25.235Z pushedAt=2026-12-28T11:33:31.071Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,21 +30,21 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-Copies data from Unified Buffer (UB) to UB.
+Moves data from the Unified Buffer (UB) to the UB.
 
-This API supports contiguous data movement and high-dimensional slicing data movement. Contiguous data movement copies data in the UB according to the number of bytes specified by `size`, as shown in Figure 1. High-dimensional slicing data movement copies data blocks according to the count specified by `burst_count`, with each data block copied according to the number of DataBlocks specified by `burst_len`, and uses `src_gap` and `dst_gap` to specify the intervals between adjacent data blocks of the source operand and destination operand, as shown in Figure 2.
+This API supports continuous data movement and high-dimensional split data movement. Continuous data movement moves data continuously within the UB by the number of bytes specified by `size`, as shown in Figure 1. High-dimensional split data movement moves data by the number of data blocks specified by `burst_count`, where each data block is moved by the number of DataBlocks specified by `burst_len`, and `src_gap` and `dst_gap` specify the interval between adjacent data blocks of the source operand and the destination operand, as shown in Figure 2.
 
-**Figure 1** Contiguous data movement diagram
-![](../../../figures/asc_copy_ub2ub_continuous.png "Contiguous data movement diagram")
+**Figure 1**  Continuous movement diagram
+![](../../../figures/asc_copy_ub2ub_continuous.png "Continuous movement diagram")
 
-**Figure 2** High-dimensional slicing data movement diagram
-![](../../../figures/asc_copy_ub2ub_highdim_split.png "Contiguous data movement diagram")
+**Figure 2**  High-dimensional split movement diagram
+![](../../../figures/asc_copy_ub2ub_highdim_split.png "High-dimensional split movement diagram")
 
-This API takes effect only on AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
-### Contiguous Data Movement
+### Continuous Data Movement
 
 ```c
 __aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst,
@@ -52,7 +52,7 @@ __aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst,
                                       uint32_t size)
 ```
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Split Data Movement
 
 ```cpp
 __aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap, uint16_t dst_gap)
@@ -60,28 +60,28 @@ __aicore__ inline void asc_copy_ub2ub(__ubuf__ void* dst, __ubuf__ void* src, ui
 
 ## Parameters
 
-### Contiguous Data Movement
+### Continuous Data Movement
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Start address of the destination UB. Must be 32-byte aligned. |
-| src | Input | Start address of the source UB. Must be 32-byte aligned. |
-| size | Input | Size of the data to be copied, in bytes. Value range: [32, 65535×32], and it must be a multiple of 32. |
+| dst | Output | Starting address of the destination UB. Must be 32-byte aligned. |
+| src | Input | Starting address of the source UB. Must be 32-byte aligned. |
+| size | Input | Size of the data to be moved, in bytes. Value range: [32, 65535×32], and must be an integer multiple of 32. |
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Split Data Movement
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Start address of the destination UB. Must be 32-byte aligned. |
-| src | Input | Start address of the source UB. Must be 32-byte aligned. |
-| burst_count | Input | Number of consecutive data blocks to be copied. Value range: [1, 65535]. |
-| burst_len | Input | Length of each consecutive data block, in DataBlock (32 bytes). Value range: [1, 65535]. |
-| src_gap | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the tail of the preceding data block and the head of the following data block). The unit is DataBlock (32 bytes). Value range: [0, $2^{16}−1$]. |
-| dst_gap | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the tail of the preceding data block and the head of the following data block). The unit is DataBlock (32 bytes). Value range: [0, $2^{16}−1$]. |
+| dst | Output | Starting address of the destination UB. Must be 32-byte aligned. |
+| src | Input | Starting address of the source UB. Must be 32-byte aligned. |
+| burst_count | Input | Number of continuous data blocks to be moved. Value range: [1, 65535]. |
+| burst_len | Input | Length of each continuous data block, in DataBlocks (32 bytes). Value range: [1, 65535]. |
+| src_gap | Input | Interval between adjacent continuous data blocks of the source operand (the interval between the tail of the preceding data block and the head of the following data block), in DataBlocks (32 bytes). Value range: [0, $2^{16}−1$]. |
+| dst_gap | Input | Interval between adjacent continuous data blocks of the destination operand (the interval between the tail of the preceding data block and the head of the following data block), in DataBlocks (32 bytes). Value range: [0, $2^{16}−1$]. |
 
 ## Return Value
 
@@ -95,26 +95,26 @@ PIPE_V
 
 ### General Constraints
 
-- Calling this API on a non-AIV returns directly.
-- For the capacity and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- The effective DataBlocks copied for the source operand and destination operand must not overlap. In high-dimensional slicing data movement mode, if `src_gap` and `dst_gap` make the actual copied DataBlocks of the source and destination non-overlapping, the overall address spans covered by `src` and `dst` are allowed to overlap.
+- When this API is called on a non-AIV, it returns directly.
+- For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
+- The effective DataBlocks moved by the source operand and the destination operand must not overlap. In high-dimensional split movement mode, if `src_gap` and `dst_gap` make the actual DataBlocks moved by the source and destination non-overlapping, the overall address spans covered by `src` and `dst` are allowed to overlap.
 <!-- npu="950" id9 -->
-- For Ascend 950PR&950DT products, internal synchronization of `PIPE_V` is automatically guaranteed by hardware, and no additional synchronization is required between multiple instructions of this API.
+- For Ascend 950PR&950DT products, the internal synchronization of `PIPE_V` is automatically guaranteed by hardware, and no additional synchronization needs to be inserted between multiple instructions of this API.
 <!-- end id9 -->
 <!-- npu="A3,910b" id10 -->
-- If there is a data dependency between this instruction and other instructions, you must insert a [synchronization instruction](../sync/overview.md#synchronization-control-overview) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- If this instruction has a data dependency on other instructions, a [synchronization instruction](../sync/overview.md#synchronization-control-overview) must be inserted to guarantee that multiple instructions are serialized and to prevent abnormal data.
 <!-- end id10 -->
 
-### Consecutive Copy Mode Constraints
+### Continuous Movement Mode Constraints
 
-- `size` must be a multiple of 32; otherwise, the hardware uses integer division (`size/32`) to determine the number of complete blocks to copy, and the trailing bytes that do not form a complete 32-byte block are discarded.
+- `size` must be an integer multiple of 32. Otherwise, after `size/32` is truncated, the actual number of bytes moved is insufficient, and the remaining part that is not a multiple of 32 bytes is discarded.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -138,10 +138,10 @@ __global__ __vector__ void asc_copy_ub2ub_kernel(__gm__ uint8_t* output, __gm__ 
     asc_init();
     __ubuf__ uint8_t source[INPUT_BYTES], copied[INPUT_BYTES];
     asc_copy_gm2ub_align(source, input, INPUT_BYTES);
-    // Data movement within UB uses PIPE_V and must wait for the PIPE_MTE2 load to complete.
+    // Data movement within the UB uses PIPE_V, which must wait for PIPE_MTE2 to finish moving data in.
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    // Create an independent copy within UB, then store that copy to verify that the source and destination data have not been confused.
+    // First generate an independent copy within the UB, then move the copy out to verify that the source data and destination data are not mixed up.
     asc_copy_ub2ub(copied, source, INPUT_BYTES);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -186,3 +186,9 @@ int main()
     return passed ? 0 : 1;
 }
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_copy](asc_copy.md) | Use asc_copy when the continuous movement length is given by the number of elements, or when high-dimensional split is described using iteration parameters. |

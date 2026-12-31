@@ -77,4 +77,3 @@ __global__ __vector__ void clean_gm_line_kernel(__gm__ int32_t* data)
     datacache_clean_and_invalid_line(reinterpret_cast<__gm__ uint64_t*>(data));
 }
 ```
-

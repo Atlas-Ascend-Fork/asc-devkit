@@ -1,6 +1,6 @@
 # GetDataPtr<a name="ZH-CN_TOPIC_0000002306338962"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T02:32:00.091Z pushedAt=2026-11-18T01:25:06.627Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:50:39.618Z pushedAt=2026-12-29T08:12:45.913Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
@@ -27,12 +27,11 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorDesc/GetDataPtr_res.md#id1 -->
 
-
 ## Description<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section36583473819"></a>
 
-Obtains the address where Tensor data is stored.
+Gets the data address where the Tensor data is stored.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 T* GetDataPtr()
@@ -44,13 +43,13 @@ None
 
 ## Return Value<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section25791320141317"></a>
 
-Returns the address where the **Tensor** data is stored. The data type is **T**.
+Returns the data address where the Tensor data is stored. T data type.
 
 ## Constraints<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section19165124931511"></a>
 
 None
 
-## Example<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
 
 The memory layout of srcGm to be parsed in this example is shown in the following figure:
 

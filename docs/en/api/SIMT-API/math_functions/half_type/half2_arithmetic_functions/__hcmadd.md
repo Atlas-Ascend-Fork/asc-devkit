@@ -1,6 +1,6 @@
 # \_\_hcmadd
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T13:41:52.161Z pushedAt=2026-10-27T02:14:54.142Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:29:50.647Z pushedAt=2026-12-28T11:35:01.143Z nl=2 -->
 
 ## Applicable Products
 
@@ -53,7 +53,7 @@ Returns the result of the complex multiply-add operation, with the input data tr
 
 | Real Part Result | Imaginary Part Result |
 | --- | --- |
-| __hfma(-x.y, y.y, __hfma(x.x, y.x, z.x)) | __hfma(x.y, y.x, __hfma(x.x, y.y, z.y)) |
+| \_\_hfma\(-x.y, y.y, \_\_hfma\(x.x, y.x, z.x\)\) | \_\_hfma\(x.y, y.x, \_\_hfma\(x.x, y.y, z.y\)\) |
 
 ## Constraints
 
@@ -61,7 +61,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -82,7 +82,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

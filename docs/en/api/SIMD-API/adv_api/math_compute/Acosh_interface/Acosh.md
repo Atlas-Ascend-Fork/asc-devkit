@@ -1,6 +1,6 @@
 # Acosh
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:02:02.282Z pushedAt=2026-11-18T08:54:29.147Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T02:50:30.223Z pushedAt=2026-12-28T11:34:27.084Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,40 +35,40 @@ Performs element-wise inverse hyperbolic cosine computation. The formula is as f
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
-    -   All or part of the source operand Tensor participates in the computation
+- Pass temporary space through the sharedTmpBuffer input parameter.
+  - All or part of the source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
+      ```
 
-    -   The entire source operand Tensor participates in the computation
+  - The entire source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer)
+      ```
 
--   The API framework allocates temporary space.
-    -   All or part of the source operand Tensor participates in the computation
+- The API framework allocates temporary space.
+  - All or part of the source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t calCount)
+      ```
 
-    -   The entire source operand Tensor participates in the computation
+  - The entire source operand Tensor participates in the computation
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void Acosh(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor)
+      ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When sharedTmpBuffer is passed in, you need to allocate space for the tensor; when the API framework allocates the space, you need to reserve temporary space. The temporary space size BufferSize is obtained as follows: use the API provided in [GetAcoshMaxMinTmpSize](GetAcoshMaxMinTmpSize.md) to obtain the size of the space range to be reserved.
 
@@ -96,14 +96,14 @@ None
 
 ## Constraints
 
--   The input source data must be kept within the value range \[1, 65504\]. If the input is out of range, the output result is invalid.
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- The input source data must be kept within the value range \[1, 65504\]. If the input is out of range, the output result is invalid.
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the computation result.
 // srcLocal: Input tensor that participates in the computation.
 // sharedTmpBuffer: Temporary buffer that stores intermediate variables during internal complex computation.
@@ -113,7 +113,7 @@ AscendC::Acosh(dstLocal, srcLocal, sharedTmpBuffer, 512);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal): [-1.000000 0.000000 1.000000 2.000000 3.000000 4.000000 ...]
 Output data (dstLocal): [-nan      -nan     0.000000 1.316958 1.762747 2.063437 ...]
 ```

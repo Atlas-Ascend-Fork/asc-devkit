@@ -1,11 +1,11 @@
 # layout<a name="ZH-CN_TOPIC_0000002332620129"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:27:27.262Z pushedAt=2026-11-18T01:25:06.614Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:41:02.540Z pushedAt=2026-12-29T08:12:45.907Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: not supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3 products: supported
@@ -26,7 +26,6 @@
 - Atlas training products: not supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/layout1_res.md#id1 -->
-
 
 ## Description<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section36583473819"></a>
 
@@ -51,7 +50,7 @@ Returns the **Layout** instantiated object.
 
 The **Shape** and **Stride** structures passed when constructing a **Layout** object must be of the [Std::tuple](../../../../Utils-API/cpp_stdlib/container_functions/container_functions.md) structure type and must satisfy the usage constraints of the **Std::tuple** structure type.
 
-## Example<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>
 
 ```cpp
 AscendC::Shape<int,int,int> shape = AscendC::MakeShape(10, 20, 30);
@@ -60,5 +59,5 @@ AscendC::Stride<int,int,int> stride = AscendC::MakeStride(1, 100, 200);
 AscendC::Layout<AscendC::Shape<int, int, int>, AscendC::Stride<int, int, int>> layoutInit(shape, stride);
 
 // Obtain the instantiated object using the layout function. 
-constexpr auto& layout = layoutInit.layout();
+auto& layout = layoutInit.layout();
 ```

@@ -31,7 +31,7 @@ Waits for a communication task across communicators to complete. After this API 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void InterHcclGroupSync(int8_t srcGroupID, HcclHandle srcHandleID)
 ```
 
@@ -48,15 +48,15 @@ None
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
--   Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
+- Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
 
 ## Examples
 
 This example constructs a communication fusion operator that has one input **xGM**, two outputs **alltoallGM** and **allgatherGM**, and **tilingGM** for passing tiling data. The operator contains two communicators. First, communicator 0 performs AlltoAll communication on the input and outputs the result to **alltoallGM**. After the result data is output to **alltoallGM**, communicator 1 uses the result **alltoallGM** as the input of AllGather communication and outputs the communication result to **allgatherGM**.
 
-```
+```cpp
 extern "C" __global__ __aicore__ void alltoall_allgather_custom(GM_ADDR xGM, GM_ADDR alltoallGM, GM_ADDR allgatherGM, GM_ADDR tilingGM)
 {
     REGISTER_TILING_DEFAULT(

@@ -1,14 +1,14 @@
 # File Name Overlong Error Occurs During Operator Project Compilation<a name="ZH-CN_TOPIC_0000002072355050"></a>
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T10:56:54.475Z pushedAt=2026-11-19T06:32:19.921Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:51:22.349Z pushedAt=2026-12-29T02:20:27.209Z nl=2 -->
 
 ## Symptoms<a name="section151611254194612"></a>
 
 In the engineering-based operator development scenario, when [compiling the operator project](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md), one of the following error messages is displayed:
 
--   file name is too long \(cannot be split\); not dumped
+- file name is too long \(cannot be split\); not dumped
 
-    ```
+    ```text
     ERROR: failed to create temporary archive: /tmp/mkself336430.tar
     CMake Error at /addcustom/cmake/makeself.cmake:12 (message):
       CPack Command error: 1
@@ -22,11 +22,11 @@ In the engineering-based operator development scenario, when [compiling the oper
       tar: Exiting with failure status due to previous errors
     ```
 
--   file name is too long \(max 256\); not dumped
+- file name is too long \(max 256\); not dumped
 
-    ```
+    ```text
     ERROR: failed to create temporary archive: /tmp/mkself133003.tar
-    CMake Error at /root/r00882787/Customproj/addcustom/cmake/makeself.cmake:12 (message):
+    CMake Error at /addcustom/cmake/makeself.cmake:12 (message):
       CPack Command error: 1
     
       Header is 672 lines long
@@ -46,11 +46,10 @@ When such an error occurs, reduce the corresponding file name length or path len
 
 The following lists solutions to common errors:
 
--   File name overlong
-    -   The file names of the kernel-side code in the **op\_kernel** directory and the host-side code in the **op\_host** directory of the operator project are automatically generated based on the OpType passed in when the operator project is created. If the error is caused by such an overlong file name, reduce the length of OpType.
-    -   After the operator group name is set using the **Comment** API, a prototype definition code file with the same name is generated for GE to call. If the error is caused by such a file, reduce the length of the operator group name.
+- File name overlong
+  - The file names of the kernel-side code in the **op\_kernel** directory and the host-side code in the **op\_host** directory of the operator project are automatically generated based on the OpType passed in when the operator project is created. If the error is caused by such an overlong file name, reduce the length of OpType.
+  - After the operator group name is set using the **Comment** API, a prototype definition code file with the same name is generated for GE to call. If the error is caused by such a file, reduce the length of the operator group name.
 
--   File path overlong
+- File path overlong
 
     When [completing the project compilation configuration](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#compile-configuration), if **vendor\_name** is configured in the **CMakePresets.json** file, a path named **vendor\_name** is generated in the vendor directory during compilation. If the error is caused by such an overly long file path, reduce the length of the configured **vendor\_name**.
-

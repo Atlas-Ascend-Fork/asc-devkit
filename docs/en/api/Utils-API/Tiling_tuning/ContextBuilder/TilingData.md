@@ -8,7 +8,7 @@ Passes a void\* pointer to TilingData.
 
 ## Prototype<a name="zh-cn_topic_0000001820650068_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 ContextBuilder &TilingData(void *tilingData)
 ```
 
@@ -43,7 +43,7 @@ Because the internal data ordering of TilingContext differs from that of KernelC
 
 ## Examples<a name="zh-cn_topic_0000001820650068_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 void AddTilingData(void *tilingData)
 {
     ......
@@ -53,4 +53,3 @@ void AddTilingData(void *tilingData)
     ......
 }
 ```
-

@@ -1,6 +1,6 @@
 # asc_loadalign_mask_upsample
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.378110+00:00 pushedAt=2026-11-16T02:10:55.530Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:35:53.689Z pushedAt=2026-12-28T11:33:30.816Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,15 +30,15 @@
 
 The header file path is `"c_api/reg_compute/load/loadalign.h"`.
 
-Reads VL/16 bytes of data from a 16-byte-aligned start address in the Unified Buffer (UB), duplicates each bit twice to obtain VL/8 bytes of data, and returns a mask register through the function return value.
+Reads VL/16 length data from the 16-byte-aligned start address in the Unified Buffer (UB), repeats each bit twice to obtain VL/8 length data, and returns the mask register via the function returns.
 
-This API has the same prototype functionality as the aligned load mode of [asc_loadalign_upsample](asc_loadalign_upsample.md) when the destination operand is a mask register, except that this API returns the result through the function return value.
+This API has the same function as the prototype in [asc_loadalign_upsample](asc_loadalign_upsample.md) whose destination operand is a mask register in the aligned load-in mode, except that this API returns the result via the function returns.
 
-**Figure 1** Upsampling load to a mask register
+**Figure 1** Upsample load-in mask register
 
 ![](../../../../figures/capi_loadalign_mask_upsample.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -48,28 +48,28 @@ __simd_callee__ inline vector_bool asc_loadalign_mask_upsample(__ubuf__ uint32_t
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| src | Input | Source UB address. The actual read address must be 16-byte-aligned, and VL/16 bytes of data are read. |
+| src | Input | Source UB address. The actual read address must be aligned to 16 bytes, and VL/16 length data is read. |
 
 ## Return Value
 
-Returns the mask register that stores the 2x upsampled load result, of type `vector_bool`, with an effective data length of VL/8.
+Returns the mask register that saves the 2x upsample load-in result, of type `vector_bool`, with a valid data length of VL/8.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The actual read address of `src` must be 16-byte-aligned, and the actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The actual read address of `src` must be aligned to 16 bytes, and the actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run via the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -92,7 +92,7 @@ constexpr uint32_t MASK_OUTPUT_WORD_COUNT = 11;
 constexpr uint32_t MASK_DATA_WORDS_PER_REPEAT = 4;
 constexpr uint32_t MASK_STORAGE_WORDS_PER_REPEAT = 8;
 constexpr uint32_t MASK_OUTPUT_WORDS_PER_REPEAT = 8;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of a non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (MASK_OUTPUT_WORD_COUNT + MASK_OUTPUT_WORDS_PER_REPEAT - 1) / MASK_OUTPUT_WORDS_PER_REPEAT;
 constexpr uint32_t MASK_STORAGE_WORD_COUNT = MASK_STORAGE_WORDS_PER_REPEAT * REPEAT_COUNT;
@@ -100,7 +100,7 @@ constexpr uint32_t MASK_OUTPUT_STORAGE_WORD_COUNT = MASK_OUTPUT_WORDS_PER_REPEAT
 constexpr uint32_t TOTAL_MASK_STORAGE_BYTES = MASK_STORAGE_WORD_COUNT * sizeof(uint32_t);
 constexpr uint32_t TOTAL_MASK_OUTPUT_BYTES = MASK_OUTPUT_STORAGE_WORD_COUNT * sizeof(uint32_t);
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for computing the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = MASK_OUTPUT_WORD_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
 __simd_vf__ inline void asc_loadalign_mask_upsample_vf(

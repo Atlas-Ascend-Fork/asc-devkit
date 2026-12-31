@@ -1,8 +1,8 @@
 # COPY\_TILING\_WITH\_ARRAY<a name="ZH-CN_TOPIC_0000002414439318"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:01:57.089Z pushedAt=2026-11-19T05:58:49.118Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:31:04.877Z pushedAt=2026-12-29T08:12:46.053Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/COPY_TILING_WITH_ARRAY_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 Copies the array content of a specified size to the target array and returns a pointer to the array after copy. This macro is suitable for copying a structure's array member variable. This macro copies the specified array to the stack, and is suitable for scenarios where Tiling data is accessed frequently, which can accelerate data access.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```text
 COPY_TILING_WITH_ARRAY(arr_type, arr_count, src_ptr, dst_ptr)
 ```
 
@@ -82,14 +81,14 @@ COPY_TILING_WITH_ARRAY(arr_type, arr_count, src_ptr, dst_ptr)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   This macro needs to be used in the operator kernel function (Kernel) code, and the passed dst\_ptr parameter does not need a declared type.
--   This macro needs to be used together with [GET\_TILING\_DATA\_PTR\_WITH\_STRUCT](GET_TILING_DATA_PTR_WITH_STRUCT.md), and the input parameter src\_ptr is the pointer obtained by GET\_TILING\_DATA\_PTR\_WITH\_STRUCT.
--   The array pointed to by the dst\_ptr pointer obtained by this macro is a local variable. Ensure that it is used within a reasonable scope.
--   The kernel function (Kernel) direct invocation project is not supported.
+- This macro needs to be used in the operator kernel function code, and the passed dst\_ptr parameter does not need a declared type.
+- This macro needs to be used together with [GET\_TILING\_DATA\_PTR\_WITH\_STRUCT](GET_TILING_DATA_PTR_WITH_STRUCT.md), and the input parameter src\_ptr is the pointer obtained by GET\_TILING\_DATA\_PTR\_WITH\_STRUCT.
+- The array pointed to by the dst\_ptr pointer obtained by this macro is a local variable. Ensure that it is used within a reasonable scope.
+- The kernel function direct invocation project is not supported.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
     KernelAdd op;
@@ -102,9 +101,8 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
         op.Process();
     } else {
         COPY_TILING_WITH_ARRAY(uint64_t, 2, tilingDataPtr->cubeTilingArray, cTilingArrayPtr);
-	op.Init(x, y, z, (*cTilingArrayPtr)[0], (*cTilingArrayPtr)[1]);
-	op.Process();
+        op.Init(x, y, z, (*cTilingArrayPtr)[0], (*cTilingArrayPtr)[1]);
+        op.Process();
     }
 }
 ```
-

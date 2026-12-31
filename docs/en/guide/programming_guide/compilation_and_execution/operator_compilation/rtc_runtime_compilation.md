@@ -1,27 +1,28 @@
 # RTC<a name="ZH-CN_TOPIC_0000002462620725"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-09T10:59:26.944Z pushedAt=2026-11-19T06:32:19.935Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:55:28.578Z pushedAt=2026-12-29T02:20:27.219Z nl=2 -->
 
 RTC is the Ascend C runtime compilation library. Through the [aclrtc](../../../../api/Utils-API/RTC/RTC.md) APIs, it dynamically compiles intermediate code into target machine code at program runtime, improving program execution performance.
 
 The runtime compilation library provides the following core APIs:
--   **aclrtcCreateProg**: Creates an **aclrtcProg** program instance based on input parameters (such as Ascend C source code expressed as a string).
--   **aclrtcAddNameExpr** (optional): registers the name expression of the kernel function to be exported, supporting template parameters (such as "kernel function ::add_custom\<float\>""). This step can be skipped for non-template kernel functions.
--   **aclrtcCompileProg**: compiles the given program and supports user-defined compilation options, such as specifying the [NPU architecture version](../../language_extension/simd_builtin_keywords.md#npu-arch): --npu-arch=dav-2201. For supported compilation options, see [Bisheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
--   **aclrtcGetBinDataSize**: Obtains the size of the compiled device-side binary data.
--   **aclrtcGetBinData**: Obtains the compiled device-side binary data.
--   **aclrtcGetLoweredName** (optional): obtains the mangled name of the compiled kernel function, which is used to find the kernel function handle through **aclrtBinaryGetFunction**. This step can be skipped for non-template kernel functions.
--   **aclrtcDestroyProg**: Destroys the given program after the compilation and execution process ends.
 
-After compilation, call the following APIs (only the core APIs are listed) to load and execute the kernel function. For the complete process and detailed API descriptions, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
-1.  Call **aclInit**, **aclrtSetDevice**, and other APIs to initialize the runtime environment and specify the device.
-2.  Parse the operator binary data obtained by **aclrtcGetBinData** through **aclrtBinaryLoadFromData**. When loading, you can specify the binary type through **ACL_RT_BINARY_LOAD_OPT_MAGIC**, such as **ACL_RT_BINARY_MAGIC_ELF_AICORE**.
-3.  Call **aclrtBinaryGetFunction** to obtain the kernel function handle.
-4.  Call **aclrtLaunchKernelWithArgsArray** to start the computation task of the corresponding operator on the created stream in the argument array mode. For a kernel function without parameters, you can pass an empty argument array. For a kernel function with parameters, ensure that the elements of the argument array are arranged in the order of the kernel function input parameters, and each element points to the parameter value on the host side.
-5.  Call **aclrtSynchronizeStream**, **aclrtBinaryUnLoad**, **aclrtDestroyStream**, **aclrtResetDevice**, **aclFinalize**, and other APIs to complete synchronization and resource release.
+- **aclrtcCreateProg**: Creates an **aclrtcProg** program instance based on input parameters (such as Ascend C source code expressed as a string).
+- **aclrtcAddNameExpr** (optional): registers the name expression of the kernel function to be exported, supporting template parameters (such as "kernel function ::add_custom\<float\>""). This step can be skipped for non-template kernel functions.
+- **aclrtcCompileProg**: compiles the given program and supports user-defined compilation options, such as specifying the [NPU architecture version](../../language_extension/simd_builtin_keywords.md#npu-arch): --npu-arch=dav-2201. For supported compilation options, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
+- **aclrtcGetBinDataSize**: Obtains the size of the compiled device-side binary data.
+- **aclrtcGetBinData**: Obtains the compiled device-side binary data.
+- **aclrtcGetLoweredName** (optional): obtains the mangled name of the compiled kernel function, which is used to find the kernel function handle through **aclrtBinaryGetFunction**. This step can be skipped for non-template kernel functions.
+- **aclrtcDestroyProg**: Destroys the given program after the compilation and execution process ends.
+
+After compilation, call the following APIs (only the core APIs are listed) to load and execute the kernel function. For the complete process and detailed API descriptions, see [Runtime APIs](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).
+
+1. Call **aclInit**, **aclrtSetDevice**, and other APIs to initialize the runtime environment and specify the device.
+2. Parse the operator binary data obtained by **aclrtcGetBinData** through **aclrtBinaryLoadFromData**. When loading, you can specify the binary type through **ACL_RT_BINARY_LOAD_OPT_MAGIC**, such as **ACL_RT_BINARY_MAGIC_ELF_AICORE**.
+3. Call **aclrtBinaryGetFunction** to obtain the kernel function handle.
+4. Call **aclrtLaunchKernelWithArgsArray** to start the computation task of the corresponding operator on the created stream in the argument array mode. For a kernel function without parameters, you can pass an empty argument array. For a kernel function with parameters, ensure that the elements of the argument array are arranged in the order of the kernel function input parameters, and each element points to the parameter value on the host side.
+5. Call **aclrtSynchronizeStream**, **aclrtBinaryUnLoad**, **aclrtDestroyStream**, **aclrtResetDevice**, **aclFinalize**, and other APIs to complete synchronization and resource release.
 
 The following sample demonstrates how to use the **aclrtc** APIs to compile and run a kernel, which calls printf for printing. For the complete sample, click [here](../../../../../../examples/01_simd_cpp_api/02_features/05_aclrtc/rtc_hello_world/README_en.md).
-
 
 ```c++
 #include <cstdio>
@@ -112,7 +113,7 @@ int main(int argc, char *argv[])
 
 The compilation command is as follows. During compilation, set -I\$\{ASCEND_HOME_PATH\}/include to locate the aclrtc-related header files, and set -L\$\{ASCEND_HOME_PATH\}/lib64 to link the acl_rtc dynamic library.
 
-```
+```bash
 g++ rtc_hello_world.cpp -I${ASCEND_HOME_PATH}/include -L${ASCEND_HOME_PATH}/lib64 -lascendcl -lacl_rtc -o main
 ```
 

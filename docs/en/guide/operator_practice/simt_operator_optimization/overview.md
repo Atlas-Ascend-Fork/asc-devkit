@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=74b0b309d83ca550795885a8c5110b383506a67b translatedAt=2026-11-09T10:42:54.942Z pushedAt=2026-11-19T06:32:19.836Z nl=2 -->
+<!-- md-trans-meta sourceCommit=00d842ce2489a7d48f7297b3effa1165c09786c4 translatedAt=2026-12-28T12:21:26.480Z pushedAt=2026-12-29T02:20:27.174Z nl=2 -->
 
 ## Overall Performance Optimization Strategies
 
@@ -44,15 +44,11 @@ The core of maximizing storage throughput is to reduce low-bandwidth data moveme
 
   In the SIMT programming model, memory access instructions of five bit widths are supported: 1B, 2B, 4B, 8B, and 16B. The alignment attribute (`alignof`) of a structure determines the memory access instruction bit width that the compiler can select. When the total amount of data remains unchanged, using `alignas` to align the structure to a larger bit width allows the compiler to complete the movement with wider memory access instructions, reducing the movement latency.
 
-- **Optimizing DCache access to improve hot data cache hits**
-
-  SIMT accesses GM data through DCache. When an operator contains both input data that is traversed only once and hot data that is accessed repeatedly (such as a lookup table), if they are not distinguished, the hot data will be evicted from DCache by other data, and subsequent accesses will need to be reloaded from GM. You can specify cache policies for different data through memory access functions: `asc_ldcg` is used for data traversed only once to reduce its cache occupancy, `asc_ldca` is used for hot data to keep it resident in DCache, and `asc_stcg` is used for output data that does not need to remain resident after writing.
-
 - **Memory access merging and bank conflicts on UB**
 
   As an on-chip cache, UB offers much higher memory access efficiency than GM and is typically used as a data relay. When an operator uses UB as a relay for transposition or reordering, even if GM reads and writes are already contiguous, you still need to pay attention to the access pattern within UB, considering both UB memory access merging and minimizing the probability of UB bank conflicts. UB is divided into multiple banks and organized into bank groups. If concurrent threads within the same warp concentrate their accesses on a small number of banks or bank groups, bank conflicts (read-write, write-write, and read-read conflicts) occur, causing access requests to be queued and throughput to drop. A common approach is to add padding to UB two-dimensional arrays to disperse the bank distribution of column-direction accesses and reduce the scale of conflicts.
 
-The general analysis order for storage throughput optimization is as follows: first consider whether memory access merging can be used to ensure contiguous GM access at the warp dimension; in some scenarios, UB relay can be introduced to reduce the number of GM accesses or optimize the GM access order. Then analyze whether short vector types and type alignment can improve the amount of valid data per access. In scenarios where UB relay is introduced, UB memory access merging and UB bank conflicts need to be considered. In a few scenarios with hot data, consider optimizing the DCache access method to improve the on-chip cache hit rate.
+The general analysis sequence for storage throughput optimization is as follows: first, consider whether memory access merging can be used to ensure contiguous GM access at the Warp level. In some scenarios, UB intermediate transfer can be introduced to reduce the number of GM memory accesses or optimize the GM memory access order. Then, analyze whether the effective data of a single memory access can be improved through short vector types and type alignment. In scenarios where UB intermediate transfer is introduced, the UB memory access merging and UB bank conflicts must be considered.
 
 ## Maximizing Instruction Throughput
 
@@ -86,7 +82,6 @@ Table 2 Maximizing storage throughput (memory access)
 | [Avoiding UB Bank Conflicts](./memory_access/avoid_ub_bank_conflict_simt.md) | High | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
 | [Improving Efficiency with Short Vector Types](./memory_access/short_vector_efficiency.md) | Medium | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [Improving Transfer Efficiency Through Type Alignment](./memory_access/type_alignment_transfer.md) | Medium | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
-| [DCache Access Optimization](./memory_access/dcache_access.md) | Medium | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |
 | [Improving Hash Table Lookup Efficiency with SoA Layout](./memory_access/soa_layout_efficiency.md) | Medium | [hashtable_lookup](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup) |
 
 Table 3 Maximizing instruction throughput (control flow)

@@ -1,6 +1,6 @@
 # DataCopy (GM-to-L1 on-the-fly conversion - DN-to-NZ transfer)<a id="ZH-CN_TOPIC_0000002563847574"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T02:54:55.847Z pushedAt=2026-11-18T01:25:06.685Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T12:59:51.518Z pushedAt=2026-12-29T08:12:45.927Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_DN2NZ_res.md#id1 -->
 
 ## Description<a id="section474617392321"></a>
@@ -38,6 +32,10 @@
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
 In-path format conversion data transfer, used to perform DN-to-NZ format conversion during transfer. Data is transferred from Global Memory to the L1 Buffer (**TPosition** is **A1**/**B1**), and the DN->NZ format conversion is completed during the transfer.
+
+<!-- npu="950" id16 -->
+For Ascend 950PR&950DT products, this API does not support accessing the host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id16 -->
 
 The DN-to-NZ format conversion is equivalent to the ND-to-ZN format conversion, as shown in the following figure:
 
@@ -90,7 +88,7 @@ Taking the half data type as an example, the following figure shows the DN2NZ co
 - **nValue** = 16, the number of columns of one DN matrix.
 - **dValue** = 23, the number of rows of one DN matrix. When **dValue** \* sizeof\(T\) does not meet 32-byte alignment, zeros will be padded in the destination matrix to align to 32 bytes.
 - **srcDnMatrixStride** = 0, there is only one DN matrix, so this value is 0.
-- **srcDValue** = 16, indicates the number of elements in one row of the source matrix, that is, 16 elements of the **half** data type.
+- srcDValue = 16, indicates the number of elements in a row of the source cube, that is, 16 elements of the half data type.
 - **dstNzC0Stride** = 16, the offset of the start address of adjacent Z matrices in the NZ matrix. The offset is 16 C0\_SIZE, that is, 16 \* 32 bytes.
 - **dstNzNStride** = 1, indicates the offset of the start address of adjacent rows in the NZ matrix.
 - **dstNzMatrixStride** = 0, the input has only one DN matrix, so this value is 0.
@@ -107,7 +105,7 @@ Taking the **half** data type as an example, the following figure shows the DN2N
 - **nValue** = 8, the number of columns of one DN matrix.
 - **dValue** = 23, the number of rows of one DN matrix. When **dValue** \* sizeof\(T\) does not meet 32-byte alignment, zeros will be padded in the destination matrix to align to 32 bytes.
 - **srcDnMatrixStride** = 400, indicating the offset of the start address of adjacent DN matrices. Each row has 16 elements and there are 25 rows in total, so the offset is 16 \* 25 = 400 elements.
-- **srcDValue** = 16, indicates the number of elements in one row of the source matrix, that is, 16 elements of the **half** data type.
+- srcDValue = 16, indicates the number of elements in a row of the source cube, that is, 16 elements of the half data type.
 - **dstNzC0Stride** = 37, the offset of the start address of adjacent Z matrices in the NZ matrix, with an offset of 37 C0\_SIZE.
 - **dstNzNStride** = 2, indicating the offset of the start address of adjacent rows in the NZ matrix.
 - **dstNzMatrixStride** = 320, the offset of the start address of adjacent NZ matrices. Each row has 16 elements and there are 20 rows in total, so the offset is 16 \* 20 = 320 elements.
@@ -118,7 +116,7 @@ Taking the **half** data type as an example, the following figure shows the DN2N
 
 **SmallC0 Mode**
 
-When dValue is less than or equal to 4, the SmallC0 mode can be enabled, and C0_SIZE will be aligned to 4 * sizeof(T) bytes. When dValue * sizeof(T) does not meet the 4 * sizeof(T) alignment, zeros will be padded in the destination matrix to align to 4 * sizeof(T).
+When dValue is less than or equal to 4, the SmallC0 mode can be enabled, and C0_SIZE will be aligned to 4 \* sizeof(T) bytes. When dValue \* sizeof(T) does not meet the 4 \* sizeof(T) alignment, zeros will be padded in the destination matrix to align to 4 \* sizeof(T).
 
 If the entire destination matrix is not C0\_SIZE(32-byte) aligned, zeros are padded at the end of the destination matrix until it is 32-byte aligned. In this mode, the dstNzNStride parameter and the dstNzC0Stride parameter do not need to be configured.
 
@@ -127,8 +125,6 @@ If the entire destination matrix is not C0\_SIZE(32-byte) aligned, zeros are pad
 ![](../../../../figures/gm2l1_dn2nz_smallc0.png "DN2NZ conversion diagram (SmallC0 mode)")
 
 ## Data Type<a id="section4219135304818"></a>
-
-The supported data types are: int8_t, uint8_t, fp4x2_e2m1_t, fp4x2_e1m2_t, int16_t, uint16_t, int32_t, uint32_t, half, bfloat16_t, float.
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_DN2NZ_res.md#id2 -->
 
@@ -157,7 +153,7 @@ None
 |dstNzNStride|[1, 16384]|
 |dstNzMatrixStride|[0, 16384]|
 
-## Example<a id="section122101199486"></a>
+## Examples<a id="section122101199486"></a>
 
 In the following example, DataCopy is used to perform on-the-fly DN2NZ data transfer in the scenario where matrix A is transposed and the data type is half.
 

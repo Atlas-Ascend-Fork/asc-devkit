@@ -1,6 +1,6 @@
 # \_\_hdiv
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T13:03:52.387Z pushedAt=2026-10-26T06:23:22.720Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:44:25.966Z pushedAt=2026-12-28T11:35:01.054Z nl=2 -->
 
 ## Applicable Products
 
@@ -69,8 +69,10 @@ The result of dividing the input data. This API is affected by the global satura
 ## Constraints
 
 <!-- npu="950" id7 -->
-For the Ascend 950PR&950DT products, this API does not support the Subnormal scenario: input and output values within the Subnormal range are flushed to zero with the sign preserved.
+- For Ascend 950PR&950DT products, this API does not support the Subnormal scenario: input and output values within the Subnormal range are flushed to zero with the sign preserved.
 <!-- end id7 -->
+
+- The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API executes in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

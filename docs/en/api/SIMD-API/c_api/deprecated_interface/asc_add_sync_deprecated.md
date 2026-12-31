@@ -1,6 +1,6 @@
 # asc_add_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:00:47.813Z pushedAt=2026-11-16T09:23:11.622Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:00:07.198Z pushedAt=2026-12-28T11:33:30.638Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_add_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_arith/asc_add.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_add_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_arith/asc_add.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Performs vector addition. The calculation formula is as follows:
 
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
 ```cpp
 __aicore__ inline void asc_add_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint32_t count)
@@ -53,11 +53,11 @@ __aicore__ inline void asc_add_sync(__ubuf__ float* dst, __ubuf__ float* src0, _
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
-| dst       | Output    | Destination operand.            |
-| src0, src1 | Input    | Start address of the source operand (vector).             |
-| count     | Input    | Number of elements involved in the computation.        |
+| dst | Output | Destination operand. |
+| src0, src1 | Input | Start address of the source operands (vectors). |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -75,7 +75,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-//total_length indicates the data length involved in the computation.
+//total_length indicates the data length participating in calculation.
 constexpr uint64_t total_length = 64;
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];

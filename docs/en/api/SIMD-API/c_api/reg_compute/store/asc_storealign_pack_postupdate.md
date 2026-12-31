@@ -1,6 +1,6 @@
 # asc_storealign_pack_postupdate
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.333284+00:00 pushedAt=2026-11-16T02:10:57.232Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:57:35.468Z pushedAt=2026-12-28T11:33:30.945Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,38 +30,38 @@
 
 The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-Compresses and stores data from a vector data register or mask register to the Unified Buffer (UB). After the write is complete, Post Update mode is enabled to automatically increment the destination address pointer, eliminating the need to manually maintain the destination address across multiple consecutive calls within a hardware loop. When the source operand is a vector data register, `mask` indicates the elements that participate in the store. When the corresponding `mask` bit is 1, the lower half bits of the valid element are written to the corresponding compressed destination position. When the corresponding `mask` bit is 0, the corresponding compressed destination position retains its original value. When the source operand is a mask register, every other bit is discarded, and the retained bits are contiguously compressed and stored to the destination address. Configuring a mask is not supported in the mask register store scenario. The destination operand is a UB address.
+Stores data from a vector data register or mask register to the Unified Buffer (UB) in compressed form. After the write completes, Post Update mode is enabled to automatically accumulate the destination address pointer, so that the destination address does not need to be maintained manually when the API is called repeatedly within a hardware loop. When the source operand is a vector data register, `mask` indicates the elements that participate in the store. When the corresponding position of `mask` is 1, the lower-half bit data of the valid element is written to the corresponding destination position after compression. When the corresponding position of `mask` is 0, the corresponding destination position after compression remains unchanged. When the source operand is a mask register, 1 bit is discarded every other bit, and the retained bits are stored contiguously in compressed form to the destination address. The mask register store scenario does not support configuring a mask. The destination operand is a UB address.
 
 This API provides the following two function modes:
 
-- **Vector data register store mode**: The unit of `offset` is elements. After the store is complete, the destination address is incremented by `offset × sizeof(dtype)` bytes.
-- **Mask register store mode**: The unit of `offset` is bytes. After the store is complete, the destination address is incremented by `offset` bytes.
+- **Vector data register store mode**: The unit of `offset` is element. After the store completes, the destination address accumulates `offset × sizeof(dtype)` bytes.
+- **Mask register store mode**: The unit of `offset` is byte. After the store completes, the destination address accumulates `offset` bytes.
 
-The following figure illustrates an example of **compressing data from b32 to b16 and storing it**:
+Taking the **b32 bit width compressed to b16 bit width store** process as an example, the schematic diagram is as follows:
 
 **Figure 1** Compressed store data
 
 ![](../../../../figures/reg_store_pack.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
 ### Vector Data Register Store Mode
 
 ```c
-// Placeholder form.
+// Placeholder form
 __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ <dtype>*& dst,
                                                            vector_<dtype> src,
                                                            int32_t offset,
                                                            vector_bool mask)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `int64_t`, or `uint64_t`. The corresponding vector register type is `vector_<dtype>`.
+The value of `dtype` is `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `int64_t`, or `uint64_t`. The corresponding vector register type is `vector_<dtype>`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ uint32_t*& dst,
@@ -73,17 +73,17 @@ __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ uint32_t*& d
 ### Mask Register Store Mode
 
 ```c
-// Placeholder form.
+// Placeholder form
 __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ <dtype>*& dst,
                                                            vector_bool src,
                                                            int32_t offset)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `uint8_t`, `uint16_t`, or `uint32_t`.
+The value of `dtype` is `uint8_t`, `uint16_t`, or `uint32_t`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ uint8_t*& dst,
@@ -95,14 +95,14 @@ __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ uint8_t*& ds
 
 ### Vector Data Register Store Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Input/output | Start address of the destination operand, passed by pointer reference. The type is `__ubuf__ <dtype>*&`, and the start address must be 32-byte aligned. After the store is complete, this pointer is automatically updated by hardware. |
-| src | Input | Source operand (vector data register). `dtype` must be the same as `dst`. |
-| offset | Input | Address offset, of type `int32_t`, in elements. After the API is executed, the destination address is incremented by `offset × sizeof(dtype)` bytes. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
+| dst | Input/Output | Start address of the destination operand, passed by pointer reference. The type is `__ubuf__ <dtype>*&`, and the start address must be 32-byte aligned. After the store completes, the pointer is automatically updated by hardware. |
+| src | Input | Source operand (vector data register). `dtype` must be consistent with `dst`. |
+| offset | Input | Address offset, of type `int32_t`, with the unit being element. After the API executes, the destination address accumulates `offset × sizeof(dtype)` bytes. |
+| mask | Input | Source operand mask (mask register), indicating the elements that participate in the store. When the corresponding position is 1, the element participates in the store; when it is 0, the element does not participate in the store. |
 
 ### Mask Register Store Mode
 
@@ -110,11 +110,11 @@ __simd_callee__ inline void asc_storealign_pack_postupdate(__ubuf__ uint8_t*& ds
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Input/output | Start address of the destination operand, passed by pointer reference. The type is `__ubuf__ <dtype>*&`, and the start address must be 16-byte aligned. After the store is complete, this pointer is automatically updated by hardware. |
+| dst | Input/Output | Start address of the destination operand, passed by pointer reference. The type is `__ubuf__ <dtype>*&`, and the start address must be 16-byte aligned. After the store completes, the pointer is automatically updated by hardware. |
 | src | Input | Source operand (mask register). |
-| offset | Input | Address offset, of type `int32_t`, in bytes. After the API is executed, the underlying UB address of the `dst` pointer is updated by `offset` bytes. |
+| offset | Input | Address offset, of type `int32_t`, with the unit being byte. After the API executes, the underlying UB address of the `dst` pointer is updated by `offset` bytes. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -124,29 +124,29 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The source operand is a vector data register or mask register, and the destination operand is a UB address. Pointers outside the UB address space cannot be passed as the destination address.
-- The total UB capacity is 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The write range of the destination operand and the address after Post Update must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [general constraints](../overview.md#constraints).
+- The source operand is a vector data register or mask register, and the destination operand is a UB address. A pointer outside the UB address space must not be passed in as the destination address.
+- The total UB capacity is 256KB. The available capacity for users varies with compilation options and programming scenarios (by default, 6KB SIMD VF stack and 2KB Ascend C reserved space are reserved, leaving 248KB available; in SIMD+SIMT mixed programming, 32KB to 128KB is further partitioned as Data Cache, further reducing the available capacity). The write-out range of the destination operand and the address after Post Update must not exceed the actual available capacity; otherwise, an error is reported.
+- If this instruction has data dependencies with other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
-### Vector Data Register Packed Store Scenario
+### Vector Data Register Compressed Store Scenario
 
-- The start address of `dst` must be 32-byte aligned.
-- The content of an unassigned mask register is indeterminate, which may cause incorrect valid element positions.
-- Source operand elements whose `mask` bit is 1 participate in the store, and their lower half bits are written to the corresponding compressed destination positions. Elements whose bit is 0 do not participate in the store, and the corresponding compressed destination positions retain their original values.
-- The unit of `offset` is elements. The new `dst` address after Post Update must still be 32-byte aligned, and both the current write range and the updated address must fall within the available UB capacity.
+- The `dst` start address must be 32-byte aligned.
+- The content of an unassigned mask register is undefined, which may cause incorrect valid element positions.
+- Source operand elements whose `mask` bit is 1 participate in the store, and their lower-half bit data is written to the corresponding destination position after compression; elements whose bit is 0 do not participate in the store, and the corresponding destination position after compression remains unchanged.
+- The unit of `offset` is element. The new `dst` address after Post Update must still be 32-byte aligned, and both the current write-out range and the updated address must fall within the UB available capacity.
 
-### Mask Register Packed Store Scenario
+### Mask Register Compressed Store Scenario
 
-- The start address of `dst` must be 16-byte aligned.
-- The unit of `offset` is bytes. The new `dst` address after Post Update must still be 16-byte aligned, and both the current write range and the updated address must fall within the available UB capacity.
+- The `dst` start address must be 16-byte aligned.
+- The unit of `offset` is byte. The new `dst` address after Post Update must still be 16-byte aligned, and both the current write-out range and the updated address must fall within the UB available capacity.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -167,19 +167,19 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t MASK_BYTES = 32;
 constexpr uint32_t PACKED_BYTES = 16;
-// Valid packed bytes in each partition. This length can be adjusted; 19 covers a tail shorter than a full block.
+// Number of valid packed bytes per partition, adjustable to other lengths; 19 covers the non-block-aligned tail.
 constexpr uint32_t TOTAL_LENGTH = 19;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
-// Mask packing always writes 16 bytes per operation. Round up to allocate full write blocks.
+// Mask compression writes a fixed 16 bytes each time, rounding up to allocate complete write blocks.
 constexpr uint32_t REPEAT_TIME = AscendC::Std::ceil_div(TOTAL_LENGTH, PACKED_BYTES);
-// Write 16 bytes each time and reserve a 16-byte sentinel region; all start addresses are 16-byte aligned.
+// Write 16 bytes each time, reserving a 16-byte sentinel area; all start addresses are 16-byte aligned.
 constexpr uint32_t STEP_BYTES = 32;
-// Reserve one extra stride so that the address after the final Post Update remains within this partition.
+// Reserve one extra stride so that the address after the last Post Update still falls within this partition.
 constexpr uint32_t SECTION_BYTES = (REPEAT_TIME + 1) * STEP_BYTES;
 constexpr uint32_t OUTPUT_BYTES = 3 * SECTION_BYTES;
 constexpr uint8_t SENTINEL = 0xa5;
 
-// This mask register overload does not support a tail mask: the final iteration still writes a full 16 bytes, and the tail padding is checked within the reserved UB space.
+// This mask register reload does not support tail-block masks: the final round still fills up 16 bytes, and the tail padding is validated within the reserved UB space.
 __simd_vf__ inline void pack_postupdate_vf(__ubuf__ uint8_t* dst,
                                            __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
@@ -208,7 +208,7 @@ __global__ __vector__ void asc_storealign_pack_postupdate_kernel(
     asc_copy_gm2ub(src_local, src, MASK_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    // The source mask register contains 32 bytes; packing every other bit produces 16 bytes per iteration.
+    // The source mask register is 32 bytes in total; after every-other-bit compression, each round outputs 16 bytes.
     uint32_t one_repeat_size = PACKED_BYTES;
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
@@ -227,7 +227,7 @@ int main()
     std::vector<uint32_t> src(MASK_BYTES / sizeof(uint32_t), 0x55555555u);
     std::vector<uint8_t> output(OUTPUT_BYTES, SENTINEL);
     std::vector<uint8_t> golden(OUTPUT_BYTES, SENTINEL);
-    // Always write a full PACKED_BYTES each time: verify both valid data and padding in the final iteration, while the sentinels between blocks and at the ends of partitions remain unchanged.
+    // Fill up PACKED_BYTES each time: validate both valid data and final-round padding, keeping the sentinels between blocks and at partition ends unchanged.
     for (uint32_t base = 0; base < OUTPUT_BYTES; base += SECTION_BYTES) {
         for (uint32_t repeat = 0; repeat < REPEAT_TIME; ++repeat) {
             for (uint32_t i = 0; i < PACKED_BYTES; ++i) {

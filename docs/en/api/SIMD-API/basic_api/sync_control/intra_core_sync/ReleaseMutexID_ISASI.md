@@ -1,6 +1,6 @@
 # ReleaseMutexID \(ISASI\)<a name="ZH-CN_TOPIC_0000002406521145"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:25:18.860Z pushedAt=2026-11-18T01:25:31.171Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f1ee4326e55ba94afac809c5da19e78e355efe77 translatedAt=2026-12-28T14:28:51.648Z pushedAt=2026-12-29T08:12:46.048Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_common.h"`.
 
-Releases a MutexID from the framework, used together with [AllocMutexID](AllocMutexID_ISASI.md).
+Releases the MutexID obtained from the framework through [AllocMutexID](AllocMutexID_ISASI.md). When the static Tensor programming paradigm is used, the MutexID must be planned and managed by you, and this API cannot be called. For related constraints, see [Mutex description](Mutex_ISASI.md).
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -55,6 +55,6 @@ None
 
 The number of MutexIDs is limited. After use, call [ReleaseMutexID](ReleaseMutexID_ISASI.md) immediately to release the MutexID and prevent MutexID exhaustion.
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 For an example, see [Lock Example](Lock.md#section123275308128).

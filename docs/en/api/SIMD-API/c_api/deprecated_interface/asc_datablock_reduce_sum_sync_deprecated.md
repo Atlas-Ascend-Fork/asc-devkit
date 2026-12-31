@@ -1,6 +1,6 @@
 # asc_datablock_reduce_sum_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:44:02.523Z pushedAt=2026-11-18T03:12:16.459Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:29:29.840Z pushedAt=2026-12-28T11:33:30.691Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_datablock_reduce_sum_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_reduce/asc_datablock_reduce_sum.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_datablock_reduce_sum_sync` API is deprecated. Use the [corresponding non-synchronization API](../vector_compute/vector_reduce/asc_datablock_reduce_sum.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Sums all elements in each DataBlock.
 
-The source operands are added using a binary tree, with pairwise addition. Taking the summation of 128 half-type data as an example, each DataBlock can compute 16 half-type data, which are divided into 8 DataBlocks for computation. Within each DataBlock, pairwise addition is performed using a binary tree.
+The source operands are added in a binary tree manner through pairwise addition. Taking the summation of 128 half-type data as an example, each DataBlock can compute 16 half-type data, which are divided into 8 DataBlocks for computation. Within each DataBlock, pairwise addition is performed in a binary tree manner.
 
-Note that during pairwise addition, when the computation result is greater than 65504, the result is saved as 65504. For example, if the source operands are [60000, 60000, -30000, 100], first 60000+60000 overflows and the result is 65504, then -30000+100=-29900 is computed, and finally 65504-29900=35604 is computed.
+Note that during pairwise addition, when the computation result is greater than 65504, the result is saved as 65504. For example, if the source operands are [60000, 60000, -30000, 100], first 60000 + 60000 overflows and the result is 65504, then -30000 + 100 = -29900 is computed, and finally 65504 - 29900 = 35604 is computed.
 
 ## Prototype
 
@@ -54,7 +54,7 @@ Note that during pairwise addition, when the computation result is greater than 
 | Parameter | Input/Output | Description |
 | :----| :-----| :-----|
 | dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector). |
+| src | Input | Start address of the source operand (vector). |
 | count | Input | Number of elements involved in the computation. |
 
 ## Return Value
@@ -78,13 +78,13 @@ constexpr uint32_t dst_length = 16;
 __ubuf__ half src[src_length];
 __ubuf__ half dst[dst_length];
 
-// The synchronous API uses count to specify the total number of elements involved in the computation, without the need to manually set the mask.
+// The synchronization API uses count to specify the total number of elements involved in the computation, without the need to manually set the mask.
 asc_datablock_reduce_sum_sync(dst, src, src_length);
 ```
 
 Result example:
 
-```
+```text
 Input data src: [1 1 1 ... 1]
 Output data dst: [16 16 16 ... 16]
 ```

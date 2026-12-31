@@ -1,6 +1,6 @@
 # GM and UB Data Movement<a name="ZH-CN_TOPIC_0000002573902833"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:08:06.675Z pushedAt=2026-11-18T01:25:06.873Z nl=2 -->
+<!-- md-trans-meta sourceCommit=cbc149a5abf0a8dc77765774bb8a57c1746ba1b3 translatedAt=2026-12-28T13:13:11.386Z pushedAt=2026-12-29T08:12:45.945Z nl=2 -->
 
 ## Overview<a name="ZH-CN_TOPIC_0000002543422566"></a>
 
@@ -19,7 +19,7 @@ Data movement between Global Memory (GM) and Unified Buffer (UB) provides a vari
 | GM->UB | Sliced data movement (DataCopy) | This API is a software simulation API that supports sliced data movement, extracting a subset of a multi-dimensional Tensor for movement. |
 | UB->GM | Sliced data movement (DataCopy) | This API is a software simulation API that supports sliced data movement, extracting a subset of a multi-dimensional Tensor for movement. |
 | GM->UB | Inline conversion ND2NZ movement (DataCopy) | This API is a software simulation API that supports ND-to-NZ format conversion during data movement from Global Memory to UB. |
-| UB->GM | Inline conversion NZ2ND movement (DataCopy) | This API is a software simulation API that supports NZ-to-ND format conversion during data movement from UB to Global Memory. |
+| UB->GM | [Accompanying conversion](../memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND.md) movement (DataCopy) | This API is a software simulation API that supports NZ-to-ND format conversion during the process of data movement from UB to Global Memory. |
 | GM->UB | Multi-dimensional data movement NDDMA (DataCopy) | A multi-dimensional data movement API. Compared with the basic data movement API, it allows more flexible configuration of the dimension information to be moved in and the corresponding Stride. |
 | GM->UB | unaligned data movement (**DataCopyPad**) | Supports unaligned data movement, allowing data to be padded when moved into UB. |
 | UB->GM | unaligned data movement (**DataCopyPad**) | Supports unaligned data movement. |
@@ -31,12 +31,12 @@ Supports continuous data movement between Global Memory and UB, with the origina
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id1 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id1 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id1 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id1 -->
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (Contiguous Data Movement Between GM and UB)](../memory_vector_compute/data_move/DataCopy_GMAndUB_continuous.md).
 
@@ -65,12 +65,12 @@ High-dimensional splitting data movement can be configured with movement paramet
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id2 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id2 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id2 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id2 -->
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (High-Dimensional Slicing Data Movement Between GM and UB)](../memory_vector_compute/data_move/DataCopy_GMAndUB_highdim_split.md).
 
@@ -97,12 +97,12 @@ This API is a software simulation API designed for ease of use. It supports slic
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id3 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id3 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id3 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id3 -->
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (Sliced Data Movement Between GM and UB)](../memory_vector_compute/data_move/DataCopy_GMAndUB_slice.md).
 
@@ -129,27 +129,29 @@ This API is a software simulation API designed for ease of use. It supports ND-t
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 
-The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (GM -> UB inline conversion ND2NZ Data Movement)](../memory_vector_compute/data_move/DataCopy_GMToUB_ND2NZ.md).
+The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). This type of API is supported differently on different products. For the specific API, see [DataCopy (GM -> UB inline conversion ND2NZ Data Movement)](../memory_vector_compute/data_move/DataCopy_GMToUB_ND2NZ.md).
 
 **src** and **dst** are the source operand and destination operand, respectively. **intriParams** is the movement parameter of the **Nd2NzParams** type, which configures the ND-to-NZ format conversion information.
 
-- The enableSmallC0 mode is not supported.
+- Prototype without the `enableSmallC0` template parameter
+
+    Tensor overload:
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
-<!-- npu="950" id4 -->
-- The enableSmallC0 mode is supported (only supported by Ascend 950PR&950DT products).
+- Prototype with the `enableSmallC0` template parameter. The GM-to-UB ND2NZ data movement does not support the SmallC0 mode. This parameter must remain at the default value `false`, and C0_SIZE is fixed at 32 bytes. When calling the API, you can omit the `enableSmallC0` template argument, in which case the default value `false` is used.
+
+    Tensor overload:
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
-<!-- end id4 -->
 
 ## DataCopy (UB -> GM inline conversion NZ2ND transfer)<a name="ZH-CN_TOPIC_0000002391805265"></a>
 
@@ -158,10 +160,10 @@ This API is a software simulation API designed for ease of use. It supports NZ-t
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id5 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id5 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id5 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id5 -->
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (UB->GM inline conversion NZ2ND movement)](../memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND.md).
 
@@ -179,7 +181,7 @@ A multi-dimensional data movement API. Compared with the basic data movement API
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (GM -> UB Multi-dimensional Data Movement NDDMA)](../memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA.md).
 
@@ -209,11 +211,11 @@ In particular, for Ascend 950PR&950DT products, the Compact mode is supported. I
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
-    - GM -> VECOUT
-    <!-- npu="950" id7 -->
-    - GM -> VECCALC (supported only on Ascend 950PR&950DT products)
-    <!-- end id7 -->
+  - GM -> VECIN
+  - GM -> VECOUT
+  <!-- npu="950" id7 -->
+  - GM -> VECCALC (supported only on Ascend 950PR&950DT products)
+  <!-- end id7 -->
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopyPad (GM -> UB Unaligned Data Movement)](../memory_vector_compute/data_move/DataCopyPad_GMToUB.md).
 
@@ -244,8 +246,8 @@ For scenarios that are not 32-byte aligned, dummy data is filled in to align to 
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> Global Memory
-    - VECIN -> GM
-    - VECOUT -> GM
+  - VECIN -> GM
+  - VECOUT -> GM
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopyPad (UB -> GM unaligned data movement)](../memory_vector_compute/data_move/DataCopyPad_UBToGM.md).
 

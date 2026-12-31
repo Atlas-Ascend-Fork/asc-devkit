@@ -1,12 +1,12 @@
 # asc_relu_pre_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:13:02.694Z pushedAt=2026-11-18T08:15:34.399Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:55:53.673Z pushedAt=2026-12-28T11:33:30.626Z nl=2 -->
 
-`asc_relu_pre_mode` is used to indicate the in-line ReLU mode when L0C Buffer data is moved out, serving as the type of the `relu_pre_mode` parameter in the cube move-out interface.
+`asc_relu_pre_mode` represents the associated ReLU mode when L0C Buffer data is moved out, and serves as the type of the `relu_pre_mode` parameter in the matrix move-out API.
 
-The header file path is: `"c_api/defs/enum.h"`.
+The header file path is `"c_api/defs/enum.h"`.
 
-## Specific Definition of the Enum Class
+## Enumeration Definition
 
 ```cpp
 enum class asc_relu_pre_mode : uint8_t {
@@ -17,13 +17,13 @@ enum class asc_relu_pre_mode : uint8_t {
 };
 ```
 
-## Enum Value Details
+## Enum Value Description
 
 **Table 1** Enum value description
 
 | Enum Value | Value | Description |
 | --- | --- | --- |
-| NONE | 0 | Does not perform the in-line ReLU. |
-| NORMAL | 1 | Performs the normal ReLU. |
-| SCALAR | 2 | Performs the in-line ReLU using the Scalar parameter. |
-| VECTOR | 3 | Performs the in-line ReLU using the Vector parameter. |
+| NONE | 0 | No associated ReLU is performed. |
+| NORMAL | 1 | A normal ReLU is performed. |
+| SCALAR | 2 | The associated ReLU is performed using the Scalar parameter. |
+| VECTOR | 3 | The associated ReLU is performed using the Vector parameter. |

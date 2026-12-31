@@ -1,6 +1,6 @@
 # asc_atomic_xor
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:42:14.126Z pushedAt=2026-11-18T08:15:34.185Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T14:39:39.965Z pushedAt=2026-12-29T08:12:46.075Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/scalar_atomic.h"`.
+The header file path is `"c_api/atomic/scalar_atomic.h"`.
 
-Performs an atomic bitwise XOR operation on a single element pointed to by `address` in Global Memory: reads the old value `old_value` at that address, performs a bitwise XOR between `old_value` and the input scalar value `val`, writes the result `new_value` back to that address, and returns `old_value`. The entire read, compute, and write-back process is an atomic operation.
+Performs an atomic bitwise XOR operation on a single element pointed to by `address` in Global Memory: reads the old value `old_value` from the address, performs a bitwise XOR between `old_value` and the input scalar value `val`, writes the result `new_value` back to the address, and returns `old_value`. The entire read, compute, and write-back process is an atomic operation.
 
 The calculation formula is as follows:
 
@@ -45,14 +45,14 @@ __aicore__ inline <dtype> asc_atomic_xor(__gm__ <dtype>* address,
                                          <dtype> val)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` can be `int32_t`, `uint32_t`, `int64_t`, or `uint64_t`.
+`dtype` takes the following values: `int32_t`, `uint32_t`, `int64_t`, and `uint64_t`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: int32_t scalar atomic bitwise XOR.
+// Example: atomic bitwise XOR of an int32_t scalar.
 __aicore__ inline int32_t asc_atomic_xor(__gm__ int32_t* address,
                                          int32_t val)
 ```
@@ -64,11 +64,11 @@ __aicore__ inline int32_t asc_atomic_xor(__gm__ int32_t* address,
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | address | Input/Output | Address in Global Memory. |
-| val | Input | Scalar value whose data type is the same as that of the element pointed to by `address`. |
+| val | Input | Scalar value whose data type is consistent with the element type pointed to by `address`. |
 
 ## Return Value
 
-Returns the original data `old_value` at `address` before the computation.
+Returns the original data `old_value` in the `address` before the computation.
 
 ## Pipeline Type
 
@@ -76,15 +76,19 @@ PIPE_S
 
 ## Constraints
 
-- This API runs on the scalar pipeline (`PIPE_S`), where data dependencies within the same scalar pipeline are guaranteed by the instruction execution order. If this API and data transfer instructions on `PIPE_MTE2` or `PIPE_MTE3` access the same GM address and the execution order affects the result, the compiler cannot automatically perform cross-pipeline synchronization. In this case, you must insert [asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md) based on the actual dependency, or use [asc_sync_notify](../../sync/intra_core_sync/asc_sync_notify.md) together with [asc_sync_wait](../../sync/intra_core_sync/asc_sync_wait.md) to guarantee the execution order.
-- When accessing GM, this API bypasses the DCache and does not maintain cache coherence. If other cores or other paths access the same GM address through the cache, you must use [asc_dcci](../../cache_ctrl/asc_dcci.md) to clean or invalidate the corresponding cache lines, and use [asc_sync_data_barrier](../../sync/intra_core_sync/asc_sync_data_barrier.md) to guarantee the execution order and data visibility of the related memory access operations. For details, see [Scalar Atomic Operations and DCache Coherence](../../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md#scalar-atomic-operations-and-dcache-coherence).
+- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same scalar pipeline are guaranteed by the instruction execution order. If this API and data movement instructions on `PIPE_MTE2` or `PIPE_MTE3` access the same GM address, and the execution order affects the result, the compiler cannot automatically perform cross-pipeline synchronization. The caller must insert [asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md) according to the actual dependency, or use [asc_sync_notify](../../sync/intra_core_sync/asc_sync_notify.md) together with [asc_sync_wait](../../sync/intra_core_sync/asc_sync_wait.md) to guarantee the execution order.
+- When this API accesses GM, it bypasses DCache and does not maintain cache coherence. If other cores or other paths access the same GM address through the cache, the caller must use [asc_dcci](../../cache_ctrl/asc_dcci.md) to clean or invalidate the corresponding cache line, and use [asc_sync_data_barrier](../../sync/intra_core_sync/asc_sync_data_barrier.md) to guarantee the execution order and data visibility of the related memory access operations. For details, see [Scalar atomic operations and DCache coherence](../../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md#scalar-atomic-operations-and-dcache-coherence).
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API does not support executing scalar atomic operations on host memory accessed through PCIe (Peripheral Component Interconnect Express).
+<!-- end id9 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -117,7 +121,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

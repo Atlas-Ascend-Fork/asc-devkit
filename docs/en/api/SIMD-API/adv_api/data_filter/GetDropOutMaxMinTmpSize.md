@@ -8,15 +8,15 @@ Used to obtain the DropOut Tiling parameters.
 
 ## Prototype
 
-```
+```cpp
 uint32_t GetDropOutMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource)
 ```
 
-```
+```cpp
 uint32_t GetDropOutMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource)
 ```
 
-```
+```cpp
 void GetDropOutMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -48,7 +48,7 @@ None
 
 The following shows an example of calling the **GetDropOutMaxMinTmpSize** API on the host side to obtain the maximum and minimum temporary space sizes required for DropOut computation. Based on this range, you can select an appropriate space size and pass it to the kernel-side as a Tiling parameter. For the corresponding kernel-side example, see [Examples](DropOut.md#section642mcpsimp).
 
-```
+```cpp
 #include <vector>
 
 #include "register/op_def_registry.h"

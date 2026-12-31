@@ -51,11 +51,11 @@ inline float cyl_bessel_i0f(float x)
 
 Returns the value of the modified Bessel function of the first kind of order 0 for the input data.
 
--   When x is 0, the return value is 1.
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is inf.
--   When x is nan, the return value is nan.
--   If the return value exceeds the maximum range of float, the return value is inf.
+- When x is 0, the return value is 1.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is inf.
+- When x is nan, the return value is nan.
+- If the return value exceeds the maximum range of float, the return value is inf.
 
 ## Constraints
 
@@ -100,7 +100,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 1.015686, 1.145647, 1.430469, 1.925252
 ```

@@ -1,6 +1,6 @@
 # Naming Conversion Rule Reference Table
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:45:20.482Z pushedAt=2026-11-19T06:32:19.852Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f0cd7d0161844aa7595c9afb4b13ff5f89f7a7e7 translatedAt=2026-12-07T04:43:33.580Z pushedAt=2026-12-28T11:32:46.854Z nl=2 -->
 
 This document covers basic content and introduces the naming conversion rules in custom operator projects. The operator type (**OpType**) usually uses UpperCamelCase naming, while the implementation file name and kernel function entry name in the configuration usually use lowercase underscore naming. By default, the framework generates these names based on the **OpType**.
 
@@ -78,7 +78,7 @@ By default, developers need to ensure the following correspondences:
 | Kernel function source file name | Lowercase underscore recommended, can be explicitly specified by CMake | `add_custom.cpp` |
 | Kernel entrypoint function name | Lowercase underscore by default, must match `opInterface.value` | `add_custom` |
 
-When creating an operator project with msOpGen, the tool typically generates the initial file names and kernel function entry names according to the rules above. After building, you can verify the actual conversion results through the generated `ops-info.ini` and aclnn header files, and applications should also follow these build artifacts.
+When writing the kernel-side code, it is recommended to name the files and kernel entry points according to the rules above, so that you do not need to additionally specify `KERNEL_FILE` in `npu_op_kernel_sources`. After building, you can confirm the actual conversion results through the generated `ops-info.ini` file and aclnn header files, and the application should also take these build artifacts as authoritative.
 
 If you modify the aclnn project name prefix or the direct-call API prefix, the prefixes of the generated files and APIs will also change. After renaming the Host or kernel function source files, you also need to update the source file list in CMake accordingly.
 

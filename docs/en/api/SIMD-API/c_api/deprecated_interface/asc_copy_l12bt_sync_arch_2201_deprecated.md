@@ -1,6 +1,6 @@
-# asc_copy_l12bt_sync (NPU architecture version 2201, deprecated)
+# asc_copy_l12bt_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:01:15.869Z pushedAt=2026-11-18T03:12:16.417Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:16:15.207Z pushedAt=2026-12-28T11:33:30.667Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12bt_sync` API is deprecated. Use the [corresponding non-synchronous API](../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_2201.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12bt_sync` API is deprecated. Use the [corresponding non-synchronization API](../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_2201.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves data from the L1 Buffer to the BiasTable Buffer. The BiasTable Buffer is used to store the Bias in matrix computation.
+Copies data from the L1 Buffer to the BiasTable Buffer, which stores the bias used in matrix computation.
 
 ## Prototype
 
-- Synchronous data movement
+- Synchronous copy
 
     ```cpp
     __aicore__ inline void asc_copy_l12bt_sync(uint64_t dst, __cbuf__ void* src, uint32_t size)
@@ -50,7 +50,7 @@ Moves data from the L1 Buffer to the BiasTable Buffer. The BiasTable Buffer is u
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand. |
 | src | Input | Start address of the source operand. |
-| size | Input | Size of the data to move (in bytes). |
+| size | Input | Copy data size (in bytes). |
 
 ## Return Value
 
@@ -63,13 +63,13 @@ PIPE_MTE1
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- When using the first-n-data movement API, the size of the data to move must be 32-byte aligned.
+- For the operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
+- When the first n data copy APIs are used, the copy data size must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// The synchronous API moves data continuously by byte count. Here, one 32-byte data block is moved.
+// The synchronization API copies data continuously by byte count. Here, a 32-byte data block is copied.
 constexpr uint32_t copy_size = 32;
 __cbuf__ half src[256];
 __biasbuf__ half dst[256];

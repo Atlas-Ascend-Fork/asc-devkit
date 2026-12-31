@@ -1,6 +1,6 @@
 # Where
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:22:01.081Z pushedAt=2026-11-18T08:54:29.733Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:32:05.618Z pushedAt=2026-12-28T11:34:27.176Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,13 +27,13 @@
 
 ## Description
 
-Selects elements from two source operands based on the specified condition to generate the destination operand. Both source operands can be a LocalTensor or a scalar.
+Selects elements from two source operands according to the specified condition to generate the destination operand. Both source operands can be a LocalTensor or a scalar.
 
 ![](../../../../figures/formulaimage_0000002425808613.png)
 
 ## Prototype
 
-```
+```cpp
 template <typename T, typename U, typename S, typename V>
 __aicore__ inline void Where(const LocalTensor<T>& dst, const U& src0, const S& src1, const LocalTensor<V>& condition, const uint32_t count)
 ```
@@ -64,12 +64,12 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<half> dst, src0, src1;
 AscendC::LocalTensor<bool> condition;
 uint32_t count = 512; // Number of elements involved in the computation.
@@ -78,7 +78,7 @@ AscendC::Where(dst, src0, src1, condition, count);
 
 The result is as follows:
 
-```
+```text
 Input data (src0):
 [1, 2, 3, ... 511, 512]
 Input data (src1):

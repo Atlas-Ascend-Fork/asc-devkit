@@ -1,10 +1,9 @@
 # Fma APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:09:52.777Z pushedAt=2026-11-18T08:54:29.402Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:08:57.140Z pushedAt=2026-12-28T11:34:27.124Z nl=2 -->
 
--   **[Fma](Fma.md)**
+- **[Fma](Fma.md)**
 
--   **[GetFmaMaxMinTmpSize](GetFmaMaxMinTmpSize.md)**
+- **[GetFmaMaxMinTmpSize](GetFmaMaxMinTmpSize.md)**
 
--   **[GetFmaTmpBufferFactorSize](GetFmaTmpBufferFactorSize.md)**
-
+- **[GetFmaTmpBufferFactorSize](GetFmaTmpBufferFactorSize.md)**

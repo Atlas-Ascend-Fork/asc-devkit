@@ -8,7 +8,7 @@ Constructs an object of KernelRunContextHolder, from which an object of the Tili
 
 ## Prototype<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 std::shared_ptr<KernelRunContextHolder> BuildTilingContext()
 ```
 
@@ -26,7 +26,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 auto tilingContextHolder = context_ascendc::ContextBuilder()
   .SetOpNameType(...,...)
   .NodeIoNum(...)
@@ -37,4 +37,3 @@ auto tilingContextHolder = context_ascendc::ContextBuilder()
   .BuildTilingContext(...);
 gert::TilingContext *tilingContext = tilingContextHolder->GetContext<gert::TilingContext>();
 ```
-

@@ -1,6 +1,6 @@
 # SetAippFunctions<a name="ZH-CN_TOPIC_0000001913015092"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T04:07:24.242Z pushedAt=2026-11-18T01:25:06.757Z nl=2 -->
+<!-- md-trans-meta sourceCommit=908043385fc26b2c7c8cfc625a0ccd965c7b3ad2 translatedAt=2026-12-09T04:30:33.645Z pushedAt=2026-12-28T11:34:27.278Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -32,35 +32,35 @@
 Sets parameters related to image pre-processing (AIPP, AI Core pre-process). It is used together with the [LoadImageToLocal](LoadImageToLocal.md) API. After configuration, calling the [LoadImageToLocal](LoadImageToLocal.md) API completes image pre-processing during data transfer, including data padding, channel swap, single-row read, data type conversion, channel padding, and color space conversion. When calling the **SetAippFunctions** API, you need to pass in the matrix with the source image in Global Memory and the image format of the source image.
 
 - **Padding:** Pads the image in the HW direction. The following modes are supported:
-    - Mode 0: Constant padding mode. Each position in the padding area is filled with a constant, and the constant for each channel can be configured. In this mode, only left and right padding is supported, and top and bottom padding is not supported.
+  - Mode 0: Constant padding mode. Each position in the padding area is filled with a constant, and the constant for each channel can be configured. In this mode, only left and right padding is supported, and top and bottom padding is not supported.
 
-        **Figure 1** Constant padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)<a name="fig56681157121916"></a>
+      **Figure 1** Constant padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)<a name="fig56681157121916"></a>
 
-        ![](../../../../figures/constant_padding_mode.png "Constant padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)")
+      ![](../../../../figures/constant_padding_mode.png "Constant padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)")
 
-    - Mode 1: Row-column padding mode. Each position in the padding area is filled with the data of the nearest source image position in the row/column.
+  - Mode 1: Row-column padding mode. Each position in the padding area is filled with the data of the nearest source image position in the row/column.
 
-        **Figure 2** Row-column padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)<a name="fig4239143712713"></a>
+      **Figure 2** Row-column padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)<a name="fig4239143712713"></a>
 
-        ![](../../../../figures/row_col_padding_mode.png "Row-column padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)")
+      ![](../../../../figures/row_col_padding_mode.png "Row-column padding mode (the green area in the middle of the image represents the original data, and the rest is padding data)")
 
-    - Mode 2: Block padding mode. Based on the padding width and height, copies data blocks from the source image to fill the padding area.
+  - Mode 2: Block padding mode. Based on the padding width and height, copies data blocks from the source image to fill the padding area.
 
-        **Figure 3** Block padding mode (the green area in the middle of the image indicates the original data, and the rest is padding data)<a name="fig38821202817"></a>
+      **Figure 3** Block padding mode (the green area in the middle of the image indicates the original data, and the rest is padding data)<a name="fig38821202817"></a>
 
-        ![](../../../../figures/block_padding_mode.png "Block padding mode (the green area in the middle of the image indicates the original data - the rest is padding data)")
+      ![](../../../../figures/block_padding_mode.png "Block padding mode (the green area in the middle of the image indicates the original data - the rest is padding data)")
 
-    - Mode 3: Mirror block padding mode. Based on the padding width and height, the mirror of the data block is copied from the source image to fill the padding area.
+  - Mode 3: Mirror block padding mode. Based on the padding width and height, the mirror of the data block is copied from the source image to fill the padding area.
 
-        **Figure 4** Mirror block padding mode (the green area in the middle of the image indicates the original data, and the rest is padding data)<a name="fig14371141920261"></a>
+      **Figure 4** Mirror block padding mode (the green area in the middle of the image indicates the original data, and the rest is padding data)<a name="fig14371141920261"></a>
 
-        ![](../../../../figures/mirror_block_padding_mode.png "Mirror block padding mode (the green area in the middle of the image indicates the original data - the rest is padding data)")
+      ![](../../../../figures/mirror_block_padding_mode.png "Mirror block padding mode (the green area in the middle of the image indicates the original data - the rest is padding data)")
 
 - **Channel Swap:** Swaps the image channels.
 
-    - For the RGB888 format, swapping the R and B channels is supported.
-    - For the YUV420SP format, swapping the U and V channels is supported.
-    - For the XRGB8888 format, shifting the X channel backward (XRGB→RGBX) and swapping the R and B channels are supported.
+  - For the RGB888 format, swapping the R and B channels is supported.
+  - For the YUV420SP format, swapping the U and V channels is supported.
+  - For the XRGB8888 format, shifting the X channel backward (XRGB→RGBX) and swapping the R and B channels are supported.
 
 - **Single-Row Read:** Reads only one row from the source image.
 
@@ -82,9 +82,9 @@ Sets parameters related to image pre-processing (AIPP, AI Core pre-process). It 
 
 - **Channel Padding:** Pads in the channel direction of the image. The default is mode 0.
 
-    - Mode 0: Pads the channel to 32 bytes. That is, when the output data type is uint8\_t/int8\_t, it pads to 32 channels; when the output data type is fp16, it pads to 16 channels.
+  - Mode 0: Pads the channel to 32 bytes. That is, when the output data type is uint8\_t/int8\_t, it pads to 32 channels; when the output data type is fp16, it pads to 16 channels.
 
-    - Mode 1: Pads the channel to 4 channels.
+  - Mode 1: Pads the channel to 4 channels.
 
 - **Color Space Conversion:** Converts RGB format to YUV format, or YUV format to RGB format.
 
@@ -157,16 +157,33 @@ Sets parameters related to image pre-processing (AIPP, AI Core pre-process). It 
 | dtcMeanCh0 | Input | Mean value in the calculation formula, channel0, of the uint8_t data type. Default value: 0. |
 | dtcMeanCh1 | Input | Mean value in the calculation formula, channel1, of the uint8_t data type. Default value: 0. |
 | dtcMeanCh2 | Input | Mean value in the calculation formula, channel2, of the uint8_t data type. Default value: 0. |
-| dtcMinCh0 | Input | Min value in the calculation formula, channel0, of the half data type. Default value: 0.<br>Atlas 200I/500 A2 inference products do not support configuring this parameter. |
-| dtcMinCh1 | Input | Min value in the calculation formula, channel1, of the half data type. Default value: 0.<br>Atlas 200I/500 A2 inference products do not support configuring this parameter. |
-| dtcMinCh2 | Input | Min value in the calculation formula, channel2, of the half data type. Default value: 0.<br>Atlas 200I/500 A2 inference products do not support configuring this parameter. |
+| dtcMinCh0 | Input | min value in the calculation formula, channel0, data type is half, default value is 0. <!-- npu="310b" id15 --><br>Atlas 200I/500 A2 inference product does not support configuring this parameter. <!-- end id15 --> |
+| dtcMinCh1 | Input | min value in the calculation formula, channel1, data type is half, default value is 0. <!-- npu="310b" id16 --><br>Atlas 200I/500 A2 inference product does not support configuring this parameter. <!-- end id16 --> |
+| dtcMinCh2 | Input | min value in the calculation formula, channel2, data type is half, default value is 0. <!-- npu="310b" id17 --><br>Atlas 200I/500 A2 inference product does not support configuring this parameter. <!-- end id17 --> |
 | dtcVarCh0 | Input | Var value in the calculation formula, channel0, of the half data type. Default value: 1.0. |
 | dtcVarCh1 | Input | Var value in the calculation formula, channel1, of the half data type. Default value: 1.0. |
 | dtcVarCh2 | Input | Var value in the calculation formula, channel2, of the half data type. Default value: 1.0. |
 | dtcRoundMode | Input | Controls the mode of data type conversion performed by dtc, of the uint32_t data type. Default value: 0.<br>0: Rounds to the nearest integer (C round).<br>1: Rounds to the nearest even number (C rint). |
 
-> [!NOTE]
-> The dtcRoundMode parameter can be configured only on Atlas 200I/500 A2 inference products.
+<!-- npu="950,A3,910b,310b,310p" id9 -->
+> [!NOTE] Note
+> The support status of the dtcRoundMode parameter is as follows:
+> <!-- npu="950" id10 -->
+> - Ascend 950PR&950DT products: Not supported
+> <!-- end id10 -->
+> <!-- npu="A3" id11 -->
+> - Atlas A3 products: Not supported
+> <!-- end id11 -->
+> <!-- npu="910b" id12 -->
+> - Atlas A2 products: Not supported
+> <!-- end id12 -->
+> <!-- npu="310b" id13 -->
+> - Atlas 200I/500 A2 inference products: Supported
+> <!-- end id13 -->
+> <!-- npu="310p" id14 -->
+> - Atlas inference products AI Core: Not supported
+> <!-- end id14 -->
+<!-- end id9 -->
 
 **Table 7** Parameter description of the AippChannelPaddingParams structure<a name="table163681812917"></a>
 
@@ -180,15 +197,15 @@ Sets parameters related to image pre-processing (AIPP, AI Core pre-process). It 
 | Parameter | Input/Output | Meaning |
 | --- | --- | --- |
 | isEnableCsc | Input | Whether to enable color space conversion. Default value: false. |
-| cscMatrixR0C0 | Input | Color space conversion matrix cscMatrix[0][0]. |
-| cscMatrixR0C1 | Input | Color space conversion matrix cscMatrix[0][1]. |
-| cscMatrixR0C2 | Input | Color space conversion matrix cscMatrix[0][2]. |
-| cscMatrixR1C0 | Input | Color space conversion matrix cscMatrix[1][0]. |
-| cscMatrixR1C1 | Input | Color space conversion matrix cscMatrix[1][1]. |
-| cscMatrixR1C2 | Input | Color space conversion matrix cscMatrix[1][2]. |
-| cscMatrixR2C0 | Input | Color space conversion matrix cscMatrix[2][0]. |
-| cscMatrixR2C1 | Input | Color space conversion matrix cscMatrix[2][1]. |
-| cscMatrixR2C2 | Input | Color space conversion matrix cscMatrix[2][2]. |
+| cscMatrixR0C0 | Input | Color space conversion matrix cscMatrix\[0\]\[0\]. |
+| cscMatrixR0C1 | Input | Color space conversion matrix cscMatrix\[0\]\[1\]. |
+| cscMatrixR0C2 | Input | Color space conversion matrix cscMatrix\[0\]\[2\]. |
+| cscMatrixR1C0 | Input | Color space conversion matrix cscMatrix\[1\]\[0\]. |
+| cscMatrixR1C1 | Input | Color space conversion matrix cscMatrix\[1\]\[1\]. |
+| cscMatrixR1C2 | Input | Color space conversion matrix cscMatrix\[1\]\[2\]. |
+| cscMatrixR2C0 | Input | Color space conversion matrix cscMatrix\[2\]\[0\]. |
+| cscMatrixR2C1 | Input | Color space conversion matrix cscMatrix\[2\]\[1\]. |
+| cscMatrixR2C2 | Input | Color space conversion matrix cscMatrix\[2\]\[2\]. |
 | cscBiasIn0 | Input | RGB-to-YUV bias cscBiasIn[0]. Invalid for YUV-to-RGB conversion. |
 | cscBiasIn1 | Input | RGB-to-YUV bias cscBiasIn[1]. Invalid for YUV-to-RGB conversion. |
 | cscBiasIn2 | Input | RGB-to-YUV bias cscBiasIn[2]. Invalid for YUV-to-RGB conversion. |
@@ -217,7 +234,7 @@ None
 
 <!-- npu="310p" id8 -->
 
-## Example<a name="section6461234123118"></a>
+## Examples<a name="section6461234123118"></a>
 
 **SetAippFunctions** must be used together with the [LoadImageToLocal](LoadImageToLocal.md) API. For a complete example (including the data transfer process), see [Example of LoadImageToLocal](LoadImageToLocal.md#section22811728184217).
 <!-- end id8 -->

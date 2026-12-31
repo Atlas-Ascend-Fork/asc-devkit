@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=1398d4baddf82d4b412922bb4a32a05abf2ada8a translatedAt=2026-11-16T09:14:51.031Z pushedAt=2026-11-18T08:15:34.158Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:36:50.913Z pushedAt=2026-12-29T08:12:46.066Z nl=2 -->
 
 ## Atomic Operation Overview
 
@@ -16,7 +16,7 @@ The inline atomic operation interface for data movement is used to enable atomic
 
 The scalar atomic operation interface is used to perform an atomic read-modify-write operation on a single element at a specified address in Global Memory (GM): it reads the old value `old_value` at that address, computes a new value according to the interface semantics and writes it back to that address, and returns `old_value` at the same time. The entire process is guaranteed by hardware to be an atomic operation, and no other atomic update can be inserted into it. Therefore, when multiple AI Cores or multiple instructions within the same AI Core concurrently access the same GM address, they do not overwrite each other, and the final result meets expectations. For a comparison of the effects with and without atomic operations, see [Scalar Atomic Accumulation Effect Diagram](#scalar_atomic_operation_diagram).
 
-Scalar atomic operations are suitable for scenarios where multiple cores need to update the same GM address, such as multiple cores accumulating the same statistic in parallel, maintaining a counter shared by multiple cores, and comparing and updating a state at a specified address.
+Scalar atomic operations are suitable for scenarios where multiple cores need to update the same GM address, such as accumulating the same statistic in parallel across multiple cores, maintaining a counter shared by multiple cores, and comparing and updating the state at a specified address.
 
 The differences between scalar atomic operations and inline atomic operations for data movement are as follows:
 
@@ -37,7 +37,7 @@ For the deterministic computation and synchronization solution of atomic operati
 
 **Table 1** Data movement inline atomic operation interfaces<a id="datamove_atomic_operation_interface"></a>
 
-| API | Interface Description | Finest-grained Common Header File |
+| API | Description | Finest-grained Common Header File |
 | --- | --- | --- |
 | [asc_set_atomic_add](datamove_atomic/asc_set_atomic_add.md) | Enables atomic accumulation for subsequent data movement whose destination address is GM. Atomic accumulation process: sums the content to be copied and the existing content on GM, and then writes the sum result to GM. | `c_api/atomic/datamove_atomic.h` |
 | [asc_set_atomic_max](datamove_atomic/asc_set_atomic_max.md) | Sets whether atomic comparison is performed on the data subsequently moved to GM: compares the content to be copied with the existing content on GM, and then writes the maximum value to GM. | `c_api/atomic/datamove_atomic.h` |
@@ -50,7 +50,7 @@ The scalar atomic operation interfaces are shown in Table 2, and the data types 
 
 **Table 2** Scalar atomic operation interfaces
 
-| API | Interface Description | Calculation Formula | Finest-grained Common Header File |
+| API | Description | Calculation Formula | Finest-grained Common Header File |
 | --- | --- | --- | --- |
 | [asc_atomic_add](scalar_atomic/asc_atomic_add.md) | Atomic add: sums the old value at the GM address pointed to by `address` and the input scalar value `val`, and writes the result back to that address. | $new\_value = old\_value + val$ | `c_api/atomic/scalar_atomic.h` |
 | [asc_atomic_sub](scalar_atomic/asc_atomic_sub.md) | Atomic subtract: subtracts the input scalar value `val` from the old value at the GM address pointed to by `address`, and writes the result back to that address. | $new\_value = old\_value - val$ | `c_api/atomic/scalar_atomic.h` |

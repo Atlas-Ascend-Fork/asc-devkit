@@ -1,6 +1,6 @@
 # \_\_float22half2\_ro\_sat
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T12:21:47.509Z pushedAt=2026-10-27T02:14:53.937Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:25:30.087Z pushedAt=2026-12-28T11:35:01.133Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,13 +61,13 @@ In saturation mode, returns half2 type data converted from the two input compone
 
 ## Constraints
 
-Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Controlling Saturation Behavior](../../data_type_conversion/overview.md#section1194916101549).
+Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For details about the setting method, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 In SIMT programming scenarios, the saturation mode of this API does not take effect because the CTRL register cannot be set.
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

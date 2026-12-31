@@ -8,7 +8,7 @@ Obtains the calculated **singleCoreM**/**singleCoreN**/**singleCoreK**.
 
 ## Prototype
 
-```
+```cpp
 int32_t GetSingleShape(int32_t& shapeM, int32_t& shapeN, int32_t& shapeK)
 ```
 
@@ -32,7 +32,7 @@ Call this API using the created **Tiling** object, and it must be called after t
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 tiling.SetDim(1);

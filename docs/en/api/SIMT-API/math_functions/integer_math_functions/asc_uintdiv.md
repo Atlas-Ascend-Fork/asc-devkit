@@ -1,6 +1,6 @@
 # asc_uintdiv
 
-<!-- md-trans-meta sourceCommit=5a612c9c4dbf0f1c9dfd3ccb3b7c6edb3aaab4e0 translatedAt=2026-10-26T14:42:32.938Z pushedAt=2026-10-27T02:14:54.312Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:52:32.841Z pushedAt=2026-12-28T11:35:01.169Z nl=2 -->
 
 ## Applicable Products
 
@@ -42,8 +42,9 @@ The integer fast division algorithm can be used for performance optimization and
 > [!NOTE] Note
 >
 > Usage of the integer fast division algorithm:
-> 1. In the scalar computation logic, call the [asc_get_uintdiv_magic_and_shift](asc_get_uintdiv_magic_and_shift.md) API to compute the `magic` and `shift` values of the divisor.
-> 2. In the SIMT VF computation logic, call the `asc_uintdiv` API to perform the division operation for the specified dividend.
+>
+> 1. In scalar calculation logic, call the [asc_get_uintdiv_magic_and_shift](asc_get_uintdiv_magic_and_shift.md) API to calculate the `magic` and `shift` values of the divisor.
+> 2. In SIMT VF calculation logic, call the `asc_uintdiv` API to complete the division of the specified dividend.
 
 ## Prototype
 
@@ -83,7 +84,7 @@ Returns the quotient obtained by dividing `dividend` by the divisor correspondin
 
 For the complete sample, see [SIMD and SIMT Hybrid Programming for Fast Division Operator Sample](../../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_integer_fast_div/README.md).
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_simt.h"

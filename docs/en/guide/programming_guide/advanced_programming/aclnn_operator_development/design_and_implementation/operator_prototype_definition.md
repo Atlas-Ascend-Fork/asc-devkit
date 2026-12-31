@@ -1,8 +1,8 @@
 # Operator Prototype Definition
 
-<!-- md-trans-meta sourceCommit=693fbd4c936677f1c45b391eccc6b9b290f0c189 translatedAt=2026-11-09T10:47:56.215Z pushedAt=2026-11-19T06:32:19.868Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f0e647a45ae881d1c4dae5824a00287aae61cfb7 translatedAt=2026-12-07T04:59:08.554Z pushedAt=2026-12-28T11:32:46.862Z nl=2 -->
 
-This document covers basic content and describes how to use the operator prototype definition to describe the interfaces exposed by an operator and the supported scope. Building on the conclusions of [Operator Function Design](./operator_function_design.md), this document explains how to implement the input/output, attributes, dtype/format, and Tiling function associations from the function design as `OpDef` code, and introduces the output shape and dtype inference configuration in graph mode.
+This document covers basic content and describes how to use the operator prototype definition to describe the APIs exposed by an operator and the supported scope. Building on the conclusions of [Operator Function Design](./operator_function_design.md), this document explains how to implement the input/output, attributes, dtype/format, and Tiling function associations from the function design as `OpDef` code, and introduces the output shape and dtype inference configuration in graph mode.
 
 ## Where to Place the Prototype Definition
 
@@ -17,7 +17,7 @@ This file contains the following three types of content:
 | Content | Description |
 |---|---|
 | `TilingFunc` | Host-side tiling function, which computes the kernel function launch and tiling parameters |
-| `InferShape`, `InferDataType` | Output shape and dtype inference functions in graph mode, written only when graph mode needs to be supported |
+| `InferShape`, `InferDataType`, `InferSymbol` | Output shape, dtype, and symbolic derivation functions in graph mode, written only when graph mode needs to be supported |
 | `class AddCustom : public OpDef` | Operator prototype definition, which describes the input/output, attributes, and tiling association |
 
 This document focuses on the prototype definition content in `class AddCustom : public OpDef`, explains its connection with the tiling function, and supplements the method of associating inference functions in graph mode.
@@ -52,7 +52,7 @@ There are two key points here:
 
 ## Defining Inputs and Outputs
 
-The input/output definitions come from the conclusions of the functional design phase. AddCustom has two inputs `x` and `y` and one output `z`. The three tensors together express the computation semantics of `z = x + y`, so they are all declared as `REQUIRED`. The basic sample has no attributes, so the input/output declarations are the first interface content to be implemented in the prototype definition.
+The input/output definitions come from the conclusions of the functional design phase. AddCustom has two inputs `x` and `y` and one output `z`. The three tensors together express the computation semantics of `z = x + y`, so they are all declared as `REQUIRED`. The basic sample has no attributes, so the input/output declarations are the first API content to be implemented in the prototype definition.
 
 ```cpp
 this->Input("x")
@@ -155,18 +155,19 @@ After an attribute is declared in the prototype, the host-side tiling function c
 
 ## Registering Output Shape and dtype Inference Functions in Graph Mode
 
-`DataType` and `Format` are used to declare the dtype and format supported by the input/output, and are not output inference functions in graph mode. When an operator is invoked only through the aclnn single-operator API, there is no need to register output shape and dtype inference functions. If the operator also needs to support graph mode, you can register the output shape and dtype inference functions through `SetInferShape` and `SetInferDataType`. The output `z` of AddCustom has the same shape and dtype as the input `x`, and the registration is as follows:
+`DataType` and `Format` are used to declare the dtype and format supported by the input and output, and are not output derivation functions in graph mode. When an operator is invoked only through the aclnn single-operator API, there is no need to register output shape and dtype derivation functions. If the operator also needs to support graph mode, the output shape and dtype derivation functions can be registered through `SetInferShape` and `SetInferDataType`; if the symbolic shape or symbolic value of the output needs to be derived during the graph compilation phase, the symbolic derivation function can be registered through `SetInferSymbol`. The output `z` of AddCustom has the same shape and dtype as the input `x`, and the registration is as follows:
 
 ```cpp
 this->SetInferShape(ge::InferShape)
-    .SetInferDataType(ge::InferDataType);
+    .SetInferDataType(ge::InferDataType)
+    .SetInferSymbol(ge::InferSymbol);
 ```
 
-[SetInferShape](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferShape.md) is used to register the output shape inference function, and [SetInferDataType](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferDataType.md) is used to register the output dtype inference function. After registration, the framework calls the corresponding function when it needs to infer the output shape or dtype in graph mode.
+[SetInferShape](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferShape.md) is used to register the output shape derivation function, [SetInferDataType](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferDataType.md) is used to register the output dtype derivation function, and [SetInferSymbol](../../../../../api/Utils-API/prototype_register_management/OpDef/SetInferSymbol.md) is used to register the output symbolic derivation function. After registration, the framework calls the corresponding function when it needs to derive the output shape, dtype, or symbolic information in graph mode. `SetInferSymbol` and `SetInferShape` can be registered at the same time without affecting each other.
 
 If the output shape can be expressed through `Follow`, use `Follow` first, and there is no need to register `SetInferShape`. For example, when the output `z` of AddCustom has the same shape as the input `x`, you can specify the shape following relationship through `Follow("x", FollowType::SHAPE)` in the output definition.
 
-This document only describes how to associate inference functions in the prototype definition. How the inference function internally reads the input shape, sets the output shape, reads the input dtype, and sets the output dtype belongs to the graph mode development and Host-side implementation details. For details, see [Operator Graph Development](../../operator_graph_development/basic_development_flow.md).
+This document only describes how to associate derivation functions in the prototype definition. How the derivation function internally reads the input shape, sets the output shape, reads the input dtype, sets the output dtype, and implements symbolic derivation belongs to the graph mode development and Host-side implementation details. For details, see [Operator Graph Development](../../operator_graph_development/basic_development_flow.md).
 
 ## Implementing Tiling on the Host Side
 
@@ -199,11 +200,11 @@ For details about how to write the callback, its constraints, and its boundary w
 
 ## Configuring Differentiated Configuration for a Specified AI Processor
 
-`AddConfig` sets differentiated compilation configuration for a specified AI processor.
+[`AddConfig`](../../../../../api/Utils-API/prototype_register_management/OpAICoreDef/AddConfig.md) sets differentiated compilation configurations for the specified AI processor.
 
 ### Registering Differentiated Configuration Using OpAICoreConfig
 
-When the input/output prototype or other compilation configuration of a specific AI processor differs from the general configuration, create `OpAICoreConfig` in the operator prototype constructor and register it through `AddConfig("ascendxxx", config)`. For the rules of filling in "ascendxxx", refer to the `ASCEND_COMPUTE_UNIT` field in the compilation configuration file `CMakePresets.json` under the operator project directory. The value of this field is automatically generated when the project is created using msOpGen.
+When the input/output prototypes or other compilation configurations of an AI processor differ from the general configuration, create an `OpAICoreConfig` in the operator prototype constructor and register it by calling `AddConfig("ascendxxx", config)`. For "ascendxxx", fill in the [build target identifier](../aclnn_quick_start.md#target-configuration); you can refer to the soc_series in the [product form description](https://www.hiascend.com/document/detail/en/AscendFAQ/ProduTech/productform/hardwaredesc_0001.html). When configuring multiple targets, call `AddConfig` separately for each target.
 
 Input/output not configured in `OpAICoreConfig` inherits the definitions in `OpDef`; reconfigured input/output with the same name overrides the general definition. The following example adds `DT_BF16` support for a specified AI processor:
 

@@ -8,7 +8,7 @@ Constructs a KernelRunContext and returns a smart pointer to [KernelRunContextHo
 
 ## Prototype<a name="zh-cn_topic_0000001867409733_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 std::shared_ptr<KernelRunContextHolder> BuildKernelRunContext()
 ```
 
@@ -26,8 +26,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001867409733_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 auto kernelContextHolder = context_ascendc::ContextBuilder().Inputs().Outputs().BuildKernelRunContext();
 gert::KernelContext* tilingParseContext = kernelContextHolder->GetContext<gert::KernelContext>();
 ```
-

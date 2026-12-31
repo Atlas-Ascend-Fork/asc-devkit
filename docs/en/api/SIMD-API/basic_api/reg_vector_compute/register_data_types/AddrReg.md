@@ -1,6 +1,6 @@
 # AddrReg<a name="ZH-CN_TOPIC_0000002081579973"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:39:20.537Z pushedAt=2026-11-18T01:25:30.948Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:17:53.727Z pushedAt=2026-12-28T11:34:27.449Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/AddrReg_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -123,9 +111,9 @@ __simd_callee__ inline AddrReg CreateAddrReg(uint16_t index0, uint32_t stride0, 
 
 - **AddrReg** is an address offset register and is supported only by some data movement instructions. Select it based on the prototype of the Reg data movement API function. In addition to setting the address offset through **AddrReg**, you can accumulate the address manually or auto-increment the address through the **PostUpdate** mode. For complete features, see the key features of continuous aligned move-in. When moving data through the **AddrReg** address offset, the address alignment constraints of the corresponding data movement instruction must be met.
 - The maximum number of **AddrReg** registers is 8.
-- Due to the hardware loop (HardwareLoop) limitation, **AddrReg** supports at most 4 loop axes.
+- Due to the hardware loop ([HardwareLoop](../key_features/key_features.md#hardware-loop)) limitation, **AddrReg** supports a maximum of four layer loop axes.
 
-## Example<a name="section633mcpsimp"></a>
+## Examples<a name="section633mcpsimp"></a>
 
 ```cpp
 __simd_vf__ inline void CreateAddrRegVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint16_t oneRepeatSize, uint16_t repeatTimes)

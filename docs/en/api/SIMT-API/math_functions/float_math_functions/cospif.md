@@ -50,6 +50,7 @@ inline float cospif(float x)
 ## Return Value
 
 Returns cosine of the input data multiplied by π.
+
 - When the input x is a finite value and Abs\(x\)\>=2^24, 1.0 is returned directly.
 - When the input x is an integer and |Abs\(x\)\<2^24, 1.0 is returned if x is even, and -1.0 is returned if x is odd.
 - When the input x = n + 0.5, the return value is 0.0.
@@ -100,7 +101,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.7071068, -0.7071068, -0.7071066, 0.707107
 ```

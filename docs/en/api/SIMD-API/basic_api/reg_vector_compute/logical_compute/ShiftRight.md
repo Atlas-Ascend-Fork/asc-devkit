@@ -1,6 +1,6 @@
 # ShiftRight<a name="ZH-CN_TOPIC_0000001975252378"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T03:06:15.567Z pushedAt=2026-11-18T01:25:30.893Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:02:45.259Z pushedAt=2026-12-28T11:34:27.430Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -60,16 +60,16 @@ __simd_callee__ inline void ShiftRight(S& dstReg, S& srcReg0, V& srcReg1, MaskRe
 | T | Data type of the source operand. |
 | U | Data type of the right shift parameter. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| S | `RegTensor` type of the destination operand and source operands, for example, `RegTensor<uint32_t>`. It is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand and source operand, for example, `RegTensor<uint32_t>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
 | V | `RegTensor` type of the right shift parameter, for example, `RegTensor<int32_t>`. It is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type of the source operand must be consistent with the destination operand. |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>Setting it to a negative number is not supported, and the behavior is undefined for negative numbers. |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor.<br>The data type of the source operand must be consistent with that of the destination operand. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor.<br>Does not support setting to a negative number; behavior for negative numbers is undefined. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -97,7 +97,7 @@ None
 - For arithmetic shift (signed data type), if srcReg0 is less than 0 and the shift amount is greater than the data type bit width, the output is -1; if srcReg0 is greater than 0 and the shift amount is greater than the data type bit width, the output is 0.
 - srcReg1 does not support being set to a negative number. The behavior for negative numbers is undefined.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T, typename U>

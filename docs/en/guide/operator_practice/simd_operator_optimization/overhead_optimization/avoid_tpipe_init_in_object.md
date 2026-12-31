@@ -12,7 +12,7 @@
 
 In the code, the TPipe object is created and initialized inside the **KernelExample** class, which affects the scalar folding optimization of the compiler and causes unnecessary scalar increase on the NPU side.
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      __aicore__ inline KernelExample() {}
@@ -43,7 +43,7 @@ template <typename ComputeT> class KernelExample {
 
 Change to creating the TPipe object in the kernel entry function, and store the TPipe pointer in the **KernelExample** class for use.
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      __aicore__ inline KernelExample() {}

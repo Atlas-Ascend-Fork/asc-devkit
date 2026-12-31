@@ -1,10 +1,9 @@
 # Sinh APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:19:28.818Z pushedAt=2026-11-18T08:54:29.675Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:27:13.980Z pushedAt=2026-12-28T11:34:27.166Z nl=2 -->
 
--   **[Sinh](Sinh.md)**
+- **[Sinh](Sinh.md)**
 
--   **[GetSinhMaxMinTmpSize](GetSinhMaxMinTmpSize.md)**
+- **[GetSinhMaxMinTmpSize](GetSinhMaxMinTmpSize.md)**
 
--   **[GetSinhTmpBufferFactorSize](GetSinhTmpBufferFactorSize.md)**
-
+- **[GetSinhTmpBufferFactorSize](GetSinhTmpBufferFactorSize.md)**

@@ -6,18 +6,18 @@
 
 LayerNormGrad Tiling provides the following functions:
 
--   Obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side:
+- Obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side:
 
     The LayerNormGrad API computation on the kernel side requires you to reserve/allocate temporary space. The **GetLayerNormGradMaxMinTmpSize** API obtains the maximum and minimum temporary space sizes to reserve/allocate on the host side. Based on this range, you can select an appropriate space size and pass it to the kernel side as a Tiling parameter.
 
-    -   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
-    -   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+  - To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+  - Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
--   Obtain the Tiling parameters required by the LayerNormGrad kernel-side API through **GetLayerNormGradNDTilingInfo**. You need to pass the input shape, the remaining space size available for the LayerNormGrad API computation, and the data type used for computation.
+- Obtain the Tiling parameters required by the LayerNormGrad kernel-side API through **GetLayerNormGradNDTilingInfo**. You need to pass the input shape, the remaining space size available for the LayerNormGrad API computation, and the data type used for computation.
 
     The LayerNormGrad Tiling structure is defined as follows. You do not need to pay attention to the details of this Tiling structure. You only need to pass it to the kernel side and then to the LayerNormGrad high-level API for direct use.
 
-    ```
+    ```cpp
     struct LayerNormGradTiling {
         uint32_t stackBufferSize = 0;
         uint32_t bLength = 0;
@@ -54,15 +54,15 @@ LayerNormGrad Tiling provides the following functions:
 
 ## Prototype
 
-```
+```cpp
 void GetLayerNormGradMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void GetLayerNormGradNDTilingInfo(const AscendC::TensorShape srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormGradTiling& tiling)
 ```
 
-```
+```cpp
 void GetLayerNormGradNDTilingInfo(const AscendC::TensorShape srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::LayerNormGradTiling& tiling)
 ```
 
@@ -100,9 +100,9 @@ None
 
 The following example describes how the host side obtains Tiling parameters when using the LayerNormGrad high-level API and how these parameters are used on the kernel side. In this example, the shape of the input tensor is \[2, 16, 64\], and the input data type is half.
 
-1.  Add the LayerNormGradTiling struct parameter to the TilingData struct as a field of the TilingData struct.
+1. Add the LayerNormGradTiling struct parameter to the TilingData struct as a field of the TilingData struct.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // Register a Tiling class, using the Tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // Add a Tiling field: total computation data size.
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // Add a Tiling field: number of computation data blocks on each core.
@@ -112,9 +112,9 @@ The following example describes how the host side obtains Tiling parameters when
     END_TILING_DATA_DEF;
     ```
 
-2.  In the tiling implementation function, first call the GetLayerNormGradMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the LayerNormGrad API to complete computation. Set an appropriate space size within this range based on the actual memory usage. Then call the GetLayerNormGradNDTilingInfo API to obtain the Tiling parameters required by the LayerNormGradBeta kernel-side API based on the input shape, the remaining space available for computation, and other information.
+2. In the tiling implementation function, first call the GetLayerNormGradMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the LayerNormGrad API to complete computation. Set an appropriate space size within this range based on the actual memory usage. Then call the GetLayerNormGradNDTilingInfo API to obtain the Tiling parameters required by the LayerNormGradBeta kernel-side API based on the input shape, the remaining space available for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -145,9 +145,9 @@ The following example describes how the host side obtains Tiling parameters when
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain TilingData, and then pass the LayerNormGradTiling information in TilingData to the LayerNormGrad API for computation. For the complete kernel-side example, see [Examples](LayerNormGrad.md#examples).
+3. On the corresponding kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain TilingData, and then pass the LayerNormGradTiling information in TilingData to the LayerNormGrad API for computation. For the complete kernel-side example, see [Examples](LayerNormGrad.md#examples).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);

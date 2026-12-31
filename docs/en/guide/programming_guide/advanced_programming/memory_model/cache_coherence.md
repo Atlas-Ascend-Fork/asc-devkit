@@ -1,6 +1,6 @@
 # Cache Coherence
 
-<!-- md-trans-meta sourceCommit=5198052c8ffc9face6ccb061a10135d7b3e4c43c translatedAt=2026-11-09T10:54:07.768Z pushedAt=2026-11-19T06:32:19.900Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:40:58.202Z pushedAt=2026-12-29T02:20:27.210Z nl=2 -->
 
 This document describes common cache coherence issues in NPU programming and explains the data consistency among Data Cache (DCache), Instruction Cache (ICache), SIMT DCache, and Global Memory (GM). For the hardware architecture of the chip, see [NPU Architecture Version 2201](../hardware_implementation/architecture_spec/npu_arch_2201.md) and [NPU Architecture Version 3510](../hardware_implementation/architecture_spec/npu_arch_3510.md).
 
@@ -65,7 +65,6 @@ The Cache write policy determines whether a write operation creates a Dirty copy
 - **Write-through**: The write operation updates the Cache copy and simultaneously writes the data out to the next-level storage. The write-through path usually does not leave Dirty copies that need to be cleaned back to the next-level storage later, but whether the write operation has completed still needs to be confirmed through synchronization mechanisms such as DSB. If the read end has already cached a stale copy, Invalid still needs to be executed on the read-end path.
 - **Write-back**: A write operation first updates the Cache copy and marks the Cache Line as Dirty; the next-level storage is not updated until occasions such as DCCI Clean or Cache Line replacement. The write-back path is more likely to cause the problem that "the write end has already executed Store, but GM or Unified Buffer (UB) still holds the old value".
 
-
 ### Differences Between Cache Coherence and Memory Consistency
 
 Cache coherence focuses on whether the values of the same address or the same cache line are consistent across different cache copies. For example, the DCache of a core has already modified `A` to a new value, but GM still holds the old value; or GM has been updated through another path, but the DCache of the current core still retains the old copy. In such cases, the key question is whether the dirty copy needs to be written back, the old copy needs to be invalidated, or the cache needs to be bypassed for access.
@@ -128,6 +127,7 @@ T5        Scalar.DCCI
 The expected result is: GM Cache Line = [A=1, B=2, ...]
 
 However, because each core has its own cached data, and each core modifies different fields of the same Cache Line on its own old cached copy, the actual possible results are:
+
 - Case 1: Core 0 writes back first, then Core 1 writes back, and the final GM Cache Line = [A=0, B=2, ...]
 - Case 2: Core 1 writes back first, then Core 0 writes back, and the final GM Cache Line = [A=1, B=0, ...]
 
@@ -275,6 +275,7 @@ T2        Scalar.LOAD A -> 0
 ```
 
 To avoid the preceding problems, Atomic access usually needs to handle cache coherence issues. The correct processing flow should be:
+
 - Case 1: When a normal Scalar write comes first and Atomic comes later, write the DCache back to GM first, and then execute the Atomic operation.
 - Case 2: When Atomic comes first and a normal Scalar read comes later, invalidate the old DCache copy first, and then execute the normal Scalar read.
 
@@ -332,6 +333,7 @@ T4        Scalar.LOAD A -> 1
 This section describes how to maintain DCache coherence caused by Scalar access to GM at the software level. The hardware only maintains cache coherence in scenarios where both the consumer and the producer come from Scalar DCache operations on the same core. It does not proactively maintain coherence among the DCaches of different cores, nor does it proactively handle stale copies or Dirty copies between the Scalar DCache and other GM access paths. Therefore, when the same GM address or the same Cache Line is accessed successively by different access paths, developers need to use DCCI, DSB, pipeline synchronization, and other methods to maintain cache coherence at the software level.
 
 Scalar writes to GM can be divided into two categories:
+
 - cache: Normal Scalar writes modify GM through the DCache, for example, directly writing to a `__gm__` address.
 - no cache: Writes are issued directly to GM without going through the DCache, for example, `WriteGmBypassDCache`.
 
@@ -603,7 +605,6 @@ In actual programming, first determine where the consumer reads from, and then s
 - If the subsequent consumer directly reads UB in Scalar DCache mode, the focus is on the coherence between DCache and UB. Use DCCI to handle the old copy, and establish synchronization from the producer pipeline to the Scalar pipeline before reading.
 - If DCache mode is not enabled when Scalar reads UB, that is, `CTRL[49] = 1'b0`, Scalar reads directly from UB. In this case, you usually only need to handle the execution order between the Scalar pipeline and the Vector/MTE pipeline, and do not need to use DCCI to handle the old DCache copy.
 
-
 ## Atomic Operations and Coherence
 
 Atomic operations are used when multiple execution units, multiple threads, or multiple cores concurrently update the same address, treating a single read-modify-write process as an event that cannot be interrupted by other updates. Atomic operations can prevent updates to the same address from being lost, but they are not equivalent to cache coherence handling, nor are they equivalent to a synchronization barrier. To determine cache coherence under atomic operations, two issues must be examined simultaneously: whether the atomic operation actually updates GM or UB, and whether the same address is also accessed by other paths such as normal DCache<!-- npu="950" id5 -->, SIMT DCache<!-- end id5 -->, or MTE.
@@ -626,7 +627,6 @@ From a coherence perspective, the target of an MTE3 inline atomic is GM, and it 
 - Before enabling the inline atomic, if the GM target address was previously written by a normal Scalar write, ensure that the Dirty data in the Scalar DCache has been written back to GM first. Otherwise, the "existing GM content" read by the atomic operation may not be the initial value expected by the program.
 
 - After the inline atomic completes, if the same GM address is subsequently read by a normal Scalar read, handle the old copy in the read-end DCache and wait for MTE3 to finish writing to GM.
-
 
 ### FixPipe Inline Atomic Operation and DCache Coherence
 

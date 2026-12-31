@@ -1,6 +1,6 @@
 # FormatList<a name="ZH-CN_TOPIC_0000002114052033"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T11:11:22.578Z pushedAt=2026-11-13T08:46:49.438Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a79ea201929c13308471eccbd5b0dbf3dcd54a90 translatedAt=2026-12-09T04:08:17.004Z pushedAt=2026-12-28T11:35:01.201Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001991734609_zh-cn_topic_0000001526275046_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,7 +8,7 @@ Defines the data format of an operator parameter. If the data format supported b
 
 When you use [Format](Format.md) to configure data formats, these data formats correspond one-to-one with the data types and data formats of other inputs and outputs. The following example indicates that when the data format of inputs x and y is FORMAT\_NHWC, the data format of the corresponding output z is also FORMAT\_NHWC, and the data types of x, y, and z are required to be ge::DT\_FLOAT.
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -30,9 +30,9 @@ public:
 };
 ```
 
-If the data format supported by a certain input/output can be combined with the data types and data formats supported by all other inputs/outputs, using the Format API requires the following format, which indicates that when input x is FORMAT\_ND, all combinations of data types and data formats of inputs y and z are supported.
+If the data formats supported for a certain input/output can be used in combination with the data types and data formats supported by all other inputs/outputs, the Format API must be written as follows, which indicates that when input x is FORMAT\_ND, all data type and data format combinations of input y and output z are supported.
 
-```
+```cpp
 class XxxCustom : public OpDef {
 public:
     XxxCustom(const char* name) : OpDef(name)
@@ -54,9 +54,9 @@ public:
 };
 ```
 
-In this case, you can use FormatList to specify the data type without listing it repeatedly. For example:
+In this case, FormatList can be used to specify the data formats without listing them repeatedly, for example:
 
-```
+```cpp
 class XxxCustom : public OpDef {
 public:
     XxxCustom(const char* name) : OpDef(name)
@@ -80,7 +80,7 @@ public:
 
 ## Prototype<a name="zh-cn_topic_0000001991734609_zh-cn_topic_0000001526275046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &FormatList(std::vector<ge::Format> formats)
 ```
 
@@ -111,12 +111,12 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
 ## Constraints<a name="zh-cn_topic_0000001991734609_zh-cn_topic_0000001526275046_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
--   Format and FormatList cannot be set for the same input/output at the same time.
--   This API cannot be used together with [UnknownShapeFormat](UnknownShapeFormat_deprecated.md).
+- Format and FormatList cannot be set for the same input/output at the same time.
+- This API cannot be used together with [UnknownShapeFormat](UnknownShapeFormat_deprecated.md).
 
 ## Examples<a name="zh-cn_topic_0000001991734609_zh-cn_topic_0000001526275046_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -130,4 +130,3 @@ public:
     }
 };
 ```
-

@@ -1,6 +1,6 @@
 # IterateNBatch
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:25:54.994Z pushedAt=2026-11-18T04:53:02.766Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:11:48.912Z pushedAt=2026-12-28T11:34:27.030Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,23 +23,17 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateNBatch_res.md#id1 -->
 
 ## Description
 
-Calling **IterateNBatch** once performs N **IterateBatch** computations, producing N multi-Batch C cubes of size **singleCoreM** \* **singleCoreN**. Before calling this API, set the [isNBatch](MatmulConfig.md#matmulconfig-params) parameter in **MatmulConfig** to true to enable the multi-Batch input and multi-Batch output feature, and call the [SetWorkspace](SetWorkspace.md) API to request temporary space for caching computation results. That is, the results of **IterateNBatch** are output to the Global Memory specified by [SetWorkspace](SetWorkspace.md).
+Calling IterateNBatch once performs N IterateBatch computations and computes N C matrices of singleCoreM \* singleCoreN size for multiple batches. Before calling this API, set the [isNBatch](MatmulConfig.md#matmulconfig-params) parameter in MatmulConfig to true to enable the multi-batch input and multi-batch output function, and call the [SetWorkspace](SetWorkspace.md) API to apply for temporary space for caching the computation result. That is, the result of IterateNBatch is output to the Global Memory specified by [SetWorkspace](SetWorkspace.md).
 
 For the BSNGD, SBNGD, and BNGS1S2 Layout formats, before calling this API, use **SetALayout**/**SetBLayout**/**SetCLayout**/**SetBatchNum** in tiling to set the Layout axis information of A/B/C and the maximum BatchNum. For the Normal data format, use [SetBatchInfoForNormal](../Matmul_Tiling/SetBatchInfoForNormal.md) to set the M/N/K axis information of A/B/C and the BatchNum of the A/B cubes. When instantiating **Matmul**, set the Layout type through **MatmulType**. Currently, three Layout types are supported: BSNGD, SBNGD, and BNGS1S2.
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true, bool waitIterateBatch = false>
 __aicore__ inline void IterateNBatch(const uint32_t batchLoop, uint32_t batchA, uint32_t batchB, bool enSequentialWrite, const uint32_t matrixStrideA = 0, const uint32_t matrixStrideB = 0, const uint32_t matrixStrideC = 0)
 ```
@@ -71,18 +65,18 @@ None
 
 ## Constraints
 
--   The computation within a single BMM follows the previous constraints.
--   For the BSNGD, SBNGD, and BNGS1S2 Layout formats, the total size of the multi-batch data of the input A and B cubes should be smaller than the size of the L1 Buffer.
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
--   When ND-format input is used and the [source cube inner axis](IterateBatch.md#row_width) of the A or B cube within a single BMM is greater than 65535, set **intrinsicsCheck** to **true** in MatmulConfig. After this option is enabled, the API splits a single ND2NZ transfer operation from Global Memory to the L1 Buffer into multiple loop transfers, thereby avoiding the parameter of a single transfer instruction exceeding the limit.
+- The computation within a single BMM follows the previous constraints.
+- For the BSNGD, SBNGD, and BNGS1S2 Layout formats, the total size of the multi-batch data of the input A and B cubes should be smaller than the size of the L1 Buffer.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- When ND-format input is used and the [source cube inner axis](IterateBatch.md#row_width) of the A or B cube within a single BMM is greater than 65535, set **intrinsicsCheck** to **true** in MatmulConfig. After this option is enabled, the API splits a single ND2NZ transfer operation from Global Memory to the L1 Buffer into multiple loop transfers, thereby avoiding the parameter of a single transfer instruction exceeding the limit.
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateNBatch_res.md#id2 -->
 
 ## Examples
 
-Function: Complete the cube multiplication of aGM and bGM, and save the result to cGm. The layout format of the aGM data is BSNGD, the layout format of the bGM data is BSNGD, and the layout format of cGM is BNGS1S2. The left cube computes batchA SD data each time, and the right cube computes batchB SD data each time.
+Example function: performs cube multiplication of aGM and bGM and saves the result to cGm. The layout format of aGM data is BSNGD, the layout format of bGM data is BSNGD, and the layout format of cGM is BNGS1S2. The left cube computes batchA SD data at a time, and the right cube computes batchB SD data at a time.
 
-```
+```cpp
 // Create a Matmul instance.
 AscendC::Matmul<aType, bType, cType, biasType> mm1;
 AscendC::TPipe pipe;

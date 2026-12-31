@@ -1,6 +1,6 @@
 # asc_copy_l12bt (NPU Architecture Version 2201)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:37:52.020Z pushedAt=2026-11-18T08:15:34.261Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:45:05.143Z pushedAt=2026-12-29T08:12:46.088Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Moves data from the L1 Buffer to the BiasTable Buffer. The BiasTable Buffer is used to store the Bias in cube computation.
+Moves data from the L1 Buffer to the BiasTable Buffer. The BiasTable Buffer stores the bias used in cube computation.
 
-For the format of the Bias cube, see [Auxiliary Cube Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md). In [asc_mmad](../../cube_compute/mmad_compute/asc_mmad.md), select Bias as the initial value of the C cube according to the overload for the corresponding architecture.
+For the format of the bias cube, see [Auxiliary Cube Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md). In [asc_mmad](../../cube_compute/mmad_compute/asc_mmad.md), select the bias as the initial value of the C cube based on the overload for the corresponding architecture.
 
 ## Prototype
 
-- First n data movement
+- First-n data movement
 
     ```cpp
     __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ void* src, uint32_t size)
@@ -56,12 +56,12 @@ For the format of the Bias cube, see [Auxiliary Cube Fractal Format Details](../
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand. |
 | src | Input | Start address of the source operand. |
-| size | Input | Size of the data to be moved (in bytes).|
-| conv_control | Input | Whether to enable on-the-fly conversion.|
+| size | Input | Data movement size (in bytes). |
+| conv_control | Input | Whether to enable accompanying conversion. |
 | n_burst | Input | Number of consecutive data blocks to be moved. Value range: [1, 4095]. |
-| len_burst | Input | Length of each consecutive data block to be moved, unit: DataBlock (32 bytes). Value range: [1, 65535]. |
-| source_gap | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the tail of the preceding data block and the head of the following data block).<br>Unit: DataBlock (32 bytes). |
-| dst_gap | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the tail of the preceding data block and the head of the following data block).<br>Unit: DataBlock (32 bytes). |
+| len_burst | Input | Length of each consecutive data block to be moved, in DataBlock (32 bytes). Value range: [1, 65535]. |
+| source_gap | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the tail of the preceding data block and the head of the following data block).<br>In DataBlock (32 bytes). |
+| dst_gap | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the tail of the preceding data block and the head of the following data block).<br>In DataBlock (32 bytes). |
 
 ## Return Value
 
@@ -74,8 +74,8 @@ PIPE_MTE1
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- When using the first n data transfer interfaces, the transferred data size must be 32-byte aligned.
+- For the operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
+- When the first-n data movement API is used, the data movement size must be 32-byte aligned.
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # asc_repeat_reduce_sum_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:41:00.970Z pushedAt=2026-11-18T03:12:16.645Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:13:01.909Z pushedAt=2026-12-28T11:33:30.771Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_repeat_reduce_sum_sync` interface is deprecated. Use the [corresponding non-sync interface](../vector_compute/vector_reduce/asc_repeat_reduce_sum.md) together with the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_repeat_reduce_sum_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_reduce/asc_repeat_reduce_sum.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Sums all elements within each Repeat.
 
-The source operands are added using a binary tree approach, with pairwise addition. Taking the summation of 256 half-precision data as an example, each Repeat can compute 128 half-precision data, which are divided into 2 Repeats for computation. Within each Repeat, pairwise addition is performed using a binary tree approach.
+The source operands are added pairwise in a binary tree manner. Taking the sum of 256 half-type data as an example, each Repeat can compute 128 half-type data, which are divided into two Repeats for computation. Within each Repeat, the data are added pairwise in a binary tree manner.
 
-Note that during pairwise addition, when the computation result is greater than 65504, the result is saved as 65504. For example, if the source operands are [60000, 60000, -30000, 100], first 60000+60000 overflows and the result is 65504, then -30000+100=-29900 is computed, and finally 65504-29900=35604.
+Note that during the pairwise addition, when the computation result is greater than 65504, the result is saved as 65504. For example, if the source operands are [60000, 60000, -30000, 100], first 60000 + 60000 overflows, and the result is 65504; then -30000 + 100 = -29900 is computed; finally 65504 - 29900 = 35604 is computed.
 
 ## Prototype
 
@@ -54,7 +54,7 @@ Note that during pairwise addition, when the computation result is greater than 
 | Parameter | Input/Output | Description |
 |----|-----|-----|
 | dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector).|
+| src  | Input | Start address of the source operand (vector). |
 | count | Input | Number of elements involved in the computation. |
 
 ## Return Value
@@ -67,26 +67,26 @@ PIPE_V
 
 ## Constraints
 
-- For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The starting address of dst must be 2-byte aligned when the input type is half, and 4-byte aligned when the input type is float.
-- The starting address of src must be 32-byte aligned.
+- For the operand address overlap constraint, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
+- The start address of dst requires 2-byte alignment when the input type is half, and 4-byte alignment when the input type is float.
+- The start address of src requires 32-byte alignment.
 
 ## Examples
 
 ```cpp
-// Example: compute the sum of 256 half values in 2 iterations, producing 2 groups of summation results.
+// Example: compute the sum of 256 half values in two iterations. The computation result is two summed values.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 constexpr uint32_t dst_length = 2;
 __ubuf__ half dst[dst_length];
 
-// The sync interface uses count to specify the total number of elements involved in the computation, so there is no need to set the mask manually.
+// The synchronous API uses count to specify the total number of elements involved in the computation, so there is no need to set mask manually.
 asc_repeat_reduce_sum_sync(dst, src, total_length);
 ```
 
 Result example:
 
-```
+```text
 Input data src: [1, 1, 1, ..., 1]
 Output data dst: [128, 128]
 ```

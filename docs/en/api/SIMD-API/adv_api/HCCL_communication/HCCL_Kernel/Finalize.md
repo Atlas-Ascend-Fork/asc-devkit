@@ -31,7 +31,7 @@ Notifies the server that there are no subsequent communication tasks, and exits 
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void Finalize()
 ```
@@ -48,14 +48,14 @@ None
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
--   Before calling Finalize\<false\>(), if you need to ensure that the communication task is complete, you must complete synchronization first; otherwise, after the client exits directly, data transmission completion cannot be guaranteed. In the multi-queue [BatchWrite](BatchWrite.md) scenario, call the [QueueBarrier](QueueBarrier.md) API on all queues first, wait until the BatchWrite tasks on the queues are complete, and then call Finalize\<false\>(). For details, see [BatchWrite multi-queue point-to-point communication call example](BatchWrite.md#batchwrite_multi_queue).
--   Finalize is a termination API. After it is called, the server starts to exit, and the current Hccl object cannot be used for communication again. To continue communication, recreate the Hccl object and call [InitV2](InitV2.md) to initialize it.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
+- Before calling Finalize\<false\>(), if you need to ensure that the communication task is complete, you must complete synchronization first; otherwise, after the client exits directly, data transmission completion cannot be guaranteed. In the multi-queue [BatchWrite](BatchWrite.md) scenario, call the [QueueBarrier](QueueBarrier.md) API on all queues first, wait until the BatchWrite tasks on the queues are complete, and then call Finalize\<false\>(). For details, see [BatchWrite multi-queue point-to-point communication call example](BatchWrite.md#batchwrite_multi_queue).
+- Finalize is a termination API. After it is called, the server starts to exit, and the current Hccl object cannot be used for communication again. To continue communication, recreate the Hccl object and call [InitV2](InitV2.md) to initialize it.
 
 ## Examples
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData is the struct defined in the corresponding operator header file.
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

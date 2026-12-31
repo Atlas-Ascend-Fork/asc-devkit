@@ -1,6 +1,6 @@
 # asc_set_atomic_min_int (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:46:12.303Z pushedAt=2026-11-18T03:12:16.655Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:14:28.102Z pushedAt=2026-12-28T11:33:30.775Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/datamove_atomic.h"`.
+The header file path is `"c_api/atomic/datamove_atomic.h"`.
 
 **This API is deprecated. Use [asc_set_atomic_min_int32](../atomic/datamove_atomic/asc_set_atomic_min.md) instead.**
 
-Sets the computation result to be transferred to GM in an atomic comparison manner. Before copying, the int32_t data to be transferred is compared element-wise with the existing data in GM, and the minimum value is written to GM.
+Sets the computation result to be transferred to GM by atomic comparison. Before the copy, the int32_t data to be transferred is compared element by element with the existing data in GM, and the minimum value is written to GM.
 
 ## Prototype
 
@@ -55,8 +55,8 @@ PIPE_S
 
 ## Constraints
 
-After use, call [asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md) to disable the atomic minimum operation, so as not to affect the subsequent related instructions.
+After use, it is recommended to disable the atomic minimum operation through [asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md) to avoid affecting the function of subsequent related instructions.
 
 ## Examples
 
-Refer to the calling example of [asc_set_atomic_min](../atomic/datamove_atomic/asc_set_atomic_min.md).
+See the example in [asc_set_atomic_min](../atomic/datamove_atomic/asc_set_atomic_min.md).

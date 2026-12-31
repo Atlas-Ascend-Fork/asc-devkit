@@ -1,6 +1,6 @@
 # MrgSort<a name="ZH-CN_TOPIC_0000001538216637"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:59:27.878Z pushedAt=2026-11-18T01:25:30.758Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:07:29.573Z pushedAt=2026-12-29T08:12:46.015Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -44,7 +44,7 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |--------|------|
@@ -67,7 +67,7 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
 | validBit | Controls the queues participating in the computation, with valid values 3, 7, and 15.<br>&bull;Value is 3 (0'b0011), indicating the first 2 queues are valid.<br>&bull;Value is 7 (0'b0111), indicating the first 3 queues are valid.<br>&bull;Value is 15 (0'b1111), indicating the first 4 queues are valid.|
 | repeatTimes | Repeat iteration count. Each iteration completes the merge sort of four queues, and the source and destination operands skip the total length of the four queues. Value range: repeatTimes∈[0, 255].<br> For the repeatTimes parameter to take effect, the following four conditions must be met: <br>&bull; src contains four queues with identical lengths.<br>&bull; The four queues are stored contiguously.<br>&bull; ifExhaustedSuspension = false.<br>&bull; validBit = 15.|
 
-## Data Types
+## Data Type
 
 The supported data types for operands are half/float.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/MrgSort_res.md#id2 -->
@@ -80,23 +80,23 @@ The supported data types for operands are half/float.
 - Data within each iteration is sorted, while data across different iterations is not sorted.
 <!-- npu="A3,910b,950" id12 -->
 - When the parameter repeatTimes is 0, the behavior of this API is as follows:
-    <!-- npu="A3,910b" id10 -->
-    - For the following models, when the parameter repeatTimes is 0, no computation is performed, no write is made to the destination operand, and this API is treated as a NOP (no operation).
-       <!-- npu="A3" id8 -->
-       - Atlas A3 products
-       <!-- end id8 -->
-       <!-- npu="910b" id9 -->
-       - Atlas A2 products
-       <!-- end id9 -->
-    <!-- end id10 -->
-    <!-- npu="950" id11 -->
-    - For Ascend 950PR&950DT products, when the parameter repeatTimes is 0, it is not guaranteed that this API is treated as a NOP (no operation).
-    <!-- end id11 -->
+  <!-- npu="A3,910b" id10 -->
+  - For the following models, when the parameter repeatTimes is 0, no computation is performed, no write is made to the destination operand, and this API is treated as a NOP (no operation).
+    <!-- npu="A3" id8 -->
+    - Atlas A3 products
+    <!-- end id8 -->
+    <!-- npu="910b" id9 -->
+    - Atlas A2 products
+    <!-- end id9 -->
+  <!-- end id10 -->
+  <!-- npu="950" id11 -->
+  - For Ascend 950PR&950DT products, when the parameter repeatTimes is 0, it is not guaranteed that this API is treated as a NOP (no operation).
+  <!-- end id11 -->
 <!-- end id12 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/MrgSort_res.md#id3 -->
 
-
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For the complete example, see [MrgSort example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/mrg_sort).
 

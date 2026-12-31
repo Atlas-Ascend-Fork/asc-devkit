@@ -1,8 +1,7 @@
 # Sigmoid APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-10T06:15:22.946Z pushedAt=2026-11-18T11:07:26.387Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:22:09.389Z pushedAt=2026-12-28T11:34:26.976Z nl=2 -->
 
--   **[Sigmoid](Sigmoid.md)**
+- **[Sigmoid](Sigmoid.md)**
 
--   **[GetSigmoidMaxMinTmpSize](GetSigmoidMaxMinTmpSize.md)**
-
+- **[GetSigmoidMaxMinTmpSize](GetSigmoidMaxMinTmpSize.md)**

@@ -1,6 +1,6 @@
 # SetL2CacheHint<a name="ZH-CN_TOPIC_0000002130744234"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T05:26:37.991Z pushedAt=2026-11-18T01:25:06.902Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:20:34.693Z pushedAt=2026-12-29T08:12:45.955Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,7 +27,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/SetL2CacheHint_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Sets whether to enable L2 Cache for **GlobalTensor**. L2 Cache is enabled by default.
@@ -41,7 +40,7 @@ __aicore__ inline void SetL2CacheHint(CacheMode mode);
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table4835205712588"></a>
 <table><thead align="left"><tr id="row118356578583"><th class="cellrowborder" valign="top" width="27.839999999999996%" id="mcps1.2.3.1.1"><p id="p48354572582"><a name="p48354572582"></a><a name="p48354572582"></a>Parameter</p>
@@ -101,7 +100,7 @@ None.
 
 None
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 uint64_t dataSize = 256; // Set the size of input_global to 256.

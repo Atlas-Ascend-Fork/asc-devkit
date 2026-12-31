@@ -8,7 +8,7 @@ In graph mode, call this API to register the ShapeRange inference function.
 
 ## Prototype<a name="zh-cn_topic_0000001549507404_zh-cn_topic_0000001576872201_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpDef &SetInferShapeRange(gert::OpImplRegisterV2::InferShapeRangeKernelFunc func)
 ```
 
@@ -41,4 +41,3 @@ OpDef operator definition. For details about OpDef, see [OpDef](OpDef.md).
 ## Constraints<a name="zh-cn_topic_0000001549507404_zh-cn_topic_0000001576872201_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

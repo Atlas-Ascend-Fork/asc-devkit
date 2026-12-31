@@ -1,6 +1,6 @@
 # OpKernelLib<a name="ZH-CN_TOPIC_0000002489092030"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T11:03:28.517Z pushedAt=2026-11-13T08:46:49.408Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a79ea201929c13308471eccbd5b0dbf3dcd54a90 translatedAt=2026-12-09T04:07:35.137Z pushedAt=2026-12-28T11:35:01.199Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,8 +8,8 @@ Configures the kernelLib that an operator calls. For HostCPU custom operators, t
 
 ## Prototype<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
-OpHostCPUDef &OpkernelLib(const char *value)
+```text
+OpHostCPUDef &OpKernelLib(const char *value)
 ```
 
 ## Parameters<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section75395119104"></a>
@@ -40,4 +40,3 @@ OpHostCPUDef operator definition. For details about OpHostCPUDef, see [OpHostCPU
 ## Constraints<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

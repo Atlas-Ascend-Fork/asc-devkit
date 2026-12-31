@@ -51,13 +51,13 @@ bfloat16_t __hfma_relu(const bfloat16_t x, const bfloat16_t y, const bfloat16_t 
 
 The value of x \* y + z. This API is not affected by the global saturation mode. The special values are as follows:
 
--   When x is ±inf and y is ±0, nan is returned.
--   When x is ±0 and y is ±inf, nan is returned.
--   When x\*y is +inf and z is -inf, nan is returned.
--   When x\*y is -inf and z is +inf, nan is returned.
--   When x\*y+z exceeds the maximum value of the corresponding type range, +inf is returned.
--   When x\*y+z is less than the minimum value of the corresponding type range, 0 is returned.
--   If any one of x, y, and z is nan, nan is returned.
+- When x is ±inf and y is ±0, nan is returned.
+- When x is ±0 and y is ±inf, nan is returned.
+- When x\*y is +inf and z is -inf, nan is returned.
+- When x\*y is -inf and z is +inf, nan is returned.
+- When x\*y+z exceeds the maximum value of the corresponding type range, +inf is returned.
+- When x\*y+z is less than the minimum value of the corresponding type range, 0 is returned.
+- If any one of x, y, and z is nan, nan is returned.
 
 ## Constraints
 
@@ -65,7 +65,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -77,7 +77,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

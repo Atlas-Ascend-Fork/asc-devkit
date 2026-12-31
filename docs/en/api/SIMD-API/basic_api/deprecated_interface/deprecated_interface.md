@@ -4,6 +4,6 @@
 
 ## Scalar Computation
 
--   **[WriteGmByPassDCache\(ISASI\)(deprecated)](WriteGmByPassDCache_ISASI_deprecated.md)**
+- **[WriteGmByPassDCache\(ISASI\)(deprecated)](WriteGmByPassDCache_ISASI_deprecated.md)**
 
--   **[ReadGmByPassDCache\(ISASI\)(deprecated)](ReadGmByPassDCache_ISASI_deprecated.md)**
+- **[ReadGmByPassDCache\(ISASI\)(deprecated)](ReadGmByPassDCache_ISASI_deprecated.md)**

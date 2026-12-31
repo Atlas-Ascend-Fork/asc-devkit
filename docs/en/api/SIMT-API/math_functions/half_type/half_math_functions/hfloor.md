@@ -1,6 +1,6 @@
 # hfloor
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T12:02:12.198Z pushedAt=2026-10-27T02:14:53.879Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:19:52.540Z pushedAt=2026-12-28T11:35:01.121Z nl=2 -->
 
 ## Applicable Products
 
@@ -58,7 +58,7 @@ Returns the maximum integer value that is less than or equal to the input data. 
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

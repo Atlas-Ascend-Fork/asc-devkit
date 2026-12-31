@@ -1,6 +1,6 @@
 # ReduceMin
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:37:40.056Z pushedAt=2026-11-18T01:25:30.726Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:02:23.895Z pushedAt=2026-12-29T08:12:46.008Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id1 -->
 
 ## Description
@@ -45,7 +39,7 @@ The `ReduceMin` computation process is shown in the following figure: first, the
 
 ![ReduceMin computation schematic](../../../../figures/ReduceMin_scale.png "ReduceMin computation schematic")
 
-## Function Prototype
+## Prototype
 
 - Computation of the first n data elements of the tensor:
 
@@ -55,23 +49,23 @@ The `ReduceMin` computation process is shown in the following figure: first, the
     ```
 
 - Tensor high-dimensional split computation:
-    - `mask` bit-by-bit mode:
+  - `mask` bit-by-bit mode:
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void ReduceMin(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void ReduceMin(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
+      ```
 
-    - `mask` continuous mode:
+  - `mask` continuous mode:
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void ReduceMin(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const int32_t mask, const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void ReduceMin(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const int32_t mask, const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
+      ```
 
 ## Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -92,7 +86,7 @@ The `ReduceMin` computation process is shown in the following figure: first, the
 
 **Note: For the high-dimensional splitting related parameters `mask`, `repeatTime`, and `srcRepStride` above, see [High-Dimensional Splitting](../SIMD_compute/high_dim_split.md).**
 
-## Data Types
+## Data Type
 
 The supported data types are as follows:
 
@@ -114,12 +108,7 @@ The supported data types are as follows:
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 processor family products support half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 processor family products support half and float.
-<!-- end id17 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id2 -->
 
 ## Return Value
@@ -128,7 +117,7 @@ None
 
 ## Constraints
 
-- For the address alignment constraints of the source operand and `sharedTmpBuffer`, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912). The start address must be 32-byte aligned. For the start address alignment constraint of the destination operand, see [ReduceRepeat-Table 3](./ReduceRepeat.md#tab3).
+- For the address alignment constraints of the source operand and `sharedTmpBuffer`, refer to [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements). The start address must be 32-byte aligned. For the start address alignment constraints of the destination operand, refer to [ReduceRepeat-Table 3](./ReduceRepeat.md#tab3).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - When `sharedTmpBuffer` is required, address overlap between `dst` and `sharedTmpBuffer` is supported (typically `dst` requires less space than `sharedTmpBuffer`). In this case, `sharedTmpBuffer` must meet the required space. For details, see [Key Features](#key-features).
 
@@ -158,7 +147,7 @@ None
 - For Ascend 950PR&950DT products, because the internal algorithm implementation differs, `sharedTmpBuffer` is not required. You can directly pass `src` or a `sharedTmpBuffer` of any size.
 <!-- end id23 -->
 
-<!-- npu="A3,910b,910,310p,310b,x90,9030" id24 -->
+<!-- npu="A3,910b,910,310p,310b" id24 -->
 - For the following models, `sharedTmpBuffer` is required.
   <!-- npu="A3" id25 -->
   - Atlas A3 products
@@ -175,12 +164,6 @@ None
   <!-- npu="910" id29 -->
   - Atlas training products
   <!-- end id29 -->
-  <!-- npu="x90" id30 -->
-  - Kirin X90 processor family products
-  <!-- end id30 -->
-  <!-- npu="9030" id31 -->
-  - Kirin 9030 processor family products
-  <!-- end id31 -->
 <!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id3 -->
 
@@ -190,7 +173,7 @@ None
 
 - **Minimum required space for `sharedTmpBuffer`**: Similar to `ReduceMax`. For details, see [ReduceMax key features](./ReduceMax.md#key-features).
 
-## Example
+## Examples
 
 For more examples, see [ReduceMin examples](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/reduce_computation).
 

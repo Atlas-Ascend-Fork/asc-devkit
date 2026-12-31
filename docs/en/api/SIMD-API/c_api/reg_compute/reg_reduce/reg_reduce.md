@@ -1,7 +1,8 @@
 # Reduction Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.271719+00:00 pushedAt=2026-11-16T02:10:57.117Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T15:29:40.618Z pushedAt=2026-12-29T08:12:46.176Z nl=2 -->
 
+- **[Overview](overview.md)**
 - **[asc_pair_reduce_sum](asc_pair_reduce_sum.md)**
 - **[asc_reduce_max](asc_reduce_max.md)**
 - **[asc_reduce_max_datablock](asc_reduce_max_datablock.md)**

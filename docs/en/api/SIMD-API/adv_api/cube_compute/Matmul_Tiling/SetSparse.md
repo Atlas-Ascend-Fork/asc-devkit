@@ -8,7 +8,7 @@ Sets whether the Matmul usage scenario is a Sparse Matmul scenario.
 
 ## Prototype
 
-```
+```cpp
 int32_t SetSparse(bool isSparseIn = false)
 ```
 
@@ -30,7 +30,7 @@ This API must be called before the [GetTiling](GetTiling.md) API.
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);

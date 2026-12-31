@@ -1,19 +1,19 @@
 # Compilation Debugging
 
-<!-- md-trans-meta sourceCommit=fbd15d5df1f452aabb0f40f2b83dd25017ebaa8f translatedAt=2026-11-09T10:46:22.491Z pushedAt=2026-11-19T06:32:19.858Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:27:35.492Z pushedAt=2026-12-29T02:20:27.185Z nl=2 -->
 
 This document is an extended topic that describes the debugging methods used during the compilation of an operator project. Compiling an operator project involves four stages: code generation, host-side compilation, kernel function side compilation, and packaging and deployment. The default output is usually insufficient for locating the root cause. The following sections describe the debugging methods for each stage and provide diagnostic methods for common errors.
 
 ## Generated Code Debugging
 
-`npu_op_code_gen` automatically generates the aclnn call code and operator prototype definition code during the cmake configure phase. The generated artifacts are located in the `ASCEND_AUTOGEN_PATH` directory, which defaults to `<CMAKE_BINARY_DIR>/autogen`. When `build_out` is used as in the example in this document, the corresponding directory is `build_out/autogen`. These files need to be checked when the prototype definition is incorrect or the generated result does not match expectations.
+`npu_op_code_gen` automatically generates the aclnn call code and operator prototype definition code during the CMake configure phase. The generated artifacts are located in the `ASCEND_AUTOGEN_PATH` directory, which defaults to `<CMAKE_BINARY_DIR>/autogen`. When `build` is used as in the example in this document, the corresponding directory is `build/autogen`. These files need to be checked when the prototype definition is incorrect or the generated result does not match expectations.
 
 ### Generated Artifacts Directory
 
-Take the AddCustom project as an example. After configuration is complete, the aclnn call code, operator prototype definition code, and several compilation configuration files are generated under `build_out/autogen/`. The following lists only the key artifacts commonly used for troubleshooting code generation issues. For a multi-operator project, a corresponding `aclnn_<op>.cpp` and `aclnn_<op>.h` are generated for each operator.
+Take the AddCustom project as an example. After configuration is complete, the aclnn call code, operator prototype definition code, and several compilation configuration files are generated under `build/autogen/`. The following lists only the key artifacts commonly used for troubleshooting code generation issues. For a multi-operator project, a corresponding `aclnn_<op>.cpp` and `aclnn_<op>.h` are generated for each operator.
 
-```
-build_out/autogen/
+```text
+build/autogen/
 ├── aclnn_add_custom.cpp      // aclnn call code implementation
 ├── aclnn_add_custom.h        // aclnn call code header file
 ├── op_proto.cc               // operator prototype definition code (for graph entry)
@@ -24,7 +24,6 @@ build_out/autogen/
 └── ...
 ```
 
-
 ### Common Troubleshooting Scenarios
 
 | Issue | What to Check |
@@ -32,15 +31,15 @@ build_out/autogen/
 | The aclnn API parameters do not match the prototype definition. | Check the function signature in `aclnn_<op>.h` to confirm whether the input, output, and attribute parameters are correctly mapped. |
 | The operator registration information is abnormal in the graph entry scenario. | Check the registration macro in `op_proto.cc` to confirm whether OpType and dtype/format are consistent with the host-side definitions. |
 | The call code for a certain operator is not generated. | Check whether the `SRC` parameter of `npu_op_code_gen` includes the host-side source file of that operator. |
-| The chip model related to JOIN_OP_DEF is abnormal. | When `JOIN_OP_DEF=True`, the operator build phase no longer explicitly passes `ASCEND_SOC_SERIES` or `ASCEND_COMPUTE_UNIT`. You need to check the configure logs, the **AddConfig** in `op_proto.cc`, and the chip model in **CMakePresets.json** to confirm whether the target model is covered. |
+| The chip model related to JOIN_OP_DEF is abnormal. | When `JOIN_OP_DEF=True`, the operator build phase no longer explicitly passes `ASCEND_SOC_SERIES` or `ASCEND_COMPUTE_UNIT`. Configure logs, the `AddConfig` in `op_proto.cc`, and **CMakeLists.txt**, along with the settings of these two variables on the command line or in the optional preset, need to be checked together to confirm whether the target model has been overridden. |
 
 ### Forcing Regeneration
 
 After modifying files, if you suspect that residual historical artifacts are causing the issue, you can manually clean them up and then reconfigure:
 
 ```bash
-rm -rf build_out/autogen
-cmake -S . -B build_out --preset=default
+rm -rf build/autogen
+cmake -S . -B build
 ```
 
 ## Compilation Debugging on the Host Side
@@ -52,18 +51,18 @@ During host-side building, only summary information of the compilation targets i
 Specify verbose in the build command to print each compilation and linking command:
 
 ```bash
-cmake --build build_out --target binary package --verbose -j$(nproc)
+cmake --build build --target binary package --verbose -j$(nproc)
 ```
 
 Output example:
 
-```
+```bash
 [ 30%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o
-cd /data/asc-devkit/AddCustom/build_out/op_host && /usr/bin/c++ -D_FORTIFY_SOURCE=2 -D_GLIBCXX_USE_CXX11_ABI=0 -I/usr/local/Ascend/cann-9.1.0/include -fvisibility=hidden -fPIC -fvisibility-inlines-hidden -O2 -fstack-protector-strong -MD -MT op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -MF CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o.d -o CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -c /data/asc-devkit/AddCustom/build_out/autogen/aclnn_add_custom.cpp
+cd /data/asc-devkit/AddCustom/build/op_host && /usr/bin/c++ -D_FORTIFY_SOURCE=2 -D_GLIBCXX_USE_CXX11_ABI=0 -I/usr/local/Ascend/cann-9.1.0/include -fvisibility=hidden -fPIC -fvisibility-inlines-hidden -O2 -fstack-protector-strong -MD -MT op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -MF CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o.d -o CMakeFiles/cust_opapi.dir/__/autogen/aclnn_add_custom.cpp.o -c /data/asc-devkit/AddCustom/build/autogen/aclnn_add_custom.cpp
 ```
-
 
 Each line of output contains the complete compiler call, from which you can see:
+
 - The actual compiler path (for example, `/usr/bin/c++`).
 - Macro definitions (`-D`) and header file search paths (`-I`).
 - Compilation options (for example, `-fvisibility=hidden`, `-g`, `-O2`).
@@ -74,8 +73,8 @@ Each line of output contains the complete compiler call, from which you can see:
 Enable verbose during the **cmake configure** phase, and all subsequent **make** calls will automatically print the complete commands:
 
 ```bash
-cmake -S . -B build_out --preset=default -DCMAKE_VERBOSE_MAKEFILE=ON
-cmake --build build_out --target binary package -j$(nproc)
+cmake -S . -B build -DCMAKE_VERBOSE_MAKEFILE=ON
+cmake --build build --target binary package -j$(nproc)
 ```
 
 The effect is the same as method 1, except that the setting is persisted in **CMakeCache.txt**, so you do not need to specify it again for each build.
@@ -113,8 +112,8 @@ npu_op_kernel_options(ascendc_kernels ALL OPTIONS --save-temp-files -g)
 
 After this option is enabled, the compilation framework retains the intermediate files generated during the compilation of each kernel function in the build directory. For example, in the AddCustom project verified on ascendxxyy in this document, the temporary files are located at:
 
-```
-build_out/op_kernel/AddCustom_ascendxxyy/kernel_*/kernel_meta_<kernel_name>/kernel_meta/
+```text
+build/op_kernel/AddCustom_ascendxxyy/kernel_*/kernel_meta_<kernel_name>/kernel_meta/
 ```
 
 The actual directory name varies with the OpType, chip model, and kernel function name. Common files include:
@@ -123,7 +122,6 @@ The actual directory name varies with the OpType, chip model, and kernel functio
 - **Object file** (`.o`): the object file before linking, which can be used to check whether symbols are correctly exported.
 - **Compilation log** (`.log`): the compilation log of a single kernel function, which can be used to view compiler invocations and diagnostic information.
 - **Generated source code** (`*_kernel.cpp`, `*_tiling_data.h`, etc.): the kernel function source code and Tiling data structure files generated by the compilation framework.
-
 
 ### Common Troubleshooting Scenarios
 
@@ -135,7 +133,7 @@ The actual directory name varies with the OpType, chip model, and kernel functio
 
 ### Handling Compilation Failures on Some Chips
 
-When `ASCEND_SOC_SERIES` or `ASCEND_COMPUTE_UNIT` is configured with multiple chip models, kernel function compilation runs independently for each chip. If the kernel function compilation for a chip fails, the default behavior is to terminate the entire build process.
+When `ASCEND_SOC_SERIES` is configured with multiple chip models, kernel function compilation runs independently for each chip. If the kernel function compilation for a chip fails, the default behavior is to terminate the entire build process.
 
 The `ASCEND_SKIP_FAILED_COMPUTE_UNIT` option allows you to skip the compilation failure of a single chip and continue compiling the remaining chips. Applicable scenarios:
 
@@ -151,7 +149,7 @@ set(ASCEND_SKIP_FAILED_COMPUTE_UNIT TRUE)
 Or pass it on the cmake command line:
 
 ```bash
-cmake -S . -B build_out --preset=default -DASCEND_SKIP_FAILED_COMPUTE_UNIT=TRUE
+cmake -S . -B build -DASCEND_SKIP_FAILED_COMPUTE_UNIT=TRUE
 ```
 
 After this option is enabled, when the operator compilation for some AI processor models fails, the compilation process can skip the failed items and continue compiling other models. When it is disabled, a failure affects the compilation process of other models. If you need to locate the skipped failed items, it is recommended to also configure [ASCENDC_BUILD_LOG_DIR](#compilation-log-persistence) to save the compilation logs.
@@ -165,12 +163,12 @@ The packaging stage organizes the generated artifacts into a `.run` installation
 As with host-side debugging, the VERBOSE mechanism can be used to view the actual packaging command:
 
 ```bash
-cmake --build build_out --target package --verbose -j$(nproc)
+cmake --build build --target package --verbose -j$(nproc)
 ```
 
 Output example:
 
-```
+```text
 Run CPack packaging tool...
 /opt/buildtools/cmake-3.20.5-linux-aarch64/bin/cpack --config ./CPackConfig.cmake
 ```
@@ -183,8 +181,8 @@ Before packaging or installation, check the compilation artifact directory to co
 
 In `TYPE RUN` mode, the intermediate artifacts in the original build directory are mainly checked:
 
-```
-build_out/
+```text
+build/
 ├── autogen/
 │   ├── aclnn_add_custom.h
 │   └── ...
@@ -204,8 +202,8 @@ build_out/
 
 After the `package` target is executed, a `vendors/<vendor_name>/` directory close to the post-installation layout appears in the CPack staging directory. You can focus on `op_api/`, `op_impl/`, and `op_proto/`:
 
-```
-build_out/_CPack_Packages/Linux/External/custom_opp_*.run/packages/vendors/<vendor_name>/
+```text
+build/_CPack_Packages/Linux/External/custom_opp_*.run/packages/vendors/<vendor_name>/
 ├── op_api/
 │   ├── include/aclnn_<op>.h
 │   └── lib/libcust_opapi.so
@@ -221,8 +219,9 @@ build_out/_CPack_Packages/Linux/External/custom_opp_*.run/packages/vendors/<vend
 In `TYPE SHARED` or `TYPE STATIC` installation mode, the artifacts are usually located in `${CMAKE_INSTALL_PREFIX}/include` and `${CMAKE_INSTALL_PREFIX}/lib`.
 
 **Key checkpoints**:
-- Check whether `aclnn_<op>.h` is generated under `build_out/autogen/` or under `op_api/include/` in the **staging** directory.
-- Check whether `libcust_opapi.so` is generated under `build_out/op_host/` or under `op_api/lib/` in the **staging** directory.
+
+- Check whether `aclnn_<op>.h` is generated under `build/autogen/` or under `op_api/include/` in the **staging** directory.
+- Check whether `libcust_opapi.so` is generated under `build/op_host/` or under `op_api/lib/` in the **staging** directory.
 - Check whether the `op_impl` directory in the **staging** directory or the installation directory contains the kernel function binaries and tiling dynamic libraries for the target chip model.
 - If **SHARED**/**STATIC** mode is used, `ENABLE_BINARY_PACKAGE` must be set to **True**.
 
@@ -248,7 +247,7 @@ ls <path>/vendors/<vendor_name>/op_proto # Optional
 
 | Issue | What to Check |
 |------|---------|
-| The `package` target fails. | The **cpack** command and error information in the output of `cmake --build build_out --target package --verbose`. |
+| The `package` target fails. | The **cpack** command and error information in the output of `cmake --build build --target package --verbose`. |
 | Build or installation fails in SHARED/STATIC mode. | Whether `ENABLE_BINARY_PACKAGE` in the `npu_op_package` CONFIG is set to **True**. |
 | The location of the generated artifacts from **INSTALL_PATH** is incorrect. | Whether the `INSTALL_PATH` configuration in the `npu_op_package` CONFIG points to the expected directory. |
 | The operator is not recognized after installation. | Whether `source <path>/vendors/<vendor_name>/bin/set_env.bash` was executed when installing to a specified directory, and whether the priority configuration in `opp/vendors/config.ini` is correct for default installation. |
@@ -257,7 +256,7 @@ ls <path>/vendors/<vendor_name>/op_proto # Optional
 
 By default, intermediate logs generated during kernel function side compilation are not persisted to disk. When compilation fails, the terminal only prints the exception information. By setting the `ASCENDC_BUILD_LOG_DIR` environment variable, you can write the logs of each compilation stage to a specified directory for later review.
 
-**How to enable**: Set the environment variable before executing **cmake** or **build.sh**:
+**How to enable**: Set the environment variable before executing the CMake configuration and compilation commands.
 
 ```bash
 export ASCENDC_BUILD_LOG_DIR=/home/build_log/
@@ -265,7 +264,7 @@ export ASCENDC_BUILD_LOG_DIR=/home/build_log/
 
 The compilation framework creates subdirectories under it based on the chip model. For example, when compiling the `ascendxxyy` and `ascendxxyy_2` chips, the log directory structure is as follows:
 
-```
+```text
 /home/build_log/
 ├── ascendxxyy/
 └── ascendxxyy_2/

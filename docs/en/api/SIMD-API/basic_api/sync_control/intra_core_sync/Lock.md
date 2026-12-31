@@ -1,6 +1,6 @@
 # Lock<a name="ZH-CN_TOPIC_0000002372961532"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:21:17.416Z pushedAt=2026-11-18T01:25:31.166Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f1ee4326e55ba94afac809c5da19e78e355efe77 translatedAt=2026-12-28T14:28:19.466Z pushedAt=2026-12-29T08:12:46.046Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
@@ -33,7 +33,7 @@ The header file path is `"basic_api/kernel_common.h"`.
 
 Obtains the mutex based on the MutexID. If the mutex is already locked, the execution of subsequent instructions on the specified pipeline is blocked until all mutexes with the same MutexID in all pipelines have been released by [Unlock](Unlock.md).
 
-> [!NOTE]NOTE
+> [!NOTE] Note
 > The Lock API must be used together with the [Unlock](Unlock.md) API. For the same MutexID, Lock and Unlock must appear strictly in pairs; otherwise, the behavior is undefined. For details about the constraints, see [Constraints](#constraints).
 
 ## Prototype<a name="section1568410468104"></a>
@@ -45,7 +45,7 @@ static __aicore__ inline void Lock(MutexID id)
 
 ## Parameters<a name="section74061251191017"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -64,14 +64,14 @@ None
 ## Constraints<a name="section184751024101111"></a>
 
 - Each lock has a fixed MutexID. In different programming paradigms, the acquisition and release of this ID differ:
-    - When using the [TPipe-TQue framework programming paradigm](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md), the MutexID must be applied for and released through [AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md). The framework manages the MutexID allocation records in a unified manner to avoid conflicts with the MutexIDs used by resource management APIs such as TQue.
-    - When using the [static Tensor programming paradigm](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md), the MutexID can be applied for and released through [AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md), or it can be managed by the developer. Self-management reduces API call overhead, but the developer must ensure that the MutexID does not conflict with the MutexIDs used by other synchronization or resource management APIs. When managing the MutexID by yourself, it is recommended to use 0-27. 28-31 are reserved for internal system planning and are not recommended for use.
+  - When using the [TPipe-TQue framework programming paradigm](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md), the MutexID must be applied for and released through [AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md). The framework manages the MutexID allocation records in a unified manner to avoid conflicts with the MutexIDs used by resource management APIs such as TQue.
+  - When using the [static tensor programming paradigm](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md), the MutexID must be planned and managed by the developer, and [AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md) cannot be called. The developer needs to ensure that the MutexID does not conflict with the MutexIDs used by other synchronous or resource management APIs. It is recommended to use 0-27; 28-31 are reserved for internal system planning and are not recommended.
 <a id="mutexid_resource_management_constraint"></a>
 - When calling `Lock`/`Unlock`, if the MutexID is managed by the developer, the following resource management APIs that may apply for, obtain, or operate on a MutexID must not be used at the same time:
-    - `TPipe` APIs: [InitBuffer](../../resource_management/TPipe/InitBuffer.md) (only the overloads whose parameter type is `TQue` or `TQueBind`), [InitBufPool](../../resource_management/TPipe/InitBufPool.md).
-    - `TBufPool` APIs: [InitBuffer](../../resource_management/TBufPool/InitBuffer.md), [InitBufPool](../../resource_management/TBufPool/InitBufPool.md), [Reset](../../resource_management/TBufPool/Reset.md).
-    - `TQue` APIs: [AllocTensor](../../resource_management/TQue/AllocTensor.md), [FreeTensor](../../resource_management/TQue/FreeTensor.md), [EnQue](../../resource_management/TQue/EnQue.md), [DeQue](../../resource_management/TQue/DeQue.md).
-    - `TQueBind` APIs: [InitBufHandle](../../resource_management/TQueBind/InitBufHandle.md), [AllocTensor](../../resource_management/TQueBind/AllocTensor.md), [FreeTensor](../../resource_management/TQueBind/FreeTensor.md), [EnQue](../../resource_management/TQueBind/EnQue.md), [DeQue](../../resource_management/TQueBind/DeQue.md).
+  - `TPipe` APIs: [InitBuffer](../../resource_management/TPipe/InitBuffer.md) (only the overloads whose parameter type is `TQue` or `TQueBind`), [InitBufPool](../../resource_management/TPipe/InitBufPool.md).
+  - `TBufPool` APIs: [InitBuffer](../../resource_management/TBufPool/InitBuffer.md), [InitBufPool](../../resource_management/TBufPool/InitBufPool.md), [Reset](../../resource_management/TBufPool/Reset.md).
+  - `TQue` APIs: [AllocTensor](../../resource_management/TQue/AllocTensor.md), [FreeTensor](../../resource_management/TQue/FreeTensor.md), [EnQue](../../resource_management/TQue/EnQue.md), [DeQue](../../resource_management/TQue/DeQue.md).
+  - `TQueBind` APIs: [InitBufHandle](../../resource_management/TQueBind/InitBufHandle.md), [AllocTensor](../../resource_management/TQueBind/AllocTensor.md), [FreeTensor](../../resource_management/TQueBind/FreeTensor.md), [EnQue](../../resource_management/TQueBind/EnQue.md), [DeQue](../../resource_management/TQueBind/DeQue.md).
 
     Under the corresponding architecture and configuration, the preceding resource management APIs may apply for, allocate, or use MutexIDs. MutexIDs managed by developers themselves are not registered in the MutexID allocation records of the resource management mechanism, and may duplicate the MutexIDs used by the preceding resource management APIs, resulting in undefined synchronization behavior. When the preceding resource management APIs and `Lock`/`Unlock` are used together, the MutexID used by `Lock`/`Unlock` must be applied for through [AllocMutexID](AllocMutexID_ISASI.md) and released through [ReleaseMutexID](ReleaseMutexID_ISASI.md) after use.
 - Lock and Unlock must be used strictly in pairs, with the same pipe and id. In addition, the corresponding Unlock must always be written after Lock; otherwise, the behavior is undefined.
@@ -132,12 +132,12 @@ None
     }
     ```
 
-## Example<a name="section123275308128"></a>
+## Examples<a name="section123275308128"></a>
 
 ```cpp
-// Apply for two MutexIDs for alternate reuse by the double-buffering pipeline.
-uint8_t mutexId0 = AscendC::AllocMutexID();
-uint8_t mutexId1 = AscendC::AllocMutexID();
+// In static Tensor programming, MutexID is planned by the developer for alternate reuse in the double-buffered pipeline.
+constexpr uint8_t mutexId0 = 0;
+constexpr uint8_t mutexId1 = 1;
 
 // Use the two MutexIDs alternately to ensure that the MTE2, V, and MTE3 pipelines are connected in sequence.
 for (int32_t i = 0; i < loopCount; i++) {
@@ -163,9 +163,6 @@ for (int32_t i = 0; i < loopCount; i++) {
     AscendC::Mutex::Unlock<PIPE_MTE3>(mutexId);
 }
 
-// Release the two MutexIDs requested in this example.
-AscendC::ReleaseMutexID(mutexId0);
-AscendC::ReleaseMutexID(mutexId1);
 ```
 
 For the complete sample, see [Mutex Sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/05_sync_control/mutex).

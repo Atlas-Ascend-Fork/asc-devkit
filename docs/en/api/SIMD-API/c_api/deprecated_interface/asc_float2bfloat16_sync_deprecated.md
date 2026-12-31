@@ -1,6 +1,6 @@
 # asc_float2bfloat16_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:02:29.538Z pushedAt=2026-11-18T03:12:16.484Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:35:52.838Z pushedAt=2026-12-28T11:33:30.704Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_float2bfloat16_rn_sync`, `asc_float2bfloat16_rna_sync`, `asc_float2bfloat16_rd_sync`, `asc_float2bfloat16_ru_sync`, and `asc_float2bfloat16_rz_sync` interfaces are deprecated. Use the [corresponding non-synchronous interfaces](../vector_compute/vector_convert/asc_float2bfloat16.md) together with the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_float2bfloat16_rn_sync`, `asc_float2bfloat16_rna_sync`, `asc_float2bfloat16_rd_sync`, `asc_float2bfloat16_ru_sync`, and `asc_float2bfloat16_rz_sync` APIs are deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_convert/asc_float2bfloat16.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts float type data to bfloat16_t type and supports multiple rounding modes:
+Converts float data to the bfloat16_t type and supports multiple rounding modes:
 
-- RINT rounding mode: round half to even
+- RINT rounding mode: round to nearest, ties to even
 - ROUND rounding mode: round half away from zero
 - FLOOR rounding mode: round toward negative infinity
 - CEIL rounding mode: round toward positive infinity
@@ -42,12 +42,12 @@ Converts float type data to bfloat16_t type and supports multiple rounding modes
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     // RINT rounding mode
     __aicore__ inline void asc_float2bfloat16_rn_sync(__ubuf__ bfloat16_t* dst, __ubuf__ float* src, uint32_t count)
-    // ROUND rounding mode
+    //ROUND rounding mode
     __aicore__ inline void asc_float2bfloat16_rna_sync(__ubuf__ bfloat16_t* dst, __ubuf__ float* src, uint32_t count)
     // FLOOR rounding mode
     __aicore__ inline void asc_float2bfloat16_rd_sync(__ubuf__ bfloat16_t* dst, __ubuf__ float* src, uint32_t count)
@@ -65,7 +65,7 @@ Converts float type data to bfloat16_t type and supports multiple rounding modes
 |----|-----|-----|
 | dst | Output | Start address of the destination operand (vector). |
 | src  | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements involved in the calculation. |
 
 ## Return Value
 

@@ -1,6 +1,6 @@
 # Print<a name="ZH-CN_TOPIC_0000002330927402"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:36:00.407Z pushedAt=2026-11-18T01:25:06.926Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:28:10.290Z pushedAt=2026-12-29T08:12:45.966Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -26,7 +26,6 @@
 - Atlas training products: supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/Print_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -70,7 +69,7 @@ None
 
 None
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 // This example is limited to CPU debugging. It prints LocalTensor data in the debug window for precision debugging, with one datablock (32 bytes) of data printed per line.
@@ -82,3 +81,9 @@ inputLocal.Print();
 // 0000: 0 1 2 3 4 5 6 7 8
 // 0008: 9 10 11 12 13 14 15
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [ToFile](ToFile.md) | During CPU debugging, use ToFile to save LocalTensor data to a file for later comparison. |

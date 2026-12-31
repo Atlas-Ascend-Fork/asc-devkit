@@ -10,7 +10,7 @@ This API is valid only for Atlas inference products. It returns 0 on all other h
 
 ## Prototype<a name="zh-cn_topic_0000001817714666_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetCoreNumVector(void) const
 ```
 

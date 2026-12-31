@@ -20,7 +20,7 @@ The operator implementation needs to call the Atanh API. You reserve a space of 
 
 ## Prototype
 
-```
+```cpp
 void GetAtanhTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -44,7 +44,7 @@ When the currentShapeSize  \* typeSize derived from maxLiveNodeCount and extraBu
 
 ## Examples
 
-```
+```cpp
 // Obtain the maxLiveNodeCount and extraBuffer of the Atanh operation with the half input type.
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;

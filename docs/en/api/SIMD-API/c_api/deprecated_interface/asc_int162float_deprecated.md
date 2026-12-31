@@ -1,6 +1,6 @@
 # asc_int162float (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:41:14.664Z pushedAt=2026-11-18T03:12:16.541Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:10:19.773Z pushedAt=2026-12-29T08:12:46.140Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,20 +28,20 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface, which controls the destination operand write position through the interface suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_int162float](../reg_compute/reg_convert/asc_int162float.md) instead.**
+**The prototype of this API, which controls the source operand read position through the API suffix (including only the three parameters: source operand, destination operand, and mask register), is deprecated. Use the explicit position parameter overload of [asc_int162float](../reg_compute/reg_convert/asc_int162float.md) instead.**
 
-Converts the int16_t elements in src to float type and writes the results to dst.
+Converts the int16_t elements in src to the float type and writes the results to dst.
 
-Because the bit-width ratio between the source operand and destination operand types is 1:2, when reading data, one VL of data must be divided into two parts. Depending on the interface, select the positions with odd indices or even indices of the input data.
+Because the bit-width ratio of the source operand type to the destination operand type is 1:2, the data of one VL size is divided into two parts when read. Depending on the API, the input data at odd-indexed or even-indexed positions is selected.
 
 ## Prototype
 
 ```cpp
-// Select the even-index elements of src (indices 0, 2, 4, ...) for conversion. mask is grouped in 2 bits; only when the LSB within a group is 1, the int16_t element at the corresponding position is selected.
+// Select the even-indexed elements of src (indexes 0, 2, 4, ...) for conversion. The mask is grouped in 2-bit units, and the int16_t element at the corresponding position is selected only when the LSB within the group is 1.
 __simd_callee__ inline void asc_int162float(vector_float& dst, vector_int16_t src, vector_bool mask)
-// Select the odd-index elements of src (indices 1, 3, 5, ...) for conversion. mask is grouped in 2 bits; only when the LSB within a group is 1, the int16_t element at the corresponding position is selected.
+// Select the odd-indexed elements of src (indexes 1, 3, 5, ...) for conversion. The mask is grouped in 2-bit units, and the int16_t element at the corresponding position is selected only when the LSB within the group is 1.
 __simd_callee__ inline void asc_int162float_v2(vector_float& dst, vector_int16_t src, vector_bool mask)
 ```
 
@@ -53,9 +53,9 @@ __simd_callee__ inline void asc_int162float_v2(vector_float& dst, vector_int16_t
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements involved in the calculation. A value of 1 at the corresponding position indicates involvement in the calculation, and 0 indicates no involvement. Elements not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -63,7 +63,7 @@ None
 
 ## Constraints
 
-mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
+The mask controls whether the source operand is involved in the calculation. Elements of the source operand that are not involved in the calculation are set to zero at the corresponding positions in the output.
 
 ## Examples
 

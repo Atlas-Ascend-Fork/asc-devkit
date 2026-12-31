@@ -51,10 +51,10 @@ inline float asinhf(float x)
 
 Returns hyperbolic arcsine of the input data.
 
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is -inf.
--   When x is nan, the return value is nan.
--   When x is 0, the return value is 0.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is -inf.
+- When x is nan, the return value is nan.
+- When x is 0, the return value is 0.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ The input data supported by this API is within the range of \[-65504.0, 65504.0\
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.2474664, 0.6931472, 1.047593, 1.325898
 ```

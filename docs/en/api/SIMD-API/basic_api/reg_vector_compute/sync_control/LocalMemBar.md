@@ -1,6 +1,6 @@
 # LocalMemBar<a name="ZH-CN_TOPIC_0000002222134221"></a>
 
-<!-- md-trans-meta sourceCommit=b6d299af52cd9016f303f8fab15badf94e2ceb7d translatedAt=2026-11-05T03:48:41.460Z pushedAt=2026-11-18T01:25:30.960Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:18:28.702Z pushedAt=2026-12-29T08:12:46.029Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,20 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 Processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 Processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 Processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 Processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/sync_control/LocalMemBar_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -58,7 +45,7 @@ __simd_callee__ inline void LocalMemBar()
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | ------ | ------ |
@@ -69,8 +56,8 @@ __simd_callee__ inline void LocalMemBar()
 
 | MemType Value | Meaning |
 | ------ | ------ |
-| VEC_STORE | Vector write UB pipeline in the SIMD_VF function.<br>Corresponds to register-to-UB copy instructions, such as StoreAlign, StoreUnAlign, and Store. |
-| VEC_LOAD | Vector read UB pipeline in the SIMD_VF function.<br>Corresponds to UB-to-register copy instructions, such as LoadAlign, LoadUnAlign, and Load. |
+| VEC_STORE | Vector write UB pipeline in the SIMD_VF function.<br>Corresponds to the move instruction from register to UB, such as StoreAlign, StoreUnalign, and Store. |
+| VEC_LOAD | Vector read UB pipeline in the SIMD_VF function.<br>Corresponds to the move instruction from UB to register, such as LoadAlign, LoadUnalign, and Load. |
 | SCALAR_STORE | Scalar write UB pipeline in the SIMD_VF function.<br>Corresponds to instructions that write scalars to UB. |
 | SCALAR_LOAD | Scalar read UB pipeline in the SIMD_VF function.<br>Corresponds to instructions that read scalars from UB. |
 | VEC_ALL | All vector read/write UB pipelines in the SIMD_VF function. |
@@ -97,7 +84,7 @@ __simd_callee__ inline void LocalMemBar()
 
 None
 
-## Data Types
+## Data Type
 
 None
 
@@ -105,9 +92,11 @@ None
 
 In read/write dependency scenarios, if the read instruction and the write instruction use the same register, register ordering is triggered, and the instructions are executed in code order without the need to insert an additional synchronization instruction.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-In the following example, `dstAddr` and `src0Addr` point to the same Unified Buffer (UB) address. In the second iteration of the for loop, the UB vector read and the UB vector write in the first iteration operate on the same UB address space. Therefore, the UB vector read in the second iteration must wait until the UB vector write in the first iteration completes before it can execute, which requires inserting synchronization for VEC_LOAD to wait for VEC_STORE.
+This example assumes that the caller passes the same Unified Buffer (UB) start address as dstAddr and src0Addr. Therefore, the address written by StoreAlign through dstAddr is the same as the address read by LoadAlign through src0Addr. src1Addr is used to read another set of input data that changes with each loop iteration.
+
+The UB address space read through src0Addr in the second iteration of the for loop is the same as the UB address space written through dstAddr in the first iteration. To ensure that the write UB vector move of the first iteration is complete before the second iteration reads this address space, you need to insert synchronization of VEC_LOAD waiting for VEC_STORE.
 
 ```cpp
 template<typename T>

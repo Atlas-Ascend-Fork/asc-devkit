@@ -1,6 +1,6 @@
 # asc_or
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.118372+00:00 pushedAt=2026-11-16T02:10:56.790Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:41:04.459Z pushedAt=2026-12-28T11:33:30.919Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_logic.h"`.
 
-Performs a bitwise OR (|) operation on the source operands `src0` and `src1` based on `mask`, and returns the result through the function return value or writes it to the destination operand `dst`.
+Performs a bitwise OR (|) operation on the source operands `src0` and `src1` according to `mask`, and returns the result through the function returns or writes it to the destination operand `dst`.
 
-- Vector data register bitwise OR: Performs a bitwise OR (|) on two vector data registers according to the `dtype` bit width, and the result is a vector data register.
+- Vector data register bitwise OR: Performs a bitwise OR (|) on two vector data registers at the `dtype` bit width, and the result is a vector data register.
 
 - Mask register bitwise OR: Performs a bitwise OR (|) on two mask registers, and the result is a mask register.
 
@@ -42,14 +42,14 @@ $$
 dst_i = src0_i \,|\, src1_i
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
 ### Vector Data Register Bitwise OR
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return the result through the function returns (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_or(vector_<dtype> src0,
                                              vector_<dtype> src1,
                                              vector_bool mask)
@@ -61,14 +61,14 @@ __simd_callee__ inline void asc_or(vector_<dtype>& dst,
                                    vector_bool mask)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, `uint32_t`.
+The value of `dtype` is `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, or `uint32_t`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
-// Example: Perform bitwise OR on an int32_t vector data register.
+// Example: Perform bitwise OR on int32_t vector data registers.
 __simd_callee__ inline vector_int32_t asc_or(vector_int32_t src0,
                                              vector_int32_t src1,
                                              vector_bool mask)
@@ -82,7 +82,7 @@ __simd_callee__ inline void asc_or(vector_int32_t& dst,
 ### Mask Register Bitwise OR
 
 ```c
-// Return the result through the function return value.
+// Return the result through the function returns.
 __simd_callee__ inline vector_bool asc_or(vector_bool src0,
                                           vector_bool src1,
                                           vector_bool mask)
@@ -96,36 +96,36 @@ __simd_callee__ inline void asc_or(vector_bool& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Output | Destination operand (vector data register or mask register), used only in the prototype without a return value. |
+| dst | Output | Destination operand (vector data register or mask register), used only in the prototype with no returns. |
 | src0 | Input | Source operand (vector data register or mask register). |
 | src1 | Input | Source operand (vector data register or mask register). |
-| mask | Input | Source operand mask (mask register).<br>&bull;When the source operand is a vector data register, elements with a corresponding bit of 1 participate in the computation, and elements with 0 do not. Elements not selected by mask are set to zero in the output.<br>&bull;When the source operand is a mask register, it indicates which bits are valid during the computation. |
+| mask | Input | Source operand mask (mask register).<br>&bull;When the source operand is a vector data register, the corresponding position participates in calculation when it is 1 and does not participate when it is 0. Elements not selected by mask are set to zero in the output.<br>&bull;When the source operand is a mask register, it indicates which bits are valid during the calculation. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that returns the result through the function return value returns the bitwise OR result, with a return type consistent with the data types of `src0` and `src1`.
-- The prototype that outputs the result through a reference parameter has no return value.
+- The function prototype that returns the result through the function returns returns the bitwise OR result, and the return type is the same as the data type of `src0` and `src1`.
+- The function prototype that outputs the result through a reference parameter has no returns.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The number of elements participating in the computation is determined by the vector length (VL):
-    - Number of elements in vector data register bitwise OR = VL ÷ sizeof(dtype);
-    - Number of bits in mask register bitwise OR = VL.
-- When a bit of `mask` is 0, the corresponding bit of the computation result is written as 0.
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- The element count participating in calculation is determined by the vector length (VL):
+  - Element count in vector data register bitwise OR = VL ÷ sizeof(dtype);
+  - Bit count in mask register bitwise OR = VL.
+- When a bit of `mask` is 0, the corresponding bit of the calculation result is written as 0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run through the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -161,19 +161,19 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(int32_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the iteration count and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(int32_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capability to ensure that the tail block of a non-whole register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by whole register blocks to avoid out-of-bounds whole register access in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compute(__ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -181,7 +181,7 @@ __simd_vf__ inline void compute(__ubuf__ int32_t* dst, __ubuf__ int32_t* src0, _
     vector_int32_t dst_reg;
     vector_int32_t src0_reg;
     vector_int32_t src1_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the remaining valid element count for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -1,6 +1,6 @@
 # AOT Compilation Optimization
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:55:50.005Z pushedAt=2026-11-19T06:32:19.911Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:24:17.011Z pushedAt=2026-12-29T02:20:27.181Z nl=2 -->
 
 ## Overview
 
@@ -69,7 +69,6 @@ if (memcmp(&tiling_data, ConstTilingHolder<TilingData>::bytes, sizeof(tiling_dat
 ### Complete Example
 
 For a complete Matmul example of AOT compilation optimization, see [matmul_aot_compilation](../../../../../examples/01_simd_cpp_api/02_features/06_aot_compilation/matmul_aot_compilation). This example demonstrates the complete process of implementing AOT compilation in a cube-only scenario, and extracts the template method into a simple API.
-
 
 ## Precautions
 

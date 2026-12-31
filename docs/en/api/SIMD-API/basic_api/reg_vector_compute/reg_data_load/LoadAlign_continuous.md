@@ -1,6 +1,6 @@
 # Continuous Alignment Load (LoadAlign)<a name="ZH-CN_TOPIC_0000001955990973"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:21:01.760Z pushedAt=2026-11-18T01:25:30.924Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:07:39.226Z pushedAt=2026-12-28T11:34:27.438Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/LoadAlign_continuous_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -52,9 +40,9 @@ Continuous alignment load provides three types of APIs: normal load API, **PostU
 
 The template parameter **regTrait** of RegTensor supports **RegTraitNumOne** and **RegTraitNumTwo**. The specific support is as follows:
 
-| RegTensor Template Parameter regTrait | Normal Transfer API | PostUpdate Extended Transfer API | API Using AddrReg Register to Store Offset |
+| RegTensor Template Parameter regTrait | Normal Movement API | PostUpdate Extended Movement API | API Using AddrReg Register to Store Offset |
 |-----|-----|-----|-----|
-| **RegTraitNumOne** (single-load/dual-load) | After completing one transfer, the UB address will not be updated automatically, and the address must be updated manually in each iteration. | &bull; POST_MODE_NORMAL mode: not supported.<br>&bull; POST_MODE_UPDATE mode: After completing one transfer, the UB address is updated automatically, and no manual address update is required in each iteration. | In each iteration, call CreateAddrReg to manually set the address offset before calling the transfer instruction. |
+| RegTraitNumOne (single load/dual load) | After a move, the UB address does not auto-update. The address requires manual update in each iteration. | &bull; POST_MODE_NORMAL mode: not supported.<br>&bull; POST_MODE_UPDATE mode: after a move, the UB address auto-updates. The address does not require manual update in each iteration. | In each iteration, you need to call [CreateAddrReg](../register_data_types/AddrReg.md) first to manually set the address offset, and then call the move instruction. |
 | **RegTraitNumTwo** (single-load) | After completing one transfer, the UB address will not be updated automatically, and the address must be updated manually in each iteration. | &bull; POST_MODE_NORMAL mode: not supported.<br>&bull; POST_MODE_UPDATE mode: After completing one transfer, the UB address is updated automatically, and no manual address update is required in each iteration. | Not supported. |
 | **RegTraitNumTwo** (dual-load) | Not supported. | Not supported. | Not supported. |
 
@@ -119,7 +107,7 @@ For how to call the three types of load/store APIs for continuous aligned moveme
 | Parameter | Description |
 |-----|-----|
 | T | Data type of the source operand. For supported data types, see [Data Type](#data-type). |
-| postMode | Controls whether to enable the UB address automatic update function (post update). Type: **PostLiteral**. For specific parameter description, see [PostLiteral](../aux_data_types/PostLiteral.md). |
+| postMode | Whether to enable the address auto-update feature (post update) of the UB. Type: [PostLiteral](../aux_data_types/PostLiteral.md). |
 | dist | Data distribution mode, LoadDist type. For details, see [Table 3 LoadDist parameter description (single-load mode)](#table-3-loaddist-parameter-description-single-load-mode). |
 | U | **RegTensor** type of the destination operand. For example RegTensor\<half>, it is automatically deduced by the compiler and does not need to be specified by the user. |
 
@@ -167,7 +155,7 @@ For how to call the three types of load/store APIs for continuous aligned moveme
 | Parameter | Input/Output | Description |
 |-----|-----|-----|
 | dstReg0 | Output | First destination operand, of type [RegTensor](../register_data_types/RegTensor.md). |
-| dstReg1 | Output | Second destination operand, of type [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg1 | Output | Second destination operand, of type RegTensor. |
 | srcAddr | Input/Output | Source operand, UB start address. |
 | postUpdateStride | Input | Address update stride, of type int32_t, unit: number of elements. **postUpdateStride** * sizeof(T) must be 32-byte aligned.<br>Depending on the value of **postMode**, there are two cases:<br>&bull; **POST_MODE_NORMAL**: not supported.<br>&bull; **POST_MODE_UPDATE**: the actual load UB start address is **srcAddr**, and after the load, the address update **srcAddr** += **postUpdateStride** is performed. |
 | offset | Input | Address offset register, of type **AddrReg**. Call **CreateAddrReg** before the load to set the address offset. The actual load UB address is **srcAddr** + the offset stored in the register. The offset stored in the **AddrReg** register * sizeof(T) must be 32-byte aligned. |
@@ -184,6 +172,7 @@ For how to call the three types of load/store APIs for continuous aligned moveme
 ## Data Type
 
 The data types of the destination operand and the source operand must be consistent.
+
 - When the **RegTensor** template parameter **regTrait** is **RegTraitNumOne**, the supported data types are: b8, b16, b32, b64.
 - When the **RegTensor** template parameter **regTrait** is **RegTraitNumTwo**, the supported data types are: complex32, b64.
 
@@ -193,7 +182,7 @@ None
 
 ## Constraints<a name="section11585101304320"></a>
 
-- The address constraint in UB, the postUpdateStride * sizeof(T) alignment constraint, and the alignment constraint of the offset stored in the AddrReg register * sizeof(T) are related to the LoadDist distribution mode. For specific address constraints, see [Table 3 LoadDist parameter description (single-load mode)](#table-3-loaddist-parameter-description-single-load-mode) and [Table 6 LoadDist parameter description (dual-load mode)](#table-6-loaddist-parameter-description-dual-load-mode).
+- The address constraint in UB, the postUpdateStride \* sizeof(T) alignment constraint, and the alignment constraint of the offset stored in the AddrReg register \* sizeof(T) are related to the LoadDist distribution mode. For specific address constraints, see [Table 3 LoadDist parameter description (single-load mode)](#table-3-loaddist-parameter-description-single-load-mode) and [Table 6 LoadDist parameter description (dual-load mode)](#table-6-loaddist-parameter-description-dual-load-mode).
 - When RegTrait is RegTraitNumOne, in the single-load normal mode (DIST_NORM), if the remaining space of the source UB is less than 256B, a UB out-of-bounds access occurs.
 - Single-load mode: the b64 data type supports only the DIST_NORM mode in LoadDist.
 - When the **RegTensor** template parameter **RegTrait** is **RegTraitNumOne** and **RegTraitNumTwo**, the support is as follows:
@@ -217,7 +206,7 @@ None
 **Figure 2**  Calling methods of the three types of load APIs when regTrait is RegTraitNumOne  
 ![](../../../../figures/reg_loadstorealign.png)
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Single-In/Single-Out Mode: **Normal Transfer** API.
 
@@ -301,4 +290,3 @@ None
         }
     }
     ```
-

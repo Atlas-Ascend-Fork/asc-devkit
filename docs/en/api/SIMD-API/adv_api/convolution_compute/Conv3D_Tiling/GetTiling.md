@@ -1,6 +1,6 @@
 # GetTiling
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T06:22:49.633Z pushedAt=2026-11-18T11:07:26.533Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:36:49.236Z pushedAt=2026-12-28T11:34:26.990Z nl=2 -->
 
 ## Description
 
@@ -8,11 +8,11 @@ Obtains the Tiling parameters.
 
 ## Prototype
 
-```
+```cpp
 int64_t GetTiling(optiling::TConv3DApiTiling& tiling)
 ```
 
-```
+```cpp
 int64_t GetTiling(AscendC::tiling::TConv3DApiTiling& tiling)
 ```
 
@@ -32,7 +32,7 @@ Before calling the GetTiling API, you must call SetOrgInputShape, SetOrgWeightSh
 
 ## Examples
 
-```
+```cpp
 // Instantiate the Conv3d API.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);
@@ -41,5 +41,5 @@ conv3dApiTiling.SetOrgWeightShape(cout, kd, kh, kw);
 conv3dApiTiling.SetSingleWeightShape(singleCi, singleKd, singleKh, singleKw);
 conv3dApiTiling.SetSingleOutputShape(singleCo, singleDo, singleM);
 ...
-conv3dApiTiling.GetTiling(tilingData.conv3ApiTilingData);
+conv3dApiTiling.GetTiling(tilingData.conv3dApiTilingData);
 ```

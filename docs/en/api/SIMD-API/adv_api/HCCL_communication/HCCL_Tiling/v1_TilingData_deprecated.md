@@ -1,6 +1,6 @@
 # v1 TilingData (Deprecated)
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:58:47.113Z pushedAt=2026-11-18T04:58:22.761Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:46:20.138Z pushedAt=2026-12-28T11:34:27.076Z nl=2 -->
 
 > [!NOTE]
 >This structure is deprecated and will be removed in a later version. Do not use this structure. You do not need to directly set the members of this structure; use the APIs provided by HCCL Tiling for configuration.
@@ -9,7 +9,7 @@
 
 ## Description
 
-Before the AI CPU starts delivering communication tasks, it needs to obtain the fixed communication configuration [Mc2Msg](#table4835205712588). In the operator implementation, Tiling assembles the communication configuration items. By configuring Tiling Data with fixed parameters and a fixed parameter order, the communication configuration is passed to the AI CPU when calling the AI CPU communication API.
+Before the AI CPU delivers a communication task, it must obtain a fixed communication configuration [Mc2Msg](#table4835205712588). In the operator implementation, Tiling assembles the communication configuration items and passes the communication configuration information to the AI CPU when the AI CPU communication API is called, through a TilingData with fixed parameters and a fixed parameter order.
 
 ## Parameters
 
@@ -60,17 +60,17 @@ Before the AI CPU starts delivering communication tasks, it needs to obtain the 
 
 ## Constraints
 
--   The operator's Tiling Data structure must completely include the [Mc2Msg parameters](#table4835205712588) in order.
--   The AI CPU needs to obtain the communication configuration of a fixed data structure, and the operator must maintain the consistency of this structure when registering Tiling Data.
+- The operator's TilingData structure must completely contain, in order, the [Mc2Msg parameters](#table4835205712588).
+- The AI CPU must obtain a communication configuration with a fixed data structure. When the operator registers the TilingData, the consistency of this structure must be maintained.
 <!-- npu="A3" id1 -->
--   Atlas A3 products do not currently support this version of TilingData.
+- Atlas A3 products do not currently support this version of TilingData.
 <!-- end id1 -->
 
 ## Examples
 
 Taking the custom operator AllGatherMatmulCustom as an example, the following is the operator prototype of this operator, where "gather\_out" is the output of the AllGather communication task.
 
-```
+```json
 [
     {
         "op": "AllGatherMatmulCustom",
@@ -80,7 +80,7 @@ Taking the custom operator AllGatherMatmulCustom as an example, the following is
                 "param_type": "required",
                 "format": [
                     "ND",
-		    "ND"
+                    "ND"
                 ],
                 "type": [
                     "float16",
@@ -92,7 +92,7 @@ Taking the custom operator AllGatherMatmulCustom as an example, the following is
                 "param_type": "required",
                 "format": [
                     "ND",
-		    "ND"
+                    "ND"
                 ],
                 "type": [
                     "float16",
@@ -104,7 +104,7 @@ Taking the custom operator AllGatherMatmulCustom as an example, the following is
                 "param_type": "optional",
                 "format": [
                     "ND",
-		    "ND"
+                    "ND"
                 ],
                 "type": [
                     "float16",
@@ -118,7 +118,7 @@ Taking the custom operator AllGatherMatmulCustom as an example, the following is
                 "param_type": "required",
                 "format": [
                     "ND",
-		    "ND"
+                    "ND"
                 ],
                 "type": [
                     "float16",
@@ -130,7 +130,7 @@ Taking the custom operator AllGatherMatmulCustom as an example, the following is
                 "param_type": "required",
                 "format": [
                     "ND",
-		    "ND"
+                    "ND"
                 ],
                 "type": [
                     "float16",
@@ -162,9 +162,9 @@ Taking the custom operator AllGatherMatmulCustom as an example, the following is
 ]
 ```
 
-The operator's Tiling Data structure must contain the Mc2Msg parameters in order and in full. The following is an example of the operator's Tiling Data code.
+The operator's TilingData structure must completely contain, in order, the Mc2Msg parameters. The following is a code example of the operator's TilingData.
 
-```
+```cpp
 // Declare the Mc2Msg structure.
 BEGIN_TILING_DATA_DEF(Mc2Msg)
 TILING_DATA_FIELD_DEF(uint32_t, preparePosition);
@@ -213,7 +213,7 @@ TILING_DATA_FIELD_DEF_STRUCT(Mc2Msg, msg);
 END_TILING_DATA_DEF;
 ```
 
-```
+```cpp
 // Configure Mc2Msg.
 AllGatherMatmulCustomTilingData tiling;
 tiling.msg.set_preparePosition(1);

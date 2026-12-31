@@ -31,7 +31,7 @@ is\_same is a type trait utility defined in the <type\_traits\> header file. It 
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp, typename Up>
 struct is_same;
 ```
@@ -53,12 +53,12 @@ None
 
 The static constant member value of is\_same is used to obtain the returned Boolean value. The values of is\_same<Tp, Up\>::value are as follows:
 
--   true: Tp and Up are exactly the same type.
--   false: Tp and Up are not the same type.
+- true: Tp and Up are exactly the same type.
+- false: Tp and Up are not the same type.
 
 ## Examples
 
-```
+```cpp
 // Define two different classes.
 class ClassA {};
 class ClassB {};
@@ -90,7 +90,7 @@ AscendC::PRINTF("Is TemplateClass<int> the same as TemplateClass<int>? %d\n", As
 AscendC::PRINTF("Is TemplateClass<int> the same as TemplateClass<double>? %d\n", AscendC::Std::is_same<TemplateClass<int>, TemplateClass<double>>::value);
 ```
 
-```
+```text
 // Execution result:
 Is int the same as int? 1
 Is int the same as double? 0

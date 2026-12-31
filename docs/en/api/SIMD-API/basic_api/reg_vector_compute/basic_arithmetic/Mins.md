@@ -1,6 +1,6 @@
 # Mins<a name="ZH-CN_TOPIC_0000001956986929"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:31:51.917Z pushedAt=2026-11-18T01:25:30.819Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:46:11.394Z pushedAt=2026-12-28T11:34:27.403Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Mins_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -65,14 +53,14 @@ __simd_callee__ inline void Mins(S& dstReg, S& srcReg, U scalarValue, MaskReg& m
 | T | Data type of the vector destination operand and source operand. For supported data types, see [data type](#data-type). |
 | U | Data type of the scalar source operand. For supported data types, see [data type](#data-type). |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type, which selects the MERGING mode or the ZEROING mode.<br>&bull; In ZEROING mode, the elements not selected by the mask are set to zero in **dstReg**.<br>&bull; The MERGING mode is not supported currently. |
-| S | dstReg is of the RegTensor type, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | dstReg is of the [RegTensor](../register_data_types/RegTensor.md) type, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and which you are not required to fill in. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | scalarValue | Input | Source operand.<br>The type is scalar. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
@@ -88,7 +76,7 @@ None
 
 When the input srcReg is negative zero and scalarValue is positive zero, the output dstReg is negative zero.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>
@@ -105,4 +93,3 @@ __simd_vf__ inline void MinsVF(__ubuf__ T* dstAddr, __ubuf__ T* src0Addr, T scal
     }
 }
 ```
-

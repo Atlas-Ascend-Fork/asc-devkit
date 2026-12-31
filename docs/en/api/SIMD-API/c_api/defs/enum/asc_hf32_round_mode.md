@@ -1,12 +1,12 @@
 # asc_hf32_round_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:09:26.086Z pushedAt=2026-11-18T08:15:34.388Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:54:35.712Z pushedAt=2026-12-28T11:33:30.620Z nl=2 -->
 
-asc_hf32_round_mode is used to manage the rounding mode policy for rounding from FP32 to HF32 when the HF32 mode is enabled for Mmad computation. It is used when calling [asc_set_hf32_round_mode](../../cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md).
+asc_hf32_round_mode is the rounding mode management policy for rounding FP32 to HF32 when the HF32 mode is enabled for Mmad computation. It is used when calling [asc_set_hf32_round_mode](../../cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md).
 
-The header file path is: `"c_api/defs/enum.h"`.
+The header file path is `"c_api/defs/enum.h"`.
 
-## Specific Definition of the Enum Class
+## Enumeration Definition
 
 ```cpp
 enum class asc_hf32_round_mode : uint8_t {
@@ -18,8 +18,8 @@ enum class asc_hf32_round_mode : uint8_t {
 
 ## Enum Value Details
 
-|Enum Value|HF32 Rounding Mode Management Policy|
+| Enum Value | HF32 Rounding Mode Management Policy |
 |------|-----------|
-| NEAREST_AWAY | FP32 is rounded to HF32 by rounding to the nearest value, with ties away from zero. |
-| NEAREST_EVEN | FP32 is rounded to HF32 by rounding to the nearest value, with ties to even. |
-| NEAREST_ZERO | Used for compatibility with the old implementation and not recommended. The actual behavior is equivalent to `NEAREST_AWAY`. |
+| NEAREST_AWAY | FP32 is rounded to HF32 by rounding to the nearest value, with ties rounding away from zero. |
+| NEAREST_EVEN | FP32 is rounded to HF32 by rounding to the nearest value, with ties rounding to even. |
+| NEAREST_ZERO | Reserved for compatibility with earlier implementations. Not recommended for use. Its actual behavior is equivalent to `NEAREST_AWAY`. |

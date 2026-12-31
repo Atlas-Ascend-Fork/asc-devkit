@@ -1,6 +1,6 @@
 # asc_storealign_squeeze_status
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.359316+00:00 pushedAt=2026-11-16T02:10:57.275Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:00:18.356Z pushedAt=2026-12-28T11:33:30.949Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-Writes the valid data length saved in the AR special register after the [asc_squeeze_and_storeunalign](../reg_permute_sel/asc_squeeze_and_storeunalign.md) operation to the Unified Buffer (UB). When the overload without the `offset` parameter is called, it writes to `dst`; when the overload with the `offset` parameter is called, it writes to `dst` plus the byte offset `offset`.
+Writes the valid data length saved in the AR special register after the [asc_squeeze_and_storeunalign](../reg_permute_sel/asc_squeeze_and_storeunalign.md) operation to the Unified Buffer (UB). When the overload without the `offset` parameter is called, the value is written to `dst`; when the overload with the `offset` parameter is called, the value is written to the location of `dst` plus the byte offset `offset`.
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -45,11 +45,11 @@ __simd_callee__ inline void asc_storealign_squeeze_status(__ubuf__ uint32_t* dst
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Base address of the destination operand in UB, of type `__ubuf__ uint32_t*`. Without the `offset` parameter, the actual write address is `dst`; with the `offset` parameter, the actual write address is `dst` plus `offset` bytes. |
+| dst | Output | Base address of the destination operand in the UB, of type `__ubuf__ uint32_t*`. Without the `offset` parameter, the actual write address is `dst`; with the `offset` parameter, the actual write address is `dst` plus `offset` bytes. |
 | offset | Input | Used only by the overload with the `offset` parameter. Byte offset relative to the `dst` base address, of type `int32_t`; without the `offset` parameter, the default value is `0`. |
 
 ## Return Value
@@ -58,17 +58,17 @@ None
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
 - The actual destination address must be 4-byte aligned and must not exceed the actual available UB range. Without the `offset` parameter, the actual destination address is `dst`; with the `offset` parameter, it is `dst` plus `offset` bytes.
-- Before calling this API, use [asc_squeeze_and_storeunalign](../reg_permute_sel/asc_squeeze_and_storeunalign.md) to complete the squeeze operation. The value written is the current accumulated valid data byte count.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- Before calling this API, use [asc_squeeze_and_storeunalign](../reg_permute_sel/asc_squeeze_and_storeunalign.md) to complete the squeeze operation. The written value is its currently accumulated valid data byte count.
+- If a data dependency exists between this instruction and other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -88,12 +88,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(uint32_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to compute the iteration count and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint32_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-round processing capacity to ensure that tail blocks of non-entire-register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds entire-register access in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t STATUS_WORD_COUNT = 128;
 constexpr uint32_t SQUEEZE_STATUS_BYTES = TOTAL_LENGTH * sizeof(float);
@@ -105,7 +105,7 @@ __simd_vf__ inline void store_squeeze_status(
     vector_store_unalign unalign_reg;
 
     asc_squeeze_and_storeunalign_init();
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the remaining valid element count for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

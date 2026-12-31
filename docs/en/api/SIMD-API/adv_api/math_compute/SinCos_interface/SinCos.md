@@ -1,6 +1,6 @@
 # SinCos
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:19:07.432Z pushedAt=2026-11-18T08:54:29.666Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:27:04.803Z pushedAt=2026-12-28T11:34:27.166Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,24 +35,24 @@ Performs sine and cosine computation element-wise to obtain the sine and cosine 
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <const SinCosConfig& config = DEFAULT_SINCOS_CONFIG, typename T>
     __aicore__ inline void SinCos(const LocalTensor<T>& dst0, const LocalTensor<T>& dst1, const LocalTensor<T>& src, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t count)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <const SinCosConfig& config = DEFAULT_SINCOS_CONFIG, typename T>
     __aicore__ inline void SinCos(const LocalTensor<T>& dst0, const LocalTensor<T>& dst1, const LocalTensor<T>& src, const uint32_t count)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **allocating it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When temporary space is passed through sharedTmpBuffer, you need to request space for the tensor. When the API framework allocates temporary space, you need to reserve the temporary space. The size of the temporary space, BufferSize, is obtained as follows: obtain the size of the space to be reserved through the API provided in [GetSinCosMaxMinTmpSize](GetSinCosMaxMinTmpSize.md).
 
@@ -65,7 +65,7 @@ When temporary space is passed through sharedTmpBuffer, you need to request spac
 | SinCosConfig | Related configuration of the SinCos algorithm. This parameter is optional and of the SinCosConfig type. Its definition is shown in the following code, where the parameters have the following meanings:<br><br>isReuseSource: Whether the source operand can be modified. This parameter is reserved. Pass the default value false. |
 | T | Data type of the operands. Supported data types: half and float. |
 
-```
+```cpp
 struct SinCosConfig {
     bool isReuseSource;
 };
@@ -86,15 +86,15 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
--   Passed through the sharedTmpBuffer input parameter
+- Passed through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
     pipe.InitBuffer(tmpQue, 1, bufferSize); // Obtain bufferSize from the tiling parameter on the host side.
@@ -105,9 +105,9 @@ None
     AscendC::SinCos<sincosConfig, half>(dst0, dst1, src, sharedTmpBuffer, 512);
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
     pipe.InitBuffer(tmpQue, 1, bufferSize); // Obtain bufferSize from the tiling parameter on the host side.
@@ -119,7 +119,7 @@ None
 
 The result is as follows:
 
-```
+```text
 Input data (src0):
 [ -360, -270, -180, -90, 0, 90, 180, 270, 360 ]
 Output data (dst0):

@@ -1,6 +1,6 @@
 # Ascend C Overview
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-09T10:24:51.786Z pushedAt=2026-11-19T06:32:19.702Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4dd1e456987ac53666bac433d35e4cc5580b3c1 translatedAt=2026-12-28T11:52:25.488Z pushedAt=2026-12-29T02:20:27.144Z nl=2 -->
 
 ## CANN Overview
 
@@ -24,7 +24,7 @@ To meet the requirements of different scenarios, Ascend C builds a multi-level A
 - **Operator template library**: Provides complete operator implementation references based on templates, reducing the complexity of tiling development and supporting user-defined extensions.
 - **Python frontend PyAsc**: Based on native Python APIs (see [PyAsc](https://gitcode.com/cann/pyasc)), it provides complete low-level chip programming capabilities and will gradually introduce layout-based tensor programming, SIMT programming, and more, enabling high-performance operator development in Python.
 
-> 💡 For how to choose among the multi-level APIs, see the [Ascend C multi-level API selection guide](../../asc_how_to_choose_api.md).
+💡 For how to choose among the multi-level APIs, see the [Ascend C multi-level API selection guide](../../asc_how_to_choose_api.md).
 
 > [!NOTE] Note
 > Ascend C supports the following AI processor models:
@@ -46,28 +46,23 @@ To meet the requirements of different scenarios, Ascend C builds a multi-level A
 > <!-- npu="910" id7 -->
 > - Atlas training products
 > <!-- end id7 -->
-> <!-- npu="x90" id8 -->
-> - Kirin X90 processor products: supported
-> <!-- end id8 -->
-> <!-- npu="9030" id9 -->
-> - Kirin 9030 processor products: supported
-> <!-- end id9 -->
 
 ---
+
 # Ascend C Learning Path
 
 <div style="display: flex; gap: 20px; margin: 30px 0; flex-wrap: wrap;">
 
 <div style="flex: 1; min-width: 300px; border: 2px solid #e5e7eb; border-radius: 10px; padding: 8px; background: linear-gradient(135deg, #e9edff 0%, #ffffff 100%);">
-<h2 style="color: #1a1a1a; margin-top: 0; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">🚀 Quick Start: Get Hands-on Quickly and Build a Full Picture</h2>
-<p style="color: #555; font-size: 14px; line-height: 1.6; min-height: 65px; margin-bottom: 10px;">The goal of the beginner stage is to help you run your first operator in the shortest possible time and understand the basic working mode of Ascend C.</p>
+<h2 style="color: #1a1a1a; margin-top: 0; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px;">🚀 Quick Start: Get hands-on quickly and build a comprehensive understanding</h2>
+<p style="color: #555; font-size: 14px; line-height: 1.6; min-height: 65px; margin-bottom: 10px;">The goal of the initial phase is to enable you to run your first operator in the shortest possible time and understand the basic working mode of Ascend C.</p>
 <div style="margin: 5px 0; padding: 8px; background: #fff; border-left: 3px solid #3b82f6; border-radius: 4px;">
 <strong style="color: #1a1a1a;">🔧 Environment Setup</strong><br/>
 <a href="./environment_setup.md" style="color: #3b82f6; font-size: 14px;">CANN Environment Installation</a>
 </div>
 <div style="margin: 5px 0; padding: 8px; background: #fff; border-left: 3px solid #3b82f6; border-radius: 4px;">
 <strong style="color: #1a1a1a;">📖 Programming Model Overview</strong><br/>
-<a href="./quick_start/heterogeneous_system_and_programming_model.md" style="color: #3b82f6; font-size: 14px;">Heterogeneous System and SIMD/SIMT Programming Model</a>
+<a href="./quick_start/heterogeneous_system_and_programming_model.md" style="color: #3b82f6; font-size: 14px;">Introduction to Heterogeneous Systems and the SIMD/SIMT Programming Model</a>
 </div>
 <div style="margin: 5px 0; padding: 8px; background: #fff; border-left: 3px solid #3b82f6; border-radius: 4px;">
 <strong style="color: #1a1a1a;"><span style="color: #3b82f6;">💻</span> Hands-on Practice</strong><br/><span style="color: #666; font-size: 14px;">•</span>
@@ -113,7 +108,7 @@ To meet the requirements of different scenarios, Ascend C builds a multi-level A
 </div>
 <div style=" margin: 5px 0; padding: 8px; background: #fff; border-left: 3px solid #3b82f6; border-radius: 4px;">
 <strong style="color: #1a1a1a;"><span style="color: #3b82f6;">💻</span> Practice Consolidation</strong><br/>
-<span style="color: #666; font-size: 14px;">• <a href="../operator_practice/simd_operator_impl/vector_programming/overview.md" style="color: #3b82f6; font-size: 14px;">Typical SIMD Vector Operator Development</a></span><br/>
+<span style="color: #666; font-size: 14px;">• <a href="../operator_practice/simd_operator_impl/vector_programming_basic_api/overview.md" style="color: #3b82f6; font-size: 14px;">Typical SIMD Vector Operator Development</a></span><br/>
 <span style="color: #666; font-size: 14px;">• <a href="../operator_practice/simd_operator_impl/matrix_basic_api/decoupled_mode.md" style="color: #3b82f6; font-size: 14px;">Typical SIMD Cube Operator Development</a></span><br/>
 <span style="color: #666; font-size: 14px;">• <a href="../operator_practice/simt_operator_impl/operator_impl.md" style="color: #3b82f6; font-size: 14px;">Typical SIMT Operator Development</a></span>
 </div>
@@ -154,8 +149,8 @@ To meet the requirements of different scenarios, Ascend C builds a multi-level A
 <a href="../technical_appendix/cpp_standard_support/overview.md" style="display: block; padding: 10px; background: #fff; border-radius: 5px; color: #3b82f6; text-decoration: none; margin-bottom: 10px; font-size: 14px;">🔧 C++ Language Standard Support</a>
 </div>
 <div style="flex: 1; min-width: 200px;">
-<a href="../../api/api_list.md" style="display: block; padding: 10px; background: #fff; border-radius: 5px; color: #3b82f6; text-decoration: none; margin-bottom: 10px; font-size: 14px;">📖 Ascend C API Reference</a>
-<a href="https://gitcode.com/cann/runtime/blob/9.2.0/docs/en/api_ref/README.md" style="display: block; padding: 10px; background: #fff; border-radius: 5px; color: #3b82f6; text-decoration: none; margin-bottom: 10px; font-size: 14px;">🚀 CANN Runtime APIs</a>
+<a href="../../api/README.md" style="display: block; padding: 10px; background: #fff; border-radius: 5px; color: #3b82f6; text-decoration: none; margin-bottom: 10px; font-size: 14px;">📖 Ascend C API Reference</a>
+<a href="https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md" style="display: block; padding: 10px; background: #fff; border-radius: 5px; color: #3b82f6; text-decoration: none; margin-bottom: 10px; font-size: 14px;">🚀 CANN Runtime API</a>
 </div>
 </div>
 </div>

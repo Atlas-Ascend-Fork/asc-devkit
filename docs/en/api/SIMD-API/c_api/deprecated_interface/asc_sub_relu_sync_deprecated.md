@@ -1,6 +1,6 @@
 # asc_sub_relu_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:07:14.012Z pushedAt=2026-11-18T03:12:16.684Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:21:34.823Z pushedAt=2026-12-28T11:33:30.793Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_sub_relu_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_fused/asc_sub_relu.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_sub_relu_sync` API has been deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_sub_relu.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs element-wise subtraction, then performs ReLU computation (compares the result with 0 and takes the larger value), and provides the function of converting the data type of the final result (s162s8, f322f16, f162s8). The calculation formula is as follows:
+Computes the element-wise difference, then applies ReLU (taking the larger value between the result and 0), and provides the capability to convert the data type of the final result (s162s8, f322f16, f162s8). The formula is as follows:
 
 $$
 dst_i = relu(src0_i - src1_i)
@@ -60,7 +60,7 @@ $$
 | dst | Output | Start address of the destination operand (vector). |
 | src0 | Input | Start address of the source operand (vector).|
 | src1| Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in the computation. |
 
 ## Return Value
 
@@ -78,8 +78,8 @@ PIPE_V
 ## Examples
 
 ```cpp
-// The data types of the destination and source operands are the same
-// total_length indicates the data length involved in the computation
+// The data types of the destination operand and the source operand are consistent.
+// total_length indicates the data length involved in the computation.
 constexpr uint32_t total_length = 128;
 __ubuf__ half src0[total_length];
 __ubuf__ half src1[total_length];
@@ -88,8 +88,8 @@ asc_sub_relu_sync(dst, src0, src1, total_length);
 ```
 
 ```cpp
-// The data types of the destination and source operands are different (s162s8)
-// total_length indicates the data length involved in the computation
+// The data types of the destination operand and the source operand are inconsistent (s162s8).
+// total_length indicates the data length involved in the computation.
 constexpr uint64_t total_length = 256;
 __ubuf__ int16_t src0[total_length];
 __ubuf__ int16_t src1[total_length];

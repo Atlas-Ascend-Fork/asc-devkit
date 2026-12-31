@@ -8,11 +8,11 @@ Obtains the tiling parameters.
 
 ## Prototype
 
-```
+```cpp
 int64_t GetTiling(optiling::TCubeTiling& tiling)
 ```
 
-```
+```cpp
 int64_t GetTiling(AscendC::tiling::TCubeTiling& tiling)
 ```
 
@@ -34,7 +34,7 @@ If the tiling calculation fails and you need to view the cause, set the log leve
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);

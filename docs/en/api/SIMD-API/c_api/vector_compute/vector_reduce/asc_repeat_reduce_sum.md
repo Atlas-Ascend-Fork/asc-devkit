@@ -1,6 +1,6 @@
 # asc_repeat_reduce_sum
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.030676+00:00 pushedAt=2026-11-16T02:10:59.322Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:40:54.651Z pushedAt=2026-12-28T11:33:31.066Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,22 +30,22 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_reduce.h"`.
 
-Sums all elements within each Repeat.
+Sums all elements in each Repeat.
 
-The source operands are added in a binary tree manner through pairwise addition. Taking the summation of 256 half-type data as an example, each Repeat can compute 128 half-type data, which are divided into 2 Repeats for computation. Within each Repeat, pairwise addition is performed in a binary tree manner.
+The source operands are added in a binary tree manner through pairwise addition. Taking the sum of 256 half-type data elements as an example, each Repeat can compute 128 half-type data elements, which are divided into two Repeats for computation. Within each Repeat, pairwise addition is performed in a binary tree manner.
 
-Note that during pairwise addition, when a computation result is greater than 65504, the result is saved as 65504. For example, if the source operands are [60000, 60000, -30000, 100], first 60000 + 60000 overflows and the result is 65504, then -30000 + 100 = -29900 is computed, and finally 65504 - 29900 = 35604 is computed.
+Note that during pairwise addition, when the computation result is greater than 65504, the result is saved as 65504. For example, if the source operands are [60000, 60000, -30000, 100], first 60000 + 60000 overflows and the result is 65504, then -30000 + 100 = -29900 is computed, and finally 65504 - 29900 = 35604 is computed.
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_repeat_reduce_sum(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
     __aicore__ inline void asc_repeat_reduce_sum(__ubuf__ float* dst, __ubuf__ float* src, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_repeat_reduce_sum(__ubuf__ half* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_repeat_stride, uint16_t src_block_stride, uint16_t src_repeat_stride)
@@ -54,17 +54,17 @@ Note that during pairwise addition, when a computation result is greater than 65
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |----|-----|-----|
 | dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
-| repeat | Input | Number of iterations.|
-| dst_repeat_stride | Input | Address stride between adjacent iterations of the destination operand, in units of the length computed by one repeat, as follows:<br>If the output data type is half, the unit is 2 bytes.<br> If the output data type is float, the unit is 4 bytes. |
-| src_block_stride | Input | Address stride between different DataBlocks of the source operand within a single iteration.|
-| src_repeat_stride | Input | Address stride of the same DataBlock of the source operand between adjacent iterations.|
+| src  | Input | Start address of the source operand (vector). |
+| count | Input | Number of elements that participate in computation. |
+| repeat | Input | Number of iterations. |
+| dst_repeat_stride | Input | Address stride between adjacent iterations of the destination operand. The unit is the length computed by one repeat, as follows:<br>If the output data type is half, the unit is 2 bytes.<br> If the output data type is float, the unit is 4 bytes. |
+| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand. |
+| src_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the source operand. |
 
 ## Return Value
 
@@ -77,21 +77,21 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start address of dst must be 2-byte aligned when the input type is half, and 4-byte aligned when the input type is float.
-- The start address of src must be 32-byte aligned.
+- The start address of dst requires 2-byte alignment when the input type is half, and 4-byte alignment when the input type is float.
+- The start address of src requires 32-byte alignment.
 
 ## Examples
 
 ```cpp
-// Example: Compute the sum of 256 half values in 2 iterations, producing 2 groups of summed values.
+// Example: compute the sum of 256 half values, completed in 2 iterations, with the computation result being 2 groups of summed values.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 constexpr uint32_t dst_length = 2;
 __ubuf__ half dst[dst_length];
 
-// When using the high-dimensional slicing computation API, set the mask.
+// Use the high-dimensional split computation API, which requires setting the mask.
 asc_set_mask_norm();
-asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements in each iteration to participate in the computation.
+asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements in each iteration to participate in computation.
 
 uint8_t repeat = 2;
 // The unit is 2 bytes, stored contiguously.
@@ -103,7 +103,7 @@ asc_repeat_reduce_sum(dst, src, repeat, dst_repeat_stride, src_block_stride, src
 
 Result example:
 
-```
+```text
 Input data src: [1, 1, 1, ..., 1]
 Output data dst: [128, 128]
 ```

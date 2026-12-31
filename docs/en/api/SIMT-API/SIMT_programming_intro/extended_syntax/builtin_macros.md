@@ -1,8 +1,8 @@
 # Built-in Macros
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-10-27T03:49:28.891Z pushedAt=2026-10-27T09:21:55.730Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:56:57.511Z pushedAt=2026-12-28T11:35:01.178Z nl=2 -->
 
-The following table lists some commonly used built-in macros, covering special values of the bfloat16, half, and float floating-point types, as well as commonly used mathematical constants, logarithms, and boundary values. When developers need to handle floating-point boundaries or mathematical constants, they can directly refer to and use these built-in macros without manually defining or looking up specific values, allowing them to focus more on the algorithm logic.
+The following table lists some commonly used built-in macros, covering the special values of the bfloat16, half, and float floating-point types, as well as commonly used mathematical constants, logarithms, and boundary values. When you need to handle floating-point boundaries or mathematical constants, you can directly refer to and use these built-in macros without manually defining them or looking up the specific numeric values, allowing you to focus more on the algorithm logic.
 
 **Table 1**  List of commonly used built-in macros
 

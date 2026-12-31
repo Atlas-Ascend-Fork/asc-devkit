@@ -1,6 +1,6 @@
 # SoftmaxFlash
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:17:17.615Z pushedAt=2026-11-18T11:07:26.430Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T01:28:37.695Z pushedAt=2026-12-28T11:34:26.982Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftmaxFlash_res.md#id1 -->
 
 ## Description
@@ -41,7 +35,7 @@ Currently, only ND-format shapes are supported, and the internal reduce process 
 
 For ease of understanding, the computation formula is expressed through a Python script implementation as follows, where src, inmax, insum, and update are inputs, and dst, x\_sum, x\_max, and exp\_max are outputs.
 
-```
+```python
 def softmax_flash(src, inmax=None, insum=None, update=None):
     if update == None:
         # Perform rowmax (row-wise maximum) processing based on the last axis.
@@ -67,35 +61,35 @@ def softmax_flash(src, inmax=None, insum=None, update=None):
 
 ## Prototype
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void SoftmaxFlash(const LocalTensor<T>& dstTensor, const LocalTensor<T>& sumTensor, const LocalTensor<T>& maxTensor, const LocalTensor<T>& srcTensor, const LocalTensor<T>& expMaxTensor, const LocalTensor<T>& inSumTensor, const LocalTensor<T>& inMaxTensor, const SoftMaxTiling& tiling, bool isUpdate = false, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void SoftmaxFlash(const LocalTensor<half>& dstTensor, const LocalTensor<float>& sumTensor, const LocalTensor<float>& maxTensor, const LocalTensor<half>& srcTensor, const LocalTensor<half>& expMaxTensor, const LocalTensor<float>& inSumTensor, const LocalTensor<float>& inMaxTensor, const SoftMaxTiling& tiling, bool isUpdate = false, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void SoftmaxFlash(const LocalTensor<T>& dstTensor, const LocalTensor<T>& sumTensor, const LocalTensor<T>& maxTensor, const LocalTensor<T>& srcTensor, const LocalTensor<T>& expMaxTensor, const LocalTensor<T>& inSumTensor, const LocalTensor<T>& inMaxTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, bool isUpdate = false, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false, bool isBasicBlock = false>
     __aicore__ inline void SoftmaxFlash(const LocalTensor<half>& dstTensor, const LocalTensor<float>& sumTensor, const LocalTensor<float>& maxTensor, const LocalTensor<half>& srcTensor, const LocalTensor<half>& expMaxTensor, const LocalTensor<float>& inSumTensor, const LocalTensor<float>& inMaxTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, bool isUpdate = false, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
 Because the internal implementation of this API involves complex computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed via the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 When the temporary space is allocated by the API framework, you need to reserve the temporary space. When it is passed through sharedTmpBuffer, you need to allocate space for the tensor. The temporary space size BufferSize is obtained as follows: use the GetSoftMaxFlashMaxTmpSize/GetSoftMaxFlashMinTmpSize APIs provided in the [SoftmaxFlash Tiling API](SoftmaxFlash_Tiling_interface.md) to obtain the required maximum and minimum temporary space sizes. The minimum space ensures functional correctness, and the maximum space is used to improve performance.
 
@@ -125,7 +119,7 @@ When the temporary space is allocated by the API framework, you need to reserve 
 | isUpdate | Input | Whether to enable the update algorithm. |
 | softmaxShapeInfo | Input | Shape information of srcTensor. The type is SoftMaxShapeInfo, defined in the following code. The parameters are described as follows:<br>srcM: product of the non-last axis lengths.<br>srcK: last axis length, which must be 32-byte aligned.<br>oriSrcM: product of the original non-last axis lengths.<br>oriSrcK: original last axis length. |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -140,22 +134,22 @@ None
 
 ## Constraints
 
--   The space of srcTensor and dstTensor can be reused, the space of maxTensor and inMaxTensor can be reused, and the space of sumTensor and inSumTensor can be reused.
--   For the tensor space of sumTensor, maxTensor, expMaxTensor, inSumTensor, and inMaxTensor, the last axis length must be fixed at 32 bytes.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- The space of srcTensor and dstTensor can be reused, the space of maxTensor and inMaxTensor can be reused, and the space of sumTensor and inSumTensor can be reused.
+- For the tensor space of sumTensor, maxTensor, expMaxTensor, inSumTensor, and inMaxTensor, the last axis length must be fixed at 32 bytes.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
 
 <!-- npu="950" id9 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id9 -->
 
 ## Examples
 
 In this example, the input src shape size is \[80,144\], the output shape size is dst=\[80,144\], the input inExpSumTensor is \[80,16\], the input inMaxTensor is \[80,16\], the output expMaxTensor is \[80,16\], the data type is half, and update is false.
 
-```
+```cpp
 #include "kernel_operator.h"
 
 template <typename T>

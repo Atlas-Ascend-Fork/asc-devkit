@@ -1,6 +1,6 @@
-# asc_copy_l12l0b_trans_sync (NPU architecture version 2201, deprecated)
+# asc_copy_l12l0b_trans_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:26:41.438Z pushedAt=2026-11-18T03:12:16.438Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:23:28.118Z pushedAt=2026-12-28T11:33:30.680Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,60 +28,61 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12l0b_trans_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12l0b_trans_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-This interface loads 2D data with transpose from the L1 Buffer to the L0B Buffer.
+This API loads 2D data with transpose from the L1 Buffer to the L0B Buffer.
 
-The following examples explain the interface functions and key parameters: in the figures below, an N shape or a Z shape represents a fractal.
+The following examples explain the API function and key parameters. In the figures below, an N shape or a Z shape represents a fractal.
 
-- For the uint8_t/int8_t data type, each iteration processes 32 × 32 × 1B data and can process 2 fractals (one fractal is 512B). In each iteration, 2 consecutive 16 × 32 fractals in the source operand are merged into one 32 × 32 block matrix, transpose is performed based on the block matrix, and after transpose it is split into 2 16 × 32 fractals. Different layouts are possible depending on parameters such as the destination operand fractal interval.
+- For the uint8_t/int8_t data type, each iteration processes 32 × 32 × 1B data and can process 2 fractals (a fractal is 512B). In each iteration, 2 consecutive 16 × 32 fractals in the source operand are merged into a 32 × 32 cube, transposed based on the cube, and then split into 2 16 × 32 fractals after transpose. They can have different arrangements based on parameters such as the fractal interval of the destination operand.
 
-The following figure shows an example:
+As shown in the figure example below:
 
-- A total of 3072B of data is processed. Each iteration processes 32 × 32 × 1B data, so 3 iterations are required to complete, repeat_time = 3;
-- src_stride = 1, indicating that between adjacent iterations, the interval between the start address of the previous block matrix and the start address of the next block matrix in the source operand is 1 (unit: 32 × 32 × 1B). The unit here is actually the size of the merged block matrix;
-- dst_gap = 1, indicating that between adjacent iterations, the interval from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512B);
-- dst_frac_gap = 0, indicating that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512B).
+- A total of 3072B of data is processed. Each iteration processes 32 × 32 × 1B data, so 3 iterations can complete the operation, with repeat_time = 3.
+- src_stride = 1 indicates that between adjacent iterations, the interval between the start address of the cube before the source operand and the start address of the cube after it is 1 (unit: 32 × 32 × 1B). The unit here is actually the size of the concatenated cube.
+- dst_gap = 1 indicates that between adjacent iterations, the interval from the end address of the first fractal of the previous iteration of the destination operand to the start address of the first fractal of the next iteration is 1 (unit: 512B).
+- dst_frac_gap = 0 indicates that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512B).
 
 ![](../../../figures/asc_copy_l12l0_trans_b8_example1.png)
 
-The following figure shows an example:
+As shown in the figure example below:
 
-- The explanations of repeat_time and src_stride are consistent with the example in the figure above.
-- dst_gap = 0, indicating that between adjacent iterations, there is no interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand.
-- dst_frac_gap = 2, indicating that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512B).
+- The explanations of repeat_time and src_stride are the same as in the figure example above.
+- dst_gap = 0 indicates that between adjacent iterations, the end address of the first fractal of the previous iteration of the destination operand and the start address of the first fractal of the next iteration have no interval.
+- dst_frac_gap = 2 indicates that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512B).
 
 ![](../../../figures/asc_copy_l12l0_trans_b8_example2.png)
 
-- For the half/bfloat16_t data type, each iteration processes 16 × 16 × 2B data and can process 1 fractal (one fractal is 512B). In each iteration, one 16 × 16 fractal in the source operand is transposed.
-  - Because each iteration processes 16 × 16 × 2B data, 3 iterations are required to complete, repeat_time = 3;
-  - src_stride = 1, indicating that between adjacent iterations, the interval between the start addresses of the previous block matrix and the next block matrix of the source operand is 1 (unit: 16 × 16 × 2B);
-  - dst_gap = 0, indicating that between adjacent iterations, there is no interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration for the destination operand;
-  - In this scenario, because the fractal is the block matrix, each iteration processes one fractal, and there is no intra-iteration fractal interval, so this parameter setting is invalid.
+- For the half/bfloat16_t data type, each iteration processes 16 × 16 × 2B data and can process 1 fractal (a fractal is 512B). In each iteration, 1 16 × 16 fractal in the source operand is transposed.
+  - Because each iteration processes 16 × 16 × 2B data, 3 iterations can complete the operation, with repeat_time = 3.
+  - src_stride = 1 indicates that between adjacent iterations, the interval between the start address of the cube before the source operand and the start address of the cube after it is 1 (unit: 16 × 16 × 2B).
+  - dst_gap = 0 indicates that between adjacent iterations, the end address of the first fractal of the previous iteration of the destination operand and the start address of the first fractal of the next iteration have no interval.
+  - In this scenario, because the fractal is the cube and each iteration processes one fractal, there is no interval between fractals within the iteration, so this parameter setting is invalid.
 
 ![](../../../figures/asc_copy_l12l0_trans_b16_example.png)
 
-- For the float/int32_t/uint32_t data types, each iteration processes 16 × 16 × 4B data and can process 2 fractals (one fractal is 512B). In each iteration, 2 consecutive 16 × 8 fractals of the source operand are merged into one 16 × 16 block matrix, transposed based on the block matrix, and then split into 2 16 × 8 fractals after transposition. Different layouts can be achieved based on parameters such as the destination operand fractal interval.
-As shown in the following example:
-  - Because each iteration processes 16 × 16 × 4B data, 3 iterations are required to complete, repeat_time = 3;
-  - src_stride = 1, indicating that between adjacent iterations, the interval between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 16 × 16 × 4B). Here, the unit is actually the size of the merged block matrix;
-  - dst_gap = 1, indicating that between adjacent iterations, the interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration for the destination operand is 1 (unit: 512B);
-  - dst_frac_gap = 0, indicating that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512B).
+- For the float/int32_t/uint32_t data type, each iteration processes 16 × 16 × 4B data and can process 2 fractals (a fractal is 512B). In each iteration, 2 consecutive 16 × 8 fractals in the source operand are merged into a 16 × 16 cube, transposed based on the cube, and then split into 2 16 × 8 fractals after transpose. They can have different arrangements based on parameters such as the fractal interval of the destination operand.
+As shown in the figure example below:
+  - Because each iteration processes 16 × 16 × 4B data, 3 iterations can complete the operation, with repeat_time = 3.
+  - src_stride = 1 indicates that between adjacent iterations, the interval between the start address of the cube before the source operand and the start address of the cube after it is 1 (unit: 16 × 16 × 4B). The unit here is actually the size of the concatenated cube.
+  - dst_gap = 1 indicates that between adjacent iterations, the interval from the end address of the first fractal of the previous iteration of the destination operand to the start address of the first fractal of the next iteration is 1 (unit: 512B).
+  - dst_frac_gap = 0 indicates that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512B).
 
 ![](../../../figures/asc_copy_l12l0_trans_b32_example1.png)
 
-As shown in the following figure:
-- The explanation of repeat_time and src_stride is consistent with the example in the figure above.
-- dst_gap = 0, indicating that across adjacent iterations, there is no interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand.
-- dst_frac_gap = 2, indicating that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512B).
+As shown in the figure example below:
+
+- The explanations of repeat_time and src_stride are the same as in the figure example above.
+- dst_gap = 0 indicates that between adjacent iterations, the end address of the first fractal of the previous iteration of the destination operand and the start address of the first fractal of the next iteration have no interval.
+- dst_frac_gap = 2 indicates that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512B).
 
 ![](../../../figures/asc_copy_l12l0_trans_b32_example2.png)
 
 ## Prototype
 
-- Synchronous high-dimensional split copy
+- Synchronous high-dimensional split move
 
 ```cpp
 __aicore__ inline void asc_copy_l12l0b_trans_sync(__cb__ uint8_t* dst, __cbuf__ uint8_t* src, uint16_t index_id, uint8_t repeat, uint16_t src_stride, uint16_t dst_gap, bool enable_addr_decrement, uint16_t dst_frac_gap)
@@ -97,16 +98,16 @@ __aicore__ inline void asc_copy_l12l0b_trans_sync(__cb__ float* dst, __cbuf__ fl
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description               |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
-| dst       | Output    | Destination operand.            |
-| src | Input    | Source operand.            |
-| index_id |Input |ID of the block matrix, indicating which block matrix in the source operand the copy starts from (0 indicates the first block matrix in the source operand). Value range: index_id∈[0, 65535].|
-| repeat |Input |Number of iteration repetitions. repeat∈[0, 255].<br> For the uint8_t/int8_t data type, each iteration processes 32 × 32 × 1B data;<br> For the half/bfloat16_t data type, each iteration processes 16 × 16 × 2B data;<br> For the float/int32_t/uint32_t data type, each iteration processes 16 × 16 × 4B data.|
-| src_stride | Input|Indicates the interval between the start addresses of the previous and next block matrices of the source operand across adjacent iterations, unit: (1024B). Value range: src_stride∈[0, 65535].<br> For the uint8_t/int8_t data type, the unit is 32 × 32 × 1B; <br> For the half/bfloat16_t data type, the unit is 16 × 16 × 2B;<br> For the float/int32_t/uint32_t data type, the unit is 16 × 16 × 4B; <br> For the int4b_t data type, each iteration processes 16 × 64 × 0.5B data.|
-| dst_gap | Input|Indicates the interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand across adjacent iterations. Value range: dst_gap∈[0, 65535]. |
-| enable_addr_decrement | Input| Controls the address update mode.<br>false: Increment, each iteration adds src_stride to the previous address.<br>true: Decrement, each iteration subtracts src_stride from the previous address. |
-| dst_frac_gap | Input  | The interval between the end address of the previous fractal and the start address of the next fractal after transposition of the destination operand within each iteration, in units of 512B. It is valid only when the data type is float/int32_t/uint32_t/uint8_t/int8_t.|
+| dst | Output | Destination operand. |
+| src | Input | Source operand. |
+| index_id | Input | ID of the cube. The move start position is the ordinal number of the cube in the source operand (0 indicates the first cube in the source operand). Value range: index_id ∈ [0, 65535]. |
+| repeat | Input | Number of iteration repetitions. repeat ∈ [0, 255].<br> For the uint8_t/int8_t data type, each iteration processes 32 × 32 × 1B data.<br> For the half/bfloat16_t data type, each iteration processes 16 × 16 × 2B data.<br> For the float/int32_t/uint32_t data type, each iteration processes 16 × 16 × 4B data. |
+| src_stride | Input | Indicates the interval between the start address of the cube before the source operand and the start address of the cube after it between adjacent iterations, unit: (1024B). Value range: src_stride ∈ [0, 65535].<br> For the uint8_t/int8_t data type, the unit is 32 × 32 × 1B.<br> For the half/bfloat16_t data type, the unit is 16 × 16 × 2B.<br> For the float/int32_t/uint32_t data type, the unit is 16 × 16 × 4B.<br> For the int4b_t data type, each iteration processes 16 × 64 × 0.5B data. |
+| dst_gap | Input | Indicates the interval from the end address of the first fractal of the previous iteration of the destination operand to the start address of the first fractal of the next iteration between adjacent iterations. Value range: dst_gap ∈ [0, 65535]. |
+| enable_addr_decrement | Input | Controls the address update mode.<br>false: increment. Each iteration adds src_stride to the previous address.<br>true: decrement. Each iteration subtracts src_stride from the previous address. |
+| dst_frac_gap | Input | Interval between the end address of the previous fractal and the start address of the next fractal of the destination operand within each iteration before transpose, in units of 512B. Valid only when the data type is float/int32_t/uint32_t/uint8_t/int8_t. |
 
 ## Return Value
 
@@ -119,18 +120,18 @@ PIPE_MTE1
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- repeat=0 indicates that no copy operation is performed.
-- The developer must ensure that the transposed fractals of the destination operand do not overlap.
+- repeat = 0 indicates that no move operation is performed.
+- You must ensure that the fractals of the destination operand do not overlap after transpose.
 
 ## Examples
 
 ```cpp
-// Set the source operand and destination operand. total_length indicates the length of data involved in the computation.
+// Set the source operand and destination operand. total_length indicates the data length involved in the computation.
 constexpr uint64_t total_length = 512;
 __cbuf__ int32_t src[total_length];
 __cb__ int32_t dst[total_length];
 
-// Set the configuration for the copy process.
+// Set the configuration for the move process.
 uint8_t n = 64;
 uint8_t nBlockSize = 32;
 uint8_t repeat = n / nBlockSize;
@@ -140,6 +141,6 @@ uint16_t dst_gap = 1;
 bool enable_addr_decrement = false;
 uint16_t dst_frac_gap = 0;
 
-// Copy process.
+// Move process.
 asc_copy_l12l0b_trans_sync(dst, src, index_id, repeat, src_stride, dst_gap, enable_addr_decrement, dst_frac_gap);
 ```

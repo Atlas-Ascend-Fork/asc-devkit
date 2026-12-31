@@ -24,7 +24,7 @@ The intermediate performance optimization adopts the CV Fusion-GM Relay approach
 
 Data flow paths:
 
-```
+```text
 GM ──(MTE2)──> L1 ──(MTE1)──> L0A/L0B ──(Cube)──> L0C ──(Fixpipe)──> GM ──(MTE2)──> UB ──(Gelu)──> UB ──(MTE3)──> GM
 ```
 
@@ -46,6 +46,7 @@ GM ──(MTE2)──> L1 ──(MTE1)──> L0A/L0B ──(Cube)──> L0C �
 ### Performance Data
 
 The following uses data from the Ascend 950PR chip as an example:
+
 - The standalone Gelu task takes 348.868 μs, and the standalone Matmul task takes 2601.311 μs.
 - After scenario 1 fusion, the total time is 2606.91 μs, which is basically the same as the standalone Matmul execution time.
 

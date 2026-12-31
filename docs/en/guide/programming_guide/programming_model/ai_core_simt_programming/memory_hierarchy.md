@@ -1,6 +1,6 @@
 # Memory Hierarchy<a name="ZH-CN_TOPIC_0000002523359048"></a>
 
-<!-- md-trans-meta sourceCommit=156fb880b1416a40ad5c7f5ad027b44c119051a5 translatedAt=2026-11-09T11:09:17.372Z pushedAt=2026-11-19T06:32:19.981Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3863cdbe3f38e8d5b27ccdc21af38b67d8958f7f translatedAt=2026-12-07T05:33:19.868Z pushedAt=2026-12-28T11:32:46.900Z nl=2 -->
 
 SIMT threads can access multiple memory spaces. The following table summarizes the scope and lifecycle of common memory types in SIMT programming.
 
@@ -11,18 +11,18 @@ SIMT threads can access multiple memory spaces. The following table summarizes t
 | Stack space | Thread | Kernel function | Global Memory |
 | Register | Thread | Kernel function | Vector Core |
 
--   Global memory is a memory resource that all threads can directly access, that is, Global Memory.
--   Shared memory is memory shared by all threads within a thread block. It resides in the Unified Buffer (UB), and its lifecycle is the same as that of the thread block.
--   Each thread has its own independent stack space, which is mainly used to store thread-private temporary data.
--   Each thread has its own independent registers, which are used to store local variables.
--   In terms of access performance, registers have the highest access speed; shared memory is more efficient to access than global memory.
+- Global memory is a memory resource that all threads can directly access, that is, Global Memory.
+- Shared memory is memory shared by all threads within a thread block. It resides in the Unified Buffer (UB), and its lifecycle is the same as that of the thread block.
+- Each thread has its own independent stack space, which is mainly used to store thread-private temporary data.
+- Each thread has its own independent registers, which are used to store local variables.
+- In terms of access performance, registers have the highest access speed; shared memory is more efficient to access than global memory.
 
 The memory hierarchy is shown in the following figure:  
 <img src="../../../figures/memory.png" width="50%">
 
 ## Global Memory<a name="section8946131492119"></a>
 
-The global memory on the device side is a memory space accessible to all threads in the entire Grid. Global memory is persistent: the space allocated through global memory and the data stored in it remain until the memory space is released or the application terminates. Before the kernel function is launched, you need to allocate and initialize global memory through the Runtime API. During kernel function execution, each SIMT thread can read from and write to global memory. After execution is complete, the results can be copied back to the Host. For more information and details about the Runtime API, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+The global memory on the device side is a memory space accessible to all threads in the entire Grid. Global memory is persistent: the space allocated through global memory and the data stored in it are retained until the memory space is released or the application terminates. The user needs to allocate and initialize global memory through the Runtime API before the kernel function is launched. During kernel function execution, each SIMT thread can read and write global memory. After execution is complete, the result can be copied back to the Host. For more information and details about the Runtime API, see [Runtime APIs](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).
 
 A kernel function running on the device side can directly access global memory through pointers. The following code shows a simple example of global memory. The arrays x, y, and z are all stored in global memory, and the following kernel function enables each thread to access and store data in global memory.
 
@@ -45,7 +45,7 @@ Shared memory is a memory space accessible to all threads within the same thread
 
 Users can allocate shared memory either statically or dynamically.
 
-1.  Static application: Allocate a memory space of a specified size. The size is determined at compile time and cannot be modified dynamically. Developers allocate and use it through array allocation.
+1. Static application: Allocate a memory space of a specified size. The size is determined at compile time and cannot be modified dynamically. Developers allocate and use it through array allocation.
 
     ```cpp
     __global__ void add_custom(...)
@@ -57,7 +57,7 @@ Users can allocate shared memory either statically or dynamically.
 
     By default, the start address of the allocated static memory is aligned according to the data type. Users can also manually specify the alignment by using `alignas(N)`.
 
-2.  Dynamic application: Users need to specify the size of the dynamic memory space through the parameter [dyn_ubuf_size](kernel_function.md#li12421238101815) in <<<\>\>\>. The size is determined at runtime. In SIMT programming, dynamic memory can be allocated and used in the following ways.
+2. Dynamic application: Users need to specify the size of the dynamic memory space through the parameter [dyn_ubuf_size](kernel_function.md#li12421238101815) in <<<\>\>\>. The size is determined at runtime. In SIMT programming, dynamic memory can be allocated and used in the following ways.
 
     ```cpp
     // Device side: Declare dynamic shared memory
@@ -85,13 +85,13 @@ As shown in the following figure, the total size of the UB memory space is 256KB
 
 UB is divided into four main areas by function. From low addresses to high addresses, they are static memory, dynamic memory, reserved space, and Data Cache. The specific structure is as follows:
 
-1.  Static memory and dynamic memory correspond to the memory allocated through the user's static and dynamic application methods. The start address of the dynamic memory requested by the user on UB is always aligned to 32B, and the static memory is laid out according to the following start address alignment rules:
-    -   By default, the start address of the requested static memory is aligned according to the data type size;
-    -   The user can manually specify the alignment by using `alignas(N)`. This configuration takes precedence over the default alignment.
-2.  Reserved space: The space reserved by the compiler and Ascend C, with a size of 8KB. Of this, 6KB is used as the SIMT parameter-passing register spill stack space, and 2KB is the space reserved internally for Ascend C APIs.
-3.  Data Cache: The Data Cache space dedicated to SIMT, used for caching data when SIMT threads access global memory. The configurable range of the Data Cache space is **a minimum of 32KB and a maximum of 128KB**. The actual memory size is affected by the static and dynamic memory sizes configured by the user. The specific compute formula is as follows:
+1. Static memory and dynamic memory correspond to the memory allocated through the user's static and dynamic application methods. The start address of the dynamic memory requested by the user on UB is always aligned to 32B, and the static memory is laid out according to the following start address alignment rules:
+   - By default, the start address of the requested static memory is aligned according to the data type size;
+   - The user can manually specify the alignment by using `alignas(N)`. This configuration takes precedence over the default alignment.
+2. Reserved space: The space reserved by the compiler and Ascend C, with a size of 8KB. Of this, 6KB is used as the SIMT parameter-passing register spill stack space, and 2KB is the space reserved internally for Ascend C APIs.
+3. Data Cache: The Data Cache space dedicated to SIMT, used for caching data when SIMT threads access global memory. The configurable range of the Data Cache space is **a minimum of 32KB and a maximum of 128KB**. The actual memory size is affected by the static and dynamic memory sizes configured by the user. The specific compute formula is as follows:
 
-    ```
+    ```text
     Data Cache size = min(Total UB size (256KB) - Static memory - Dynamic memory - Reserved space (8KB by default), 128KB)
     ```
 
@@ -121,8 +121,8 @@ The preceding compilation options can be used independently or together. After t
 
 In SIMT programming, the stack space is managed by the compiler, and its lifecycle is the same as that of the kernel function. It consists of the following two parts:
 
--   The SIMT stack space located in Global Memory (GM).
--   The transfer stack space located in UB for parameter passing in SIMT function calls (part of the 8KB reserved space in UB).
+- The SIMT stack space located in Global Memory (GM).
+- The transfer stack space located in UB for parameter passing in SIMT function calls (part of the 8KB reserved space in UB).
 
 The following describes these two types of stack space respectively.
 
@@ -130,12 +130,12 @@ The following describes these two types of stack space respectively.
 
 The SIMT stack space on GM is used to store thread-private runtime state and is divided by purpose into SIMT generic stack space and SIMT Divergence (branch) stack space.
 
--   **SIMT generic stack space**  
+- **SIMT generic stack space**  
     It is used to store thread-private temporary data, including temporary data generated by function calls, local objects that cannot be fully allocated to registers, and temporary data generated by [Registers](#registers) spill. The default size of the SIMT generic stack space per thread is 1152 bytes. Because it resides in global memory, its access latency is higher than that of register access. When there are many local variables, a deep function call chain, large thread-private arrays, or an excessively large maximum number of threads that leaves insufficient available registers per thread, the stack space usage increases accordingly and may cause stack overflow in severe cases.
--   **SIMT divergence stack space**  
+- **SIMT divergence stack space**  
     It is used to store the program counter (PC) and active mask in SIMT branch divergence scenarios. Threads within a warp share one SIMT Divergence stack space, and the default size of the stack space per warp is 1024 bytes. The more frequent the branch divergence and the more complex the control flow, the higher the stack space usage, which may cause stack overflow in severe cases.
 
-You can use the `--cce-res-usage` compilation option to view the stack space usage of the kernel function. If the stack space usage is high, you should first reduce thread-private temporary variables, control the amount of debug print data, simplify the function call chain, and optimize branch divergence logic to reduce unnecessary Global Memory access. If the business logic does require adjusting the stack space size, you can configure it through the configuration file loaded by the `aclInit()` API: the `simt_stack_size` item sets the SIMT general stack space size of each thread, and the `simt_divergence_stack_size` item sets the SIMT Divergence stack space size, both in Byte. The following is a configuration example. For more details, see "SIMT Operator Stack Space Size Configuration Example" in [aclInit() API Configuration](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit).
+Developers can use the `--cce-res-usage` compilation option to view the stack space usage of the kernel function. If the stack space usage is high, reduce thread-private temporary variables first, control the amount of debug print data, simplify the function call chain, and optimize branch divergence logic to reduce unnecessary global memory access. If the stack space size must be adjusted for business reasons, it can be set through the configuration file loaded by the `aclInit()` API: the `simt_stack_size` configuration item sets the size of the SIMT general-purpose stack space of each thread, and `simt_divergence_stack_size` sets the size of the SIMT Divergence stack space, both in bytes. A configuration example is as follows. For more descriptions, see "SIMT Operator Stack Space Size Configuration Example" in [aclInit() API Configuration Description](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit).
 
 ```json
 {

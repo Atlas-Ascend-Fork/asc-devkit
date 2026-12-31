@@ -29,11 +29,11 @@ If the cube C is configured for ND\_ALIGN format output, the Buffer space alloca
 
 For the complete operator sample, see the [matmul\_nd\_align operator sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_format_nd_align).
 
--   Tiling implementation
+- Tiling implementation
 
     Call the **SetCType** API to set the data format of cube C to CubeFormat::ND\_ALIGN. Other tiling implementations are the same as those in the [basic scenario](../operator_impl.md).
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform); 
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16); 
@@ -46,11 +46,11 @@ For the complete operator sample, see the [matmul\_nd\_align operator sample](..
     int ret = tiling.GetTiling(tilingData);
     ```
 
--   Kernel function implementation
+- Kernel function implementation
 
     Compared with the [basic scenario](../operator_impl.md#zh-cn_topic_0000001622514006_li1032116474330), the ND\_ALIGN output function requires that when creating a Matmul object, the data format of the template parameter **cType** be set to **CubeFormat::ND\_ALIGN**.
 
-    ```
+    ```cpp
     #include "lib/matmul_intf.h"
     
     typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType; 

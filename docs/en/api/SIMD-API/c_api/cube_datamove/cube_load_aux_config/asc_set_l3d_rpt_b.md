@@ -1,6 +1,6 @@
 # asc_set_l3d_rpt_b
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:44:24.015Z pushedAt=2026-11-18T08:15:34.344Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:34:21.018Z pushedAt=2026-12-28T11:33:30.591Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to configure the parameters required for transferring the right cube in repeat mode under the 3D img2col transfer mode. The configuration is used by the [asc_copy_l12l0b (3D cube transfer)](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) interface whose parameter `f_matrix_ctrl` is set to `true`.
+This API is used to configure the parameters required for moving the right cube in repeat mode under the 3D img2col move mode. This configuration is used by the [asc_copy_l12l0b (3D cube move)](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) API when the `f_matrix_ctrl` parameter is set to `true`.
 
-This interface is a cube load-in related configuration interface and takes effect only on the AIC.
+This API is a cube move-in related configuration API and takes effect only on the AIC.
 
 ## Prototype
 
@@ -46,16 +46,16 @@ __aicore__ inline void asc_set_l3d_rpt_b(uint64_t config)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| config | Input | Repeat mode related configuration. The interface does not check or convert field values, which must be assembled according to Table 2. |
+| config | Input | Related configuration of the repeat mode. The API does not check or convert field values. Assemble them as described in Table 2. |
 
 **Table 2** Description of the config field
 
-| bit field | Description |
+| Bit | Description |
 | --- | --- |
-| 15:0 | Distance between the start positions of two adjacent iterations. When iterating in the M direction, the unit is 16 elements; when iterating in the K direction, the unit is `32 / sizeof(data_type)` elements, where `data_type` is the data type of the source operand. |
+| 15:0 | Distance between the start positions of two adjacent iterations. For iteration in the M direction, the unit is 16 elements. For iteration in the K direction, the unit is `32 / sizeof(data_type)` elements, where `data_type` is the data type of the source operand. |
 | 23:16 | Number of iterations in the M or K direction. |
-| 24 | `0`: iterate along the height (M) direction; `1`: iterate along the width (K) direction. |
-| 31:25 | Reserved parameter, which must be set to 0 currently. |
+| 24 | `0`: iterate along the height (M) direction. `1`: iterate along the width (K) direction. |
+| 31:25 | Reserved parameter, which must be set to 0. |
 | 47:32 | Stride of the destination cube in the K direction, in units of 512-byte fractals. |
 | 63:48 | Start position of the destination cube in the M direction, in units of 512-byte fractals. |
 
@@ -69,21 +69,21 @@ PIPE_S
 
 ## Constraints
 
-- This interface takes effect only on the AIC. When called on a non-AIC, it returns directly.
-- This interface must be called before the corresponding 3D transfer interface. The configuration takes effect only when the parameter `f_matrix_ctrl` of the 3D transfer interface is set to `true`.
-- After the call, the configuration remains in effect until it is overwritten by calling this interface again. When different 3D transfer tasks use different configurations, the configuration must be set again before the corresponding transfer interface is executed.
+- This API takes effect only on the AIC. Calls from non-AIC return directly.
+- This API must be called before the corresponding 3D move API. The configuration takes effect only when the `f_matrix_ctrl` parameter of the 3D move API is set to `true`.
+- After the call, the configuration remains in effect until this API is called again to overwrite it. If different 3D move tasks use different configurations, reconfigure before the corresponding move API is executed.
 
 <!-- npu="950" id8 -->
 
 ## Examples
 
-`asc_set_l3d_rpt_b` requires the caller to assemble the 64-bit configuration manually. For the same functionality, it is recommended to use the parameterized interface [asc_set_l13d_rpt_b](asc_set_l13d_rpt_b.md). The following example uses this interface to configure the repeat parameters of the right cube.
+`asc_set_l3d_rpt_b` requires the caller to assemble the 64-bit configuration. For the same function, the parameterized API [asc_set_l13d_rpt_b](asc_set_l13d_rpt_b.md) is recommended. The following example uses this API to configure the repeat parameters of the right cube.
 
-The following example uses `asc_copy_l12l0b` to expand a 2×2, 16-channel all-zero Feature Map into a 4×4 cube with a ring of padding, and automatically transposes it into the L0B Buffer. The B-side padding value is set to 2, and `f_matrix_ctrl` is set to `true`. After performing MMAD with an all-one L0A cube, each output accumulates the 12 padding positions in the 4×4 region, and the expected value is `12 × 2 = 24`.
+The following example uses `asc_copy_l12l0b` to expand a 2×2, 16-channel all-zero Feature Map into a 4×4 cube with a one-element padding ring, and automatically transposes it into the L0B Buffer. The B-side padding value is set to 2, and `f_matrix_ctrl` is set to `true`. After MMAD with an all-one L0A cube, each output accumulates the 12 padding positions in the 4×4 region, and the expected value is `12 × 2 = 24`.
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -137,11 +137,11 @@ __global__ __cube__ void asc_set_l13d_rpt_b_kernel(
 
     asc_copy_l12l0a(weight_l0, weight_l1, 0, 0, COUT / 16, K_ALIGN / 16, COUT / 16, COUT / 16);
 
-    // When f_matrix_ctrl=true, the 3D transfer reads the Feature Map description and padding value from the B-side register group.
+    // When f_matrix_ctrl is true, the 3D move reads the Feature Map description and padding value from the B-side register group.
     asc_set_l13d_fmatrix_b(W, H, PAD, PAD, PAD, PAD);
     asc_set_l12l0b_3d_padding(PAD_VALUE);
     asc_set_l13d_rpt_b(0, 1, asc_l13d_repeat_direction::M_DIRECTION, M_ALIGN / 16, 0);
-    // The destination address is the L0B Buffer; f_matrix_ctrl=true selects the B-side register group configured above.
+    // The destination address is the L0B Buffer. f_matrix_ctrl is true, selecting the B-side register group configured above.
     asc_copy_l12l0b(
         fmap_l0, fmap_l1, K_ALIGN, M, 0, 0, 1, 1, 1, 1, 1, 1, false, false, false, true, CIN);
 
@@ -162,7 +162,7 @@ __global__ __cube__ void asc_set_l13d_rpt_b_kernel(
 
 int main()
 {
-    // The valid Feature Map is all zeros; the L0A cube is all ones, so that the MMAD result reflects only the padding values in L0B.
+    // The valid Feature Map is all zeros. The L0A cube is all ones, so that the MMAD result reflects only the padding value in L0B.
     std::vector<half> fmap(FMAP_ELEMENTS, static_cast<half>(0));
     std::vector<half> weight(WEIGHT_ELEMENTS, static_cast<half>(0));
     std::vector<half> output(OUTPUT_ELEMENTS);

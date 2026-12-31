@@ -1,6 +1,6 @@
 # asc_update_addr_reg
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.471601+00:00 pushedAt=2026-11-16T02:10:55.626Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:18:07.464Z pushedAt=2026-12-29T08:12:46.156Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,20 +30,20 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_addr_reg.h"`.
 
-Updates the address register ([addr_reg](../../defs/type/data_type_definition.md#address-register)) for iterative addressing. Supports 1 to 4 dimension offset settings, with bit widths supporting b8, b16, and b32 modes:
+Updates the address register ([addr_reg](../../defs/type/data_type_definition.md#address-register)) for iterative addressing. It supports 1- to 4-dimensional offset settings, with three bit-width modes: b8, b16, and b32:
 
-- b8 mode: The address offset per iteration is in units of 1 byte, suitable for operations on int8_t, uint8_t, and similar types.
-- b16 mode: The address offset per iteration is in units of 2 bytes, suitable for operations on half, int16_t, and similar types.
-- b32 mode: The address offset per iteration is in units of 4 bytes, suitable for operations on float, int32_t, and similar types.
+- b8 mode: The address offset per iteration is in bytes, applicable to operations of types such as int8_t and uint8_t.
+- b16 mode: The address offset per iteration is in bytes, applicable to operations of types such as half and int16_t.
+- b32 mode: The address offset per iteration is in bytes, applicable to operations of types such as float and int32_t.
 
-The address offset calculation formula for each iteration is: offset = index0×stride0 + index1×stride1 + index2×stride2 + index3×stride3, where index_i is the loop iteration variable of each dimension and stride_i is the stride of each dimension. For example, in a 4D scenario (N, C, H, W), offset0 corresponds to the W dimension (innermost), offset1 corresponds to H×W, offset2 corresponds to C×H×W, and offset3 corresponds to N×C×H×W. After addr_reg is updated, it is used with APIs such as asc_loadalign/asc_storealign to automatically increment the Unified Buffer (UB) address in a loop according to the configured offset.
+The address offset per iteration is calculated as: offset = index0×stride0 + index1×stride1 + index2×stride2 + index3×stride3, where index_i is the loop iteration variable of each dimension and stride_i is the step of each dimension. For example, in a 4-dimensional scenario (N, C, H, W), offset0 corresponds to the W dimension (innermost), offset1 corresponds to H×W, offset2 corresponds to C×H×W, and offset3 corresponds to N×C×H×W. After the addr_reg is updated, it is used with APIs such as asc_loadalign/asc_storealign to automatically increment the Unified Buffer (UB) address by the configured offset in the loop.
 
-> [!NOTE]
->The legacy APIs `asc_create_iter_reg_*` are deprecated. Use `asc_update_addr_reg_*` instead. The legacy return type `iter_reg` has also been renamed to `addr_reg`.
+> [!NOTE] Note
+> The legacy API `asc_create_iter_reg_*` is deprecated. Use `asc_update_addr_reg_*` instead. The legacy return type `iter_reg` has also been renamed to `addr_reg`.
 
 ## Prototype
 
-- 1D offset
+- 1-dimensional offset
 
     ```c
     __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset)
@@ -51,7 +51,7 @@ The address offset calculation formula for each iteration is: offset = index0×s
     __simd_callee__ inline addr_reg asc_update_addr_reg_b32(uint32_t offset)
     ```
 
-- 2D offset
+- 2-dimensional offset
 
     ```c
     __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0,
@@ -62,7 +62,7 @@ The address offset calculation formula for each iteration is: offset = index0×s
                                                             uint32_t offset1)
     ```
 
-- 3D offset
+- 3-dimensional offset
 
     ```c
     __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0,
@@ -76,7 +76,7 @@ The address offset calculation formula for each iteration is: offset = index0×s
                                                             uint32_t offset2)
     ```
 
-- 4D offset
+- 4-dimensional offset
 
     ```c
     __simd_callee__ inline addr_reg asc_update_addr_reg_b8(uint32_t offset0,
@@ -95,15 +95,15 @@ The address offset calculation formula for each iteration is: offset = index0×s
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| offset | Input | Offset of the 1st dimension (innermost), in units of elements.<br>Data type: uint32_t.<br>For example, in b32 mode, offset=64 means 64 float elements (one VL, that is, 256B). |
-| offset0 | Input | Offset of the 1st dimension (innermost, such as the W dimension), in units of elements.<br>Data type: uint32_t. |
-| offset1 | Input | Offset of the 2nd dimension (such as the total stride of the H×W dimension), in units of elements.<br>Data type: uint32_t. |
-| offset2 | Input | Offset of the 3rd dimension (such as the total stride of the C×H×W dimension), in units of elements.<br>Data type: uint32_t. |
-| offset3 | Input | Offset of the 4th dimension (outermost, such as the total stride of the N×C×H×W dimension), in units of elements.<br>Data type: uint32_t. |
+| offset | Input | Offset of the first dimension (innermost), in elements.<br>Data type: uint32_t.<br>For example, in b32 mode, offset=64 indicates 64 float elements (one VL, that is, 256B). |
+| offset0 | Input | Offset of the first dimension (innermost, such as the W dimension), in elements.<br>Data type: uint32_t. |
+| offset1 | Input | Offset of the second dimension (such as the total step of the H×W dimension), in elements.<br>Data type: uint32_t. |
+| offset2 | Input | Offset of the third dimension (such as the total step of the C×H×W dimension), in elements.<br>Data type: uint32_t. |
+| offset3 | Input | Offset of the fourth dimension (outermost, such as the total step of the N×C×H×W dimension), in elements.<br>Data type: uint32_t. |
 
 ## Return Value
 
@@ -113,16 +113,16 @@ Returns addr_reg, the address register.
 
 - Do not use if/else inside the loop.
 - addr_reg must be assigned and used within the innermost loop body.
-- For operands with different strides, use multiple addr_reg instances to avoid address overwriting.
-- The maximum number of addr_reg instances is 8. Exceeding 8 may cause performance degradation. The compiler automatically reuses addr_reg registers whose lifetimes have ended.
-- Due to hardware (HardwareLoop) limitations, addr_reg supports a maximum of 4 loop levels.
+- For operands with different steps, use multiple addr_reg registers to avoid address overwriting.
+- The maximum number of addr_reg registers is 8. Exceeding 8 may degrade performance. The compiler automatically reuses addr_reg registers whose lifetime has ended.
+- Due to hardware (Hardware Loop) restrictions, addr_reg supports at most 4 loops.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -148,7 +148,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
@@ -158,14 +158,14 @@ constexpr uint32_t DATA_BYTES = 523;
 constexpr uint16_t REPEAT_COUNT = (DATA_BYTES + ONE_REPEAT_SIZE - 1) / ONE_REPEAT_SIZE;
 constexpr uint32_t TOTAL_BYTES = ONE_REPEAT_SIZE * REPEAT_COUNT;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
 __simd_vf__ inline void exercise(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
                                 uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_uint8_t value;
     addr_reg offset_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = DATA_BYTES;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         vector_bool mask = asc_update_mask_b8(remaining_length);

@@ -1,6 +1,6 @@
 # Avoiding Same-Address Access<a name="ZH-CN_TOPIC_0000002338550312"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:35:41.878Z pushedAt=2026-11-19T06:32:19.772Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:14:55.334Z pushedAt=2026-12-29T02:20:27.162Z nl=2 -->
 
 [Priority] High
 
@@ -24,7 +24,7 @@ As shown in the following figure, the cores in the AI Core simultaneously issue 
 
 <img src="../../../figures/reduce_opt.png" alt="" width="600px" height="317px">
 
-The main method for avoiding same-address access is **adjusting the data access order**. For the accompanying sample described below, see optimization point 4 in [DataCopy Best Practice Sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/04_memory_access/data_copy).
+The main method for avoiding same-address access is **adjusting the data access order**. For the accompanying sample, see optimization point 4 in [DataCopy Best Practice Sample](../../../../../../examples/01_simd_cpp_api/05_best_practices/04_memory_access/data_copy).
 
 **Adjusting the data access order**
 
@@ -34,22 +34,22 @@ To demonstrate the impact of same-address conflicts, L2 Cache hint is disabled i
 
 In the following schematic diagram, M0-M47 represent the 48 blocks obtained by splitting the input cube along the M direction, and T0-T47 represent the 48 transfer moments on the time axis.<a name="table69111151111819"></a>
 
-<table><thead align="left"><tr id="row199098514189"><th class="cellrowborder" valign="top" width="8.303319380901392%" id="mcps1.1.4.1.1"><p id="p7909145111187"><a name="p7909145111187"></a><a name="p7909145111187"></a>Implementation Scheme</p>
+<table><thead align="left"><tr id="row199098514189"><th class="cellrowborder" valign="top" width="8.303319380901392%" id="mcps1.1.4.1.1"><p id="p7909145111187"><a name="p7909145111187"></a><a name="p7909145111187"></a>Implementation</p>
 </th>
 <th class="cellrowborder" valign="top" width="45.28375352866739%" id="mcps1.1.4.1.2"><p id="p18909175121819"><a name="p18909175121819"></a><a name="p18909175121819"></a>Original Implementation</p>
 </th>
-<th class="cellrowborder" valign="top" width="46.41292709043123%" id="mcps1.1.4.1.3"><p id="p109095516185"><a name="p109095516185"></a><a name="p109095516185"></a>Optimized Implementation</p>
+<th class="cellrowborder" valign="top" width="46.41292709043123%" id="mcps1.1.4.1.3"><p id="p109095516185"><a name="p109095516185"></a><a name="p109095516185"></a>Optimized implementation</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row16910155141810"><td class="cellrowborder" valign="top" width="8.303319380901392%" headers="mcps1.1.4.1.1 "><p id="p19101051101810"><a name="p19101051101810"></a><a name="p19101051101810"></a>Implementation Method</p>
+<tbody><tr id="row16910155141810"><td class="cellrowborder" valign="top" width="8.303319380901392%" headers="mcps1.1.4.1.1 "><p id="p19101051101810"><a name="p19101051101810"></a><a name="p19101051101810"></a>Implementation method</p>
 </td>
-<td class="cellrowborder" valign="top" width="45.28375352866739%" headers="mcps1.1.4.1.2 "><p id="p8910165111182"><a name="p8910165111182"></a><a name="p8910165111182"></a><code>offsetAddr=false</code>, all cores access the complete input cube in the same order, all starting the transfer from the same mBlockIdx, which is prone to same-address access conflicts.</p>
+<td class="cellrowborder" valign="top" width="45.28375352866739%" headers="mcps1.1.4.1.2 "><p id="p8910165111182"><a name="p8910165111182"></a><a name="p8910165111182"></a><code>offsetAddr=false</code>, all cores access the complete input cube in the same order, starting transfer from the same mBlockIdx, which is prone to same-address access conflicts.</p>
 </td>
-<td class="cellrowborder" valign="top" width="46.41292709043123%" headers="mcps1.1.4.1.3 "><p id="p13534425386"><a name="p13534425386"></a><a name="p13534425386"></a><code>offsetAddr=true</code>, all cores access the complete input cube in a rotating order within block groups, so that different cores access different GM address segments at the same moment as much as possible.</p>
+<td class="cellrowborder" valign="top" width="46.41292709043123%" headers="mcps1.1.4.1.3 "><p id="p13534425386"><a name="p13534425386"></a><a name="p13534425386"></a><code>offsetAddr=true</code>, all cores access the complete input cube in a round-robin order within a block group, so that different cores access different GM address segments at the same time as much as possible.</p>
 </td>
 </tr>
-<tr id="row6910155119182"><td class="cellrowborder" valign="top" width="8.303319380901392%" headers="mcps1.1.4.1.1 "><p id="p691005117182"><a name="p691005117182"></a><a name="p691005117182"></a>Schematic Diagram</p>
+<tr id="row6910155119182"><td class="cellrowborder" valign="top" width="8.303319380901392%" headers="mcps1.1.4.1.1 "><p id="p691005117182"><a name="p691005117182"></a><a name="p691005117182"></a>Schematic diagram</p>
 </td>
 <td class="cellrowborder" valign="top" width="45.28375352866739%" headers="mcps1.1.4.1.2 "><p id="p469662116417"><a name="p469662116417"></a><a name="p469662116417"></a><a name="image1757423545813"></a><a name="image1757423545813"></a><span><img class="eddx" id="image1757423545813" src="../../../figures/same_addr_before.png" width="422.94" height="376.36672500000003"></span></p>
 </td>
@@ -66,7 +66,7 @@ for (uint32_t mBlockIdx = 0;
     // Original implementation: all cores use the same mBlockIdx.
     uint32_t curMBlockIdx = mBlockIdx;
     uint32_t mStart = curMBlockIdx * singleCoreM;
-    DataCopyPad(...) // The copy logic is the same.
+    DataCopyPad(...) // The transfer logic is the same.
 }</pre>
 </td>
 <td class="cellrowborder" valign="top" width="46.41292709043123%" headers="mcps1.1.4.1.3 ">
@@ -75,29 +75,31 @@ for (uint32_t mBlockIdx = 0;
      mBlockIdx &lt; fullMBlockCount;
      mBlockIdx++) {
     // Optimized implementation: within each group of numBlocks M blocks,
-    // rotate the access order based on the blockIdx of the current core.
+    // rotate the access order by the blockIdx of the current core.
     uint32_t blockGroupStart =
         (mBlockIdx / numBlocks) * numBlocks;
     uint32_t curMBlockIdx = blockGroupStart +
         (mBlockIdx + blockIdx) % numBlocks;
     uint32_t mStart = curMBlockIdx * singleCoreM;
-    DataCopyPad(...) // The copy logic is the same.
+    DataCopyPad(...) // The transfer logic is the same.
 }</pre>
 </td>
 </tr>
 <tr id="row591018519185"><td class="cellrowborder" valign="top" width="8.303319380901392%" headers="mcps1.1.4.1.1 "><p id="p09108512181"><a name="p09108512181"></a><a name="p09108512181"></a>Access order example</p>
 </td>
-<td class="cellrowborder" valign="top" width="45.28375352866739%" headers="mcps1.1.4.1.2 "><p id="p09108512182"><a name="p09108512182"></a><a name="p09108512182"></a>In this example, <code>numBlocks=48</code>. In the original implementation, the 48 cores access the same <code>curMBlockIdx</code> at the same time: at T0 they all access M0, at T1 they all access M1, at T2 they all access M2, and so on.</p>
+<td class="cellrowborder" valign="top" width="45.28375352866739%" headers="mcps1.1.4.1.2 "><p id="p09108512182"><a name="p09108512182"></a><a name="p09108512182"></a>In this example, <code>numBlocks=48</code>. In the original implementation, 48 cores access the same <code>curMBlockIdx</code> at the same time: at T0 they all access M0, at T1 they all access M1, at T2 they all access M2, and so on.</p>
 </td>
-<td class="cellrowborder" valign="top" width="46.41292709043123%" headers="mcps1.1.4.1.3 "><p id="p09108512183"><a name="p09108512183"></a><a name="p09108512183"></a>In this example, <code>numBlocks=48</code>. In the optimized implementation, different cores access different <code>curMBlockIdx</code> values at the same time: at T0, <code>block0</code> accesses M0, <code>block1</code> accesses M1, <code>block46</code> accesses M46, and <code>block47</code> accesses M47; at T1, they access M1, M2, M47, and M0, respectively.</p>
+<td class="cellrowborder" valign="top" width="46.41292709043123%" headers="mcps1.1.4.1.3 "><p id="p09108512183"><a name="p09108512183"></a><a name="p09108512183"></a>In this example, <code>numBlocks=48</code>. In the optimized implementation, different cores access different <code>curMBlockIdx</code> at the same time: at T0, <code>block0</code> accesses M0, <code>block1</code> accesses M1, <code>block46</code> accesses M46, and <code>block47</code> accesses M47; at T1, they access M1, M2, M47, and M0, respectively.</p>
 </td>
 </tr>
 </tbody>
 </table>
 
->[!NOTE] Note
+>[!NOTE] Note 
 >You can run the following command to obtain the performance data of the preceding example through the msOpProf tool and compare the results.
->```
+>
+>```bash
 >msopprof ./demo
 >```
->Focus on the MTE2 copy-related metrics in **op\_summary\_\*.csv**.
+>
+>Focus on the MTE2 copy-related metrics in op\_summary\_\*.csv.

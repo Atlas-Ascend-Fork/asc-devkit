@@ -1,8 +1,8 @@
 # TPosition<a name="ZH-CN_TOPIC_0000001712887453"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T02:42:28.425Z pushedAt=2026-11-18T01:25:06.657Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T04:03:42.645Z pushedAt=2026-12-28T11:34:27.232Z nl=2 -->
 
-When managing physical memory at different levels, Ascend C uses an abstract logical position (**TPosition**) to represent storage at each level, replacing the concept of on-chip physical storage to hide the hardware architecture. The main **TPosition** types include **VECIN**, **VECOUT**, **VECCALC**, **A1**, **A2**, **B1**, **B2**, **C1**, **C2**, **CO1**, and **CO2**. Among them, **VECIN**, **VECCALC**, and **VECOUT** are mainly used for vector programming, while **A1**, **A2**, **B1**, **B2**, **C1**, **C2**, **CO1**, and **CO2** are used for matrix programming. You can refer to [Table 1](../../general_description_and_constraints.md#table07372185712) for the mapping between **TPosition** and physical storage.
+When managing physical memory at different levels, Ascend C uses an abstract logical position (TPosition) to represent storage at each level, replacing the concept of on-chip physical storage to hide the hardware architecture. The main TPosition types include VECIN, VECOUT, VECCALC, A1, A2, B1, B2, C1, C2, CO1, and CO2. Among them, VECIN, VECCALC, and VECOUT are mainly used for vector programming, while A1, A2, B1, B2, C1, C2, CO1, and CO2 are used for cube programming. You can refer to [Table 1](../../general_description_and_constraints.md#tposition_memory_mapping) to understand the mapping between TPosition and physical storage.
 
 **TPosition** is defined as follows:
 

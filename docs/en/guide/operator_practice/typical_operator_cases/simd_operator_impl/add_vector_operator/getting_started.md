@@ -1,6 +1,6 @@
 # Entry-Level Feature Implementation<a name="ZH-CN_TOPIC_000000_ADD_ENTRY"></a>
 
-<!-- md-trans-meta sourceCommit=8d74eb48f7034c3670e29f4f3be39c4b19949dc0 translatedAt=2026-11-09T10:43:14.473Z pushedAt=2026-11-19T06:32:19.837Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-07T04:40:15.202Z pushedAt=2026-12-28T11:32:46.851Z nl=2 -->
 
 This section uses the Add (vector addition) operator as an example to describe the basic method of implementing a vector operator based on the Ascend C programming model, helping developers quickly get started with SIMD operator development.
 
@@ -136,25 +136,25 @@ The msOpProf tool is a single-operator performance analysis tool. It provides tw
 
     Perform operator tuning through msopprof based on the executable file demo:
 
-    ```
+    ```bash
     msopprof ./demo
     ```
 
-    - Performance data description  
-      After the command is executed, a folder named "OPPROF_{timestamp}_XXX" is generated in the default directory. The following shows an example of the performance data folder structure:
+  - Performance data description  
+    After the command is executed, a folder named "OPPROF_{timestamp}_XXX" is generated in the default directory. The following shows an example of the performance data folder structure:
 
-      ```bash
-      ├──dump                       # Raw performance data, which you do not need to pay attention to
-      ├──ArithmeticUtilization.csv  # Cycle ratio of cube/vector instructions
-      ├──L2Cache.csv                # L2 cache hit rate, which affects MTE2. It is recommended to properly plan the data movement logic to increase the hit rate
-      ├──Memory.csv                 # Read/write bandwidth rates of UB, L1, and main memory
-      ├──MemoryL0.csv               # Read/write bandwidth rates of L0A, L0B, and L0C
-      ├──MemoryUB.csv               # Read/write bandwidth rates from Vector and Scalar to UB
-      ├──OpBasicInfo.csv            # Basic operator information
-      ├──PipeUtilization.csv        # Time consumption and proportion of compute units and copy units
-      ├──ResourceConflictRatio.csv  # Proportion of bank group, bank conflict, and resource conflict rates on UB among all instructions
-      └──visualize_data.bin         # File presented by MindStudio Insight
-      ```
+    ```bash
+    ├──dump                       # Raw performance data, which you do not need to pay attention to
+    ├──ArithmeticUtilization.csv  # Cycle ratio of cube/vector instructions
+    ├──L2Cache.csv                # L2 cache hit rate, which affects MTE2. It is recommended to properly plan the data movement logic to increase the hit rate
+    ├──Memory.csv                 # Read/write bandwidth rates of UB, L1, and main memory
+    ├──MemoryL0.csv               # Read/write bandwidth rates of L0A, L0B, and L0C
+    ├──MemoryUB.csv               # Read/write bandwidth rates from Vector and Scalar to UB
+    ├──OpBasicInfo.csv            # Basic operator information
+    ├──PipeUtilization.csv        # Time consumption and proportion of compute units and copy units
+    ├──ResourceConflictRatio.csv  # Proportion of bank group, bank conflict, and resource conflict rates on UB among all instructions
+    └──visualize_data.bin         # File presented by MindStudio Insight
+    ```
 
 To view the specific performance analysis results:
 
@@ -163,6 +163,6 @@ To view the specific performance analysis results:
 cat ./OPPROF_*/PipeUtilization.csv
 ```
 
-For details, see the operator tuning (msOpProf) content in [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+For details, see the content of operator tuning (msOpProf) in [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/en/user_guide/msopprof_user_guide.md).
 
 For the complete performance tuning process, see [Add performance tuning example](../../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance).

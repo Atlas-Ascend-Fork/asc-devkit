@@ -53,19 +53,19 @@ When writing data to GM with Cache enabled, the following two Cache write polici
 When the Write-Back policy is used for writing data to GM, the working principle is as follows:
 
 - The developer expects to write data to GM (that is, expects the data to be written directly to GM), but the actual hardware behavior is as follows:
-    - When data is modified, it is updated only in the Cache.
-    - The data in the Cache is marked as "dirty".
-    - The data is written back to GM only when the Cache Line is replaced (or when a Clean operation is explicitly performed by software). When the Cache Line is replaced is determined by hardware.
+  - When data is modified, it is updated only in the Cache.
+  - The data in the Cache is marked as "dirty".
+  - The data is written back to GM only when the Cache Line is replaced (or when a Clean operation is explicitly performed by software). When the Cache Line is replaced is determined by hardware.
 
 - When replacing Cache Line data:
-    - When the Cache space is insufficient and data needs to be replaced, check whether the data to be replaced is "dirty".
-    - If the data is "dirty", write it back to GM first, and then evict the Cache Line from the Cache.
+  - When the Cache space is insufficient and data needs to be replaced, check whether the data to be replaced is "dirty".
+  - If the data is "dirty", write it back to GM first, and then evict the Cache Line from the Cache.
 
 When writing data to GM, if the write-through strategy is adopted, its working principle is as follows:
 
 - The developer expects to write data to GM (that is, expects the data to be written directly to GM), but the actual hardware behavior is as follows:
-    - When data is modified, the data is updated in both the cache and GM immediately.
-    - The cache line does not need to be marked as "dirty".
+  - When data is modified, the data is updated in both the cache and GM immediately.
+  - The cache line does not need to be marked as "dirty".
 
 - When replacing Cache Line data:
 
@@ -78,17 +78,17 @@ Cache consistency is the core mechanism for ensuring data correctness in multi-c
 The following describes whether each type of cache in different products needs to consider inter-core data inconsistency:
 <!-- npu="950" id3 -->
 - For [NPU architecture version 3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the five types of caches supported by this product are as follows regarding inter-core data consistency:
-    - L2 Cache: A cache shared among multiple cores, so there is no need to consider the issue of inter-core data inconsistency.
-    - **DCache**: A multi-core independent cache, so inter-core data consistency must be considered.
-    - **ICache**: Read-only, so inter-core data inconsistency does not need to be considered.
-    - **NDDMA Cache**: A multi-core independent cache, so inter-core data consistency must be considered.
-    - **SIMT DCache**: In SIMT, when data is written, it is immediately written to **GM**, so there is no consistency issue. When data is read from **GM**, the cache is multi-core independent, so inter-core data consistency must be considered.
+  - L2 Cache: A cache shared among multiple cores, so there is no need to consider the issue of inter-core data inconsistency.
+  - **DCache**: A multi-core independent cache, so inter-core data consistency must be considered.
+  - **ICache**: Read-only, so inter-core data inconsistency does not need to be considered.
+  - **NDDMA Cache**: A multi-core independent cache, so inter-core data consistency must be considered.
+  - **SIMT DCache**: In SIMT, when data is written, it is immediately written to **GM**, so there is no consistency issue. When data is read from **GM**, the cache is multi-core independent, so inter-core data consistency must be considered.
 <!-- end id3 -->
 <!-- npu="A3,910b" id4 -->
 - For [NPU architecture version 2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the inter-core data consistency of the three supported cache types is as follows:
-    - L2 Cache: A cache shared among multiple cores, so there is no need to consider the issue of inter-core data inconsistency.
-    - **DCache**: A multi-core independent cache, so inter-core data consistency must be considered.
-    - **ICache**: Read-only, so inter-core data inconsistency does not need to be considered.
+  - L2 Cache: A cache shared among multiple cores, so there is no need to consider the issue of inter-core data inconsistency.
+  - **DCache**: A multi-core independent cache, so inter-core data consistency must be considered.
+  - **ICache**: Read-only, so inter-core data inconsistency does not need to be considered.
 <!-- end id4 -->
 <!-- end id5 -->
 

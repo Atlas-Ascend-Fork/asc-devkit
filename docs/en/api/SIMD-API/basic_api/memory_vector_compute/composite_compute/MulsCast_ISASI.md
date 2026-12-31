@@ -1,6 +1,6 @@
 # MulsCast\(ISASI\)<a name="ZH-CN_TOPIC_0000002158325172"></a>
 
-<!-- md-trans-meta sourceCommit=2ec24b88356f9a3871203f403210da9acd4f9c0c translatedAt=2026-11-02T07:42:07.161Z pushedAt=2026-11-18T01:25:07.083Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:14:08.721Z pushedAt=2026-12-28T11:34:27.357Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -41,7 +41,7 @@ $$
 dst_i = Cast(scalar \times src1_i)
 $$
 
-The scalar input also supports configuring a LocalTensor single point element. The calculation formulas are as follows, where idx indicates the position coefficient of the LocalTensor single point element.
+The scalar input also supports configuring a [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) single-point element. The calculation formula is as follows, where idx indicates the position coefficient of the LocalTensor single-point element.
 
 $$
 dst_i = Cast(src0_i \times src1_{idx})
@@ -98,14 +98,14 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
--   When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
+- At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
+- When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
 <!-- npu="950" id9 -->
 - This API is implemented for compatibility by calling the [Reg vector compute API](../../reg_vector_compute/reg_vector_compute.md) through VF. When the count parameter is 0, it is not guaranteed that this API is treated as a NOP (no operation).
-  <!-- end id9 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulsCast_ISASI_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // Example with the scalar at the end.

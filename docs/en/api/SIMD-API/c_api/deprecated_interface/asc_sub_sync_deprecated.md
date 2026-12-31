@@ -1,6 +1,6 @@
 # asc_sub_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:10:13.009Z pushedAt=2026-11-18T03:12:16.686Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:21:36.929Z pushedAt=2026-12-28T11:33:30.792Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_sub_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_arith/asc_sub.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_sub_sync` API is deprecated. Use the [corresponding non-synchronization API](../vector_compute/vector_arith/asc_sub.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs vector subtraction. The calculation formula is as follows:
+Performs vector subtraction. The computation formula is as follows:
 
 $$
 dst_i  = src0_i -src1_i
@@ -55,8 +55,8 @@ $$
 
 | Parameter | Input/Output | Description |
 | :----| :-----| :-----|
-| dst | Output | Start address of the destination operand (vector). |
-| src0, src1  | Input | Start address of the source operand (vector).|
+| dst | Output | Starting address of the destination operand (vector). |
+| src0, src1 | Input | Starting address of the source operands (vectors). |
 | count | Input | Number of elements involved in the computation. |
 
 ## Return Value
@@ -69,7 +69,7 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst, src0, and src1 must be 32-byte aligned.
+- The starting addresses of dst, src0, and src1 must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples

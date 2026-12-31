@@ -31,7 +31,7 @@ During program compilation, adds an rvalue reference qualifier to a specified ty
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct add_rvalue_reference;
 ```
@@ -54,7 +54,7 @@ add\_rvalue\_reference is a struct that provides a nested type named type, which
 
 ## Examples
 
-```
+```cpp
 // Test basic type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_rvalue_reference_t<int>, int&&>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_rvalue_reference_t<float>, float&&>));

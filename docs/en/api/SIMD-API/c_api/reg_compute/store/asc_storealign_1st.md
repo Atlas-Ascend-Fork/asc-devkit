@@ -1,6 +1,6 @@
 # asc_storealign_1st
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.304210+00:00 pushedAt=2026-11-16T02:10:57.185Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:56:55.620Z pushedAt=2026-12-28T11:33:30.943Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,25 +30,25 @@
 
 The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-Stores the first element from the Vector Data Register to the Unified Buffer (UB), with a single store size of one element. This API does not support mask configuration and always stores the first element of the Vector Data Register to the destination address. The destination address must be aligned to `sizeof(dtype)`, and the data format and content remain unchanged during the store.
+Moves the first element in the vector data register out to the Unified Buffer (UB), with a single move-out amount of one element. This API does not support setting a mask. It always moves the first element in the vector data register out to the destination address. The destination address must be aligned to `sizeof(dtype)`. The data format and content remain unchanged during the move.
 
 This API provides three functional modes with different parameter lists:
 
-- **Aligned store mode**: Stores the first element of the Vector Data Register to the start address of UB. For multiple calls, the user updates the destination address.
-- **Immediate offset store mode**: Specifies the element offset relative to the destination start address through `int32_t offset`. The user can choose to update the offset or the destination address.
-- **Address register offset store mode**: Specifies the offset relative to the destination start address through the address register `addr_reg offset`. It is commonly used in aligned store scenarios within a Hardware Loop where the offset changes with the loop count. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
+- **Aligned move-out mode**: Moves the first element in the vector data register out to the UB start address. When called multiple times, the user updates the destination address.
+- **Immediate offset move-out mode**: Specifies the element offset relative to the destination start address through `int32_t offset`. The user can choose to update the offset or the destination address.
+- **Address register offset move-out mode**: Specifies the offset relative to the destination start address through the address register `addr_reg offset`. It is commonly used in aligned move-out scenarios where the offset changes with the loop count inside a Hardware Loop. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
 
-Taking the **b16 bit-width single-point store** process as an example, the schematic diagram is as follows:
+Taking the **b16 single-point move-out** process as an example, the schematic diagram is as follows:
 
-**Figure 1** b16 single-element store data
+**Figure 1** b16 single-element move-out data
 
 ![](../../../../figures/reg_store_onept.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
-### Aligned Store Mode
+### Aligned Move-out Mode
 
 ```c
 // Placeholder form.
@@ -56,18 +56,18 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ <dtype>* dst,
                                                vector_<dtype> src)
 ```
 
-#### Data Types Supported by dtype
+#### dtype Supported Data Types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. The corresponding vector register type is `vector_<dtype>`, and `int4b_t` corresponds to `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
                                                vector_int8_t src)
 ```
 
-### Immediate Offset Store Mode
+### Immediate Offset Move-out Mode
 
 ```c
 // Placeholder form.
@@ -76,11 +76,11 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ <dtype>* dst,
                                                int32_t offset)
 ```
 
-#### Data Types Supported by dtype
+#### dtype Supported Data Types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. The corresponding vector register type is `vector_<dtype>`, and `int4b_t` corresponds to `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
@@ -88,7 +88,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
                                                int32_t offset)
 ```
 
-### Address Register Offset Store Mode
+### Address Register Offset Move-out Mode
 
 ```c
 // Placeholder form.
@@ -97,11 +97,11 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ <dtype>* dst,
                                                addr_reg offset)
 ```
 
-#### Data Types Supported by dtype
+#### dtype Supported Data Types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. The corresponding vector register type is `vector_<dtype>`, and `int4b_t` corresponds to `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
@@ -111,36 +111,36 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
 
 ## Parameters
 
-### Aligned Store Mode
+### Aligned Move-out Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand, of type `__ubuf__ <dtype>*`. The start address must be dtype-aligned. |
-| src | Input | Source operand (vector data register). Only the first element participates in the store; the remaining elements are ignored. |
+| src | Input | Source operand (vector data register). Only the first element participates in the move-out, and the remaining elements are ignored. |
 
-### Immediate Offset Store Mode
+### Immediate Offset Move-out Mode
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand, of type `__ubuf__ <dtype>*`. The start address must be dtype-aligned. |
-| src | Input | Source operand (vector data register). Only the first element participates in the store; the remaining elements are ignored. |
-| offset | Input | Offset relative to the start address of `dst`, of type `int32_t`, in elements. |
+| src | Input | Source operand (vector data register). Only the first element participates in the move-out, and the remaining elements are ignored. |
+| offset | Input | Offset relative to the `dst` start address, of type `int32_t`, in elements. |
 
-### Address Register Offset Store Mode
+### Address Register Offset Move-out Mode
 
 **Table 3** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand, of type `__ubuf__ <dtype>*`. The start address must be dtype-aligned. |
-| src | Input | Source operand (vector data register). Only the first element participates in the store; the remaining elements are ignored. |
-| offset | Input | Address register offset, of type `addr_reg`, pre-constructed by the corresponding address register construction API, in elements. |
+| src | Input | Source operand (vector data register). Only the first element participates in the move-out, and the remaining elements are ignored. |
+| offset | Input | Address register offset, of type `addr_reg`, pre-constructed by the matching address register construction API, in elements. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -150,21 +150,21 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The source operand is a vector data register, and the destination operand is a UB address. Pointers outside the UB address space cannot be passed as `dst`.
-- UB capacity limit: The total UB capacity is 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). `dst` after the offset must not exceed the actual available capacity.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The source operand is a vector data register, and the destination operand is a UB address. A pointer outside the UB address space cannot be passed as `dst`.
+- UB capacity limit: The total UB capacity is 256KB. The available capacity varies with compilation options and programming scenarios (by default, 6KB SIMD VF stack + 2KB Ascend C reserved, leaving 248KB available; in SIMD+SIMT mixed programming, 32KB to 128KB is further allocated as Data Cache, further reducing the available capacity). After offset, `dst` must not exceed the actual available capacity.
+- If this instruction has data dependencies with other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Instruction Constraints
 
-- The start address of `dst` must be dtype-aligned, and the actual access address after the `offset` must be dtype-aligned and within the UB address range.
+- The `dst` start address must be dtype-aligned, and the actual access address after `offset` must be dtype-aligned and within the UB address range.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -193,7 +193,7 @@ constexpr uint32_t ADDR_STRIDE = 7;
 constexpr uint16_t SENTINEL = 0xffff;
 constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the iteration count and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = REPEAT_TIMES;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 __simd_vf__ inline void store_first_vf(__ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -201,7 +201,7 @@ __simd_vf__ inline void store_first_vf(__ubuf__ uint16_t* output, __ubuf__ uint1
     vector_uint16_t src;
     asc_loadalign(src, input);
     addr_reg offset;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint16_t valid_count = remaining_length > one_repeat_size ? one_repeat_size : remaining_length;

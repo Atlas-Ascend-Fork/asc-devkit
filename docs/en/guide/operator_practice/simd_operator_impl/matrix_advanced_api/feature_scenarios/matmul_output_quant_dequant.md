@@ -1,25 +1,25 @@
 # Quantization/Dequantization of Cube Multiplication Output
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:30:56.388Z pushedAt=2026-11-19T06:32:19.743Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:52:32.489Z pushedAt=2026-12-28T11:32:46.807Z nl=2 -->
 
 ## Function Overview
 
 For [specific input and output data types](#zh-cn_topic_0000002298767893_table1996113269499), Matmul supports quantizing or dequantizing the output cube C elements when moving the computation result from the L0C Buffer (CO1) to Global Memory.
 
--   Matmul quantization scenario: During Matmul computation, the left cube A and right cube B are of the half or bfloat16\_t data type, and the output cube C is of the int8\_t data type. In this scenario, when the data of the cube C is moved from the L0C Buffer (CO1) to Global Memory, a quantization operation is performed to quantize the final result into the int8\_t type, as shown in the following figure.
+- Matmul quantization scenario: During Matmul computation, the left cube A and right cube B are of the half or bfloat16\_t data type, and the output cube C is of the int8\_t data type. In this scenario, when the data of the cube C is moved from the L0C Buffer (CO1) to Global Memory, a quantization operation is performed to quantize the final result into the int8\_t type, as shown in the following figure.
 
     **Figure 1**  Matmul quantization scenario  
     ![](../../../../figures/mm_quant.png "Matmul quantization scenario")
 
--   Matmul dequantization scenario: During Matmul computation, the left cube A and right cube B are of the int8\_t or int4b\_t data type and the output cube C is of the half data type, or the left cube A and right cube B are of the int8\_t data type and the output cube C is of the int8\_t data type. In this scenario, when the data of the cube C is moved from the L0C Buffer (CO1) to Global Memory, a dequantization operation is performed to dequantize the final result into the corresponding half type or int8\_t type, as shown in the following figure.
+- Matmul dequantization scenario: During Matmul computation, the left cube A and right cube B are of the int8\_t or int4b\_t data type and the output cube C is of the half data type, or the left cube A and right cube B are of the int8\_t data type and the output cube C is of the int8\_t data type. In this scenario, when the data of the cube C is moved from the L0C Buffer (CO1) to Global Memory, a dequantization operation is performed to dequantize the final result into the corresponding half type or int8\_t type, as shown in the following figure.
 
     **Figure 2**  Matmul dequantization scenario  
     ![](../../../../figures/mm_dequant.png "Matmul dequantization scenario")
 
 Matmul quantization/dequantization includes two modes: the same-coefficient quantization/dequantization mode and the vector quantization/dequantization mode. Developers call the [SetDequantType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetDequantType.md) API on the operator tiling side to set the quantization or dequantization mode. The specific differences between the two modes are as follows:
 
--   Same-coefficient quantization/dequantization mode (PER\_TENSOR mode): The entire cube C corresponds to one quantization parameter, and the shape of the quantization parameter is \[1\]. Developers call the [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) API on the operator kernel function side to set the quantization parameter.
--   Vector quantization/dequantization mode (PER\_CHANNEL mode): The shape of the cube C is \[m, n\], and each channel dimension, that is, each column of the cube C, corresponds to one quantization parameter, whose shape is \[n\]. Developers call the [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) API on the operator kernel function side to set the quantization parameter.
+- Same-coefficient quantization/dequantization mode (PER\_TENSOR mode): The entire cube C corresponds to one quantization parameter, and the shape of the quantization parameter is \[1\]. Developers call the [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) API on the operator kernel function side to set the quantization parameter.
+- Vector quantization/dequantization mode (PER\_CHANNEL mode): The shape of the cube C is \[m, n\], and each channel dimension, that is, each column of the cube C, corresponds to one quantization parameter, whose shape is \[n\]. Developers call the [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) API on the operator kernel function side to set the quantization parameter.
 
 **Table 1**  API configuration corresponding to the quantization/dequantization modes
 
@@ -47,23 +47,23 @@ This section applies to scenarios where the cube computation result needs to be 
 
 ## Constraints
 
--   The [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) and [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) APIs must be called before the [Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) or [IteratAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) API.
+- The [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) and [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) APIs must be called before the [Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) or [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) API.
 
--   The quantization/dequantization modes set on the kernel function side and the tiling side must be consistent:
-    -   On the kernel function side, call the **SetQuantScalar** API to set the same-coefficient quantization/dequantization mode, and on the tiling side, call the **SetDequantType** API to configure the mode as DequantType::SCALAR.
-    -   On the kernel function side, call the **SetQuantVector** API to set the vector quantization/dequantization mode, and on the tiling side, call the **SetDequantType** API to configure the mode as DequantType::TENSOR.
+- The quantization/dequantization modes set on the kernel function side and the tiling side must be consistent:
+  - On the kernel function side, call the **SetQuantScalar** API to set the same-coefficient quantization/dequantization mode, and on the tiling side, call the **SetDequantType** API to configure the mode as DequantType::SCALAR.
+  - On the kernel function side, call the **SetQuantVector** API to set the vector quantization/dequantization mode, and on the tiling side, call the **SetDequantType** API to configure the mode as DequantType::TENSOR.
 
--   When cubes A and B are of the int8\_t or int4b\_t type and cube C is half, the output result of this feature does not support the INF\_NAN mode. If the result needs to be output as INF\_NAN, it is recommended that you output the result to TPosition::VECIN when calling the Matmul API, set the output data type to int32\_t, and then use the advanced [AscendDequant](../../../../../api/SIMD-API/adv_api/quantization/AscendDequant.md) API on the AIV core to dequantize the result to the half type.
+- When cubes A and B are of the int8\_t or int4b\_t type and cube C is half, the output result of this feature does not support the INF\_NAN mode. If the result needs to be output as INF\_NAN, it is recommended that you output the result to TPosition::VECIN when calling the Matmul API, set the output data type to int32\_t, and then use the advanced [AscendDequant](../../../../../api/SIMD-API/adv_api/quantization/AscendDequant.md) API on the AIV core to dequantize the result to the half type.
 
 ## Example
 
 For the complete operator sample, see the [matmul\_quant sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_quant).
 
--   Tiling implementation
+- Tiling implementation
 
     Call the [SetDequantType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetDequantType.md) API to set the quantization or dequantization mode. Other implementation content is the same as that in the basic scenario.
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_INT8);
@@ -78,32 +78,32 @@ For the complete operator sample, see the [matmul\_quant sample](../../../../../
     ... // Perform other configurations.
     ```
 
--   Kernel function implementation
+- Kernel function implementation
 
     Based on the specific quantization mode scenario, call the [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) or [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) API to set the quantization parameters. Other implementation content is the same as that in the basic scenario.
 
-    -   Same-coefficient quantization/dequantization mode
+  - Same-coefficient quantization/dequantization mode
 
-        ```
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
-        float tmp = 0.1;  // Multiply by 0.1 when outputting to GM
-        uint64_t ans = static_cast<uint64_t>(*reinterpret_cast<int32_t*>(&tmp)); // Convert the floating-point quantization coefficient to uint64_t for setting
-        mm.SetQuantScalar(ans);
-        mm.SetTensorA(gm_a);
-        mm.SetTensorB(gm_b);
-        mm.SetBias(gm_bias);
-        mm.IterateAll(gm_c);
-        ```
+      ```cpp
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
+      float tmp = 0.1;  // Multiply by 0.1 when outputting to GM
+      uint64_t ans = static_cast<uint64_t>(*reinterpret_cast<int32_t*>(&tmp)); // Convert the floating-point quantization coefficient to uint64_t for setting
+      mm.SetQuantScalar(ans);
+      mm.SetTensorA(gm_a);
+      mm.SetTensorB(gm_b);
+      mm.SetBias(gm_bias);
+      mm.IterateAll(gm_c);
+      ```
 
-    -   Vector quantization/dequantization mode
+  - Vector quantization/dequantization mode
 
-        ```
-        GlobalTensor gmQuant;
-        ...
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
-        mm.SetQuantVector(gmQuant);
-        mm.SetTensorA(gm_a);
-        mm.SetTensorB(gm_b);
-        mm.SetBias(gm_bias);
-        mm.IterateAll(gm_c);
-        ```
+      ```cpp
+      GlobalTensor gmQuant;
+      ...
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
+      mm.SetQuantVector(gmQuant);
+      mm.SetTensorA(gm_a);
+      mm.SetTensorB(gm_b);
+      mm.SetBias(gm_bias);
+      mm.IterateAll(gm_c);
+      ```

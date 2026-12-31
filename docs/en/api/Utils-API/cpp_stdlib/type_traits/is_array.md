@@ -31,7 +31,7 @@ At compile time, detects whether a type is an array type, which can be used for 
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct is_array;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_array is used to obtain the returned Boolean value. The values of is\_array<Tp\>::value are as follows:
 
--   true: Tp is an array type.
--   false: Tp is not an array type.
+- true: Tp is an array type.
+- false: Tp is not an array type.
 
 ## Examples
 
-```
+```cpp
 // Define a custom test type.
 struct MyStruct{};
 using FuncType = int(int);
@@ -80,7 +80,7 @@ AscendC::printf("AscendC::Std::is_array::value:%d\n", AscendC::Std::is_array<Fun
 AscendC::printf("AscendC::Std::is_array::value:%d\n", AscendC::Std::is_array<void>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_array::value:1
 AscendC::Std::is_array::value:1

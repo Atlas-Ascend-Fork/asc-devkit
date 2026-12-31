@@ -1,6 +1,6 @@
 # Multi-Branch Strategy
 
-<!-- md-trans-meta sourceCommit=fbd15d5df1f452aabb0f40f2b83dd25017ebaa8f translatedAt=2026-11-09T10:47:32.382Z pushedAt=2026-11-19T06:32:19.866Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-07T04:58:43.816Z pushedAt=2026-12-28T11:32:46.861Z nl=2 -->
 
 This section is extended content. It describes how to use TilingKey or kernel function templates to organize multiple kernel function branches when the same operator needs to execute different computation flows based on dtype, shape, or attributes. TilingKey uses numeric identifiers to distinguish branches and is suitable for scenarios with a small number of branches and stable meanings. Kernel function templates use named parameters to describe branches and are suitable for scenarios where branches are determined by multiple dimensions together.
 
@@ -116,7 +116,7 @@ if (TILING_KEY_IS(1)) {
 }
 ```
 
-When using [REGISTER_TILING_FOR_TILINGKEY](../../../../../api/SIMD-API/basic_api/Kernel-Tiling/REGISTER_TILING_FOR_TILINGKEY.md), you must also register the default structure through [REGISTER_TILING_DEFAULT](../../../../../api/SIMD-API/basic_api/Kernel-Tiling/REGISTER_TILING_DEFAULT.md). On the host side, you also need to call `GetTilingData<TilingData1>()` in the key 2 branch to write data, ensuring that the types and field layouts on both sides are consistent.
+When using [REGISTER_TILING_FOR_TILINGKEY](../../../../../api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_TILING_FOR_TILINGKEY.md), you must also register the default structure through [REGISTER_TILING_DEFAULT](../../../../../api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_TILING_DEFAULT.md). On the host side, you also need to call `GetTilingData<TilingData1>()` in the key 2 branch to write data, ensuring that the types and field layouts on both sides are consistent.
 
 ### Compiling Only the Specified TilingKey<a id="compile-selected-tiling-keys"></a>
 
@@ -339,5 +339,5 @@ add_custom_template<float, float, float, 8, 0>
 - [Operator Function Design](./operator_function_design.md): Determines whether the kernel function needs to be split by dtype, shape, or runtime configuration.
 - [Host-Side Tiling Implementation](./host_tiling_implementation.md): Sets TilingData, TilingKey, and kernel function launch parameters.
 - [Kernel Function-Side Operator Implementation](./kernel_operator_implementation.md): Registers and parses different TilingData structures.
-- [TILING_KEY_IS](../../../../../api/SIMD-API/basic_api/Kernel-Tiling/TILING_KEY_IS.md): Kernel function side branch determination API.
+- [TILING_KEY_IS](../../../../../api/SIMD-API/basic_api/tool_interface/tiling_key_management/TILING_KEY_IS.md): Kernel function side branch judgement API.
 - [ASCENDC_TPL_SEL_PARAM](../../../../../api/Utils-API/Tiling_template_programming/ASCENDC_TPL_SEL_PARAM.md): Host-side template parameter selection API.

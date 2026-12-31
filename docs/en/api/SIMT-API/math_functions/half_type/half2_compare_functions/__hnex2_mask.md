@@ -1,6 +1,6 @@
 # \_\_hnex2\_mask
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T14:16:56.471Z pushedAt=2026-10-27T02:14:54.231Z nl=2 -->
+<!-- md-trans-meta sourceCommit=104e57877e9e195bf88ed768283ac1069a72aab7 translatedAt=2026-12-09T03:33:44.366Z pushedAt=2026-12-28T11:35:01.153Z nl=2 -->
 
 ## Applicable Products
 
@@ -72,14 +72,13 @@ Returns the result of comparing whether the corresponding components of the inpu
   </tr>
 </table>
 
-
 ## Constraints
 
 None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -98,7 +97,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

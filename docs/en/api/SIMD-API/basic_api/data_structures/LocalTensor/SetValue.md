@@ -1,6 +1,6 @@
 # SetValue<a name="ZH-CN_TOPIC_0000002364845697"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:41:31.590Z pushedAt=2026-11-18T01:25:06.936Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:32:12.525Z pushedAt=2026-12-29T08:12:45.970Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -26,7 +26,6 @@
 - Atlas training products: supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/SetValue_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -79,13 +78,13 @@ None
 
 Do not use **SetValue** extensively to assign values to **LocalTensor**, as this degrades performance. If large-scale assignment is required, select the [basic data padding API](../../memory_vector_compute/data_padding/data_padding.md) or the advanced data padding API ([Pad](../../../adv_api/tensor_transform/Pad.md), [Broadcast](../../../adv_api/tensor_transform/Broadcast.md)) based on the actual scenario, and select [Arange](../../../adv_api/index_compute/Arange.md) in scenarios where an increasing sequence needs to be generated.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 // srcLen = 256, num = 100, M=50
 // Example 1
 for (int32_t i = 0; i < srcLen; ++i) {
-    inputLocal.SetValue(i, num); // Assign num to the i-th position in inputLocal.
+    inputLocal.SetValue(i, num); // Assign a value to the i-th position in inputLocal as num.
 }
 // Result of Example 1:
 // Data (inputLocal): [100 100 100  ... 100]
@@ -94,8 +93,14 @@ for (int32_t i = 0; i < srcLen; ++i) {
 // srcLen = 256, num = 99, M=50
 // Example 2
 for (int32_t i = 0; i < srcLen; ++i) {
-    inputLocal(i) = num; // Assign num to the i-th position in inputLocal.
+    inputLocal(i) = num; // Assign a value to the i-th position in inputLocal as num.
 }
 // Result of Example 2:
 // Data (inputLocal): [99 99 99  ... 99]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [operator()](operator_call.md) | Use operator() when read/write access through element references is required. SetValue directly writes to the specified index. |

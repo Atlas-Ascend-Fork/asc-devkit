@@ -1,6 +1,6 @@
 # asc_set_l0c2gm_lrelu_alpha (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:50:58.688Z pushedAt=2026-11-18T03:12:16.662Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:16:09.030Z pushedAt=2026-12-28T11:33:30.779Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-**The `asc_set_l0c2gm_lrelu_alpha` API is deprecated. Use [asc_set_l0c_copy_lrelu_alpha](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md) instead.**
+**The `asc_set_l0c2gm_lrelu_alpha` API is deprecated. Use the [asc_set_l0c_copy_lrelu_alpha](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md) API instead.**
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Sets the Leaky ReLU alpha value used during computation by the asc_copy_l0c2l1 or asc_copy_l0c2gm API. This value supports only the half and float data types.
+Sets the Leaky ReLU alpha value used during computation by the asc_copy_l0c2l1 or asc_copy_l0c2gm API. Only the half and float data types are supported for this value.
 
 ## Prototype
 
@@ -45,7 +45,7 @@ __aicore__ inline void asc_set_l0c2gm_lrelu_alpha(float& config)
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | config | Input | Leaky ReLU alpha value. |
 

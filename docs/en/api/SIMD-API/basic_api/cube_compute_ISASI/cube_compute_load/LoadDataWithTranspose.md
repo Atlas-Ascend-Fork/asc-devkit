@@ -1,6 +1,6 @@
 # LoadDataWithTranspose<a id="ZH-CN_TOPIC_0000002538231154"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T03:34:23.352Z pushedAt=2026-11-18T01:25:06.728Z nl=2 -->
+<!-- md-trans-meta sourceCommit=276d821514c636612961a54674849428e40df4fb translatedAt=2026-12-09T04:16:56.968Z pushedAt=2026-12-28T11:34:27.262Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002543851571_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002543851571_section106841136114319"></a>
@@ -94,7 +88,7 @@ The type of the parameter **loadDataParams** varies by model. Developers can ref
 | ---------- | ----------- | ------ |
 | startIndex | Input | Block matrix ID. The transfer start position is the index of the block matrix in the source operand (0 indicates the first block matrix in the source operand). Value range: startIndex∈[0, 65535]. Default value: 0.<br>For example, if the source operand contains 20 fractals of 16\*8\*4 bytes (data type **float**), startIndex=1 indicates that the transfer start position is the second block matrix, that is, the third and fourth fractals are transposed from the source operand to the destination operand (the first and second fractals form the first block matrix, and the third and fourth fractals form the second block matrix).<br>For feature details, see [Setting the Transfer Start Position](#zh-cn_topic_0000002543851571_section520575413118). |
 | repeatTimes | Input | Number of iterations.<br>For the uint8_t/int8_t data type, each iteration processes 32\*32\*1 bytes of data.<br>For the half/bfloat16_t data type, each iteration processes 16\*16\*2 bytes of data.<br>For the float/int32_t/uint32_t data type, each iteration processes 16\*16\*4 bytes of data.<br>For the int4b_t data type, each iteration processes 64\*64\*0.5 bytes of data.<br>Value range: repeatTimes∈[0, 255]. Default value: 0.<br>**Note: repeatTimes = 0 indicates that no transfer is performed, and the API is treated as a NOP (no operation).** |
-| srcStride | Input | Interval between the start addresses of the previous fractal and the next fractal of the source operand between adjacent iterations. The unit here is actually the size of the concatenated block matrix.<br>For the uint8_t/int8_t data type, the unit is 32\*32\*1 bytes.<br>For the half/bfloat16_t data type, the unit is 16\*16\*2 bytes.<br>For the float/int32_t/uint32_t data type, the unit is 16\*16\*4 bytes.<br>For the int4b_t data type, each iteration processes 16\*64\*0.5 bytes of data.<br>Value range: srcStride∈[0, 65535]. Default value: 0.<br>**Note: srcStride = 0 indicates that the same fractal matrix is fetched repeatedly across consecutive repeated execution cycles.**<br>For feature details, see [Non-contiguous Transfer](#zh-cn_topic_0000002543851571_section1750533101219). |
+| srcStride | Input | Between adjacent iterations, the start address stride between the previous fractal and the next fractal of the source operand. The single here is actually the size of the concatenated block cube.<br>For the uint8_t/int8_t data type, the unit is 32\*32\*1 bytes;<br>For the half/bfloat16_t data type, the unit is 16\*16\*2 bytes;<br>For the float/int32_t/uint32_t data type, the unit is 16\*16\*4 bytes.<br>For the int4b_t data type, each iteration processes 64\*64\*0.5 byte data.<br>Value range: srcStride∈[0, 65535]. Defaults to 0.<br>**Note: srcStride = 0 indicates that the same fractal cube is repeatedly obtained between consecutive repeated execution cycles.**<br>For feature details, refer to: [non-contiguous move-in](#zh-cn_topic_0000002543851571_section1750533101219). |
 | dstGap | Input | Interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand, in units of 512 bytes. Value range: dstGap∈[0, 65535]. Default value: 0.<br>**Note: dstGap = 0 indicates that there is no interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand, and the fractals are arranged contiguously.**<br>For feature details, see [Non-contiguous Transfer](#zh-cn_topic_0000002543851571_section1750533101219). |
 | dstFracGap | Input | Interval between the end address of the previous fractal and the start address of the next fractal after transposition in the destination operand within each iteration, in units of 512 bytes. This parameter is valid only when the data type is float/int32_t/uint32_t/uint8_t/int8_t/int4b_t. Value range: dstFracGap∈[0, 65535]. Default value: 0.<br>**Note: dstFracGap = 0 indicates that there is no interval between the end address of the previous fractal and the start address of the next fractal in the destination operand within each iteration, and the fractals are arranged contiguously.**<br>For feature details, see [Non-contiguous Transfer](#zh-cn_topic_0000002543851571_section1750533101219). |
 | addrMode | Input | Controls the address update method. Default value: false.<br>&nbsp;&nbsp;&bull; true: Decrement. In each iteration, srcStride is subtracted from the previous address.<br>&nbsp;&nbsp;&bull; false: Increment. In each iteration, srcStride is added to the previous address.<br>For feature details, see [Controlling the Address Update Method](#zh-cn_topic_0000002543851571_section26691915141315).<br>**Note: Keep the default value. This parameter does not affect performance.** |
@@ -140,10 +134,6 @@ Atlas A2 products:
 For Atlas 200I/500 A2 inference products, the supported data types are: int4b_t, int8_t, uint8_t, half, bfloat16_t, int32_t, uint32_t, float.
 <!-- end id17 -->
 
-<!-- npu="x90" id18 -->
-Kirin X90 processor family products, supported data types: int8_t, half.
-<!-- end id18 -->
-
 ## Return Value<a id="zh-cn_topic_0000002543851571_section640mcpsimp"></a>
 
 None
@@ -169,27 +159,27 @@ The following examples illustrate the API functions and key parameters: in the f
 
     As shown in the following figure:
 
-    - A total of 3072 bytes of data need to be processed. Each iteration processes 32\*32\*1 bytes of data, so 3 iterations are required to complete, with repeatTimes = 3;
-    - srcStride = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix in the source operand is 1 (unit: 32\*32\*1 bytes). The unit here is actually the size of the concatenated block matrix;
-    - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
+  - A total of 3072 bytes of data need to be processed. Each iteration processes 32\*32\*1 bytes of data, so 3 iterations are required to complete, with repeatTimes = 3;
+  - srcStride = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix in the source operand is 1 (unit: 32\*32\*1 bytes). The unit here is actually the size of the concatenated block matrix;
+  - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_1.png)
 
     As shown in the following figure:
 
-    - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 2 (unit: 512 bytes).
+  - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 2 (unit: 512 bytes).
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_2.png)
 
 - For the half/bfloat16\_t data type, each iteration processes 16\*16\*2 byte data and can process one fractal (one fractal is 512 bytes). In each iteration, one 16\*16 fractal in the source operand is transposed.
 
-    - A total of 1536 bytes of data need to be processed. Each iteration processes 16\*16\*2 bytes of data, so three iterations are required, with **repeatTimes** = 3.
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix in the source operand is 1 (unit: 16\*16\*2 bytes).
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - In this scenario, because the fractal is the block matrix itself and each iteration processes one fractal, there is no gap between fractals within an iteration, so this parameter setting is invalid.
+  - A total of 1536 bytes of data need to be processed. Each iteration processes 16\*16\*2 bytes of data, so three iterations are required, with **repeatTimes** = 3.
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix in the source operand is 1 (unit: 16\*16\*2 bytes).
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - In this scenario, because the fractal is the block matrix itself and each iteration processes one fractal, there is no gap between fractals within an iteration, so this parameter setting is invalid.
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_3.png)
 
@@ -197,18 +187,18 @@ The following examples illustrate the API functions and key parameters: in the f
 
     As shown in the following figure:
 
-    - A total of 3072 bytes of data need to be processed. Each iteration processes 16\*16\*4 bytes of data, so 3 iterations are required to complete, with repeatTimes = 3;
-    - srcStride = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 16\*16\*4 bytes). The unit here is actually the size of the block matrix after concatenation;
-    - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512 bytes).
+  - A total of 3072 bytes of data need to be processed. Each iteration processes 16\*16\*4 bytes of data, so 3 iterations are required to complete, with repeatTimes = 3;
+  - srcStride = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 16\*16\*4 bytes). The unit here is actually the size of the block matrix after concatenation;
+  - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512 bytes).
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_4.png)
 
     As shown in the following figure:
 
-    - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes).
+  - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes).
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_5.png)
 
@@ -220,18 +210,18 @@ The following examples illustrate the API functions and key parameters: in the f
 
     As shown in the following figure:
 
-    - A total of 6144 bytes of data needs to be processed. Each iteration processes 64*64*0.5 bytes of data, so 3 iterations are required to complete, with **repeatTimes** = 3;
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 64\*64\*0.5 bytes). The unit here is actually the size of the concatenated block matrix;
-    - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
+  - A total of 6144 bytes of data needs to be processed. Each iteration processes 64*64*0.5 bytes of data, so 3 iterations are required to complete, with **repeatTimes** = 3;
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 64\*64\*0.5 bytes). The unit here is actually the size of the concatenated block matrix;
+  - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_6.png)
 
     As shown in the following figure:
 
-    - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 2 (unit: 512 bytes).
+  - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 2 (unit: 512 bytes).
 
     ![](../../../../figures/LoadDataWithTranspose_nd2nz_7.png)
 
@@ -256,20 +246,20 @@ The specific scenarios are as follows:
 
     As shown in the following figure:
 
-    - A total of 12288 bytes of data need to be processed, and each iteration processes 64\*64\*0.5 bytes of data. Three iterations are required to complete, so **repeatTimes** = 3;
-    - **srcStride** = 1, which indicates that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix of the source operand is 1 (unit: 64\*64\*0.5 bytes);
-    - **dstGap** = 7, which indicates that between adjacent iterations, the gap from the end address of the first fractal in the previous iteration to the start address of the first fractal in the next iteration for the destination operand is 7 (unit: 512 bytes);
-    - **dstFracGap** = 0, which indicates that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512 bytes);
-    - The outer for loop iterates 2 times, the address offset of the source operand is 3 (unit: 64\*64\*0.5 bytes), and the address offset of the destination operand is 1 (unit: 64\*64\*0.5 bytes).
+  - A total of 12288 bytes of data need to be processed, and each iteration processes 64\*64\*0.5 bytes of data. Three iterations are required to complete, so **repeatTimes** = 3;
+  - **srcStride** = 1, which indicates that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix of the source operand is 1 (unit: 64\*64\*0.5 bytes);
+  - **dstGap** = 7, which indicates that between adjacent iterations, the gap from the end address of the first fractal in the previous iteration to the start address of the first fractal in the next iteration for the destination operand is 7 (unit: 512 bytes);
+  - **dstFracGap** = 0, which indicates that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512 bytes);
+  - The outer for loop iterates 2 times, the address offset of the source operand is 3 (unit: 64\*64\*0.5 bytes), and the address offset of the destination operand is 1 (unit: 64\*64\*0.5 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b4_demo1.png)
 
     As shown in the following figure:
 
-    - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes);
-    - The outer for loop iterates 2 times, the address offset of the source operand is 3 (unit: 64\*64\*0.5 bytes), and the address offset of the destination operand is 3 (unit: 64\*64\*0.5 bytes).
+  - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes);
+  - The outer for loop iterates 2 times, the address offset of the source operand is 3 (unit: 64\*64\*0.5 bytes), and the address offset of the destination operand is 3 (unit: 64\*64\*0.5 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b4_demo2.png)
 
@@ -277,30 +267,30 @@ The specific scenarios are as follows:
 
     As shown in the following figure:
 
-    - A total of 6144 bytes of data need to be processed. Each iteration processes 32\*32\*1 bytes of data, so 3 iterations are required to complete, with **repeatTimes** = 3;
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 32\*32\*1 bytes);
-    - **dstGap** = 3, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration of the destination operand is 3 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
-    - The outer for loop iterates twice, the address offset of the source operand is 3 (unit: 32\*32\*1 bytes), and the address offset of the destination operand is 1 (unit: 32\*32\*1 bytes).
+  - A total of 6144 bytes of data need to be processed. Each iteration processes 32\*32\*1 bytes of data, so 3 iterations are required to complete, with **repeatTimes** = 3;
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 32\*32\*1 bytes);
+  - **dstGap** = 3, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration of the destination operand is 3 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
+  - The outer for loop iterates twice, the address offset of the source operand is 3 (unit: 32\*32\*1 bytes), and the address offset of the destination operand is 1 (unit: 32\*32\*1 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b8_demo1.png)
 
     As shown in the following figure:
 
-    - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes);
-    - The outer for loop iterates twice, the address offset of the source operand is 3 (unit: 32\*32\*1 bytes), and the address offset of the destination operand is 3 (unit: 32\*32\*1 bytes).
+  - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes);
+  - The outer for loop iterates twice, the address offset of the source operand is 3 (unit: 32\*32\*1 bytes), and the address offset of the destination operand is 3 (unit: 32\*32\*1 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b8_demo2.png)
 
 - For the half data type, each iteration processes 16*16*2 bytes of data and can process 1 fractal (one fractal is 512 bytes). In each iteration, 1 16\*16 fractal in the source operand is transposed.
 
-    - A total of 3072 bytes of data need to be processed. Each iteration processes 16\*16\*2 bytes of data, so 3 iterations are required to complete the processing, with **repeatTimes** = 3.
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix in the source operand is 1 (unit: 16\*16\*2 bytes).
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - In this scenario, because the fractal is the block matrix itself, each iteration processes one fractal, and there is no gap between fractals within an iteration, so the **dstFracGap** parameter setting is ineffective.
-    - The outer for loop iterates 2 times, the address offset of the source operand is 3 (unit: 16\*16\*2 bytes), and the address offset of the destination operand is 3 (unit: 16\*16\*2 bytes).
+  - A total of 3072 bytes of data need to be processed. Each iteration processes 16\*16\*2 bytes of data, so 3 iterations are required to complete the processing, with **repeatTimes** = 3.
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix in the source operand is 1 (unit: 16\*16\*2 bytes).
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - In this scenario, because the fractal is the block matrix itself, each iteration processes one fractal, and there is no gap between fractals within an iteration, so the **dstFracGap** parameter setting is ineffective.
+  - The outer for loop iterates 2 times, the address offset of the source operand is 3 (unit: 16\*16\*2 bytes), and the address offset of the destination operand is 3 (unit: 16\*16\*2 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b16.png)
 
@@ -308,20 +298,20 @@ The specific scenarios are as follows:
 
     As shown in the following figure:
 
-    - A total of 6144 bytes of data need to be processed. Each iteration processes 16\*16\*4 bytes of data, requiring 3 iterations to complete, with **repeatTimes** = 3;
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix of the source operand is 1 (unit: 16\*16\*4 bytes);
-    - **dstGap** = 3, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration of the destination operand is 3 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512 bytes).
-    - The number of iterations of the outer for loop is 2, the address offset of the source operand is 3 (unit: 16\*16\*4 bytes), and the address offset of the destination operand is 1 (unit: 16\*16\*4 bytes).
+  - A total of 6144 bytes of data need to be processed. Each iteration processes 16\*16\*4 bytes of data, requiring 3 iterations to complete, with **repeatTimes** = 3;
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start addresses of the previous block matrix and the next block matrix of the source operand is 1 (unit: 16\*16\*4 bytes);
+  - **dstGap** = 3, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration of the destination operand is 3 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 0 (unit: 512 bytes).
+  - The number of iterations of the outer for loop is 2, the address offset of the source operand is 3 (unit: 16\*16\*4 bytes), and the address offset of the destination operand is 1 (unit: 16\*16\*4 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b32_demo1.png)
 
     As shown in the following figure:
 
-    - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
-    - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
-    - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes);
-    - The number of iterations of the outer for loop is 2, the address offset of the source operand is 3 (unit: 16\*16\*4 bytes), and the address offset of the destination operand is 3 (unit: 16\*16\*4 bytes).
+  - The explanations of **repeatTimes** and **srcStride** are consistent with the example in the preceding figure.
+  - **dstGap** = 0, indicating that between adjacent iterations, there is no gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand.
+  - **dstFracGap** = 2, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal of the destination operand is 2 (unit: 512 bytes);
+  - The number of iterations of the outer for loop is 2, the address offset of the source operand is 3 (unit: 16\*16\*4 bytes), and the address offset of the destination operand is 3 (unit: 16\*16\*4 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_b32_demo2.png)
 
@@ -333,11 +323,11 @@ Transfer two block matrices from the L1 Buffer to the L0A Buffer, and skip the f
 
     As shown in the following figure:
 
-    - **startIndex** = 1: Indicates that the transfer start position is the second block matrix, that is, the 3rd and 4th fractals are transposed from the source operand to the destination operand.
-    - **repeatTimes** = 2: Indicates that each iteration processes 32\*32\*1 byte data, and 2 iterations complete the transfer.
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 32\*32\*1 bytes);
-    - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
+  - **startIndex** = 1: Indicates that the transfer start position is the second block matrix, that is, the 3rd and 4th fractals are transposed from the source operand to the destination operand.
+  - **repeatTimes** = 2: Indicates that each iteration processes 32\*32\*1 byte data, and 2 iterations complete the transfer.
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 32\*32\*1 bytes);
+  - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_set_start_pos.png)
 
@@ -349,11 +339,11 @@ Transfers 2 block matrices from the L1 Buffer to the L0A Buffer, using **srcStri
 
     As shown in the following figure:
 
-    - **startIndex** = 0: Indicates that the transfer start position is the first block matrix, that is, the first and second fractals are transposed from the source operand to the destination operand.
-    - **repeatTimes** = 2: Indicates that each iteration processes 32\*32\*1 byte data, and 2 iterations complete the transfer.
-    - **srcStride** = 2: Indicates that between adjacent iterations, the interval between the start address of the previous block matrix and the start address of the next block matrix in the source operand is 2 (unit: 32\*32\*1 bytes), that is, an interval of 2 block matrices.
-    - **dstGap** = 2: Indicates that between adjacent iterations, the interval from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 2 (unit: 512 bytes), that is, an interval of 2 data fractals.
-    - **dstFracGap** = 1: Indicates that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal in the destination operand is 1 (unit: 512 bytes), that is, an interval of 1 data fractal.
+  - **startIndex** = 0: Indicates that the transfer start position is the first block matrix, that is, the first and second fractals are transposed from the source operand to the destination operand.
+  - **repeatTimes** = 2: Indicates that each iteration processes 32\*32\*1 byte data, and 2 iterations complete the transfer.
+  - **srcStride** = 2: Indicates that between adjacent iterations, the interval between the start address of the previous block matrix and the start address of the next block matrix in the source operand is 2 (unit: 32\*32\*1 bytes), that is, an interval of 2 block matrices.
+  - **dstGap** = 2: Indicates that between adjacent iterations, the interval from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 2 (unit: 512 bytes), that is, an interval of 2 data fractals.
+  - **dstFracGap** = 1: Indicates that within each iteration, the interval between the end address of the previous fractal and the start address of the next fractal in the destination operand is 1 (unit: 512 bytes), that is, an interval of 1 data fractal.
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_noncontinuous_copy.png)
 
@@ -365,18 +355,18 @@ Transfer 3 block matrices from L1 Buffer to L0A Buffer, and set **addrMode** to 
 
     As shown in the following figure:
 
-    - **repeatTimes** = 3, indicating that each iteration processes 32\*32\*1 byte data and 3 iterations complete the transfer;
-    - **startIndex** = 2: indicates that the transfer start position is the 3rd block matrix, that is, the 5th and 6th fractals are transposed from the source operand to the destination operand;
-    - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 32\*32\*1 bytes);
-    - **addrMode** = 1, the block matrix index ID of each iteration in the source operand decreases;
-    - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
-    - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
+  - **repeatTimes** = 3, indicating that each iteration processes 32\*32\*1 byte data and 3 iterations complete the transfer;
+  - **startIndex** = 2: indicates that the transfer start position is the 3rd block matrix, that is, the 5th and 6th fractals are transposed from the source operand to the destination operand;
+  - **srcStride** = 1, indicating that between adjacent iterations, the gap between the start address of the previous block matrix and the start address of the next block matrix of the source operand is 1 (unit: 32\*32\*1 bytes);
+  - **addrMode** = 1, the block matrix index ID of each iteration in the source operand decreases;
+  - dstGap = 1, indicating that between adjacent iterations, the gap from the end address of the first fractal of the previous iteration to the start address of the first fractal of the next iteration in the destination operand is 1 (unit: 512 bytes);
+  - dstFracGap = 0, indicating that within each iteration, the gap between the end address of the previous fractal and the start address of the next fractal in the destination operand is 0 (unit: 512 bytes).
 
     ![](../../../../figures/loaddatawithtrans_l12l0a_ctrl_addr_update.png)
 
-## Example<a id="zh-cn_topic_0000002543851571_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002543851571_section088124295117"></a>
 
-### Example of the b8 Data Type with the A Matrix Requiring Transpose
+### Examples of the b8 Data Type with the A Matrix Requiring Transpose
 
 In the scenario where the data type is b8 and the A matrix requires transpose, the LoadData API does not support transpose, so the LoadDataWithTranspose API must be called to complete the data transfer.
 
@@ -405,7 +395,7 @@ for (int i = 0; i < CeilDivision(m, fractalShape[1]); ++i) {
 }
 ```
 
-### Example of the int8_t Data Type with A and B Matrices Requiring Transposition
+### Examples of the int8_t Data Type with A and B Matrices Requiring Transposition
 
 In this example, the input matrix **a** is of the **int8_t** type with a **shape** of [40,70], the input matrix **b** is of the **int8_t** type with a **shape** of [70,50], and the output **c** is of the **int32_t** type. Matrix **a** is transferred from the **L1 Buffer** (A1) to the **L0A Buffer** (A2) and transposed, and matrix **b** is transferred from the **L1 Buffer** (B1) to the **L0B Buffer** (B2) and transposed, followed by **Mmad** computation and **Fixpipe** computation. The sample code snippet is as follows, showing only part of the code in the sample. For the complete sample, see [LoadData_L12L0 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_l12l0).
 
@@ -442,7 +432,7 @@ for (int i = 0; i < CeilDivision(k, fractalShape[0] * fractalNum); ++i) {
 }
 ```
 
-### Example of the scenario where matrices A and B need to be transposed for the half data type
+### Examples of the scenario where matrices A and B need to be transposed for the half data type
 
 In this example, the input matrix a is of the half type with shape [40,70], the input matrix b is of the half type with shape [70,50], and the output c is of the float type. Matrix a is transferred from the L1 Buffer (A1) to the L0A Buffer (A2) and transposed, and matrix b is transferred from the L1 Buffer (B1) to the L0B Buffer (B2) and transposed. The sample code snippet is as follows, showing only part of the code in the sample. For the complete sample, see [LoadData_L12L0 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_l12l0).
 
@@ -479,7 +469,7 @@ for (int i = 0; i < CeilDivision(k, fractalShape[0] * fractalNum); ++i) {
 }
 ```
 
-### Example of the scenario where matrices A and B need to be transposed for the float data type
+### Examples of the scenario where matrices A and B need to be transposed for the float data type
 
 In this example, the input matrix a is of the float type with shape [40,70], the input matrix b is of the float type with shape [70,50], and the output c is of the float type. Matrix a is transferred from the L1 Buffer (A1) to the L0A Buffer (A2) and transposed, and matrix b is transferred from the L1 Buffer (B1) to the L0B Buffer (B2) and transposed. The sample code snippet is as follows, showing only part of the code in the sample. For the complete sample, see [LoadData_L12L0 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_l12l0).
 
@@ -518,7 +508,7 @@ for (int i = 0; i < CeilDivision(k, fractalShape[0]); ++i) {
 
 <!-- npu="950" id20 -->
 
-### Example of Using the LoadData2dTransposeParamsV2 Structure as a Parameter
+### Examples of Using the LoadData2dTransposeParamsV2 Structure as a Parameter
 
 This example uses the **LoadData2dTransposeParamsV2** structure as a parameter. The input matrix a is of type **int8_t** with a shape of [128,128] and an input data format of **NZ**; the input matrix b is of type **int8_t** with a shape of [128,256] and an input data format of **NZ**; and the output c is of type **float**. Matrix a is transferred from the L1 Buffer (A1) to the L0A Buffer (A2) without transposition, and matrix b is transferred from the L1 Buffer (B1) to the L0B Buffer (B2) with transposition. This example only demonstrates the API invocation process; the remaining computation and transfer are not for reference. For the complete example, see [load_data_l12l0 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_l12l0).
 

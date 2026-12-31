@@ -1,6 +1,6 @@
 # CountBitsCntSameAsSignBit<a name="ZH-CN_TOPIC_0000001834069645"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:45:39.124Z pushedAt=2026-11-18T01:25:31.105Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:25:25.276Z pushedAt=2026-12-29T08:12:46.039Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/scalar_compute/CountBitsCntSameAsSignBit_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -73,7 +67,7 @@ Returns the number of consecutive bits that are the same as the sign bit, starti
 
 When the input is -1 (all bits are 1) or 0 (all bits are 0), -1 is returned.
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 ```cpp
 int64_t valueOut;

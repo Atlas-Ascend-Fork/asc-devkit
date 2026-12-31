@@ -51,10 +51,10 @@ inline float log1pf(float x)
 
 Returns the natural logarithm of x+1.
 
--   When x is nan, the return value is nan.
--   When x is -1, the return value is -inf.
--   When x is less than -1, the return value is nan.
--   When x is +inf, the return value is +inf.
+- When x is nan, the return value is nan.
+- When x is -1, the return value is -inf.
+- When x is less than -1, the return value is nan.
+- When x is +inf, the return value is +inf.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 1.25, 2.25, 3.25
 result: 0.2231435, 0.8109302, 1.178655, 1.446919
 ```

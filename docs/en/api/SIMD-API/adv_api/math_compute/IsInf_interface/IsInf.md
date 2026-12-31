@@ -1,6 +1,6 @@
 # IsInf
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:12:22.684Z pushedAt=2026-11-18T08:54:29.478Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-12-09T03:14:05.292Z pushedAt=2026-12-28T11:34:27.135Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,34 +33,34 @@ Determines element-wise whether the input floating-point number is ±INF, and ou
 
 ![](../../../../figures/formulaimage_0000002382902989.png)
 
--   When the output is a floating-point type:
+- When the output is a floating-point type:
 
     ![](../../../../figures/formulaimage_0000002386808777.png)
 
--   When the output is of the bool type:
+- When the output is of the bool type:
 
     ![](../../../../figures/formulaimage_0000002386809017.png)
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <const IsInfConfig& config = DEFAULT_IS_INF_CONFIG, typename T, typename U>
     __aicore__ inline void IsInf(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t count)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <const IsInfConfig& config = DEFAULT_IS_INF_CONFIG, typename T, typename U>
     __aicore__ inline void IsInf(const LocalTensor<T>& dst, const LocalTensor<U>& src, const uint32_t count)
     ```
 
 Because the internal implementation of this API involves precision conversion, additional temporary space is required to store intermediate variables during computation. Temporary space can be provided in two ways: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When the temporary space is passed through sharedTmpBuffer, you need to allocate space for the tensor. When the API framework allocates the temporary space, you need to reserve the temporary space. The size of the temporary space, BufferSize, is obtained as follows: use the API provided in [GetIsInfMaxMinTmpSize](GetIsInfMaxMinTmpSize.md) to obtain the size of the space to be reserved.
 
@@ -74,7 +74,7 @@ When the temporary space is passed through sharedTmpBuffer, you need to allocate
 | T | Data type of the destination operand. Supported data types: bool, half, and float. |
 | U | Data type of the source operand. Supported data types: half and float. |
 
-```
+```cpp
 struct IsInfConfig {
     bool isReuseSource;
 };
@@ -104,14 +104,14 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
 
 ## Examples
 
--   Passed through the sharedTmpBuffer input parameter
+- Passed through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
     pipe.InitBuffer(tmpQue, 1, bufferSize); // Obtain bufferSize from the tiling parameter on the host side.
@@ -122,9 +122,9 @@ None
     AscendC::IsInf<isInfConfig, bool, half>(dst, src, sharedTmpBuffer, 512);
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     AscendC::TPipe pipe;
     AscendC::TQue<AscendC::TPosition::VECCALC, 1> tmpQue;
     pipe.InitBuffer(tmpQue, 1, bufferSize); // Obtain bufferSize from the tiling parameter on the host side.
@@ -136,7 +136,7 @@ None
 
 The result is as follows:
 
-```
+```text
 The input data type is half, and the output data type is bool.
 Input data (src): [1.0 inf 3.0 4.0 inf 6.0 -inf 8.0]
 Output data (dst): [false true false false true false true false]

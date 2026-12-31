@@ -1,6 +1,6 @@
 # asc_axpy
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.857318+00:00 pushedAt=2026-11-16T02:10:58.768Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:32:29.662Z pushedAt=2026-12-28T11:33:31.042Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_fused.h"`.
 
-The product of each element in the source operand src and the scalar value is added to the corresponding element in the destination operand dst. The calculation formula is as follows:
+Each element in the source operand src is multiplied by the scalar value and then added to the corresponding element in the destination operand dst. The formula is as follows:
 
 $$
 dst_i = src_i * value + dst_i
@@ -38,7 +38,7 @@ $$
 
 ## Prototype
 
-- Computation on contiguous data
+- Contiguous data computation
 
   ```cpp
   __aicore__ inline void asc_axpy(__ubuf__ half* dst, __ubuf__ half* src, half value, uint32_t count)
@@ -46,7 +46,7 @@ $$
   __aicore__ inline void asc_axpy(__ubuf__ float* dst, __ubuf__ float* src, float value, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
   __aicore__ inline void asc_axpy(__ubuf__ half* dst, __ubuf__ half* src, half value, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -56,19 +56,19 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description               |
 | --------- | ----- | ---------------- |
 | dst       | Output    | Start address of the destination operand (vector).            |
 | src | Input    | Start address of the source operand (vector).            |
 | value | Input    | Source operand (scalar).       |
-| count     | Input    | Number of contiguous elements involved in computation.      |
+| count     | Input    | Number of elements that participate in the contiguous computation.      |
 | repeat |Input| Number of iterations. |
-| dst_block_stride |Input| Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input| Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input| Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input| Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| dst_block_stride |Input| Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride |Input| Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the source operand. |
 
 ## Return Value
 
@@ -86,9 +86,15 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length refers to the data length that participates in the computation.
 half value = 10;
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];
 asc_axpy(dst, src, value, total_length);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_fma](asc_fma.md) | When the multiplier changes from a scalar to per-element input, use asc_fma to multiply two source vectors and accumulate the result into the destination vector. |

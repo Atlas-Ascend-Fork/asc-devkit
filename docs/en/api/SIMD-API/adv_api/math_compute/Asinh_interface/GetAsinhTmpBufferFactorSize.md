@@ -1,26 +1,26 @@
 # GetAsinhTmpBufferFactorSize
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-09T11:02:54.049Z pushedAt=2026-11-18T08:54:29.178Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:52:29.109Z pushedAt=2026-12-28T11:34:27.088Z nl=2 -->
 
 ## Description
 
 The Asinh API on the kernel side requires you to reserve/allocate temporary space during computation. The maximum temporary space (maxTmpBuffer) and the input space (inputSize \* typeSize) have the following relationship:
 
-**maxTmpBuffer = maxLiveNodeCount \* inputSize \* typeSize + extraBuffer**
+**maxTmpBuffer = maxLiveNodeCount \* inputSize \* typeSize + extraBuf**
 
-Here, maxLiveNodeCount indicates how many times the maximum temporary space is the space occupied by the input, and extraBuffer indicates the size of the additional temporary space used.
+maxLiveNodeCount indicates the maximum temporary space is a multiple of the input space; extraBuf indicates the size of additional temporary space used.
 
-This API is used to obtain maxLiveNodeCount and extraBuffer. With a fixed space size, you can use maxLiveNodeCount and extraBuffer to derive the maximum number of elements that can be computed in a single pass. In addition, the maxLiveNodeCount value obtained by the API may be 0, so you need to check that this value is non-zero during computation to avoid a division-by-zero error.
+This API is used to get maxLiveNodeCount and extraBuf. With a fixed space size, the maximum number of elements computed by the operator in a single pass can be inferred from maxLiveNodeCount and extraBuf. In addition, the maxLiveNodeCount value obtained by the API may be 0. When computing, check that this value is not 0 to avoid a division-by-zero error.
 
 The following is an example:
 
-The operator implementation needs to call the Asinh API. You reserve a space of currBuff size for it, use the GetAsinhTmpBufferFactorSize API to obtain the maxLiveNodeCount and extraBuffer output values, and then derive the maximum number of elements that the Asinh operator can compute in a single call as follows:
+The operator implementation needs to call the Asinh API. The developer reserves a space of currBuff size for it, and uses the GetAsinhTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuf. The maximum number of elements computed by the Asinh operator in a single pass can be inferred through backward inference as follows:
 
-**currentShapeSize = \(currBuff - extraBuffer\) / maxLiveNodeCount / typeSize**
+**currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
 ## Prototype
 
-```
+```cpp
 void GetAsinhTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -44,11 +44,11 @@ When the currentShapeSize  \* typeSize derived from maxLiveNodeCount and extraBu
 
 ## Examples
 
-```
-// Obtain the maxLiveNodeCount and extraBuffer of the Asinh operation whose input type is half.
+```cpp
+// Get maxLiveNodeCount and extraBuf for the Asinh operation with input type half.
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;
-uint32_t extraBuffer = 0;
+uint32_t extraBuf = 0;
 
-AscendC::GetAsinhTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuffer);
+AscendC::GetAsinhTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuf);
 ```

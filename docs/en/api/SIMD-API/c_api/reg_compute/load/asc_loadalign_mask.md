@@ -1,6 +1,6 @@
 # asc_loadalign_mask
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.370111+00:00 pushedAt=2026-11-16T02:10:55.517Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:36:07.380Z pushedAt=2026-12-28T11:33:30.817Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,15 +30,15 @@
 
 The header file path is `"c_api/reg_compute/load/loadalign.h"`.
 
-Reads VL/8 bytes of data from a 32-byte-aligned start address in the Unified Buffer (UB) and returns a mask register through the function return value. The data format and content remain unchanged during the load. For contiguous load, manually update the source address before each call.
+Reads VL/8 length data from a 32-byte-aligned start address in the Unified Buffer (UB) and returns the mask register via the function return value. The data format and content remain unchanged during the move. For continuous load, the source address must be updated manually before each call.
 
-This API has the same prototype functionality as the contiguous aligned load mode of [asc_loadalign](asc_loadalign.md) when the destination operand is a mask register, except that this API returns the result through the function return value.
+This API has the same function as the prototype in which the destination operand is a mask register in the continuous aligned load mode of [asc_loadalign](asc_loadalign.md). The difference is that this API returns the result via the function return value.
 
-**Figure 1** Contiguous load to a mask register
+**Figure 1** Continuous load to mask register
 
 ![](../../../../figures/capi_loadalign_mask_norm.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -48,28 +48,28 @@ __simd_callee__ inline vector_bool asc_loadalign_mask(__ubuf__ uint32_t* src)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| src | Input | Source UB address. The actual read address must be 32-byte-aligned, and VL/8 bytes of data are loaded. |
+| src | Input | Source UB address. The actual read address must be 32-byte aligned, and VL/8 length data is loaded. |
 
 ## Return Value
 
-Returns the mask register that stores the contiguous aligned load result, of type `vector_bool`.
+Returns the mask register that saves the result of the continuous aligned load, of type `vector_bool`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The actual read address of `src` must be 32-byte-aligned, and the actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The actual read address of `src` must be 32-byte aligned, and the actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
+- If this instruction has a data dependency on other instructions, a synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) must be inserted to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run via the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -90,12 +90,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t MASK_WORD_COUNT = 11;
 constexpr uint32_t WORDS_PER_MASK = 8;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block with a non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (MASK_WORD_COUNT + WORDS_PER_MASK - 1) / WORDS_PER_MASK;
 constexpr uint32_t STORAGE_WORD_COUNT = REPEAT_COUNT * WORDS_PER_MASK;
 constexpr uint32_t TOTAL_MASK_BYTES = STORAGE_WORD_COUNT * sizeof(uint32_t);
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = MASK_WORD_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
 __simd_vf__ inline void asc_loadalign_mask_vf(

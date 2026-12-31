@@ -1,6 +1,6 @@
 # Matrix Computation Input Data Movement Constraints<a name="ZH-CN_TOPIC_0000002568950895"></a>
 
-<!-- md-trans-meta sourceCommit=4ecc2a7539ac06aecd1976e53dc28db4535af552 translatedAt=2026-11-02T02:53:17.723Z pushedAt=2026-11-18T01:25:06.682Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:57:34.476Z pushedAt=2026-12-29T08:12:45.924Z nl=2 -->
 
 ## Alignment Constraints
 
@@ -42,66 +42,66 @@ During matrix computation, the commonly supported fractals are summarized in the
 The common fractal support status is as follows, for developers' reference:
 
 - **DataCopy**
-    - GM->L1 Buffer
-        - ND->Nz:
+  - GM->L1 Buffer
+    - ND->Nz:
 
-            ![](../../../../figures/datacopy_gm2l1_nd2nz.png)
-        - Nz->Nz:
+        ![](../../../../figures/datacopy_gm2l1_nd2nz.png)
+    - Nz->Nz:
 
-            ![](../../../../figures/datacopy_gm2l1_nz2nz.png)
-        - Zn->Zn:
+        ![](../../../../figures/datacopy_gm2l1_nz2nz.png)
+    - Zn->Zn:
 
-            ![](../../../../figures/datacopy_gm2l1_zn2zn.png)
+        ![](../../../../figures/datacopy_gm2l1_zn2zn.png)
 - **LoadData (2D matrix move)**
-    - GM->L1 Buffer (does not support transpose)
-        - Nz->Nz:
+  - GM->L1 Buffer (does not support transpose)
+    - Nz->Nz:
 
-            ![](../../../../figures/load2d_gm2l1_nz2nz.png)
-        - Zn->Zn:
+        ![](../../../../figures/load2d_gm2l1_nz2nz.png)
+    - Zn->Zn:
 
-            ![](../../../../figures/load2d_gm2l1_zn2zn.png)
-    - GM->L0A Buffer (does not support transpose) L1 Buffer->L0A Buffer (does not enable transpose) (Nz->Zz)
+        ![](../../../../figures/load2d_gm2l1_zn2zn.png)
+  - GM->L0A Buffer (does not support transpose) L1 Buffer->L0A Buffer (does not enable transpose) (Nz->Zz)
 
-        ![](../../../../figures/load2d_gm2l0a_nz2zz.png)
-    - GM->L0B Buffer (does not support transpose) L1 Buffer->L0B Buffer (does not enable transpose) (Zn->Zn)
+      ![](../../../../figures/load2d_gm2l0a_nz2zz.png)
+  - GM->L0B Buffer (does not support transpose) L1 Buffer->L0B Buffer (does not enable transpose) (Zn->Zn)
 
-        ![](../../../../figures/load2d_gm2l0b_zn2zn.png)
-    - L1 Buffer->L0A Buffer (enable transpose, only supports b16 data type) (Nz->Zz)
+      ![](../../../../figures/load2d_gm2l0b_zn2zn.png)
+  - L1 Buffer->L0A Buffer (enable transpose, only supports b16 data type) (Nz->Zz)
 
-        ![](../../../../figures/load2d_l12l0a_nz2zz.png)
-    - L1 Buffer->L0B Buffer (enable transpose, only supports b16 data type) (Zn->Zn)
+      ![](../../../../figures/load2d_l12l0a_nz2zz.png)
+  - L1 Buffer->L0B Buffer (enable transpose, only supports b16 data type) (Zn->Zn)
 
-        ![](../../../../figures/load2d_l12l0b_zn2zn.png)
+      ![](../../../../figures/load2d_l12l0b_zn2zn.png)
 - **LoadDataWithTranspose**
-    - L1 Buffer->L0A Buffer (b8) (Nz->Zz)
+  - L1 Buffer->L0A Buffer (b8) (Nz->Zz)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0a_b8_nz2zz.png)
-    - L1 Buffer->L0B Buffer (b4/b8) (Zn->Zn)
+      ![](../../../../figures/loaddatawithtranspose_l12l0a_b8_nz2zz.png)
+  - L1 Buffer->L0B Buffer (b4/b8) (Zn->Zn)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0b_b4b8_zn2zn.png)
-    - L1 Buffer->L0A Buffer (b16) (Nz->Zz)
+      ![](../../../../figures/loaddatawithtranspose_l12l0b_b4b8_zn2zn.png)
+  - L1 Buffer->L0A Buffer (b16) (Nz->Zz)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0a_b16_nz2zz.png)
-    - L1 Buffer->L0B Buffer (b16) (Zn->Zn)
+      ![](../../../../figures/loaddatawithtranspose_l12l0a_b16_nz2zz.png)
+  - L1 Buffer->L0B Buffer (b16) (Zn->Zn)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0b_b16_zn2zn.png)
-    - L1 Buffer->L0A Buffer (b32) (Nz (<span>if and only if Row==16</span>)->Zz)
+      ![](../../../../figures/loaddatawithtranspose_l12l0b_b16_zn2zn.png)
+  - L1 Buffer->L0A Buffer (b32) (Nz (<span>if and only if Row==16</span>)->Zz)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0a_b32_nz2zz.png)
-    - L1 Buffer->L0B Buffer (b32) (Zn (<span>if and only if Col==16</span>)->Zn)
+      ![](../../../../figures/loaddatawithtranspose_l12l0a_b32_nz2zz.png)
+  - L1 Buffer->L0B Buffer (b32) (Zn (<span>if and only if Col==16</span>)->Zn)
         
-        ![](../../../../figures/loaddatawithtranspose_l12l0b_b32_zn2zn.png)
+      ![](../../../../figures/loaddatawithtranspose_l12l0b_b32_zn2zn.png)
 - **LoadData (convolution data move)**
-    - L1 Buffer->L0A Buffer (NC1HWC0->Zz)
+  - L1 Buffer->L0A Buffer (NC1HWC0->Zz)
 
-        ![](../../../../figures/load3d_l12l0a_nc1hwc02zz.png)
-    - L1 Buffer->L0B Buffer (NC1HWC0->Zn)
+      ![](../../../../figures/load3d_l12l0a_nc1hwc02zz.png)
+  - L1 Buffer->L0B Buffer (NC1HWC0->Zn)
 
-        ![](../../../../figures/load3d_l12l0b_nc1hwc02zn.png)
+      ![](../../../../figures/load3d_l12l0b_nc1hwc02zn.png)
 - **LoadDataWithSparse**
-    - L1 Buffer->L0B Buffer (Zn->Zn)
+  - L1 Buffer->L0B Buffer (Zn->Zn)
 
-        ![](../../../../figures/loaddatawithsparse_l12l0b_zn2zn.png)
+      ![](../../../../figures/loaddatawithsparse_l12l0b_zn2zn.png)
 
 For the support status of some uncommon fractal conversions, developers can refer to the following table:
 
@@ -131,87 +131,87 @@ DataCopy (GM-\>L1 Buffer) supports enabling on-the-fly DN-to-NZ conversion, whic
 
 LoadData (2D matrix move V2) does not change the inter-fractal layout or the intra-fractal layout when transpose is not enabled, such as Nz2Nz; when transpose is enabled, it changes both the intra-fractal layout and the inter-fractal layout, such as Nz2Zn.
 
-LoadData (MX matrix move), when moving the left and right matrices, does not change the inter-fractal layout or the intra-fractal layout when not enabling transpose, such as Nz2Nz; when enabling transpose, it changes both the intra-fractal layout and the inter-fractal layout, such as Nz2Zn. When moving the quantization coefficient matrix, it does not change the inter-fractal or intra-fractal layout.
+LoadData (MX cube movement) does not change the inter-fractal layout or the intra-fractal layout when transpose is disabled during movement of the left and right cubes, such as Nz2Nz; when transpose is enabled, it changes both the intra-fractal layout and the inter-fractal layout, such as Nz2Zn. During movement of the quantize coefficient cube, it does not change the inter-fractal layout or the intra-fractal layout.
 
 The common fractal support status is as follows, for developers' reference:
 
 - **DataCopy**
-    - GM->L1 Buffer
-        - ND->Nz:
+  - GM->L1 Buffer
+    - ND->Nz:
 
-            ![](../../../../figures/datacopy_gm2l1_nd2nz.png)
-        - DN->Nz:
+        ![](../../../../figures/datacopy_gm2l1_nd2nz.png)
+    - DN->Nz:
 
-            ![](../../../../figures/datacopy_gm2l1_dn2nz.png)
-        - Nz->Nz:
+        ![](../../../../figures/datacopy_gm2l1_dn2nz.png)
+    - Nz->Nz:
 
-            ![](../../../../figures/datacopy_gm2l1_nz2nz.png)
-        - Zn->Zn:
+        ![](../../../../figures/datacopy_gm2l1_nz2nz.png)
+    - Zn->Zn:
 
-            ![](../../../../figures/datacopy_gm2l1_zn2zn.png)
+        ![](../../../../figures/datacopy_gm2l1_zn2zn.png)
 - **LoadData (2D matrix move)**
-    - GM->L1 Buffer (does not support transpose)
-        - Nz->Nz:
+  - GM->L1 Buffer (does not support transpose)
+    - Nz->Nz:
 
-            ![](../../../../figures/load2d_gm2l1_nz2nz.png)
-        - Zn->Zn:
+        ![](../../../../figures/load2d_gm2l1_nz2nz.png)
+    - Zn->Zn:
 
-            ![](../../../../figures/load2d_gm2l1_zn2zn.png)
-    - L1 Buffer->L0A Buffer (transpose not enabled) (Nz->Nz)
+        ![](../../../../figures/load2d_gm2l1_zn2zn.png)
+  - L1 Buffer->L0A Buffer (transpose not enabled) (Nz->Nz)
 
-        ![](../../../../figures/load2d_l12l0a_nz2nz.png)
-    - L1 Buffer->L0B Buffer (transpose not enabled) (Zn->Zn)
+      ![](../../../../figures/load2d_l12l0a_nz2nz.png)
+  - L1 Buffer->L0B Buffer (transpose not enabled) (Zn->Zn)
 
-        ![](../../../../figures/load2d_l12l0b_zn2zn.png)
-    - L1 Buffer->L0A Buffer (transpose enabled, only supports b16 data type) (Zn->Nz)
+      ![](../../../../figures/load2d_l12l0b_zn2zn.png)
+  - L1 Buffer->L0A Buffer (transpose enabled, only supports b16 data type) (Zn->Nz)
 
-        ![](../../../../figures/load2d_l12l0a_zn2nz.png)
-    - L1 Buffer->L0B Buffer (enable transpose, only supports b16 data type) (Zn->Zn)
+      ![](../../../../figures/load2d_l12l0a_zn2nz.png)
+  - L1 Buffer->L0B Buffer (enable transpose, only supports b16 data type) (Zn->Zn)
 
-        ![](../../../../figures/load2d_l12l0b_zn2zn.png)
+      ![](../../../../figures/load2d_l12l0b_zn2zn.png)
 - **LoadData (2D matrix move V2)**
-    - L1 Buffer->L0A Buffer (Nz->Nz)
+  - L1 Buffer->L0A Buffer (Nz->Nz)
 
-        ![](../../../../figures/load2dv2_l12l0a_nz2nz.png)
-    - L1 Buffer->L0A Buffer (enable transpose) (Zn->Nz)
+      ![](../../../../figures/load2dv2_l12l0a_nz2nz.png)
+  - L1 Buffer->L0A Buffer (enable transpose) (Zn->Nz)
 
-        ![](../../../../figures/load2dv2_l12l0a_zn2nz.png)
-    - L1 Buffer->L0B Buffer (Zn->Zn)
+      ![](../../../../figures/load2dv2_l12l0a_zn2nz.png)
+  - L1 Buffer->L0B Buffer (Zn->Zn)
 
-        ![](../../../../figures/load2dv2_l12l0b_zn2zn.png)
-    - L1 Buffer->L0B Buffer (enable transpose) (Nz->Zn)
+      ![](../../../../figures/load2dv2_l12l0b_zn2zn.png)
+  - L1 Buffer->L0B Buffer (enable transpose) (Nz->Zn)
 
-        ![](../../../../figures/load2dv2_l12l0b_nz2zn.png)
+      ![](../../../../figures/load2dv2_l12l0b_nz2zn.png)
 - **LoadData (MX matrix move)**
-    - L1 Buffer->L0A Buffer (Nz->Nz)
+  - L1 Buffer->L0A Buffer (Nz->Nz)
 
-        ![](../../../../figures/load2dv2mx_l12l0a_nz2nz.png)
-    - L1 Buffer->L0A Buffer_MX
+      ![](../../../../figures/load2dv2mx_l12l0a_nz2nz.png)
+  - L1 Buffer->L0A_MX Buffer
             
-        ![](../../../../figures/load2dv2mx_l12l0amx.png)
-    - L1 Buffer->L0B Buffer (Zn->Zn)
+      ![](../../../../figures/load2dv2mx_l12l0amx.png)
+  - L1 Buffer->L0B Buffer (Zn->Zn)
 
-        ![](../../../../figures/load2dv2mx_l12l0b_zn2zn.png)
-    - L1 Buffer->L0B Buffer_MX
+      ![](../../../../figures/load2dv2mx_l12l0b_zn2zn.png)
+  - L1 Buffer->L0B_MX Buffer
             
-        ![](../../../../figures/load2dv2mx_l12l0bmx.png)
+      ![](../../../../figures/load2dv2mx_l12l0bmx.png)
 - **LoadDataWithTranspose**
-    - L1 Buffer->L0B Buffer (b4/b8) (Zn->Zn)
+  - L1 Buffer->L0B Buffer (b4/b8) (Zn->Zn)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0b_b4b8_zn2zn.png)
-    - L1 Buffer->L0B Buffer (b16) (Zn->Zn)
+      ![](../../../../figures/loaddatawithtranspose_l12l0b_b4b8_zn2zn.png)
+  - L1 Buffer->L0B Buffer (b16) (Zn->Zn)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0b_b16_zn2zn.png)
-    - L1 Buffer->L0B Buffer (b32) (Zn (<span>if and only if Col==16</span>)->Zn)
+      ![](../../../../figures/loaddatawithtranspose_l12l0b_b16_zn2zn.png)
+  - L1 Buffer->L0B Buffer (b32) (Zn (<span>if and only if Col==16</span>)->Zn)
 
-        ![](../../../../figures/loaddatawithtranspose_l12l0b_b32_zn2zn.png)
+      ![](../../../../figures/loaddatawithtranspose_l12l0b_b32_zn2zn.png)
 - **LoadData (convolution data move)**
-    - L1 Buffer->L0A Buffer (NC1HWC0->Nz)
+  - L1 Buffer->L0A Buffer (NC1HWC0->Nz)
 
-        ![](../../../../figures/load3d_l12l0a_nc1hwc02nz.png)
-    - L1 Buffer->L0B Buffer (NC1HWC0->Zn)
+      ![](../../../../figures/load3d_l12l0a_nc1hwc02nz.png)
+  - L1 Buffer->L0B Buffer (NC1HWC0->Zn)
 
-        ![](../../../../figures/load3d_l12l0b_nc1hwc02zn.png)
+      ![](../../../../figures/load3d_l12l0b_nc1hwc02zn.png)
 
 For the support status of some uncommon fractal conversions, developers can refer to the following table:
 

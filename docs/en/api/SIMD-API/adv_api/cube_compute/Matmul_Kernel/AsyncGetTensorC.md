@@ -31,7 +31,7 @@ Obtains the result cube of the asynchronous computation of the **Iterate** API. 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void AsyncGetTensorC(const LocalTensor<DstT>& c)
 ```
 

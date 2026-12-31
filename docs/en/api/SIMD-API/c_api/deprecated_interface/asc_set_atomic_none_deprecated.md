@@ -1,6 +1,6 @@
 # asc_set_atomic_none (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:46:17.185Z pushedAt=2026-11-18T03:12:16.654Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:14:56.407Z pushedAt=2026-12-28T11:33:30.776Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/datamove_atomic.h"`.
+The header file path is `"c_api/atomic/datamove_atomic.h"`.
 
 **This API is deprecated. Use [asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md) instead.**
 
-Used together with [asc_set_atomic_add](../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../atomic/datamove_atomic/asc_set_atomic_max.md), and [asc_set_atomic_min](../atomic/datamove_atomic/asc_set_atomic_min.md) to disable the atomic operation after the atomic operation is complete, preventing it from affecting subsequent data movement.
+It is used together with [asc_set_atomic_add](../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../atomic/datamove_atomic/asc_set_atomic_max.md), and [asc_set_atomic_min](../atomic/datamove_atomic/asc_set_atomic_min.md) to disable the atomic operation after it completes, preventing it from affecting subsequent data moves.
 
 ## Prototype
 
@@ -59,4 +59,4 @@ None
 
 ## Examples
 
-See [the call example of asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md#examples).
+See [Examples of asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md#examples).

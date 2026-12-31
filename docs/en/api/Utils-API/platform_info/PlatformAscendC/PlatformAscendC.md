@@ -2,35 +2,34 @@
 
 <!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T10:38:46.510Z pushedAt=2026-11-13T08:46:49.292Z nl=2 -->
 
--   **[PlatformAscendC Introduction](PlatformAscendC_intro.md)**  
+- **[PlatformAscendC Introduction](PlatformAscendC_intro.md)**  
 
--   **[Constructors and Destructors](constructor_and_destructor.md)**  
+- **[Constructors and Destructors](constructor_and_destructor.md)**  
 
--   **[GetCoreNum](GetCoreNum.md)**  
+- **[GetCoreNum](GetCoreNum.md)**  
 
--   **[GetSocVersion](GetSocVersion.md)**  
+- **[GetSocVersion](GetSocVersion.md)**  
 
--   **[GetCurNpuArch](GetCurNpuArch.md)**  
+- **[GetCurNpuArch](GetCurNpuArch.md)**  
 
--   **[GetVecRegLen](GetVecRegLen.md)**  
+- **[GetVecRegLen](GetVecRegLen.md)**  
 
--   **[GetCoreNumAic](GetCoreNumAic.md)**  
+- **[GetCoreNumAic](GetCoreNumAic.md)**  
 
--   **[GetCoreNumAiv](GetCoreNumAiv.md)**  
+- **[GetCoreNumAiv](GetCoreNumAiv.md)**  
 
--   **[GetCoreNumVector](GetCoreNumVector.md)**  
+- **[GetCoreNumVector](GetCoreNumVector.md)**  
 
--   **[CalcTschNumBlocks](CalcTschNumBlocks.md)**  
+- **[CalcTschNumBlocks](CalcTschNumBlocks.md)**  
 
--   **[GetCoreMemSize](GetCoreMemSize.md)**  
+- **[GetCoreMemSize](GetCoreMemSize.md)**  
 
--   **[GetCoreMemBw](GetCoreMemBw.md)**  
+- **[GetCoreMemBw](GetCoreMemBw.md)**  
 
--   **[GetLibApiWorkSpaceSize](GetLibApiWorkSpaceSize.md)**  
+- **[GetLibApiWorkSpaceSize](GetLibApiWorkSpaceSize.md)**  
 
--   **[GetResGroupBarrierWorkSpaceSize](GetResGroupBarrierWorkSpaceSize.md)**  
+- **[GetResGroupBarrierWorkSpaceSize](GetResGroupBarrierWorkSpaceSize.md)**  
 
--   **[GetResCubeGroupWorkSpaceSize](GetResCubeGroupWorkSpaceSize.md)**  
+- **[GetResCubeGroupWorkSpaceSize](GetResCubeGroupWorkSpaceSize.md)**  
 
--   **[ReserveLocalMemory](ReserveLocalMemory.md)**  
-
+- **[ReserveLocalMemory](ReserveLocalMemory.md)**  

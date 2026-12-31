@@ -1,6 +1,6 @@
 # \_\_int2half\_rn\_sat
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T13:13:12.279Z pushedAt=2026-10-27T02:14:54.056Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:28:04.316Z pushedAt=2026-12-28T11:35:01.139Z nl=2 -->
 
 ## Applicable Products
 
@@ -47,7 +47,7 @@ inline half __int2half_rn_sat(const int x)
 
 ## Return Value
 
-Converts the input int32 data to half data in CAST\_RINT mode. The special values are as follows:
+The half data converted from the input int32 data in CAST\_RINT mode. Special values are as follows:
 
 | x Value | Return Value |
 | --- | --- |
@@ -61,7 +61,7 @@ In SIMT programming scenarios, the saturation mode of this API does not take eff
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

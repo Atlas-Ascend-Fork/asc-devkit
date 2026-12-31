@@ -1,6 +1,6 @@
 # Add Operator Quick Start<a name="ZH-CN_TOPIC_0000002500781060"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-09T10:23:59.783Z pushedAt=2026-11-19T06:32:19.694Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T11:52:23.232Z pushedAt=2026-12-29T02:20:27.142Z nl=2 -->
 
 This example is an introductory practice that implements the Add operator based on Ascend C SIMD to help you get started quickly. It presents the complete process of device-side kernel function implementation, host-side call, and compilation and running, helping you build an overall understanding. Before you begin, install the required CANN software package by referring to [Environment Setup](../../environment_setup.md).
 
@@ -16,21 +16,21 @@ The following describes the Add operator implementation based on the C API and t
 
 - **Operator design**
 
-    - **Device-side kernel function programming APIs**
-        - Kernel function definition: declared through the [\_\_global\_\_](../../../programming_guide/language_extension/simd_builtin_keywords.md) modifier.
-        - Data tiling: Use the built-in keyword [block_idx](../../../programming_guide/language_extension/simd_builtin_keywords.md) to determine the data processed by each block.
-        - Data copy-in: Use the [C API](../../../programming_guide/language_extension/simd_language_extension_c_api.md) `asc_copy_gm2ub` or the [C++ API](../../../programming_guide/library_api/programming_interface_overview.md) `AscendC::DataCopy`.
-        - Data computation: Use the C API `asc_add` or the C++ API `AscendC::Add`.
-        - Data copy-out: Use the C API `asc_copy_ub2gm` or the C++ API `AscendC::DataCopy`.
-    - **Host-side runtime APIs**
-        - Memory allocation: Use `aclrtMallocHost` to allocate host memory and `aclrtMalloc` to allocate device memory.
-        - Data loading: Use `aclrtMemcpy` to copy the input data from host memory to device memory.
-        - Starting the NPU computation task: Use the `<<<...>>>` syntax sugar to launch the kernel function.
-        - Synchronization and waiting: Call `aclrtSynchronizeStream` or `aclrtSynchronizeDevice` to wait for the task to complete.
-        - Data unloading: Use `aclrtMemcpy` to copy the computation results from device memory back to host memory.
+  - **Device-side kernel function programming APIs**
+    - Kernel function definition: declared through the [\_\_global\_\_](../../../programming_guide/language_extension/simd_builtin_keywords.md) modifier.
+    - Data tiling: Use the built-in keyword [block_idx](../../../programming_guide/language_extension/simd_builtin_keywords.md) to determine the data processed by each block.
+    - Data copy-in: Use the [C API](../../../programming_guide/language_extension/simd_language_extension_c_api.md) `asc_copy_gm2ub` or the [C++ API](../../../programming_guide/library_api/programming_interface_overview.md) `AscendC::DataCopy`.
+    - Data computation: Use the C API `asc_add` or the C++ API `AscendC::Add`.
+    - Data copy-out: Use the C API `asc_copy_ub2gm` or the C++ API `AscendC::DataCopy`.
+  - **Host-side runtime APIs**
+    - Memory allocation: Use `aclrtMallocHost` to allocate host memory and `aclrtMalloc` to allocate device memory.
+    - Data loading: Use `aclrtMemcpy` to copy the input data from host memory to device memory.
+    - Starting the NPU computation task: Use the `<<<...>>>` syntax sugar to launch the kernel function.
+    - Synchronization and waiting: Call `aclrtSynchronizeStream` or `aclrtSynchronizeDevice` to wait for the task to complete.
+    - Data unloading: Use `aclrtMemcpy` to copy the computation results from device memory back to host memory.
       
-      > [!NOTE] Note
-      > - See the technical appendix in [Ascend C Overview and Learning Path](../../ascend_c_overview_and_learning_path.md) for the links to the *Ascend C API Reference* and *CANN Runtime APIs* to view more API information.
+    > [!NOTE] Note
+    > - See the technical appendix in [Ascend C Overview and Learning Path](../../ascend_c_overview_and_learning_path.md) for the links to the *Ascend C API Reference* and *CANN Runtime APIs* to view more API information.
 
 - **Operator code implementation**:
 

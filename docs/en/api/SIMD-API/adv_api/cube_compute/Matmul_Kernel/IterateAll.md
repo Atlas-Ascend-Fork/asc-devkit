@@ -1,6 +1,6 @@
 # IterateAll
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:22:44.149Z pushedAt=2026-11-18T04:52:54.958Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:10:41.794Z pushedAt=2026-12-28T11:34:27.026Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll_res.md#id1 -->
 
 ## Description
@@ -34,11 +31,11 @@ Calling **IterateAll** once computes a C cube of size **singleCoreM** \* **singl
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true> __aicore__ inline void IterateAll(const GlobalTensor<DstT>& gm, uint8_t enAtomic = 0, bool enSequentialWrite = false, bool waitIterateAll = false, bool fakeMsg = false)
 ```
 
-```
+```cpp
 template <bool sync = true> __aicore__ inline void IterateAll(const LocalTensor<DstT>& ubCmatrix, uint8_t enAtomic = 0)
 ```
 
@@ -67,9 +64,9 @@ None
 
 ## Constraints
 
--   The address space size of the input C cube must be no smaller than singleCoreM \* singleCoreN elements.
-<!-- npu="950,A3,910b,310p,310b,x90" id18 -->
--   Supported data types<a id="li12616155731720"></a>
+- The address space size of the input C cube must be no smaller than singleCoreM \* singleCoreN elements.
+<!-- npu="950,A3,910b,310p,310b" id18 -->
+- Supported data types<a id="li12616155731720"></a>
 
     <!-- npu="950" id9 -->
     For Ascend 950PR&950DT products, the supported data types are: half, float, bfloat16_t, int32_t, int8_t, fp8_e4m3fn_t, hifloat8_t.
@@ -91,10 +88,6 @@ None
     For Atlas 200I/500 A2 inference products, the supported data types are: half, float, bfloat16_t, int32_t.
     <!-- end id13 -->
 
-    <!-- npu="x90" id2 -->
-    For Kirin X90 processor products, the supported data types are: half, int8_t, and int32_t.
-    <!-- end id2 -->
-
 <!-- end id18 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll_res.md#id2 -->
@@ -103,7 +96,7 @@ None
 
 The following is an example of calling the IterateAll API.
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

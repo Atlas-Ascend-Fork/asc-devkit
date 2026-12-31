@@ -1,6 +1,6 @@
 # asc_float2int64
 
-<!-- md-trans-meta sourceCommit=59317b6fda711b248a190c30d2db6306b5b584f1 translatedAt=2026-11-16T01:40:02.777206+00:00 pushedAt=2026-11-16T02:10:56.111Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:14:18.431Z pushedAt=2026-12-28T11:33:30.872Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,15 +30,15 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-Converts data of the `float` type to the `int64_t` type and supports multiple rounding modes as well as saturation and non-saturation modes.
+Converts `float` type data to `int64_t` type, and supports multiple rounding modes and saturation/non-saturation modes.
 
-For details about rounding modes and saturation/non-saturation modes, see [Rounding Modes and Saturation Modes](rounding_mode.md).
+For details about rounding modes and saturation/non-saturation modes, see [Rounding Mode and Saturation Mode](rounding_mode.md).
 
-Because the bit-width ratio of the source operand type to the destination operand type is 1:2, when reading data, one `VL`-sized data block must be divided into two parts. The `src_pos` parameter selects whether to read the even-indexed or odd-indexed positions of `src`. The pseudocode is as follows:
+Because the bit width ratio between the source operand and the destination operand types is 1:2, the data of one `VL` size must be divided into two parts when reading. According to the `src_pos` parameter, the even-indexed positions or odd-indexed positions of `src` are selected for reading. The pseudocode is as follows:
 
 ```python
-# The position check is only used to explain the API semantics. The actual position parameter is a compile-time constant.
-# VL indicates the vector data register bit width, which is 256 bytes.
+# The position check is only for illustrating the API semantics. The actual position parameter is a compile-time constant.
+# VL represents the bit width of the vector data register, with a value of 256 bytes.
 def asc_float2int64_rn(dst, src, mask, src_pos):
     offset = 0 if src_pos == ASC_POSITION_EVEN else 1
     for i in range(VL // 8):
@@ -47,12 +47,12 @@ def asc_float2int64_rn(dst, src, mask, src_pos):
             dst[i] = int64_t(src[2 * i + offset])  # float -> int64_t, RINT rounding.
 ```
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_float2int64_<round_mode><sat_mode>(vector_int64_t& dst,
                                                                    vector_float src,
                                                                    vector_bool mask,
@@ -63,7 +63,7 @@ __simd_callee__ inline void asc_float2int64_<round_mode><sat_mode>(vector_int64_
                                                                    vector_bool mask,
                                                                    std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
 
-// Return the result through the function return value (placeholder form).
+// Return the result via the function return value (placeholder form).
 __simd_callee__ inline vector_int64_t asc_float2int64_<round_mode><sat_mode>(vector_float src,
                                                                              vector_bool mask,
                                                                              std::integral_constant<asc_position_mode, asc_position_mode::EVEN> src_pos)
@@ -73,10 +73,10 @@ __simd_callee__ inline vector_int64_t asc_float2int64_<round_mode><sat_mode>(vec
                                                                              std::integral_constant<asc_position_mode, asc_position_mode::ODD> src_pos)
 ```
 
-**Placeholder description:**
+**The placeholders are described as follows:**
 
-- `<round_mode>` indicates the supported rounding modes: `rd` (`FLOOR`), `rn` (`RINT`), `rna` (`ROUND`), `ru` (`CEIL`), and `rz` (`TRUNC`).
-- `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates non-saturation mode; when set to `_sat`, it indicates saturation mode.
+- `<round_mode>` represents the supported rounding modes: `rd` (`FLOOR`), `rn` (`RINT`), `rna` (`ROUND`), `ru` (`CEIL`), and `rz` (`TRUNC`).
+- `<sat_mode>` represents the saturation/non-saturation mode. When empty, it indicates the non-saturation mode; when set to `_sat`, it indicates the saturation mode.
 
 ### Typical Prototype Example
 
@@ -90,38 +90,38 @@ __simd_callee__ inline void asc_float2int64_rn(vector_int64_t& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination operand (vector data register).|
-| src | Input | Source operand (vector data register).|
-| mask | Input | Source operand mask (mask register), which indicates which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by `mask` are set to zero in the output. |
-| src_pos | Input | Position selection tag (compile-time tag dispatch; the corresponding implementation is selected through compile-time overloading). Values are as follows:<br>&bull; `ASC_POSITION_EVEN`: Selects the even-indexed positions of the source operand.<br>&bull; `ASC_POSITION_ODD`: Selects the odd-indexed positions of the source operand. |
+| dst | Output | Destination operand (vector data register). |
+| src | Input | Source operand (vector data register). |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the calculation. A value of 1 at the corresponding position indicates participation in the calculation, and 0 indicates no participation. Elements not selected by `mask` are set to zero in the output. |
+| src_pos | Input | Position selection label (compile-time label distribution, with the corresponding implementation selected via compile-time overload). Values are as follows:<br>&bull; `ASC_POSITION_EVEN`: select the even-indexed positions of the source operand.<br>&bull; `ASC_POSITION_ODD`: select the odd-indexed positions of the source operand. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the function return value returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs the result via a reference parameter has no return value.
+- The function prototype that outputs the result via the function return value returns the calculation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The position selection tag parameter can only use compile-time constants. The compiler dispatches to the corresponding overload at compile time based on this parameter.
-- The position selection tag is used to select the element indices in the source operand that participate in the conversion.
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- The position selection label parameter can only use a compile-time constant, based on which the compiler distributes to the corresponding overload at compile time.
+- The position selection label selects the indices of the elements in the source operand that participate in the conversion.
 - The data types of `src` and `dst` must match the function prototype.
-- When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
+- When a `mask` bit is 0, the corresponding element of `dst` is set to 0.
 - When `src_pos` is `ASC_POSITION_EVEN`, the even indices of `src` are read; when it is `ASC_POSITION_ODD`, the odd indices of `src` are read.
-- When using saturation or non-saturation mode, configure it through the [asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md) API. For configuration requirements, see the API description.
+- When using the saturation or non-saturation mode, configure it via the [asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md) API. For specific configuration requirements, see the description of that API.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -155,23 +155,23 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 260;
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capacity to ensure that tail blocks of non-integral register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint8_t);
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -1,6 +1,6 @@
 # AddRelu<a name="ZH-CN_TOPIC_0000001723846124"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:27:19.299Z pushedAt=2026-11-18T01:25:07.070Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:51:04.126Z pushedAt=2026-12-29T08:12:45.989Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -69,14 +69,14 @@ $$
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
 | T | Data type of the operand. |
 | isSetMask | Whether to set the mask inside the API.<br>&bull; true: The mask is set inside the API.<br>&bull; false: The mask is set outside the API. You need to use the [SetVectorMask](../mask_operations/SetVectorMask.md) API to set the mask value. In this mode, the mask value in the API input parameter is set to the placeholder `MASK_PLACEHOLDER`, which is used only as a placeholder and has no actual meaning. |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
@@ -108,6 +108,7 @@ Atlas 200I/500 A2 inference products: the supported data types are half and floa
 <!-- npu="310p" id12 -->
 Atlas inference products AI Core supports the following data types: int16_t, half, and float.
 <!-- end id12 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/AddRelu_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -116,8 +117,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 <!-- npu="A3,910b,950" id13 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id14 -->
@@ -136,11 +137,11 @@ None
 <!-- npu="950" id18 -->
 - UB space usage. For Ascend 950PR&950DT products:
   - The tensor high-dimensional split computation API occupies 8 KB of temporary UB space.
-  - The API for continuous computation of the first n data of a tensor does not occupy the 8 KB temporary UB space.
+  - The API for computation of the first n data of a tensor does not occupy the 8 KB temporary UB space.
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/AddRelu_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For a complete example, see [Compound Compute Example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/element_wise_compound_compute).
 

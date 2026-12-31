@@ -35,7 +35,7 @@ Based on the Profiling data of the entry-level code, the core performance bottle
 
 **Principle analysis**: After data is loaded from UB into registers within a VF function, all intermediate computations are completed in registers, requiring only one **LoadAlign** and one **StoreAlign**, which eliminates the Load/Store overhead of intermediate results. At the same time, it supports the VF dual-issue feature, and the parallelism of conventional computation instructions can reach 512 bytes/cycle.
 
-```
+```text
 Basic API mode:                    VF fusion mode:
 Load → Mul → Store              LoadAlign → Mul
 Load → Mul → Store                   → Mul

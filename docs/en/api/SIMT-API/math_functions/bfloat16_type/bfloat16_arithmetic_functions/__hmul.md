@@ -50,12 +50,12 @@ bfloat16_t __hmul(const bfloat16_t x, const bfloat16_t y)
 
 Returns the product of the input values. This API is not affected by the global saturation mode. The special values are as follows:
 
--   When neither the input nor the result is nan, the sign of `x*y` is the XOR of the signs of `x` and `y`.
--   `__hmul(x, y)` is equivalent to `__hmul(y, x)`.
--   When `x` is a non-zero value and `y` is ±inf, the sign of the return value is determined by the XOR of the signs of `x` and `y`, and the value is inf.
--   When `x` is ±0 and `y` is ±inf, the return value is nan.
--   When `x` is ±0 and `y` is a finite value, the sign of the return value is determined by the XOR of the signs of `x` and `y`, and the value is 0.
--   When either `x` or `y` is nan, the return value is nan.
+- When neither the input nor the result is nan, the sign of `x*y` is the XOR of the signs of `x` and `y`.
+- `__hmul(x, y)` is equivalent to `__hmul(y, x)`.
+- When `x` is a non-zero value and `y` is ±inf, the sign of the return value is determined by the XOR of the signs of `x` and `y`, and the value is inf.
+- When `x` is ±0 and `y` is ±inf, the return value is nan.
+- When `x` is ±0 and `y` is a finite value, the sign of the return value is determined by the XOR of the signs of `x` and `y`, and the value is 0.
+- When either `x` or `y` is nan, the return value is nan.
 
 ## Constraints
 

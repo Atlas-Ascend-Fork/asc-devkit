@@ -31,7 +31,7 @@ At compile time, removes reference qualifiers from a given type, including the l
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct remove_reference;
 ```
@@ -54,7 +54,7 @@ remove\_reference is a struct that provides a nested type named type, which repr
 
 ## Examples
 
-```
+```cpp
 // Test non-reference type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_reference<int>::type, int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_reference<double>::type, double>));

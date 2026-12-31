@@ -1,6 +1,6 @@
 # LogicalOrs
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:15:32.664Z pushedAt=2026-11-18T08:54:29.576Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:20:40.557Z pushedAt=2026-12-28T11:34:27.151Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ Each element in the input vector is ORed with a scalar. When the data type of th
 
 ## Prototype
 
-```
+```cpp
 template <const LogicalOrsConfig& config = DEFAULT_LOGICAL_ORS_CONFIG, typename T, typename U, typename S>
 __aicore__ inline void LogicalOrs(const LocalTensor<T>& dst, const U& src0, const S& src1, const uint32_t count)
 ```
@@ -51,7 +51,7 @@ __aicore__ inline void LogicalOrs(const LocalTensor<T>& dst, const U& src0, cons
 | U | LocalTensor type or scalar type. The type is automatically deduced from the input parameter src0. You do not need to configure this parameter; just ensure that src0 meets the data type constraints.<br><br>Supported data types are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t. |
 | S | LocalTensor type or scalar type. The type is automatically deduced from the input parameter src1. You do not need to configure this parameter; just ensure that src1 meets the data type constraints.<br><br>Supported data types are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t. |
 
-```
+```cpp
 struct LogicalOrsConfig {
     bool isReuseSource;
     int8_t scalarTensorIndex;
@@ -72,15 +72,15 @@ None
 
 ## Constraints
 
--   At least one of the left operand and the right operand of this API or operation must be a vector. Currently, having both the left and right operands as scalars is not supported.
--   When a single-point element of a LocalTensor is passed as a scalar, the scalarTensorIndex parameter must be a compile-time constant. If a variable is passed, the variable must be declared as constexpr.
+- At least one of the left operand and the right operand of this API or operation must be a vector. Currently, having both the left and right operands as scalars is not supported.
+- When a single-point element of a LocalTensor is passed as a scalar, the scalarTensorIndex parameter must be a compile-time constant. If a variable is passed, the variable must be declared as constexpr.
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<bool> dst;
 AscendC::LocalTensor<half> src0, src1;
 uint32_t count = 512; // Number of elements involved in the computation.
@@ -93,7 +93,7 @@ AscendC::LogicalOrs<config>(dst, src0, src1, count);
 
 The result is as follows:
 
-```
+```text
 // Scalar comes last.
 // Input data (src0):
 [1, 2, 0, -1, -2, 0, 3, 4, 0, -3, -4, 0, 5, 6, 0, -5, -6, 0, ... 0]

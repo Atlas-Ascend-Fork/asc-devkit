@@ -1,6 +1,6 @@
 # BitwiseNot
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:04:55.471Z pushedAt=2026-11-18T08:54:29.239Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-12-09T02:56:33.352Z pushedAt=2026-12-28T11:34:27.097Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ Performs a bitwise NOT operation on the input.
 
 ## Prototype
 
-```
+```cpp
 template <const BitwiseNotConfig& config = DEFAULT_BITWISE_NOT_CONFIG, typename T>
 __aicore__ inline void BitwiseNot(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
@@ -47,7 +47,7 @@ __aicore__ inline void BitwiseNot(const LocalTensor<T>& dst, const LocalTensor<T
 | config | Configuration of the BitwiseNot algorithm. This parameter is optional and is of the BitwiseNotConfig type. Its definition is shown in the following code, where the parameter meanings are as follows:<br><br>isReuseSource: This parameter is reserved. Pass the default value false. |
 | T | Data type of the source operands and the destination operand. Supported data types: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t. |
 
-```
+```cpp
 struct BitwiseNotConfig {
     bool isReuseSource;
 };
@@ -67,12 +67,12 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<uint32_t> dst, src;
 uint32_t count = 512; // Number of elements involved in the computation.
 AscendC::BitwiseNot(dst, src, count);
@@ -80,7 +80,7 @@ AscendC::BitwiseNot(dst, src, count);
 
 The result is as follows:
 
-```
+```text
 Input data (src):
 [ 91, 48, -71, 112, 64, -107, 74, -121, -103, -50, 112, -23, 15, ... -74]
 Output data (dst):

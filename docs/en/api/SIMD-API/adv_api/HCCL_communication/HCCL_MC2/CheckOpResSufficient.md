@@ -63,10 +63,10 @@ Returns a value of the HcclResult type. For details about the values, see the fo
 
 ## Constraints
 
--   ccArgs must be created by [Mc2GetCcArgs](Mc2GetCcArgs.md).
--   Real resource probing is performed only when the number of ranks in the communicator is greater than 1 and the communication engine is CCU_SCHED. In other scenarios, HCCL_SUCCESS is returned directly.
--   The AICPU_TS and CCU_MS paths currently do not perform real resource probing.
--   This API does not replace [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md). After the resource pre-check passes, you still need to formally acquire the communication resource context.
+- ccArgs must be created by [Mc2GetCcArgs](Mc2GetCcArgs.md).
+- Real resource probing is performed only when the number of ranks in the communicator is greater than 1 and the communication engine is CCU_SCHED. In other scenarios, HCCL_SUCCESS is returned directly.
+- The AICPU_TS and CCU_MS paths currently do not perform real resource probing.
+- This API does not replace [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md). After the resource pre-check passes, you still need to formally acquire the communication resource context.
 
 ## Examples
 

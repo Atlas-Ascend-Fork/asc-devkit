@@ -1,6 +1,6 @@
 # DataCopy (GM to UB Inline Conversion ND2NZ Data Movement)<a name="ZH-CN_TOPIC_0000002349187356"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T08:00:47.198Z pushedAt=2026-11-18T01:25:07.108Z nl=2 -->
+<!-- md-trans-meta sourceCommit=cbc149a5abf0a8dc77765774bb8a57c1746ba1b3 translatedAt=2026-12-28T13:54:02.858Z pushedAt=2026-12-29T08:12:45.993Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id22 -->
 - Atlas training products: not supported
 <!-- end id22 -->
-<!-- npu="x90" id23 -->
-- Kirin X90 products: Not supported
-<!-- end id23 -->
-<!-- npu="9030" id24 -->
-- Kirin 9030 products: Not supported
-<!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_ND2NZ_res.md#id1 -->
 
 ## Description<a name="section12840195813362"></a>
@@ -42,22 +36,31 @@ This API is a software simulation API designed for ease of use. It supports ND-t
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
+
+<!-- npu="950" id29 -->
+For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When host memory is accessed through PCIe, the L2 Cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) is ignored.
+<!-- end id29 -->
 
 ## Prototype<a name="section1954364615315"></a>
 
-- The enableSmallC0 mode is not supported.
+<!-- npu="A3,910b,310p" id30 -->
+- Prototype without the `enableSmallC0` template parameter
+
+    The following Tensor overloads apply to Atlas A3 products, Atlas A2 products, and Atlas inference products AI Core.
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
+<!-- end id30 -->
 
 <!-- npu="950" id1 -->
-- The enableSmallC0 mode is supported (only supported by Ascend 950PR&950DT products).
+- Prototype with the `enableSmallC0` template parameter (Ascend 950PR&950DT products). This parameter must retain its default value `false`. When calling, the `enableSmallC0` template argument can be omitted, in which case the default value `false` is used.
+
+    Tensor overload:
 
     ```cpp
-    // This function prototype is supported only on Ascend 950PR&950DT products.
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
@@ -65,12 +68,12 @@ The specific supported data paths are (represented by [logical position TPositio
 
 ## Parameters<a name="section1251613311396"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
 | T | Data type of the source operand or destination operand. For supported data types, see [Data Type](#section4219135304818). |
-| enableSmallC0 | SmallC0 mode switch: when dValue is less than or equal to 4, C0_SIZE is padded to 4 * sizeof(T) bytes.<br>Disabled by default. |
+| enableSmallC0 | This parameter must retain its default value `false` and cannot be configured as `true`. The GM-to-UB ND2NZ copy does not support SmallC0 mode, and C0_SIZE is fixed to 32 bytes. |
 
 **Table 2**  Parameters
 
@@ -107,11 +110,6 @@ The ND2NZ conversion diagram is as follows. The parameter values set in the exam
 **Figure 1**  ND2NZ conversion diagram (half data type)<a name="fig128961542184620"></a>  
 ![](../../../../figures/nd2nz_conversion_half.png "ND2NZ conversion diagram (half data type)")
 
-The ND2NZ conversion diagram in enableSmallC0 enabled mode is as follows:
-
-**Figure 2**  ND2NZ conversion diagram in enableSmallC0 enable mode (half data type)<a name="fig07641913195410"></a>  
-![](../../../../figures/enable_smallc0_nd2nz_conversion_half.png "ND2NZ conversion diagram in enableSmallC0 enable mode (half data type)")
-
 ## Data Type<a name="section4219135304818"></a>
 
 <!-- npu="950" id2 -->
@@ -137,6 +135,7 @@ None
 ## Constraints<a name="section1140315215118"></a>
 
 - This API is a software simulation API designed for ease of use.
+- This API does not support SmallC0 mode, and C0_SIZE is fixed to 32 bytes. For the overload that includes the `enableSmallC0` template parameter, this parameter must retain its default value `false` and cannot be configured as `true`.
 - The values of the **Nd2NzParams** structure parameters must be within the value ranges:
 
     **Table 4**  Value ranges of the Nd2NzParams structure parameters

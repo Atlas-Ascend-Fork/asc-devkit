@@ -31,7 +31,7 @@ Adds the const qualifier to a specified type at compile time, which can be used 
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct add_const;
 ```
@@ -54,7 +54,7 @@ add\_const is a struct that provides a nested type named type, which represents 
 
 ## Examples
 
-```
+```cpp
 // Test non-const type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_const<int>::type, const int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_const<double>::type, const double>));

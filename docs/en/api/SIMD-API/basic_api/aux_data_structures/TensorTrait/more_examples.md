@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-02T02:36:51.878Z pushedAt=2026-11-18T01:25:06.640Z nl=2 -->
 
--   Example of using TensorTrait in the vector computation basic API
+- Example of using TensorTrait in the vector computation basic API
 
     ```cpp
     #include "kernel_operator.h"
@@ -64,7 +64,7 @@
     }
     ```
 
--   Example of using TensorTrait in the matrix computation basic API
+- Example of using TensorTrait in the matrix computation basic API
 
     ```cpp
     #include "kernel_operator.h"

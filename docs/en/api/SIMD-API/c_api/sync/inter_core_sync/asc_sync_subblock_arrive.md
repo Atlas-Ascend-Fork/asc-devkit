@@ -1,6 +1,6 @@
 # asc_sync_subblock_arrive
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.517762+00:00 pushedAt=2026-11-16T02:10:57.711Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:13:02.609Z pushedAt=2026-12-28T11:33:30.978Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,14 +30,14 @@
 
 The header file path is `"c_api/sync/sync.h"`.
 
-This API is paired with [asc_sync_subblock_wait](asc_sync_subblock_wait.md) to implement synchronization among all AIVs ([subblock](../overview.md#fig_block_subblock_relationship)) in the same AI Core (mode 1 of the [four inter-core synchronization modes](../overview.md#fig_sync_control_mode)). The principle of inter-core synchronization is as follows:
+This API is used together with [asc_sync_subblock_wait](asc_sync_subblock_wait.md) to implement synchronization (mode 1 of the [four inter-core synchronization modes](../overview.md#fig_sync_control_mode)) among all AIVs ([subblock](../overview.md#fig_block_subblock_relationship)) in the same AI Core. The principle of inter-core synchronization is as follows:
 
-- After all AIVs (subblocks) in the same AI Core execute `asc_sync_subblock_arrive`, they send a notification to the scheduling module. Then the scheduling module increments the counter for `flag_id` on each AIV (subblock) by 1.
-- The paired `asc_sync_subblock_wait` on each AIV (subblock) detects that the counter corresponding to `flag_id` is non-zero, releases the block, and decrements the counter by 1.
+- After all AIVs (subblocks) in the same AI Core execute `asc_sync_subblock_arrive`, a notification is sent to the scheduling module, which then increments the counter corresponding to the `flag_id` of each AIV (subblock) by 1.
+- The paired `asc_sync_subblock_wait` on each AIV (subblock) detects that the counter corresponding to the `flag_id` is non-zero, releases the blocking state, and decrements the counter by 1.
 
-For details about how to use inter-core synchronization, see [Examples](#examples).
+For the specific usage of inter-core synchronization, see [Examples](#examples).
 
-For the specific execution principle of this synchronization mode, see the code snippet and accompanying timing diagram in [Full-Core Synchronization of AIVs in a Single AI Core (Mode 1)](key_features.md#single_ai_core_aiv_full_sync).
+For the specific execution principle of this synchronization mode, see the code snippet and the supporting timing diagram in [Full synchronization of AIVs in a single AI Core (mode 1)](key_features.md#single_ai_core_aiv_full_sync).
 
 ## Prototype
 
@@ -48,12 +48,12 @@ __aicore__ inline void asc_sync_subblock_arrive(pipe_t pipe,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :---  | :--- | :--- |
-| pipe | Input | Identifies the pipeline on which the preceding instruction must complete before a notification is allowed to be sent to the scheduling module.<br>The parameter type is the `pipe_t` enum. For the meaning of each enum value, see [Hardware pipeline type](../overview.md#hardware-pipeline-type). This API supports only AIV calls. For the `pipe` values supported by AIV, see [Constraints](#constraints). |
-| flag_id | Input | Marker for inter-core synchronization, used to identify the same group of synchronization signals. The value range is [0, 15], and each `flag_id` has an independent 4-bit counter. |
+| pipe | Input | Identifies the pipeline after whose preceding instructions complete that a notification is allowed to be sent to the scheduling module.<br>The parameter type is the `pipe_t` enumeration. For the meaning of each enumeration value, see [Hardware Pipeline Type](../overview.md#hardware-pipeline-type). This API only supports AIV calls. For the `pipe` values supported by AIV, see [Constraints](#constraints). |
+| flag_id | Input | Marker for inter-core synchronization, used to identify the same group of synchronization signals. The value range is [0, 15]. Each `flag_id` has its own independent 4-bit counter. |
 
 ## Return Value
 
@@ -65,22 +65,22 @@ PIPE_S
 
 ## Constraints
 
-- The kernel function (Kernel) that calls this API cannot use the `__cube__` or `__vector__` [function execution space qualifier](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#function-execution-space-qualifiers). When these two function execution space qualifiers are used, the hardware does not enable the scheduling module, and inter-core synchronization cannot be performed normally. For the `asc_sync_subblock_arrive` and `asc_sync_subblock_wait` API pair, the supported function execution space qualifiers are `__mix__(1, 1)` and `__mix__(1, 2)`.
-- For the `asc_sync_subblock_arrive` API, the passed `pipe` parameter **takes effect** on different NPU architectures. For the `asc_sync_subblock_wait` API, whether the passed `pipe` parameter **takes effect depends on the NPU architecture**. For details, see the constraints of [asc_sync_subblock_wait](asc_sync_subblock_wait.md#constraints).
-- This API supports only AIV calls. The `pipe` values supported by AIV are as follows: `PIPE_MTE2`, `PIPE_MTE3`, and `PIPE_V`.
-- You must use `asc_sync_subblock_arrive` and `asc_sync_subblock_wait` as a pair with exactly the same `flag_id`; otherwise, undefined behavior occurs.
-- Each counter can be incremented up to 15 consecutive times (at which point the counter value is 15). The counter value must not exceed 15; otherwise, an exception is triggered.
+- The kernel function that calls this API cannot use the `__cube__` or `__vector__` [function execution space qualifier](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#function-execution-space-qualifiers). When these two function execution space qualifiers are used, the hardware does not enable the scheduling module, and inter-core synchronization cannot be performed normally. For the `asc_sync_subblock_arrive` and `asc_sync_subblock_wait` API pair, the supported function execution space qualifiers are `__mix__(1, 1)` and `__mix__(1, 2)`.
+- For the `asc_sync_subblock_arrive` API, the `pipe` parameter passed in **takes effect** on all NPU architectures. For the `asc_sync_subblock_wait` API, whether the `pipe` parameter passed in **takes effect depends on the NPU architecture**. For details, see the constraint description of [asc_sync_subblock_wait](asc_sync_subblock_wait.md#constraints).
+- This API only supports AIV calls. The `pipe` values supported by AIV are as follows: `PIPE_MTE2`, `PIPE_MTE3`, and `PIPE_V`.
+- You must ensure that `asc_sync_subblock_arrive` and `asc_sync_subblock_wait` are used as a pair (the `flag_id` must be exactly the same). Otherwise, undefined behavior occurs.
+- Each counter can be incremented up to 15 consecutive times (at which point the counter value is 15). The counter value must not exceed 15. Otherwise, an exception is triggered.
 - This API does not block subsequent instructions in the `pipe` pipeline.
-- The value range of `flag_id` is [0, 15]. Values outside this range are truncated to the lower 4 bits (for example, flagId=16 is truncated to 0; flagId=17 is truncated to 1).
+- The value range of `flag_id` is [0, 15]. Values outside this range are truncated to the lower 4 bits by bit width (for example, when flagId=16, the truncated value is 0; when flagId=17, the truncated value is 1).
 
 ## Examples
 
-This example demonstrates that each AIV can start reading data only after both AIVs complete data movement.
+This example demonstrates that each AIV can only start reading data after both AIVs have finished moving data.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id17 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -103,11 +103,11 @@ constexpr uint32_t TOTAL_BYTES = TOTAL_ELEMENTS * sizeof(float);
 constexpr int64_t FLAG_ID = 8;
 
 /*
- * This example shows:
- * - Use __mix__(1, 2) to identify the kernel function (Kernel). One AI Core contains 2 AIVs.
- * - The two AIVs each move their own data from GM to UB.
- * - Each of the two AIVs can execute asc_sync_subblock_arrive to send a notification to the scheduling module only after completing its own transfer of a group of data from UB to GM (PIPE_MTE3).
- * - asc_sync_subblock_wait blocks the operation of reading data from GM (PIPE_MTE2) in each AIV until both AIVs have executed asc_sync_subblock_arrive.
+ * Description of this example:
+ * - Use __mix__(1, 2) to identify the kernel function. The same AI Core contains two AIVs.
+ * - The two AIVs respectively move their own data from GM to UB.
+ * - Only after the operation of moving a group of data from UB to GM (PIPE_MTE3) is completed on each of the two AIVs can asc_sync_subblock_arrive be executed to send a notification to the scheduling module.
+ * - The operation of reading data from GM (PIPE_MTE2) on each AIV is blocked by asc_sync_subblock_wait and can only execute after both AIVs have executed asc_sync_subblock_arrive.
  * - After synchronization is completed, AIV0 reads and outputs the data generated by the two AIVs.
  */
 __global__ __mix__(1, 2) void asc_sync_subblock_kernel(

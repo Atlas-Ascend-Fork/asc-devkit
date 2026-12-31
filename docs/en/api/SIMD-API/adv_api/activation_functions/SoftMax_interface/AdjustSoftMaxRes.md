@@ -1,6 +1,6 @@
 # AdjustSoftMaxRes
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:16:13.314Z pushedAt=2026-11-18T11:07:26.410Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T01:24:32.220Z pushedAt=2026-12-28T11:34:26.978Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/AdjustSoftMaxRes_res.md#id1 -->
 
 ## Description
@@ -37,7 +31,7 @@ This API adjusts the SoftMax computation result to a specified value. It is main
 
 For ease of understanding, the computation formula is expressed through a Python script implementation as follows, where res is both the input and the output, and max\\from\\to\\res\_shape are all inputs.
 
-```
+```python
 def adjust_softmax_res(res, max, from, to, res_shape):
     for i in range(res_shape[0]):
         if max[i] == from:
@@ -48,7 +42,7 @@ def adjust_softmax_res(res, max, from, to, res_shape):
 
 ## Prototype
 
-```
+```cpp
 template <typename T1, typename T2, bool isDataFormatNZ = false, uint8_t stepSizeMode = 0>
 __aicore__ inline bool AdjustSoftMaxRes(const LocalTensor<T1>& softMaxRes, const LocalTensor<T2>& maxTensor, const uint32_t from, const T1 to, const SoftMaxShapeInfo& softmaxShapeInfo)
 ```
@@ -74,7 +68,7 @@ __aicore__ inline bool AdjustSoftMaxRes(const LocalTensor<T1>& softMaxRes, const
 | to | Input | Source operand, whose type is consistent with the data type of softMaxRes.<br><br>The value to be filled into softMaxRes. |
 | softmaxShapeInfo | Input | Shape information of softMaxRes. The specific definition is shown in the following code, where the parameters are as follows:<br>srcM: Product of the non-last axis lengths.<br>srcK: Last axis length, which must be 32-byte aligned.<br>oriSrcM: Product of the original non-last axis lengths.<br>oriSrcK: Original last axis length.<br><br>Note that currently only ND input is supported. |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -89,16 +83,16 @@ bool type. When true is returned, it indicates that maxTensor contains the value
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 <!-- npu="A3,910b,310p" id9 -->
--   When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
+- When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
 <!-- end id9 -->
 
 ## Examples
 
 In this sample, post-processing is required for the SoftMax computation result to determine whether maxTensor contains 0xFF7FFFFF. If so, the corresponding result is set to 0. This sample implements the AdjustSoftMaxResCustom operator with a fixed input shape of x\[32, 8\] and output shape of y\[32, 32\]. The shape of the input softMaxRes is \[32, 8\], the shape of maxTensor is \[32, 8\], and the data type is float.
 
-```
+```cpp
 // srcLocal: softmax computation result.
 AscendC::SoftMax(srcLocal, ...)
 // maxLocal: softmax intermediate result, the result of reducemax.
@@ -112,7 +106,7 @@ AscendC::AdjustSoftMaxRes<float, float>(srcLocal, maxLocal, FROM, TO, srcShape);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [ 0.0005766128 0.001567396 0.004260624 0.011581578 0.031481992 0.08557693 0.23262219 0.63233274
   0.0005766128 0.001567396 0.004260624 0.011581578 0.031481992 0.08557693 0.23262219 0.63233274

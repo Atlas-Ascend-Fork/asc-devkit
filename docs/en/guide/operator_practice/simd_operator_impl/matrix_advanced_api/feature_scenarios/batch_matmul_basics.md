@@ -1,6 +1,6 @@
 # Batch Matmul Basic Functions<a name="ZH-CN_TOPIC_0000002532228171"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:29:48.887Z pushedAt=2026-11-19T06:32:19.734Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:51:43.330Z pushedAt=2026-12-28T11:32:46.806Z nl=2 -->
 
 ## Function Overview<a name="zh-cn_topic_0000001726346562_section1953745712231"></a>
 
@@ -21,26 +21,26 @@ Matmul computation needs to compute multiple C cubes of singleCoreM \* singleCor
 
 ## Constraints<a name="zh-cn_topic_0000001726346562_section3618165412115"></a>
 
--   Only the [Norm template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) is supported.
--   For the BSNGD, SBNGD, and BNGS1S2 layout formats, the total size of the multiple batches of the input A and B cubes after fractal alignment must be smaller than the L1 buffer size. For the NORMAL layout format, this restriction does not apply, but you need to configure the [batchMode](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) parameter through [MatmulConfig](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md), that is, the relationship between the multi-batch data size of the input A and B cubes and the L1 buffer size.
--   For the BSNGD, SBNGD, and BNGS1S2 layout formats, let the G axes of the left cube and the right cube be ALayoutInfoG and BLayoutInfoG, respectively. Then ALayoutInfoG / batchA = BLayoutInfoG / batchB. For the NORMAL layout format, batchA and batchB must satisfy a multiple relationship. The batch in the shape\(batch, n\) of Bias must be equal to the batch of the C cube.
--   If the API outputs to the Unified Buffer (UB), the size of the output C cube BaseM\*BaseN must be smaller than the allocated UB memory size.
--   For the BSNGD and SBNGD layout formats, the input and output support only ND-format data. For the BNGS1S2 and NORMAL layout formats, the input supports ND/NZ-format data.
--   Batch Matmul does not support quantization/dequantization modes, that is, the [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) and [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) APIs are not supported.
--   In the BSNGD scenario, computing multiple SD rows at a time is not supported. The operator program needs to compute them in a loop.
--   **Asynchronous mode** does not support **IterateBatch** moving data to the UB.
--   When the template parameter [enableMixDualMaster](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) (default value: **false**) is set to **true**, that is, when the **MixDualMaster** (dual-master mode) scenario is enabled, batch Matmul is not supported.
--   In the batch scenario, cube A and cube B support the half/float/bfloat16\_t/int8\_t data types, but do not support the int4b\_t data type.
+- Only the [Norm template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) is supported.
+- For the BSNGD, SBNGD, and BNGS1S2 layout formats, the total size of the multiple batches of the input A and B cubes after fractal alignment must be smaller than the L1 buffer size. For the NORMAL layout format, this restriction does not apply, but you need to configure the [batchMode](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) parameter through [MatmulConfig](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md), that is, the relationship between the multi-batch data size of the input A and B cubes and the L1 buffer size.
+- For the BSNGD, SBNGD, and BNGS1S2 layout formats, let the G axes of the left cube and the right cube be ALayoutInfoG and BLayoutInfoG, respectively. Then ALayoutInfoG / batchA = BLayoutInfoG / batchB. For the NORMAL layout format, batchA and batchB must satisfy a multiple relationship. The batch in the shape\(batch, n\) of Bias must be equal to the batch of the C cube.
+- If the API outputs to the Unified Buffer (UB), the size of the output C cube BaseM\*BaseN must be smaller than the allocated UB memory size.
+- For the BSNGD and SBNGD layout formats, the input and output support only ND-format data. For the BNGS1S2 and NORMAL layout formats, the input supports ND/NZ-format data.
+- Batch Matmul does not support quantization/dequantization modes, that is, the [SetQuantScalar](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md) and [SetQuantVector](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector.md) APIs are not supported.
+- In the BSNGD scenario, computing multiple SD rows at a time is not supported. The operator program needs to compute them in a loop.
+- **Asynchronous mode** does not support **IterateBatch** moving data to the UB.
+- When the template parameter [enableMixDualMaster](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) (default value: **false**) is set to **true**, that is, when the **MixDualMaster** (dual-master mode) scenario is enabled, batch Matmul is not supported.
+- In the batch scenario, cube A and cube B support the half/float/bfloat16\_t/int8\_t data types, but do not support the int4b\_t data type.
 
 ## Example<a name="zh-cn_topic_0000001726346562_section18018102212"></a>
 
-The following is a batch Matmul calling example in the NORMAL data layout format. For a complete batch Matmul example in the BSNDG data layout format, see the [BatchMatmul sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/batch_matmul).
+The following is a batch Matmul calling example in the NORMAL data layout format. For a complete batch Matmul example in the BSNGD data layout format, see the [BatchMatmul sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/batch_matmul).
 
--   Tiling implementation
+- Tiling implementation
 
     Use [SetBatchInfoForNormal](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetBatchInfoForNormal.md) to set the M/N/K axis information of A/B/C and the **BatchNum** of cubes A and B.
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);   
     int32_t M = 32;
@@ -64,44 +64,44 @@ The following is a batch Matmul calling example in the NORMAL data layout format
     int ret = tiling.GetTiling(tilingData);
     ```
 
--   Kernel function implementation
-    -   Create a Matmul object.
+- Kernel function implementation
+  - Create a Matmul object.
 
-        Set the input and output Layout format to NORMAL through **MatmulType**.
+      Set the input and output Layout format to NORMAL through **MatmulType**.
 
-        ```
-        #include "lib/matmul_intf.h"
+      ```cpp
+      #include "lib/matmul_intf.h"
         
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NORMAL> cType;
-        typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
-        constexpr MatmulConfig MM_CFG = GetNormalConfig(false, false, false, BatchMode::BATCH_LESS_THAN_L1);
-        AscendC::Matmul<aType, bType, cType, biasType, MM_CFG> mm; 
-        ```
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NORMAL> aType;
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, half, true, LayoutMode::NORMAL> bType;
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NORMAL> cType;
+      typedef AscendC::MatmulType <AscendC::TPosition::GM, CubeFormat::ND, float> biasType;
+      constexpr MatmulConfig MM_CFG = GetNormalConfig(false, false, false, BatchMode::BATCH_LESS_THAN_L1);
+      AscendC::Matmul<aType, bType, cType, biasType, MM_CFG> mm; 
+      ```
 
-    -   Initialization
+  - Initialization
 
-        ```
-        REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // Initialize the matmul object.
-        ```
+      ```cpp
+      REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // Initialize the matmul object.
+      ```
 
-    -   Set left cube A, right cube B, and Bias.
+  - Set left cube A, right cube B, and Bias.
 
-        ```
-        mm.SetTensorA(gm_a);    // Set left cube A.
-        mm.SetTensorB(gm_b);    // Set right cube B.
-        mm.SetBias(gm_bias);    // Set the bias.
-        ```
+      ```cpp
+      mm.SetTensorA(gm_a);    // Set left cube A.
+      mm.SetTensorB(gm_b);    // Set right cube B.
+      mm.SetBias(gm_bias);    // Set the bias.
+      ```
 
-    -   Complete the cube multiplication. The left cube computes **batchA** MK data each time, and the right cube computes **batchB** KN data each time.
+  - Complete the cube multiplication. The left cube computes **batchA** MK data each time, and the right cube computes **batchB** KN data each time.
 
-        ```
-        mm.IterateBatch(gm_c, batchA, batchB, false);
-        ```
+      ```cpp
+      mm.IterateBatch(gm_c, batchA, batchB, false);
+      ```
 
-    -   End the cube multiplication.
+  - End the cube multiplication.
 
-        ```
-        mm.End();
-        ```
+      ```cpp
+      mm.End();
+      ```

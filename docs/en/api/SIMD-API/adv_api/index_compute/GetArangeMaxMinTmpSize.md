@@ -13,11 +13,11 @@ Because the Arange API does not require temporary space internally, both max and
 > [!NOTE]
 >The GetArithProgressionMaxMinTmpSize API is deprecated and will be removed in future versions. Do not use it. Use the GetArangeMaxMinTmpSize API instead.
 
-```
+```cpp
 void GetArangeMaxMinTmpSize(uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void GetArithProgressionMaxMinTmpSize(uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -40,7 +40,7 @@ None
 
 ## Examples
 
-```
+```cpp
 uint32_t maxValue = 0;
 uint32_t minValue = 0;
 AscendC::GetArangeMaxMinTmpSize(maxValue, minValue);

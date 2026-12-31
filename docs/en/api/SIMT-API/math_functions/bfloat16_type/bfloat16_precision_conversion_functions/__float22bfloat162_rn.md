@@ -1,6 +1,6 @@
 # \_\_float22bfloat162\_rn
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T14:13:56.459Z pushedAt=2026-10-26T06:23:22.861Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:51:42.322Z pushedAt=2026-12-28T11:35:01.070Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_bf16.h"`.
 
-Converts **float2** type data to **bfloat16x2** type following the CAST\_RINT mode, and returns the converted **bfloat16x2** type data.
+Converts float2 type data to bfloat16x2\_t type following the CAST\_RINT mode, and returns the converted bfloat16x2\_t type data.
 
 ## Prototype
 
@@ -47,7 +47,7 @@ inline bfloat16x2_t __float22bfloat162_rn(const float2 x)
 
 ## Return Value
 
-Returns the bfloat16x2 data converted from the two input components following the CAST_RINT mode. This API is affected by the global saturation mode. The special values are as follows:
+The two input components are converted to bfloat16x2\_t type data following the CAST\_RINT mode. This API is affected by the global saturation mode. The special values are as follows:
 
 | x Component Value | Return Value in Non-saturation Mode  | Return Value in Saturation Mode |
 |---|---|---|
@@ -65,7 +65,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -87,7 +87,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

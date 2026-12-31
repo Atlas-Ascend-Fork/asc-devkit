@@ -1,6 +1,6 @@
 # Enabling the IBShare Template to Share Cube A and B Data for the Matmul Advanced API<a name="ZH-CN_TOPIC_0000002088668238"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:25:14.852Z pushedAt=2026-11-19T06:32:19.704Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:39:05.848Z pushedAt=2026-12-28T11:32:46.793Z nl=2 -->
 
 ## Case Introduction<a name="section144912211504"></a>
 
@@ -8,8 +8,8 @@ This case demonstrates the performance improvement achieved by enabling IBShare 
 
 The key optimization measures in this case include:
 
--   Core splitting logic: Cores are split from the Cube core perspective. The Matmul computation results are output to the GM and provided to the Vector core for subsequent computation.
--   Enabling IBShare: IBShare is enabled for both cube A and cube B simultaneously.
+- Core splitting logic: Cores are split from the Cube core perspective. The Matmul computation results are output to the GM and provided to the Vector core for subsequent computation.
+- Enabling IBShare: IBShare is enabled for both cube A and cube B simultaneously.
 
 The operator specifications in this case are as follows:
 
@@ -50,7 +50,7 @@ For the complete samples with IBShare enabled and not enabled, see [Sample with 
 
 ## Obtaining Performance Data<a name="section4647105095111"></a>
 
-Use the msOpProf tool to obtain the Profiling data of the operator, focusing on the pipeline status of MTE2, cube, and scalar.
+Use the msOpProf tool to obtain the Profiling data of the operator, focusing on the pipeline status of MTE2, Cube, and Scalar.
 
 ## Analyzing the Main Bottleneck<a name="section371410542511"></a>
 
@@ -78,7 +78,7 @@ The following figure compares the data interaction between IBShare enabled and I
 
 This optimization is enabled by setting the IBShare of the MatmulType of both cube A and cube B to **true**. The specific code is as follows:
 
-```
+```cpp
 constexpr bool isABshare = true;
 template <typename aType, typename bType, typename cType> class MatmulABshareKernel {
 public:

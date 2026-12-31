@@ -1,6 +1,6 @@
 # asc_dcci
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:48:59.379Z pushedAt=2026-11-18T08:15:34.193Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:50:52.571Z pushedAt=2026-12-28T11:33:30.524Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,50 +30,50 @@
 
 The header file path is: `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-As shown in Figure 1, inside the AI Core, there are two ways to access Global Memory (GM) and Unified Buffer (UB):
+As shown in Figure 1, within the AI Core, Global Memory (GM) and Unified Buffer (UB) are accessed in the following two ways:
 
-- The DMA transfer unit reads and writes GM. Data is exchanged between Local Memory such as UB and GM through interfaces such as [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm.md) and [asc_copy_gm2ub](../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub.md), bypassing the Data Cache (DCache), so there is no need to consider cache coherence.
-- The Scalar unit accesses GM. If it goes through the DCache, it first accesses the DCache in each core, so there is a cache coherence issue between the DCache and GM. For the specific reason, see [Cache Coherence](../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md).
+- The DMA transfer unit reads and writes GM. Data is exchanged between Local Memory such as UB and GM through APIs such as [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm.md) and [asc_copy_gm2ub](../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub.md), bypassing the Data Cache (DCache). Therefore, cache consistency issues do not need to be considered.
+- When the scalar unit accesses GM through the DCache, it first accesses the DCache in each core. Therefore, a cache consistency issue exists between the DCache and GM. For details, see [Cache Coherence](../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md).
 
 **Figure 1**  DCache memory hierarchy diagram
 
 ![](../../../figures/dcci.png "DCache memory hierarchy diagram")
 
-The asc_dcci interface is used to resolve the consistency issue described above. Its functionality can be divided into two parts:
+The asc_dcci API is used to resolve the consistency issue described above. Its function can be divided into two parts:
 
-- Clean: Writes back the modified data (dirty data) in the cache to GM to avoid data loss.
+- Clean: Writes the modified data in the cache (dirty data) back to GM to prevent data loss.
 - Invalid:
-    - Mark the cache lines in the specified address range as "invalid" so that they are removed from the cache.
-    - Ensure that the next access to these memory addresses reloads data from GM instead of using possibly stale cached data.
+  - Marks the cache lines in the specified address range as invalid, removing them from the cache.
+  - Ensures that the next access to these memory addresses reloads data from GM instead of using possibly stale cached data.
 
-Typical usage scenarios of this interface are as follows (using GM read/write as an example):
+Typical use cases of this API are as follows (using GM read/write as an example):
 
-- When reading GM data that may have been modified externally by other cores, use the asc_dcci interface to access GM directly and obtain the latest data.
-- When the user writes GM data through the Scalar unit and wants it to be written out immediately, the asc_dcci interface is also required.
+- When reading GM data that may have been modified externally by other cores, use the asc_dcci API to access GM directly and obtain the latest data.
+- When you write GM data through the scalar unit and want it written out immediately, you also need to use the asc_dcci API.
 
-> [!NOTE]Note
+> [!NOTE]
 >
-> - When the Scalar unit reads and writes GM, if the [asc_load_dev](../scalar_compute/scalar_load/asc_load_dev.md) and [asc_store_dev](../scalar_compute/scalar_store/asc_store_dev.md) interface pair is used, the read/write data bypasses the DCache, and no call to the asc_dcci interface is required.
-> - Whether the Scalar unit bypasses the DCache when reading and writing UB is controlled by the CTRL[49] bit configured through the [asc_set_ctrl](../spr/asc_set_ctrl.md) interface. The default value of this bit is 1'b0, which means the DCache is bypassed by default. For details about CTRL[49], see the common CTRL register bit description in [asc_set_ctrl](../spr/asc_set_ctrl.md#ctrl_bit_desc).
+> - When the scalar unit reads and writes GM, if the [asc_load_dev](../scalar_compute/scalar_load/asc_load_dev.md) and [asc_store_dev](../scalar_compute/scalar_store/asc_store_dev.md) API pair is called, the read/write data bypasses the DCache, and the asc_dcci API does not need to be called.
+> - Whether the scalar unit read/write of UB goes through the DCache is controlled by the CTRL[49] bit configured by the [asc_set_ctrl](../spr/asc_set_ctrl.md) API. The default value of this bit is 1'b0, meaning that the DCache is bypassed by default. For details about CTRL[49], see the description of common CTRL register bits in [asc_set_ctrl](../spr/asc_set_ctrl.md#ctrl_bit_desc).
 
 ## Prototype
 
 ```c
-// Flush the single cache line where the passed GM address resides.
+// Flush the single cache line where the passed-in GM address resides.
 __aicore__ inline void asc_dcci_single(__gm__ void* dst)
 
-// Flush the single cache line where the passed UB address resides.
+// Flush the single cache line where the passed-in UB address resides.
 __aicore__ inline void asc_ub_dcci_single(__ubuf__ void* dst)
 
-// Flush all valid cache lines in the DCache according to the target domain. The target domain has the following four values:
+// Flush all valid cache lines in the DCache based on the target domain. The target domain has the following four values:
 
 // Flush all valid cache lines in the entire DCache.
 __aicore__ inline void asc_dcci_entire_all()
 
-// Flush all valid cache lines in the entire DCache that contain UB addresses.
+// Flush all valid cache lines in the entire DCache that contain the UB address.
 __aicore__ inline void asc_dcci_entire_ub()
 
-// Flush all valid cache lines in the entire DCache that contain GM addresses.
+// Flush all valid cache lines in the entire DCache that contain the GM address.
 __aicore__ inline void asc_dcci_entire_out()
 
 // Flush all valid cache lines in the entire DCache that contain GM addresses related to scalar atomic operations.
@@ -86,7 +86,7 @@ __aicore__ inline void asc_dcci_entire_atomic()
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Input | Address of the cache line to be cleaned and invalidated.<br>The hardware locates the target line by aligning to the cache line boundary. The passed address does not need to satisfy cache line alignment. |
+| dst | Input | Address of the cache line to be cleaned and invalidated.<br>The hardware locates the target line by aligning to the cache line boundary, so the passed-in address does not need to be cache-line aligned. |
 
 ## Return Value
 
@@ -98,14 +98,14 @@ PIPE_S
 
 ## Constraints
 
-The function prototype with `dst` of type `__ubuf__ void*` is supported only in AIV.
+The function prototype with `dst` of the `__ubuf__ void*` type can be called only in AIV.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id9 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the `dav-3510` NPU architecture) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -113,8 +113,8 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 <!-- end id9 -->
 
 ```cpp
-// This example verifies the writeback effect of asc_dcci_entire_out on GM dirty data. Scalar first writes 101 to two different cache lines,
-// then calls asc_dcci_entire_out to write the dirty data in the DCache back to GM. The Host should read back 101.
+// This example verifies the write-back effect of asc_dcci_entire_out on GM dirty data. The scalar first writes 101 to two different cache lines,
+// and then calls asc_dcci_entire_out to write back the dirty data in the DCache to GM. After the host reads back, it should obtain 101.
 #include <array>
 #include <cstdint>
 #include <iostream>
@@ -132,11 +132,11 @@ __global__ __vector__ void AscDcciEntireOutKernel(__gm__ int32_t* data)
 {
     asc_init();
     volatile __gm__ int32_t* data_gm = data;
-    // The two elements are 128B apart and located in different cache lines. A normal Scalar write to GM passes through DCache.
+    // The two elements are 128B apart and located in different cache lines. A normal scalar write to GM goes through the DCache.
     data_gm[0] = DIRTY_VALUE;
     data_gm[SECOND_LINE_OFFSET] = DIRTY_VALUE;
 
-    // Flush the cache lines containing the GM address in DCache, and wait for dirty data to be written back to GM.
+    // Flush the cache lines in the DCache that contain the GM address, and wait for the dirty data to be written back to GM.
     asc_dcci_entire_out();
     asc_sync_data_barrier(mem_dsb_t::DSB_DDR);
 }

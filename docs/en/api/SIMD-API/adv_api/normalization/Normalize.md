@@ -1,6 +1,6 @@
 # Normalize
 
-<!-- md-trans-meta sourceCommit=ccc5627866516c69484f2a2e3a695b33387f0ef7 translatedAt=2026-11-10T06:34:19.620Z pushedAt=2026-11-18T11:07:26.840Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T03:36:35.896Z pushedAt=2026-12-28T11:34:27.183Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,15 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="kirin1" id13 -->
-- KirinDev0001 processor products: Supported
-<!-- end id13 -->
-<!-- npu="kirin2" id14 -->
-- KirinDev0002 processor products: Supported
-<!-- end id14 -->
-<!-- npu="kirin3" id15 -->
-- KirinDev0003 processor products: Supported
-<!-- end id15 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/Normalize_res.md#id1 -->
 
 ## Description
@@ -46,25 +37,25 @@ Here, E and Var represent the mean and variance of the input along the R axis, r
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template < typename U, typename T, bool isReuseSource = false, const NormalizeConfig& config = NLCFG_NORM>
     __aicore__ inline void Normalize(const LocalTensor<T>& output, const LocalTensor<float>& outputRstd, const LocalTensor<float>& inputMean, const LocalTensor<float>& inputVariance, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const LocalTensor<uint8_t>& sharedTmpBuffer, const float epsilon, const NormalizePara& para)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template < typename U, typename T, bool isReuseSource = false, const NormalizeConfig& config = NLCFG_NORM>
     __aicore__ inline void Normalize(const LocalTensor<T>& output, const LocalTensor<float>& outputRstd, const LocalTensor<float>& inputMean, const LocalTensor<float>& inputVariance, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const float epsilon, const NormalizePara& para)
     ```
 
 Because the internal implementation of this API involves complex computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed via the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 For the method of allocation by the API framework, you need to reserve temporary space. For the case of passing through sharedTmpBuffer, you need to allocate space for the tensor. The temporary space size BufferSize is obtained as follows: use the GetNormalizeMaxMinTmpSize API provided in [Normalize Tiling](Normalize-Tiling.md) to obtain the required maximum and minimum temporary space sizes. The minimum space ensures functional correctness, and the maximum space is used to improve performance.
 
@@ -79,7 +70,7 @@ For the method of allocation by the API framework, you need to reserve temporary
 | isReuseSource | This parameter is reserved. Pass the default value false. |
 | config | Configures the input and output related information of the Normalize API. The type is NormalizeConfig, defined in the following code, where the meanings of the parameters are as follows.<br><br>reducePattern: Currently only the ReducePattern::AR mode is supported, indicating that the inner R axis of the input is the reduce computation axis.<br><br>aLength: Describes the size of the A axis of the input. The supported values are as follows:<br>-1: Default value. The aLength in [API parameters](#table2087718184450) para is used as the A axis size. <!-- npu="950" id7 --><br>1: Supports non-aligned output of outputRstd data and non-aligned input of inputMean and inputVariance data. When aLength takes other values, non-aligned input and non-aligned output of the above three inputs and outputs are not supported. This value must be consistent with the aLength value in [API parameters](#table2087718184450) para. Note that this value is supported only on Ascend 950PR&950DT products. <!-- end id7 --><br>Other values: This value must be consistent with the aLength value in [API parameters](#table2087718184450) para.<br><br>isNoBeta: Whether the input beta is used during computation. false: Default value, the input beta is used in Normalize computation. true: The input beta is not used in Normalize computation. In this case, the computation related to beta in the formula is omitted.<br><br>isNoGamma: Whether the optional input gamma is used. false: Default value, the optional input gamma is used in Normalize computation. true: The optional input gamma is not used in Normalize computation. In this case, the computation related to gamma in the formula is omitted.<br><br>isOnlyOutput: Whether to output only y and not output the reciprocal of the standard deviation rstd. Currently this parameter supports only the value false, indicating that both y and rstd results are output. |
 
-```
+```cpp
 struct NormalizeConfig {
     ReducePattern reducePattern = ReducePattern::AR;
     int32_t aLength = -1;
@@ -106,7 +97,7 @@ struct NormalizeConfig {
 | epsilon | Input | Weight coefficient for preventing division by zero. |
 | para | Input | Parameter information required for Normalize computation. The type is NormalizePara, defined in the following code, where the meanings of the parameters are as follows.<br>aLength: Specifies the A axis length of the input inputX.<br>rLength: Specifies the R axis length of the input inputX.<br>rLengthWithPadding: Specifies the aligned length of the R axis of the input inputX. This value is 32B aligned. |
 
-```
+```cpp
 struct NormalizePara {
     uint32_t aLength;
     uint32_t rLength;
@@ -120,12 +111,12 @@ None
 
 ## Constraints
 
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   The data type precision of the scaling factor gamma and the translation factor beta must not be lower than that of the source operand inputX. For example, if the data type of inputX is half, the data type of gamma and beta can be half or float, with precision not lower than that of inputX. For example, if the data type of inputX is bfloat16\_t, the data type of gamma and beta can be bfloat16\_t or float, with precision not lower than that of inputX.
--   The Tensor spaces of src and dst cannot be reused.
--   Only the ND format is supported for input.
--   The R axis does not support splitting.
--   Supported data types<a id="li171091334311"></a>
+- For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- The data type precision of the scaling factor gamma and the translation factor beta must not be lower than that of the source operand inputX. For example, if the data type of inputX is half, the data type of gamma and beta can be half or float, with precision not lower than that of inputX. For example, if the data type of inputX is bfloat16\_t, the data type of gamma and beta can be bfloat16\_t or float, with precision not lower than that of inputX.
+- The Tensor spaces of src and dst cannot be reused.
+- Only the ND format is supported for input.
+- The R axis does not support splitting.
+- Supported data types<a id="li171091334311"></a>
 
     <!-- npu="950" id8 -->
     Ascend 950PR&950DT products: supported data types are half, bfloat16\_t, and float.
@@ -144,14 +135,14 @@ None
     <!-- end id11 -->
 
 <!-- npu="950" id12 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id12 -->
 
 ## Examples
 
-```
+```cpp
 // yLocal: Output the normalization result y, with shape [A, R].
 // rstdLocal: Output the reciprocal of the standard deviation (1 / sqrt(variance + epsilon)), with shape [A].
 // meanLocal: Input mean, with shape [A].
@@ -186,7 +177,7 @@ AscendC::Normalize<DTYPE_Y, DTYPE_X, false, CONFIG>(
 
 The example result is as follows:
 
-```
+```text
 Input data (srcLocal, shape: [8, 8]):
 [  0.  1.  2.  3.  4.  5.  6.  7.
    8.  9. 10. 11. 12. 13. 14. 15.

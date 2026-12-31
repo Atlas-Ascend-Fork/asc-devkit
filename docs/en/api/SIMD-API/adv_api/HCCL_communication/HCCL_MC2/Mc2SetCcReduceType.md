@@ -46,13 +46,13 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2SetCcReduceType(void*
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates that the setting failed, for example, the parameter is a null pointer or the Reduce operation type is not supported.
+- 0 indicates success.
+- A non-zero value indicates that the setting failed, for example, the parameter is a null pointer or the Reduce operation type is not supported.
 
 ## Constraints
 
--   Only reduction-type communication tasks need to configure this API.
--   If this API is not called, the default Reduce operation type is HCCL_REDUCE_SUM.
+- Only reduction-type communication tasks need to configure this API.
+- If this API is not called, the default Reduce operation type is HCCL_REDUCE_SUM.
 
 ## Examples
 

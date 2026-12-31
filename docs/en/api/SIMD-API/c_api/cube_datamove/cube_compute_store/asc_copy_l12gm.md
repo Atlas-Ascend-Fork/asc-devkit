@@ -1,6 +1,6 @@
 # asc_copy_l12gm
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:17:47.114Z pushedAt=2026-11-18T08:15:34.304Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:26:10.769Z pushedAt=2026-12-28T11:33:30.576Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Copies data from L1 Buffer to Global Memory.
+Moves data from L1 Buffer to Global Memory.
 
 ## Prototype
 
-- Regular copy
+- Regular move
 
     ```cpp
     __aicore__ inline void asc_copy_l12gm(__gm__ void* dst, __cbuf__ void* src, uint16_t n_burst, uint16_t len_burst, uint16_t src_gap, uint16_t dst_gap)
@@ -48,10 +48,10 @@ Copies data from L1 Buffer to Global Memory.
 | :--- |:------|:----------------------------------------------------------------|
 | dst | Output    | Start address of the destination operand.|
 | src | Input    | Start address of the source operand.|
-| n_burst | Input    | Number of consecutive data blocks to be copied. Value range: [1, 4095]. |
-| len_burst | Input    | Length of each consecutive data block to be copied, in units of 32 bytes. Value range: [1, 65535]. |
-| src_gap | Input    | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the source operand. |
-| dst_gap | Input    | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand. Unit: 32 bytes. |
+| n_burst | Input    | Number of contiguous data blocks to be moved. Value range: [1, 4095]. |
+| len_burst | Input    | Length of each contiguous data block to be moved, in units of 32 bytes. Value range: [1, 65535]. |
+| src_gap | Input    | Between adjacent iterations, the interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the source operand. |
+| dst_gap | Input    | Between adjacent iterations, the interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand. In units of 32 bytes. |
 
 ## Return Value
 
@@ -63,19 +63,19 @@ PIPE_MTE3
 
 ## Constraints
 
-- For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
-- If this instruction has a data dependency with other instructions, insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
+- For the size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
+- If this instruction has data dependencies with other instructions, insert [synchronization instructions](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
 ```cpp
-//The number of consecutive data blocks to be copied is 1
+// The number of contiguous data blocks to be moved is 1.
 constexpr uint16_t n_burst = 1;
-//The length of each consecutive data block to be copied is 32 bytes
+// The length of each contiguous data block to be moved is 32 bytes.
 constexpr uint16_t len_burst = 1;
-// Between adjacent iterations, the gap between the start addresses of the previous and next fractals of the source operand is 32 bytes.
+// Between adjacent iterations, the interval between the start addresses of the previous fractal and the next fractal of the source operand is 32 bytes.
 constexpr uint16_t src_gap = 0;
-// Between adjacent iterations, the gap between the start addresses of the previous and next fractals of the destination operand is 64 bytes.
+// Between adjacent iterations, the interval between the start addresses of the previous fractal and the next fractal of the destination operand is 64 bytes.
 constexpr uint16_t dst_gap = 1;
 __cbuf__ half src[256];
 // dst indicates the start address of the destination operand.

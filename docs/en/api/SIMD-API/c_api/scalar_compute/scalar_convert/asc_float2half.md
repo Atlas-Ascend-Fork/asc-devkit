@@ -1,6 +1,6 @@
 # asc_float2half
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.450250+00:00 pushedAt=2026-11-16T02:10:57.488Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:08:28.453Z pushedAt=2026-12-28T11:33:30.967Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/scalar_compute/compute/scalar_convert.h"`.
 
-Converts a `float` scalar to `half` and returns the result, with the rounding mode fixed to ODD (round to nearest odd).
+Converts a scalar of the `float` type to the `half` type and returns the result. The rounding mode is fixed to ODD (round to nearest odd).
 
-For details about rounding modes and saturation/non-saturation modes, see [Rounding Modes and Saturation Modes](../../reg_compute/reg_convert/rounding_mode.md).
+For details about the rounding mode and saturated/non-saturated mode, see [rounding mode and saturated mode](../../reg_compute/reg_convert/rounding_mode.md).
 
 ## Prototype
 
@@ -42,28 +42,28 @@ __aicore__ inline half asc_float2half_ro(float value)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| value | Input | Source operand (scalar), with data type `float`. |
+| value | Input | Source operand (scalar) of the `float` data type. |
 
 ## Return Value
 
-Returns the result of converting the input data `value` to `half`.
+Returns the result of converting the input data `value` to the `half` type.
 
 ## Constraints
 
-- The saturation/non-saturation mode can be configured through the [asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md) API.
-- For handling of `nan`, `inf`, and input values beyond the representable range of `half`, see [Rounding Modes and Saturation Modes](../../reg_compute/reg_convert/rounding_mode.md).
-- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by instruction execution order, and no additional synchronization is required.
+- The saturated/non-saturated mode can be configured through the [asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md) API.
+- For how `nan`, `inf`, and input values beyond the representable range of `half` are handled, see [rounding mode and saturated mode](../../reg_compute/reg_convert/rounding_mode.md).
+- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by the instruction execution order, and no additional synchronization is required.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

@@ -51,17 +51,17 @@ inline float sqrtf(float x)
 
 Square root of the input data.
 
--   When x is 0, the return value is 0.
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
+- When x is 0, the return value is 0.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
--   The input data range supported by this API is x greater than or equal to 0; otherwise, the return value is nan.
--   This API is affected by the compile option [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options).
-    -   --cce-use-fast-math=true: Enables fast computation mode, which does not support low-precision square root operations in Subnormal scenarios. Input and output values within the Subnormal range are flushed to signed zero.
-    -   --cce-use-fast-math=false: Supports high-precision square root operations in Subnormal scenarios.
+- The input data range supported by this API is x greater than or equal to 0; otherwise, the return value is nan.
+- This API is affected by the compile option [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options).
+  - --cce-use-fast-math=true: Enables fast computation mode, which does not support low-precision square root operations in Subnormal scenarios. Input and output values within the Subnormal range are flushed to signed zero.
+  - --cce-use-fast-math=false: Supports high-precision square root operations in Subnormal scenarios.
 
 ## Examples
 
@@ -102,7 +102,7 @@ Square root of the input data.
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 1.25, 2.25, 3.25
 result: 0.5, 1.118034, 1.5, 1.802776
 ```

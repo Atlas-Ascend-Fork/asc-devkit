@@ -1,40 +1,39 @@
 # Quantization Operations
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-10T06:38:17.683Z pushedAt=2026-11-18T11:07:26.917Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:40:54.053Z pushedAt=2026-12-28T11:34:27.190Z nl=2 -->
 
--   **[AscendQuant](AscendQuant.md)**
+- **[AscendQuant](AscendQuant.md)**
 
--   **[GetAscendQuantMaxMinTmpSize](GetAscendQuantMaxMinTmpSize.md)**
+- **[GetAscendQuantMaxMinTmpSize](GetAscendQuantMaxMinTmpSize.md)**
 
--   **[GetAscendQuantTmpBufferFactorSize](GetAscendQuantTmpBufferFactorSize.md)**
+- **[GetAscendQuantTmpBufferFactorSize](GetAscendQuantTmpBufferFactorSize.md)**
 
--   **[AscendDequant](AscendDequant.md)**
+- **[AscendDequant](AscendDequant.md)**
 
--   **[GetAscendDequantMaxMinTmpSize](GetAscendDequantMaxMinTmpSize.md)**
+- **[GetAscendDequantMaxMinTmpSize](GetAscendDequantMaxMinTmpSize.md)**
 
--   **[GetAscendDequantTmpBufferFactorSize](GetAscendDequantTmpBufferFactorSize.md)**
+- **[GetAscendDequantTmpBufferFactorSize](GetAscendDequantTmpBufferFactorSize.md)**
 
--   **[AscendAntiQuant](AscendAntiQuant.md)**
+- **[AscendAntiQuant](AscendAntiQuant.md)**
 
--   **[GetAscendAntiQuantMaxMinTmpSize](GetAscendAntiQuantMaxMinTmpSize.md)**
+- **[GetAscendAntiQuantMaxMinTmpSize](GetAscendAntiQuantMaxMinTmpSize.md)**
 
--   **[GetAscendAntiQuantTmpBufferFactorSize](GetAscendAntiQuantTmpBufferFactorSize.md)**
+- **[GetAscendAntiQuantTmpBufferFactorSize](GetAscendAntiQuantTmpBufferFactorSize.md)**
 
--   **[Quantize](Quantize.md)**
+- **[Quantize](Quantize.md)**
 
--   **[GetQuantizeMaxMinTmpSize](GetQuantizeMaxMinTmpSize.md)**
+- **[GetQuantizeMaxMinTmpSize](GetQuantizeMaxMinTmpSize.md)**
 
--   **[GetQuantizeTmpBufferFactorSize](GetQuantizeTmpBufferFactorSize.md)**
+- **[GetQuantizeTmpBufferFactorSize](GetQuantizeTmpBufferFactorSize.md)**
 
--   **[Dequantize](Dequantize.md)**
+- **[Dequantize](Dequantize.md)**
 
--   **[GetDequantizeMaxMinTmpSize](GetDequantizeMaxMinTmpSize.md)**
+- **[GetDequantizeMaxMinTmpSize](GetDequantizeMaxMinTmpSize.md)**
 
--   **[GetDequantizeTmpBufferFactorSize](GetDequantizeTmpBufferFactorSize.md)**
+- **[GetDequantizeTmpBufferFactorSize](GetDequantizeTmpBufferFactorSize.md)**
 
--   **[AntiQuantize](AntiQuantize.md)**
+- **[AntiQuantize](AntiQuantize.md)**
 
--   **[GetAntiQuantizeMaxMinTmpSize](GetAntiQuantizeMaxMinTmpSize.md)**
+- **[GetAntiQuantizeMaxMinTmpSize](GetAntiQuantizeMaxMinTmpSize.md)**
 
--   **[GetAntiQuantizeTmpBufferFactorSize](GetAntiQuantizeTmpBufferFactorSize.md)**
-
+- **[GetAntiQuantizeTmpBufferFactorSize](GetAntiQuantizeTmpBufferFactorSize.md)**

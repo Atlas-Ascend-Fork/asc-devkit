@@ -1,6 +1,6 @@
 # ICachePreLoad\(ISASI\)<a name="ZH-CN_TOPIC_0000001834752537"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:44:44.980Z pushedAt=2026-11-18T01:25:06.667Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:56:49.769Z pushedAt=2026-12-29T08:12:45.925Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -47,7 +47,6 @@ __aicore__ inline void ICachePreLoad(const int64_t preFetchLen)
 |--------|-----------|------|
 | preFetchLen | Input | Prefetch length.|
 
-
 <!-- npu="950,A3,910b" id8 -->
 For the following models:
 <!-- npu="950" id9 -->
@@ -79,7 +78,7 @@ None
 
 None
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 ```cpp
 int64_t preFetchLen = 2; // Prefetch instruction length.

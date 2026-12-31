@@ -1,6 +1,6 @@
 # Copy (UBToUB Masked High-Dimensional Data Movement)<a name="ZH-CN_TOPIC_0000002575088175"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T07:52:07.091Z pushedAt=2026-11-18T01:25:07.100Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:19:08.817Z pushedAt=2026-12-28T11:34:27.360Z nl=2 -->
 
 ## Applicable Products<a name="zh-cn_topic_0000002567699435_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_mask_highdim_split_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002567699435_section106841136114319"></a>
@@ -42,12 +36,12 @@ Supports data movement within the Unified Buffer (UB). The format and content re
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECIN -> VECOUT
-    - VECCALC -> VECIN
-    - VECCALC -> VECOUT
-    - VECOUT -> VECIN
-    - VECOUT -> VECCALC
+  - VECIN -> VECCALC
+  - VECIN -> VECOUT
+  - VECCALC -> VECIN
+  - VECCALC -> VECOUT
+  - VECOUT -> VECIN
+  - VECOUT -> VECCALC
 
 ## Prototype<a name="zh-cn_topic_0000002567699435_section82039854412"></a>
 
@@ -121,18 +115,6 @@ The supported data types of the source operand and the destination operand must 
 
 <!-- end id13 -->
 
-<!-- npu="x90" id14 -->
-
-- Kirin X90 processor products support the following data types: int16_t, uint16_t, half, int32_t, uint32_t, and float.
-
-<!-- end id14 -->
-
-<!-- npu="9030" id15 -->
-
-- Kirin 9030 processor products support the following data types: int16_t, uint16_t, half, int32_t, uint32_t, and float.
-
-<!-- end id15 -->
-
 ## Return Value
 
 None
@@ -154,24 +136,24 @@ None
 
 <!-- npu="A3,910b,950" id20 -->
 - When the repeatTime parameter is set to 0, this API behaves as follows:
-    <!-- npu="A3,910b" id18 -->
+  <!-- npu="A3,910b" id18 -->
   - For the following models, when the repeatTime parameter is set to 0, no computation is performed and no data is written to the destination operand. This API is treated as a NOP (no operation).
-     <!-- npu="A3" id16 -->
+    <!-- npu="A3" id16 -->
     - Atlas A3 products
-     <!-- end id16 -->
-     <!-- npu="910b" id17 -->
+    <!-- end id16 -->
+    <!-- npu="910b" id17 -->
     - Atlas A2 products
-     <!-- end id17 -->
-    <!-- end id18 -->
-    <!-- npu="950" id19 -->
+    <!-- end id17 -->
+  <!-- end id18 -->
+  <!-- npu="950" id19 -->
   - For Ascend 950PR&950DT products, this API implements compatibility by calling the [Reg vector compute](../../reg_vector_compute/reg_vector_compute.md) API through VF. When the repeatTime parameter is set to 0, this API is not guaranteed to be treated as a NOP (no operation).
-    <!-- end id19 -->
+  <!-- end id19 -->
 <!-- end id20 -->
 
 - Like vector compute APIs, Copy supports use with mask operation APIs. However, when the Counter mode is used with the high-dimensional split compute API, it differs from the [general Counter mode](../SIMD_compute/mask.md#setting-the-mask-inside-the-api). The specific differences are as follows:
-    - General Counter mode: Mask represents **the total number of elements involved in the entire vector compute operation, and the iteration count does not take effect.**
-    - Counter mode of the Copy high-dimensional split compute API: Mask represents **the number of elements processed in each Repeat, and the iteration count takes effect.**
-    In the Counter mode of the Copy high-dimensional split computation API shown in Figure 1, the iteration count takes effect, and the number of DataBlocks involved in each iteration can be calculated from Mask:
+  - General Counter mode: Mask represents **the total number of elements involved in the entire vector compute operation, and the iteration count does not take effect.**
+  - Counter mode of the Copy high-dimensional split compute API: Mask represents **the number of elements processed in each Repeat, and the iteration count takes effect.**
+  In the Counter mode of the Copy high-dimensional split computation API shown in Figure 1, the iteration count takes effect, and the number of DataBlocks involved in each iteration can be calculated from Mask:
 
     $$
     \text{N}=\text{ceil}(\text{Mask}*\text{sizeof(T)}/\text{datablockSize})

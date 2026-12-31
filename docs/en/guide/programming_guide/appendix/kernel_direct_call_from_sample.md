@@ -1,6 +1,6 @@
 # Directly Calling a Kernel Function Based on a Sample Project<a name="ZH-CN_TOPIC_0000001731910633"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:58:14.880Z pushedAt=2026-11-19T06:32:19.931Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:48:39.626Z pushedAt=2026-12-29T02:20:27.206Z nl=2 -->
 
 >[!NOTE] Note 
 >The method of directly calling a kernel function based on a sample project described in this section will no longer evolve. You are advised to directly use the command line or write a CMake file for compilation. For details, see [AI Core SIMD Compilation](../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md).
@@ -9,10 +9,10 @@ The following uses the Add vector operator as an example to describe the develop
 
 ## Environment Setup<a name="section33636642419"></a>
 
--   Before using the Kernel Launch operator project, install the driver, firmware, and CANN software package by referring to [Environment Setup](../../getting_started/environment_setup.md) to set up the development environment and operating environment.
--   This operator project requires CMake 3.16 or later. If the installed version does not meet the requirement, update CMake by referring to the following command example, which uses CMake 3.16.0 as an example.
+- Before using the Kernel Launch operator project, install the driver, firmware, and CANN software package by referring to [Environment Setup](../../getting_started/environment_setup.md) to set up the development environment and operating environment.
+- This operator project requires CMake 3.16 or later. If the installed version does not meet the requirement, update CMake by referring to the following command example, which uses CMake 3.16.0 as an example.
 
-    ```
+    ```bash
     wget https://cmake.org/files/v3.16/cmake-3.16.0.tar.gz 
     tar -zxvf cmake-3.16.0.tar.gz 
     cd cmake-3.16.0
@@ -25,27 +25,27 @@ The following uses the Add vector operator as an example to describe the develop
 
 The sample directory structure is as follows:
 
-```
+```text
 AddKernelInvocationNeo
-|-- cmake                                                 // CMake build file
+|-- cmake                                                 // CMake compilation file
 |-- scripts
-|  ├── gen_data.py                                     // Script for generating input data and ground truth data
-|  ├── verify_result.py                                // Script for verifying whether the output data is consistent with the ground truth data
-|-- CMakeLists.txt                                        // CMake build configuration file
-|-- add_custom.cpp                                        // Vector operator kernel function implementation
-|-- data_utils.h                                          // Functions for reading and writing data
-|-- main.cpp                                              // Main function, the application that calls the operator, including CPU domain and NPU domain call
-|-- run.sh                                                // Script for building and running the operator
+|  ├── gen_data.py                                     // Script file for generating input data and ground truth data
+|  ├── verify_result.py                                // Verification script for checking whether the output data matches the ground truth data
+|-- CMakeLists.txt                                        // CMake compilation configuration file
+|-- add_custom.cpp                                        // Vector operator kernel function (Kernel) implementation
+|-- data_utils.h                                          // Data read and write functions
+|-- main.cpp                                              // Main function, the application program that calls the operator, including CPU domain and NPU domain calls
+|-- run.sh                                                // Script for compiling and running the operator
 ```
 
 Based on this operator project, developers perform operator development as follows:
 
--   Complete the device-side implementation of the operator kernel function.
--   Write the operator call application program main.cpp.
--   Write the CMake build configuration file **CMakeLists.txt**.
+- Complete the device-side implementation of the operator kernel function.
+- Write the operator call application program main.cpp.
+- Write the CMake build configuration file **CMakeLists.txt**.
 
--   Modify the script file **gen\_data.py** for generating input data and true value data as needed, and the verification script **verify\_result.py** for verifying whether the output data is consistent with the true value data.
--   Modify the script **run.sh** for compiling and running the operator as needed, and execute the script to complete the compilation, execution, and result verification of the operator.
+- Modify the script file **gen\_data.py** for generating input data and true value data as needed, and the verification script **verify\_result.py** for verifying whether the output data is consistent with the true value data.
+- Modify the script **run.sh** for compiling and running the operator as needed, and execute the script to complete the compilation, execution, and result verification of the operator.
 
 ## Operator Implementation on the Kernel Side<a name="section186929199494"></a>
 
@@ -58,9 +58,9 @@ Refer to the kernel implementations of the vector operator, cube operator, and f
 
 The following code uses the add\_custom operator with a fixed shape as an example to describe how to write main.cpp, the application program for calling the operator kernel function. When implementing your own application program, you need to pay attention to the modifications caused by differences in the operator kernel function, including the kernel function name and the differences in input and output parameters, and properly arrange the corresponding memory allocation, memory copy, and file read/write operations. The calling methods of the related APIs can be reused directly.
 
-1.  Include the required header files as needed, and use the **ASCENDC\_CPU\_DEBUG** macro to distinguish the header files required on the CPU side and the NPU side. Note that the NPU side needs to include **aclrtlaunch\_\{kernel\_name\}.h**, the header file where the declaration of the corresponding kernel function calling interface resides (this header file is automatically generated by the project framework). Here, **kernel\_name** is the name of the operator kernel function.
+1. Include the required header files as needed, and use the **ASCENDC\_CPU\_DEBUG** macro to distinguish the header files required on the CPU side and the NPU side. Note that the NPU side needs to include **aclrtlaunch\_\{kernel\_name\}.h**, the header file where the declaration of the corresponding kernel function calling interface resides (this header file is automatically generated by the project framework). Here, **kernel\_name** is the name of the operator kernel function.
 
-    ```
+    ```cpp
     #include "data_utils.h"
     #ifndef ASCENDC_CPU_DEBUG
     #include "acl/acl.h"
@@ -71,9 +71,9 @@ The following code uses the add\_custom operator with a fixed shape as an exampl
     #endif
     ```
 
-2.  Write the application program framework. The application program uses the **ASCENDC\_CPU\_DEBUG** macro to distinguish whether the code logic runs on the CPU side or the NPU side.
+2. Write the application program framework. The application program uses the **ASCENDC\_CPU\_DEBUG** macro to distinguish whether the code logic runs on the CPU side or the NPU side.
 
-    ```
+    ```cpp
     int32_t main(int32_t argc, char* argv[])
     {
         uint32_t numBlocks = 8;
@@ -81,20 +81,20 @@ The following code uses the add\_custom operator with a fixed shape as an exampl
         size_t outputByteSize = 8 * 2048 * sizeof(uint16_t);
     
     #ifdef ASCENDC_CPU_DEBUG
-        // Call program for CPU debugging
+        // Calling program for CPU debugging
     #else
-        // Call program for running operators on the NPU side
+        // Calling program for running the operator on the NPU side
     #endif
         return 0;
     }
     ```
 
-3.  Perform CPU-side running verification. The steps for completing the CPU-side running verification of the operator kernel function are as follows:
+3. CPU-side run verification. The steps to complete the CPU-side run verification of the operator kernel function are as follows:
 
     **Figure 1**  CPU-side running verification steps<a name="fig13576112114442"></a>  
     ![](../../figures/cpu_verify.png "CPU-side running verification steps")
 
-    ```
+    ```cpp
         // Use GmAlloc to allocate shared memory and initialize the data
         uint8_t* x = (uint8_t*)AscendC::GmAlloc(inputByteSize);
         uint8_t* y = (uint8_t*)AscendC::GmAlloc(inputByteSize);
@@ -102,9 +102,9 @@ The following code uses the add\_custom operator with a fixed shape as an exampl
     
         ReadFile("./input/input_x.bin", inputByteSize, x, inputByteSize);
         ReadFile("./input/input_y.bin", inputByteSize, y, inputByteSize);
-        // Vector operators require the kernel mode to be set to AIV mode
+        // Set the kernel mode to AIV mode for the vector operator
         AscendC::SetKernelMode(KernelMode::AIV_MODE);
-        // Call the ICPU_RUN_KF debugging macro to complete the CPU-side call of the kernel function
+        // Call the ICPU_RUN_KF debugging macro to complete the CPU-side call of the kernel function (Kernel)
         ICPU_RUN_KF(add_custom, numBlocks, x, y, z);
         // Write out the output data
         WriteFile("./output/output_z.bin", z, outputByteSize);
@@ -114,66 +114,68 @@ The following code uses the add\_custom operator with a fixed shape as an exampl
         AscendC::GmFree((void *)z);
     ```
 
-4.  Perform NPU-side running verification. The steps for completing the NPU-side running verification of the operator kernel function are as follows:
+4. Perform NPU-side running verification. The steps for completing the NPU-side running verification of the operator kernel function are as follows:
 
     **Figure 2**  NPU-side running verification steps<a name="fig558132018817"></a>  
     <img src="../../figures/npu_verify.png" alt="NPU-side running verification steps" width="300px" height="675px">
 
-    ```
+    ```cpp
         // Initialize
         CHECK_ACL(aclInit(nullptr));
-        // Apply for runtime management resources
+        // Request runtime management resources
         int32_t deviceId = 0;
         CHECK_ACL(aclrtSetDevice(deviceId));
         aclrtStream stream = nullptr;
         CHECK_ACL(aclrtCreateStream(&stream));
-        // Allocate host memory
+        // Allocate Host memory
         uint8_t *xHost, *yHost, *zHost;
         uint8_t *xDevice, *yDevice, *zDevice;
     
         CHECK_ACL(aclrtMallocHost((void**)(&xHost), inputByteSize));
         CHECK_ACL(aclrtMallocHost((void**)(&yHost), inputByteSize));
         CHECK_ACL(aclrtMallocHost((void**)(&zHost), outputByteSize));
-        // Allocate device memory.
+        // Allocate Device memory
         CHECK_ACL(aclrtMalloc((void**)&xDevice, inputByteSize, ACL_MEM_MALLOC_HUGE_FIRST));
         CHECK_ACL(aclrtMalloc((void**)&yDevice, inputByteSize, ACL_MEM_MALLOC_HUGE_FIRST));
         CHECK_ACL(aclrtMalloc((void**)&zDevice, outputByteSize, ACL_MEM_MALLOC_HUGE_FIRST));
-        // Initialize host memory.
+        // Initialize Host memory
         ReadFile("./input/input_x.bin", inputByteSize, xHost, inputByteSize);
         ReadFile("./input/input_y.bin", inputByteSize, yHost, inputByteSize);
-        // Copy data from the host to the device.
+        // Copy data from Host to Device
         CHECK_ACL(aclrtMemcpy(xDevice, inputByteSize, xHost, inputByteSize, ACL_MEMCPY_HOST_TO_DEVICE));
         CHECK_ACL(aclrtMemcpy(yDevice, inputByteSize, yHost, inputByteSize, ACL_MEMCPY_HOST_TO_DEVICE));
-        // Use the kernel call operator <<<>>> to invoke the kernel function to complete the specified computation. add_custom_do encapsulates the <<<>>> call.
+        // Use the kernel invocation operator <<<>>> to call the kernel function (Kernel) to complete the specified operation. add_custom_do encapsulates the <<<>>> call
         add_custom_do(numBlocks, nullptr, stream, xDevice, yDevice, zDevice);
-        // Use the ACLRT_LAUNCH_KERNEL API to invoke the kernel function to complete the specified computation.
+        // Use the ACLRT_LAUNCH_KERNEL API to call the kernel function (Kernel) to complete the specified operation
         // ACLRT_LAUNCH_KERNEL(add_custom)(numBlocks, stream, xDevice, yDevice, zDevice);
         CHECK_ACL(aclrtSynchronizeStream(stream));
-        // Copy the computation result from the device back to the host.
+        // Copy the operation result on Device back to Host
         CHECK_ACL(aclrtMemcpy(zHost, outputByteSize, zDevice, outputByteSize, ACL_MEMCPY_DEVICE_TO_HOST));
         WriteFile("./output/output_z.bin", zHost, outputByteSize);
-        // Release the requested resources.
+        // Release the requested resources
         CHECK_ACL(aclrtFree(xDevice));
         CHECK_ACL(aclrtFree(yDevice));
         CHECK_ACL(aclrtFree(zDevice));
         CHECK_ACL(aclrtFreeHost(xHost));
         CHECK_ACL(aclrtFreeHost(yHost));
         CHECK_ACL(aclrtFreeHost(zHost));
-        // Deinitialize.
+        // Deinitialize
         CHECK_ACL(aclrtDestroyStream(stream));
         CHECK_ACL(aclrtResetDevice(deviceId));
         CHECK_ACL(aclFinalize());
     ```
 
     >[!NOTE] Note 
-    >The <<<\>\>\> call method is already described in the [kernel function](../programming_model/ai_core_simd_programming/kernel_function.md) section. Here only the usage of the **ACLRT\_LAUNCH\_KERNEL** call API is described as follows:
-    >```
+    >The <<<\>\>\> calling method is described in the [Kernel Function (Kernel)](../programming_model/ai_core_simd_programming/kernel_function.md) chapter. Here, only the usage of the ACLRT\_LAUNCH\_KERNEL calling API is introduced as follows:
+    >
+    >```text
     >ACLRT_LAUNCH_KERNEL(kernel_name)(numBlocks, stream, argument list);
     >```
-    >- **kernel\_name**: name of the operator kernel function.
-    >- **numBlocks**: specifies the number of cores on which the kernel function will be executed. Each core that executes the kernel function is assigned a logical ID, namely **block\_idx**, which can be obtained by calling [GetBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md) in the implementation of the kernel function.
-    >- **stream**, of the type aclrtStream, is used to maintain the execution order of some asynchronous operations, ensuring that they are executed on the device in the call order of the code in the application. For stream creation and other management APIs, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
-    >- **argument list**: parameter list, which must be consistent with the parameter list of the kernel function.
+    >
+    >- kernel\_name: name of the operator kernel function (Kernel).
+    >- numBlocks: specifies the number of cores on which the kernel function (Kernel) will be executed. Each core executing the kernel function (Kernel) is assigned a logical ID, namely block\_idx, which can be obtained by calling [GetBlockIdx](../../../api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetBlockIdx.md) in the kernel function (Kernel) implementation.
+    >- stream, of type aclrtStream, is used to maintain the execution order of some asynchronous operations to ensure that they are executed on the Device in the order in which the code is called in the application program. For stream creation and other management APIs, see [*Runtime API*](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).
+    >- argument list: parameter list, which must be consistent with the parameter list of the kernel function (Kernel).
 
 ## Writing the CMake Compilation Configuration File<a name="section185111259496"></a>
 
@@ -194,26 +196,26 @@ This section describes some key environment variables and CMake command paramete
 </tr>
 <tr id="row102691419587"><td class="cellrowborder" valign="top" width="24.54%" headers="mcps1.2.3.1.1 "><p id="p4269134125810"><a name="p4269134125810"></a><a name="p4269134125810"></a>ASCEND_CANN_PACKAGE_PATH</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p7276191714015"><a name="p7276191714015"></a><a name="p7276191714015"></a>Actual path after the CANN package is installed.</p>
+<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p7276191714015"><a name="p7276191714015"></a><a name="p7276191714015"></a>Actual path after the CANN software package is installed.</p>
 </td>
 </tr>
 <tr id="row926994114584"><td class="cellrowborder" valign="top" width="24.54%" headers="mcps1.2.3.1.1 "><p id="p17269154195814"><a name="p17269154195814"></a><a name="p17269154195814"></a>CMAKE_BUILD_TYPE</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p623215581058"><a name="p623215581058"></a><a name="p623215581058"></a>Compilation mode option, which can be set to:</p>
-<a name="ul91941346191017"></a><a name="ul91941346191017"></a><ul id="ul91941346191017"><li>"Release", the Release version, which does not contain debugging information and is used to compile the final released version.</li><li>"Debug", the Debug version, which contains debugging information to facilitate development and debugging by developers.</li></ul>
+<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p623215581058"><a name="p623215581058"></a><a name="p623215581058"></a>Compilation mode option, which can be configured as:</p>
+<a name="ul91941346191017"></a><a name="ul91941346191017"></a><ul id="ul91941346191017"><li>"Release", the Release version, which does not contain debug information and is used to compile the final release version.</li><li>"Debug", the Debug version, which contains debug information to facilitate developer development and debugging.</li></ul>
 </td>
 </tr>
 <tr id="row12269154116585"><td class="cellrowborder" valign="top" width="24.54%" headers="mcps1.2.3.1.1 "><p id="p202699414583"><a name="p202699414583"></a><a name="p202699414583"></a>CMAKE_INSTALL_PREFIX</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p633110348315"><a name="p633110348315"></a><a name="p633110348315"></a>Used to specify the installation path prefix when CMAKE executes install. After install is executed, the build artifacts (the target specified in ascendc_library and the corresponding header files) are installed under this path. The default path is the out directory under the current directory.</p>
+<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p633110348315"><a name="p633110348315"></a><a name="p633110348315"></a>Used to specify the installation path prefix when CMAKE executes install. After install is executed, the compilation output (the target specified in ascendc_library and the corresponding header files) will be installed under this path. The default path is the out directory under the current directory.</p>
 </td>
 </tr>
 <tr id="row118991832132718"><td class="cellrowborder" valign="top" width="24.54%" headers="mcps1.2.3.1.1 "><p id="p68991732182716"><a name="p68991732182716"></a><a name="p68991732182716"></a>CMAKE_CXX_COMPILER_LAUNCHER</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p163551740194620"><a name="p163551740194620"></a><a name="p163551740194620"></a>Used to configure the launcher program for the C++ language compiler (such as g++) and the Bisheng compiler as ccache. After configuration, cache-based compilation is enabled, <span>accelerating repeated compilation and improving build efficiency</span>. Install ccache before using this feature.</p>
+<td class="cellrowborder" valign="top" width="75.46000000000001%" headers="mcps1.2.3.1.2 "><p id="p163551740194620"><a name="p163551740194620"></a><a name="p163551740194620"></a>Used to configure the launcher program of the C++ compiler (such as g++) and the BiSheng Compiler as ccache. After configuration, cache compilation can be enabled to <span>accelerate repeated compilation and improve build efficiency</span>. ccache must be installed before using this function.</p>
 <p id="p1182316525520"><a name="p1182316525520"></a><a name="p1182316525520"></a>The configuration method is as follows. Set it in the corresponding CMakeLists.txt:</p>
 <pre class="screen" id="screen1421364716596"><a name="screen1421364716596"></a><a name="screen1421364716596"></a>set(CMAKE_CXX_COMPILER_LAUNCHER &lt;launcher_program&gt;)</pre>
-<p id="p1235210514299"><a name="p1235210514299"></a><a name="p1235210514299"></a>Here, &lt;launcher_program&gt; is the installation path of ccache. For example, if the installation path of ccache is /usr/bin/ccache, the example is as follows:</p>
+<p id="p1235210514299"><a name="p1235210514299"></a><a name="p1235210514299"></a>Where &lt;launcher_program&gt; is the installation path of ccache. For example, if the installation path of ccache is /usr/bin/ccache, the example is as follows:</p>
 <pre class="screen" id="screen554167313"><a name="screen554167313"></a><a name="screen554167313"></a>set(CMAKE_CXX_COMPILER_LAUNCHER /usr/bin/ccache)</pre>
 </td>
 </tr>
@@ -230,36 +232,36 @@ This section describes some key environment variables and CMake command paramete
 </thead>
 <tbody><tr id="row1481717161086"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p08176161484"><a name="p08176161484"></a><a name="p08176161484"></a>add_executable</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p15361746592"><a name="p15361746592"></a><a name="p15361746592"></a>Adds an executable file to the project using the specified source files. The usage is consistent with the common command parameters of CMake.</p>
+<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p15361746592"><a name="p15361746592"></a><a name="p15361746592"></a>Adds an executable file to the project using the specified source files. The usage is consistent with the common CMake command parameters.</p>
 </td>
 </tr>
 <tr id="row158188167811"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p151562145914"><a name="p151562145914"></a><a name="p151562145914"></a>ascendc_library</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p83571846498"><a name="p83571846498"></a><a name="p83571846498"></a>Adds a library to the project using the specified kernel function source files. The syntax format is as follows:</p>
+<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p83571846498"><a name="p83571846498"></a><a name="p83571846498"></a>Adds a library to the project using the specified kernel function (Kernel) source files. The syntax format is as follows:</p>
 <pre class="screen" id="screen894213141527"><a name="screen894213141527"></a><a name="screen894213141527"></a>ascendc_library(&lt;target_name&gt; [STATIC | SHARED]
             [&lt;source&gt;...]) </pre>
-<p id="p211019713522"><a name="p211019713522"></a><a name="p211019713522"></a>Here, &lt;target_name&gt; indicates the name of the library file, which is built based on the source files listed in the command. STATIC and SHARED specify the type of the library file to be generated. A STATIC library is an archive of object files and is used when linking other targets. A SHARED library is dynamically linked (a dynamic link library) and is loaded at runtime. &lt;source&gt; indicates the kernel function source files.</p>
+<p id="p211019713522"><a name="p211019713522"></a><a name="p211019713522"></a>Where &lt;target_name&gt; indicates the name of the library file, which will be built based on the source files listed in the command. STATIC and SHARED specify the type of the generated library file. A STATIC library is an archive of target files and is used when linking other targets. A SHARED library will be dynamically linked (dynamic link library) and loaded at runtime. &lt;source&gt; indicates the kernel function (Kernel) source file.</p>
 </td>
 </tr>
 <tr id="row7914182912215"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p11914929132219"><a name="p11914929132219"></a><a name="p11914929132219"></a>ascendc_fatbin_library</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p1887436151919"><a name="p1887436151919"></a><a name="p1887436151919"></a>Compiles the specified kernel function source files to generate a kernel function binary file for use by the kernel function loading and execution APIs. The syntax format is as follows:</p>
+<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p1887436151919"><a name="p1887436151919"></a><a name="p1887436151919"></a>Compiles the specified kernel function (Kernel) source files to generate a kernel function (Kernel) binary file for use by the kernel function (Kernel) loading and execution APIs. The syntax format is as follows:</p>
 <pre class="screen" id="screen487173618193"><a name="screen487173618193"></a><a name="screen487173618193"></a>ascendc_fatbin_library(&lt;target_name&gt; [&lt;source&gt;...]) </pre>
-<a name="ul191554253714"></a><a name="ul191554253714"></a><ul id="ul191554253714"><li>&lt;target_name&gt; indicates the name of the library file. The library file is compiled from the kernel function source files listed in the command to generate the &lt;target_name&gt;.o file, which is placed in the ${CMAKE_INSTALL_PREFIX}/fatbin/${target_name}/ directory.</li><li>&lt;source&gt; indicates the kernel function source file.</li></ul>
+<a name="ul191554253714"></a><a name="ul191554253714"></a><ul id="ul191554253714"><li>&lt;target_name&gt; indicates the name of the library file. The library file will compile the kernel function (Kernel) source files listed in the command to generate the &lt;target_name&gt;.o file, which is placed under the ${CMAKE_INSTALL_PREFIX}/fatbin/${target_name}/ path.</li><li>&lt;source&gt; indicates the kernel function (Kernel) source file.</li></ul>
 <div class="note" id="note96252591853"><a name="note96252591853"></a><a name="note96252591853"></a><span class="notetitle"> Note: </span><div class="notebody"><a name="ul143550276817"></a><a name="ul143550276817"></a><ul id="ul143550276817"><li>This compilation option does not support the printf, DumpTensor, DumpAccChkPoint, and assert APIs.</li></ul>
 </div></div>
 </td>
 </tr>
 <tr id="row681816162814"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p1481814164815"><a name="p1481814164815"></a><a name="p1481814164815"></a>ascendc_compile_definitions</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p1344313389320"><a name="p1344313389320"></a><a name="p1344313389320"></a>Adds compilation macros. You can add the compilation macros provided by <span id="zh-cn_topic_0000001552186366_ph35921824172811"><a name="zh-cn_topic_0000001552186366_ph35921824172811"></a><a name="zh-cn_topic_0000001552186366_ph35921824172811"></a>Ascend C</span> and the compilation macros customized by developers. The syntax format is as follows:</p>
+<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p1344313389320"><a name="p1344313389320"></a><a name="p1344313389320"></a>Adds compilation macros. Both the compilation macros provided by <span id="zh-cn_topic_0000001552186366_ph35921824172811"><a name="zh-cn_topic_0000001552186366_ph35921824172811"></a><a name="zh-cn_topic_0000001552186366_ph35921824172811"></a>Ascend C</span> and developer-defined compilation macros can be added. The syntax format is as follows:</p>
 <pre class="screen" id="screen5975184113338"><a name="screen5975184113338"></a><a name="screen5975184113338"></a>ascendc_compile_definitions(&lt;target_name&gt; [PRIVATE]
             [&lt;xxx&gt;...]) </pre>
-<p id="p1655714242611"><a name="p1655714242611"></a><a name="p1655714242611"></a>The compilation macros provided by <span id="ph12925144843119"><a name="ph12925144843119"></a><a name="ph12925144843119"></a>Ascend C</span> are described as follows:</p>
-<a name="ul95991737102913"></a><a name="ul95991737102913"></a><ul id="ul95991737102913"><li><a name="li1103101565014"></a>HAVE_WORKSPACE indicates whether the kernel function entry contains the workspace input parameter. By default, it is not included. After this compilation macro is added, it is included. In this case, the framework obtains the last input parameter (when <a href="#li6933155615394">HAVE_TILING</a> is not configured) or the second-to-last input parameter (when HAVE_TILING is configured) of the kernel function, and automatically sets the system workspace on the kernel function side. The workspace obtained by the developer at the kernel function input parameter is the user workspace offset from the system workspace. When the developer uses advanced APIs that require the system workspace, such as the Matmul kernel function side API, it is recommended to enable this parameter. The input parameter layout and the system workspace setting logic remain consistent with engineering-based operator development, which reduces the modification cost caused by switching operator implementation between different development methods. Note that the host-side developer still needs to apply for the workspace. The system workspace size can be obtained through the GetLibApiWorkSpaceSize API of PlatformAscendCManager. A sample setting of HAVE_WORKSPACE is as follows:<pre class="screen" id="screen170874019451"><a name="screen170874019451"></a><a name="screen170874019451"></a>ascendc_compile_definitions(ascendc_kernels_${RUN_MODE} PRIVATE
+<p id="p1655714242611"><a name="p1655714242611"></a><a name="p1655714242611"></a>The compilation macros provided by <span id="ph12925144843119"><a name="ph12925144843119"></a><a name="ph12925144843119"></a>Ascend C</span> are introduced as follows:</p>
+<a name="ul95991737102913"></a><a name="ul95991737102913"></a><ul id="ul95991737102913"><li><a name="li1103101565014"></a>HAVE_WORKSPACE is used to indicate whether the kernel function (Kernel) entry contains the workspace input parameter. By default, it is not included. After this compilation macro is added, it indicates that it is included. In this case, the framework obtains the last parameter (when <a href="#li6933155615394">HAVE_TILING</a> is not configured) or the second-to-last parameter (when HAVE_TILING is configured) of the kernel function (Kernel) input parameters, and automatically sets the system workspace on the kernel function (Kernel) side. The workspace obtained by the developer at the kernel function (Kernel) side input parameter is the user workspace offset by the system workspace. When the developer uses high-level APIs that require system workspace, such as the Matmul kernel function (Kernel) side APIs, it is recommended to enable this parameter. The input parameter layout and the system workspace setting logic are consistent with engineering operator development, which can reduce the modification cost caused by switching between different development methods for operator implementation. Note that the developer on the host side still needs to request the workspace space. The system workspace size can be obtained through the GetLibApiWorkSpaceSize API of PlatformAscendCManager. The setting example of HAVE_WORKSPACE is as follows:<pre class="screen" id="screen170874019451"><a name="screen170874019451"></a><a name="screen170874019451"></a>ascendc_compile_definitions(ascendc_kernels_${RUN_MODE} PRIVATE
     HAVE_WORKSPACE
 )</pre>
-</li><li id="li6933155615394"><a name="li6933155615394"></a><a name="li6933155615394"></a>HAVE_TILING indicates whether the kernel function entry contains the tiling input parameter. This compilation macro takes effect only after HAVE_WORKSPACE is configured. By default, it is not included and the switch is off. After this compilation macro is added, it is included. In this case, the framework treats the last input parameter of the kernel function as tiling and the second-to-last input parameter as workspace. The framework does not process this tiling input parameter in any way; it only uses this input parameter to determine the position of the workspace parameter. Using this compilation macro keeps the input parameters consistent with engineering-based operator development, which reduces the modification cost caused by switching operator implementation between different development methods. A sample setting is as follows:<pre class="screen" id="screen8986115020458"><a name="screen8986115020458"></a><a name="screen8986115020458"></a>ascendc_compile_definitions(ascendc_kernels_${RUN_MODE} PRIVATE
+</li><li id="li6933155615394"><a name="li6933155615394"></a><a name="li6933155615394"></a>HAVE_TILING is used to indicate whether the kernel function (Kernel) entry contains the tiling input parameter. This compilation macro takes effect only after HAVE_WORKSPACE is configured. By default, it is not included and the switch is off. After this compilation macro is added, it indicates that it is included. In this case, the framework treats the last parameter of the kernel function (Kernel) input parameters as tiling and the second-to-last parameter as workspace. The framework does not perform any processing on this tiling input parameter and only uses it to determine the position of the workspace parameter. Using this compilation macro can keep the input parameters consistent with engineering operator development and reduce the modification cost caused by switching between different development methods for operator implementation. The setting example is as follows:<pre class="screen" id="screen8986115020458"><a name="screen8986115020458"></a><a name="screen8986115020458"></a>ascendc_compile_definitions(ascendc_kernels_${RUN_MODE} PRIVATE
     HAVE_WORKSPACE
     HAVE_TILING
 )</pre>
@@ -268,23 +270,23 @@ This section describes some key environment variables and CMake command paramete
 </tr>
 <tr id="row66361192115"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p2105162111117"><a name="p2105162111117"></a><a name="p2105162111117"></a>ascendc_compile_options</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p54471936201110"><a name="p54471936201110"></a><a name="p54471936201110"></a>Adds compilation options. You can add the corresponding compilation options for the compilation process on the host side and the device side. The syntax format is as follows:</p>
+<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p54471936201110"><a name="p54471936201110"></a><a name="p54471936201110"></a>Adds compilation options. Corresponding compilation options can be added for the compilation process on the host side and the device side. The syntax format is as follows:</p>
 <pre class="screen" id="screen96578372136"><a name="screen96578372136"></a><a name="screen96578372136"></a>ascendc_compile_options(&lt;target_name&gt; PRIVATE
     [&lt;xxx&gt;...]
 )</pre>
-<p id="p4971111411712"><a name="p4971111411712"></a><a name="p4971111411712"></a>By default, the specified compilation options are all passed to the device-side compiler for compilation. To pass compilation options to the host-side compiler, use the "-forward-options-to-host-compiler" compilation option. The compilation options following this option are passed to the host-side compiler. An example is as follows:</p>
+<p id="p4971111411712"><a name="p4971111411712"></a><a name="p4971111411712"></a>By default, the specified compilation options are all passed to the device-side compiler for compilation. To pass compilation options to the host-side compiler, use the "-forward-options-to-host-compiler" compilation option. The compilation options after this option will be passed to the host-side compiler. The example is as follows:</p>
 <pre class="screen" id="screen177651655121717"><a name="screen177651655121717"></a><a name="screen177651655121717"></a>ascendc_compile_options(&lt;target_name&gt; PRIVATE
     -g
     -forward-options-to-host-compiler
     -gdwarf-4
 )</pre>
-<p id="p124791133141310"><a name="p124791133141310"></a><a name="p124791133141310"></a>As shown in the preceding code, during compilation, the "-g" compilation option is passed to the device-side compiler, and the "-gdwarf-4" compilation option is passed to the host-side compiler.</p>
-<p id="p12628533191311"><a name="p12628533191311"></a><a name="p12628533191311"></a>Note: The host-side compilation options support only the compilation options supported by both the g++ and clang compilers.</p>
+<p id="p124791133141310"><a name="p124791133141310"></a><a name="p124791133141310"></a>As shown in the code above, during compilation, the "-g" compilation option is passed to the device-side compiler, and the "-gdwarf-4" compilation option is passed to the host-side compiler.</p>
+<p id="p12628533191311"><a name="p12628533191311"></a><a name="p12628533191311"></a>Note: The host-side compilation options only support the compilation options commonly supported by the g++ and clang compilers.</p>
 </td>
 </tr>
 <tr id="row13716256162616"><td class="cellrowborder" valign="top" width="24.67%" headers="mcps1.2.3.1.1 "><p id="p371719565262"><a name="p371719565262"></a><a name="p371719565262"></a>ascendc_include_directories</p>
 </td>
-<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p153783519322"><a name="p153783519322"></a><a name="p153783519322"></a>Adds the developer-customized header file search paths. The syntax format is as follows:</p>
+<td class="cellrowborder" valign="top" width="75.33%" headers="mcps1.2.3.1.2 "><p id="p153783519322"><a name="p153783519322"></a><a name="p153783519322"></a>Adds developer-defined header file search paths. The syntax format is as follows:</p>
 <pre class="screen" id="screen2379195143211"><a name="screen2379195143211"></a><a name="screen2379195143211"></a>ascendc_include_directories(&lt;target_name&gt; [PRIVATE]
             [&lt;xxx&gt;...]) </pre>
 </td>
@@ -299,7 +301,7 @@ The simplified compilation flowchart is shown in the following figure: the opera
 
 After the compilation and installation are complete, the generated build artifacts in the **CMAKE\_INSTALL\_PREFIX** directory are shown as follows; the final executable file is generated in the directory where the cmake command is executed.
 
-```
+```text
 out
 ├── lib 
 │   ├── libkernels1.a
@@ -319,7 +321,7 @@ The library files generated in the **lib** directory can be further parsed using
 
 Take the add\_custom operator with a fixed shape as an example. The following is a sample script for generating input data and true value data: write a script based on the input and output of the operator to generate the input data and true value data.
 
-```
+```python
 #!/usr/bin/python3
 # -*- coding:utf-8 -*-
 import numpy as np
@@ -339,21 +341,21 @@ if __name__ == "__main__":
 
 The following is a sample verification script for checking whether the output data is consistent with the true value data: the numpy API is used to compute the absolute error and relative error between the output data and the true value data. If the errors are within the tolerance range, the precision is considered compliant, and "test pass" is printed.
 
-```
+```python
 import os
 import sys
 import numpy as np
 
-loss = 1e-3 # Tolerance deviation. Generally, fp16 requires that both the absolute error and the relative error do not exceed one thousandth
+loss = 1e-3 # Tolerable deviation. Generally, fp16 requires that both the absolute error and the relative error do not exceed one thousandth
 minimum = 10e-10
 
 def verify_result(real_result, golden):
-    real_result = np.fromfile(real_result, dtype=np.float16) # Read the actual computation result from the bin file.
-    golden = np.fromfile(golden, dtype=np.float16) # Read the expected computation result from the bin file.
-    result = np.abs(real_result - golden) # Compute the deviation between the computation result and the expected result.
-    deno = np.maximum(np.abs(real_result), np.abs(golden)) # Obtain the maximum values and form a new array.
-    result_atol = np.less_equal(result, loss) # Compute the absolute error.
-    result_rtol = np.less_equal(result / np.add(deno, minimum), loss) # Compute the relative error.
+    real_result = np.fromfile(real_result, dtype=np.float16) # Read the actual operation result from the bin file
+    golden = np.fromfile(golden, dtype=np.float16) # Read the expected operation result from the bin file
+    result = np.abs(real_result - golden) # Calculate the deviation between the operation result and the expected result
+    deno = np.maximum(np.abs(real_result), np.abs(golden)) # Obtain the maximum value and form a new array
+    result_atol = np.less_equal(result, loss) # Calculate the absolute error
+    result_rtol = np.less_equal(result / np.add(deno, minimum), loss) # Calculate the relative error
     if not result_rtol.all() and not result_atol.all():
         if np.sum(result_rtol == False) > real_result.size * loss and np.sum(result_atol == False) > real_result.size * loss:
             print("[ERROR] result error")
@@ -373,14 +375,15 @@ You can quickly compile the sample project by using the one-click compilation an
 ![](../../figures/one_click.png "Flowchart for the one-click compilation and execution script")
 
 >[!NOTE] Note 
->**The one-click compilation and execution script provided in the sample project is not applicable to all operator execution verification scenarios. Modify it based on the actual situation before use.**
->- Implement the input data and true value data generation scripts based on the algorithm principle of the Ascend C operator.
+>**The one-click compile and run script provided in the sample is not applicable to all operator run verification scenarios. Modify it according to the actual situation before use.**
+>
+>- Implement the input data and ground truth data generation scripts according to the algorithm principle of the Ascend C operator.
 
 After the preceding files are written, you can execute the one-click compilation and execution script to compile and run the application program.
 
 The script execution method and script parameters are described as follows:
 
-```
+```bash
 bash run.sh --run-mode=npu  --soc-version=<soc_version> --install-path=<install_path>  --build-type=Debug  --install-prefix=<install-prefix>
 
 bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-prefix>
@@ -388,11 +391,11 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 
 **Table 3** Script parameters<a name="table98393011180"></a>
 
-<table><thead align="left"><tr id="row98396051814"><th class="cellrowborder" valign="top" width="16.14%" id="mcps1.2.4.1.1"><p id="p283916071814"><a name="p283916071814"></a><a name="p283916071814"></a>Parameter</p>
+<table><thead align="left"><tr id="row98396051814"><th class="cellrowborder" valign="top" width="16.14%" id="mcps1.2.4.1.1"><p id="p283916071814"><a name="p283916071814"></a><a name="p283916071814"></a>Parameter Name</p>
 </th>
 <th class="cellrowborder" valign="top" width="11.690000000000001%" id="mcps1.2.4.1.2"><p id="p1872572854511"><a name="p1872572854511"></a><a name="p1872572854511"></a>Abbreviation</p>
 </th>
-<th class="cellrowborder" valign="top" width="72.17%" id="mcps1.2.4.1.3"><p id="p683914011181"><a name="p683914011181"></a><a name="p683914011181"></a>Description</p>
+<th class="cellrowborder" valign="top" width="72.17%" id="mcps1.2.4.1.3"><p id="p683914011181"><a name="p683914011181"></a><a name="p683914011181"></a>Parameter Description</p>
 </th>
 </tr>
 </thead>
@@ -400,7 +403,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 </td>
 <td class="cellrowborder" valign="top" width="11.690000000000001%" headers="mcps1.2.4.1.2 "><p id="p19726172814452"><a name="p19726172814452"></a><a name="p19726172814452"></a>-r</p>
 </td>
-<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p152753813245"><a name="p152753813245"></a><a name="p152753813245"></a>Indicates that the operator runs in cpu mode or npu mode.</p>
+<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p152753813245"><a name="p152753813245"></a><a name="p152753813245"></a>Indicates whether the operator runs in cpu mode or npu mode.</p>
 <p id="p9527838172410"><a name="p9527838172410"></a><a name="p9527838172410"></a>The value is cpu or npu.</p>
 </td>
 </tr>
@@ -408,14 +411,14 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 </td>
 <td class="cellrowborder" valign="top" width="11.690000000000001%" headers="mcps1.2.4.1.2 "><p id="p572682874519"><a name="p572682874519"></a><a name="p572682874519"></a>-v</p>
 </td>
-<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p1931033151815"><a name="p1931033151815"></a><a name="p1931033151815"></a>AI processor model on which the operator runs.</p>
+<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p1931033151815"><a name="p1931033151815"></a><a name="p1931033151815"></a>Model of the AI processor on which the operator runs.</p>
 </td>
 </tr>
 <tr id="row789432514198"><td class="cellrowborder" valign="top" width="16.14%" headers="mcps1.2.4.1.1 "><p id="p1960112537220"><a name="p1960112537220"></a><a name="p1960112537220"></a>--install-path</p>
 </td>
 <td class="cellrowborder" valign="top" width="11.690000000000001%" headers="mcps1.2.4.1.2 "><p id="p8726428124511"><a name="p8726428124511"></a><a name="p8726428124511"></a>-i</p>
 </td>
-<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p2092216317349"><a name="p2092216317349"></a><a name="p2092216317349"></a>Installation path of the CANN software. Modify it based on the actual installation path.</p>
+<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p2092216317349"><a name="p2092216317349"></a><a name="p2092216317349"></a>Configured as the installation path of the CANN software. Modify it according to the actual installation path.</p>
 <p id="p92878327253"><a name="p92878327253"></a><a name="p92878327253"></a>The default value is $HOME/Ascend/ascend-toolkit/latest.</p>
 </td>
 </tr>
@@ -423,8 +426,8 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 </td>
 <td class="cellrowborder" valign="top" width="11.690000000000001%" headers="mcps1.2.4.1.2 "><p id="p972682894515"><a name="p972682894515"></a><a name="p972682894515"></a>-b</p>
 </td>
-<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p1368918227265"><a name="p1368918227265"></a><a name="p1368918227265"></a>Compilation mode option. The value can be:</p>
-<a name="ul136897222265"></a><a name="ul136897222265"></a><ul id="ul136897222265"><li>Release: the release version, which does not contain debugging information and is used to compile the final released version.</li><li>Debug: the debug version, which contains debugging information to facilitate development and debugging.</li></ul>
+<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p1368918227265"><a name="p1368918227265"></a><a name="p1368918227265"></a>Compilation mode option, which can be configured as:</p>
+<a name="ul136897222265"></a><a name="ul136897222265"></a><ul id="ul136897222265"><li>Release, the Release version, which does not contain debug information and is used to compile the final release version.</li><li>Debug, the Debug version, which contains debug information to facilitate developer development and debugging.</li></ul>
 <p id="p298174118283"><a name="p298174118283"></a><a name="p298174118283"></a>The default value is Debug.</p>
 </td>
 </tr>
@@ -432,7 +435,7 @@ bash run.sh -r npu  -v <soc_version> -i <install_path> -b Debug -p <install-pref
 </td>
 <td class="cellrowborder" valign="top" width="11.690000000000001%" headers="mcps1.2.4.1.2 "><p id="p9726122854513"><a name="p9726122854513"></a><a name="p9726122854513"></a>-p</p>
 </td>
-<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p43731433122017"><a name="p43731433122017"></a><a name="p43731433122017"></a>Specifies the path prefix used when CMAKE performs install. After install is executed, the build artifacts (the target specified in ascendc_library and the corresponding header files) are installed under this path. The default path is the out directory in the current directory.</p>
+<td class="cellrowborder" valign="top" width="72.17%" headers="mcps1.2.4.1.3 "><p id="p43731433122017"><a name="p43731433122017"></a><a name="p43731433122017"></a>Used to specify the installation path prefix when CMAKE executes install. After install is executed, the compilation output (the target specified in ascendc_library and the corresponding header files) will be installed under this path. The default path is the out directory under the current directory.</p>
 </td>
 </tr>
 </tbody>
@@ -450,49 +453,49 @@ On non-Ascend devices, developers can use the CPU simulation environment to deve
 Based on the kernel function direct call sample project, when the kernel function is called through the **ACLRT\_LAUNCH\_KERNEL** API, the CPU-domain and NPU-domain code can be unified. This method supports only the following models:
 
 <!-- npu="A3" id1 -->
--   Atlas A3 products
+- Atlas A3 products
 <!-- end id1 -->
 <!-- npu="910b" id2 -->
--   Atlas A2 products
+- Atlas A2 products
 <!-- end id2 -->
 <!-- npu="310p" id3 -->
--   Atlas inference products
+- Atlas inference products
 <!-- end id3 -->
 
 The following code uses the add\_custom operator as an example to describe how to write the application program for operator call when the operator kernel function is verified on the CPU side (by calling the kernel function through the **ACLRT\_LAUNCH\_KERNEL** API). When implementing your own application program, you need to pay attention to the modifications caused by different operator kernel functions, including the kernel function name and the differences in input and output parameters, and properly arrange the corresponding memory allocation, memory copy, and file read/write operations. The calling methods of the related APIs can be directly reused.
 
-1.  Include the required header files.
+1. Include the required header files.
 
-    ```
+    ```cpp
     #include "data_utils.h"
     #include "acl/acl.h"
     #include "aclrtlaunch_add_custom.h"
     ```
 
-2.  Write the application program framework.
+2. Write the application program framework.
 
-    ```
+    ```cpp
     int32_t main(int32_t argc, char* argv[])
     {
         uint32_t numBlocks = 8;
         size_t inputByteSize = 8 * 2048 * sizeof(uint16_t);
         size_t outputByteSize = 8 * 2048 * sizeof(uint16_t);
-        // Run the call program of the operator
+        // Calling program for running the operator
         return 0;
     }
     ```
 
-3.  Run verification.
+3. Run verification.
 
-    ```
+    ```cpp
         // Initialize
         CHECK_ACL(aclInit(nullptr));
-        // Allocate runtime management resources
+        // Request runtime management resources
         int32_t deviceId = 0;
         CHECK_ACL(aclrtSetDevice(deviceId));
         aclrtStream stream = nullptr;
         CHECK_ACL(aclrtCreateStream(&stream));
-        // Allocate host memory
+        // Allocate Host memory
         uint8_t *xHost, *yHost, *zHost;
         uint8_t *xDevice, *yDevice, *zDevice;
     
@@ -509,13 +512,13 @@ The following code uses the add\_custom operator as an example to describe how t
         // Copy data from Host to Device
         CHECK_ACL(aclrtMemcpy(xDevice, inputByteSize, xHost, inputByteSize, ACL_MEMCPY_HOST_TO_DEVICE));
         CHECK_ACL(aclrtMemcpy(yDevice, inputByteSize, yHost, inputByteSize, ACL_MEMCPY_HOST_TO_DEVICE));
-        // Call the kernel function through the ACLRT_LAUNCH_KERNEL API to complete the specified operation
+        // Use the ACLRT_LAUNCH_KERNEL API to call the kernel function (Kernel) to complete the specified operation
         ACLRT_LAUNCH_KERNEL(add_custom)(numBlocks, stream, xDevice, yDevice, zDevice);
         CHECK_ACL(aclrtSynchronizeStream(stream));
-        // Copy the operation result from Device back to Host
+        // Copy the operation result on Device back to Host
         CHECK_ACL(aclrtMemcpy(zHost, outputByteSize, zDevice, outputByteSize, ACL_MEMCPY_DEVICE_TO_HOST));
         WriteFile("./output/output_z.bin", zHost, outputByteSize);
-        // Release the applied resources
+        // Release the requested resources
         CHECK_ACL(aclrtFree(xDevice));
         CHECK_ACL(aclrtFree(yDevice));
         CHECK_ACL(aclrtFree(zDevice));
@@ -530,6 +533,7 @@ The following code uses the add\_custom operator as an example to describe how t
 
 >[!NOTE] Note 
 >To unify the code of the CPU domain and NPU domain, only some ACL APIs are adapted. When developers use the CPU domain debugging feature, only the following ACL APIs are supported:
+>
 >- APIs with actual functions, supporting CPU domain call
 >    - aclDataTypeSize, aclFloat16ToFloat, aclFloatToFloat16.
 >    - aclrtMalloc, aclrtFree, aclrtMallocHost, aclrtFreeHost, aclrtMemset, aclrtMemsetAsync, aclrtMemcpy, aclrtMemcpyAsync, aclrtMemcpy2d, aclrtMemcpy2dAsync, aclrtCreateContext, aclrtDestroyContext.

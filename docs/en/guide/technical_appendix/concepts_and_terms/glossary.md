@@ -1,6 +1,6 @@
 # Glossary<a name="ZH-CN_TOPIC_0000002191896252"></a>
 
-<!-- md-trans-meta sourceCommit=be14a5407bdddbef1da96b5de84998b66ba3b363 translatedAt=2026-11-09T11:12:05.887Z pushedAt=2026-11-19T06:32:19.999Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:10:50.329Z pushedAt=2026-12-29T02:20:27.242Z nl=2 -->
 
 **Table 1** Glossary<a name="table276611752817"></a>
 
@@ -86,7 +86,7 @@
 | SIMT | SIMT: Single Instruction, Multiple Threads. One instruction is executed in parallel by multiple threads, with each thread processing different data. |
 | SPMD | Single-Program Multiple-Data, a parallel programming model whose main idea is to use the same program to execute in parallel on multiple cores, with each core processing different data. |
 | SSBuffer | A physical storage unit inside the AI Core. In Separation Mode, when Cube Core and Vector Core communicate at a 1:2 ratio, SSBuffer can be selected for communication between the Scalar units of the Cube Core and the Vector Core. |
-| SuperKernel | SuperKernel is a binary fusion technology for operators. Unlike source code fusion, it focuses on the binary scheduling scheme of kernel functions and performs deep optimization. Based on already compiled binary code, it fuses and creates a super kernel function (SuperKernel), which calls multiple other kernel functions, that is, sub-kernel functions, in the manner of calling subfunctions. Compared with dispatching a single operator, SuperKernel technology can reduce task scheduling wait time and scheduling overhead, and further optimize operator header overhead by utilizing Task gap resources. |
+| SuperKernel | SuperKernel is a binary fusion technology for operators. Unlike source code fusion, it focuses on the scheduling of kernel function (Kernel) binaries and performs in-depth optimization. It creates a super kernel function (Kernel) (SuperKernel) by fusing compiled binary code, and calls multiple other kernel functions (Kernel), that is, sub-kernel functions (Kernel), in the manner of calling sub-functions. Compared with single-operator dispatch, SuperKernel can reduce task scheduling wait time and scheduling overhead, and simultaneously utilize the resources in Task gaps to further optimize operator header overhead. |
 | Tensor | A Tensor is a container for operator computation data. It is an N-dimensional data structure, most commonly a scalar, vector, or cube. The elements of a tensor can contain integer values, floating-point values, or string values. |
 | Thread Block | A thread block supports a maximum of 2048 threads. SIMT VF runs one thread block (Block) on the AI Core at a time. |
 | Tiling | Tiling refers to the splitting and blocking of data. When the amount of computation data is large, the data needs to be split across multiple cores, and each core also needs to compute in blocks multiple times. |

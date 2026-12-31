@@ -12,12 +12,12 @@ Specifically, use **GetWelfordUpdateMaxMinTmpSize** to obtain the maximum and mi
 
 Computation by the WelfordUpdate API on the kernel function side requires you to reserve/allocate temporary space. **GetWelfordUpdateMaxMinTmpSize** is used on the host side to obtain the maximum and minimum temporary space sizes to reserve/allocate. Based on this range, you select an appropriate space size and pass it to the kernel function side as a tiling parameter.
 
--   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+- To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
 ## Prototype
 
-```
+```cpp
 void GetWelfordUpdateMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSizeT, const uint32_t typeSizeU, const bool isReuseSource, const bool isInplace, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -45,9 +45,9 @@ None
 
 ## Examples
 
-1.  Add the WelfordUpdate Tiling structure parameters to the TilingData structure as a field of the TilingData structure.
+1. Add the WelfordUpdate Tiling structure parameters to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(WelfordUpdateCustomTilingData) // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, inplace);            // Add a tiling field indicating whether output reuses input.
         TILING_DATA_FIELD_DEF(uint32_t, nLength);
@@ -60,9 +60,9 @@ None
         WelfordUpdateCustomTilingData) // Add the WelfordUpdateCustomTilingData structure parameters to the TilingData structure.
     ```
 
-2.  In the Tiling implementation function, first call **GetWelfordUpdateMaxMinTmpSize** to obtain the maximum/minimum temporary space size required for the WelfordUpdate API to complete computation. Set an appropriate space size within this range based on the actual memory usage, and then obtain the tiling parameters required by the WelfordUpdate kernel function side API based on the input shape, the remaining space available for computation, and other information.
+2. In the Tiling implementation function, first call **GetWelfordUpdateMaxMinTmpSize** to obtain the maximum/minimum temporary space size required for the WelfordUpdate API to complete computation. Set an appropriate space size within this range based on the actual memory usage, and then obtain the tiling parameters required by the WelfordUpdate kernel function side API based on the input shape, the remaining space available for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -97,9 +97,9 @@ None
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel function side, obtain the TilingData by calling GET\_TILING\_DATA in the kernel function, and then pass the WelfordUpdate Tiling information in the TilingData to the WelfordUpdate API for computation. For the complete kernel function-side sample, see [WelfordUpdate](WelfordUpdate.md).
+3. On the corresponding kernel function side, obtain the TilingData by calling GET\_TILING\_DATA in the kernel function, and then pass the WelfordUpdate Tiling information in the TilingData to the WelfordUpdate API for computation. For the complete kernel function-side sample, see [WelfordUpdate](WelfordUpdate.md).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void welford_update_custom(
         GM_ADDR inputX_gm, GM_ADDR mean_gm, GM_ADDR var_gm, GM_ADDR outputMean_gm, GM_ADDR outputVariance_gm,
         GM_ADDR workspace, GM_ADDR tiling)

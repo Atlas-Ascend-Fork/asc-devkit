@@ -47,8 +47,8 @@ inline bool isfinite(float x)
 
 ## Return Value
 
--   false: The input is nan, inf, or -inf.
--   true: The input is a finite number.
+- false: The input is nan, inf, or -inf.
+- true: The input is a finite number.
 
 ## Constraints
 
@@ -93,7 +93,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 1, 1, 1, 1
 ```

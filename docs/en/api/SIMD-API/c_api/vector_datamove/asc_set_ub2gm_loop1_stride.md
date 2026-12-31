@@ -1,6 +1,6 @@
 # asc_set_ub2gm_loop1_stride
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.148626+00:00 pushedAt=2026-11-16T02:10:59.622Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:46:10.748Z pushedAt=2026-12-28T11:33:31.079Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,15 +30,15 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-This API sets the offset between the start addresses of source operand data blocks of two adjacent iterations in the inner loop, and the offset between the start addresses of destination operand data blocks, when [asc_copy_ub2gm_align](./asc_copy_ub2gm_align/asc_copy_ub2gm_align.md) uses loop copy mode.
+This API is used to set the offset between the start addresses of the source operand data blocks for two adjacent iterations in the inner loop, and the offset between the start addresses of the destination operand data blocks, when [asc_copy_ub2gm_align](./asc_copy_ub2gm_align/asc_copy_ub2gm_align.md) uses loop move mode.
 
-When using loop copy mode, you must also set the loop count through [asc_set_ub2gm_loop_size](./asc_set_ub2gm_loop_size.md), and set the stride of the outer loop `loop2` through [asc_set_ub2gm_loop2_stride](./asc_set_ub2gm_loop2_stride.md).
+When using loop move mode, you must also set the loop count through [asc_set_ub2gm_loop_size](./asc_set_ub2gm_loop_size.md), and set the stride of the outer loop `loop2` through [asc_set_ub2gm_loop2_stride](./asc_set_ub2gm_loop2_stride.md).
 
-This API is effective only when executed on AIV; calling it on AIC is a no-op.
+This API takes effect only when executed on the AIV. Calling it on the AIC is a no-op.
 
-The following figure uses the source operand copy scenario as an example.
+The following figure shows the source operand move scenario as an example.
 
-![Source operand copy scenario example](../../../figures/source_operand_move_example.png)
+![Source operand move scenario example](../../../figures/source_operand_move_example.png)
 
 ## Prototype
 
@@ -49,12 +49,12 @@ __aicore__ inline void asc_set_ub2gm_loop1_stride(uint64_t loop1_src_stride,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| loop1_src_stride | Input | Offset between the start addresses of source operand data blocks of two adjacent iterations in the inner loop, in bytes. Value range: [0, $2^{21}−1$], and must be 32-byte aligned. |
-| loop1_dst_stride | Input | Offset between the start addresses of destination operand data blocks of two adjacent iterations in the inner loop, in bytes. Value range: [0, $2^{40}−1$]. |
+| loop1_src_stride | Input | Offset between the start addresses of the source operand data blocks for two adjacent iterations in the inner loop, in bytes. The value range is [0, $2^{21}−1$], and it must be 32-byte aligned. |
+| loop1_dst_stride | Input | Offset between the start addresses of the destination operand data blocks for two adjacent iterations in the inner loop, in bytes. The value range is [0, $2^{40}−1$]. |
 
 ## Return Value
 
@@ -66,18 +66,18 @@ PIPE_S
 
 ## Constraints
 
-- This API takes effect only on AIV. Calls from non-AIV cores return directly.
-- Before calling `asc_copy_ub2gm_align`, configure the loop count and the strides of the two loop levels through this API, `asc_set_ub2gm_loop_size`, and `asc_set_ub2gm_loop2_stride`.
-- The `loop1` stride configuration remains in effect until reconfigured. If a subsequent copy task uses a different `loop1` stride, call this API to reconfigure it before calling `asc_copy_ub2gm_align`.
+- This API takes effect only on the AIV. Calls from non-AIV return directly.
+- Before calling `asc_copy_ub2gm_align`, you must complete the configuration of the loop count and the strides of the two loop layers through this API, `asc_set_ub2gm_loop_size`, and `asc_set_ub2gm_loop2_stride`.
+- The `loop1` stride configuration remains in effect until it is reconfigured. If a subsequent move task uses a different `loop1` stride, call this API to reconfigure it before calling `asc_copy_ub2gm_align`.
 - `loop1_src_stride` must be 32-byte aligned.
-- After completing the current loop copy task, call `asc_set_ub2gm_loop_size(1, 1)` to reset the two loop counts to 1; otherwise, the next copy may be affected.
+- After completing the current loop move task, call `asc_set_ub2gm_loop_size(1, 1)` to reset the two-level loop count to 1. Otherwise, the next move may be affected.
 
 ## Examples
 
-Save the following code as `example.asc` and then run the corresponding compilation and execution command.
+Save the following code as `example.asc`, and then execute the corresponding compile and run command.
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

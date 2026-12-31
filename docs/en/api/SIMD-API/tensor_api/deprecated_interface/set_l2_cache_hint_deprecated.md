@@ -1,6 +1,6 @@
 # global_tensor::SetL2CacheHint (Deprecated)
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-10-27T02:17:28.769Z pushedAt=2026-10-27T13:03:35.283Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:46:44.817Z pushedAt=2026-12-29T08:12:46.217Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,9 +32,9 @@ The header file path is `tensor_api/tensor.h`.
 
 **This API is deprecated. Use [global_tensor::set_l2_cache_hint](../tensor/tensor.md#set_l2_cache_hint) instead.**
 
-Sets the L2 Cache Hint used when a Global Tensor accesses Global Memory. During migration, replace the PascalCase `AscendC::Te::CacheMode` enumerated values with the snake_case `cache_mode` enumerated values.
+Sets the L2 Cache Hint used when GlobalTensor accesses Global Memory. During migration, replace the PascalCase `AscendC::Te::CacheMode` enumeration values with the snake_case `cache_mode` enumeration values.
 
-## Function Prototype
+## Prototype
 
 ```cpp
 __aicore__ inline constexpr void SetL2CacheHint(AscendC::Te::CacheMode mode);
@@ -60,7 +60,7 @@ None
 
 This API applies only to `global_tensor`, not to `local_tensor`.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

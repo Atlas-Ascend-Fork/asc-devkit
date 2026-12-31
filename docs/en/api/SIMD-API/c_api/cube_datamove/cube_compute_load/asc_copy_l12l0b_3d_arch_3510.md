@@ -1,6 +1,6 @@
 # asc_copy_l12l0b (NPU Architecture Version 3510, 3D Cube Movement)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:53:09.135Z pushedAt=2026-11-18T08:15:34.281Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:16:09.994Z pushedAt=2026-12-28T11:33:30.563Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,17 +28,17 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-3D convolution data movement is used to perform Image to Column expansion on a Feature Map in NC1HWC0 format, generate an img2col two-dimensional cube according to the convolution stride, convolution kernel size, and dilation coefficient configuration, and then move a specified data block from the expanded cube to the L0B Buffer for cube computation data loading in 3D convolution scenarios.
+3D convolution data movement is used to perform Image to Column expansion on a Feature Map in NC1HWC0 format, generate an img2col two-dimensional cube based on the convolution stride, convolution kernel size, and dilation coefficient configuration, and then move a specified data block from the expanded cube to the L0B Buffer for loading cube computation data in 3D convolution scenarios.
 
-During the movement, data is moved in units of 512-byte data fractals. This interface can also be used to move 2D-format data required for normal cube computation. For how to use this interface to move 2D-format data, see [Key Feature Description](#l12l0b_3d_key_features). Data movement from the L1 Buffer to the L0B Buffer is supported.
+The movement is performed in units of 512-byte data fractals. This API can also be used for movement of 2D formatted data required for ordinary cube computation. For how to use this API to move 2D formatted data, see [Key Feature Description](#l12l0b_3d_key_features). Data movement from the L1 Buffer to the L0B Buffer is supported.
 
-In 3D img2col movement mode, the attribute description of the Feature Map (fm_w, fm_h, and padding on all four sides) must be preconfigured through [asc_set_l13d_fmatrix_b](../cube_load_aux_config/asc_set_l13d_fmatrix_b.md), and the padding value and padding mode must be preconfigured through [asc_set_l12l0b_3d_padding](../cube_load_aux_config/asc_set_l12l0b_3d_padding.md). If repeat mode is required, the repeat direction, count, and stride must be preconfigured through [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md).
+In 3D img2col movement mode, the attribute description of the Feature Map (fm_w, fm_h, and padding on all sides) must be pre-configured through [asc_set_l13d_fmatrix_b](../cube_load_aux_config/asc_set_l13d_fmatrix_b.md), and the padding value and padding mode must be pre-configured through [asc_set_l12l0b_3d_padding](../cube_load_aux_config/asc_set_l12l0b_3d_padding.md). If you need to use repeat mode, the repeat direction, count, and stride must be pre-configured through [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md).
 
-This interface takes effect only when executed on the AIC.
+This API is valid only when executed on the AIC.
 
-For the data layout before movement, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and movement granularity requirements, see [Cube Computation Input Movement Constraints](cube_compute_input_move_constraint.md), and use them in combination with the parameter and constraint descriptions of this interface.
+For the data layout before movement, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and movement granularity requirements, see [Cube Computation Input Movement Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this API.
 
 ## Prototype
 
@@ -62,11 +62,11 @@ __aicore__ inline void asc_copy_l12l0b(__cb__ <dtype>* dst,
                                        uint16_t channel_size)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The values of `dtype` are: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+The value of `dtype` is: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```cpp
 // Example: 3D movement of the half type.
@@ -97,21 +97,21 @@ __aicore__ inline void asc_copy_l12l0b(__cb__ half* dst,
 |---|---|---|
 | `dst` | Output | Destination operand, stored in the L0B Buffer. The destination address must be 512-byte aligned. |
 | `src` | Input | Source operand, stored in the L1 Buffer. The source address must be 32-byte aligned. |
-| `k_extension` | Input | Transfer length of the destination operand in the width dimension. If the rightmost fractal is not covered, it must be a multiple of 8 for the b32 type, a multiple of 16 for the b16 type, and a multiple of 32 for the b8 type. In the covered case, no multiple requirement applies to any data type. Value range: [1, 65535]. |
-| `m_extension` | Input | Transfer length of the destination operand in the height dimension. If the bottommost fractal is not covered, it must be a multiple of 16 for the b8 and b16 types, and no requirement applies to the b32 type. In the covered case, no multiple requirement applies to any data type. Value range: [0, 65535]. |
-| `k_start_pt` | Input | Starting point of the destination operand in the width dimension. It must be a multiple of 8 for the b32 type, a multiple of 16 for the b16 type, and a multiple of 32 for the b8 type. Value range: [0, 65535]. |
-| `m_start_pt` | Input | Starting point of the destination operand in the height dimension. Value range: [0, 32767]. |
+| `k_extension` | Input | Transfer length of the destination operand in the width dimension. If the rightmost fractal is not covered, it should be a multiple of 8 for the b32 type, a multiple of 16 for the b16 type, and a multiple of 32 for the b8 type. If it is covered, no multiple requirement applies to any data type. Value range: [1, 65535]. |
+| `m_extension` | Input | Transfer length of the destination operand in the height dimension. If the bottommost fractal is not covered, it should be a multiple of 16 for the b8, b16, and b32 types. If it is covered, no multiple requirement applies to any data type. Value range: [1, 65535]. |
+| `k_start_pt` | Input | Start point of the destination operand in the width dimension. It should be a multiple of 8 for the b32 type, a multiple of 16 for the b16 type, and a multiple of 32 for the b8 type. Value range: [0, 65535]. |
+| `m_start_pt` | Input | Start point of the destination operand in the height dimension. Value range: [0, 32767]. |
 | `stride_w` | Input | Stride of the convolution kernel sliding in the width dimension of the source operand. Value range: [1, 63]. |
 | `stride_h` | Input | Stride of the convolution kernel sliding in the height dimension of the source operand. Value range: [1, 63]. |
-| `filter_w` | Input | Width of the convolution kernel. Value range: [1, 255]. |
-| `filter_h` | Input | Height of the convolution kernel. Value range: [1, 255]. |
+| `filter_w` | Input | Convolution kernel width. Value range: [0, 255]. |
+| `filter_h` | Input | Convolution kernel height. Value range: [0, 255]. |
 | `dilation_filter_w` | Input | Dilation coefficient of the convolution kernel width. Value range: [1, 255]. |
 | `dilation_filter_h` | Input | Dilation coefficient of the convolution kernel height. Value range: [1, 255]. |
 | `filter_size_w` | Input | Whether to increase the convolution kernel width by 256 elements on the basis of `filter_w`.<br>&nbsp;&nbsp;&bull; `true`: increase;<br>&nbsp;&nbsp;&bull; `false`: do not increase. |
 | `filter_size_h` | Input | Whether to increase the convolution kernel height by 256 elements on the basis of `filter_h`.<br>&nbsp;&nbsp;&bull; `true`: increase;<br>&nbsp;&nbsp;&bull; `false`: do not increase. |
-| `transpose` | Input | Whether to enable the transpose function. This interface automatically performs transpose on the fractal cube written to the L0B Buffer. This parameter is ignored by the hardware, and passing true or false does not affect the transpose behavior. |
-| `f_matrix_ctrl` | Input | Register group selection bit for the Feature Map attribute description of 3D data movement.<br>&nbsp;&nbsp;&bull; `true`: obtain the Feature Map attribute description from the right cube, used together with [asc_set_l13d_fmatrix_b](../cube_load_aux_config/asc_set_l13d_fmatrix_b.md), [asc_set_l12l0b_3d_padding](../cube_load_aux_config/asc_set_l12l0b_3d_padding.md), and [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md);<br>&nbsp;&nbsp;&bull; `false`: obtain the Feature Map attribute description from the left cube, used together with [asc_set_l13d_fmatrix](../cube_load_aux_config/asc_set_l13d_fmatrix.md), [asc_set_l12l0a_3d_padding](../cube_load_aux_config/asc_set_l12l0a_3d_padding.md), and [asc_set_l13d_rpt](../cube_load_aux_config/asc_set_l13d_rpt.md). |
-| `channel_size` | Input | Number of channels N of the source operand.<br>For the b32 type, the remainder of `channel_size` divided by 8 must be 0 or 4, and the maximum value can be 65532.<br>For the b16 type, the remainder of `channel_size` divided by 16 must be 0, 4, or 8, and the maximum value can be 65528.<br>For the b8 type, the remainder of `channel_size` divided by 32 must be 0, 4, 8, or 16, and the maximum value can be 65520. |
+| `transpose` | Input | Whether to enable the transpose function. This API automatically performs transpose on the fractal cube written to the L0B Buffer. This parameter is ignored by the hardware, and passing in true or false does not affect the transpose behavior. |
+| `f_matrix_ctrl` | Input | Register group selection bit for the attribute description of the Feature Map in 3D data movement.<br>&nbsp;&nbsp;&bull; `true`: obtain the attribute description of the Feature Map from the right cube, used together with [asc_set_l13d_fmatrix_b](../cube_load_aux_config/asc_set_l13d_fmatrix_b.md), [asc_set_l12l0b_3d_padding](../cube_load_aux_config/asc_set_l12l0b_3d_padding.md), and [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md);<br>&nbsp;&nbsp;&bull; `false`: obtain the attribute description of the Feature Map from the left cube, used together with [asc_set_l13d_fmatrix](../cube_load_aux_config/asc_set_l13d_fmatrix.md), [asc_set_l12l0a_3d_padding](../cube_load_aux_config/asc_set_l12l0a_3d_padding.md), and [asc_set_l13d_rpt](../cube_load_aux_config/asc_set_l13d_rpt.md). |
+| `channel_size` | Input | Number of channels N of the source operand.<br>For the b32 type, the remainder of `channel_size` divided by 8 should be 0 or 4, and the maximum value can be 65532.<br>For the b16 type, the remainder of `channel_size` divided by 16 should be 0, 4, or 8, and the maximum value can be 65528.<br>For the b8 type, the remainder of `channel_size` divided by 32 should be 0, 4, 8, or 16, and the maximum value can be 65520. |
 
 ## Return Value
 
@@ -125,50 +125,51 @@ PIPE_MTE1
 
 ### General Constraints
 
-- If this interface is not called by the AIC, it returns directly.
-- The dst start address must be 512-byte aligned (L0B Buffer alignment requirement); otherwise, data movement will be abnormal.
-- The src start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, data movement will be abnormal.
-- If this instruction has data dependencies with other instructions, you need to insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that multiple instructions are serialized and prevent abnormal data.
-- L0B Buffer capacity limit: The total L0B Buffer capacity is 64 KB. The sum of the dst offset and the movement size must not exceed the boundary; otherwise, an exception is triggered.
-- L1 Buffer capacity limit: The total L1 Buffer capacity is 512 KB. The sum of the src offset and the size occupied by the source cube must not exceed the boundary; otherwise, an exception is triggered.
+- When this API is not called on the AIC, it returns directly.
+- The dst start address must be 512-byte aligned (L0B Buffer alignment requirement); otherwise, movement exceptions will occur.
+- The src start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, movement exceptions will occur.
+- If this instruction has a data dependency on other instructions, a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) must be inserted to serialize multiple instructions and prevent abnormal data.
+- L0B Buffer capacity upper limit: the total capacity of the L0B Buffer is 64 KB. The sum of the dst offset and the movement size must not exceed the boundary; otherwise, an exception is triggered.
+- L1 Buffer capacity upper limit: the total capacity of the L1 Buffer is 512 KB. The sum of the src offset and the size occupied by the source cube must not exceed the boundary; otherwise, an exception is triggered.
 
 ### 3D img2col Movement Mode Constraints
 
-- This interface must first call [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md) to configure the dst_stride parameter. dst_stride is the size of the output cube after alignment in the height dimension.
-- This interface requires first calling the matching register configuration interfaces [asc_set_l13d_fmatrix_b](../cube_load_aux_config/asc_set_l13d_fmatrix_b.md) and [asc_set_l12l0b_3d_padding](../cube_load_aux_config/asc_set_l12l0b_3d_padding.md) to preconfigure the feature map description, padding value, and padding mode. Otherwise, the movement interface will not behave as expected. If repeat mode is required, [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md) must be called first to configure the repeat direction, count, and stride.
-- When 3D-format data is moved to the L0B Buffer, transposition is performed automatically. The transpose parameter is invalid, and non-transposed scenarios are not supported.
-- When `k_extension`, `m_extension`, or `channel_size` is `0`, when `filter_w` is `0` and `filter_size_w` is `false`, or when `filter_h` is `0` and `filter_size_h` is `false`, no movement is performed and this interface is treated as a NOP (no operation).
-- For the b32 type, the remainder of `channel_size` divided by 8 must be 0 or 4, and the maximum value is 65532. For the b16 type, the remainder of `channel_size` divided by 16 must be 0, 4, or 8, and the maximum value is 65528. For the b8 type, the remainder of `channel_size` divided by 32 must be 0, 4, 8, or 16, and the maximum value is 65520. Otherwise, the movement result will not behave as expected.
-- `stride_w` and `stride_h` cannot be 0. If 0 is passed in, the hardware treats it as 1.
-- The value range of `stride_w` is [1, 63]. Values outside this range are clipped, causing the movement result to not behave as expected.
-- The value range of `stride_h` is [1, 63]. Values outside this range are clipped, causing the movement result to not behave as expected.
+- This API must first call [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md) to configure the dst_stride parameter. dst_stride is the size of the output cube after alignment in the height dimension.
+- This API requires the accompanying register configuration APIs [asc_set_l13d_fmatrix_b](../cube_load_aux_config/asc_set_l13d_fmatrix_b.md) and [asc_set_l12l0b_3d_padding](../cube_load_aux_config/asc_set_l12l0b_3d_padding.md) to be called first to pre-configure the feature map description, padding value, and padding mode; otherwise, the movement API will deviate from expectations. If you need to use repeat mode, you must first call [asc_set_l13d_rpt_b](../cube_load_aux_config/asc_set_l13d_rpt_b.md) to configure the repeat direction, count, and stride.
+- When 3D formatted data is moved to the L0B Buffer, transpose is performed automatically. The transpose parameter is invalid, and the non-transpose scenario is not supported.
+- When `k_extension`, `m_extension`, or `channel_size` is `0`, or `filter_w` is `0` and `filter_size_w` is `false`, or `filter_h` is `0` and `filter_size_h` is `false`, no movement is performed, and this API is treated as a NOP (no operation).
+- For the b32 type, the remainder of `channel_size` divided by 8 should be 0 or 4, and the maximum value can be 65532. For the b16 type, the remainder of `channel_size` divided by 16 should be 0, 4, or 8, and the maximum value can be 65528. For the b8 type, the remainder of `channel_size` divided by 32 should be 0, 4, 8, or 16, and the maximum value can be 65520. Otherwise, movement results will deviate from expectations.
+- `stride_w` and `stride_h` cannot be 0; otherwise, undefined hardware behavior will occur.
+- `dilation_filter_w` and `dilation_filter_h` cannot be 0. If 0 is passed in, the hardware processes it as 1.
+- The value range of `stride_w` is [1, 63]. Values exceeding the value range are truncated, causing movement results to deviate from expectations.
+- The value range of `stride_h` is [1, 63]. Values exceeding the value range are truncated, causing movement results to deviate from expectations.
 
-## Key Features<a id="l12l0b_3d_key_features"></a>
+## Key Feature Description<a id="l12l0b_3d_key_features"></a>
 
-### Using 3D Convolution Data Movement to Complete the Movement of 2D Format Data Required for Cube Computation
+### Using 3D Convolution Data Movement to Complete Movement of 2D Formatted Data Required for Cube Computation
 
-3D data movement supports transpose for the b8/b16/b32 data types. The L1 Buffer->L0B Buffer path automatically enables transpose movement. The details are described by type below.
+3D data movement supports transpose for the b8, b16, and b32 data types. The L1 Buffer -> L0B Buffer path automatically enables transpose movement. The details are described by type as follows.
 
-- For the b8 scenario: each fractal size is 16×32, and the data movement diagram is as follows:
+- For the b8 scenario: each fractal size is 16×32, and the movement diagram is as follows:
 
     ![](../../../../figures/load3d_l1tol0b_b8_trans_950.png)
 
-- For the b16 scenario: each fractal size is 16×16, and the data movement diagram is as follows:
+- For the b16 scenario: each fractal size is 16×16, and the movement diagram is as follows:
 
     ![](../../../../figures/load3d_l1tol0b_b16_trans_950.png)
 
-- For the b32 scenario: each fractal size is 16×8, and the data movement diagram is as follows:
+- For the b32 scenario: each fractal size is 16×8, and the movement diagram is as follows:
 
     ![](../../../../figures/load3d_l1tol0b_b32_trans_950.png)
 
 ## Examples
 
-The following example uses `asc_copy_l12l0b` to expand a 2×2, 16-channel all-zero Feature Map into a 4×4 cube with one ring of padding, and automatically transposes it when writing to the L0B Buffer. The B-side padding value is set to 2, and `f_matrix_ctrl` is set to `true`. After performing MMAD with an all-one L0A cube, each output accumulates 12 padding positions in the 4×4 region, and the expected value is `12 × 2 = 24`.
+The following example uses `asc_copy_l12l0b` to expand a 2×2, 16-channel all-zero Feature Map into a 4×4 cube with one ring of padding, and automatically transposes it into the L0B Buffer. The B-side padding value is set to 2, and `f_matrix_ctrl` is set to `true`. After MMAD is performed using an all-one L0A cube, each output accumulates the 12 padding positions in the 4×4 region, and the expected value is `12 × 2 = 24`.
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, it can be compiled and run through the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
@@ -228,7 +229,7 @@ __global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
     fmatrix_config.padding_right_size = PAD;
     fmatrix_config.padding_top_size = PAD;
     fmatrix_config.padding_bottom_size = PAD;
-    // When f_matrix_ctrl=true, 3D movement reads the Feature Map descriptor and padding value from the B-side register group.
+    // When f_matrix_ctrl=true, 3D movement reads the Feature Map description and padding value from the B-side register group.
     asc_set_l13d_fmatrix_b(fmatrix_config);
     asc_set_l12l0b_3d_padding(PAD_VALUE);
     asc_set_l13d_rpt_b(0, 1, asc_l13d_repeat_direction::M_DIRECTION, M_ALIGN / 16, 0);
@@ -252,7 +253,7 @@ __global__ __cube__ void asc_copy_l12l0b_3d_bside_kernel(
 
 int main()
 {
-    // The valid Feature Map is all zeros; the L0A cube is all ones, so that the MMAD result reflects only the padding value in L0B.
+    // The valid Feature Map is all zeros; the L0A cube is all ones, so that the MMAD result reflects only the padding value in the L0B.
     std::vector<half> fmap(FMAP_ELEMENTS, static_cast<half>(0));
     std::vector<half> weight(WEIGHT_ELEMENTS, static_cast<half>(0));
     std::vector<half> output(OUTPUT_ELEMENTS);

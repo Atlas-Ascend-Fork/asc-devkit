@@ -1,6 +1,6 @@
 # asc_log_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:11:14.857Z pushedAt=2026-11-18T03:12:16.597Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:01:22.046Z pushedAt=2026-12-28T11:33:30.750Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_log_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_arith/asc_log.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_log_sync` API is deprecated. Use the [corresponding non-synchronization API](../vector_compute/vector_arith/asc_log.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Computes the natural logarithm element-wise. The calculation formula is as follows:
+Computes the natural logarithm of each element. The calculation formula is as follows:
 $$
 dst_i = ln({src_i})
 $$

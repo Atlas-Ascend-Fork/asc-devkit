@@ -1,6 +1,6 @@
 # DataCopy (UBToL1 In-line Conversion - ND2NZ Copy)<a id="ZH-CN_TOPIC_0000002349187356"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:10:49.116Z pushedAt=2026-11-18T01:25:06.697Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:00:23.615Z pushedAt=2026-12-29T08:12:45.930Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -25,17 +25,11 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_UBToL1_ND2NZ_res.md#id1 -->
 
 ## Description<a id="section12840195813362"></a>
 
-> [!NOTE]Description
+> [!NOTE] Note
 > This API is implemented by software simulation. It is built on top of the Matmul high-level API and uses the workspace GM space of the Matmul high-level API as the data relay space. Data is first moved into GM and then into the L1 Buffer. Therefore, before using this API, you must first register the high-level API using **REGISTER_MATMUL**.
 
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
@@ -84,7 +78,7 @@ The ND2NZ conversion diagram is as follows. The parameter values set in the exam
 - nValue = 2, the number of rows of the ND matrix, that is, the height of the matrix is 2.
 - **dValue** = 24, the number of columns in the ND matrix, that is, the matrix width is 24 elements. When **dValue** does not satisfy 32-byte alignment, the insufficient part in the destination operand is padded with 0. For example, the blank part of the DataBlock where A2 resides in the figure is padded with 0.
 - **srcNdMatrixStride** = 144, indicating the inter-address offset between the start addresses of adjacent ND matrices, that is, the distance from A1 to C1, which is 9 DataBlocks, 9 * 16 = 144 elements.
-- **srcDValue** = 48, indicating the number of elements contained in one row, that is, the distance from A1 to B1, which is 3 DataBlocks, 3 * 16 = 48 elements.
+- srcDValue = 48, indicating the number of elements contained in one row, that is, the distance from A1 to B1, which is 3 DataBlocks, 3 * 16 = 48 elements.
 - **dstNzC0Stride** = 11. After the ND-to-NZ format conversion, one row in the source operand is converted into multiple rows in the destination operand. For example, A1 and A2 in src form one row, while A1 and A2 in dst are divided into two rows. The offset between the start addresses of the multiple rows is the offset of A1 and A2 in dst, which is 11 DataBlocks.
 - **dstNzNStride** = 2, indicating the offset in dst after the x-th row and the (x+1)-th row of an ND matrix in src are converted to the NZ format, that is, the offset between A1 and B1 in dst is 2 DataBlocks.
 - **dstNzMatrixStride** = 96, indicating the offset between the start of the x-th ND matrix and the start of the (x+1)-th ND matrix in dst, that is, the distance between A1 and C1, which is 6 DataBlocks, 6 * 16 = 96 elements.
@@ -104,10 +98,6 @@ For the Ascend 950PR&950DT products, the supported data types are: bool, int8_t,
 <!-- npu="A3" id11 -->
 For the Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, half, bfloat16_t, float.
 <!-- end id11 -->
-
-<!-- npu="910b" id12 -->
-For the Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, half, bfloat16_t, float.
-<!-- end id12 -->
 
 ## Return Value
 
@@ -146,7 +136,7 @@ $$
 |dstNzNStride|[1, 16384]|
 |dstNzMatrixStride|[0, 16384]|
 
-## Example<a id="section10309141400"></a>
+## Examples<a id="section10309141400"></a>
 
 The example scenario is shown in [Figure 1](#fig128961542184620), and the example code snippet is as follows:
 
@@ -171,3 +161,9 @@ nd2nzParams.dstNzMatrixStride = 96;
 
 AscendC::DataCopy(dstLocal, srcLocal, nd2nzParams);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [DataCopyPad (UBToL1 unaligned data movement)](DataCopyPad_UBToL1.md) | When unaligned movement is needed and no ND-to-NZ format conversion is required, use DataCopyPad to relay data through the Matmul Global Memory workspace. |

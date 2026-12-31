@@ -1,11 +1,11 @@
 # assert/ascendc_assert
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-13T09:12:30.987Z pushedAt=2026-11-16T07:07:41.604Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30e50ed4847336a9e4bad65f6c7d39f9df1cc776 translatedAt=2026-12-28T16:23:11.097Z pushedAt=2026-12-29T08:12:46.292Z nl=2 -->
 
 ## Applicable Products
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT product: Supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3 products: Supported
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not support
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030 processor products: not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/tuning_interface/assert_res.md#id1 -->
 
 The support of each programming scenario on different products is shown in the following table.
@@ -100,7 +94,7 @@ The header file path is `"utils/debug/asc_assert.h"`.
 
 If a custom error message needs to be output when the assertion fails, a format string and corresponding parameters can be passed in after the condition.
 
-- In SIMD, SIMD VF, SIMT, and SIMT VF programming scenarios, `assert` and `ascendc_assert` provide the same assertion capability and either can be used. When `fmt` and `args` are provided, a failed assertion appends the custom error message to the standard assertion information.
+- In the SIMD, SIMD VF, SIMT, and SIMT VF programming scenarios, `assert` and `ascendc_assert` provide the same assertion capability, and either can be used. When `fmt` and `args` are passed in, an assertion failure outputs a custom error message after the standard assertion message.
 
 > [!CAUTION] Caution
 > This API is used for debugging. Using it affects operator performance. In production environments, disable it by setting [ASCENDC_DUMP=0](../../SIMD-API/basic_api/debug_interface/disable_ascendc_dump.md).
@@ -139,7 +133,7 @@ None
 ### SIMD Programming Scenario
 
 - During CPU-domain debugging, a multi-parameter call only checks the assertion condition and does not print the custom error information specified by `fmt` and `args`, behaving the same as a single-parameter call.
-- The total amount of data printed by a single call to this API must not exceed the printing size limit, which defaults to 30 KB. When the limit is exceeded, the assertion failure message will not be printed, but the API still triggers an exception. This can be configured through the `simd_printf_fifo_size_per_core` field in the [aclInit APIs](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1 KB, 64 MB]`. This configuration is not supported in PyTorch calls and operator graph compilation scenarios.
+- The total amount of data printed by a single call to this API cannot exceed the print size limit, which defaults to 32KB. When the limit is exceeded, the assertion failure message is not printed, but the API still triggers an exception. This can be configured through the `simd_printf_fifo_size_per_core` field in the [aclInit API](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configuration range of `[1KB,64MB]`. This configuration is not supported in PyTorch calls and operator graph scenarios.
 
 ### SIMD VF Programming Scenario
 
@@ -155,10 +149,13 @@ None
 - In the SIMD VF scenario, this API requires 2KB of reserved UB space to pass assertion information. After the `--cce-disable-asc-reserved-ubuf` option is enabled, this API is unavailable.
 - In the SIMD VF scenario, `simd_printf_fifo_size_per_core` is recommended to be configured to 3KB or more. If the configuration is too small and the amount of printed data is large, the assertion failure message will not be printed, but the API will still trigger an exception.
 
+<!-- npu="950" id15 -->
 ### SIMT Programming Scenario/SIMT VF Programming Scenario
 
 - CPU-domain debugging is not supported.
 - The assertion failure message is output through the cache space in Global Memory, which is shared with [printf](printf.md), and the cache space size defaults to 2 MB.
+- This API introduces a certain performance overhead, the size of which is affected by factors such as the assertion call count, thread scale, and Kernel composition. In SIMT programming scenarios and SIMT VF programming scenarios, a Kernel using a single assert shows a performance degradation of less than 10% compared to a Kernel without assert. For the measured overhead reference values under each thread scale and assertion quantity, see [Appendix](#assert-performance-in-simt-programming-scenarios). The appendix data is observed under specific test configurations and can be used as a reference when evaluating Kernel performance.
+<!-- end id15 -->
 
 ## Examples
 
@@ -204,7 +201,7 @@ The assertion is triggered during program execution, and the output format is as
 
 ### SIMT VF Programming Scenario
 
--   Call `assert` and pass in `expr`. When the condition is not met, the API prints the source code location, function name, and condition expression, and subsequently triggers an exception:
+- Call `assert` and pass in `expr`. When the condition is not met, the API prints the source code location, function name, and condition expression, and subsequently triggers an exception:
 
     ```cpp
     __simt_vf__ __launch_bounds__(1024) inline void simt_kernel(__gm__ float* x)
@@ -220,7 +217,7 @@ The assertion is triggered during program execution, and the output format is as
     [ASSERT] /home/.../assert_simt_vf.asc:44: void simt_kernel(__gm__ float *): Assertion `!isnan(x[idx])' failed.
     ```
 
--   Call `ascendc_assert` and pass in `expr`, `fmt`, and `args`. When the condition is not met, the API prints the source code location, function name, and condition expression, then additionally prints the custom error message, and subsequently triggers an exception:
+- Call `ascendc_assert` and pass in `expr`, `fmt`, and `args`. When the condition is not met, the API prints the source code location, function name, and condition expression, then additionally prints the custom error message, and subsequently triggers an exception:
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_check(__gm__ int32_t* data, __ubuf__ float* local)
@@ -244,7 +241,7 @@ The assertion is triggered during program execution, and the output format is as
 
 ### SIMT Programming Scenario
 
--   Call `assert` and pass in `expr`. When the condition is not met, the API prints the source code location, function name, and condition expression, and subsequently triggers an exception:
+- Call `assert` and pass in `expr`. When the condition is not met, the API prints the source code location, function name, and condition expression, and subsequently triggers an exception:
 
     ```cpp
     __global__ __launch_bounds__(1024) inline void simt_kernel(float* x)
@@ -254,13 +251,13 @@ The assertion is triggered during program execution, and the output format is as
     }
     ```
 
-    The program triggers an assertion at runtime, and the output is as follows:
+    When the program runs, an assertion is triggered, and the output is as follows:
 
     ```plain
     [ASSERT] /home/.../assert_simt.asc:44: void simt_kernel(float *): Assertion `!isnan(x[idx])' failed.
     ```
 
--   Call `ascendc_assert` and pass in `expr`, `fmt`, and `args`. When the condition is not met, the API prints the source code location, function name, and condition expression, then additionally prints the custom error message, and subsequently triggers an exception:
+- Call `ascendc_assert` and pass in `expr`, `fmt`, and `args`. When the condition is not met, the API prints the source code location, function name, and condition expression, then additionally prints the custom error message, and subsequently triggers an exception:
 
     ```cpp
     constexpr uint32_t MIN_SHAPE = 64;
@@ -278,3 +275,71 @@ The assertion is triggered during program execution, and the output format is as
     ```
 
 For detailed examples, see [Assertion Print Sample](../../../../../examples/03_simt_api/01_utilities/01_assert/README.md).
+
+<!-- npu="950" id16 -->
+## Appendix
+
+### assert Performance in SIMT Programming Scenarios
+
+The following are the measured performance data of the assert API in SIMT programming scenarios, all measuring the overhead when the assertion passes. For reference, the result of the semantically equivalent hand-written `if (!cond) __trap()` is also measured, that is, the [\_\_trap API](__trap.md), abbreviated as __trap in the following table; the control group is a kernel without assertions. Each set of data takes the average of multiple samples. The actual overhead is related to the computation and memory access composition of the kernel. The following data is provided for performance evaluation reference.
+
+On the Ascend 950PR products, execute the following kernel function code to obtain the following performance data. The kernel is launched with a single block, and the number of threads is the thread scale of each column in the following table. The kernel function is as follows:
+
+```cpp
+// Define the tested variant by selecting one of three compile-time macros:
+//   Define GATHER_ASSERT for the assert group; define GATHER_TRAP for the __trap group; define neither for the control group.
+#ifdef GATHER_ASSERT
+#define CHECK(cond) assert(cond)
+#elif defined(GATHER_TRAP)
+#define CHECK(cond) \
+    do { \
+        if (!(cond)) { \
+            __trap(); \
+        } \
+    } while (0)
+#else
+#define CHECK(cond) ((void)(cond))
+#endif
+
+template <int THREADS, int WIDTH>
+__global__ __launch_bounds__(THREADS) void task_gather(float* input, uint32_t* index, float* output,
+    uint32_t in_rows, uint32_t index_len)
+{
+    uint32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
+    if (out_row >= index_len) {
+        return;
+    }
+    uint32_t in_row = index[out_row];
+    uint32_t in_total = in_rows * WIDTH;
+    uint32_t out_total = index_len * WIDTH;
+    for (uint32_t col = 0; col < WIDTH; col++) {
+        uint32_t input_idx = in_row * WIDTH + col;
+        uint32_t output_idx = out_row * WIDTH + col;
+        bool flag = (input_idx < in_total) && (output_idx < out_total) && __isfinite(input[input_idx]);
+        CHECK(flag);
+        output[output_idx] = input[input_idx];
+    }
+}
+```
+
+The average time consumption under each thread scale when the assertion passes is as follows, in us. The three values in the cell are the time consumption of assert, __trap, and the control group, in order:
+
+| Number of Assertions | 32 Threads | 64 Threads | 128 Threads | 256 Threads | 512 Threads | 1024 Threads | 2048 Threads |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.808/1.715/1.675 | 1.747/1.735/1.715 | 1.815/1.797/1.745 | 1.993/2.013/1.947 | 2.117/2.082/2.028 | 2.205/2.180/2.065 | 2.317/2.312/2.202 |
+| 10 | 2.987/3.035/2.437 | 2.967/3.088/2.562 | 3.097/3.062/2.903 | 3.665/3.797/3.357 | 5.188/5.250/4.573 | 8.613/8.283/7.393 | 24.255/18.158/14.133 |
+| 50 | 11.052/10.607/8.420 | 12.183/11.527/9.170 | 15.565/14.920/12.830 | 25.863/25.173/21.565 | 58.193/57.348/55.635 | 192.797/197.992/143.702 | 446.747/400.637/283.445 |
+| 100 | 20.862/19.405/14.228 | 23.012/21.650/16.763 | 29.327/28.427/23.260 | 56.492/55.872/47.762 | 134.682/134.305/117.195 | 380.883/386.450/270.468 | 894.965/799.477/554.070 |
+| 200 | 36.387/33.810/23.058 | 43.478/40.062/30.568 | 60.358/59.007/47.900 | 118.100/117.657/97.740 | 284.813/285.177/233.223 | 767.997/780.993/555.575 | 1786.717/1602.532/1098.692 |
+
+The net overhead percentage increase compared to the control group is as follows. The two values in the cell are the net overhead increase of assert and __trap compared to the control group, in order:
+
+| Number of Assertions | 32 Threads | 64 Threads | 128 Threads | 256 Threads | 512 Threads | 1024 Threads | 2048 Threads |
+|---|---|---|---|---|---|---|---|
+| 1 | +7.9/+2.4 | +1.8/+1.2 | +4.0/+3.0 | +2.4/+3.4 | +4.4/+2.6 | +6.8/+5.6 | +5.2/+5.0 |
+| 10 | +22.6/+24.6 | +15.8/+20.6 | +6.7/+5.5 | +9.2/+13.1 | +13.4/+14.8 | +16.5/+12.0 | +71.6/+28.5 |
+| 50 | +31.3/+26.0 | +32.9/+25.7 | +21.3/+16.3 | +19.9/+16.7 | +4.6/+3.1 | +34.2/+37.8 | +57.6/+41.3 |
+| 100 | +46.6/+36.4 | +37.3/+29.2 | +26.1/+22.2 | +18.3/+17.0 | +14.9/+14.6 | +40.8/+42.9 | +61.5/+44.3 |
+| 200 | +57.8/+46.6 | +42.2/+31.1 | +26.0/+23.2 | +20.8/+20.4 | +22.1/+22.3 | +38.2/+40.6 | +62.6/+45.9 |
+
+<!-- end id16 -->

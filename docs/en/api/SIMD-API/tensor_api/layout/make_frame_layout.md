@@ -1,6 +1,6 @@
 # make_frame_layout
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-10-27T02:30:45.179Z pushedAt=2026-10-27T13:03:35.308Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:47:33.522Z pushedAt=2026-12-29T08:12:46.219Z nl=2 -->
 
 ## Applicable Products
 
@@ -34,7 +34,26 @@ make_frame_layout constructs a layout object with type information based on a st
 
 LayoutPattern determines the fractal arrangement of data in memory. Movement and computation operations between different storage locations require the source/destination tensors to satisfy a specific LayoutPattern combination.
 
-## Function Prototype
+### Commonly Used Cube LayoutPattern Semantics
+
+The following table summarizes the semantics of cube LayoutPatterns. For the complete shape and stride definitions of each mode, see [layout and hierarchical representation](layout_hierarchical_representation.md).
+
+| LayoutPattern | Semantics |
+| :--- | :--- |
+| `nd_layout_ptn` | Two-dimensional row-major order arrangement. |
+| `dn_layout_ptn` | Two-dimensional column-major order arrangement. |
+| `nd_ext_layout_ptn` | Hierarchical row-major order contiguous arrangement, with the inner layer fixed at 1×1. |
+| `dn_ext_layout_ptn` | Hierarchical column-major order contiguous arrangement, with the inner layer fixed at 1×1. |
+| `nz_layout_ptn` | The inner-layer fractal is organized in Z-shape (row-major order), and the outer-layer fractal is organized in N-shape (column-major order). |
+| `zn_layout_ptn` | The inner-layer fractal is organized in N-shape (column-major order), and the outer-layer fractal is organized in Z-shape (row-major order). |
+| `zz_layout_ptn` | Both the inner-layer and outer-layer fractals are organized in Z-shape (row-major order). |
+| `nn_layout_ptn` | Both the inner-layer and outer-layer fractals are organized in N-shape (column-major order). Used for MX cube computation to describe the data arrangement of scaleB on L1/L0ScaleB. Only supports `fp8_e8m0_t` with C0 being 2. |
+| `scalea_nd_layout_ptn` | Used for MX cube computation to describe the data arrangement of non-transposed scaleA on GM. The physical layout is the same as contiguous NDExt. Only supports `fp8_e8m0_t` with C0 being 2. |
+| `scalea_dn_layout_ptn` | Used for MX cube computation to describe the data arrangement of transposed scaleA on GM. The outer layer is organized in column-major order. Only supports `fp8_e8m0_t` with C0 being 2. |
+| `scaleb_nd_layout_ptn` | Used for MX cube computation to describe the data arrangement of transposed scaleB on GM. The outer layer is organized in row-major order. Only supports `fp8_e8m0_t` with C0 being 2. |
+| `scaleb_dn_layout_ptn` | Used for MX cube computation to describe the data arrangement of non-transposed scaleB on GM. The physical layout is the same as contiguous DNExt. Only supports `fp8_e8m0_t` with C0 being 2. |
+
+## Prototype
 
 ```cpp
 template <typename LayoutPattern, typename Trait = Std::ignore_t, typename... Args>
@@ -166,7 +185,7 @@ For compatibility with existing code, the `layout_trait<T, C0>` form is also sup
 
 ## Return Value
 
-Returns an object of type `layout<shape, stride, Std::tuple<LayoutPattern, Trait>>`, where the shape and stride are deduced at compile time from the Layout Pattern and constructor parameters.
+Returns an object of type `layout<shape, stride, Std::tuple<LayoutPattern, Trait>>`, where the shape and stride are deduced at compile time from the LayoutPattern and constructor parameters.
 
 ## Constraints
 
@@ -177,45 +196,67 @@ Returns an object of type `layout<shape, stride, Std::tuple<LayoutPattern, Trait
 - In Batch mode, pass (batch, m, n), where m and n represent the number of rows and columns of a single cube, and batch represents the number of consecutively arranged cubes.
 - Trait must be an integer constant, a Trait type with a `c0_element` member, or a concrete data type; unsupported types trigger a compile-time error. When a concrete data type is passed, that type is used only to deduce C0; the actual data type of the Tensor is determined by the memory pointer type bound by `make_tensor`.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"
 
 using namespace asc::te;
 
-// Construct an ND layout tensor on the GM side.
-auto layout_gm = make_frame_layout<nd_ext_layout_ptn, layout_trait_default<float>>(m, n);
-auto gm_tensor = make_tensor(make_mem_ptr<location::gm>(gm_addr), layout_gm);
-
-// Construct an NZ layout tensor on the L1 side (the standard format for L0A/L0B movement).
-auto layout_l1 = make_frame_layout<nz_layout_ptn, float>(m, n);
-auto l1_tensor = make_tensor(make_mem_ptr<location::l1>(l1_addr), layout_l1);
-
-// Construct an NZ layout by omitting the second template parameter.
-auto layout_nz = make_frame_layout<nz_layout_ptn>(m, n);
-auto l1_tensor_nz = make_tensor(make_mem_ptr<location::l1>(l1_addr), layout_nz);
-
-// Construct by specifying the number of C0 elements.
-auto layout_c0 = make_frame_layout<nz_layout_ptn, _16>(m, n);
-auto l1_tensor_c0 = make_tensor(make_mem_ptr<location::l1>(l1_addr), layout_c0);
-
-// Construct with a custom trait.
 struct my_layout_trait {
     static constexpr auto c0_element = Std::Int<16>{};
 };
-auto layout_custom = make_frame_layout<nz_layout_ptn, my_layout_trait>(m, n);
 
-// Construct a batch cube layout.
-auto layout_batch_nz = make_frame_layout<nz_layout_ptn, float>(batch, m, n);
-auto l1_batch_tensor = make_tensor(make_mem_ptr<location::l1>(l1_addr), layout_batch_nz);
+__aicore__ inline void make_frame_layout_example(
+    __gm__ float* gm_addr,
+    __gm__ fp8_e8m0_t* scale_addr)
+{
+    // The dimensions in the example are all compile-time constants; an actual operator can replace them with runtime input parameters.
+    constexpr uint32_t m = 32;
+    constexpr uint32_t n = 64;
+    constexpr uint32_t batch = 4;
+    constexpr uint32_t scale_m = 32;
+    constexpr uint32_t scale_k = 2;
+    constexpr uint32_t c = 64;
+    constexpr uint32_t c1 = 4;
+    constexpr uint32_t c0 = 16;
+    constexpr uint32_t h = 16;
+    constexpr uint32_t w = 16;
 
-// Construct the scale Batch layout for the MX scenario.
-auto layout_batch_scalea = make_frame_layout<scalea_nd_layout_ptn>(batch, scale_m, scale_k);
-auto gm_scale_tensor = make_tensor(make_mem_ptr<location::gm>(scale_addr), layout_batch_scalea);
+    __cbuf__ float l1_buffer[batch * m * n];
 
-// Construct the convolution feature map layout.
-auto layout_nchw = make_frame_layout<nchw_layout_ptn>(n, c, h, w);
-auto layout_nhwc = make_frame_layout<nhwc_layout_ptn>(n, h, w, c);
-auto layout_nc1hwc0 = make_frame_layout<nc1hwc0_layout_ptn>(n, c1, h, w, c0);
+    // gm_addr and scale_addr are existing GM hardware address pointers, and l1_buffer is an L1 hardware address declared inside the function.
+    // make_mem_ptr can deduce the physical storage location from an existing hardware address pointer.
+    // Construct a GM-side NDExt layout tensor.
+    auto layout_gm = make_frame_layout<nd_ext_layout_ptn, layout_trait_default<float>>(m, n);
+    auto gm_tensor = make_tensor(make_mem_ptr(gm_addr), layout_gm);
+
+    // Construct an L1-side NZ layout tensor (the standard format for L0A/L0B moves).
+    auto layout_l1 = make_frame_layout<nz_layout_ptn, float>(m, n);
+    auto l1_tensor = make_tensor(make_mem_ptr(l1_buffer), layout_l1);
+
+    // Omit the second template parameter to construct an NZ layout.
+    auto layout_nz = make_frame_layout<nz_layout_ptn>(m, n);
+    auto l1_tensor_nz = make_tensor(make_mem_ptr(l1_buffer), layout_nz);
+
+    // Specify the number of C0 elements to construct.
+    auto layout_c0 = make_frame_layout<nz_layout_ptn, _16>(m, n);
+    auto l1_tensor_c0 = make_tensor(make_mem_ptr(l1_buffer), layout_c0);
+
+    // Construct with a custom trait.
+    auto layout_custom = make_frame_layout<nz_layout_ptn, my_layout_trait>(m, n);
+
+    // Construct a Batch cube layout.
+    auto layout_batch_nz = make_frame_layout<nz_layout_ptn, float>(batch, m, n);
+    auto l1_batch_tensor = make_tensor(make_mem_ptr(l1_buffer), layout_batch_nz);
+
+    // Construct a scale Batch layout for the MX scenario.
+    auto layout_batch_scalea = make_frame_layout<scalea_nd_layout_ptn>(batch, scale_m, scale_k);
+    auto gm_scale_tensor = make_tensor(make_mem_ptr(scale_addr), layout_batch_scalea);
+
+    // Construct a convolution feature map layout. In the NC1HWC0 scenario, ensure that C = C1 * C0.
+    auto layout_nchw = make_frame_layout<nchw_layout_ptn>(n, c, h, w);
+    auto layout_nhwc = make_frame_layout<nhwc_layout_ptn>(n, h, w, c);
+    auto layout_nc1hwc0 = make_frame_layout<nc1hwc0_layout_ptn>(n, c1, h, w, c0);
+}
 ```

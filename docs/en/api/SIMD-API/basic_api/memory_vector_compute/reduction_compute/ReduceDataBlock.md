@@ -1,6 +1,6 @@
 # ReduceDataBlock
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:32:51.199Z pushedAt=2026-11-18T01:25:30.725Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:29:37.371Z pushedAt=2026-12-28T11:34:27.380Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor family products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceDataBlock_res.md#id1 -->
 
 ## Description
@@ -108,12 +102,6 @@ The supported data types are as follows:
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 processor family products: Supported for half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 processor family products: Supported for half and float.
-<!-- end id17 -->
 
 The data types of the destination operand and the source operand must be consistent.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceDataBlock_res.md#id2 -->
@@ -178,11 +166,11 @@ None
 <!-- end id28 -->
 
 - The `float` data type supports only the register non-saturation mode, and the `half` data type uses the register non-saturation mode by default. For details about how to configure the register non-saturation/saturation mode, see [SetCtrlSpr(ISASI).md](../../special_register_access/SetCtrlSpr_ISASI.md).
-    - The following figure illustrates the calculation process of the `half` data type in saturation mode when `reduceType` is `ReduceType::SUM`. The source operand is $[60000,60000,-30000,100]$. First, $60000+60000$ overflows, and the result is $65504$. Then, $-30000+100=-29900$ is calculated. Finally, $65504-29900=35604$ is calculated.
+  - The following figure illustrates the calculation process of the `half` data type in saturation mode when `reduceType` is `ReduceType::SUM`. The source operand is $[60000,60000,-30000,100]$. First, $60000+60000$ overflows, and the result is $65504$. Then, $-30000+100=-29900$ is calculated. Finally, $65504-29900=35604$ is calculated.
 
-        **Figure 2**  Handling of numeric overflow in saturation mode for `ReduceDataBlock<ReduceType::SUM>`
+      **Figure 2**  Handling of numeric overflow in saturation mode for `ReduceDataBlock<ReduceType::SUM>`
 
-        ![ReduceDataBlock<ReduceType::SUM> saturation mode numeric overflow case handling](../../../../figures/vcgadd_overflow.png "ReduceDataBlock<ReduceType::SUM> saturation mode numeric overflow case handling")
+      ![ReduceDataBlock<ReduceType::SUM> saturation mode numeric overflow case handling](../../../../figures/vcgadd_overflow.png "ReduceDataBlock<ReduceType::SUM> saturation mode numeric overflow case handling")
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceDataBlock_res.md#id3 -->
 
 ## Key Features
@@ -199,7 +187,7 @@ Taking the summation of `half` data as an example, each DataBlock contains 16 nu
 
 ![ReduceDataBlock<ReduceType::SUM> summation diagram](../../../../figures/vcgadd_binary_add.png "ReduceDataBlock<ReduceType::SUM> summation diagram")
 
-## Example
+## Examples
 
 This example shows only part of the code in the `Compute` process. For more examples, see [ReduceDataBlock series reduction instruction examples](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/reduce_data_block).
 

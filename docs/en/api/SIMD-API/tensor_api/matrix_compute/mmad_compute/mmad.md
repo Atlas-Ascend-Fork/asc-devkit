@@ -1,8 +1,8 @@
 # mmad
 
-<!-- md-trans-meta sourceCommit=8d12fdc1392b422cc5d95088e74075f8f24a6135 translatedAt=2026-11-19T02:33:36.406Z pushedAt=2026-11-19T05:54:06.642Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:55:07.939Z pushedAt=2026-12-29T08:12:46.230Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -60,11 +60,11 @@ The cube multiply-accumulate relationship of mmad is shown in the following figu
 
 | Cube | Physical Location | Dimension | Data Format | Data Type |
 | :--- | :--- | :--- | :--- | :--- |
-| Left cube A | L0A Buffer | m × k | NZ | See [data type](#data-type). |
-| Right cube B | L0B Buffer | k × n | ZN | See [data type](#data-type). |
-| Result cube C | L0C Buffer | m × n | NZ | See [data type](#data-type). |
+| Left cube A | L0A Buffer | M × K | NZ | See [Data Type](#data-type). |
+| Right cube B | L0B Buffer | K × N | ZN | See [Data Type](#data-type). |
+| Result cube C | L0C Buffer | M × N | NZ | See [Data Type](#data-type). |
 
-Cubes A, B, and C describe their effective logical sizes by `m`, `n`, and `k`, respectively. The hardware organizes cube data in 16 * 16 fractal blocks. Dimensions that are not multiples of 16 occupy the physical space of a complete fractal, and invalid data in the tail block does not participate in the computation.
+The hardware organizes cube data in 16×16 fractal blocks. A dimension that is not a multiple of 16 will occupy the complete physical space of a fractal block, and invalid data in the tail block does not participate in computation.
 
 ## Prototype
 
@@ -102,7 +102,7 @@ Cubes A, B, and C describe their effective logical sizes by `m`, `n`, and `k`, r
 
 ## Parameters
 
-**Table 2** Template parameter description
+**Table 2** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -114,7 +114,7 @@ Cubes A, B, and C describe their effective logical sizes by `m`, `n`, and `k`, r
 | MmadOperation | Cube computation operation object type. |
 | MmadTrait | Cube computation Trait object type. |
 
-**Table 3** `mmad` API parameter description
+**Table 3** `mmad` API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -124,7 +124,7 @@ Cubes A, B, and C describe their effective logical sizes by `m`, `n`, and `k`, r
 | b | Input | Right cube B, with the storage location of `location::l0b` and the data format of ZN. |
 | bias | Input | Bias tensor, with the storage location of `location::bias` and the data format of ND. |
 
-**Table 4** `make_mmad` API parameter description
+**Table 4** `make_mmad` API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -166,7 +166,7 @@ struct mmad_params {
 | :--- | :--- | :--- | :--- |
 | m | `uint16_t` | `0` | Height of left cube A and height of result cube C, with a value range of [0, 4095]. When it is 0, the API does not execute. |
 | n | `uint16_t` | `0` | Width of right cube B and width of result cube C, with a value range of [0, 4095]. When it is 0, the API does not execute. |
-| k | `uint16_t` | `0` | Width of left cube A and height of right cube B, with a value range of [0, 4095]. When it is 0, the API does not execute. |
+| k | `uint16_t` | `0` | Width of the left cube A and height of the right cube B. The value range is [0, 4095]. When it is 0, the API is not executed. In the `mmad_type::mx` scenario, `k` must also be a multiple of 64. |
 | unit_flag | `unit_flag_mode` | `unit_flag_mode::disable` | Controls the fine-grained parallelism between `mmad` and the subsequent cube data move-out. Optional values are `unit_flag_mode::disable`, `unit_flag_mode::enable_keep`, and `unit_flag_mode::enable_update`. |
 | init_with_zero | `bool` | `false` | When bias is not passed, controls whether to initialize result cube C. `true` means that cube C is initialized to 0, and the result is `C = A * B`; `false` means that the existing content of C is retained, and the result is `C = A * B + C`, which can also be initialized from the BT Buffer through Trait configuration. When bias is passed, this parameter does not take effect. |
 
@@ -228,11 +228,14 @@ In scenarios where bias is passed in, the `int8_t * int8_t -> int32_t` combinati
 
 - `c` must be located in the L0C Buffer, `a` must be located in the L0A Buffer, and `b` must be located in the L0B Buffer.
 - The start address of result cube C must meet the 1024-byte address alignment requirement.
-- The start addresses of left cube A and right cube B must meet the 512-byte address alignment requirement.
+- In the `mmad_type::normal` scenario, the start addresses of left cube A and right cube B must satisfy the 512-byte address alignment requirement.
+- In the `mmad_type::mx` scenario, when the data type of left cube A and right cube B is `fp4x2_e2m1_t` or `fp4x2_e1m2_t`, the start address must satisfy the 512-byte address alignment requirement; when the data type is `fp8_e5m2_t` or `fp8_e4m3fn_t`, the start address must satisfy the 1024-byte address alignment requirement.
 - The preceding address alignment requirement is a hardware access constraint. The compiler and runtime do not check all scenarios individually, so users must ensure that the input parameters satisfy the constraint.
 - The value range of `m`, `n`, and `k` is [0, 4095], which must be consistent with the data size actually involved in the `mmad` computation. If any parameter is 0, the API is treated as a NOP.
 - When the `unit_flag` feature is enabled, the `l0c_to_gm_params::unit_flag` or `l0c_to_ub_params::unit_flag` of the result cube C move-out API must be set in coordination with the `mmad_params::unit_flag` parameter of the `mmad` computation.
 - When two consecutive `mmad` operations accumulate along the K direction, pay attention to the write-read dependency of result cube C. For the threshold relationship of synchronization optimization, see the figure in [result cube C initialization](#result-cube-c-initialization).
+- In the `mmad_type::mx` scenario, `k` must be a multiple of 64. When the original K is not a multiple of 64, K must be padded up to a multiple of 64. When calling `mmad`, pass the padded K to `mmad_params::k`; the storage space of cube A and cube B is allocated according to the padded K, and the padded region is set to 0.
+- In the `mmad_type::mx` scenario, before calling `mmad`, the ScaleA and ScaleB data must be moved through the L1-to-L0ScaleA and L1-to-L0ScaleB `copy` APIs. The data type of ScaleA and ScaleB must be `fp8_e8m0_t`. In the K direction, each Scale element corresponds to 32 input cube elements. The M dimension of ScaleA and the N dimension of ScaleB must be padded up to a multiple of 16, and the K dimension size is padded K / 32.
 - When M, K, and N are not multiples of 16, the hardware still organizes data in 16×16 fractal blocks. Invalid data in the tail block occupies fractal block space but does not participate in valid computation. The layout of valid and invalid data is shown in the following figure:
 
 **Figure 3**  Layout of valid data in the tail block
@@ -282,7 +285,7 @@ When M=1, `mmad_trait::disable_gemv` controls whether to enable GEMV mode. The d
 
 ### MmadMx Mode
 
-The MmadMx mode has no separate function API; instead, it is configured through `mmad_trait::mmad_type`. To execute MmadMx, set `mmad_trait::mmad_type` to `mmad_type::mx` and construct the cube computation atomic object through `make_mmad(mmad_operation{}, mmad_trait_mx{})`. Before calling `mmad`, the ScaleA and ScaleB data must first be moved through the `copy` APIs from L1 to L0ScaleA and from L1 to L0ScaleB. The Scale data is not passed as a parameter of the `mmad` function; instead, it is implicitly read by the hardware from the corresponding L0Scale Buffer.
+The MmadMx mode has no separate function API; instead, it is set through `mmad_trait::mmad_type`. When executing MmadMx, `mmad_trait::mmad_type` must be set to `mmad_type::mx`, and the cube computation atomic object is constructed through `make_mmad(mmad_operation{}, mmad_trait_mx{})`. Scale data is not passed in as an `mmad` function parameter; instead, it is implicitly read by the hardware from the corresponding L0Scale Buffer.
 
 ```cpp
 struct mmad_trait_mx {
@@ -295,18 +298,18 @@ MmadMx supports the following data type combinations for left cube A, right cube
 
 **Table 8** Data type combinations supported in MmadMx mode
 
-| Left cube A | Right cube B | Result cube C |
-| :--- | :--- | :--- |
-| `fp4x2_e2m1_t` | `fp4x2_e2m1_t` | `float` |
-| `fp4x2_e2m1_t` | `fp4x2_e1m2_t` | `float` |
-| `fp4x2_e1m2_t` | `fp4x2_e2m1_t` | `float` |
-| `fp4x2_e1m2_t` | `fp4x2_e1m2_t` | `float` |
-| `fp8_e4m3fn_t` | `fp8_e4m3fn_t` | `float` |
-| `fp8_e4m3fn_t` | `fp8_e5m2_t` | `float` |
-| `fp8_e5m2_t` | `fp8_e4m3fn_t` | `float` |
-| `fp8_e5m2_t` | `fp8_e5m2_t` | `float` |
+| Left Cube A | Right Cube B | ScaleA/ScaleB Data Type | Result Cube C | Bias Data Type |
+| :--- | :--- | :--- | :--- | :--- |
+| `fp4x2_e2m1_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e2m1_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e1m2_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e1m2_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e5m2_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e5m2_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `float` | `float` |
 
-## Example
+## Examples
 
 - mmad example
 
@@ -353,7 +356,7 @@ MmadMx supports the following data type combinations for left cube A, right cube
 
         constexpr uint16_t m = 16;
         constexpr uint16_t n = 16;
-        constexpr uint16_t k = 16;
+        constexpr uint16_t k = 64;
 
         __ca__ fp8_e5m2_t l0a_buf[m * k];
         __cb__ fp8_e5m2_t l0b_buf[k * n];

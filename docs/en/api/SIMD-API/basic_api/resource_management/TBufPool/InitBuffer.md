@@ -1,6 +1,6 @@
 # InitBuffer<a name="ZH-CN_TOPIC_0000001866643004"></a>
 
-<!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-05T04:07:38.248Z pushedAt=2026-11-18T01:25:31.009Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:28:36.581Z pushedAt=2026-12-28T11:34:27.467Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TBufPool/InitBuffer_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,14 +35,14 @@ Call the TBufPool::InitBuffer API to allocate memory for TQue/TBuf.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Allocate memory for TQue
+- Allocate memory for TQue
 
     ```cpp
     template <class T>
     __aicore__ inline bool InitBuffer(T& que, uint8_t num, uint32_t len)
     ```
 
--   Allocates memory for **TBuf**.
+- Allocates memory for **TBuf**.
 
     ```cpp
     template <TPosition pos>
@@ -59,14 +53,14 @@ Call the TBufPool::InitBuffer API to allocate memory for TQue/TBuf.
 
 **Table 1**  Template parameter description of the function prototype for allocating memory to TQue
 
-| Parameter | Meaning |
+| Parameter | Description |
 | -------- | ---- |
 | T | Type of the que parameter.|
 
 **Table 2**  API parameter description of the function prototype for allocating memory to TQue
 
 <a name="table193329316393"></a>
-<table><thead align="left"><tr id="row123331131153919"><th class="cellrowborder" valign="top" width="12.36%" id="mcps1.2.4.1.1"><p id="p8333133153913"><a name="p8333133153913"></a><a name="p8333133153913"></a>Parameter Name</p>
+<table><thead align="left"><tr id="row123331131153919"><th class="cellrowborder" valign="top" width="12.36%" id="mcps1.2.4.1.1"><p id="p8333133153913"><a name="p8333133153913"></a><a name="p8333133153913"></a>Parameter</p>
 </th>
 <th class="cellrowborder" valign="top" width="12.379999999999999%" id="mcps1.2.4.1.2"><p id="p518118718459"><a name="p518118718459"></a><a name="p518118718459"></a>Input/Output</p>
 </th>
@@ -100,14 +94,14 @@ Call the TBufPool::InitBuffer API to allocate memory for TQue/TBuf.
 
 **Table 3**  Template parameter description of the function prototype for allocating memory for TBuf
 
-| Parameter | Meaning |
+| Parameter | Description |
 | -------- | ---- |
 | pos | Logical position of the Buffer, which can be VECIN, VECOUT, VECCALC, A1, B1, or C1. For details about TPosition, see [TPosition](../../aux_data_structures/TPosition.md). |
 
 **Table 4**  Function prototype for allocating memory for TBuf - API parameter description
 
 <a name="table5376122715308"></a>
-<table><thead align="left"><tr id="row1337716275309"><th class="cellrowborder" valign="top" width="12.36%" id="mcps1.2.4.1.1"><p id="p1537762711305"><a name="p1537762711305"></a><a name="p1537762711305"></a>Parameter Name</p>
+<table><thead align="left"><tr id="row1337716275309"><th class="cellrowborder" valign="top" width="12.36%" id="mcps1.2.4.1.1"><p id="p1537762711305"><a name="p1537762711305"></a><a name="p1537762711305"></a>Parameter</p>
 </th>
 <th class="cellrowborder" valign="top" width="12.370000000000001%" id="mcps1.2.4.1.2"><p id="p153771127123013"><a name="p153771127123013"></a><a name="p153771127123013"></a>Input/Output</p>
 </th>
@@ -138,8 +132,8 @@ When declaring a TBufPool, you can use bufIDSize to specify the maximum number o
 
 ## Return Value<a name="section640mcpsimp"></a>
 
-None
+Returns whether the buffer is initialized successfully. true indicates successful initialization. If the parameters are invalid or resources are insufficient, an assertion error is reported instead of returning false.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 See [InitBufPool](InitBufPool.md).

@@ -1,10 +1,10 @@
 # L1 or L0C and UB Data Movement
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-02T05:14:18.110Z pushedAt=2026-11-18T01:25:06.880Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:42:38.555Z pushedAt=2026-12-28T11:34:27.301Z nl=2 -->
 
 ## Overview<a name="ZH-CN_TOPIC_0000002574022823"></a>
 
-Data movement between L1 Buffer/L0C Buffer and Unified Buffer (UB) provides flexible API support that fully adapts to diverse computation scenarios (see [Table 1](#zh-cn_topic_0000002534897870_table1417935217588)). Specifically, UB->L1 Buffer data movement is used for matrix computation (see [matrix computation load-in](../cube_compute_ISASI/cube_compute_load/cube_compute_load.md)), and L0C Buffer->UB and L1 Buffer->UB are used to move matrix computation results out, completing the output flow of matrix computation (see [matrix computation store-out](../cube_compute_ISASI/cube_compute_store/cube_compute_store.md)).
+The data movement between L1 Buffer/L0C Buffer and Unified Buffer (UB) provides flexible API support, which can fully adapt to diverse computation scenarios (see [Table 1](#zh-cn_topic_0000002534897870_table1417935217588)). Among them, the data movement of UB-\>L1 Buffer is used for [cube computation](../cube_compute_ISASI/cube_compute_ISASI.md) (see [Loading for Cube Computation](../cube_compute_ISASI/cube_compute_load/cube_compute_load.md)), and L0C Buffer-\>UB and L1 Buffer-\>UB are used to move out the cube computation result to complete the output process of cube computation (see [Storing for Cube Computation](../cube_compute_ISASI/cube_compute_store/cube_compute_store.md)).
 
 **Table 1**  Overview of data movement APIs between L1 Buffer/L0C Buffer and UB<a name="zh-cn_topic_0000002534897870_table1417935217588"></a>
 
@@ -26,7 +26,7 @@ Data movement between L1 Buffer/L0C Buffer and Unified Buffer (UB) provides flex
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> L1 Buffer
-    - UB -> C1
+  - UB -> C1
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopy (UBToL1 Continuous Data Movement)](../cube_compute_ISASI/cube_compute_load/DataCopy_UBToL1_continuous.md).
 
@@ -46,7 +46,7 @@ High-dimensional slicing means that non-continuous movement can be implemented b
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> L1 Buffer
-    - UB -> C1
+  - UB -> C1
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopy (UBToL1 High-Dimensional Sliced Data Movement)](../cube_compute_ISASI/cube_compute_load/DataCopy_UBToL1_highdim_split.md).
 
@@ -64,7 +64,7 @@ This API mainly implements data movement from UB to L1 Buffer and supports conve
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> L1 Buffer
-    - UB -> C1
+  - UB -> C1
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For detailed API description, see [DataCopy (UBToL1 In-Path Conversion - ND2NZ Data Movement)](../cube_compute_ISASI/cube_compute_load/DataCopy_UBToL1_ND2NZ.md).
 
@@ -82,7 +82,7 @@ This API mainly implements data movement from UB to L1 Buffer, and supports unal
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> L1 Buffer
-    - UB -> C1
+  - UB -> C1
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopyPad (Unaligned Data Movement from UB to L1)](../cube_compute_ISASI/cube_compute_load/DataCopyPad_UBToL1.md).
 
@@ -93,7 +93,7 @@ template <typename T>
 __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
 ```
 
-<!-- npu="310p" id1 -->
+<!-- npu="950, 310p" id5 -->
 
 ## DataCopy (L0CToUB In-Path Quantization Activation Movement)
 
@@ -102,13 +102,23 @@ This API mainly moves data from the L0C Buffer to the UB and supports the combin
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L0C Buffer -> UB
-    - CO1 -> UB
+  - CO1 -> UB
 
 The moved data is the result of [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopy (L0C to UB data movement)](../cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB.md).
 
-This API is supported only on the AI Core of Atlas inference products.
+<!-- npu="950" id4 -->
+For Ascend 950PR&950DT products, src and dst are respectively the source operand and destination operand, and intriParams serves as movement parameters.
 
-**src** and **dst** are the source operand and destination operand, respectively. **intriParams** and **enhancedParams** are movement parameters.
+- Prototype
+
+    ```cpp
+    template <typename T, typename U>
+    __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams);
+    ```
+<!-- end id4 -->
+
+<!-- npu="310p" id1 -->
+For Atlas inference products AI Core, src and dst are respectively the source operand and destination operand, and intriParams and enhancedParams serve as movement parameters.
 
 - The source operand and destination operand have the same type.
 
@@ -124,6 +134,7 @@ This API is supported only on the AI Core of Atlas inference products.
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
     ```
 <!-- end id1 -->
+<!-- end id5 -->
 
 ## Fixpipe (L0CToUB In-Path Quantization Activation Movement)
 
@@ -132,7 +143,7 @@ This API mainly moves data from the L0C Buffer to the UB and supports the combin
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L0C Buffer -> UB
-    - CO1 -> UB
+  - CO1 -> UB
 
 The moved data is the result of [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). Taking the Ascend 950PR&950DT products as an example, the API example is as follows:
 
@@ -147,7 +158,7 @@ Note that the API prototypes may differ across product models. For details, see 
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
 
-- With the in-path [tensor quantization](../cube_compute_ISASI/cube_store_key_features/accompanying_quantization.md) feature enabled:
+- Enable the inline tensor quantization function:
 
     ```cpp
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
@@ -163,7 +174,7 @@ DataCopyL1ToUB implements continuous data movement from the L1 Buffer to the UB,
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> UB
-    - C1 -> UB
+  - C1 -> UB
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopyL1ToUB (L1 to UB Data Movement)](../cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md).
 
@@ -188,7 +199,7 @@ High-dimensional slicing means that non-continuous movement can be implemented b
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> UB
-    - C1 -> UB
+  - C1 -> UB
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopyL1ToUB (L1 to UB Data Movement)](../cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md).
 

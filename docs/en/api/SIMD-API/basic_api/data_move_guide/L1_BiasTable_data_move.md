@@ -9,7 +9,7 @@ DataCopy implements continuous data movement from the L1 Buffer to the BiasTable
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> BiasTable Buffer
-    - C1 -> C2
+  - C1 -> C2
 
 The moved data is used for matrix computation. For details about the API, see [DataCopy (L1ToBiasTable-Buffer Data Movement)](../cube_compute_ISASI/cube_compute_load/DataCopy_L1ToBiasTable.md).
 
@@ -29,7 +29,7 @@ High-dimensional slicing means that non-continuous movement can be implemented b
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> BiasTable Buffer
-    - C1 -> C2
+  - C1 -> C2
 
 The moved data is used for matrix computation. For details about the API, see [DataCopy (L1ToBiasTable-Buffer Data Movement)](../cube_compute_ISASI/cube_compute_load/DataCopy_L1ToBiasTable.md).
 

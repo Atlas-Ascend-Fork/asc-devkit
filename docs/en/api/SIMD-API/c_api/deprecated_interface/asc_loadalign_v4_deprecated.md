@@ -1,6 +1,6 @@
 # asc_loadalign (Post Update, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:10:35.317Z pushedAt=2026-11-18T03:12:16.595Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:01:06.467Z pushedAt=2026-12-28T11:33:30.750Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/load/loadalign.h"`.
+The header file path is `"c_api/reg_compute/load/loadalign.h"`.
 
-**This API is deprecated. For asc_loadalign_brc_postupdate_v2, use [asc_loadalign_brc_datablock_postupdate](../reg_compute/load/asc_loadalign_brc_datablock_postupdate.md); for asc_loadalign_brc_postupdate_v3, use [asc_loadalign_brc_elem2datablock_postupdate](../reg_compute/load/asc_loadalign_brc_elem2datablock_postupdate.md); for asc_loadalign_unpack_postupdate_v2, use [asc_loadalign_unpack4_postupdate](../reg_compute/load/asc_loadalign_unpack4_postupdate.md) to implement this function.**
+**This API is deprecated. To implement this functionality, use [asc_loadalign_brc_datablock_postupdate](../reg_compute/load/asc_loadalign_brc_datablock_postupdate.md) instead of asc_loadalign_brc_postupdate_v2, use [asc_loadalign_brc_elem2datablock_postupdate](../reg_compute/load/asc_loadalign_brc_elem2datablock_postupdate.md) instead of asc_loadalign_brc_postupdate_v3, and use [asc_loadalign_unpack4_postupdate](../reg_compute/load/asc_loadalign_unpack4_postupdate.md) instead of asc_loadalign_unpack_postupdate_v2.**
 
-Aligned data movement API that continuously and aligned loads data from the Unified Buffer (UB) into the destination operand. It supports multiple load modes. The API passes the offset through int32_t and simultaneously sets hardware automatic Post Update, so users do not need to update the offset or the source operand address.
+An aligned data load API that continuously loads data from the Unified Buffer (UB) into the destination operand in an aligned manner. It supports multiple load modes. The API passes the offset through int32_t and enables hardware automatic Post Update, so you do not need to update the offset or the source operand address.
 
-- UNPACKV2 load mode: decompression mode, loads VL/4 length data as unsigned integer u8, unpacks it to VL length u32 type, and fills the middle positions with 0.
-- BRCV2 load mode: reads one DataBlock (32B) and broadcasts it to VL.
-- BRCV3 load mode: loads (VL/DataBlock) B of data and broadcasts each element (16bit/32bit) into one DataBlock (32B).
+- UNPACKV2 load mode: Decompression mode. Loads VL/4-length data as unsigned integer u8, unpacks it to VL-length u32 data, and pads the middle positions with 0.
+- BRCV2 load mode: Reads one DataBlock (32B) and broadcasts it to VL.
+- BRCV3 load mode: Loads (VL/DataBlock) B of data and broadcasts each element (16bit/32bit) to one DataBlock (32B).
 
 ## Prototype
 
@@ -84,9 +84,9 @@ __simd_callee__ inline void asc_loadalign_brc_postupdate_v3(vector_float& dst, _
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
-| dst | Output | Destination operand (vector data register). |
-| src | Input/Output | Start address of the source operand (vector). |
-| offset | Input | Address offset. |
+| dst       | Output    | Destination operand (vector data register).            |
+| src | Input/Output    | Start address of the source operand (vector).            |
+| offset | Input    | Address offset.       |
 
 For details about the vector data register, see [reg data type definition](../defs/type/data_type_definition.md).
 

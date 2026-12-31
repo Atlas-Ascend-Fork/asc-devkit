@@ -31,7 +31,7 @@ Sets the bias matrix Bias.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetBias(const AscendC::GlobalTensor<BiasT>& bias)
 ```
 
@@ -51,7 +51,7 @@ In convolution computation, if the bias matrix Bias is involved, you must call t
 
 ## Examples
 
-```
+```cpp
 GlobalTensor<float> biasGm;
 biasGm.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bias));
 if (biasFlag) {

@@ -10,7 +10,7 @@ When a parameter to be set does not participate in kernel-side computation, you 
 
 ## Prototype<a name="zh-cn_topic_0000001705099477_zh-cn_topic_0000001576870901_zh-cn_topic_0000001575944081_section13230182415108"></a>
 
-```
+```text
 OpAttrDef &Attr(const char *name)
 ```
 
@@ -43,11 +43,10 @@ Operator attribute definition. For OpAttrDef, see [OpAttrDef](../OpAttrDef/OpAtt
 
 The Attr attribute name must not be the same as any of the following Python keywords or built-in variable names; otherwise, an undefined error occurs.
 
--   Common Python keywords
+- Common Python keywords
 
     and, as, assert, break, class, continue, def, del, elif, else, except, finally, for, from, global, if, import, in, is, lambda, not, or, pass, raise, return, try, while, with, yield, False, None, True, nonlocal, arg.
 
--   Built-in variables
+- Built-in variables
 
     \_\_inputs\_\_, \_\_outputs\_\_, \_\_attrs\_\_, options, bisheng, bisheng\_path, tikcpp\_path, impl\_mode, custom\_compile\_options, custom\_all\_compile\_options, soc\_version, soc\_short, custom\_compile\_options\_soc, custom\_all\_compile\_options\_soc, origin\_func\_name, ascendc\_src\_dir\_ex, ascendc\_src\_dir, ascendc\_src\_file, src, op\_type, code\_channel, op\_info, compile\_op, get\_code\_channel, result, isinstance, attr, get\_current\_build\_config, \_build\_args, get\_dtype\_fmt\_options, shutil, os, get\_kernel\_source, ascendc\_api\_version\_header\_path, ascendc\_api\_version\_file, ascendc\_api\_version, re.
-

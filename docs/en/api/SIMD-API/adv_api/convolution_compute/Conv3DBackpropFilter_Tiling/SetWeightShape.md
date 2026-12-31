@@ -8,7 +8,7 @@ Sets the shape of the weight matrix Weight.
 
 ## Prototype
 
-```
+```cpp
 void SetWeightShape(int64_t cout, int64_t cin, int64_t d, int64_t h, int64_t w)
 ```
 
@@ -34,7 +34,7 @@ None
 
 ## Examples
 
-```
+```cpp
 optiling::Conv3DBackpropFilterTilingData tilingData;
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3dBpFilterTiling conv3dBpDwTiling(*ascendcPlatform);

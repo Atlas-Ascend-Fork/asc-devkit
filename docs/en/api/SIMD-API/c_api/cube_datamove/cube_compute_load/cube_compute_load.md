@@ -1,12 +1,12 @@
-# Data Loading for Cube Computation
+# Cube Computation Move-In
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:06:54.571Z pushedAt=2026-11-18T08:15:34.293Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:20:33.619Z pushedAt=2026-12-28T11:33:30.569Z nl=2 -->
 
-- **[Overall Description of Cube Data Loading](cube_compute_load_overall_description.md)**
+- **[Cube Load Overview](cube_compute_load_overall_description.md)**
 
-- **[Input Movement Constraints for Cube Computation](cube_compute_input_move_constraint.md)**
+- **[Cube Computation Input Move Constraints](cube_compute_input_move_constraint.md)**
 
-- **[Introduction to L1 Buffer and L0A Buffer/L0B Buffer Memory Structure](L1_L0A_B_memory_structure_intro.md)**
+- **[L1 Buffer, L0A Buffer/L0B Buffer Memory Structure Introduction](L1_L0A_B_memory_structure_intro.md)**
 
 - **[asc_copy_gm2l1](asc_copy_gm2l1.md)**
 

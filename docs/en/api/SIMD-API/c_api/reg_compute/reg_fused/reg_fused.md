@@ -1,13 +1,14 @@
-# Composite Computation
+# Compound Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.079008+00:00 pushedAt=2026-11-16T02:10:56.701Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T15:26:24.751Z pushedAt=2026-12-29T08:12:46.167Z nl=2 -->
 
+- **[Overview](overview.md)**
 - **[asc_abs_sub](asc_abs_sub.md)**
 - **[asc_axpy](asc_axpy.md)**
 - **[asc_fma](asc_fma.md)**
 - **[asc_leakyrelu](asc_leakyrelu.md)**
 - **[asc_madd](asc_madd.md)**
-- **[asc_mul_scalar_float2half_rn](asc_mul_scalar_float2half_rn.md)**
+- **[asc_mul_scalar_float2half_rna](asc_mul_scalar_float2half_rna.md)**
 - **[asc_mula](asc_mula.md)**
 - **[asc_prelu](asc_prelu.md)**
 - **[asc_relu](asc_relu.md)**

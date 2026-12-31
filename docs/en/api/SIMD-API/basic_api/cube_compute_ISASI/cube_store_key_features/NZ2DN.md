@@ -1,6 +1,6 @@
 # NZ2DN<a name="ZH-CN_TOPIC_0000002550560514"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T04:25:53.907Z pushedAt=2026-11-18T01:25:06.791Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T13:09:18.953Z pushedAt=2026-12-29T08:12:45.938Z nl=2 -->
 
 ## Description
 
@@ -49,7 +49,7 @@ The following parameters are user-configurable parameters for NZ2DN. For their m
 - **dstStride** indicates the number of elements in each row of the destination DN matrix, and the unit is element.
 - **srcNzMatrixStride** indicates the interval between the start addresses of different source NZ matrices, and the unit is C0\_Size.
 - **dstDnMatrixStride** indicates the interval between the start addresses of adjacent destination DN matrices, and the unit is element.
-- **srcNzC0Stride** indicates the address offset between adjacent rows of the source matrix NZ fractal, in C0_Size.
+- srcNzC0Stride indicates the address offset of adjacent rows in the source cube NZ fractal, and the unit is C0\_Size.
 
 ## Constraints
 
@@ -57,7 +57,7 @@ The following parameters are user-configurable parameters for NZ2DN. For their m
 - When dual-destination mode is enabled for transferring the L0C Buffer to the Unified Buffer (UB), this function is unavailable.
 - The destination operand addresses must not overlap.
 
-## Example
+## Examples
 
 As shown in the following figure, there are two NZ-format matrices in the L0C Buffer. Each matrix has a dimension of 32 in the N direction and 48 in the M direction. After NZ2DN conversion, the data format is changed to the layout shown in the right part.
 
@@ -73,5 +73,5 @@ For this scenario, the effect shown in the preceding figure can be achieved by c
 - **srcStride** = 80, indicating that the interval between the start addresses of adjacent Z layouts in the source NZ matrix is 80 \* C0\_Size\(C0\_Size = 16\*sizeof\(T\), where T is the data type of the operand \) bytes.
 - **dstStride** = 80, indicating that the number of elements in each row of the destination DN matrix is 80.
 - **srcNzMatrixStride** = 240, indicates that the interval between the start addresses of different source NZ matrices is 240 \* C0\_Size.
-- **dstDnMatrixStride** = 48 \* 80, indicates that the interval between the start addresses of adjacent destination DN matrices is 48 \* 80 = 3840 elements, where 48 is the number of interval rows and 80 is **dstStride** (the number of elements per row).
+- dstDnMatrixStride = 48 \* 80, indicating that the interval between start addresses of adjacent destination DN cubes is 48 \* 80 = 3840 elements, where 48 is the number of rows between, and 80 is dstStride (the number of elements in each row).
 - **srcNzC0Stride** = 1: indicates that the address offset between adjacent rows of the source matrix NZ fractal is 1 \* C0\_Size.

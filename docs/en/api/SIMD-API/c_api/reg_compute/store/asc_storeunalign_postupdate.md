@@ -1,6 +1,6 @@
 # asc_storeunalign_postupdate
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.385653+00:00 pushedAt=2026-11-16T02:10:57.327Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:04:40.371Z pushedAt=2026-12-28T11:33:30.955Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,31 +30,31 @@
 
 The header file path is `"c_api/reg_compute/store/storeunalign.h"`.
 
-Contiguously stores data from a vector data register or mask register to a Unified Buffer (UB) address that is not aligned to 32 bytes. Enables Post Update mode to automatically increment the destination address pointer or address register after storing, eliminating the need to manually maintain the destination address during repeated calls within a hardware loop.
+Continuously moves out the data in a vector data register or mask register to a Unified Buffer (UB) address that is not 32-byte aligned. With Post Update mode enabled, the destination address pointer or address register is automatically accumulated after the move-out, so that the destination address does not need to be maintained manually when the API is called multiple times in succession within a hardware loop.
 
 For vector data registers, this API provides the following two modes:
 
-- **Immediate offset store mode:** Uses `count` to specify the number of elements to store and updates the `dst` pointer by `count` elements. Must be used with the post-processing API [asc_storeunalign_post_postupdate](asc_storeunalign_post_postupdate.md).
-- **Address register offset store mode:** Stores a fixed VL (256 bytes) length. Uses `addr_reg` to specify the iterative offset of the destination address. After the instruction stores the data, the offset in the address register is incremented by VL (256 bytes). Must be used with the post-processing API [asc_storeunalign_post](asc_storeunalign_post.md).
+- **Immediate offset move-out mode:** Uses `count` to specify the number of elements to move out, and updates the `dst` pointer by `count` elements. It requires the post-processing API [asc_storeunalign_post_postupdate](asc_storeunalign_post_postupdate.md).
+- **Address register offset move-out mode:** Moves out a fixed VL (256 bytes) length, and uses `addr_reg` to specify the iterative offset of the destination address. After the instruction moves out the data, the offset in the address register is accumulated by VL (256 bytes). It requires the post-processing API [asc_storeunalign_post](asc_storeunalign_post.md).
 
-The vector data register store principle is as follows:
+The move-out principle for vector data registers is as follows:
 
-Let the start address of the destination operand be `dst_start`, the end address be `dst_end`, and the number of tail block elements be `unalign_count = (dst_end - dst_end / 32 * 32) / sizeof(dtype)`. The stored data is divided into the following two parts:
+Let the start address of the destination operand be `dst_start`, the end address be `dst_end`, and the number of tail block elements be `unalign_count = (dst_end - dst_end / 32 * 32) / sizeof(dtype)`. The moved-out data is then divided into the following two parts:
 
-- The 32-byte-aligned main block part `UB[dst_start, dst_end - unalign_count * sizeof(dtype)]`.
-- The tail block part `UB[dst_end - unalign_count * sizeof(dtype), dst_end]` that is not aligned to 32 bytes.
+- The 32-byte-aligned main block portion `UB[dst_start, dst_end - unalign_count * sizeof(dtype)]`.
+- The non-32-byte-aligned tail block portion `UB[dst_end - unalign_count * sizeof(dtype), dst_end]`.
 
 For mask registers, this API provides one mode:
 
-- **Mask register store mode:** When the data type at the UB address is `b16`, the hardware instruction extracts the least significant bit (LSB) from every 2 bits of data and packs the 32B data in the mask register into 16B for writing to UB. After the store is complete, the UB address is updated by a 16B offset. When the data type at the UB address is `b32`, the hardware instruction extracts the least significant bit (LSB) from every 4 bits of data and packs the 32B data in the mask register into 8B for writing to UB. After the store is complete, the UB address is updated by an 8B offset. Must be used with the post-processing API [asc_storeunalign_post](asc_storeunalign_post.md).
+- **Mask register move-out mode:** When the data type at the UB address is `b16`, the hardware instruction extracts the least significant bit (LSB) from every 2 bits of data, packs the 32B data in the mask register into 16B, and writes it to the UB. After the move is complete, the UB address is updated by a 16B offset. When the data type at the UB address is `b32`, the hardware instruction extracts the least significant bit (LSB) from every 4 bits of data, packs the 32B data in the mask register into 8B, and writes it to the UB. After the move is complete, the UB address is updated by an 8B offset. It requires the post-processing API [asc_storeunalign_post](asc_storeunalign_post.md).
 
-This API can concatenate the previous **contiguous tail block** with the main block of the current store and simultaneously update the current tail block data into the unaligned register. An uninitialized unaligned register can be used for the first store. If the tail block of the previous store and the main block of the current store are not contiguous, the post-processing API must be called for each tail block processing. If they are contiguous, the post-processing API needs to be called only for the last tail block processing.
+This API can concatenate the previous **continuous tail block** with the main block portion of the current move, and simultaneously update the current tail block data into the unaligned register. An uninitialized unaligned register can be used for the first move. If the tail block of the previous move and the main block of the current move are not continuous, the post-processing API must be called for every tail block processing. If they are continuous, the post-processing API needs to be called only for the last tail block processing.
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
-### Immediate Offset Store Mode
+### Immediate Offset Move-out Mode
 
 ```c
 // Placeholder form.
@@ -64,11 +64,11 @@ __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ <dtype>*& dst,
                                                         uint32_t count)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, or `int64_t`. The corresponding vector data register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `int64_t`. The corresponding vector data register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ uint8_t*& dst,
@@ -77,7 +77,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ uint8_t*& dst,
                                                         uint32_t count)
 ```
 
-### Address Register Offset Store Mode
+### Address Register Offset Move-out Mode
 
 ```c
 // Placeholder form.
@@ -87,11 +87,11 @@ __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ <dtype>* dst,
                                                         addr_reg& count)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, or `int64_t`. The corresponding vector data register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
+`dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `int64_t`. The corresponding vector data register type is `vector_<dtype>`, where `int4b_t` corresponds to `vector_int4x2_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ uint8_t* dst,
@@ -100,7 +100,7 @@ __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ uint8_t* dst,
                                                         addr_reg& count)
 ```
 
-### Mask Register Store Mode
+### Mask Register Move-out Mode
 
 ```c
 // Placeholder form.
@@ -109,11 +109,11 @@ __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ <dtype>*& dst,
                                                         vector_bool src1)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `uint16_t`, or `uint32_t`.
+`dtype` can be: `uint16_t`, `uint32_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ uint16_t*& dst,
@@ -123,39 +123,39 @@ __simd_callee__ inline void asc_storeunalign_postupdate(__ubuf__ uint16_t*& dst,
 
 ## Parameters
 
-### Immediate Offset Store Mode
+### Immediate Offset Move-out Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Input/output | Start address of the destination operand in UB, of type `__ubuf__ <dtype>*&`. |
-| src0 | Input/output | Unaligned register of type `vector_store_unalign&`, with a length of 32 bytes. |
-| src1 | Input | Source operand (vector data register) of type `vector_<dtype>`. `dtype` must be the same as the data type pointed to by `dst`. |
-| count | Input | Number of elements to store this time, of type `uint32_t`. |
+| dst | Input/Output | Start address of the destination operand in the UB, of type `__ubuf__ <dtype>*&`. |
+| src0 | Input/Output | Unaligned register, of type `vector_store_unalign&`, with a length of 32 bytes. |
+| src1 | Input | Source operand (vector data register), of type `vector_<dtype>`. `dtype` must be consistent with the data type pointed to by `dst`. |
+| count | Input | Number of elements to move out this time, of type `uint32_t`. |
 
-### Address Register Offset Store Mode
+### Address Register Offset Move-out Mode
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Start address of the destination operand in UB, of type `__ubuf__ <dtype>*`. |
-| src0 | Input/output | Unaligned register of type `vector_store_unalign&`, with a length of 32 bytes. |
-| src1 | Input | Source operand (vector data register) of type `vector_<dtype>`. `dtype` must be the same as the data type pointed to by `dst`. |
-| count | Input/output | Iterative offset of the destination address, of type `addr_reg&`, pre-constructed by the matching address register construction API. This parameter is used to update the destination address and does not control the amount of data stored in a single operation. After the instruction is executed, the offset in the address register is incremented by one VL (256 bytes). |
+| dst | Output | Start address of the destination operand in the UB, of type `__ubuf__ <dtype>*`. |
+| src0 | Input/Output | Unaligned register, of type `vector_store_unalign&`, with a length of 32 bytes. |
+| src1 | Input | Source operand (vector data register), of type `vector_<dtype>`. `dtype` must be consistent with the data type pointed to by `dst`. |
+| count | Input/Output | Iterative offset of the destination address, of type `addr_reg&`, pre-constructed by the matching address register construction API. This parameter is used to update the destination address and does not control the amount of data moved out in a single operation. After the instruction is executed, the offset in the address register is accumulated by one VL (256 bytes). |
 
-### Mask Register Store Mode
+### Mask Register Move-out Mode
 
 **Table 3** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Input/output | Start address of the destination operand in UB, of type `__ubuf__ <dtype>*&`. For the `b16` type, the destination address must be 16-byte aligned; for the `b32` type, the destination address must be 8-byte aligned. After storing, `dst` is automatically updated to the end address of this store operation. |
-| src0 | Input/output | Unaligned register of type `vector_store_unalign&`, with a length of 32 bytes. |
-| src1 | Input | Source operand (mask register) of type `vector_bool`. |
+| dst | Input/Output | Start address of the destination operand in the UB, of type `__ubuf__ <dtype>*&`. For the `b16` type, the destination address must be 16-byte aligned; for the `b32` type, the destination address must be 8-byte aligned. After the move-out, `dst` is automatically updated to the end address of this move-out. |
+| src0 | Input/Output | Unaligned register, of type `vector_store_unalign&`, with a length of 32 bytes. |
+| src1 | Input | Source operand (mask register), of type `vector_bool`. |
 
-For details about vector data registers, mask registers, unaligned registers, and address registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For detailed descriptions of vector data registers, mask registers, unaligned registers, and address registers, see [reg data type definitions](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -165,26 +165,26 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). After the destination operand address is updated, it must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The UB capacity upper limit is 256 KB. The capacity available to you varies with compilation options and programming scenarios (by default, 6 KB SIMD VF stack + 2 KB Ascend C reserved, leaving 248 KB available; in SIMD+SIMT mixed programming, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity). After the destination operand address is updated, it must not exceed the actual available capacity; otherwise, an error is reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Instruction Constraints
 
-- In consecutive calls, you must reuse the same `src0`.
-- The contiguous mask register store mode must be finalized using the immediate offset store mode of [asc_storeunalign_post](asc_storeunalign_post.md), reusing the same `src0`.
-- The immediate offset store mode must be finalized using [asc_storeunalign_post_postupdate](asc_storeunalign_post_postupdate.md), reusing the same `src0`.
-- In address register offset store mode, `addr_reg` must be constructed in advance through [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md) and assigned for use within the inner loop body. Use [asc_storeunalign_post](asc_storeunalign_post.md) for finalization, reusing the same `src0` and address register.
-- In immediate offset store mode, the maximum value of `count` must not exceed the number of elements that a single vector data register can hold.
-- In vector data register store scenarios, the destination address does not need to be 32-byte aligned, but it must be aligned to `sizeof(dtype)` bytes.
-- In mask register store scenarios, the destination address of the `b16` type must be 16-byte aligned, and the destination address of the `b32` type must be 8-byte aligned.
+- The same `src0` must be reused in successive calls.
+- The mask register continuous move-out mode must be wrapped up using the immediate offset move-out mode of [asc_storeunalign_post](asc_storeunalign_post.md), reusing the same `src0`.
+- The immediate offset move-out mode must be wrapped up using [asc_storeunalign_post_postupdate](asc_storeunalign_post_postupdate.md), reusing the same `src0`.
+- In the address register offset move-out mode, `addr_reg` must be pre-constructed by [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md) and assigned for use within the inner loop body. [asc_storeunalign_post](asc_storeunalign_post.md) must be used for wrap-up, reusing the same `src0` and address register.
+- In the immediate offset move-out mode, the maximum value of `count` must not exceed the number of elements that a single vector data register can hold.
+- In the vector data register move-out scenario, the destination address does not need to be 32-byte aligned, but it must be aligned by `sizeof(dtype)` bytes.
+- In the mask register move-out scenario, the `b16` type destination address must be 16-byte aligned, and the `b32` type destination address must be 8-byte aligned.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -204,12 +204,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 260 * sizeof(uint8_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly, to calculate the number of iterations and limit the valid range of the tail wheel.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capacity, to ensure that tail blocks of non-entire-register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks, to avoid out-of-bounds access to the entire register in the tail wheel; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t START_OFFSET = 8;
 constexpr uint32_t OUTPUT_BYTES = START_OFFSET + TOTAL_LENGTH;

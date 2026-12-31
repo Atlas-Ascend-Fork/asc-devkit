@@ -1,6 +1,6 @@
 # LogicalNot
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:14:41.566Z pushedAt=2026-11-18T08:54:29.554Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:19:00.755Z pushedAt=2026-12-28T11:34:27.148Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ Performs element-wise logical negation. When the input data type is not bool, ze
 
 ## Prototype
 
-```
+```cpp
 template <const LogicalNotConfig& config = DEFAULT_LOGICAL_NOT_CONFIG, typename T, typename U>
 __aicore__ inline void LogicalNot(const LocalTensor<T>& dst, const LocalTensor<U>& src, const uint32_t count)
 ```
@@ -50,7 +50,7 @@ __aicore__ inline void LogicalNot(const LocalTensor<T>& dst, const LocalTensor<U
 | T | Data type of the destination operand. Supported data type: bool. |
 | U | Data type of the source operands. Supported data types: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t. |
 
-```
+```cpp
 struct LogicalNotConfig {
     bool isReuseSource;
 };
@@ -70,12 +70,12 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<bool> dst;
 AscendC::LocalTensor<half> src;
 uint32_t count = 512; // Number of elements involved in the computation.
@@ -84,7 +84,7 @@ AscendC::LogicalNot(dst, src, count);
 
 The result is as follows:
 
-```
+```text
 Input data (src):
 [1, 2, 0, -1, -2, 0, 3, 4, 0, -3, -4, 0, 5, 6, 0, -5, -6, 0, ... 0]
 Output data (dst):

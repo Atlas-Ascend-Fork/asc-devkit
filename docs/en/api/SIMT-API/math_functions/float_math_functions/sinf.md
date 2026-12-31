@@ -51,9 +51,9 @@ inline float sinf(float x)
 
 Obtains the sine value of the input data.
 
--   When x is inf, the return value is nan.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
+- When x is inf, the return value is nan.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.247404, 0.6816388, 0.9489846, 0.983986
 ```

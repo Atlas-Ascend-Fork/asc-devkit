@@ -1,6 +1,6 @@
 # asc_get_program_counter
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.619095+00:00 pushedAt=2026-11-16T02:10:57.967Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:19:51.556Z pushedAt=2026-12-28T11:33:30.994Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Obtains the pointer to the program counter. The program counter records the current program execution position. It is commonly used in debugging to locate the current execution position, and can also be used with APIs such as [asc_icache_preload](../../cache_ctrl/asc_icache_preload.md) to use the current instruction address as the start address for prefetching.
+Obtains the pointer to the program counter, which records the current program execution position. It is commonly used to locate the current execution position during debugging, and can also be used together with APIs such as [asc_icache_preload](../../cache_ctrl/asc_icache_preload.md) to use the current instruction address as the start address for prefetching.
 
 ## Prototype
 
@@ -44,7 +44,7 @@ None
 
 ## Return Value
 
-Returns the program counter pointer of type int64_t.
+Returns the program counter pointer of the int64_t type.
 
 ## Pipeline Type
 
@@ -52,17 +52,17 @@ PIPE_S
 
 ## Constraints
 
-This API returns a 64-bit program counter value, where the valid address bits are bits 0 to 47 and the upper 16 bits are invalid. As shown in the following code snippet, when using it, you need to clear the invalid upper bits with the mask `0xFFFFFFFFFFFF` (lower 48 bits all 1) to obtain the valid 48-bit address of the current instruction in GM.
+This API returns a 64-bit program counter value, where bits 0 to 47 are the valid address bits and the upper 16 bits are invalid. As shown in the following code snippet, when using the value, clear the invalid upper bits with the mask `0xFFFFFFFFFFFF` (all lower 48 bits set to 1) to obtain the valid 48-bit address of the current instruction in GM.
 
 ```cpp
 int64_t prefetch_length = 6;
 // Obtain the current program counter (PC) value through asc_get_program_counter.
-// PC is a 64-bit return value. The valid address bits are bits 0 to 47. Clear the high invalid bits with the mask 0xFFFFFFFFFFFF (all lower 48 bits set to 1).
-// Obtain the valid 48-bit address of the current instruction in GM as the preload start address.
+// The PC is a 64-bit return value, where bits 0 to 47 are the valid address bits. Clear the invalid upper bits with the mask 0xFFFFFFFFFFFF (all lower 48 bits set to 1),
+// to obtain the valid 48-bit address of the current instruction in GM as the start address for preloading.
 int64_t pc = asc_get_program_counter() & 0xFFFFFFFFFFFF;
 asc_icache_preload(reinterpret_cast<void *>(pc), prefetch_length);
 ```
 
 ## Examples
 
-After obtaining the PC, it can be used as the start address for instruction prefetching. For the complete prefetching call method, see [asc_icache_preload Example](../../cache_ctrl/asc_icache_preload.md#examples).
+After obtaining the PC, you can use it as the start address for instruction preloading. For the complete preloading call method, see [asc_icache_preload Examples](../../cache_ctrl/asc_icache_preload.md#examples).

@@ -1,6 +1,6 @@
 # h2rint
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-26T06:36:21.387Z pushedAt=2026-10-26T11:03:37.173Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T03:02:54.356Z pushedAt=2026-12-28T11:35:01.088Z nl=2 -->
 
 ## Applicable Products
 
@@ -59,7 +59,7 @@ Returns the nearest integer value to each input element. This API is affected by
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

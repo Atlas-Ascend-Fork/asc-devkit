@@ -1,6 +1,6 @@
 # DataCopy (UBToL1 Continuous Data Movement)
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T03:07:34.821Z pushedAt=2026-11-18T01:25:06.694Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:11:56.426Z pushedAt=2026-12-28T11:34:27.251Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,17 +25,11 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_UBToL1_continuous_res.md#id1 -->
 
 ## Description
 
-> [!NOTE]Description
+> [!NOTE] Note
 > This API is implemented by software simulation. It is built on top of the Matmul high-level API and uses the workspace GM space of the Matmul high-level API as the data relay space. Data is first moved into GM and then into the L1 Buffer. Therefore, before using this API, you must first register the high-level API using **REGISTER_MATMUL**.
 
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
@@ -115,7 +109,7 @@ None
 - For the Ascend 950PR&950DT products, when moving data from UB to the L1 Buffer, you can select one of two movement paths by configuring the compilation option [ENABLE_CV_COMM_VIA_SSBUF](../../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#built-in-compilation-macro-switches). When **ENABLE_CV_COMM_VIA_SSBUF** is set to **true**, SSBuffer is used for communication, and data is moved through the hardware channel between UB and the L1 Buffer (recommended). See the sample [hardware channel movement](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_ub2l1). When **ENABLE_CV_COMM_VIA_SSBUF** is **false**, data is moved to the L1 Buffer through GM, in which case the Matmul high-level API is required for registration.
 <!-- end id17 -->
 
-## Example
+## Examples
 
 The sample code snippet is as follows. For the complete sample, see [DataCopy_UB2L1 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_ub2l1).
 

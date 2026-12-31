@@ -1,6 +1,6 @@
 # LoadData (MX Matrix Copy) <a id="ZH-CN_TOPIC_0000002517258774"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T03:18:58.554Z pushedAt=2026-11-18T01:25:06.705Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:01:54.643Z pushedAt=2026-12-29T08:12:45.932Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX_res.md#id1 -->
 
 ## Description<a id="section618mcpsimp"></a>
@@ -63,10 +57,9 @@ template <typename T, typename U>
 __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src, const LocalTensor<fp8_e8m0_t>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
 ```
 
-
 ## Parameters<a id="section622mcpsimp"></a>
 
-**Table 1** Template parameter description<a name="table07381635103112"></a>
+**Table 1** Template parameters<a name="table07381635103112"></a>
 
 | Parameter | Meaning |
 | ---------- | ---------- |
@@ -116,7 +109,7 @@ None
 
 ## Constraints<a id="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Key Features
 
@@ -134,6 +127,6 @@ A quantization coefficient matrix fractal is a matrix with a fixed data type of 
 
 ![](../../../../figures/load2dmx_scale_transfer_demo.png "Quantization coefficient matrix transfer diagram")
 
-## Example
+## Examples
 
 For a complete example, see [LoadData (MX matrix copy) sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_2dmx_l12l0).

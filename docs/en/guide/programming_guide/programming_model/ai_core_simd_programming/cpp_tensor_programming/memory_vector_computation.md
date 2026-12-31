@@ -130,6 +130,7 @@ Note: Due to hardware limitations, the value range of repeatTime is [1, 255]. Th
 #### Address Stride Configuration
 
 The vector compute unit also supports vector computation with address strides, which can be precisely configured via the two parameters `dataBlockStride` and `repeatStride`:
+
 - dataBlockStride: the address stride between different DataBlocks within a single iteration. Its value must not exceed the UB space size limit.
 - repeatStride: the address stride of the same DataBlock between adjacent iterations (described in detail below).
 

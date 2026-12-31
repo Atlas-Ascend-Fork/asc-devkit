@@ -1,8 +1,8 @@
 # REGISTER\_TILING\_DEFAULT<a name="ZH-CN_TOPIC_0000002123262037"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:09:14.568Z pushedAt=2026-11-19T05:58:49.125Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:33:13.949Z pushedAt=2026-12-29T08:12:46.059Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,18 +27,17 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_TILING_DEFAULT_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 The header file path is `"utils/base/sys_macros.h"`.
 
-It is used to register, on the kernel function (Kernel) side, the default TilingData structure that the user defines using standard C++ syntax.
+It is used to register, on the kernel function side, the default TilingData structure that the user defines using standard C++ syntax.
 
 Registering the TilingData structure informs the framework side that the user defines TilingData using standard C++ syntax, and also informs the framework of the TilingData structure type for tiling data parsing.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(TILING_STRUCT)
 ```
 
@@ -65,15 +64,15 @@ REGISTER_TILING_DEFAULT(TILING_STRUCT)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   If the TilingData structure is inside a namespace, the corresponding namespace scope qualifier must be carried during registration.
--   The kernel function (Kernel) direct invocation project is not supported yet.
+- If the TilingData structure is inside a namespace, the corresponding namespace scope qualifier must be carried during registration.
+- The kernel function direct invocation project is not supported yet.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
-    REGISTER_TILING_DEFAULT(optiling::TilingData); // Register the default TilingData structure that the user defines using standard C++ syntax on the kernel function (Kernel) side.
+    REGISTER_TILING_DEFAULT(optiling::TilingData); // Register the default TilingData structure that the user defines using standard C++ syntax on the kernel function side.
     GET_TILING_DATA(tilingData, tiling);
     KernelAdd op;
     op.Init(x, y, z, tilingData.blkDim, tilingData.totalSize, tilingData.splitTile);
@@ -81,3 +80,8 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
 }
 ```
 
+## See Also
+
+| API | Description |
+| --- | --- |
+| [REGISTER_TILING_FOR_TILINGKEY](REGISTER_TILING_FOR_TILINGKEY.md) | When different TilingKey branches require different **TilingData** structures, the corresponding type can be registered by TilingKey condition in addition to the default registration. |

@@ -1,6 +1,6 @@
 # SetGlobalBuffer<a name="ZH-CN_TOPIC_0000002132243132"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:25:51.701Z pushedAt=2026-11-18T01:25:06.901Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:20:10.815Z pushedAt=2026-12-29T08:12:45.956Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,20 +27,19 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/SetGlobalBuffer_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Passes in the global data address to initialize GlobalTensor.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Passes in the pointer to the global data and sets the storage size (expressed as the number of elements).
+- Passes in the pointer to the global data and sets the storage size (expressed as the number of elements).
 
     ```cpp
     __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer, uint64_t bufferSize)
     ```
 
--   Passes in only the pointer to the global data, in which case the number of elements obtained through [GetSize](GetSize.md) is 0.
+- Passes in only the pointer to the global data, in which case the number of elements obtained through [GetSize](GetSize.md) is 0.
 
     ```cpp
     __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer)
@@ -87,7 +86,7 @@ None.
 
 None.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 uint64_t dataSize = 256; // Set the size of input_global to 256.

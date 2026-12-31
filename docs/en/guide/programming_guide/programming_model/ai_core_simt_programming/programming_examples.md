@@ -1,18 +1,18 @@
 # Programming Examples<a name="ZH-CN_TOPIC_0000002523571814"></a>
 
-<!-- md-trans-meta sourceCommit=f9418c38fe93669ca5095ef7e8f02cab935baa1e translatedAt=2026-11-09T11:09:26.099Z pushedAt=2026-11-19T06:32:19.982Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:09:52.890Z pushedAt=2026-12-29T02:20:27.238Z nl=2 -->
 
 For the built-in keywords and APIs required for operator development based on SIMT, see [SIMT Built-In Keywords](../../language_extension/simt_builtin_keywords.md) and [SIMT Language Extension C APIs](../../language_extension/simt_language_extension_c_api.md). Currently, SIMT programming does not support some syntax structures. For related restrictions, see [General Syntax Restrictions](../../../technical_appendix/cpp_standard_support/cpp_language_restrictions/general_restrictions.md).
 
 Consider the following computation scenario: obtain 12288 rows of data at specified indices from a two-dimensional vector of shape 100000 \* 128. The formula for computing the i-th row of the operator output is as follows:
 
-```
+```text
 output[i] = input[index[i]]
 ```
 
 The computation logic for one row of data is implemented in the kernel function, and multiple threads are configured to compute data of different rows. The implementation logic of the kernel function is as follows:
 
--   Use the thread index unique to each thread to find the data offset that the current thread needs to compute.
+- Use the thread index unique to each thread to find the data offset that the current thread needs to compute.
 
     ```cpp
     int32_t out_row = blockIdx.x * blockDim.x + threadIdx.x;
@@ -20,7 +20,7 @@ The computation logic for one row of data is implemented in the kernel function,
 
     A thread completes one computation of the kernel function. Inside the kernel function, the index offset is obtained by computing blockIdx.x \* blockDim.x + threadIdx.x, where blockIdx is the index of the current thread block, blockDim is the number of threads enabled in each thread block, and threadIdx is the index of the current thread within the thread block. For more details, see [SIMT Built-In Keywords](../../language_extension/simt_builtin_keywords.md).
 
--   Copy the input data at the offset position to the output based on the subscript offset, thereby obtaining the specified data.
+- Copy the input data at the offset position to the output based on the subscript offset, thereby obtaining the specified data.
 
     ```cpp
     uint32_t in_row = index[out_row];

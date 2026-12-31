@@ -8,7 +8,7 @@ Obtains the size of the Sort data (in bytes) based on the number of elements.
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline uint32_t GetSortLen(const uint32_t elemCount)
 ```
@@ -37,6 +37,6 @@ None
 
 ## Examples
 
-```
+```cpp
 AscendC::GetSortLen<half>(128);
 ```

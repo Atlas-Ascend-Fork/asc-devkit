@@ -12,6 +12,6 @@ The storage space occupied by **TBuf** is managed through **TPipe**. You can ini
 
 The following differences exist between allocating memory for **TBuf** and allocating memory for a queue using [InitBuffer](../TPipe/InitBuffer.md):
 
--   The memory space allocated for **TBuf** can only participate in computation and cannot perform queue enqueue/dequeue operations.
--   When the memory initialization API is called once, **TPipe** allocates only one block of memory for **TBuf**, whereas for a queue, multiple blocks of memory can be requested through parameter settings. To use multiple temporary variables, you need to define multiple **TBuf** data structures and call the [InitBuffer](../TPipe/InitBuffer.md) API separately for each **TBuf** data structure to initialize its memory.
--   The Tensor obtained by **TBuf** does not need to be released.
+- The memory space allocated for **TBuf** can only participate in computation and cannot perform queue enqueue/dequeue operations.
+- When the memory initialization API is called once, **TPipe** allocates only one block of memory for **TBuf**, whereas for a queue, multiple blocks of memory can be requested through parameter settings. To use multiple temporary variables, you need to define multiple **TBuf** data structures and call the [InitBuffer](../TPipe/InitBuffer.md) API separately for each **TBuf** data structure to initialize its memory.
+- The Tensor obtained by **TBuf** does not need to be released.

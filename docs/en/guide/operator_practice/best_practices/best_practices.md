@@ -1,10 +1,9 @@
 # Best Practices
 
-<!-- md-trans-meta sourceCommit=072af62184676a1bc22e7cb49c6f75e59f7fb63b translatedAt=2026-11-09T10:26:57.602Z pushedAt=2026-11-19T06:32:19.715Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6298dd88e2bb81342012e579bdbb9b32770f53a translatedAt=2026-12-28T11:56:12.944Z pushedAt=2026-12-29T02:20:27.148Z nl=2 -->
 
 - [FlashAttention Operator Performance Tuning Case](./flash_attention_tuning.md)
 - [GroupedMatmul Operator Performance Tuning Case](./grouped_matmul_tuning.md)
-- [MC² Operator Performance Tuning Case](./mc_operator_tuning.md)
 - [Matmul Performance Tuning Case](./matmul_tuning_cases/matmul_tuning_cases.md)
   - [Matmul Performance Optimization Strategy Overview](./matmul_tuning_cases/matmul_optimization_overview.md)
   - [Matmul Operator Optimization Tiling Strategy](./matmul_tuning_cases/matmul_tiling_strategy.md)

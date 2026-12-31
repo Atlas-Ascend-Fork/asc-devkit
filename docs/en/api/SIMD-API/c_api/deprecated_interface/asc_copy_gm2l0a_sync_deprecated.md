@@ -1,6 +1,6 @@
 # asc_copy_gm2l0a_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:25:10.698Z pushedAt=2026-11-18T03:12:16.377Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:04:46.822Z pushedAt=2026-12-28T11:33:30.648Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_gm2l0a_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../cube_datamove/cube_compute_load/asc_copy_gm2l0a.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_gm2l0a_sync` API is deprecated. Use the [corresponding non-synchronous API](../cube_datamove/cube_compute_load/asc_copy_gm2l0a.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Moves data from GM to the L0A Buffer.
 
 ## Prototype
 
-- Synchronous data movement
+- Synchronous move
 
     ```cpp
     __aicore__ inline void asc_copy_gm2l0a_sync(__ca__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint16_t base_idx, uint8_t repeat, uint16_t src_stride, uint16_t dst_gap)
@@ -57,10 +57,10 @@ Moves data from GM to the L0A Buffer.
 |-----| ------------ |-----------------------------------------------------------|
 | dst | Output | Start address of the destination operand.                                                |
 | src | Input | Start address of the source operand.                                                 |
-| base_idx | Input | Fractal matrix ID, indicating which fractal of the source operand the movement starts from (0 indicates the first fractal matrix in the source operand). Value range: [0, 65535]. |
-| repeat | Input | Number of iterations. Each iteration can process 512B of data. Value range: [1, 255].                        |
-| src_stride | Input | Gap between the start addresses of the previous fractal and the next fractal of the source operand between adjacent iterations, in 512B. Value range: [0, 65535].    |
-| dst_gap | Input | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand between adjacent iterations, in 512B. Value range: [0, 65535].   |
+| base_idx | Input | Fractal matrix ID, indicating the fractal position of the source operand from which the move starts (0 indicates the first fractal matrix of the source operand). Value range: [0, 65535]. |
+| repeat | Input | Number of iterations, where each iteration processes 512B of data. Value range: [1, 255].                        |
+| src_stride | Input | Interval between the start addresses of the previous and next fractals of the source operand across adjacent iterations, in 512B. Value range: [0, 65535].    |
+| dst_gap | Input | Interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand across adjacent iterations, in 512B. Value range: [0, 65535].   |
 
 ## Return Value
 
@@ -79,6 +79,6 @@ PIPE_MTE2
 
 ```cpp
 __ca__ half dst[256];
-// src indicates the start address of the source operand
+// src indicates the start address of the source operand.
 asc_copy_gm2l0a_sync(dst, src, 0, 1, 64, 64);
 ```

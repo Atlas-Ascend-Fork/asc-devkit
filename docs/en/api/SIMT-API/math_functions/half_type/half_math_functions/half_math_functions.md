@@ -1,36 +1,35 @@
 # half Math Library Functions
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-10-26T11:57:20.406Z pushedAt=2026-10-27T02:14:53.870Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:17:31.518Z pushedAt=2026-12-28T11:35:01.118Z nl=2 -->
 
--   **[htanh](htanh.md)**
+- **[htanh](htanh.md)**
 
--   **[hexp](hexp.md)**
+- **[hexp](hexp.md)**
 
--   **[hexp2](hexp2.md)**
+- **[hexp2](hexp2.md)**
 
--   **[hexp10](hexp10.md)**
+- **[hexp10](hexp10.md)**
 
--   **[hlog](hlog.md)**
+- **[hlog](hlog.md)**
 
--   **[hlog2](hlog2.md)**
+- **[hlog2](hlog2.md)**
 
--   **[hlog10](hlog10.md)**
+- **[hlog10](hlog10.md)**
 
--   **[hcos](hcos.md)**
+- **[hcos](hcos.md)**
 
--   **[hsin](hsin.md)**
+- **[hsin](hsin.md)**
 
--   **[hsqrt](hsqrt.md)**
+- **[hsqrt](hsqrt.md)**
 
--   **[hrsqrt](hrsqrt.md)**
+- **[hrsqrt](hrsqrt.md)**
 
--   **[hrcp](hrcp.md)**
+- **[hrcp](hrcp.md)**
 
--   **[hrint](hrint.md)**
+- **[hrint](hrint.md)**
 
--   **[hfloor](hfloor.md)**
+- **[hfloor](hfloor.md)**
 
--   **[hceil](hceil.md)**
+- **[hceil](hceil.md)**
 
--   **[htrunc](htrunc.md)**
-
+- **[htrunc](htrunc.md)**

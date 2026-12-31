@@ -1,6 +1,6 @@
 # asc_add_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:00:10.995Z pushedAt=2026-11-16T09:22:44.193Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:00:51.726Z pushedAt=2026-12-28T11:33:30.639Z nl=2 -->
 
 ## Applicable Products
 
@@ -55,10 +55,10 @@ __aicore__ inline void asc_add_scalar_sync(__ubuf__ float* dst, __ubuf__ float* 
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
-| dst       | Output    | Destination operand. |
-| src | Input    | Start address of the source operand (vector). |
-| value | Input    | Source operand (scalar). |
-| count     | Input    | Number of elements involved in continuous computation. |
+| dst | Output | Destination operand. |
+| src | Input | Start address of the source operand (vector). |
+| value | Input | Source operand (scalar). |
+| count | Input | Number of elements that participate in continuous computation. |
 
 ## Return Value
 
@@ -76,7 +76,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-//total_length indicates the data length involved in the computation.
+//total_length indicates the length of data that participates in the computation.
 constexpr uint64_t total_length = 64;
 half scalar_val = 0.0f;
 __ubuf__ half src[total_length];

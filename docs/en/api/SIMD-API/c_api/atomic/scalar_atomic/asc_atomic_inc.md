@@ -1,6 +1,6 @@
 # asc_atomic_inc
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:35:55.621Z pushedAt=2026-11-18T08:15:34.177Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T14:38:28.315Z pushedAt=2026-12-29T08:12:46.072Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,7 +28,7 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/scalar_atomic.h"`.
+The header file path is `"c_api/atomic/scalar_atomic.h"`.
 
 Performs an atomic increment operation on a `uint32_t` or `uint64_t` element pointed to by `address` in Global Memory. After reading the old value `old_value` of the element, if `old_value` is greater than or equal to `val`, 0 is written; otherwise, `old_value + 1` is written. The new value `new_value` is calculated as follows:
 
@@ -36,9 +36,9 @@ $$
 new\_value = (old\_value >= val) ? 0 : (old\_value + 1)
 $$
 
-`val` specifies the maximum value of the counting range. When the initial value of the counter is within the range `[0, val]`, the counter cycles as `0, 1, ..., val, 0, ...`, with a counting period of `val + 1`.
+`val` specifies the maximum value of the count range. When the counter initial value is within the range `[0, val]`, the counter cycles as `0, 1, ..., val, 0, ...`, and the counting period is `val + 1`.
 
-The API returns `old_value`. The entire read, comparison, and write-back process is atomic.
+The API returns `old_value`. The entire read, judgment, and write-back process is an atomic operation.
 
 ## Prototype
 
@@ -47,11 +47,11 @@ __aicore__ inline <dtype> asc_atomic_inc(__gm__ <dtype>* address,
                                          <dtype> val)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` can be `uint32_t` or `uint64_t`.
+The value of `dtype` is `uint32_t` or `uint64_t`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: atomic increment of a uint32_t scalar.
@@ -66,11 +66,11 @@ __aicore__ inline uint32_t asc_atomic_inc(__gm__ uint32_t* address,
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | address | Input/Output | Address in Global Memory. |
-| val | Input | Maximum value of the counting range. When the initial value of the counter is within the range `[0, val]`, the counting period is `val + 1`. |
+| val | Input | Maximum value of the count range. When the counter initial value is within the range `[0, val]`, the counting period is `val + 1`. |
 
 ## Return Value
 
-Returns the value before the update at the `address` address.
+Returns the value at the `address` before update.
 
 ## Pipeline Type
 
@@ -78,17 +78,21 @@ PIPE_S
 
 ## Constraints
 
-- With the compiler's automatic synchronization feature enabled, the compiler can automatically insert synchronization between PIPE_MTE2/PIPE_MTE3 and PIPE_S. However, asc_atomic_inc is a scalar computation. If there is a data dependency with the transfer units (MTE2/MTE3) when reading from or writing to GM, the compiler cannot automatically insert synchronization, so you need to manually insert synchronization as appropriate.
-- Scalar atomic operations bypass the DCache. You need to call the [asc_dcci](../../cache_ctrl/asc_dcci.md) API to ensure consistency between GM and the DCache.
+- When the compiler automatic synchronization feature is enabled, the compiler can automatically insert synchronization between PIPE_MTE2/PIPE_MTE3 and PIPE_S. However, asc_atomic_inc is a scalar calculation. When reading from or writing to GM, if there is a data dependency with the transfer units (MTE2/MTE3), the compiler cannot automatically insert synchronization, and you need to manually insert synchronization according to actual conditions.
+- Scalar atomic operations bypass DCache. You need to call the [asc_dcci](../../cache_ctrl/asc_dcci.md) API to ensure consistency between GM and DCache.
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API does not support executing scalar atomic operations on host memory accessed through PCIe (Peripheral Component Interconnect Express).
+<!-- end id9 -->
 
 ## Examples
 
-In the following example, both the initial value of the counter pointed to by `address` and `val` are set to 3. After the interface is called, the counter value is updated to 0, and the interface returns the value 3 before the update.
+In the following example, both the counter initial value pointed to by `address` and `val` are set to 3. After the API is called, the counter value is updated to 0, and the API returns the value 3 before update.
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter needs to specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -118,7 +122,7 @@ constexpr uint32_t ELEMENTS = 8;
 __global__ __vector__ void asc_atomic_inc_kernel(__gm__ uint32_t* output)
 {
     asc_init();
-    // Ensure that data in the target cache line has been written back before Atomic accesses GM.
+    // Ensure that the data in the target cache line has been written back before Atomic accesses GM.
     asc_dcci_single(output);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
     const uint32_t old_value = asc_atomic_inc(output, 3U);
@@ -127,7 +131,7 @@ __global__ __vector__ void asc_atomic_inc_kernel(__gm__ uint32_t* output)
     asc_dcci_single(output);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
     output[1] = old_value;
-    // Write back the dirty cache line produced by the normal Scalar write to GM.
+    // Write back the dirty cache line generated by the normal Scalar write to GM.
     asc_dcci_single(output);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
 }

@@ -1,6 +1,6 @@
-# C API
+# C APIs
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-17T03:52:01.049Z pushedAt=2026-11-17T09:52:41.790Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8fc4a709d0c5d7287e4f81c9d12163ce1ba1fb26 translatedAt=2026-12-09T01:04:58.564Z pushedAt=2026-12-28T11:34:26.958Z nl=2 -->
 
 CANN 9.1.0 continues to improve the C API for the Ascend 950PR&950DT products (3510 architecture), adds vector computation, data movement, scalar operation, matrix computation, synchronization control, system variable, and cache control APIs, and fixes the function naming, type declaration, and address self-update signature issues in 9.0.0.
 
@@ -69,10 +69,10 @@ CANN 9.1.0 continues to improve the C API for the Ascend 950PR&950DT products (3
 
 - `asc_get_smmu_tag_version`, `asc_get_phy_stack_base`, `asc_get_status`, and `asc_get_sys_virtual_base`: Obtain the System Memory Management Unit (SMMU) version information, physical stack base address, status information, and system virtual base address, respectively.
 - `asc_get_block_idx`: Obtain the index of the currently running core.
-- `asc_get_sub_block_num`: Obtain the number of Cube Cores or Vector Cores on an AI Core in separate mode.
+- `asc_get_sub_block_num`: Obtain the number of Cube Cores or Vector Cores on an AI Core in decoupled mode.
 - `asc_get_sub_block_id`: Obtain the Vector Core ID on the AI Core.
 - `asc_get_phy_buf_addr`: Obtain the actual on-chip physical address based on the offset.
-- `asc_get_core_id` and `asc_get_arch_ver`: Obtain the core ID and architecture version, respectively.
+- `asc_get_core_id`, `asc_get_arch_ver`: Obtain the physical ID of the current compute core and the architecture version, respectively.
 - `asc_get_vf_len`: Obtain the tensor bit width VL (Vector Length).
 - `asc_set_gm2l1_nz_para`: Set the value of the MTE2_NZ_PARA register.
 - `asc_set_l0c2gm_channel_para`: Set the bits of the dedicated register for channel stride parameters.

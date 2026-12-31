@@ -1,6 +1,6 @@
 # VectorPadding\(ISASI\)<a name="ZH-CN_TOPIC_0000001870220489"></a>
 
-<!-- md-trans-meta sourceCommit=b51f731d97b8137e47d31515a918da577b1142d8 translatedAt=2026-11-02T08:29:10.964Z pushedAt=2026-11-18T01:25:07.133Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T05:24:17.333Z pushedAt=2026-12-28T11:34:27.371Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -99,12 +99,13 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- mask controls only which elements in the destination operand are written. The read of the source operand is independent of mask.
-- count indicates the total number of elements written to the destination operand. The read of the source operand is independent of count.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+
+- mask controls only which elements in the destination operand are written. The reading of the source operand is irrelevant to mask.
+- count indicates the total number of elements written into the destination operand. The reading of the source operand is irrelevant to count.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/VectorPadding_ISASI_res.md#id2 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 The srcLocal and dstLocal in the sample are both of the half type.
 

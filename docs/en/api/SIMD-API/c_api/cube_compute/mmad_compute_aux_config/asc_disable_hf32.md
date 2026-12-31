@@ -1,6 +1,6 @@
 # asc_disable_hf32
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:09:21.661Z pushedAt=2026-11-18T08:15:34.218Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:55:24.417Z pushedAt=2026-12-28T11:33:30.531Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_compute/cube_compute.h"`.
+The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This API is used to disable the HF32 mode for Mmad computation. Its effect is opposite to that of [asc_enable_hf32](asc_enable_hf32.md), and the two APIs do not take effect at the same time. After the HF32 mode is disabled, the `float` data in the L0A Buffer and L0B Buffer is not rounded before participating in Mmad computation.
+This API is used to disable the HF32 mode for Mmad computation. Its effect is the opposite of [asc_enable_hf32](asc_enable_hf32.md), and the two APIs do not take effect simultaneously. After the HF32 mode is disabled, the `float` data in the L0A Buffer and L0B Buffer is not rounded before participating in Mmad computation.
 
-This API is a cube computation related configuration API and takes effect only on the AIC.
+This API is a cube computation configuration API and takes effect only on the AIC.
 
-For details about the HF32 format, rounding mode, and their impact on computation precision, see [HF32 Feature Description](../mmad_compute_key_features/HF32.md).
+For details about the HF32 format, rounding modes, and their impact on computation precision, see [HF32 Feature Description](../mmad_compute_key_features/HF32.md).
 
 ## Prototype
 
@@ -56,16 +56,16 @@ PIPE_S
 
 ## Constraints
 
-- If this API is not called by the AIC, it returns directly.
-- This API must be called before the cube multiply-accumulate instruction ([asc_mmad](../mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the cube multiply-accumulate computation.
-- Its effect is opposite to that of [asc_enable_hf32](asc_enable_hf32.md), and the two do not take effect at the same time.
+- If this API is not called on the AIC, it returns directly.
+- This API must be called before the matrix multiply-accumulate instruction ([asc_mmad](../mmad_compute/asc_mmad.md)) is executed to ensure that the mode configuration takes effect during the matrix multiply-accumulate computation.
+- This API has the opposite effect of [asc_enable_hf32](asc_enable_hf32.md), and the two do not take effect simultaneously.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

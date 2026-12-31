@@ -1,6 +1,6 @@
 # asc_get_squeeze_status
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.474316+00:00 pushedAt=2026-11-16T02:10:57.598Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:10:35.149Z pushedAt=2026-12-28T11:33:30.974Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/spr/spr.h"`.
 
-Reads the valid data length value saved to the AR special register after a squeeze operation, for use with [asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md) to obtain the amount of valid data that has been contiguously moved out.
+Reads the valid data length value saved to the AR special register after the squeeze operation, to obtain the already continuously moved-out valid data amount in conjunction with the [asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md) API.
 
 ## Prototype
 
@@ -44,7 +44,7 @@ None
 
 ## Return Value
 
-Returns the squeeze valid data length value of type int64_t.
+Returns the squeeze valid data length value of the int64_t type.
 
 ## Pipeline Type
 
@@ -56,12 +56,12 @@ Before calling this API, call [asc_squeeze_and_storeunalign_init](../reg_compute
 
 ## Examples
 
-This example simulates a sparse data compression scenario: the input contains 256 `uint16_t` data elements, the mask selects the 1st of every 4 data elements, and 64 valid data elements are continuously filtered and moved out. The kernel function obtains the number of valid bytes moved out through `asc_get_squeeze_status`, and the host checks whether the return value is 128 bytes. After the filtering process is complete, call [asc_squeeze_and_storeunalign_finalize](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md) to move out the tail block.
+This example simulates a sparse data compression scenario: the input contains 256 `uint16_t` data, the mask selects each 4 data's the Nth in the data (the 1st), and 64 valid data are continuously filtered and moved out. The kernel obtains the already moved-out valid byte count through `asc_get_squeeze_status`, and the Host side checks whether the return value is 128 bytes. After the filtering process is complete, call [asc_squeeze_and_storeunalign_finalize](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign_finalize.md) to move out the tail block.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run through the `bisheng` command. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -84,10 +84,10 @@ constexpr uint32_t OUTPUT_COUNT = INPUT_COUNT / 4;
 constexpr uint64_t EXPECTED_VALID_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 
 /*
- * This example shows:
- * - The PAT_M4 mask selects the 1st of every 4 uint16_t data elements.
- * - asc_squeeze_and_storeunalign writes the filtering result of each round contiguously to the Unified Buffer.
- * - asc_get_squeeze_status reads the accumulated valid byte count from the AR special register.
+ * This example description:
+ * - PAT_M4 mask selects each 4 uint16_t data's the Nth in the data (the 1st).
+ * - asc_squeeze_and_storeunalign continuously writes each round of filtering results to the Unified Buffer.
+ * - asc_get_squeeze_status reads the accumulated valid byte count in the AR special register.
  */
 __simd_vf__ inline void pack_selected(__ubuf__ uint16_t* output, __ubuf__ uint16_t* input)
 {

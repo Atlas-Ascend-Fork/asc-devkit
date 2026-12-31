@@ -1,24 +1,24 @@
 # NPU Architecture Version 2201
 
-<!-- md-trans-meta sourceCommit=6077752645c837632b476e9dd86a739eeb461024 translatedAt=2026-11-09T10:52:36.367Z pushedAt=2026-11-19T06:32:19.894Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:38:43.018Z pushedAt=2026-12-29T02:20:27.196Z nl=2 -->
 
 This section describes the hardware constraints and recommended solutions. The corresponding product models are:
 
 <!-- npu="A3" id1 -->
--   Atlas A3 products
+- Atlas A3 products
 <!-- end id1 -->
 <!-- npu="910b" id2 -->
--   Atlas A2 products
+- Atlas A2 products
 <!-- end id2 -->
 
 **Table 1** Hardware constraints and recommended solutions
 
 | Classification | Hardware Constraint Description | Solution Suggestion |
 | --- | --- | --- |
-| Memory access (L0 Buffer/L1 Buffer/Unified Buffer (UB), etc.) | Minimum access granularity/address alignment requirements of each storage unit:<br> UB: 32-byte alignment.<br> L1 Buffer: 32-byte alignment.<br> L0A Buffer/L0B Buffer: 512-byte alignment.<br> L0C Buffer: 64-byte alignment.<br> BiasTable Buffer: 64-byte alignment.<br> Fixpipe Buffer: 128-byte alignment. | - When transferring data, be aware of the alignment constraints.<br>- For UB, in some unaligned scenarios, you can use unaligned transfer APIs or apply certain techniques (for example, including redundant data when moving in and removing redundant data when moving out). For details, see [Unaligned Scenarios](../../../../operator_practice/simd_operator_impl/vector_programming/unaligned_scenario.md). |
+| Memory access (L0 Buffer/L1 Buffer/Unified Buffer (UB), etc.) | Minimum access granularity/address alignment requirements of each storage unit:<br> UB: 32-byte alignment.<br> L1 Buffer: 32-byte alignment.<br> L0A Buffer/L0B Buffer: 512-byte alignment.<br> L0C Buffer: 64-byte alignment.<br> BiasTable Buffer: 64-byte alignment.<br> Fixpipe Buffer: 128-byte alignment. | - When moving data, be aware of the alignment constraints.<br>- For the UB, in some unaligned scenarios, use the unaligned data movement API or apply certain techniques (for example, include redundant data when moving in and remove redundant data when moving out) to resolve the issue. For details, see [Unaligned Scenarios](../../../../operator_practice/simd_operator_impl/vector_programming_basic_api/unaligned_scenario.md). |
 | Memory access (UB) | UB bank access conflicts (Vector computation access/transfer access).<br> | Stagger the addresses during software implementation as required by the chip to resolve bank conflicts. For the specific solution, see the [Avoiding UB Bank Conflicts](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md) chapter. |
 | Memory access (GM) | Multi-core parallel same-address access to GM is serialized by hardware.<br> | Access to the same address is serialized by hardware, and the performance is the queueing time, which drops by about 10%-20%.<br> Multi-core access can be staggered (by adjusting the data access order and modifying the splitting strategy, etc.) so that data is loaded into L2 Cache on the first access and subsequent accesses actually improve performance. For the specific solution, see the [Avoiding Same-Address Access](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_same_address_access.md) chapter. |
-| Memory access (GM) | When the data length of a single transfer is 16 KB or more, the optimal bandwidth performance can be achieved. | Based on actual measurements, when the data length of a single transfer is 16 KB or more, the optimal bandwidth performance can usually be achieved. Therefore, for a single transfer, transfer data blocks as large as possible (this varies by chip).<br> For the specific solution, see the [Transferring Larger Data Blocks in a Batch If Possible](../../../../operator_practice/simd_operator_optimization/memory_access/transfer_larger_data_blocks.md) chapter. |
+| Memory Access (GM) | When the length of a single transfer exceeds 16KB, the optimal bandwidth performance can be achieved. | Based on measured experience, when the data length of a single transfer exceeds 16 KB, the optimal bandwidth performance can usually be achieved. Therefore, for a single transfer, transfer data blocks as large as possible (this varies by chip).<br> For the specific solution, see [Transfer Larger Data Blocks at a Time](../../../../operator_practice/simd_operator_optimization/memory_access/transfer_larger_data_blocks.md). |
 | Memory access (GM-->L1) | In DataCopy, the interval between adjacent contiguous data blocks of the source operand (the interval between the tail of the preceding data block and the head of the following data block) must not exceed 65535, in the unit of DataBlock (32 bytes). | When the interval between the tail of the preceding data block and the head of the following data block exceeds 65535, split it into multiple instructions. |
 | Memory access (GM) | Data transfer is split into 128B/256B/512B segments of different lengths, and unaligned data is rounded up. | Tiling should align the inner axis of the transfer to 128B, 256B, or 512B as much as possible.<br> For the specific solution, see the [Aligning GM Addresses to 512B Whenever Possible](../../../../operator_practice/simd_operator_optimization/memory_access/gm_address_512b_alignment.md) chapter. |
 | Cube | The depth of the MTE1 and MMAD instruction queues is 32. | The corresponding instruction queues tend to fill up, which blocks the issue of other instructions and causes pipeline stalls.<br> LoadData (2D cube transfer) transfers data from L1 Buffer to L0 Buffer and requires 32 instructions to be issued, while LoadData (convolution data transfer) requires only one instruction. It is recommended to use LoadData (convolution data transfer). |

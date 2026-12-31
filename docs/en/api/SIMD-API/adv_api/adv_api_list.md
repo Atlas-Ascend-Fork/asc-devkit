@@ -1,13 +1,13 @@
 # Advanced API List
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-10T06:38:49.962Z pushedAt=2026-11-18T11:07:26.933Z nl=2 -->
+<!-- md-trans-meta sourceCommit=081d0fc5026fb49570e8c5932dae8774904de0a2 translatedAt=2026-12-28T12:18:48.833Z pushedAt=2026-12-29T08:12:45.886Z nl=2 -->
 
 ## Data Structures
 
 | Type | Description |
 | --- | --- |
-| [TensorShape](data_structures/TensorShape.md) | Describes the tensor shape used by the Host-side Tiling API of the high-level API. |
-| [TensorDataType](data_structures/TensorDataType.md) | Describes the tensor data type used by the Host-side Tiling API of the high-level API. |
+| [TensorShape](data_structures/TensorShape.md) | Describes the tensor shape used by the Host-side Tiling API of the advanced API. |
+| [TensorDataType](data_structures/TensorDataType.md) | Describes the tensor data type used by the Host-side Tiling API of the advanced API. |
 
 ## Mathematical Computation
 
@@ -18,7 +18,7 @@
 | [Asin](math_compute/Asin_interface/Asin.md) | Element-wise operation: computes the inverse sine function. |
 | [Asinh](math_compute/Asinh_interface/Asinh.md) | Element-wise operation: computes the inverse hyperbolic sine function. |
 | [Atan](math_compute/Atan_interface/Atan.md) | Element-wise operation: computes the arctangent function. |
-| [Atanh](math_compute/Atanh_interface/Atanh.md) | Element-wise operation: computes the inverse hyperbolic tangent function. |
+| [Atanh](math_compute/Atanh_interface/Atanh.md) | Performs element-wise inverse hyperbolic tangent computation. |
 | [Axpy](math_compute/Axpy_interface/Axpy.md) | Multiplies each element in the source operand by a scalar and adds the result to the corresponding element in the destination operand. |
 | [Ceil](math_compute/Ceil_interface/Ceil.md) | Obtains the smallest integer greater than or equal to x, that is, rounds toward positive infinity. |
 | [ClampMax](math_compute/Clamp_interface/ClampMax.md) | Replaces the elements in srcTensor that are greater than scalar with scalar, and keeps the elements that are less than or equal to scalar unchanged, outputting the result as dstTensor. |
@@ -74,7 +74,7 @@
 | [Quantize](quantization/Quantize.md) | Element-wise quantization, for example, quantizing the half/float data type to the int8_t data type. |
 | [AscendQuant](quantization/AscendQuant.md) | Element-wise quantization, for example, quantizing the half/float data type to the int8_t data type. |
 
-##  Normalization Operations
+## Normalization Operations
 
 | API | Description |
 | --- | --- |
@@ -92,7 +92,7 @@
 | [WelfordUpdate](normalization/WelfordUpdate.md) | Implements the preprocessing of the Welford algorithm. |
 | [WelfordFinalize](normalization/WelfordFinalize.md) | Implements the postprocessing of the Welford algorithm. |
 
-##  Activation Functions
+## Activation Functions
 
 | API | Description |
 | --- | --- |
@@ -115,7 +115,7 @@
 | [SwiGLU](activation_functions/SwiGLU_interface/SwiGLU.md) | A GLU variant that uses Swish as the activation function. |
 | [Swish](activation_functions/Swish_interface/Swish.md) | The Swish activation function in neural networks. |
 
-##  Reduction Operations
+## Reduction Operations
 
 | API | Description |
 | --- | --- |
@@ -130,7 +130,7 @@
 | [ReduceAll](reduction_operations/ReduceAll_interface/ReduceAll.md) | Performs a logical AND reduction on a multidimensional vector along a specified dimension. |
 | [ReduceProd](reduction_operations/ReduceProd_interface/ReduceProd.md) | Computes the product of a multidimensional vector along a specified dimension. |
 
-##  Sorting Operations
+## Sort Operations
 
 | API | Description |
 | --- | --- |
@@ -140,14 +140,14 @@
 | [Sort](sort_operations/Sort.md) | Sorting function that sorts values in descending order. |
 | [MrgSort](sort_operations/MrgSort.md) | Merges up to four sorted queues into one queue, with the result sorted by the score field in descending order. |
 
-##  Data Filtering
+## Data Filter
 
 | API | Description |
 | --- | --- |
 | [Select](data_filter/Select.md) | Given two source operands src0 and src1, selects elements based on the value (non-bit) at the corresponding position of maskTensor to obtain the destination operand dst. |
 | [DropOut](data_filter/DropOut.md) | Filters the source operand based on MaskTensor to obtain the destination operand. |
 
-##  Tensor Transformation
+## Tensor Transform
 
 | API | Description |
 | --- | --- |
@@ -158,25 +158,19 @@
 | [UnPad](tensor_transform/UnPad.md) | Unpads a two-dimensional tensor of height * width along the width dimension. |
 | [Fill](tensor_transform/Fill.md) | Initializes the data in Global Memory to a specified value. |
 
-##  Index Computation
+## Index Computation
 
 | API | Description |
 | --- | --- |
 | [Arange](index_compute/Arange.md) | Returns an arithmetic sequence given the start value, common difference, and length. |
 
-##  Cube Computation
+## Cube Computation
 
 | API | Description |
 | --- | --- |
 | [Matmul](cube_compute/Matmul_Kernel/Matmul_Kernel.md) | Matmul cube multiplication operation. |
 
-##  HCCL Communication
-
-| API | Description |
-| --- | --- |
-| [HCCL Communication](HCCL_communication/HCCL_communication.md) | Orchestrates collective communication tasks on the AI Core side. |
-
-##  Convolution Computation
+## Convolution Computation
 
 | API | Description |
 | --- | --- |
@@ -184,7 +178,7 @@
 | [Conv3DBackpropInput](convolution_compute/Conv3DBackpropInput_Kernel/Conv3DBackpropInput_Kernel.md) | Backward operation of convolution, computing the backpropagation error of the feature matrix. |
 | [Conv3DBackpropFilter](convolution_compute/Conv3DBackpropFilter_Kernel/Conv3DBackpropFilter_Kernel.md) | Backward operation of convolution, computing the backpropagation error of the weights. |
 
-##  Random Functions
+## Random Functions
 
 | API | Description |
 | --- | --- |

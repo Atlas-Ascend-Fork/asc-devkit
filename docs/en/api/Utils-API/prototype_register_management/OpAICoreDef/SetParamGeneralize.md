@@ -8,7 +8,7 @@ Registers an operator generalization function that contains the range of each pa
 
 ## Prototype<a name="zh-cn_topic_0000001575610072_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpAICoreDef& SetParamGeneralize(optiling::PARAM_GENERALIZE_FUNC func)
 ```
 

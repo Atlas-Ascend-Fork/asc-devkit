@@ -1,6 +1,6 @@
 # Precision Conversion<a name="ZH-CN_TOPIC_0000002603424969"></a>
 
-<!-- md-trans-meta sourceCommit=ee355529a5d6098b1c84bfe577b9776e4ec7583b translatedAt=2026-11-02T05:44:50.011Z pushedAt=2026-11-18T01:25:06.957Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:13:36.505Z pushedAt=2026-12-29T08:12:45.947Z nl=2 -->
 
 ## Binary Precision Rounding Rules
 
@@ -326,7 +326,7 @@ Convert the source value according to the precision rounding mode and store it i
 
 Store the source value in the destination operand in **float** format, with no precision loss.
 
-**Example**: Input: $1.5 - 2^-10$, output: $1.5 - 2^-10$.
+**Example**: Input: $1.5 - 2^{-10}$, output: $1.5 - 2^{-10}$.
 
 ---
 

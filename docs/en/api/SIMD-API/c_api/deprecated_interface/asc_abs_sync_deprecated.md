@@ -1,6 +1,6 @@
-# asc_abs_sync (deprecated)
+# asc_abs_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:00:40.391Z pushedAt=2026-11-16T09:17:34.116Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:59:12.896Z pushedAt=2026-12-28T11:33:30.636Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-This API is deprecated. Use [asc_abs](../vector_compute/vector_arith/asc_abs.md) together with the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) for fine-grained tuning to achieve optimal performance.
+This API is deprecated. Use [asc_abs](../vector_compute/vector_arith/asc_abs.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) for fine-grained tuning to achieve optimal performance.
 
 Computes the absolute value of each element. The calculation formula is as follows:
 $$
@@ -39,7 +39,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_abs_sync(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
@@ -54,7 +54,7 @@ $$
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -72,7 +72,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-//total_length indicates the length of the data involved in the computation.
+//total_length refers to the data length participating in calculation.
 constexpr uint32_t total_length = 128;
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];

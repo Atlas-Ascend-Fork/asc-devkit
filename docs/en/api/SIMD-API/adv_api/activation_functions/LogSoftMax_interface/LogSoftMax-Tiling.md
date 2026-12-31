@@ -6,28 +6,28 @@
 
 The computation of the LogSoftMax API on the kernel side requires you to reserve/allocate temporary space. The following APIs are used to obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side. Based on this range, you select an appropriate space size and call the LogSoftMaxTilingFunc function to obtain parameters such as reduceSize and splitSize, which are passed to the kernel side as Tiling parameters.
 
--   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+- To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
 ## Prototype
 
--   API for obtaining the maximum/minimum temporary space required by the kernel API for computation
+- API for obtaining the maximum/minimum temporary space required by the kernel API for computation
 
-    ```
+    ```cpp
     uint32_t GetLogSoftMaxMaxTmpSize(const AscendC::TensorShape srcShape, const uint32_t dataTypeSize, const bool isReuseSource)
     ```
 
-    ```
+    ```cpp
     uint32_t GetLogSoftMaxMinTmpSize(const AscendC::TensorShape srcShape, const uint32_t dataTypeSize, const bool isReuseSource)
     ```
 
--   Tiling computation API
+- Tiling computation API
 
-    ```
+    ```cpp
     void LogSoftMaxTilingFunc(const AscendC::TensorShape srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::LogSoftMaxTiling& softmaxTiling)
     ```
 
-    ```
+    ```cpp
     void LogSoftMaxTilingFunc(const AscendC::TensorShape srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::LogSoftMaxTiling& softmaxTiling)
     ```
 
@@ -62,7 +62,7 @@ None
 
 ## Examples
 
-```
+```cpp
 // shape: Input shape information.
 // dtypesize: Size of the input data type, in bytes.
 

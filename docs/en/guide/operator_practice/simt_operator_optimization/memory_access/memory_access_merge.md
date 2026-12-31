@@ -1,6 +1,6 @@
 # Memory Access Merging
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:42:07.887Z pushedAt=2026-11-19T06:32:19.831Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T04:35:02.064Z pushedAt=2026-12-28T11:32:46.847Z nl=2 -->
 
 [Priority] High
 
@@ -53,7 +53,6 @@ Memory access merging optimization applies to two types of scenarios. The first 
   |     4886.076     |   4535.644   |   7483813.083   |     4535.178     |     0.999     |        0.454        |      0.001      |
 
   [Positive example] Partition the output data by thread block so that adjacent threads within a warp access contiguous addresses.
-
 
   ```cpp
   template <typename type_data, typename type_idx>
@@ -132,7 +131,6 @@ Memory access merging optimization applies to two types of scenarios. The first 
   |      36.337      |    34.022    |     56136.2      |     33.568      |     0.987     |        0.442        |      0.013      |
 
   [Positive example] Use UB transfer to convert non-contiguous GM writes into transposed reads within UB.
-
 
   ```cpp
   __ubuf__ float tile[TILES_PER_BLOCK][TILE_DIM][TILE_DIM];

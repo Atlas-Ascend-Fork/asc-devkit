@@ -1,6 +1,6 @@
 # Abs<a name="ZH-CN_TOPIC_0000001429123797"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:17:12.419Z pushedAt=2026-11-18T01:25:07.000Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:34:38.625Z pushedAt=2026-12-29T08:12:45.976Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Abs_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -61,19 +55,19 @@ $dst_i = |src_i|$
 <!-- end id10 -->
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Abs(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Abs(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Abs(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Abs(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -96,12 +90,12 @@ $dst_i = |src_i|$
 | repeatTime | Input | Number of repeated iterations. The vector compute unit reads 256 consecutive bytes of data for calculation each time. To process all input data, multiple iterations (repeat) are required to read and compute all data. repeatTime indicates the number of iterations.<br>For details about this parameter, see [High-Dimensional Split](../SIMD_compute/high_dim_split.md). |
 | repeatParams | Input | Parameters that control the address stride of the operand. Type: [UnaryRepeatParams](../../aux_data_structures/UnaryRepeatParams.md), which contains parameters such as the address stride of the same DataBlock between adjacent iterations of the operand and the address stride of different DataBlocks within the same iteration of the operand.<br>For details about the address stride between adjacent iterations, see [repeatStride](../SIMD_compute/high_dim_split.md). For details about the address stride of DataBlocks within the same iteration, see [dataBlockStride](../SIMD_compute/high_dim_split.md). |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id12 -->
 - For Ascend 950PR&950DT products
-    - T supports the following data types: int8_t, int16_t, half, int32_t, float, and int64_t. The int8_t and int64_t data types are supported only by the API for computing the first n data elements of a tensor.
-    - U supports the following data types: complex32 and complex64. When U is complex32, T must be half. When U is complex64, T must be float.
+  - T supports the following data types: int8_t, int16_t, half, int32_t, float, and int64_t. The int8_t and int64_t data types are supported only by the API for computing the first n data elements of a tensor.
+  - U supports the following data types: complex32 and complex64. When U is complex32, T must be half. When U is complex64, T must be float.
 <!-- end id12 -->
 <!-- npu="A3" id13 -->
 - For Atlas A3 products, T supports the following data types: half and float.
@@ -118,12 +112,6 @@ $dst_i = |src_i|$
 <!-- npu="910" id17 -->
 - For Atlas training products, T supports the following data types: half and float.
 <!-- end id17 -->
-<!-- npu="x90" id18 -->
-- For Kirin X90 processor products, T supports the following data types: half and float.
-<!-- end id18 -->
-<!-- npu="9030" id19 -->
-- For Kirin 9030 processor products, T supports the following data types: half and float.
-<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Abs_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -156,8 +144,8 @@ None
 <!-- end id21 -->
 <!-- npu="950" id29 -->
 - For the Ascend 950PR&950DT products, only the APIs of the **complex32** and **complex64** types involve Subnormal in internal computation, and the handling is controlled by the compilation option **--cce-ftz** (default value: **true**):
-    - When **--cce-ftz=false**, Subnormal values are preserved during computation and participate in subsequent computation according to their actual values.
-    - When **--cce-ftz=true**, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in computation are treated as 0, which may cause precision differences in the computation result compared with preserving Subnormal values.
+  - When **--cce-ftz=false**, Subnormal values are preserved during computation and participate in subsequent computation according to their actual values.
+  - When **--cce-ftz=true**, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in computation are treated as 0, which may cause precision differences in the computation result compared with preserving Subnormal values.
 <!-- end id29 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Abs_res.md#id3 -->
 

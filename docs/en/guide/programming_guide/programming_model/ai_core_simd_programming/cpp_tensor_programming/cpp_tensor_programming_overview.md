@@ -1,10 +1,10 @@
 # C++ Tensor Programming Overview
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:07:30.271Z pushedAt=2026-11-19T06:32:19.970Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a5710bf3f79bd344e7d43939c591ad06eba17605 translatedAt=2026-12-28T13:07:30.773Z pushedAt=2026-12-29T02:20:27.235Z nl=2 -->
 
 C++ Tensor programming is the foundational programming API of the Ascend C SIMD programming path. It abstracts memory addresses through Tensor objects and provides high-level programming capabilities with type safety and compile-time checking. Developers manage memory through Tensor objects such as LocalTensor, GlobalTensor, and RegTensor without directly manipulating pointer addresses, and data movement and computation APIs operate directly on Tensor objects to complete data flow. This path is suitable for operator development scenarios that pursue development efficiency, type safety, and code maintainability, and it is a key technical path for developers accustomed to C++ object-oriented programming to quickly get started with NPU operator development. This chapter aims to help developers build a systematic understanding of C++ Tensor programming and understand its Tensor abstraction programming paradigm, core programming model, and development methodology.
 
-## Kernel Function
+## Kernel
 
 [Kernel](../kernel_function.md) has been introduced in the preceding chapters. In C++ Tensor programming, the definition and invocation of a kernel follow the general SIMD programming specifications, with no additional syntax constraints.
 
@@ -34,7 +34,7 @@ Based on the chip's hierarchical storage architecture, Tensors are classified in
 
       // Data copy and computation require manual size parameter
       AscendC::DataCopy(xLocal, xGm, blockLength);
-      // The definition and data movement of yLocal and zLocal are the same as those of xLocal and are omitted here.
+      // The definition and movement of yLocal and zLocal are consistent with those of xLocal and are omitted here.
       ...
       AscendC::Add(zLocal, xLocal, yLocal, blockLength);
     }
@@ -48,8 +48,8 @@ Based on the chip's hierarchical storage architecture, Tensors are classified in
     using namespace asc::te;
 
     __global__ __cube__ void matmul_custom(__gm__ half* a, __gm__ half* b, __gm__ half* c) {
-        // Implementation sample code, where m, n, and k are the sizes of the left and right cubes in GM on a single core, and (base_m, k) and (k, base_n) are the sizes of the left and right cubes moved to L1.
-        // The extended Tensor (Tensor API) carries layout information, and the data movement API automatically derives the parameters.
+        // Implementation code example, where m, n, and k are the sizes of the left and right cubes on GM for a single core, and (base_m, k) and (k, base_n) are the sizes of the left and right cubes moved to L1.
+        // The extended Tensor (Tensor API) carries Layout information, and the movement API automatically derives parameters.
         auto gm_a_tensor = make_tensor(make_mem_ptr(a), make_frame_layout<nd_ext_layout_ptn>(m, k));
         auto gm_b_tensor = make_tensor(make_mem_ptr(b), make_frame_layout<nd_ext_layout_ptn>(k, n));
         ...
@@ -59,7 +59,7 @@ Based on the chip's hierarchical storage architecture, Tensors are classified in
         auto l1_a_tensor = make_tensor(make_mem_ptr(l1_a_buf), make_frame_layout<nz_layout_ptn>(base_m, K));
         auto l1_b_tensor = make_tensor(make_mem_ptr(l1_b_buf), make_frame_layout<nz_layout_ptn>(k, base_n));
         ...
-        // Complete the data movement in one line of code without manually passing the size parameter.
+        // One line of code completes the movement without manually passing the size parameter.
         auto copy_gm_to_l1_atom = make_copy(copy_gm_to_l1{}, gm_to_l1_trait_default{});
         copy(copy_gm_to_l1_atom, l1_a_tensor, gm_a_tensor);
         copy(copy_gm_to_l1_atom, l1_b_tensor, gm_b_tensor);
@@ -68,9 +68,9 @@ Based on the chip's hierarchical storage architecture, Tensors are classified in
 
 ### External Storage
 
-The Tensor abstraction example above has demonstrated the basic usage of GlobalTensor and LocalTensor. The following further describes the characteristics of external storage and internal storage and how they are managed by Tensor from the perspective of the hardware storage hierarchy.
-GM is the device memory of the Ascend NPU, located outside the AI Core. It offers large capacity and high bandwidth but has a relatively long access latency. It is used to store the input data, output results, and intermediate computed data of operators. GM is persistent: the data stored in it remains until the memory space is released or the application terminates.
-Users manage the global memory on the device side through the Runtime API. On the host side, `aclrtMalloc` is used to allocate Device memory, `aclrtMemcpy` is used to copy data between the Host and the Device, `<<<>>>` is used to launch the kernel function for execution, and finally `aclrtFree` is used to release the memory. For details about the Runtime API, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+The Tensor abstraction examples in the previous text have demonstrated the basic usage of GlobalTensor and LocalTensor. The following further describes the features of external storage and internal storage and the Tensor management methods from the perspective of the hardware storage hierarchy.
+GM is the device memory of the Ascend NPU, located outside the AI Core. It has large capacity and high bandwidth, but access latency is long. It is used to store the input data, output results, and intermediate computation data of operators. GM is persistent: the data stored in it remains until the memory space is released or the application terminates.
+The user manages the Device-side global memory through the Runtime API. On the Host side, `aclrtMalloc` is used to allocate Device memory, `aclrtMemcpy` is used to copy data between the Host and the Device, `<<<>>>` is used to launch the kernel function for execution, and finally `aclrtFree` is used to release the memory. For details about the Runtime API, see [Runtime APIs](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).
 
 The following example shows how to allocate Device memory through Runtime APIs on the host side, copy data between the Host and the Device, and invoke the kernel function:
 
@@ -155,7 +155,7 @@ __global__ __vector__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm
   uint64_t yAddrPing = 1024;
   uint64_t zAddrPing = 2048;
 
-  // Construct a LocalTensor by specifying the physical storage location, address, size, and so on through the constructor.
+  // Construct a LocalTensor by specifying the physical storage position, address, size, and other information through the constructor.
   AscendC::LocalTensor<float> xLocalPing(AscendC::TPosition::VECCALC, xAddrPing, 256);
   AscendC::LocalTensor<float> yLocalPing(AscendC::TPosition::VECCALC, yAddrPing, 256);
   AscendC::LocalTensor<float> zLocalPing(AscendC::TPosition::VECCALC, zAddrPing, 256);
@@ -221,6 +221,7 @@ This architecture uses low-bit addressing, and the address layout is shown in th
 ![Low-bit Interleaved Address Layout](../../../../figures/low_interleave.png)
 
 Each bank can complete only one read or one write per beat, and each bank group allows at most 2 reads and 0 writes, or 1 read and 1 write. Based on the memory structure, bank conflicts can be mainly classified into the following three types:
+
 - Read-write conflict: A read operation and a write operation simultaneously attempt to access the same bank, or two read operations and one write operation simultaneously attempt to access the same bank group.
 - Write-write conflict: Multiple write operations attempt to access the same bank group at the same time.
 - Read-read conflict: Two read operations access the same bank, or more than two read operations simultaneously attempt to access the same bank group.
@@ -292,15 +293,15 @@ Operators can be divided into three categories by computation characteristics: C
 
 | Inter-core Synchronization Type | Scenario Description | Implementation Sample Code |
 |---|---|---|
-| **Synchronize all AIC cores** | Synchronizes all AIC cores, typically used for multi-core accumulation of Cube operator computation results. | `if ASCEND_IS_AIC {`<br>`    AscendC::CrossCoreSetFlag<0x0, PIPE_FIX>(flagID);`<br>`    AscendC::CrossCoreWaitFlag<0x0>(flagID);`<br>`}` |
-| **Synchronize all AIV cores** | Synchronizes all AIV cores, typically used for multi-core accumulation of Vector operator computation results. | `if ASCEND_IS_AIV {`<br>`    AscendC::CrossCoreSetFlag<0x0, PIPE_MTE3>(flagID);`<br>`    AscendC::CrossCoreWaitFlag<0x0>(flagID);`<br>`}` |
-| **Synchronize two AIV sub-cores within a single AI Core** | Synchronizes two AIV sub-cores within a single AI Core, typically used for scenarios in Vector operators that require group-based synchronization. | `if ASCEND_IS_AIV {`<br>`    AscendC::CrossCoreSetFlag<0x1, PIPE_MTE3>(flagID);`<br>`    AscendC::CrossCoreWaitFlag<0x1>(flagID);`<br>`}` |
-| **Synchronize AIC and AIV within a single AI Core** | Synchronizes AIC and AIV cores within a single AI Core, typically used for interaction between Cube and Vector in CV fused operators. AIC triggers two AIVs to wait simultaneously. | `if ASCEND_IS_AIC {`<br>`    AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);`<br>`}`<br>`if ASCEND_IS_AIV {`<br>`    AscendC::CrossCoreWaitFlag<0x2>(0);`<br>`}` |
-| **Synchronize AIC and AIV within a single AI Core (newly introduced in [NPU Architecture Version 3510](../../../language_extension/simd_builtin_keywords.md))** | Synchronizes AIC and AIV cores within a single AI Core, typically used for interaction between Cube and Vector in CV fused operators. AIV0 and AIV1 can trigger AIC to wait independently. | `if ASCEND_IS_AIC {`<br>`    AscendC::CrossCoreSetFlag<0x4, PIPE_FIX>(0);`<br>`    AscendC::CrossCoreSetFlag<0x4, PIPE_FIX>(16);`<br>`}`<br>`if ASCEND_IS_AIV {`<br>`    AscendC::CrossCoreWaitFlag<0x4>(0);`<br>`}` |
+| **Synchronize all AIC cores** | Synchronizes all AIC cores, typically used for multi-core accumulation of Cube operator computation results. | `if ASCEND_IS_AIC {`<br>`AscendC::CrossCoreSetFlag<0x0, PIPE_FIX>(flagID);`<br>`AscendC::CrossCoreWaitFlag<0x0>(flagID);`<br>`}` |
+| **Synchronize all AIV cores** | Synchronizes all AIV cores, typically used for multi-core accumulation of Vector operator computation results. | `if ASCEND_IS_AIV {`<br>`AscendC::CrossCoreSetFlag<0x0, PIPE_MTE3>(flagID);`<br>`AscendC::CrossCoreWaitFlag<0x0>(flagID);`<br>`}` |
+| **Synchronize two AIV sub-cores within a single AI Core** | Synchronizes two AIV sub-cores within a single AI Core, typically used for scenarios in Vector operators that require group-based synchronization. | `if ASCEND_IS_AIV {`<br>`AscendC::CrossCoreSetFlag<0x1, PIPE_MTE3>(flagID);`<br>`AscendC::CrossCoreWaitFlag<0x1>(flagID);`<br>`}` |
+| **Synchronize AIC and AIV within a single AI Core** | Synchronizes AIC and AIV cores within a single AI Core, typically used for interaction between Cube and Vector in CV fused operators. AIC triggers two AIVs to wait simultaneously. | `if ASCEND_IS_AIC {`<br>`AscendC::CrossCoreSetFlag<0x2, PIPE_FIX>(0);`<br>`}`<br>`if ASCEND_IS_AIV {`<br>`AscendC::CrossCoreWaitFlag<0x2>(0);`<br>`}` |
+| **Synchronize AIC and AIV within a single AI Core (newly introduced in [NPU Architecture Version 3510](../../../language_extension/simd_builtin_keywords.md))** | Synchronizes AIC and AIV cores within a single AI Core, typically used for interaction between Cube and Vector in CV fused operators. AIV0 and AIV1 can trigger AIC to wait independently. | `if ASCEND_IS_AIC {`<br>`AscendC::CrossCoreSetFlag<0x4, PIPE_FIX>(0);`<br>`AscendC::CrossCoreSetFlag<0x4, PIPE_FIX>(16);`<br>`}`<br>`if ASCEND_IS_AIV {`<br>`AscendC::CrossCoreWaitFlag<0x4>(0);`<br>`}` |
 
-> 📌 When developing a fused operator based on the decoupled mode (AIC and AIV decoupled), the operator logic typically contains both AIV and AIC processing logic. In this case, use the macros ASCEND_IS_AIV/ASCEND_IS_AIC provided by Ascend C to isolate the AIV and AIC code.
+> 📌 When developing a fused operator based on the separated mode (AIC and AIV separated), the operator logic usually contains both AIV and AIC processing logic. In this case, the macros ASCEND_IS_AIV/ASCEND_IS_AIC provided by Ascend C are required to isolate the AIV and AIC code.
 >
-> In the table above, the first template parameter of `CrossCoreSetFlag` is the synchronization target identifier. Different values correspond to different synchronization scopes: `0x0` indicates synchronization of all cores, `0x1` indicates synchronization between AIV sub-cores within a single AI Core, `0x2` indicates synchronization between AIC and AIV within a single AI Core (both AIVs triggered simultaneously), and `0x4` indicates synchronization between AIC and AIV within a single AI Core (AIV0 and AIV1 can be triggered separately, newly introduced in [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md)).
+> In the table above, the first template parameter of `CrossCoreSetFlag` is the synchronization target identifier. Different values correspond to different synchronization ranges: `0x0` indicates synchronization of all cores, `0x1` indicates synchronization between AIV sub-cores within a single AI Core, `0x2` indicates synchronization between AIC and AIV within a single AI Core (both AIVs are triggered simultaneously), and `0x4` indicates synchronization between AIC and AIV within a single AI Core (AIV0 and AIV1 can be triggered separately, newly introduced in [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md)).
 
 ## Operator Type
 
@@ -325,7 +326,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 
     // 1. Data transfer in: transfer GM data to UB, this implementation is omitted
     // ...
-    // 2. Perform compute for the first 4096 elements via Add API
+    // 2. Perform calculation for the first 4096 elements via Add interface
     AscendC::Add(zLocal, xLocal, yLocal, 4096);
 }
 ```
@@ -339,6 +340,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 Cube computation mainly covers cube multiplication and convolution, and its data mainly comes from the L1 Buffer and L0A/B Buffer. The L1 Buffer is used for cube computation data caching, the L0A Buffer is used to store the left cube, the L0B Buffer is used to store the right cube, and the L0C Buffer is used to store the initial accumulation values and the cube computation results. This programming paradigm, in which the Cube compute unit directly operates the L1/L0A/L0B/L0C Buffers, is called [Cube Computation Programming](./cube_matrix_computation.md).
 
 Taking Matmul cube multiplication as an example, developers can complete the computation of c = a * b + bias as shown in the following figure by operating the  Cube computation capability.
+
 - A and B are source operands. A is the left cube with the shape [M, K], and B is the right cube with the shape [K, N].
 - C is the destination operand, which is the cube that stores the cube multiplication result, with the shape [M, N].
 - bias is the cube multiplication bias with the shape [1, N]. This bias is applied to each row of the A*B result cube.
@@ -346,12 +348,12 @@ Taking Matmul cube multiplication as an example, developers can complete the com
 ![Cube multiplication diagram](../../../../figures/matmul.png)
 
 ```cpp
-// Tile sizes of one base cube multiplication: M=128, K=64, N=256 (aligned to the 16x16 fractal granularity)
+// Tile sizes of one base matrix multiplication: M=128, K=64, N=256 (aligned to the 16x16 fractal granularity)
 constexpr uint32_t BLOCK_M = 128;
 constexpr uint32_t BLOCK_K = 64;
 constexpr uint32_t BLOCK_N = 256;
 
-// Define Cube operator, marked with __cube__ to execute on Device Cube core, suitable for operators with only Cube computation
+// Define Cube matrix operator, marked with __cube__ to execute on Device Cube core, suitable for operators with only Cube computation
 __global__ __cube__ void matmul_kernel(__gm__ float* x, __gm__ float* y, __gm__ float* z)
 {
     AscendC::LocalMemAllocator<AscendC::Hardware::L1> l1Allocator;
@@ -369,7 +371,7 @@ __global__ __cube__ void matmul_kernel(__gm__ float* x, __gm__ float* y, __gm__ 
     // ...
     // Execute Mmad, computation size is (BLOCK_M, BLOCK_K, BLOCK_N)
     AscendC::Mmad(l0c_buf, l0a_buf, l0b_buf, {BLOCK_M, BLOCK_K, BLOCK_N, 0, false, false});
-    // Cube data transfer out
+    // Matrix data transfer out
 }
 ```
 
@@ -404,7 +406,7 @@ On the basis of improving performance and fully leveraging computing power, fuse
 ## Programming Constraints and Limitations
 
 - Synchronization events are manually inserted by the developer using `SetFlag/WaitFlag(ISASI)` and `PipeBarrier(ISASI)`. The event type and event ID are managed by the developer. Note that event IDs 6 and 7 cannot be used (they may conflict with internally used event IDs, resulting in undefined behavior).
-- At the entry of the kernel function, developers need to manually call the [InitSocState](../../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md) API to initialize the global status registers. Because the global status registers are in an indeterminate state, failure to call this API may lead to undefined behavior during operator execution. In TPipe framework programming, the initialization process is completed by TPipe, so developers do not need to pay attention to it.
+- At the entry of the kernel function, the global state register must be initialized. For versions earlier than CANN 9.3.0, the developer must manually call the [InitSocState](../../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md) API. For CANN 9.3.0 and later, the compiler manages the initialization at the kernel function entry, and no manual call is required. Because the global state register is in an indeterminate state, failure to initialize it may cause undefined behavior during operator execution. In TPipe framework programming, the initialization is completed by TPipe, and the developer does not need to be concerned about it.
 - Before the end of the kernel function, developers need to manually call [PipeBarrier<PIPE_ALL>()](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md).
 - Some APIs are implemented internally through software simulation and occupy the UB space reserved by Ascend C. When using these APIs, the developer must check whether the target API depends on this reserved space (for [NPU architecture version 2201](../../../language_extension/simd_builtin_keywords.md), APIs such as Select internally use 8 KB of reserved UB space to store intermediate data; for [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md), APIs such as Exp internally use 2 KB of reserved UB space for instruction compatibility or to store intermediate data). If the --cce-disable-asc-reserved-ubuf compilation option is enabled, calling the related APIs on the corresponding product version triggers a compile-time error. For the specific API scope, see [APIs That Use the Reserved UB Space](#section_reserved_ubuf_api).
 - In addition, some other software-simulated APIs internally occupy system-allocated event IDs. If the developer manually calls `SetFlag/WaitFlag(ISASI)` to insert custom event IDs, these IDs may conflict with the event IDs used inside the APIs. Therefore, only some APIs are supported when the user defines custom event IDs. For the list of supported APIs, see [Supported API Scope](#section2633193623711).
@@ -414,99 +416,99 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <!-- npu="310p" id1 -->
 **Table 1**  APIs supported for the Atlas inference products AI Core<a name="table56285428438"></a>
 
-<table><thead align="left"><tr id="row46697425436"><th class="cellrowborder" valign="top" width="30.28%" id="mcps1.2.3.1.1"><p id="p866911429430"><a name="p866911429430"></a><a name="p866911429430"></a>API Classification</p>
+<table><thead align="left"><tr id="row46697425436"><th class="cellrowborder" valign="top" width="30.28%" id="mcps1.2.3.1.1"><p id="p866911429430"><a name="p866911429430"></a><a name="p866911429430"></a>API classification</p>
 </th>
-<th class="cellrowborder" valign="top" width="69.72%" id="mcps1.2.3.1.2"><p id="p186691442174319"><a name="p186691442174319"></a><a name="p186691442174319"></a>API Name</p>
+<th class="cellrowborder" valign="top" width="69.72%" id="mcps1.2.3.1.2"><p id="p186691442174319"><a name="p186691442174319"></a><a name="p186691442174319"></a>API name</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row146691342124318"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1669154234318"><a name="p1669154234318"></a><a name="p1669154234318"></a>Basic API &gt; Scalar Computation</p>
+<tbody><tr id="row146691342124318"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1669154234318"><a name="p1669154234318"></a><a name="p1669154234318"></a>Basic API &gt; Scalar computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p0669164213434"><a name="p0669164213434"></a><a name="p0669164213434"></a>ScalarGetCountOfValue, ScalarCountLeadingZero, ScalarCast, CountBitsCntSameAsSignBit, ScalarGetSFFValue</p>
 </td>
 </tr>
-<tr id="row1966914211437"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p7669174224314"><a name="p7669174224314"></a><a name="p7669174224314"></a>Basic API &gt; Vector Computation &gt; Basic Arithmetic</p>
+<tr id="row1966914211437"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p7669174224314"><a name="p7669174224314"></a><a name="p7669174224314"></a>Basic API &gt; Vector computation &gt; Basic arithmetic</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p3669184224317"><a name="p3669184224317"></a><a name="p3669184224317"></a>Exp, Ln, Abs, Reciprocal, Sqrt, Rsqrt, Relu, VectorPadding, Add, Sub, Mul, Div, Max, Min, BilinearInterpolation, Adds, Muls, Maxs, Mins, LeakyRelu</p>
 </td>
 </tr>
-<tr id="row666974224312"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p2066924274314"><a name="p2066924274314"></a><a name="p2066924274314"></a>Basic API &gt; Vector Computation &gt; Logical Computation</p>
+<tr id="row666974224312"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p2066924274314"><a name="p2066924274314"></a><a name="p2066924274314"></a>Basic API &gt; Vector computation &gt; Logic computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1166964217431"><a name="p1166964217431"></a><a name="p1166964217431"></a>Not, And, Or</p>
 </td>
 </tr>
-<tr id="row46691542124317"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p766994224314"><a name="p766994224314"></a><a name="p766994224314"></a>Basic API &gt; Vector Computation &gt; Compound Computation</p>
+<tr id="row46691542124317"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p766994224314"><a name="p766994224314"></a><a name="p766994224314"></a>Basic API &gt; Vector computation &gt; Compound computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1559917570124"><a name="p1559917570124"></a><a name="p1559917570124"></a>Axpy, CastDequant, AddRelu, AddReluCast, AddDeqRelu, SubRelu, SubReluCast, MulAddDst, MulCast, FusedMulAdd, FusedMulAddRelu</p>
 </td>
 </tr>
-<tr id="row176691942154313"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p126691442184311"><a name="p126691442184311"></a><a name="p126691442184311"></a>Basic API &gt; Vector Computation &gt; Comparison and Selection</p>
+<tr id="row176691942154313"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p126691442184311"><a name="p126691442184311"></a><a name="p126691442184311"></a>Basic API &gt; Vector computation &gt; Comparison and selection</p>
 </td>
-<td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1670442104314"><a name="p1670442104314"></a><a name="p1670442104314"></a>Compare, Compare (Store Result Into Register), CompareScalar, GetCmpMask, SetCmpMask,</p>
+<td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1670442104314"><a name="p1670442104314"></a><a name="p1670442104314"></a>Compare, Compare (store results in registers), CompareScalar, GetCmpMask, SetCmpMask,</p>
 <p id="p367013429431"><a name="p367013429431"></a><a name="p367013429431"></a>Select, GatherMask</p>
 </td>
 </tr>
-<tr id="row36706425430"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p8670124211438"><a name="p8670124211438"></a><a name="p8670124211438"></a>Basic API &gt; Vector Computation &gt; Type Conversion</p>
+<tr id="row36706425430"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p8670124211438"><a name="p8670124211438"></a><a name="p8670124211438"></a>Basic API &gt; Vector computation &gt; Type conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p166709429433"><a name="p166709429433"></a><a name="p166709429433"></a>Cast</p>
 </td>
 </tr>
-<tr id="row267074213433"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1167094274316"><a name="p1167094274316"></a><a name="p1167094274316"></a>Basic API &gt; Vector Computation &gt; Reduction Computation</p>
+<tr id="row267074213433"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1167094274316"><a name="p1167094274316"></a><a name="p1167094274316"></a>Basic API &gt; Vector computation &gt; Reduction computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p156703427434"><a name="p156703427434"></a><a name="p156703427434"></a>WholeReduceMax, WholeReduceMin, WholeReduceSum, BlockReduceMax, BlockReduceMin, BlockReduceSum, PairReduceSum, RepeatReduceSum, GetReduceMaxMinCount</p>
 </td>
 </tr>
-<tr id="row067015420439"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p667094294319"><a name="p667094294319"></a><a name="p667094294319"></a>Basic API &gt; Vector Computation &gt; Data Conversion</p>
+<tr id="row067015420439"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p667094294319"><a name="p667094294319"></a><a name="p667094294319"></a>Basic API &gt; Vector computation &gt; Data conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p166701427437"><a name="p166701427437"></a><a name="p166701427437"></a>Transpose, TransDataTo5HD</p>
 </td>
 </tr>
-<tr id="row66709428433"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p7670842124315"><a name="p7670842124315"></a><a name="p7670842124315"></a>Basic API &gt; Vector Computation &gt; Data Fill</p>
+<tr id="row66709428433"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p7670842124315"><a name="p7670842124315"></a><a name="p7670842124315"></a>Basic API &gt; Vector computation &gt; Data filling</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1867064211432"><a name="p1867064211432"></a><a name="p1867064211432"></a>Duplicate</p>
 </td>
 </tr>
-<tr id="row11670174211438"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p767044244315"><a name="p767044244315"></a><a name="p767044244315"></a>Basic API &gt; Vector Computation &gt; Sort and Combine</p>
+<tr id="row11670174211438"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p767044244315"><a name="p767044244315"></a><a name="p767044244315"></a>Basic API &gt; Vector computation &gt; Sorting and combination</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p196701142204317"><a name="p196701142204317"></a><a name="p196701142204317"></a>ProposalConcat, ProposalExtract, RpSort16, MrgSort4, GetMrgSortResult</p>
 </td>
 </tr>
-<tr id="row86708421431"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1367054274312"><a name="p1367054274312"></a><a name="p1367054274312"></a>Basic API &gt; Vector Computation &gt; Discrete and Aggregate</p>
+<tr id="row86708421431"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1367054274312"><a name="p1367054274312"></a><a name="p1367054274312"></a>Basic API &gt; Vector computation &gt; Discrete and aggregate</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p6670442114317"><a name="p6670442114317"></a><a name="p6670442114317"></a>Gather, Scatter</p>
 </td>
 </tr>
-<tr id="row467024220436"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p206701242204318"><a name="p206701242204318"></a><a name="p206701242204318"></a>Basic API &gt; Vector Computation &gt; Mask Operation</p>
+<tr id="row467024220436"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p206701242204318"><a name="p206701242204318"></a><a name="p206701242204318"></a>Basic API &gt; Vector computation &gt; Mask operation</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1670134217439"><a name="p1670134217439"></a><a name="p1670134217439"></a>SetMaskCount, SetMaskNorm, SetVectorMask, ResetMask</p>
 </td>
 </tr>
-<tr id="row11670142144320"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1670174218434"><a name="p1670174218434"></a><a name="p1670174218434"></a>Basic API &gt; Vector Computation &gt; Quantization Setting</p>
+<tr id="row11670142144320"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1670174218434"><a name="p1670174218434"></a><a name="p1670174218434"></a>Basic API &gt; Vector computation &gt; Quantization setting</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p14670144210437"><a name="p14670144210437"></a><a name="p14670144210437"></a>SetDeqScale</p>
 </td>
 </tr>
-<tr id="row8670194214432"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p20670174219436"><a name="p20670174219436"></a><a name="p20670174219436"></a>Basic API &gt; Data Movement &gt; DataCopy</p>
+<tr id="row8670194214432"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p20670174219436"><a name="p20670174219436"></a><a name="p20670174219436"></a>Basic API &gt; Data movement &gt; DataCopy</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p1567014216432"><a name="p1567014216432"></a><a name="p1567014216432"></a>Basic data movement</p>
 </td>
 </tr>
-<tr id="row166701142174317"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p126701142174316"><a name="p126701142174316"></a><a name="p126701142174316"></a>Basic API &gt; Synchronization Control &gt; Intra-core Synchronization</p>
+<tr id="row166701142174317"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p126701142174316"><a name="p126701142174316"></a><a name="p126701142174316"></a>Basic API &gt; Synchronization control &gt; Intra-core synchronization</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p167024224318"><a name="p167024224318"></a><a name="p167024224318"></a>SetFlag/WaitFlag, PipeBarrier</p>
 </td>
 </tr>
-<tr id="row166719424430"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1067184244310"><a name="p1067184244310"></a><a name="p1067184244310"></a>Basic API &gt; Cache Control</p>
+<tr id="row166719424430"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1067184244310"><a name="p1067184244310"></a><a name="p1067184244310"></a>Basic API &gt; Cache control</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p20671042134320"><a name="p20671042134320"></a><a name="p20671042134320"></a>DataCachePreload, DataCacheCleanAndInvalid, ICachePreLoad</p>
 </td>
 </tr>
-<tr id="row12671124274312"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1867119427433"><a name="p1867119427433"></a><a name="p1867119427433"></a>Basic API &gt; System Variable Access</p>
+<tr id="row12671124274312"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p1867119427433"><a name="p1867119427433"></a><a name="p1867119427433"></a>Basic API &gt; system variable access</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p06713423434"><a name="p06713423434"></a><a name="p06713423434"></a>GetBlockNum, GetBlockIdx, GetDataBlockSizeInBytes, GetArchVersion, GetTaskRatio, InitSocState, GetProgramCounter, CheckLocalMemoryIA</p>
 </td>
 </tr>
-<tr id="row96714427439"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p106711742154319"><a name="p106711742154319"></a><a name="p106711742154319"></a>Basic API &gt; Atomic Operation</p>
+<tr id="row96714427439"><td class="cellrowborder" valign="top" width="30.28%" headers="mcps1.2.3.1.1 "><p id="p106711742154319"><a name="p106711742154319"></a><a name="p106711742154319"></a>Basic API &gt; atomic operation</p>
 </td>
 <td class="cellrowborder" valign="top" width="69.72%" headers="mcps1.2.3.1.2 "><p id="p17671042164319"><a name="p17671042164319"></a><a name="p17671042164319"></a>SetAtomicAdd, DisableDmaAtomic</p>
 </td>
@@ -521,88 +523,88 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <!-- end id1 -->
 
 <!-- npu="910b" id2 -->
-**Table 2**  APIs supported for Atlas A2 products<a name="table1842818536431"></a>
+**Table 2** APIs supported for Atlas A2 products<a name="table1842818536431"></a>
 
-<table><thead align="left"><tr id="row104742531436"><th class="cellrowborder" valign="top" width="29.9%" id="mcps1.2.4.1.1"><p id="p10474205364319"><a name="p10474205364319"></a><a name="p10474205364319"></a>API Classification</p>
+<table><thead align="left"><tr id="row104742531436"><th class="cellrowborder" valign="top" width="29.9%" id="mcps1.2.4.1.1"><p id="p10474205364319"><a name="p10474205364319"></a><a name="p10474205364319"></a>API classification</p>
 </th>
-<th class="cellrowborder" valign="top" width="44.25%" id="mcps1.2.4.1.2"><p id="p1047418533430"><a name="p1047418533430"></a><a name="p1047418533430"></a>API Name</p>
+<th class="cellrowborder" valign="top" width="44.25%" id="mcps1.2.4.1.2"><p id="p1047418533430"><a name="p1047418533430"></a><a name="p1047418533430"></a>API name</p>
 </th>
 <th class="cellrowborder" valign="top" width="25.85%" id="mcps1.2.4.1.3"><p id="p4474125374319"><a name="p4474125374319"></a><a name="p4474125374319"></a>Remarks</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row747410531434"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p12474153154311"><a name="p12474153154311"></a><a name="p12474153154311"></a>Basic API &gt; Scalar Computation</p>
+<tbody><tr id="row747410531434"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p12474153154311"><a name="p12474153154311"></a><a name="p12474153154311"></a>Basic API &gt; scalar computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p5821115016275"><a name="p5821115016275"></a><a name="p5821115016275"></a>GetBitCount, CountLeadingZero, CountBitsCntSameAsSignBit, GetSFFValue, Cast (float to half, int32_t), Cast (float to bfloat16_t), Cast (multiple types to float)</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p10474175318436"><a name="p10474175318436"></a><a name="p10474175318436"></a>-</p>
 </td>
 </tr>
-<tr id="row64759532431"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p747511535436"><a name="p747511535436"></a><a name="p747511535436"></a>Basic API &gt; Vector Computation &gt; Basic Arithmetic</p>
+<tr id="row64759532431"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p747511535436"><a name="p747511535436"></a><a name="p747511535436"></a>Basic API &gt; vector computation &gt; basic arithmetic</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p10475753174311"><a name="p10475753174311"></a><a name="p10475753174311"></a>Exp, Ln, Abs, Reciprocal, Sqrt, Rsqrt, Relu, Add, Sub, Mul, Div, Max, Min, BilinearInterpolation, Adds, Muls, Maxs, Mins, LeakyRelu</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p114751853194317"><a name="p114751853194317"></a><a name="p114751853194317"></a>-</p>
 </td>
 </tr>
-<tr id="row1647525319432"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p447513537436"><a name="p447513537436"></a><a name="p447513537436"></a>Basic API &gt; Vector Computation &gt; Logical Computation</p>
+<tr id="row1647525319432"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p447513537436"><a name="p447513537436"></a><a name="p447513537436"></a>Basic API &gt; vector computation &gt; logic computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p747525319434"><a name="p747525319434"></a><a name="p747525319434"></a>Not, And, Or, ShiftLeft, ShiftRight</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p84751853144316"><a name="p84751853144316"></a><a name="p84751853144316"></a>-</p>
 </td>
 </tr>
-<tr id="row1247575318435"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p164751053124316"><a name="p164751053124316"></a><a name="p164751053124316"></a>Basic API &gt; Vector Computation &gt; Compound Computation</p>
+<tr id="row1247575318435"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p164751053124316"><a name="p164751053124316"></a><a name="p164751053124316"></a>Basic API &gt; vector computation &gt; compound computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p1169817233416"><a name="p1169817233416"></a><a name="p1169817233416"></a>Axpy, CastDequant, AddRelu, AddReluCast, SubRelu, SubReluCast, MulAddDst, MulCast, FusedMulAdd, FusedMulAddRelu</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p5475153164312"><a name="p5475153164312"></a><a name="p5475153164312"></a>-</p>
 </td>
 </tr>
-<tr id="row13475185394314"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p20475105310432"><a name="p20475105310432"></a><a name="p20475105310432"></a>Basic API &gt; Vector Computation &gt; Comparison and Selection</p>
+<tr id="row13475185394314"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p20475105310432"><a name="p20475105310432"></a><a name="p20475105310432"></a>Basic API &gt; vector computation &gt; comparison and selection</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p16475553114318"><a name="p16475553114318"></a><a name="p16475553114318"></a>Compare, Compare (result stored in register), Compares, GetCmpMask, SetCmpMask, GatherMask</p>
+<td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p16475553114318"><a name="p16475553114318"></a><a name="p16475553114318"></a>Compare, Compare (store results in registers), Compares, GetCmpMask, SetCmpMask, GatherMask</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p6475653204318"><a name="p6475653204318"></a><a name="p6475653204318"></a>-</p>
 </td>
 </tr>
-<tr id="row18475195364317"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p4475853204310"><a name="p4475853204310"></a><a name="p4475853204310"></a>Basic API &gt; Vector Computation &gt; Type Conversion</p>
+<tr id="row18475195364317"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p4475853204310"><a name="p4475853204310"></a><a name="p4475853204310"></a>Basic API &gt; vector computation &gt; type conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p18475253154318"><a name="p18475253154318"></a><a name="p18475253154318"></a>Cast</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p847515384318"><a name="p847515384318"></a><a name="p847515384318"></a>-</p>
 </td>
 </tr>
-<tr id="row1047545324316"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p14475165364311"><a name="p14475165364311"></a><a name="p14475165364311"></a>Basic API &gt; Vector Computation &gt; Reduction Computation</p>
+<tr id="row1047545324316"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p14475165364311"><a name="p14475165364311"></a><a name="p14475165364311"></a>Basic API &gt; vector computation &gt; reduction computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p847595312435"><a name="p847595312435"></a><a name="p847595312435"></a>WholeReduceMax, WholeReduceMin, WholeReduceSum, BlockReduceMax, BlockReduceMin, BlockReduceSum, PairReduceSum, RepeatReduceSum, GetReduceRepeatSumSpr, GetReduceRepeatMaxMinSpr</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p18475115318430"><a name="p18475115318430"></a><a name="p18475115318430"></a>-</p>
 </td>
 </tr>
-<tr id="row947565318439"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p54759533439"><a name="p54759533439"></a><a name="p54759533439"></a>Basic API &gt; Vector Computation &gt; Data Conversion</p>
+<tr id="row947565318439"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p54759533439"><a name="p54759533439"></a><a name="p54759533439"></a>Basic API &gt; vector computation &gt; data conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p3475553184310"><a name="p3475553184310"></a><a name="p3475553184310"></a>Transpose, TransDataTo5HD</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p147451518192713"><a name="p147451518192713"></a><a name="p147451518192713"></a>TransDataTo5HD (the scenario where the dst and src types are uint64_t LocalTensor is not supported)</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p147451518192713"><a name="p147451518192713"></a><a name="p147451518192713"></a>TransDataTo5HD (scenario where dst and src of type uint64_t LocalTensor are not supported)</p>
 <p id="p2047518539434"><a name="p2047518539434"></a><a name="p2047518539434"></a></p>
 </td>
 </tr>
-<tr id="row847545310433"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p1347555344319"><a name="p1347555344319"></a><a name="p1347555344319"></a>Basic API &gt; Vector Computation &gt; Data Fill</p>
+<tr id="row847545310433"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p1347555344319"><a name="p1347555344319"></a><a name="p1347555344319"></a>Basic API &gt; vector computation &gt; data filling</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p2475135318433"><a name="p2475135318433"></a><a name="p2475135318433"></a>Duplicate, Brcb</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1647535364315"><a name="p1647535364315"></a><a name="p1647535364315"></a>-</p>
 </td>
 </tr>
-<tr id="row7475175384319"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p1147575304315"><a name="p1147575304315"></a><a name="p1147575304315"></a>Basic API &gt; Vector Computation &gt; Sort and Combine</p>
+<tr id="row7475175384319"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p1147575304315"><a name="p1147575304315"></a><a name="p1147575304315"></a>Basic API &gt; vector computation &gt; sorting and combination</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p747595317433"><a name="p747595317433"></a><a name="p747595317433"></a>Sort32, MrgSort, GetMrgSortResult</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1547545312433"><a name="p1547545312433"></a><a name="p1547545312433"></a>-</p>
 </td>
 </tr>
-<tr id="row104754537434"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p11475105315431"><a name="p11475105315431"></a><a name="p11475105315431"></a>Basic API &gt; Vector Computation &gt; Discrete and Aggregate</p>
+<tr id="row104754537434"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p11475105315431"><a name="p11475105315431"></a><a name="p11475105315431"></a>Basic API &gt; vector computation &gt; discrete and aggregate</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p1147612530434"><a name="p1147612530434"></a><a name="p1147612530434"></a>Gather, Gatherb</p>
 </td>
@@ -616,7 +618,7 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1047610535435"><a name="p1047610535435"></a><a name="p1047610535435"></a>-</p>
 </td>
 </tr>
-<tr id="row1147614531435"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p4476185324312"><a name="p4476185324312"></a><a name="p4476185324312"></a>Basic API &gt; Vector Computation &gt; Quantization Setting</p>
+<tr id="row1147614531435"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p4476185324312"><a name="p4476185324312"></a><a name="p4476185324312"></a>Basic API &gt; Vector Computation &gt; Quantize Settings</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p247625310439"><a name="p247625310439"></a><a name="p247625310439"></a>SetDeqScale</p>
 </td>
@@ -625,36 +627,36 @@ On the basis of improving performance and fully leveraging computing power, fuse
 </tr>
 <tr id="row447613539435"><td class="cellrowborder" rowspan="4" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p1947685374310"><a name="p1947685374310"></a><a name="p1947685374310"></a>Basic API &gt; Data Movement &gt; DataCopy</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p34761253144318"><a name="p34761253144318"></a><a name="p34761253144318"></a>Basic Data Movement</p>
+<td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p34761253144318"><a name="p34761253144318"></a><a name="p34761253144318"></a>Basic data movement</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p19476205324319"><a name="p19476205324319"></a><a name="p19476205324319"></a>Data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
-</td>
-</tr>
-<tr id="row154764536438"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p16476353104318"><a name="p16476353104318"></a><a name="p16476353104318"></a>Enhanced Data Movement</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p9476165310436"><a name="p9476165310436"></a><a name="p9476165310436"></a>Data movement over the UB (VECIN/VECCALC/VECOUT) -> L1 Buffer (TSCM) path is not supported.</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p19476205324319"><a name="p19476205324319"></a><a name="p19476205324319"></a>Data movement on the UB (VECIN/VECCALC/VECOUT)-&gt;L1 Buffer (TSCM) path is not supported.</p>
 </td>
 </tr>
-<tr id="row2476185317437"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p4476253144320"><a name="p4476253144320"></a><a name="p4476253144320"></a>Sliced Data Movement</p>
+<tr id="row154764536438"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p16476353104318"><a name="p16476353104318"></a><a name="p16476353104318"></a>Enhanced data movement</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p9476165310436"><a name="p9476165310436"></a><a name="p9476165310436"></a>Data movement on the UB (VECIN/VECCALC/VECOUT)-&gt;L1 Buffer (TSCM) path is not supported.</p>
+</td>
+</tr>
+<tr id="row2476185317437"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p4476253144320"><a name="p4476253144320"></a><a name="p4476253144320"></a>Slice data movement</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1447635324319"><a name="p1447635324319"></a><a name="p1447635324319"></a>-</p>
 </td>
 </tr>
-<tr id="row1847610536433"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p11975173673218"><a name="p11975173673218"></a><a name="p11975173673218"></a>ND2NZ Conversion Data Movement</p>
-<p id="p5975136163216"><a name="p5975136163216"></a><a name="p5975136163216"></a>NZ2ND Conversion Data Movement</p>
-<p id="p1397583616325"><a name="p1397583616325"></a><a name="p1397583616325"></a>Quantized Activation Data Movement</p>
+<tr id="row1847610536433"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p11975173673218"><a name="p11975173673218"></a><a name="p11975173673218"></a>Real-time conversion ND2NZ movement</p>
+<p id="p5975136163216"><a name="p5975136163216"></a><a name="p5975136163216"></a>Real-time conversion NZ2ND movement</p>
+<p id="p1397583616325"><a name="p1397583616325"></a><a name="p1397583616325"></a>Real-time quantize activation movement</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1047612538437"><a name="p1047612538437"></a><a name="p1047612538437"></a>ND2NZ conversion data movement does not support data movement over the UB (VECIN/VECCALC/VECOUT) -> L1 Buffer (TSCM) path.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1047612538437"><a name="p1047612538437"></a><a name="p1047612538437"></a>Real-time conversion ND2NZ movement does not support data movement on the UB (VECIN/VECCALC/VECOUT)-&gt;L1 Buffer (TSCM) path.</p>
 </td>
 </tr>
-<tr id="row747635344315"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p547665354313"><a name="p547665354313"></a><a name="p547665354313"></a>Basic API > Data Movement</p>
+<tr id="row747635344315"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p547665354313"><a name="p547665354313"></a><a name="p547665354313"></a>Basic API &gt; Data Movement</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p4476135364311"><a name="p4476135364311"></a><a name="p4476135364311"></a>Copy, DataCopyPad, SetPadValue</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p8476165374314"><a name="p8476165374314"></a><a name="p8476165374314"></a>DataCopyPad does not support data movement over the UB (VECIN/VECCALC/VECOUT) -> L1 Buffer (TSCM) path.</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p8476165374314"><a name="p8476165374314"></a><a name="p8476165374314"></a>DataCopyPad does not support data movement on the UB (VECIN/VECCALC/VECOUT)-&gt;L1 Buffer (TSCM) path.</p>
 </td>
 </tr>
-<tr id="row114761053204315"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p2047615394311"><a name="p2047615394311"></a><a name="p2047615394311"></a>Basic API > Synchronization Control > Intra-core Synchronization</p>
+<tr id="row114761053204315"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p2047615394311"><a name="p2047615394311"></a><a name="p2047615394311"></a>Basic API &gt; Synchronization Control &gt; Intra-core Synchronization</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p14476853154310"><a name="p14476853154310"></a><a name="p14476853154310"></a>SetFlag/WaitFlag, PipeBarrier, DataSyncBarrier</p>
 </td>
@@ -690,7 +692,7 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p10476153144316"><a name="p10476153144316"></a><a name="p10476153144316"></a>-</p>
 </td>
 </tr>
-<tr id="row7476053114311"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p747710531433"><a name="p747710531433"></a><a name="p747710531433"></a>Basic API &gt; cube computation</p>
+<tr id="row7476053114311"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p747710531433"><a name="p747710531433"></a><a name="p747710531433"></a>Basic API &gt; Cube Computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p847713536432"><a name="p847713536432"></a><a name="p847713536432"></a>Mmad, MmadWithSparse, SetHF32Mode, SetHF32TransMode, SetMMLayoutTransform, SetFixPipeConfig, SetFixpipeNz2ndFlag, SetFixpipePreQuantFlag, InitConstValue, LoadData, LoadDataWithTranspose, SetAippFunctions, LoadImageToLocal, LoadDataWithSparse, SetFmatrix, SetLoadDataBoundary, SetLoadDataRepeat, SetLoadDataPaddingValue, Fixpipe</p>
 </td>
@@ -704,14 +706,14 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p547711539430"><a name="p547711539430"></a><a name="p547711539430"></a>-</p>
 </td>
 </tr>
-<tr id="row647718531435"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p9477145317433"><a name="p9477145317433"></a><a name="p9477145317433"></a>Utils API &gt; C++ Standard Library &gt; Container Functions</p>
+<tr id="row647718531435"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p9477145317433"><a name="p9477145317433"></a><a name="p9477145317433"></a>Utils API &gt; C++ Standard Library &gt; Container Function</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p12477105344313"><a name="p12477105344313"></a><a name="p12477105344313"></a>tuple, get, make_tuple</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p144771253194313"><a name="p144771253194313"></a><a name="p144771253194313"></a>-</p>
 </td>
 </tr>
-<tr id="row7477145344310"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p114771553194319"><a name="p114771553194319"></a><a name="p114771553194319"></a>Utils API &gt; C++ Standard Library &gt; Type Traits</p>
+<tr id="row7477145344310"><td class="cellrowborder" valign="top" width="29.9%" headers="mcps1.2.4.1.1 "><p id="p114771553194319"><a name="p114771553194319"></a><a name="p114771553194319"></a>Utils API &gt; C++ standard library &gt; type traits</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.25%" headers="mcps1.2.4.1.2 "><p id="p9477135312433"><a name="p9477135312433"></a><a name="p9477135312433"></a>is_convertible, is_base_of, is_same, enable_if, conditional</p>
 </td>
@@ -723,160 +725,160 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <!-- end id2 -->
 
 <!-- npu="A3" id3 -->
-**Table 3** APIs supported for Atlas A3 products<a name="table167051848128"></a>
+**Table 3**  APIs supported for Atlas A3 products<a name="table167051848128"></a>
 
-<table><thead align="left"><tr id="row07054481922"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p135155581014"><a name="p135155581014"></a><a name="p135155581014"></a>API Classification</p>
+<table><thead align="left"><tr id="row07054481922"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p135155581014"><a name="p135155581014"></a><a name="p135155581014"></a>API classification</p>
 </th>
-<th class="cellrowborder" valign="top" width="44.519999999999996%" id="mcps1.2.4.1.2"><p id="p12351955181013"><a name="p12351955181013"></a><a name="p12351955181013"></a>API Name</p>
+<th class="cellrowborder" valign="top" width="44.519999999999996%" id="mcps1.2.4.1.2"><p id="p12351955181013"><a name="p12351955181013"></a><a name="p12351955181013"></a>API name</p>
 </th>
 <th class="cellrowborder" valign="top" width="25.85%" id="mcps1.2.4.1.3"><p id="p635165571012"><a name="p635165571012"></a><a name="p635165571012"></a>Remarks</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row1870594819210"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1035755151018"><a name="p1035755151018"></a><a name="p1035755151018"></a>Basic API &gt; Scalar Computation</p>
+<tbody><tr id="row1870594819210"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1035755151018"><a name="p1035755151018"></a><a name="p1035755151018"></a>Basic API &gt; scalar computation</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p193515557101"><a name="p193515557101"></a><a name="p193515557101"></a>GetBitCount, CountLeadingZero, CountBitsCntSameAsSignBit, GetSFFValue, Cast (float to half, int32_t), Cast (float to bfloat16_t), Cast (multi-type to float)</p>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p193515557101"><a name="p193515557101"></a><a name="p193515557101"></a>GetBitCount, CountLeadingZero, CountBitsCntSameAsSignBit, GetSFFValue, Cast (float to half, int32_t), Cast (float to bfloat16_t), Cast (multiple types to float)</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p2351455171020"><a name="p2351455171020"></a><a name="p2351455171020"></a>-</p>
 </td>
 </tr>
-<tr id="row1470617481025"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p18361755191019"><a name="p18361755191019"></a><a name="p18361755191019"></a>Basic API &gt; Vector Computation &gt; Basic Arithmetic</p>
+<tr id="row1470617481025"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p18361755191019"><a name="p18361755191019"></a><a name="p18361755191019"></a>Basic API &gt; vector computation &gt; basic arithmetic</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p173685515109"><a name="p173685515109"></a><a name="p173685515109"></a>Exp, Ln, Abs, Reciprocal, Sqrt, Rsqrt, Relu, Add, Sub, Mul, Div, Max, Min, BilinearInterpolation, Adds, Muls, Maxs, Mins, LeakyRelu</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p93614551107"><a name="p93614551107"></a><a name="p93614551107"></a>-</p>
 </td>
 </tr>
-<tr id="row18706148928"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p12361655191017"><a name="p12361655191017"></a><a name="p12361655191017"></a>Basic API &gt; Vector Computation &gt; Logical Computation</p>
+<tr id="row18706148928"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p12361655191017"><a name="p12361655191017"></a><a name="p12361655191017"></a>Basic API &gt; vector computation &gt; logic computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p10362055181013"><a name="p10362055181013"></a><a name="p10362055181013"></a>Not, And, Or, ShiftLeft, ShiftRight</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p23615581013"><a name="p23615581013"></a><a name="p23615581013"></a>-</p>
 </td>
 </tr>
-<tr id="row137061481120"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p53695511016"><a name="p53695511016"></a><a name="p53695511016"></a>Basic API &gt; Vector Computation &gt; Compound Computation</p>
+<tr id="row137061481120"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p53695511016"><a name="p53695511016"></a><a name="p53695511016"></a>Basic API &gt; vector computation &gt; compound computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p6361255131014"><a name="p6361255131014"></a><a name="p6361255131014"></a>Axpy, CastDequant, AddRelu, AddReluCast, SubRelu, SubReluCast, MulAddDst, MulCast, FusedMulAdd, FusedMulAddRelu</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p153610555105"><a name="p153610555105"></a><a name="p153610555105"></a>-</p>
 </td>
 </tr>
-<tr id="row070674812215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p153615521020"><a name="p153615521020"></a><a name="p153615521020"></a>Basic API &gt; Vector Computation &gt; Comparison and Selection</p>
+<tr id="row070674812215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p153615521020"><a name="p153615521020"></a><a name="p153615521020"></a>Basic API &gt; vector computation &gt; comparison and selection</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p236125551015"><a name="p236125551015"></a><a name="p236125551015"></a>Compare, Compare (Store Result Into Register), Compares, GetCmpMask, SetCmpMask, GatherMask</p>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p236125551015"><a name="p236125551015"></a><a name="p236125551015"></a>Compare, Compare (store results in registers), Compares, GetCmpMask, SetCmpMask, GatherMask</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p936555181012"><a name="p936555181012"></a><a name="p936555181012"></a>-</p>
 </td>
 </tr>
-<tr id="row137068483216"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1436955161018"><a name="p1436955161018"></a><a name="p1436955161018"></a>Basic API &gt; Vector Computation &gt; Type Conversion</p>
+<tr id="row137068483216"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1436955161018"><a name="p1436955161018"></a><a name="p1436955161018"></a>Basic API &gt; vector computation &gt; type conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1536115511017"><a name="p1536115511017"></a><a name="p1536115511017"></a>Cast</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p5365550108"><a name="p5365550108"></a><a name="p5365550108"></a>-</p>
 </td>
 </tr>
-<tr id="row1570618486213"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p33635571010"><a name="p33635571010"></a><a name="p33635571010"></a>Basic API &gt; Vector Computation &gt; Reduction Computation</p>
+<tr id="row1570618486213"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p33635571010"><a name="p33635571010"></a><a name="p33635571010"></a>Basic API &gt; vector computation &gt; reduction computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p103612558107"><a name="p103612558107"></a><a name="p103612558107"></a>WholeReduceMax, WholeReduceMin, WholeReduceSum, BlockReduceMax, BlockReduceMin, BlockReduceSum, PairReduceSum, RepeatReduceSum, GetReduceRepeatSumSpr, GetReduceRepeatMaxMinSpr</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1736195513103"><a name="p1736195513103"></a><a name="p1736195513103"></a>-</p>
 </td>
 </tr>
-<tr id="row13706104817211"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1736135519109"><a name="p1736135519109"></a><a name="p1736135519109"></a>Basic API &gt; Vector Computation &gt; Data Conversion</p>
+<tr id="row13706104817211"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1736135519109"><a name="p1736135519109"></a><a name="p1736135519109"></a>Basic API &gt; vector computation &gt; data conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p9369554103"><a name="p9369554103"></a><a name="p9369554103"></a>Transpose, TransDataTo5HD</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p143612554106"><a name="p143612554106"></a><a name="p143612554106"></a>TransDataTo5HD (scenarios where dst and src are LocalTensor of type uint64_t are not supported)</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p143612554106"><a name="p143612554106"></a><a name="p143612554106"></a>TransDataTo5HD (the scenario where dst and src are uint64_t LocalTensor is not supported)</p>
 </td>
 </tr>
-<tr id="row670711481724"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p12368557106"><a name="p12368557106"></a><a name="p12368557106"></a>Basic API &gt; Vector Computation &gt; Data Fill</p>
+<tr id="row670711481724"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p12368557106"><a name="p12368557106"></a><a name="p12368557106"></a>Basic API &gt; vector computation &gt; data filling</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p136185551010"><a name="p136185551010"></a><a name="p136185551010"></a>Duplicate, Brcb</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p4372055191014"><a name="p4372055191014"></a><a name="p4372055191014"></a>-</p>
 </td>
 </tr>
-<tr id="row137071648520"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p13379558109"><a name="p13379558109"></a><a name="p13379558109"></a>Basic API &gt; Vector Computation &gt; Sort and Combine</p>
+<tr id="row137071648520"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p13379558109"><a name="p13379558109"></a><a name="p13379558109"></a>Basic API &gt; vector computation &gt; sorting and combination</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p133716557102"><a name="p133716557102"></a><a name="p133716557102"></a>Sort32, MrgSort, GetMrgSortResult</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p93717559104"><a name="p93717559104"></a><a name="p93717559104"></a>-</p>
 </td>
 </tr>
-<tr id="row14707648226"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1537155514103"><a name="p1537155514103"></a><a name="p1537155514103"></a>Basic API &gt; Vector Computation &gt; Discrete and Aggregate</p>
+<tr id="row14707648226"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1537155514103"><a name="p1537155514103"></a><a name="p1537155514103"></a>Basic API &gt; vector computation &gt; discrete and aggregate</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p103765551014"><a name="p103765551014"></a><a name="p103765551014"></a>Gather, Gatherb</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p113725561014"><a name="p113725561014"></a><a name="p113725561014"></a>-</p>
 </td>
 </tr>
-<tr id="row157073482219"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p13795571019"><a name="p13795571019"></a><a name="p13795571019"></a>Basic API &gt; Vector Computation &gt; Mask Operation</p>
+<tr id="row157073482219"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p13795571019"><a name="p13795571019"></a><a name="p13795571019"></a>Basic API &gt; vector computation &gt; mask operation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p53785515103"><a name="p53785515103"></a><a name="p53785515103"></a>SetMaskCount, SetMaskNorm, SetVectorMask, ResetMask</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1537105541013"><a name="p1537105541013"></a><a name="p1537105541013"></a>-</p>
 </td>
 </tr>
-<tr id="row1170719484217"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p737125571012"><a name="p737125571012"></a><a name="p737125571012"></a>Basic API &gt; Vector Computation &gt; Quantization Setting</p>
+<tr id="row1170719484217"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p737125571012"><a name="p737125571012"></a><a name="p737125571012"></a>Basic API &gt; vector computation &gt; quantization settings</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p3371755121016"><a name="p3371755121016"></a><a name="p3371755121016"></a>SetDeqScale</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p73765516101"><a name="p73765516101"></a><a name="p73765516101"></a>-</p>
 </td>
 </tr>
-<tr id="row157073481627"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p123775516109"><a name="p123775516109"></a><a name="p123775516109"></a>Basic API &gt; Data Movement &gt; DataCopy</p>
+<tr id="row157073481627"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p123775516109"><a name="p123775516109"></a><a name="p123775516109"></a>Basic API &gt; data movement &gt; DataCopy</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p183725521010"><a name="p183725521010"></a><a name="p183725521010"></a>Basic Data Movement</p>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p183725521010"><a name="p183725521010"></a><a name="p183725521010"></a>basic data movement</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p337175521010"><a name="p337175521010"></a><a name="p337175521010"></a>Data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
-</td>
-</tr>
-<tr id="row7708104819220"><td class="cellrowborder" rowspan="4" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p5381155151015"><a name="p5381155151015"></a><a name="p5381155151015"></a>Basic API &gt; Data Movement</p>
-</td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p137125510109"><a name="p137125510109"></a><a name="p137125510109"></a>Enhanced Data Movement</p>
-</td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p19371551101"><a name="p19371551101"></a><a name="p19371551101"></a>Data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p337175521010"><a name="p337175521010"></a><a name="p337175521010"></a>Data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
 </td>
 </tr>
-<tr id="row7708948725"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p637175591011"><a name="p637175591011"></a><a name="p637175591011"></a>Slice Data Movement</p>
+<tr id="row7708104819220"><td class="cellrowborder" rowspan="4" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p5381155151015"><a name="p5381155151015"></a><a name="p5381155151015"></a>Basic API &gt; data movement</p>
+</td>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p137125510109"><a name="p137125510109"></a><a name="p137125510109"></a>enhanced data movement</p>
+</td>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p19371551101"><a name="p19371551101"></a><a name="p19371551101"></a>Data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
+</td>
+</tr>
+<tr id="row7708948725"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p637175591011"><a name="p637175591011"></a><a name="p637175591011"></a>slice data movement</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1637355101013"><a name="p1637355101013"></a><a name="p1637355101013"></a>-</p>
 </td>
 </tr>
-<tr id="row57081487219"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p437185512102"><a name="p437185512102"></a><a name="p437185512102"></a>ND2NZ Conversion Data Movement</p>
-<p id="p9371855171017"><a name="p9371855171017"></a><a name="p9371855171017"></a>NZ2ND Conversion Data Movement</p>
-<p id="p13381755131011"><a name="p13381755131011"></a><a name="p13381755131011"></a>Quantization Activation Data Movement</p>
+<tr id="row57081487219"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p437185512102"><a name="p437185512102"></a><a name="p437185512102"></a>real-time conversion ND2NZ movement</p>
+<p id="p9371855171017"><a name="p9371855171017"></a><a name="p9371855171017"></a>real-time conversion NZ2ND movement</p>
+<p id="p13381755131011"><a name="p13381755131011"></a><a name="p13381755131011"></a>real-time quantize activation movement</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p938195512100"><a name="p938195512100"></a><a name="p938195512100"></a>ND2NZ conversion data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p938195512100"><a name="p938195512100"></a><a name="p938195512100"></a>Real-time conversion ND2NZ movement does not support data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path.</p>
 </td>
 </tr>
 <tr id="row370817486213"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p103895521010"><a name="p103895521010"></a><a name="p103895521010"></a>Copy, DataCopyPad, SetPadValue</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1338185515107"><a name="p1338185515107"></a><a name="p1338185515107"></a>DataCopyPad does not support data movement on the UB (VECIN/VECCALC/VECOUT)-&gt;L1 Buffer (TSCM) path.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1338185515107"><a name="p1338185515107"></a><a name="p1338185515107"></a>DataCopyPad does not support data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path.</p>
 </td>
 </tr>
-<tr id="row177081648422"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p113885518108"><a name="p113885518108"></a><a name="p113885518108"></a>Basic API &gt; Synchronization Control &gt; Intra-core Synchronization</p>
+<tr id="row177081648422"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p113885518108"><a name="p113885518108"></a><a name="p113885518108"></a>Basic API &gt; synchronization control &gt; intra-core synchronization</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1538855191014"><a name="p1538855191014"></a><a name="p1538855191014"></a>SetFlag/WaitFlag, PipeBarrier, DataSyncBarrier</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p838255191017"><a name="p838255191017"></a><a name="p838255191017"></a>-</p>
 </td>
 </tr>
-<tr id="row37087481225"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p143815519101"><a name="p143815519101"></a><a name="p143815519101"></a>Basic API &gt; Synchronization Control &gt; Inter-core Synchronization</p>
+<tr id="row37087481225"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p143815519101"><a name="p143815519101"></a><a name="p143815519101"></a>basic API &gt; synchronization control &gt; inter-core synchronization</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p53885510109"><a name="p53885510109"></a><a name="p53885510109"></a>CrossCoreSetFlag, CrossCoreWaitFlag</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p83825511014"><a name="p83825511014"></a><a name="p83825511014"></a>-</p>
 </td>
 </tr>
-<tr id="row1070894819215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p12388559109"><a name="p12388559109"></a><a name="p12388559109"></a>Basic API &gt; Cache Control</p>
+<tr id="row1070894819215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p12388559109"><a name="p12388559109"></a><a name="p12388559109"></a>basic API &gt; cache control</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p103865521014"><a name="p103865521014"></a><a name="p103865521014"></a>DataCachePreload, DataCacheCleanAndInvalid, ICachePreLoad, GetICachePreloadStatus</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p10383551101"><a name="p10383551101"></a><a name="p10383551101"></a>-</p>
 </td>
 </tr>
-<tr id="row87081348428"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p338155141011"><a name="p338155141011"></a><a name="p338155141011"></a>Basic API &gt; System Variable Access</p>
+<tr id="row87081348428"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p338155141011"><a name="p338155141011"></a><a name="p338155141011"></a>basic API &gt; system variable access</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p938955181019"><a name="p938955181019"></a><a name="p938955181019"></a>GetBlockNum, GetBlockIdx, GetDataBlockSizeInBytes, GetArchVersion, GetTaskRatio, InitSocState, GetProgramCounter, GetSubBlockNum, GetSubBlockIdx, GetSystemCycle,</p>
 <p id="p63865551011"><a name="p63865551011"></a><a name="p63865551011"></a>CheckLocalMemoryIA</p>
@@ -884,49 +886,49 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p143815557104"><a name="p143815557104"></a><a name="p143815557104"></a>-</p>
 </td>
 </tr>
-<tr id="row1170934815213"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p938105531011"><a name="p938105531011"></a><a name="p938105531011"></a>Basic API &gt; Atomic Operation</p>
+<tr id="row1170934815213"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p938105531011"><a name="p938105531011"></a><a name="p938105531011"></a>basic API &gt; atomic operation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1738145591014"><a name="p1738145591014"></a><a name="p1738145591014"></a>SetAtomicAdd, SetAtomicType, DisableDmaAtomic, SetAtomicMax, SetAtomicMin, SetStoreAtomicConfig, GetStoreAtomicConfig</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p5388559106"><a name="p5388559106"></a><a name="p5388559106"></a>-</p>
 </td>
 </tr>
-<tr id="row67096482218"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p93875511014"><a name="p93875511014"></a><a name="p93875511014"></a>Basic API &gt; cube computation</p>
+<tr id="row67096482218"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p93875511014"><a name="p93875511014"></a><a name="p93875511014"></a>basic API &gt; cube computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p53919552100"><a name="p53919552100"></a><a name="p53919552100"></a>Mmad, MmadWithSparse, SetHF32Mode, SetHF32TransMode, SetMMLayoutTransform, SetFixPipeConfig, SetFixpipeNz2ndFlag, SetFixpipePreQuantFlag, InitConstValue, LoadData, LoadDataWithTranspose, SetAippFunctions, LoadImageToLocal, LoadDataWithSparse, SetFmatrix, SetLoadDataBoundary, SetLoadDataRepeat, SetLoadDataPaddingValue, Fixpipe</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p153985521019"><a name="p153985521019"></a><a name="p153985521019"></a>-</p>
 </td>
 </tr>
-<tr id="row9709184811214"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p9391855101018"><a name="p9391855101018"></a><a name="p9391855101018"></a>Utils API &gt; C++ Standard Library &gt; Algorithm</p>
+<tr id="row9709184811214"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p9391855101018"><a name="p9391855101018"></a><a name="p9391855101018"></a>Utils API &gt; C++ standard library &gt; algorithm</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p163955551011"><a name="p163955551011"></a><a name="p163955551011"></a>max, min, index_sequence</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p53965581013"><a name="p53965581013"></a><a name="p53965581013"></a>-</p>
 </td>
 </tr>
-<tr id="row167094482220"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p14394556105"><a name="p14394556105"></a><a name="p14394556105"></a>Utils API &gt; C++ Standard Library &gt; Container Functions</p>
+<tr id="row167094482220"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p14394556105"><a name="p14394556105"></a><a name="p14394556105"></a>Utils API &gt; C++ standard library &gt; container function</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p113912552108"><a name="p113912552108"></a><a name="p113912552108"></a>tuple, get, make_tuple</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p13917555103"><a name="p13917555103"></a><a name="p13917555103"></a>-</p>
 </td>
 </tr>
-<tr id="row97091948726"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139855171017"><a name="p139855171017"></a><a name="p139855171017"></a>Utils API &gt; C++ Standard Library &gt; Type Traits</p>
+<tr id="row97091948726"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139855171017"><a name="p139855171017"></a><a name="p139855171017"></a>Utils API &gt; C++ standard library &gt; type traits</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p739155111015"><a name="p739155111015"></a><a name="p739155111015"></a>is_convertible, is_base_of, is_same, enable_if, conditional</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p73935581010"><a name="p73935581010"></a><a name="p73935581010"></a>-</p>
 </td>
 </tr>
-<tr id="row137091485215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p914812282549"><a name="p914812282549"></a><a name="p914812282549"></a>advanced API &gt; C++ Standard Library &gt; Type Traits</p>
+<tr id="row137091485215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p914812282549"><a name="p914812282549"></a><a name="p914812282549"></a>advanced API &gt; C++ standard library &gt; type traits</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1414882810547"><a name="p1414882810547"></a><a name="p1414882810547"></a>is_convertible, is_base_of, is_same, enable_if, conditional</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1514822875412"><a name="p1514822875412"></a><a name="p1514822875412"></a>-</p>
 </td>
 </tr>
-<tr id="row070934810215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1642119533450"><a name="p1642119533450"></a><a name="p1642119533450"></a>advanced API &gt; Template Library Functions &gt; type_traits</p>
+<tr id="row070934810215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1642119533450"><a name="p1642119533450"></a><a name="p1642119533450"></a>advanced API &gt; template library function &gt; type_traits</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p042105320459"><a name="p042105320459"></a><a name="p042105320459"></a>is_convertible, is_base_of, is_same, enable_if, conditional</p>
 </td>
@@ -938,182 +940,182 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <!-- end id3 -->
 
 <!-- npu="950" id4 -->
-**Table 4**  APIs supported for Ascend 950PR&950DT products<a name="table1798673512413"></a>
+**Table 4** APIs supported for Ascend 950PR&950DT products<a name="table1798673512413"></a>
 
-<table><thead align="left"><tr id="row109864353413"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p1098613524117"><a name="p1098613524117"></a><a name="p1098613524117"></a>API Classification</p>
+<table><thead align="left"><tr id="row109864353413"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p1098613524117"><a name="p1098613524117"></a><a name="p1098613524117"></a>API classification</p>
 </th>
-<th class="cellrowborder" valign="top" width="44.519999999999996%" id="mcps1.2.4.1.2"><p id="p29871535174117"><a name="p29871535174117"></a><a name="p29871535174117"></a>API Name</p>
+<th class="cellrowborder" valign="top" width="44.519999999999996%" id="mcps1.2.4.1.2"><p id="p29871535174117"><a name="p29871535174117"></a><a name="p29871535174117"></a>API name</p>
 </th>
 <th class="cellrowborder" valign="top" width="25.85%" id="mcps1.2.4.1.3"><p id="p9987835154115"><a name="p9987835154115"></a><a name="p9987835154115"></a>Remarks</p>
 </th>
 </tr>
 </thead>
-<tbody><tr id="row1298763513418"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p15987173524114"><a name="p15987173524114"></a><a name="p15987173524114"></a>Basic API &gt; Scalar Computation</p>
+<tbody><tr id="row1298763513418"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p15987173524114"><a name="p15987173524114"></a><a name="p15987173524114"></a>basic API &gt; scalar computation</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p12167195363614"><a name="p12167195363614"></a><a name="p12167195363614"></a>GetBitCount, CountLeadingZero, CountBitsCntSameAsSignBit, GetSFFValue, Cast (float to half, int32_t), Cast (float to bfloat16_t), Cast (multiple types to float), Nop, GetUintDivMagicAndShift, WriteGmBypassDCache, ReadGmBypassDCache</p>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p12167195363614"><a name="p12167195363614"></a><a name="p12167195363614"></a>GetBitCount, CountLeadingZero, CountBitsCntSameAsSignBit, GetSFFValue, Cast (float to half, int32_t), Cast (float to bfloat16_t), Cast (multiple types to float), Nop, WriteGmBypassDCache, ReadGmBypassDCache</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p298711352411"><a name="p298711352411"></a><a name="p298711352411"></a>-</p>
 </td>
 </tr>
-<tr id="row1098743584116"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p69871035114113"><a name="p69871035114113"></a><a name="p69871035114113"></a>Basic API &gt; Vector Computation &gt; Basic Arithmetic</p>
+<tr id="row1098743584116"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p69871035114113"><a name="p69871035114113"></a><a name="p69871035114113"></a>basic API &gt; vector computation &gt; basic arithmetic</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1068419974813"><a name="p1068419974813"></a><a name="p1068419974813"></a>Exp, Ln, Abs, Reciprocal, Sqrt, Rsqrt, Relu, Neg, Add, Sub, Mul, Div, Max, Min, BilinearInterpolation, Prelu, Mull, Adds, Adds (flexible scalar position), Muls, Muls (flexible scalar position), Maxs, Maxs (flexible scalar position), Mins, Mins (flexible scalar position), Subs, Divs, LeakyRelu</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p798711356416"><a name="p798711356416"></a><a name="p798711356416"></a>-</p>
 </td>
 </tr>
-<tr id="row45561731104215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p35561731164210"><a name="p35561731164210"></a><a name="p35561731164210"></a>Basic API &gt; Vector Computation &gt; Logical Computation</p>
+<tr id="row45561731104215"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p35561731164210"><a name="p35561731164210"></a><a name="p35561731164210"></a>basic API &gt; vector computation &gt; logic computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p18556103154212"><a name="p18556103154212"></a><a name="p18556103154212"></a>Not, And, Or, ShiftLeft (left shift count is a Tensor), ShiftRight (right shift count is a Tensor), Ands, Ors, ShiftLeft, ShiftRight</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p35567315428"><a name="p35567315428"></a><a name="p35567315428"></a>-</p>
 </td>
 </tr>
-<tr id="row1798773512412"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p189871935184120"><a name="p189871935184120"></a><a name="p189871935184120"></a>Basic API &gt; Vector Computation &gt; Compound Computation</p>
+<tr id="row1798773512412"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p189871935184120"><a name="p189871935184120"></a><a name="p189871935184120"></a>basic API &gt; vector computation &gt; compound computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p10987133511418"><a name="p10987133511418"></a><a name="p10987133511418"></a>Axpy, CastDequant, AddRelu, AddReluCast, AddDeqRelu, SubRelu, SubReluCast, MulAddDst, MulCast, FusedMulAdd, MulAddRelu, AbsSub, FusedExpSub, MulsCast</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p179879356419"><a name="p179879356419"></a><a name="p179879356419"></a>-</p>
 </td>
 </tr>
-<tr id="row5600192234115"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p7600112274111"><a name="p7600112274111"></a><a name="p7600112274111"></a>Basic API &gt; Vector Computation &gt; Comparison and Selection</p>
+<tr id="row5600192234115"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p7600112274111"><a name="p7600112274111"></a><a name="p7600112274111"></a>basic API &gt; vector computation &gt; comparison and selection</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p16681911154710"><a name="p16681911154710"></a><a name="p16681911154710"></a>Compare, Compares, Compares (flexible scalar position), GetCmpMask, SetCmpMask, GatherMask, Select, Select (flexible scalar position)</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p46001422164119"><a name="p46001422164119"></a><a name="p46001422164119"></a>Select does not support: tensor high-bit split computation -> Select mode 0 and mode 2 -> mode 0 in the API that does not pass the mask parameter.</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p46001422164119"><a name="p46001422164119"></a><a name="p46001422164119"></a>Select does not support: tensor high-bit split computation -> Select mode 0 and mode 2 -> mode 0 in the API that does not pass in the mask parameter.</p>
 </td>
 </tr>
-<tr id="row998718356411"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p5987335194120"><a name="p5987335194120"></a><a name="p5987335194120"></a>Basic API &gt; Vector Computation &gt; Type Conversion</p>
+<tr id="row998718356411"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p5987335194120"><a name="p5987335194120"></a><a name="p5987335194120"></a>basic API &gt; vector computation &gt; type conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p198717354419"><a name="p198717354419"></a><a name="p198717354419"></a>Cast, Truncate</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p798719352419"><a name="p798719352419"></a><a name="p798719352419"></a>-</p>
 </td>
 </tr>
-<tr id="row7987193534118"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p898712358414"><a name="p898712358414"></a><a name="p898712358414"></a>Basic API &gt; Vector Computation &gt; Reduction Computation</p>
+<tr id="row7987193534118"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p898712358414"><a name="p898712358414"></a><a name="p898712358414"></a>basic API &gt; vector computation &gt; reduction computation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p675915224145"><a name="p675915224145"></a><a name="p675915224145"></a>ReduceMax, ReduceMin, WholeReduceSum, BlockReduceMax, BlockReduceMin, BlockReduceSum, PairReduceSum, RepeatReduceSum,</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1398713564110"><a name="p1398713564110"></a><a name="p1398713564110"></a>-</p>
 </td>
 </tr>
-<tr id="row19871835174112"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p298716354416"><a name="p298716354416"></a><a name="p298716354416"></a>Basic API &gt; Vector Computation &gt; Data Conversion</p>
+<tr id="row19871835174112"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p298716354416"><a name="p298716354416"></a><a name="p298716354416"></a>basic API &gt; vector computation &gt; data conversion</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p79872035154118"><a name="p79872035154118"></a><a name="p79872035154118"></a>Transpose</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p149871335154112"><a name="p149871335154112"></a><a name="p149871335154112"></a>-</p>
 </td>
 </tr>
-<tr id="row162305694316"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p123135644320"><a name="p123135644320"></a><a name="p123135644320"></a>Basic API &gt; Vector Computation &gt; Data Fill</p>
+<tr id="row162305694316"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p123135644320"><a name="p123135644320"></a><a name="p123135644320"></a>basic API &gt; vector computation &gt; data filling</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p48541044144819"><a name="p48541044144819"></a><a name="p48541044144819"></a>Duplicate, Brcb, CreateVecIndex</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p102335634317"><a name="p102335634317"></a><a name="p102335634317"></a>-</p>
 </td>
 </tr>
-<tr id="row7987113516412"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139871235164110"><a name="p139871235164110"></a><a name="p139871235164110"></a>Basic API &gt; Vector Computation &gt; Sort and Combine</p>
+<tr id="row7987113516412"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139871235164110"><a name="p139871235164110"></a><a name="p139871235164110"></a>Basic API &gt; vector computation &gt; sorting and combination</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p8325152773515"><a name="p8325152773515"></a><a name="p8325152773515"></a>Sort32, MrgSort, GetMrgSortResult</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p159871035134111"><a name="p159871035134111"></a><a name="p159871035134111"></a>-</p>
 </td>
 </tr>
-<tr id="row9987535154118"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p14987163518416"><a name="p14987163518416"></a><a name="p14987163518416"></a>Basic API &gt; Vector Computation &gt; Discrete and Aggregate</p>
+<tr id="row9987535154118"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p14987163518416"><a name="p14987163518416"></a><a name="p14987163518416"></a>Basic API &gt; vector computation &gt; discrete and aggregate</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1987163510416"><a name="p1987163510416"></a><a name="p1987163510416"></a>Gather, Gatherb, Scatter</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p169872035144115"><a name="p169872035144115"></a><a name="p169872035144115"></a>-</p>
 </td>
 </tr>
-<tr id="row098783516417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139874354419"><a name="p139874354419"></a><a name="p139874354419"></a>Basic API &gt; Vector Computation &gt; Mask Operation</p>
+<tr id="row098783516417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139874354419"><a name="p139874354419"></a><a name="p139874354419"></a>Basic API &gt; vector computation &gt; mask operation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p99871335184114"><a name="p99871335184114"></a><a name="p99871335184114"></a>SetMaskCount, SetMaskNorm, SetVectorMask, ResetMask</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p18988435204114"><a name="p18988435204114"></a><a name="p18988435204114"></a>-</p>
 </td>
 </tr>
-<tr id="row1198714156411"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1698718951871"><a name="p1698718951871"></a><a name="p1698718951871"></a>Basic API &gt; Vector Computation &gt; Quantization Setting</p>
+<tr id="row1198714156411"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1698718951871"><a name="p1698718951871"></a><a name="p1698718951871"></a>Basic API &gt; vector computation &gt; quantization setting</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1752718121879"><a name="p1752718121879"></a><a name="p1752718121879"></a>SetDeqScale</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1687112812182"><a name="p1687112812182"></a><a name="p1687112812182"></a>-</p>
 </td>
 </tr>
-<tr id="row098783516418"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139874354418"><a name="p139874354418"></a><a name="p139874354418"></a>Basic API &gt; Vector Computation &gt; Data Rearrangement</p>
+<tr id="row098783516418"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p139874354418"><a name="p139874354418"></a><a name="p139874354418"></a>Basic API &gt; vector computation &gt; data rearrangement</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p99871335184115"><a name="p99871335184115"></a><a name="p99871335184115"></a>Interleave, DeInterleave</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p18988435204115"><a name="p18988435204115"></a><a name="p18988435204115"></a>-</p>
 </td>
 </tr>
-<tr id="row1598863534117"><td class="cellrowborder" rowspan="6" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1998811353419"><a name="p1998811353419"></a><a name="p1998811353419"></a>Basic API &gt; Data Movement &gt; DataCopy</p>
+<tr id="row1598863534117"><td class="cellrowborder" rowspan="6" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1998811353419"><a name="p1998811353419"></a><a name="p1998811353419"></a>Basic API &gt; data movement &gt; DataCopy</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p398811358414"><a name="p398811358414"></a><a name="p398811358414"></a>Basic Data Movement</p>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p398811358414"><a name="p398811358414"></a><a name="p398811358414"></a>Basic data movement</p>
 </td>
-<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p11988335184112"><a name="p11988335184112"></a><a name="p11988335184112"></a>Data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
-</td>
-</tr>
-<tr id="row19881535134113"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1995517203185"><a name="p1995517203185"></a><a name="p1995517203185"></a>Enhanced Data Movement</p>
-</td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p172481414205"><a name="p172481414205"></a><a name="p172481414205"></a>Data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
+<td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p11988335184112"><a name="p11988335184112"></a><a name="p11988335184112"></a>Data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
 </td>
 </tr>
-<tr id="row831243535112"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1095612051813"><a name="p1095612051813"></a><a name="p1095612051813"></a>Sliced Data Movement</p>
+<tr id="row19881535134113"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1995517203185"><a name="p1995517203185"></a><a name="p1995517203185"></a>Enhanced data movement</p>
+</td>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p172481414205"><a name="p172481414205"></a><a name="p172481414205"></a>Data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
+</td>
+</tr>
+<tr id="row831243535112"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p1095612051813"><a name="p1095612051813"></a><a name="p1095612051813"></a>Slice data movement</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p11956142012183"><a name="p11956142012183"></a><a name="p11956142012183"></a>-</p>
 </td>
 </tr>
-<tr id="row49881535124115"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p179561920111815"><a name="p179561920111815"></a><a name="p179561920111815"></a>ND2NZ Conversion Data Movement</p>
+<tr id="row49881535124115"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p179561920111815"><a name="p179561920111815"></a><a name="p179561920111815"></a>Real-time conversion ND2NZ movement</p>
 </td>
-<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p595642041818"><a name="p595642041818"></a><a name="p595642041818"></a>Data movement through the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
+<td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p595642041818"><a name="p595642041818"></a><a name="p595642041818"></a>Data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path is not supported.</p>
 </td>
 </tr>
-<tr id="row76231552182019"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p11956102019184"><a name="p11956102019184"></a><a name="p11956102019184"></a>NZ2ND Conversion Data Movement</p>
+<tr id="row76231552182019"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p11956102019184"><a name="p11956102019184"></a><a name="p11956102019184"></a>Real-time conversion NZ2ND movement</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p1062311525208"><a name="p1062311525208"></a><a name="p1062311525208"></a>-</p>
 </td>
 </tr>
-<tr id="row022720172113"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p7956192001812"><a name="p7956192001812"></a><a name="p7956192001812"></a>In-band quantization activation movement</p>
+<tr id="row022720172113"><td class="cellrowborder" valign="top" headers="mcps1.2.4.1.1 "><p id="p7956192001812"><a name="p7956192001812"></a><a name="p7956192001812"></a>Real-time quantize activation movement</p>
 </td>
 <td class="cellrowborder" valign="top" headers="mcps1.2.4.1.2 "><p id="p13228105216"><a name="p13228105216"></a><a name="p13228105216"></a>-</p>
 </td>
 </tr>
-<tr id="row16988143510417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p192041749112615"><a name="p192041749112615"></a><a name="p192041749112615"></a>Basic API &gt; Data Movement</p>
+<tr id="row16988143510417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p192041749112615"><a name="p192041749112615"></a><a name="p192041749112615"></a>Basic API &gt; data movement</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p16956102014187"><a name="p16956102014187"></a><a name="p16956102014187"></a>Copy, DataCopyPad, SetPadValue</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p2702434251"><a name="p2702434251"></a><a name="p2702434251"></a>DataCopyPad does not support data movement on the UB (VECIN/VECCALC/VECOUT) -&gt; L1 Buffer (TSCM) path.</p>
 </td>
 </tr>
-<tr id="row6778713162710"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p20882139162713"><a name="p20882139162713"></a><a name="p20882139162713"></a>Basic API &gt; Synchronization Control &gt; Intra-core Synchronization</p>
+<tr id="row6778713162710"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p20882139162713"><a name="p20882139162713"></a><a name="p20882139162713"></a>Basic API &gt; synchronization control &gt; intra-core synchronization</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p2882133915277"><a name="p2882133915277"></a><a name="p2882133915277"></a>SetFlag/WaitFlag, PipeBarrier, DataSyncBarrier</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p8882133922716"><a name="p8882133922716"></a><a name="p8882133922716"></a>-</p>
 </td>
 </tr>
-<tr id="row28501428172718"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p388253912712"><a name="p388253912712"></a><a name="p388253912712"></a>Basic API &gt; Synchronization Control &gt; Inter-core Synchronization</p>
+<tr id="row28501428172718"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p388253912712"><a name="p388253912712"></a><a name="p388253912712"></a>Basic API &gt; synchronization control &gt; inter-core synchronization</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p6882143920272"><a name="p6882143920272"></a><a name="p6882143920272"></a>CrossCoreSetFlag, CrossCoreWaitFlag, SyncAll</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p9882173914275"><a name="p9882173914275"></a><a name="p9882173914275"></a>-</p>
 </td>
 </tr>
-<tr id="row2015642713274"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p288214390273"><a name="p288214390273"></a><a name="p288214390273"></a>Basic API &gt; Cache Control</p>
+<tr id="row2015642713274"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p288214390273"><a name="p288214390273"></a><a name="p288214390273"></a>Basic API &gt; cache control</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1688293992714"><a name="p1688293992714"></a><a name="p1688293992714"></a>DataCachePreload, DataCacheCleanAndInvalid, ICachePreLoad, GetICachePreloadStatus</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p1988210392278"><a name="p1988210392278"></a><a name="p1988210392278"></a>-</p>
 </td>
 </tr>
-<tr id="row1444116151276"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p13882639172714"><a name="p13882639172714"></a><a name="p13882639172714"></a>Basic API &gt; System Variable Access</p>
+<tr id="row1444116151276"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p13882639172714"><a name="p13882639172714"></a><a name="p13882639172714"></a>Basic API &gt; system variable access</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p988253914278"><a name="p988253914278"></a><a name="p988253914278"></a>GetBlockNum, GetBlockIdx, GetDataBlockSizeInBytes, GetArchVersion, InitSocState, GetSpr, ClearSpr, GetProgramCounter, GetSubBlockNum, GetSubBlockIdx, GetSystemCycle, SetCtrlSpr, GetCtrlSpr, ResetCtrlSpr</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p2882173992716"><a name="p2882173992716"></a><a name="p2882173992716"></a>-</p>
 </td>
 </tr>
-<tr id="row1298811359417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p10988193511419"><a name="p10988193511419"></a><a name="p10988193511419"></a>Basic API &gt; Atomic Operation</p>
+<tr id="row1298811359417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p10988193511419"><a name="p10988193511419"></a><a name="p10988193511419"></a>Basic API &gt; atomic operation</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1479292993514"><a name="p1479292993514"></a><a name="p1479292993514"></a>SetAtomicAdd, SetAtomicType, DisableDmaAtomic, SetAtomicMax, SetAtomicMin, SetStoreAtomicConfig, GetStoreAtomicConfig, AtomicAdd, AtomicMin, AtomicMax, AtomicCas, AtomicExch</p>
 </td>
@@ -1127,21 +1129,21 @@ On the basis of improving performance and fully leveraging computing power, fuse
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p7989123518419"><a name="p7989123518419"></a><a name="p7989123518419"></a>-</p>
 </td>
 </tr>
-<tr id="row2098911359417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p6989173517418"><a name="p6989173517418"></a><a name="p6989173517418"></a>Utils API &gt; C++ Standard Library &gt; Algorithms</p>
+<tr id="row2098911359417"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p6989173517418"><a name="p6989173517418"></a><a name="p6989173517418"></a>Utils API &gt; C++ standard library &gt; algorithm</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p79891335164117"><a name="p79891335164117"></a><a name="p79891335164117"></a>max, min, index_sequence</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p5989193564117"><a name="p5989193564117"></a><a name="p5989193564117"></a>-</p>
 </td>
 </tr>
-<tr id="row3989143504110"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p119891335204116"><a name="p119891335204116"></a><a name="p119891335204116"></a>Utils API &gt; C++ Standard Library &gt; Container Functions</p>
+<tr id="row3989143504110"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p119891335204116"><a name="p119891335204116"></a><a name="p119891335204116"></a>Utils API &gt; C++ standard library &gt; container function</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p29891935104116"><a name="p29891935104116"></a><a name="p29891935104116"></a>tuple, get, make_tuple</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p3989113510418"><a name="p3989113510418"></a><a name="p3989113510418"></a>-</p>
 </td>
 </tr>
-<tr id="row59891735184118"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1298918353418"><a name="p1298918353418"></a><a name="p1298918353418"></a>Utils API &gt; C++ Standard Library &gt; Type Traits</p>
+<tr id="row59891735184118"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p1298918353418"><a name="p1298918353418"></a><a name="p1298918353418"></a>Utils API &gt; C++ standard library &gt; type trait</p>
 </td>
 <td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p1698943519414"><a name="p1698943519414"></a><a name="p1698943519414"></a>is_convertible, is_same, enable_if, conditional</p>
 </td>
@@ -1151,7 +1153,6 @@ On the basis of improving performance and fully leveraging computing power, fuse
 </tbody>
 </table>
 <!-- end id4 -->
-
 
 ## APIs Using the Reserved UB Space<a name="section_reserved_ubuf_api"></a>
 

@@ -1,6 +1,6 @@
 # Basic Architecture<a name="ZH-CN_TOPIC_0000002380477945"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:53:27.756Z pushedAt=2026-11-19T06:32:19.898Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:37:10.306Z pushedAt=2026-12-29T02:20:27.193Z nl=2 -->
 
 As shown in the following figure, operators developed based on Ascend C run on the AI Core. The Ascend C programming model is introduced based on the abstraction of the AI Core hardware architecture. Understanding the hardware architecture helps developers better understand the programming model. For advanced developers who need to achieve high-performance programming, knowledge of the hardware architecture is even more essential, and much of the content in the operator practice reference is introduced based on this chapter.
 
@@ -8,9 +8,9 @@ As shown in the following figure, operators developed based on Ascend C run on t
 
 The AI Core is responsible for executing cube- and vector-computation-intensive tasks. It consists of the following components:
 
--   **Compute units**: include the Cube compute unit, Vector compute unit, and Scalar compute unit.
--   **Storage units**: include L1 Buffer, L0A Buffer, L0B Buffer, L0C Buffer, Unified Buffer (UB), BiasTable Buffer, Fixpipe Buffer, and other storage units designed for efficient computation.
--   **DMA units**: include MTE1, MTE2, MTE3, and FixPipe, used for efficient data transfer between different storage units.
+- **Compute units**: include the Cube compute unit, Vector compute unit, and Scalar compute unit.
+- **Storage units**: include L1 Buffer, L0A Buffer, L0B Buffer, L0C Buffer, Unified Buffer (UB), BiasTable Buffer, Fixpipe Buffer, and other storage units designed for efficient computation.
+- **DMA units**: include MTE1, MTE2, MTE3, and FixPipe, used for efficient data transfer between different storage units.
 
 Taking the Atlas A2 products as an example, the hardware architecture is shown in the following figure:
 
@@ -20,47 +20,47 @@ This section first introduces the key concepts and terms related to the hardware
 
 ## Key Concepts and Terms<a name="section16011278116"></a>
 
--   Core
+- Core
 
     A compute core that has an independent Scalar compute unit. The Scalar compute unit is the scheduling unit within the core and is responsible for functions such as instruction issue within the core.
 
--   AI Core
+- AI Core
 
     The compute core of an AI processor, responsible for executing cube- and vector-computation-intensive tasks.
 
--   Cube Core
+- Cube Core
 
     A cube compute core dedicated to cube computation. It consists of the Scalar scheduling unit, Cube compute unit, DMA unit, and others, and does not include a Vector compute unit.
 
--   Vector Core
+- Vector Core
 
     A vector compute core dedicated to vector computation. It consists of the Scalar scheduling unit, Vector compute unit, DMA unit, and others, and does not include a Cube compute unit.
 
--   AIC
+- AIC
 
     In AI Core [decoupled mode](#li188191010204418), it is the Cube Core in a combination of a Cube Core and a Vector Core.
 
--   AIV
+- AIV
 
     In AI Core [decoupled mode](#li188191010204418), it is the Vector Core in a combination of a Cube Core and a Vector Core.
 
 ## AI Core Working Modes<a name="section1574769433"></a>
 
--   <a name="li188191010204418"></a>Decoupled mode
+- <a name="li188191010204418"></a>Decoupled mode
 
     A working mode of the AI Core in which the Cube compute unit and the Vector compute unit each correspond to an independent Scalar scheduling unit and are deployed separately on the Cube Core and the Vector Core. The Cube Core and Vector Core are combined at a certain ratio (1:N), and such a combination is regarded as one AI Core. The number of AI Cores is determined by the number of Cube Cores.
 
     **Figure 1**  Decoupled mode diagram (the value of N is subject to the value obtained through the hardware platform information acquisition API)<a name="fig4925816477"></a>  
     ![](../../../figures/sep_mode.png "Decoupled mode diagram (the value of N is subject to the value obtained through the hardware platform information acquisition API)")
 
--   <a name="li1414517184416"></a>Coupled mode
+- <a name="li1414517184416"></a>Coupled mode
 
     A working mode of the AI Core in which the Cube compute unit and the Vector compute unit correspond to the same Scalar scheduling unit and are deployed on one AI Core.
 
     **Figure 2**  Coupled mode diagram<a name="fig583116255714"></a>  
     ![](../../../figures/coupled_mode.png "Coupled mode diagram")
 
->[!NOTE] Note
+>[!NOTE] Note 
 >In Ascend C programming, the working modes of different products are as follows:
 ><!-- npu="310p" id1 -->
 >- Atlas inference products: coupled mode
@@ -86,14 +86,14 @@ This section first introduces the key concepts and terms related to the hardware
 
 The compute unit is the core unit in the AI Core that provides powerful computing capabilities. There are three basic **compute units**: the Cube compute unit, the Vector compute unit, and the Scalar compute unit, which perform different types of data computation in the AI Core.
 
--   Cube
+- Cube
 
     The Cube compute unit is responsible for cube computation. Taking the float16 data type as an example, each Cube compute unit execution can complete the multiplication of two 16x16 float16 cubes. As shown in the following figure, the highlighted part is the Cube compute unit and the storage units it accesses, where L0A stores the left cube, L0B stores the right cube, and L0C stores the result and intermediate results of the cube multiplication.
 
     **Figure 3**  Cube compute unit data access<a name="fig643417174212"></a>  
     ![](../../../figures/cube_access.png "Cube compute unit data access")
 
--   Vector
+- Vector
 
     The Vector compute unit is responsible for vector computation. It executes vector instructions, similar to traditional Single Instruction Multiple Data (SIMD) instructions. Each vector instruction can complete the same type of operation on multiple operands. The Vector compute unit can quickly complete the addition or multiplication of two float16 vectors. Vector instructions support multiple iterations of execution and also support direct operations on vectors with intervals.
 
@@ -102,7 +102,7 @@ The compute unit is the core unit in the AI Core that provides powerful computin
     **Figure 4**  Vector compute unit data access<a name="fig172397519590"></a>  
     ![](../../../figures/vec_access.png "Vector compute unit data access")
 
--   Scalar
+- Scalar
 
     The Scalar compute unit is responsible for scalar data operations of various types and program flow control. Functionally, it can be regarded as a small CPU that completes loop control of the entire program, branch judgment, address and parameter compute for Cube/Vector and other instructions, and basic arithmetic operations. It can also control the pipeline of other execution units in the AI Core by inserting synchronization symbols into the event synchronization module. Compared with the host CPU, the Scalar in the AI Core has weaker computing capability and is mainly used to issue instructions. Therefore, in actual application scenarios, Scalar computation should be minimized as much as possible. For example, during performance tuning, minimize branch judgment such as if/else and variable operations.
 
@@ -202,21 +202,22 @@ For details about the internal storage units and DMA units, see [Table 1](#table
 </table>
 
 >[!NOTE] Note 
+>
 >- Different types of AI processors have different storage unit sizes. Developers can obtain the size by calling the [GetCoreMemSize](../../../../api/Utils-API/platform_info/PlatformAscendC/GetCoreMemSize.md) API.
 >- All data read from or written to GM through the transfer unit is cached in L2Cache by default to accelerate access and improve access efficiency. The off-core L2Cache loads data in units of Cache Line. Depending on the hardware specification, the Cache Line size varies (128/256/512 bytes, etc.).
 
 ## Typical Data Flow<a name="section147001014511"></a>
 
--   The typical data flow of vector computation is as follows:
+- The typical data flow of vector computation is as follows:
 
     GM → UB → Vector → UB → GM
 
     ![](../../../figures/sep_arch_10.png)
 
--   The typical data flows of cube computation are as follows:
+- The typical data flows of cube computation are as follows:
 
-    -   GM →L1→L0A/L0B →Cube →L0C→FixPipe→GM
-    -   GM →L1→L0A/L0B →Cube →L0C→FixPipe→L1→GM
+  - GM →L1→L0A/L0B →Cube →L0C→FixPipe→GM
+  - GM →L1→L0A/L0B →Cube →L0C→FixPipe→L1→GM
 
     ![](../../../figures/sep_arch_11.png)
 
@@ -224,8 +225,8 @@ For details about the internal storage units and DMA units, see [Table 1](#table
 
 Multiple instructions enter the ICache (Instruction Cache) from the system memory through the bus interface. The subsequent instruction execution process has two possibilities depending on the instruction type:
 
--   If the instruction is a scalar instruction, it is directly executed by the Scalar unit.
--   Other instructions are sequentially issued by the Scalar unit to independent classification queues (Vector instruction queue, Cube instruction queue, MTE1/MTE2/MTE3 instruction queue, and so on), and then executed by the corresponding execution units.
+- If the instruction is a scalar instruction, it is directly executed by the Scalar unit.
+- Other instructions are sequentially issued by the Scalar unit to independent classification queues (Vector instruction queue, Cube instruction queue, MTE1/MTE2/MTE3 instruction queue, and so on), and then executed by the corresponding execution units.
 
 **Figure 7** Instruction classification processing mechanism<a name="fig1993349810"></a>  
 ![](../../../figures/instr_class.png "Instruction classification processing mechanism")
@@ -234,10 +235,10 @@ Each instruction queue has a queue depth limit. The queue depth indicates the nu
 
 Instructions in the same instruction queue are executed in the order in which they enter the instruction queue. Different instruction queues can be executed in parallel, and the overall execution efficiency can be improved through the parallel execution of multiple instruction queues. For data dependencies that may occur during parallel execution, synchronization instructions are inserted through the event synchronization module to control pipeline synchronization. Two APIs, PipeBarrier and SetFlag/WaitFlag, are provided to ensure that instructions within a queue and between queues are executed according to their logical relationships.
 
--   PipeBarrier itself is an instruction used to constrain the execution order within a queue (although instructions are executed sequentially, it does not mean that the previous instruction has finished executing when the next instruction starts). The PipeBarrier instruction ensures that all data reads and writes in the preceding instructions are completed before the subsequent instructions start executing.
--   **SetFlag**/**WaitFlag** are two instructions. In the **SetFlag**/**WaitFlag** instructions, you can specify the relationship between a pair of instruction queues, which implements a "lock" mechanism between the two queues. The mechanism works as follows:
-    -   **SetFlag**: After all read and write operations of the preceding instructions are completed, the current instruction starts executing and sets the corresponding flag bit in the hardware to 1.
-    -   **WaitFlag**: When this instruction is executed, if the corresponding flag bit is found to be 0, the subsequent instructions of this queue are blocked; if the corresponding flag bit is found to be 1, the corresponding flag bit is set to 0, and the subsequent instructions start executing.
+- PipeBarrier itself is an instruction used to constrain the execution order within a queue (although instructions are executed sequentially, it does not mean that the previous instruction has finished executing when the next instruction starts). The PipeBarrier instruction ensures that all data reads and writes in the preceding instructions are completed before the subsequent instructions start executing.
+- **SetFlag**/**WaitFlag** are two instructions. In the **SetFlag**/**WaitFlag** instructions, you can specify the relationship between a pair of instruction queues, which implements a "lock" mechanism between the two queues. The mechanism works as follows:
+  - **SetFlag**: After all read and write operations of the preceding instructions are completed, the current instruction starts executing and sets the corresponding flag bit in the hardware to 1.
+  - **WaitFlag**: When this instruction is executed, if the corresponding flag bit is found to be 0, the subsequent instructions of this queue are blocked; if the corresponding flag bit is found to be 1, the corresponding flag bit is set to 0, and the subsequent instructions start executing.
 
 Ascend C provides synchronization control APIs, which developers can use to perform synchronization control on their own. Note that in most cases, developers do not need to pay attention to synchronization when programming based on the [programming model](../../programming_model/programming_model_overview.md) and paradigms described in the programming model; the programming model handles synchronization control for developers. Using the programming model and paradigms is the recommended programming approach, and performing synchronization control on your own may introduce a certain degree of programming complexity.
 

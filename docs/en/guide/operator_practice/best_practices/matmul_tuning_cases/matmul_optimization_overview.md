@@ -4,7 +4,7 @@
 
 This section provides a series of performance tuning cases for operators that involve Matmul computation. Based on the actual application scenarios, you can refer to the optimization methods and ideas in the related cases and apply them to your practice. The cases are classified into the following five categories. For a brief introduction to each category, see the following table. For details, see the subsequent sections.
 
--   Tiling optimization
+- Tiling optimization
 
     **Table 1**  Tiling optimization strategy overview<a name="table11377439144919"></a>
 
@@ -26,7 +26,7 @@ This section provides a series of performance tuning cases for operators that in
     </tbody>
     </table>
 
--   Parallelism optimization
+- Parallelism optimization
 
     **Table 2**  Parallelism optimization strategy overview<a name="table225712267501"></a>
 
@@ -63,7 +63,7 @@ This section provides a series of performance tuning cases for operators that in
     </tbody>
     </table>
 
--   Memory optimization
+- Memory optimization
 
     **Table 3** Memory optimization strategy overview<a name="table136011854115018"></a>
 
@@ -93,7 +93,7 @@ This section provides a series of performance tuning cases for operators that in
     </tbody>
     </table>
 
--   Scalar optimization
+- Scalar optimization
 
     **Table 4** Scalar optimization strategy overview<a name="table214614239517"></a>
 
@@ -123,7 +123,7 @@ This section provides a series of performance tuning cases for operators that in
     </tbody>
     </table>
 
--   Data movement optimization
+- Data movement optimization
 
     **Table 5**  Data movement optimization strategy overview<a name="table2401471518"></a>
 

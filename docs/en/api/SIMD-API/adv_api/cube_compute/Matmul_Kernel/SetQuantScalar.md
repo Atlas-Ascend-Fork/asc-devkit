@@ -1,6 +1,6 @@
 # SetQuantScalar
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:45:56.841Z pushedAt=2026-11-18T04:53:48.778Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:17:22.678Z pushedAt=2026-12-28T11:34:27.036Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar_res.md#id1 -->
 
 ## Description
@@ -38,7 +35,7 @@ Matmul quantization scenario: During Matmul computation, the input of the left a
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetQuantScalar(const uint64_t quantScalar)
 ```
 
@@ -47,24 +44,6 @@ __aicore__ inline void SetQuantScalar(const uint64_t quantScalar)
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | quantScalar | Input | Quantization or dequantization coefficient. |
-
-The formula for converting the float-type quantization computation parameters **scale** and **offset** into a **uint64**-type input parameter is as follows:
-
-1.  quantScalar is in 64-bit format and is initially 0.
-2.  scale is clipped to the high 19 bits and stored starting at bit 32 of quantScalar, and bit 46 is modified to 1.
-
-    quantScalar = quantScalar ∣ \(scale & 0xFFFFE000\) ∣ \(1 << 46\)
-
-3.  Perform subsequent calculation based on the value of **offset**:
-    -   If **offset** does not exist, no subsequent calculation is performed.
-    -   If **offset** exists:
-        1.  Process the **offset** value as int, with a range of \[-256, 255\].
-
-            offset = Max\(Min\(INT\(Round\(offset\)\), 255\), -256\)
-
-        2.  Then retain 9 bits of offset and store them in bits 37 to 45 of **quantScalar**.
-
-            quantScalar = \(quantScalar & 0x4000FFFFFFFF\) ∣ \(\(offset & 0x1FF\) << 37\)
 
 ## Return Value
 
@@ -80,7 +59,9 @@ This API must be called before [Iterate](Iterate.md) or [IterateAll](IterateAll.
 
 ## Examples
 
-```
+The following example passes the quantize or dequantize coefficient by bit pattern: the 32-bit bit pattern of a `float` variable is read through `reinterpret_cast`, converted to the `uint64_t` type, and then passed to `quantScalar`.
+
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 float tmp = 0.1; // The value is multiplied by 0.1 when output to GM.
 // Convert the quantization or dequantization coefficient of the floating-point value to the uint64_t type.

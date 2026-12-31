@@ -1,6 +1,6 @@
 # Gather<a name="ZH-CN_TOPIC_0000002541491859"></a>
 
-<!-- md-trans-meta sourceCommit=b51f731d97b8137e47d31515a918da577b1142d8 translatedAt=2026-11-05T01:51:31.474Z pushedAt=2026-11-18T01:25:30.745Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:06:45.453Z pushedAt=2026-12-29T08:12:46.012Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -72,7 +72,7 @@ For a complete example, see [Gather truth value computation](../../../../../../.
 
 ## Parameters<a name="section1619484392111"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
@@ -114,9 +114,11 @@ For the Atlas inference products AI Core, the supported data types are: int16_t,
 <!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gather_res.md#id2 -->
 
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gather_res.md#id2 -->
+
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [Unified Buffer Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [Unified Buffer address alignment constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - The source operand and the destination operand cannot use the same memory address.
 - The value requirements for srcOffset are as follows:
   - The value must ensure bit-width alignment of the src element type.
@@ -186,7 +188,6 @@ For the Atlas inference products AI Core, the supported data types are: int16_t,
   <!-- end id31 -->
 <!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gather_res.md#id3 -->
-
 
 ## Examples<a name="section11276201527"></a>
 

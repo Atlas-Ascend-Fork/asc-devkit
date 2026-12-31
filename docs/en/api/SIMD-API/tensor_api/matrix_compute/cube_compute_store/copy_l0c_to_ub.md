@@ -1,8 +1,8 @@
-# copy (L0C Buffer to Unified Buffer Data Movement)
+# copy (Data Movement from L0C Buffer to Unified Buffer)
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-11-19T02:32:06.780Z pushedAt=2026-11-19T05:54:06.640Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:54:26.371Z pushedAt=2026-12-29T08:12:46.235Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,19 +26,19 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
-The Tensor API uses the `copy` API to uniformly execute data movement over different paths. This API is used to move the cube computation result in the L0C Buffer to the Unified Buffer (UB). The data in the L0C Buffer is usually the output of `mmad`, and the data format is `NZ`. When moving to the UB, the API automatically selects the real-time format conversion from `NZ` to `ND`, `NZ` to `DN`, or `NZ` to `NZ` based on the destination tensor format.
+The Tensor API uses the `copy` API to uniformly execute data movement over different paths. This API is used to move the cube computation result in the L0C Buffer to the Unified Buffer (UB). The data in the L0C Buffer is usually the output of `mmad`, and the data format is `NZ`. When moving to the UB, the API automatically selects the accompanying format conversion from `NZ` to `ND`, `NZ` to `DN`, or `NZ` to `NZ` based on the destination tensor format.
 
-The API supports complete tensor movement. It also supports regional movement by specifying the start coordinate in the destination tensor, the start coordinate in the source tensor, and the shape of the movement region through `dst_coord`, `src_coord`, and `copy_shape`. Both non-quantized movement and quantized movement support this form.
+The API supports complete tensor movement. It also supports regional movement by specifying the start coordinate in the destination tensor, the start coordinate in the source tensor, and the shape of the movement region through `dst_coord`, `src_coord`, and `copy_shape`. Both non-quantization movement and quantization movement support this form.
 
-L0C Buffer to UB movement supports non-quantized output, direct conversion output from `float` to `half` or `bfloat16_t`, and real-time quantized output that cooperates with scalar or tensor quantization parameters. Real-time ReLU, dual-target mode, and rounding mode are configured through `l0c_to_ub_trait`. The `unit_flag` related to fine-grained parallelism between `mmad` and `Fixpipe` is configured through `l0c_to_ub_params`.
+L0C Buffer to UB movement supports non-quantization output, direct conversion output from `float` to `half` or `bfloat16_t`, and accompanying quantization output that cooperates with scalar or tensor quantization parameters. Accompanying ReLU, dual-target mode, and rounding mode are configured through `l0c_to_ub_trait`. The `unit_flag` related to fine-grained parallelism between `mmad` and `Fixpipe` is configured through `l0c_to_ub_params`.
 
 The API supports batch mode. Batch mode is used to complete the movement of multiple cube computation results at one time. The layout adds a Batch dimension to the outermost layer of the original cube layout. The source tensor is in `NZ` format, with the fractal fixed to 16×16, and can be constructed through `make_frame_layout<nz_layout_ptn>(batch, m, n)`. The destination tensor can be constructed through `make_frame_layout<nd_layout_ptn>(batch, m, n)`, `make_frame_layout<dn_layout_ptn>(batch, m, n)`, `make_frame_layout<nd_ext_layout_ptn>(batch, m, n)`, `make_frame_layout<dn_ext_layout_ptn>(batch, m, n)`, or `make_frame_layout<nz_layout_ptn, DstType>(batch, m, n)`. For the `NZ` format, the destination data type can be specified through the template parameter `DstType`. `C0` indicates the column fractal size of the NZ format, and the default is 16.
 
-The valid combinations, intermediate data types, and data paths of real-time quantization, real-time ReLU, real-time format conversion, real-time channel split, and real-time channel merge are shown in the following figure. In the figure, F32 to F16 and F32 to BF16 are non-quantized modes that only perform cast. The remaining paths are non-quantized, real-time scalar, or tensor quantization modes. For Ascend 950PR&950DT products, NZ2DN real-time format conversion is also supported.
+The valid combinations, intermediate data types, and data paths of accompanying quantization, accompanying ReLU, accompanying format conversion, accompanying channel split, and accompanying channel merge are shown in the following figure. In the figure, F32 to F16 and F32 to BF16 are non-quantization modes that only perform cast. The remaining paths are non-quantization, accompanying scalar, or tensor quantization modes. For Ascend 950PR&950DT products, NZ2DN accompanying format conversion is also supported.
 
 **Figure 1** L0C2UB flowchart
 
@@ -46,21 +46,21 @@ The valid combinations, intermediate data types, and data paths of real-time qua
 
 ## Prototype
 
-- Executes non-quantized movement from the L0C Buffer to the UB.
+- Executes non-quantization movement from the L0C Buffer to the UB.
 
     ```cpp
     template <typename Atom, typename DstTensor, typename SrcTensor>
     __aicore__ inline void copy(const copy_atom<Atom>& atom, const DstTensor& dst, const SrcTensor& src)
     ```
 
-- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the [default trait](../../algorithm.md#copy_traits) to execute non-quantized movement from the L0C Buffer to the UB.
+- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the [default trait](../../algorithm.md#copy_traits) to execute non-quantization movement from the L0C Buffer to the UB.
 
     ```cpp
     template <typename DstTensor, typename SrcTensor>
     __aicore__ inline void copy(const DstTensor& dst, const SrcTensor& src)
     ```
 
-- Executes quantized movement from the L0C Buffer to the UB.
+- Executes quantization movement from the L0C Buffer to the UB.
 
     ```cpp
     template <typename Atom, typename DstTensor, typename SrcTensor, typename Quant>
@@ -68,14 +68,14 @@ The valid combinations, intermediate data types, and data paths of real-time qua
         const Quant& quant)
     ```
 
-- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the default trait to execute quantized movement from the L0C Buffer to the UB.
+- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the default trait to execute quantization movement from the L0C Buffer to the UB.
 
     ```cpp
     template <typename DstTensor, typename SrcTensor, typename Quant>
     __aicore__ inline void copy(const DstTensor& dst, const SrcTensor& src, const Quant& quant)
     ```
 
-- Executes non-quantized movement according to the specified source coordinates, destination coordinates, and movement shape.
+- Executes non-quantization movement according to the specified source coordinates, destination coordinates, and movement shape.
 
     ```cpp
     template <typename Atom, typename DstTensor, typename SrcTensor, typename DstCoord,
@@ -85,7 +85,7 @@ The valid combinations, intermediate data types, and data paths of real-time qua
         const CopyShape& copy_shape)
     ```
 
-- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the default trait to execute non-quantized movement according to the specified source coordinates, destination coordinates, and movement shape.
+- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the default trait to execute non-quantization movement according to the specified source coordinates, destination coordinates, and movement shape.
 
     ```cpp
     template <typename DstTensor, typename SrcTensor, typename DstCoord,
@@ -95,7 +95,7 @@ The valid combinations, intermediate data types, and data paths of real-time qua
         const CopyShape& copy_shape)
     ```
 
-- Executes quantized movement according to the specified source coordinates, destination coordinates, and movement shape.
+- Executes quantization movement according to the specified source coordinates, destination coordinates, and movement shape.
 
     ```cpp
     template <typename Atom, typename DstTensor, typename SrcTensor, typename Quant,
@@ -105,7 +105,7 @@ The valid combinations, intermediate data types, and data paths of real-time qua
         const SrcCoord& src_coord, const CopyShape& copy_shape)
     ```
 
-- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the default trait to execute quantized movement according to the specified source coordinates, destination coordinates, and movement shape.
+- Automatically derives the movement path based on the storage locations of the source and destination tensors, and uses the default trait to execute quantization movement according to the specified source coordinates, destination coordinates, and movement shape.
 
     ```cpp
     template <typename DstTensor, typename SrcTensor, typename Quant,
@@ -166,7 +166,6 @@ To configure runtime movement parameters, first bind the `l0c_to_ub_params` obje
 | operation | Input | Movement operation object. For L0C Buffer to UB movement, use `copy_l0c_to_ub{}`. |
 | trait | Input | Movement trait object. For L0C Buffer to UB movement, the default is `l0c_to_ub_trait_default{}`. |
 
-
 ### copy_l0c_to_ub Description
 
 `copy_l0c_to_ub` is used to identify the L0C Buffer to UB data movement path. Only its public content is listed:
@@ -205,8 +204,8 @@ struct l0c_to_ub_trait {
 
 |Member|Default Value|Description|
 |--------|--------|--------|
-|round_mode|`round_mode::default_round`|Rounding mode. `round_mode::hybrid` is supported only in the quantized output scenario where the source type is `float` and the destination type is `hifloat8_t`.|
-|enable_relu|`false`|Whether to enable real-time ReLU.|
+|round_mode|`round_mode::default_round`|Rounding mode. `round_mode::hybrid` is supported only in the quantization output scenario where the source type is `float` and the destination type is `hifloat8_t`.|
+|enable_relu|`false`|Whether to enable accompanying ReLU.|
 |enable_channel_split|`false`|Whether to enable output data channel split.|
 |dual_dst_ctl|`dual_dst_mode::disable`|Dual-target mode control. The values include `dual_dst_mode::disable`, `dual_dst_mode::split_m`, and `dual_dst_mode::split_n`. For details, see [L0C Buffer to Unified Buffer Dual-Target Mode](../cube_store_key_features/l0c_to_ub_dual_dst.md).|
 
@@ -269,18 +268,18 @@ L0C Buffer to UB movement automatically selects the quantization mode based on w
 
 |Source Tensor Type (L0C Buffer)|Destination Tensor Type (UB)|Call form|Description|
 |--------|--------|--------|--------|
-|`int32_t`|`int8_t`, `uint8_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantized output.|
-|`float`|`int8_t`, `uint8_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantized output.|
-|`float`|`fp8_e4m3fn_t`, `hifloat8_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantized output. `hifloat8_t` supports `round_mode::default_round` and `round_mode::hybrid`.|
-|`int32_t`|`half`, `bfloat16_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantized output.|
+|`int32_t`|`int8_t`, `uint8_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantization output.|
+|`float`|`int8_t`, `uint8_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantization output.|
+|`float`|`fp8_e4m3fn_t`, `hifloat8_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantization output. `hifloat8_t` supports `round_mode::default_round` and `round_mode::hybrid`.|
+|`int32_t`|`half`, `bfloat16_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantization output.|
 |`float`|`half`|`copy(atom, dst, src)`|Direct conversion output, corresponding to F32 to F16.|
 |`float`|`bfloat16_t`|`copy(atom, dst, src)`|Direct conversion output, corresponding to F32 to BF16.|
-|`float`|`half`, `bfloat16_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantized output.|
-|`int32_t`|`int32_t`|`copy(atom, dst, src)`|Non-quantized output.|
-|`float`|`float`|`copy(atom, dst, src)`|Non-quantized output.|
-|`float`|`float`|`copy(atom, dst, src, quant)`|Scalar or tensor quantized output.|
+|`float`|`half`, `bfloat16_t`|`copy(atom, dst, src, quant)`|Scalar or tensor quantization output.|
+|`int32_t`|`int32_t`|`copy(atom, dst, src)`|Non-quantization output.|
+|`float`|`float`|`copy(atom, dst, src)`|Non-quantization output.|
+|`float`|`float`|`copy(atom, dst, src, quant)`|Scalar or tensor quantization output.|
 
-When `quant` is not passed in, the API selects the non-quantized or direct conversion mode. When `uint64_t` is passed in, it selects the scalar quantization mode. When a Tensor API tensor is passed in, it selects the tensor quantization mode.
+When `quant` is not passed in, the API selects the non-quantization or direct conversion mode. When `uint64_t` is passed in, it selects the scalar quantization mode. When a Tensor API tensor is passed in, it selects the tensor quantization mode.
 
 ## Return Value
 
@@ -291,7 +290,7 @@ When `quant` is not passed in, the API selects the non-quantized or direct conve
 - The quantization and ReLU parameters cannot be inf/nan or denormalized numbers.
 - The source cube is in `NZ` format, and the address requires 64-byte alignment. The destination cube address requires 32-byte alignment.
 - When the destination cube is `NZ` output, the size in the N direction must be a multiple of 16. For the `b8` type channel merge scenario, it must be a multiple of 32. For the `float` scenario with `enable_channel_split` channel split enabled, it must be a multiple of 8.
-- The tensor quantization parameter tensor should be located in the L1 Buffer, with an element type of `uint64_t` and an address requiring 32-byte alignment. For detailed constraints, see [Real-Time Quantization](../cube_store_key_features/quant_pre.md).
+- The tensor quantization parameter tensor should be located in the L1 Buffer, with an element type of `uint64_t` and an address requiring 32-byte alignment. For detailed constraints, see [Accompanying Quantization](../cube_store_key_features/quant_pre.md).
 - When `unit_flag` is enabled, it must be enabled together with `mmad`.
 - When `round_mode::hybrid` is used, the source type must be `float` and the destination type must be `hifloat8_t`.
 - When the destination layout is `NZ`, setting `dual_dst_ctl` to `dual_dst_mode::split_n` is not supported. For detailed constraints on dual-target mode, see [L0C Buffer to Unified Buffer Dual-Target Mode](../cube_store_key_features/l0c_to_ub_dual_dst.md).
@@ -299,15 +298,15 @@ When `quant` is not passed in, the API selects the non-quantized or direct conve
 
 ## Key Features
 
-L0C Buffer to UB movement involves key features such as [Real-Time Quantization](../cube_store_key_features/quant_pre.md), [Real-Time ReLU](../cube_store_key_features/relu_pre.md), [Int8 Channel Merge](../cube_store_key_features/int8_channel_merge.md), [L0C Buffer to Unified Buffer Dual-Target Mode](../cube_store_key_features/l0c_to_ub_dual_dst.md), and [Batch Movement](../cube_store_key_features/batch_copy.md).
+L0C Buffer to UB movement involves key features such as [Accompanying Quantization](../cube_store_key_features/quant_pre.md), [Accompanying ReLU](../cube_store_key_features/relu_pre.md), [Int8 Channel Merge](../cube_store_key_features/int8_channel_merge.md), [L0C Buffer to Unified Buffer Dual-Target Mode](../cube_store_key_features/l0c_to_ub_dual_dst.md), and [Batch Movement](../cube_store_key_features/batch_copy.md).
 
-## Example
+## Examples
 
 The two parameter-passing forms of `make_copy`: `make_copy(operation, trait)` directly specifies the static trait; `make_copy(operation)` constructs using the default trait of the path, and can further bind the `l0c_to_ub_params` runtime parameters through `.with(params)`. When params is not bound, the default value is used.
 
-### Non-Quantized Output
+### Non-Quantization Output
 
-In non-quantized mode, the data in the L0C is directly output to the UB (when the source and destination types are the same), or directly converted and output between `float` and `half`/`bfloat16_t`.
+In non-quantization mode, the data in the L0C is directly output to the UB (when the source and destination types are the same), or directly converted and output between `float` and `half`/`bfloat16_t`.
 
 ```cpp
 #include "tensor_api/tensor.h"
@@ -327,9 +326,9 @@ __aicore__ inline void copy_l0c_to_ub_example(__cc__ float* l0c_addr, __ubuf__ f
 }
 ```
 
-### Scalar Quantized Output
+### Scalar Quantization Output
 
-In scalar quantization mode, the entire C cube shares the same quantization parameter. The quantization parameter is passed in through a `uint64_t` scalar.
+In scalar quantization mode, the entire C cube shares the same quantization parameter. The quantization parameter is passed in as a `uint64_t` scalar, and the bit encoding of the `uint64_t` parameter is described in [quantization parameters](../cube_store_key_features/quant_pre.md#quantization-parameters).
 
 ```cpp
 #include "tensor_api/tensor.h"
@@ -347,7 +346,7 @@ __aicore__ inline void copy_l0c_to_ub_example(__cc__ float* l0c_addr, __ubuf__ h
 }
 ```
 
-### Tensor Quantized Output
+### Tensor Quantization Output
 
 In tensor quantization mode, the quantization parameter is a tensor located in the L1 Buffer, and each channel dimension corresponds to one quantization parameter. The quantization tensor element type is `uint64_t`, and the shape is `(1, n)`.
 

@@ -1,6 +1,6 @@
 # asc_and (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:14:55.494Z pushedAt=2026-11-18T03:12:16.361Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:01:01.086Z pushedAt=2026-12-28T11:33:30.640Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,7 +28,7 @@
 
 ## Description
 
-**The floating-point type overloads of this interface are deprecated. Use the [asc_and](../reg_compute/reg_logic/asc_and.md) integer overload of the same bit width according to the data type instead.**
+**The floating-point overloads of this API are deprecated. Use the same-width [asc_and](../reg_compute/reg_logic/asc_and.md) integer overload according to the data type instead.**
 
 Performs a bitwise AND (&) operation on the source operands `src0` and `src1` according to `mask`, and writes the result to the destination operand `dst`.
 
@@ -38,7 +38,7 @@ $$
 dst_i = src0_i \& src1_i
 $$
 
-This interface takes effect only on AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
@@ -49,11 +49,11 @@ __simd_callee__ inline void asc_and(vector_<dtype>& dst,
                                     vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The value of `dtype` is one of the following: `fp8_e5m2_t`, `fp8_e4m3fn_t`, `half`, `bfloat16_t`, `float`.
+`dtype` can be: `fp8_e5m2_t`, `fp8_e4m3fn_t`, `half`, `bfloat16_t`, `float`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_and(vector_half& dst,
@@ -71,7 +71,7 @@ __simd_callee__ inline void asc_and(vector_half& dst,
 | dst | Output | Destination operand (vector data register). |
 | src0 | Input | Source operand (vector data register). |
 | src1 | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register). When the corresponding bit is 1, the element participates in the computation; when it is 0, the element does not participate, and the elements that do not participate are set to 0 in the output. |
+| mask | Input | Source operand mask (mask register). When the corresponding position is 1, the element is involved in the calculation; when it is 0, the element is not involved in the calculation, and the elements not involved in the calculation are set to 0 in the output. |
 
 ## Return Value
 
@@ -79,14 +79,14 @@ None
 
 ## Constraints
 
-- When this interface is called on a non-AIV, it returns directly.
-- `mask` must be assigned in advance through the [mask setting interface](../defs/type/data_type_definition.md#mask-register) before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect positions of valid elements.
-- The number of elements participating in the computation is VL divided by `sizeof(dtype)`.
-- When the `mask` bit is 0, the corresponding bit of `dst` is written as 0.
+- When this API is called on a non-AIV, it returns directly.
+- `mask` must be assigned in advance through the [mask setting API](../defs/type/data_type_definition.md#mask-register) before being passed in. The content of an unassigned mask register is undefined, which may cause incorrect positions of valid elements.
+- The number of elements involved in the calculation is VL divided by `sizeof(dtype)`.
+- When a `mask` bit is 0, the corresponding bit of `dst` is written as 0.
 
 ## Examples
 
-The following example uses the deprecated overload of the `half` type, which is only for illustrating compatible invocation. For new code, migrate to the integer overload of the same bit width as described in the function description.
+The following example uses the deprecated `half` overload only to illustrate compatible calls. For new code, migrate to the same-width integer overload as described in the Function Description.
 
 ```cpp
 vector_half dst;

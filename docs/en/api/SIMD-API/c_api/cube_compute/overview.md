@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=1398d4baddf82d4b412922bb4a32a05abf2ada8a translatedAt=2026-11-16T09:57:43.268Z pushedAt=2026-11-18T08:15:34.207Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:40:22.366Z pushedAt=2026-12-29T08:12:46.077Z nl=2 -->
 
 ## Cube Computation Overview
 
@@ -80,7 +80,7 @@ MX cube multiplication (Microscaling cube multiply-accumulate) is cube multiplic
 <!-- end id4 -->
 
 <!-- npu="910b,A3" id5 -->
-#### 2-out-of-4 Sparse Cube Computation Flow
+#### 2:4 Sparse Cube Computation Flow
 
 A sparse cube is a special type of cube that contains a relatively large number of zero elements. 2-out-of-4 structured sparse cube computation requires that in a group of four consecutive weights or activation values (usually a row or column in a tensor), at most two values are non-zero, and the remaining two are forced to zero. For the Atlas A2 products and Atlas A3 products, Ascend C provides corresponding sparse APIs for the 2-out-of-4 sparse cube computation programming model, as shown in the following figure:
 
@@ -88,7 +88,7 @@ A sparse cube is a special type of cube that contains a relatively large number 
 
 ![](../../../figures/sparse_matrix_computation_workflow_c_api.png "2-out-of-4 sparse cube basic computation flowchart")
 
-1. First, divide the original cube B into groups of four consecutive elements at a fixed granularity, and generate the corresponding compressed cube B and [index cube](cube_compute_fractal_intro/aux_cube_fractal_format_details.md#2-out-of-4-sparse-index-cube) offline as inputs according to the 2-out-of-4 structured sparse compression rule.
+1. First, divide the original cube B into groups of four consecutive elements at a fixed granularity, and generate the corresponding compressed cube B and [index cube](cube_compute_fractal_intro/aux_cube_fractal_format_details.md#42-sparse-index-cube) offline as inputs according to the 2-out-of-4 structured sparse compression rule.
 
 2. Use the asc_copy_gm2l1 API to move the GM data of the original cube A, compressed cube B, and index cube to the L1 Buffer (if quantization along the way exists, it is also moved to the L1 Buffer through asc_copy_gm2l1).
 
@@ -101,7 +101,7 @@ A sparse cube is a special type of cube that contains a relatively large number 
 
 #### Conv2D Forward Propagation Flow
 
-The essence of Conv2D forward propagation is to convert the convolution operation into cube multiplication: first, use img2col (Image to Column) to expand the FeatureMap into the left cube A according to the convolution kernel sliding window, use the Weight as the right cube B, and then perform cube multiply-accumulate to obtain the output. The difference from the [Regular Cube Computation Flow](#regular-cube-computation-flow) is that after cube A is loaded in directly from GM, the [3D reload of asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md) completes the img2col spatial expansion online during the transfer from L1 Buffer to L0A Buffer, based on the convolution kernel size, stride, dilation, and padding, as shown in the following figure:
+The essence of Conv2D forward computation is to convert the convolution operation into matrix multiplication: first, im2col (Image to Column) is used to unfold the FeatureMap into the left cube A according to the convolution kernel sliding window, the Weight is used as the right cube B, and then matrix multiply-accumulate is performed to obtain the output. The difference from the [Regular Cube Computation Flow](#regular-cube-computation-flow) is that after cube A is moved in directly from GM, the [3D overload of asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md) completes the img2col space unfolding online during the movement from the L1 Buffer to the L0A Buffer based on the convolution kernel size, stride, dilation, and padding, as shown in the following figure:
 
 **Figure 6** Conv2D forward propagation flowchart
 
@@ -109,7 +109,7 @@ The essence of Conv2D forward propagation is to convert the convolution operatio
 
 1. Load the FeatureMap and Weight from GM into the L1 Buffer. The FeatureMap is prepared in the [NC1HWC0 format](cube_compute_fractal_intro/key_fractal_format_details.md#nc1hwc0-format); the Weight is prepared according to the layout required for the subsequent L0B Buffer transfer.
 
-2. Use the 3D reload of `asc_copy_l12l0a` to perform img2col, and load the Weight through `asc_copy_l12l0b`. Before the call, configure the FeatureMap attributes, repeat stride, boundary, and padding. For specific APIs, see [Overall Description of Loading In](../cube_datamove/cube_compute_load/cube_compute_load_overall_description.md).
+2. Use the 3D overload of `asc_copy_l12l0a` to execute im2col, and move in the Weight through `asc_copy_l12l0b`. Before the call, configure the FeatureMap attributes, repeat stride, boundary, and padding. For the specific APIs, see [overall description of move-in](../cube_datamove/cube_compute_load/cube_compute_load_overall_description.md).
 
 3. Use [asc_mmad](mmad_compute/asc_mmad.md) to complete the cube multiply-accumulate, and store the result in the L0C Buffer.
 
@@ -121,7 +121,7 @@ The essence of Conv2D forward propagation is to convert the convolution operatio
 
 **Table 2** Mmad computation APIs
 
-| API | Interface Description | Finest-grained Common Header File |
+| API | Description | Finest-grained Common Header File |
 | --- | --- | --- |
 | [asc_mmad](mmad_compute/asc_mmad.md) | Performs the cube multiply-accumulate operation. | `c_api/cube_compute/cube_compute.h` |
 | [asc_mmad_mx](mmad_compute/asc_mmad_mx.md) | Performs cube multiply-accumulate computation with quantization coefficients for the left and right cubes. | `c_api/cube_compute/cube_compute.h` |
@@ -131,7 +131,7 @@ The essence of Conv2D forward propagation is to convert the convolution operatio
 
 **Table 3** Mmad computation auxiliary configuration APIs
 
-| API | Interface Description | Finest-grained Common Header File |
+| API | Description | Finest-grained Common Header File |
 | --- | --- | --- |
 | [asc_disable_hf32](mmad_compute_aux_config/asc_disable_hf32.md) | Used to disable HF32 mode for Mmad computation. After this mode is set, the FP32 data in L0A Buffer/L0B Buffer is not rounded before participating in Mmad computation. | `c_api/cube_compute/cube_compute.h` |
 | [asc_disable_hif8](mmad_compute_aux_config/asc_disable_hif8.md) | Used to disable HiF8 mode for Mmad computation. When both left cube A and right cube B are of the `fp8_e4m3fn_t` type, the data is not converted to the `hifloat8_t` type and directly participates in cube multiplication as the `fp8_e4m3fn_t` type. | `c_api/cube_compute/cube_compute.h` |

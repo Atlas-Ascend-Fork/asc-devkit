@@ -35,14 +35,14 @@ Allocates a tensor from the queue. The tensor size is the length of each memory 
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   non-inplace API: constructs a new tensor as the object for memory management.
+- non-inplace API: constructs a new tensor as the object for memory management.
 
     ```cpp
     template <typename T>
     __aicore__ inline LocalTensor<T> AllocTensor()
     ```
 
--   inplace API: directly uses the passed-in tensor as the object for memory management, which reduces the overhead of repeatedly creating tensors. For usage guidance, see [Tensor In-place Operations](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
+- inplace API: directly uses the passed-in tensor as the object for memory management, which reduces the overhead of repeatedly creating tensors. For usage guidance, see [Tensor In-place Operations](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
 
     ```cpp
     template <typename T>
@@ -91,8 +91,8 @@ Allocates a tensor from the queue. The tensor size is the length of each memory 
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   The Tensor allocated by the non-inplace API may contain random values.
--   For the non-inplace API, set the depth template parameter of TQueBind to a non-zero value; for the inplace API, set the depth template parameter of TQueBind to 0.
+- The Tensor allocated by the non-inplace API may contain random values.
+- For the non-inplace API, set the depth template parameter of TQueBind to a non-zero value; for the inplace API, set the depth template parameter of TQueBind to 0.
 
 ## Return Value<a name="section640mcpsimp"></a>
 
@@ -100,7 +100,7 @@ The non-inplace API returns a LocalTensor object, while the inplace API has no r
 
 ## Example<a name="section642mcpsimp"></a>
 
--   non-inplace API
+- non-inplace API
 
     ```cpp
     AscendC::TPipe pipe;
@@ -111,7 +111,7 @@ The non-inplace API returns a LocalTensor object, while the inplace API has no r
     AscendC::LocalTensor<half> tensor1 = que.AllocTensor<half>(); // AllocTensor allocates a tensor of 1024 bytes.
     ```
 
--   inplace API
+- inplace API
 
     ```cpp
     AscendC::TPipe pipe;

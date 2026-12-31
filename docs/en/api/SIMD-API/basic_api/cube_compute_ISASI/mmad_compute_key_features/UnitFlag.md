@@ -1,6 +1,6 @@
 # UnitFlag<a name="ZH-CN_TOPIC_00000025690709788"></a>
 
-<!-- md-trans-meta sourceCommit=13a3d8128166649557d8b2f24fc74d561e042dfb translatedAt=2026-11-02T04:44:31.363Z pushedAt=2026-11-18T01:25:06.821Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:11:27.723Z pushedAt=2026-12-29T08:12:45.943Z nl=2 -->
 
 **Description:**
 
@@ -11,23 +11,23 @@ After the Mmad and Fixpipe APIs set the unitFlag value to 2/3, the system enable
 When mmadParams.unitFlag == 2 (0b10), the unitFlag function is enabled. After the hardware finishes executing the instruction, the unit flag bit is not changed.
 
 - For a write operation (Mmad API), if the unit flag bit is 0, the hardware directly writes to the L0C Buffer; otherwise, if the unit flag bit is 1, the write operation waits until the unit flag changes to 0. After execution is complete, the unit flag bit is kept at 0.
-- For a read operation (Fixpipe API), if the unit flag bit is 1, the hardware directly reads from the L0C Buffer; otherwise, if the unit flag bit is 0, the read operation waits until the unit flag changes to 1. After execution is complete, the unit flag bit is kept at 1.
+- For a read operation (Fixpipe API), if the unit flag is 1, the hardware directly reads from the L0C Buffer; otherwise, if the unit flag is 0, the read operation waits until the unit flag changes to 1, and after execution completes, the unit flag is kept at 1.
 
 When mmadParams.unitFlag == 3 (0b11), the unitFlag function is enabled. After the hardware finishes executing the instruction, the unit flag bit is changed.
 
 - For a write operation (Mmad API), if the unit flag bit is 0, the hardware directly writes to the L0C Buffer; otherwise, if the unit flag bit is 1, the write operation waits until the unit flag changes to 0. After execution is complete, the unit flag bit is set to 1.
-- For a read operation (Fixpipe API), if the unit flag bit is 1, the hardware directly reads from the L0C Buffer; otherwise, if the unit flag bit is 0, the read operation waits until the unit flag changes to 1. After execution is complete, the unit flag bit is set to 0.
+- For a read operation (Fixpipe API), if the unit flag is 1, the hardware directly reads from the L0C Buffer; otherwise, if the unit flag is 0, the read operation waits until the unit flag changes to 1, and after execution completes, the unit flag is set to 0.
 
 Based on the above characteristics, when users perform matrix multiplication where matrix A is \[128, 1024\] and matrix B is \[1024, 128\], they need to iterate along the K axis. Assuming each iteration has a K length of 128, eight iterations are required, in which case eight Mmad operations correspond to one Fixpipe operation.
 
-- For the first seven Mmad operations, set the unitFlag to 2, so that the unit flag bit remains 0 after writing, ensuring that subsequent Mmad operations can write to the L0C Buffer.
+- For the first seven Mmad operations, set the unitFlag to 2, so that the unit flag remains 0 after writing, ensuring that subsequent Mmad operations can write to the L0C Buffer.
 - For the last Mmad operation, set the unitFlag to 3, so that the unit flag bit is set to 1 after writing, ensuring that Fixpipe can read the L0C Buffer.
-- Set the unitFlag of Fixpipe to 3, so that the unit flag bit is set to 0 after reading, ensuring that subsequent Mmad APIs can successfully write data to the L0C Buffer.
+- Set the unitFlag of Fixpipe to 3, so that the unit flag is set to 0 after reading, ensuring that subsequent Mmad APIs can write data to the L0C Buffer successfully.
 
 If users need to move out the result of a single Mmad operation in multiple batches, for example, when the L0C Buffer of the Mmad computation result is M\(128\) x N\(256\), it is moved out in two batches along the N axis; in this case, one Mmad operation corresponds to two Fixpipe operations.
 
 - For Mmad, set unitFlag = 3 to ensure that Fixpipe can read the L0C Buffer data.
-- Set the unitFlag of each Fixpipe to 3, and set the unit flag bit to 0 after reading, ensuring that other subsequent Mmad APIs can successfully write data when reusing this L0C Buffer address.
+- Set the unitFlag of each Fixpipe operation to 3, so that the unit flag is set to 0 after reading, ensuring that other subsequent Mmad APIs can write data successfully when reusing this L0C Buffer address.
 
 When unitFlag is enabled, Mmad and Fixpipe perform read and write operations on the same fractal L0C Buffer. Therefore, keeping the read/write order of Mmad computation and Fixpipe consistent helps achieve better performance.
 
@@ -61,7 +61,7 @@ for (auto kIndex = 0; kIndex < kRound; ++kIndex) {
     }
 }
 // Fixpipe moves data out once.
-// Set Fixpipe's unitFlag to 3. After reading, set the unit flag bit to 0 to ensure that subsequent Mmad API calls can write data to the L0C Buffer successfully.
+// Set Fixpipe's unitFlag to 3, and set the unit flag to 0 after reading to ensure subsequent Mmad API can be written successfully to L0C Buffer data.
 fixpipeParams.unitFlag = 3;
 AscendC::Fixpipe(cGM, c, fixpipeParams);
 ```

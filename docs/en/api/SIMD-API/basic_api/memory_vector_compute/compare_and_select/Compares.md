@@ -1,6 +1,6 @@
 # Compares<a name="ZH-CN_TOPIC_0000001787851728"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:12:18.568Z pushedAt=2026-11-18T01:25:07.053Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:48:15.999Z pushedAt=2026-12-29T08:12:45.988Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -63,25 +57,25 @@ Supports multiple comparison modes:
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, typename U, bool isSetMask = true>
-        __aicore__ inline void Compares(const LocalTensor<U>& dst, const LocalTensor<T>& src0, const T src1Scalar, CMPMODE cmpMode, const uint64_t mask[], uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, typename U, bool isSetMask = true>
+      __aicore__ inline void Compares(const LocalTensor<U>& dst, const LocalTensor<T>& src0, const T src1Scalar, CMPMODE cmpMode, const uint64_t mask[], uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, typename U, bool isSetMask = true>
-        __aicore__ inline void Compares(const LocalTensor<U>& dst, const LocalTensor<T>& src0, const T src1Scalar, CMPMODE cmpMode, const uint64_t mask, uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, typename U, bool isSetMask = true>
+      __aicore__ inline void Compares(const LocalTensor<U>& dst, const LocalTensor<T>& src0, const T src1Scalar, CMPMODE cmpMode, const uint64_t mask, uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
 ### Template Parameters and API Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -89,7 +83,7 @@ Supports multiple comparison modes:
 | U | Data type of the destination operand. |
 | isSetMask | Whether to set the mask inside the API.<br>&bull; true: The mask is set inside the API.<br>&bull; false: The mask is set outside the API. You need to use the [SetVectorMask](../mask_operations/SetVectorMask.md) API to set the mask value. In this mode, the mask value in the API input parameter is set to the placeholder `MASK_PLACEHOLDER`, which is used only as a placeholder and has no actual meaning. |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
@@ -124,57 +118,38 @@ Supports multiple comparison modes:
 - For Atlas inference products AI Core, this is a reserved parameter and the setting is invalid.
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-- For Kirin X90 processor products, this is a reserved parameter and its setting is invalid.
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-- For Kirin 9030 processor products, this is a reserved parameter and its setting is invalid.
-<!-- end id16 -->
-
 ## Data Type
 
 <!-- npu="950" id17 -->
 - For Ascend 950PR&950DT products
-    - T supports the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, and double (only supports CMPMODE::EQ). Among them, the int8\_t/uint8\_t/uint64\_t/int64\_t/double data type only supports the API that computes the first n data elements of a tensor.
-    - U supports the following data type: uint8_t.
+  - T supports the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t, and double (only supports CMPMODE::EQ). Among them, the int8\_t/uint8\_t/uint64\_t/int64\_t/double data type only supports the API that computes the first n data elements of a tensor.
+  - U supports the following data type: uint8_t.
 <!-- end id17 -->
 
 <!-- npu="A3" id18 -->
 - For Atlas A3 products
-    - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
-    - U supports the following data type: uint8_t.
+  - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
+  - U supports the following data type: uint8_t.
 <!-- end id18 -->
 
 <!-- npu="910b" id19 -->
 - For Atlas A2 products
-    - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
-    - U supports the following data type: uint8_t.
+  - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
+  - U supports the following data type: uint8_t.
 <!-- end id19 -->
 
 <!-- npu="310b" id20 -->
 - For Atlas 200I/500 A2 inference products:
-    - T supports the following data types: int16_t, uint16_t, half, int32_t, uint32_t, and float.
-    - U supports the following data type: uint8_t.
+  - T supports the following data types: int16_t, uint16_t, half, int32_t, uint32_t, and float.
+  - U supports the following data type: uint8_t.
 <!-- end id20 -->
 
 <!-- npu="310p" id21 -->
 - For Atlas inference products AI Core
-    - Supported data types for T: half, float.
-    - U supports the following data type: uint8_t.
+  - Supported data types for T: half, float.
+  - U supports the following data type: uint8_t.
 <!-- end id21 -->
 
-<!-- npu="x90" id22 -->
-- For Kirin X90 processor products
-    - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
-    - U supports the following data type: uint8_t.
-<!-- end id22 -->
-
-<!-- npu="9030" id23 -->
-- For Kirin 9030 processor products
-    - T supports the following data types: half (all CMPMODE modes are supported), float (all CMPMODE modes are supported), and int32_t (only supports CMPMODE::EQ).
-    - U supports the following data type: uint8_t.
-<!-- end id23 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_res.md#id2 -->
 
 ## Return Value<a name="section128671456102513"></a>
@@ -190,7 +165,7 @@ None
 - **For APIs that use the first n data of a tensor for computation, when setting count, ensure that the space occupied by count elements is 256-byte aligned.**
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 In this example, the source operand src0Local stores 256 float data. The function implemented in this example compares the elements in src0Local with the data in src1Local.GetValue\(0\). If an element in src0Local is less than the element in src1Local.GetValue\(0\), the corresponding bit in the dstLocal result is set to 1; otherwise, it is set to 0. The dst result is stored using uint8\_t data.
 
@@ -283,9 +258,7 @@ Input data (src0Local):
  -79.5277      62.90431     21.837631    45.989056    -9.62086
   11.4855795 ]
 Input data (src1Scalar):
-[-95.16087   -71.4676     51.817818  -12.358237   96.60704   -12.0067835
- -44.128048    7.5811195  84.61196   -60.303513   21.470125   98.96244
-  18.262054   80.014244   48.37233   -75.03457  ]
+-95.16087
 Output data (dstLocal):
 [ 0  0  0  0  0  8  0  0  0  4  0  0 16 32  0  0  0  0  0  0 32  0  4 16
   0  0  0  0  0  0  0  0]

@@ -1,6 +1,6 @@
 # LoadUnzipIndex<a name="ZH-CN_TOPIC_0000001913174992"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:05:45.601Z pushedAt=2026-11-18T01:25:06.755Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:29:45.897Z pushedAt=2026-12-28T11:34:27.275Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,7 +31,7 @@
 
 Loads the compression index table on GM into internal registers.
 
-The index table contains the compression information required by **LoadDataUnzip**, such as the compression length, and is used to obtain the compressed data.
+The index table contains the compression information required by [LoadDataUnzip](LoadDataUnzip.md), such as the compression length, which is used to obtain the compressed data.
 
 The index table is generated offline by the compression tool based on the corresponding weight data. A single **LoadUnzipIndex** instruction can load multiple index tables, while each **LoadDataUnzip** instruction can consume only one index table. Therefore, the order of the index tables should be determined by the user to ensure their correspondence with the compressed data.
 
@@ -63,13 +63,13 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - **LoadUnzipIndex** must be executed before any **LoadDataUnzip** instruction.
 - The number of index tables loaded by **LoadUnzipIndex** must be greater than or equal to the number of times the **LoadDataUnzip** instruction is executed.
 
-## Example<a name="section6461234123118"></a>
+## Examples<a name="section6461234123118"></a>
 
-The running platform supported by this example is the Atlas inference products AI Core. For detailed use cases, see [LoadDataUnzip](LoadDataUnzip.md).
+For detailed examples, see [LoadDataUnzip](LoadDataUnzip.md).
 
 ```cpp
 indexGlobal.SetGlobalBuffer((__gm__ int8_t*)indexGm);

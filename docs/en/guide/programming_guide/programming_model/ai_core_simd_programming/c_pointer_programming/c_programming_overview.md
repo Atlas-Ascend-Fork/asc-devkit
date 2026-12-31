@@ -1,6 +1,6 @@
 # C Programming Overview
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:05:25.590Z pushedAt=2026-11-19T06:32:19.961Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f5f874f75126d78d33186f00fe1b9b9f4a38d668 translatedAt=2026-12-28T13:03:26.812Z pushedAt=2026-12-29T02:20:27.229Z nl=2 -->
 
 C programming is the low-level core API of the Ascend C SIMD programming path. It can be directly mapped to NPU hardware instructions and supports developers in finely controlling hardware resources such as vector processing units, cube computation units, and local storage. Developers can manually plan local memory layout, manage data flow, insert hardware pipeline synchronization instructions, and adjust the pipeline parallelism strategy between data movement and computation, organizing code implementation around compute units, storage hierarchy, and pipeline synchronization mechanisms. This programming approach is suitable for operator development scenarios that demand high performance and controllability, and it is also the core technical path for developers who are accustomed to C language programming and pursue ultimate performance to fully unleash the potential of NPU hardware. Based on the above positioning, the following sections explain the core rules and usage methods of Ascend C language programming one by one from four core modules: kernel function, memory architecture, synchronization mechanism, and operator development.
 
@@ -16,14 +16,13 @@ The AI Core adopts a hierarchical storage architecture, and the programming pers
 
 **Vector computation**: the traditional architecture adopts a two-level hierarchy of "Global Memory → UB"; [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) introduces registers to build a three-level hierarchy of "Global Memory → UB → Register". Global Memory stores input and output data, the Unified Buffer (UB) serves as the intermediate cache for vector computation data, and Register is located at the innermost layer of the Vector compute unit, directly interacting with the vector computation execution unit.
 
-<img src="../../../../figures/aicore_mem_2.png" alt="AI Core storage hierarchy" width="800"/>
-
+![AI Core storage hierarchy](../../../../figures/aicore_mem_2.drawio.svg)
 
 ### External Storage (Global Memory)
 
 Global Memory is the device memory of Ascend NPU, located outside the AI Core. It features large capacity and high bandwidth but relatively long access latency. It is used to store the input data, output results, and intermediate computed data of operators. Kernel functions running on the device side can directly access Global Memory. Global Memory has data persistence: data stored in space allocated through global memory remains until the memory space is released or the application terminates. Users manage Device-side global memory through the Runtime API.
 
-The following example illustrates this: on the host side, the **aclrtMalloc** API is used to allocate device-side global memory, and **aclrtMemcpy** is used to copy data between host and device global memory (Host→Device or Device→Host); then the <<<>>> syntax is used to trigger the device-side kernel function to perform computation; in addition, device global memory allocated through **aclrtMalloc** must be released by calling the **aclrtFree** API. For more information and details about the Runtime API, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+The following example illustrates this: on the host side, the **aclrtMalloc** API is used to allocate device-side global memory, and **aclrtMemcpy** is used to copy data between host and device global memory (Host→Device or Device→Host); then the <<<>>> syntax is used to trigger the device-side kernel function to perform computation; in addition, device global memory allocated through **aclrtMalloc** must be released by calling the **aclrtFree** API. For more information and details about the Runtime API, see [Runtime APIs](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).
 
 In addition, a kernel function must be declared with the __global__ function prefix. This prefix identifies that the function is called on the host side and executed on the device side. It is the standard way to define an Ascend C kernel function, ensuring that the compiler correctly identifies the kernel function entry and generates the corresponding hardware execution code. The complete invocation flow is: Host allocates GM memory → data copy → launch the kernel function → release memory. The sample code is as follows:
 
@@ -120,12 +119,11 @@ __global__ __vector__ void add_custom(...) {
 
 [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) introduces register programmability. All computations in the Vector compute unit must go through the three-level data flow of "GM → UB → Register", and vector computation is completed on registers. C language programming implements register programming by directly defining register variables. For details about register types, see [Reg Vector Computation Programming](./reg_vector_computation.md).
 
-
 #### AIC Internal Storage: L1 Buffer & L0 Buffer
 
 The Cube compute unit is a unit in the AI Core dedicated to cube operations. The dedicated caches directly accessed by the Cube compute unit are as follows: L0A Buffer stores the left cube, L0B Buffer stores the right cube, and L0C Buffer stores the initialization accumulation values and cube computation results.
 
-In C language programming, users can allocate `L1 Buffer` and `L0 A Buffer` through array definitions. Different Cube-dedicated storage units correspond to dedicated address qualifiers, as described in the following table:
+In C language programming, users can allocate `L1 Buffer` and `L0A Buffer` through array definitions. Different Cube-dedicated storage units correspond to dedicated address qualifiers, as described in the following table:
 
 **Storage units and address qualifiers**:
 
@@ -165,19 +163,20 @@ Meanwhile, to optimize compute-intensive tasks such as cube multiplication and i
 
 Taking `Nz` as an example, the memory layout is shown in the following figure. The entire memory is stored with a large-N outer column-major layout plus a small-z inner row-major layout.
 
-<img src="../../../../figures/nz_layout.png" alt="NZ memory layout" width="300px" height="314px">
+![Nz memory layout diagram](../../../../figures/nz_layout.drawio.svg)
 
 #### Bank Conflict
 
 The preceding sections describe the definitions and layout formats of various types of internal storage. Because the AI Core internal storage uses a bank-group architecture, improper memory access can cause bank conflicts, which in turn degrade operator performance. The following uses UB as an example to describe the principles of bank conflicts. On products with [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md), the total UB size is 256 KB (256 x 1024 bytes), containing 8 bank groups, each of which contains 2 banks. Each bank is 16 KB in size and consists of 512 rows, each row being 32 B in length, using low-order address interleaving. For the UB capacity specifications of [NPU architecture version 2201](../../../language_extension/simd_builtin_keywords.md), see the corresponding hardware architecture document.
 
-<img src="../../../../figures/ub_conflict.png" alt="UB bank conflict diagram" width="800"/>
+![UB Bank Conflict Diagram](../../../../figures/ub_conflict.drawio.svg)
 
 This architecture uses low-order addressing, and the address layout is shown in the following figure. Each bank can independently perform data read and write operations, allowing multiple data requests to proceed simultaneously. However, when multiple read/write operations attempt to access the same bank at the same time, these operations must be queued due to hardware resource limitations, which causes bank conflicts and degrades performance.
 
-![Low-bit Interleaved Address Layout](../../../../figures/low_interleave.png)
+![Low-bit Interleaved Address Layout](../../../../figures/low_interleave.drawio.svg)
 
 Each bank can complete only one read or one write per beat, and each bank group allows at most 2 reads and 0 writes, or 1 read and 1 write. Based on the memory structure, bank conflicts can be mainly classified into the following three types:
+
 - Read-write conflict: A read operation and a write operation simultaneously attempt to access the same bank, or two read operations and one write operation simultaneously attempt to access the same bank group.
 - Write-write conflict: Multiple write operations attempt to access the same bank group at the same time.
 - Read-read conflict: Two read operations access the same bank, or more than two operations simultaneously attempt to access the same bank group.
@@ -204,11 +203,11 @@ The following figure illustrates a common Vector computation data flow:
 
 The preceding different execution units correspond to different hardware pipelines inside the AI Core. Each pipeline has a clear division of labor, and the specific classification is shown in the following table:
 
-<img src="../../../../figures/vec_flow.png" alt="Vector computation data flow" width="800"/>
+![Vector computation data flow](../../../../figures/vec_flow.drawio.svg)
 
 The four execution units Scalar, Vector, DMA (MTE2), and DMA (MTE3) execute in parallel. If they access the same Local Memory, a synchronization mechanism is required to control their access timing: ensure that data is first moved into Local Memory before computation, and moved out after computation is complete.
 
-<img src="../../../../figures/sync_order.png" alt="Synchronization order diagram" width="800"/>
+![Synchronization sequence diagram](../../../../figures/sync_order.drawio.svg)
 
 > 📌 Note: The preceding example describes the main path. When the `Scalar` execution unit reads from or writes to GM or UB, the synchronization between the `Scalar` pipeline and other pipelines must also be considered.
 
@@ -239,11 +238,11 @@ The above describes the synchronization solutions for the pipelines and executio
 
 If the computation of a core depends on the complete computation results of other related cores, the inter-core synchronization mechanism is required to ensure the timing correctness of multi-core execution. In the following figure, AIC depends on the ReduceSum computation result of AIV. Because the overall vector is large, it must be split into multiple parts, with each AIV completing part of the computation. Each AIV writes its partial computation result to GM through atomic accumulation. What AIC reads must be the final result after all AIVs have completed the accumulation.
 
-<img src="../../../../figures/inter_core_sync_ex.png" alt="Example of an inter-core synchronization business scenario" width="800"/>
+![Inter-core synchronization business scenario example](../../../../figures/inter_core_sync_ex.drawio.svg)
 
 As shown in the preceding figure, the current AI Core consists of AIC cores and AIV cores. The AIC cores are mainly used for cube computation, and the AIV cores are responsible for vector computation. AIC/AIV cores are divided into groups. A group is further divided into blocks (primary cores) and subblocks (secondary cores) at a ratio of 1:N (N≥1), where block indicates the number of primary cores and subblock indicates the number of secondary cores associated with a single primary core.
 
-<img src="../../../../figures/block_rel.png" alt="Relationship between block and subblock" width="800"/>
+![Relationship between block and subblock](../../../../figures/block_rel.drawio.svg)
 
 Operators are classified into three types by computation characteristics: Cube operators (cube computation), Vector operators (vector computation), and Mix operators (mixed cube and vector computation). The operator type determines the selection of the inter-core synchronization mode and group configuration mode. For different operator scenarios, C language programming provides corresponding programming APIs to meet diverse operator development requirements.
 
@@ -348,11 +347,12 @@ The above describes the vector computation programming mode of the traditional a
 In addition to vector computation, the Cube unit is dedicated to cube operations and corresponds to the development of cube operators. Cube computation mainly covers cube multiplication and convolution, and its data mainly comes from the L1 Buffer and L0A/B Buffers. The L1 Buffer is used to cache cube computation data, the L0A Buffer stores the left cube, the L0B Buffer stores the right cube, and the L0C Buffer stores the initial accumulation values and the cube computation results. This programming paradigm that directly operates the L1/L0A/L0B/L0C Buffers based on the Cube compute unit is called [cube computation programming](./cube_matrix_computation.md).
 
 Taking Matmul cube multiplication as an example, developers can implement the capability of `c = a * b + bias` as shown in the following figure by operating the  Cube computation capability.
+
 - A and B are source operands. A is the left cube with the shape [M, K], and B is the right cube with the shape [K, N].
 - C is the destination operand, which is the cube that stores the cube multiplication result, with the shape [M, N].
 - bias is the cube multiplication bias with the shape [1, N]. This bias is applied to each row of the A*B result cube.
 
-![Cube multiplication diagram](../../../../figures/matmul.png)
+![Cube multiplication diagram](../../../../figures/matmul.drawio.svg)
 
 ```c
 // Define Cube operator, marked with __cube__ to execute on Device Cube core, suitable for operators with only Cube computation
@@ -376,8 +376,7 @@ __global__ __cube__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ flo
 
 Fusing vector computation and cube computation into a single operator yields a CV fused operator, which can further improve overall performance. Developers can freely fuse Vector and Cube operators based on business scenarios to optimize performance. Operators that combine Cube computation and Vector computation are collectively referred to as CV fused operators. For example, the Flash Attention operator, which is core to large language models (LLMs), fuses operations such as Matmul (Cube), Scale (Vector), Mask (Vector), and SoftMax (Vector) into a single operator. Its core implementation is as follows:
 
-
-![Flash Attention core implementation](../../../../figures/flash_attn.png)
+![Flash Attention core implementation](../../../../figures/flash_attn.drawio.svg)
 
 ```c
 // Define CV fusion operator, marked with __mix__ to execute on Device, suitable for operators combining Cube and Vector computation

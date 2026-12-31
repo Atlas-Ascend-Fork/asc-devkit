@@ -1,6 +1,6 @@
 # asc\_stwt
 
-<!-- md-trans-meta sourceCommit=d9962e1457e1be51893dff32bf4e08924154b4c4 translatedAt=2026-11-13T08:54:28.220Z pushedAt=2026-11-16T07:07:41.582Z nl=2 -->
+<!-- md-trans-meta sourceCommit=1436c98498960544180cd590cd9bd836d5bcfc38 translatedAt=2026-12-28T16:09:36.357Z pushedAt=2026-12-29T08:12:46.256Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/device_functions.h"` (for APIs other than the half, half2, bfloat16\_t, and bfloat16x2\_t types), `"simt_api/asc_fp16.h"` (for the half and half2 type APIs), and `"simt_api/asc_bf16.h"` (for the bfloat16\_t and bfloat16x2\_t type APIs).
 
-Stores the specified data at the address `address` in Global Memory and caches it in both Data Cache and L2 Cache.
+Stores the specified data to the address `address` in Global Memory.
 
 ## Prototype
 
@@ -200,11 +200,14 @@ None
 
 ## Constraints
 
-None
+<!-- npu="950" id7 -->
+For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When host memory is accessed through PCIe, the L2 Cache policy is ignored.
+<!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMT-API/memory_access_functions/asc_stwt_res.md#id2 -->
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -215,13 +218,11 @@ None
         if (idx >= input_total_length) {
             return;
         }
-        // stwt: Write to Global Memory and cache to Data Cache and L2 Cache.
-        // Suitable for reuse scenarios where written data will be read again by the current core. If written data will not be reused, use asc_stcg instead to avoid occupying the Data Cache.
         asc_stwt(dst + idx, val[idx]);
     }
     ```
 
--   SIMD and SIMT hybrid programming scenario:
+- SIMD and SIMT hybrid programming scenario:
 
     In the SIMD and SIMT hybrid programming scenario, address space qualifiers must be explicitly used to indicate the address space: `__gm__` indicates the Global Memory space.
 
@@ -234,8 +235,6 @@ None
         if (idx >= input_total_length) {
             return;
         }
-        // stwt: Write to Global Memory and cache to Data Cache and L2 Cache;
-        // Suitable for reuse scenarios where written data will be read again by the current core. If written data will not be reused, use asc_stcg instead to avoid occupying the Data Cache.
         asc_stwt(dst + idx, val[idx]);
     }
     ```

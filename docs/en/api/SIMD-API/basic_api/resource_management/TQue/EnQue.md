@@ -1,6 +1,6 @@
 # EnQue<a name="ZH-CN_TOPIC_0000001426057533"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:22:37.906Z pushedAt=2026-11-18T01:25:31.046Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:33:10.510Z pushedAt=2026-12-28T11:34:27.479Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQue/EnQue_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,16 +35,16 @@ Pushes a tensor to the queue.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   No need to specify the source and destination locations
+- No need to specify the source and destination positions
 
     ```cpp
     template <typename T>
     __aicore__ inline bool EnQue(const LocalTensor<T>& tensor)
     ```
 
--   Source and destination locations must be specified
+- Source and destination positions must be specified
 
-    Binding VECIN and VECOUT through [TQueBind](../TQueBind/TQueBind.md) enables memory reuse between VECIN and VECOUT. The following API is used to implement reuse in scenarios with Vector computation, where the source and destination locations must be specified when enqueuing. In scenarios without Vector computation, you can directly call the bool EnQue\(LocalTensor<T\>& tensor\) enqueue API.
+    Binding VECIN and VECOUT through [TQueBind](../TQueBind/TQueBind.md) enables memory reuse between VECIN and VECOUT. The following API implements reuse in scenarios where Vector computation is present, and the source and destination positions must be specified when enqueuing. In scenarios without Vector computation, the bool EnQue\(const LocalTensor<T\>& tensor\) enqueue API can be called directly.
 
     ```cpp
     template <TPosition srcUserPos, TPosition dstUserPos, typename T>
@@ -113,10 +107,10 @@ None
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   true - Indicates that the **Tensor** is successfully added to the **Queue**.
--   false - Indicates that the **Queue** is full and the enqueue operation fails.
+- true - Indicates that the **Tensor** is successfully added to the **Queue**.
+- false - Indicates that the **Queue** is full and the enqueue operation fails.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // API: EnQue Tensor.

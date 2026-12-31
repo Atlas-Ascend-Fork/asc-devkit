@@ -1,6 +1,6 @@
 # asc_sync_mte2
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.547861+00:00 pushedAt=2026-11-16T02:10:57.782Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:15:19.838Z pushedAt=2026-12-28T11:33:30.982Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/sync/sync.h"`.
 
-Performs synchronization on `PIPE_MTE2`. It ensures that subsequent instructions on `PIPE_MTE3` and `PIPE_V` start only after all preceding instructions in `PIPE_MTE2` (such as GM-to-UB data movement) are complete.
+Performs a synchronization operation on `PIPE_MTE2`. It ensures that after all preceding instructions in `PIPE_MTE2` (such as data movement from GM to UB) complete, the subsequent instructions in `PIPE_MTE3` and `PIPE_V` can begin execution.
 
-This API is an ease-of-use API for simplifying manual synchronization coding.
+This API is an ease-of-use API that simplifies the coding of manual synchronization.
 
 ## Prototype
 
@@ -42,11 +42,11 @@ __aicore__ inline void asc_sync_mte2(int id)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| id | Input | Synchronization ID for multi-pipeline synchronization within a core. The value range is [0, 7]. Its meaning is the same as the `event_t` enum values of the `id` parameter in [asc_sync_notify](asc_sync_notify.md). For each enum value, see [event\_t enum definition](asc_sync_notify.md#event_t_enum). |
+| id | Input | Synchronization ID for multi-pipeline synchronization within a core. The value range is [0, 7]. Its meaning is the same as the `event_t` enumeration values of the `id` parameter in [asc_sync_notify](asc_sync_notify.md). For the enumeration values, see [event\_t enumeration definition](asc_sync_notify.md#event_t_enum). |
 
 ## Return Value
 
@@ -59,16 +59,16 @@ PIPE_S
 ## Constraints
 
 - The synchronization ID value range is [0, 7].
-- This API can be called only in AIV cores.
+- This API can be called only in the AIV.
 
 ## Examples
 
-This example demonstrates the value of `asc_sync_mte2` as an ease-of-use API: after a single GM-to-UB move-in of three data blocks `src0`, `src1`, and `src2`, two independent paths—vector computation on `PIPE_V` (depending on `src0` and `src1`) and data move-out on `PIPE_MTE3` (depending on `src2`)—both depend on that move-in. With manual synchronization, a pair of `asc_sync_notify` and `asc_sync_wait` would be required for each of `PIPE_V` and `PIPE_MTE3`. Using `asc_sync_mte2`, a single call synchronizes both `PIPE_MTE3` and `PIPE_V` at once, reducing the amount of handwritten code. In the example, the dependency from `PIPE_V` to `PIPE_MTE3` uses `asc_sync_notify` and `asc_sync_wait` for precise synchronization, contrasting with the ease-of-use style of `asc_sync_mte2`.
+This example demonstrates the value of `asc_sync_mte2` as an ease-of-use API: after GM->UB moves in three pieces of data, `src0`, `src1`, and `src2`, in one operation, both the vector computation on `PIPE_V` (which depends on `src0` and `src1`) and the data move-out on `PIPE_MTE3` (which depends on `src2`) depend on this move-in. With manual synchronization, a pair of `asc_sync_notify` and `asc_sync_wait` must be executed separately for `PIPE_V` and `PIPE_MTE3`. With `asc_sync_mte2`, a single call simultaneously completes the synchronization of `PIPE_MTE3` and `PIPE_V`, reducing the amount of hand-written code. In the example, the dependency from `PIPE_V` to `PIPE_MTE3` is precisely synchronized using `asc_sync_notify` and `asc_sync_wait`, to contrast with the ease-of-use style of `asc_sync_mte2`.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -108,13 +108,13 @@ __global__ __vector__ void asc_sync_mte2_kernel(__gm__ float* dst0, __gm__ float
     asc_copy_gm2ub_align(y, src1, BYTES);
     asc_copy_gm2ub_align(w, src2, BYTES);
 
-    // A single asc_sync_mte2 synchronizes both PIPE_MTE3 and PIPE_V at once.
-    // Ensure that after the data movement into the buffer is complete, the computation on PIPE_V and the data movement out on PIPE_MTE3 are executed.
+    // A single asc_sync_mte2 call simultaneously completes the synchronization of PIPE_MTE3 and PIPE_V,
+    // ensuring that the computation on PIPE_V and the move-out on PIPE_MTE3 execute only after the move-in completes.
     asc_sync_mte2(0);
 
     add_vf(z, x, y);
 
-    // For synchronization from PIPE_V to PIPE_MTE3, write notify and wait separately.
+    // For synchronization from PIPE_V to PIPE_MTE3, notify and wait must be written separately.
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
 

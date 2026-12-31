@@ -1,6 +1,6 @@
 # SetSaturationFlag(ISASI)
 
-<!-- md-trans-meta sourceCommit=4c69e532383a1f7cc3ed035990d20d08668f50f8 translatedAt=2026-11-05T04:57:06.803Z pushedAt=2026-11-18T01:25:31.132Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:41:02.506Z pushedAt=2026-12-28T11:34:27.495Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/special_register_access/SetSaturationFlag_ISASI_res.md#id1 -->
 
 ## Description
@@ -64,7 +58,7 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
 
 | Parameter | Description |
 | --- | --- |
-| mode | Saturation mode. The values are as follows:<br>&bull;`SaturationMode::FLOAT`: Saturation mode for floating-point calculation and floating-point precision conversion, enabled by default.<br>&bull;`SaturationMode::FLOAT8`: During floating-point precision conversion, controls whether an FP8 output of NAN is saturated to 0, enabled by default. This mode takes effect only when the precision conversion API is in saturation mode. For details, see [Constraints](#constraints).<br>&bull;`SaturationMode::INT`: Saturation mode for integer calculation, disabled by default.<br>&bull;`SaturationMode::CAST`: Precision conversion saturation mode for floating-point to integer or integer to integer conversion, enabled by default.<br>For the products supported by each mode, see [Constraints](#constraints). For the affected data types, see [Data Types](#data-types). The template parameter has no default value and must be explicitly specified when this API is called. |
+| mode | Saturation mode. The values are as follows:<br>&bull;`SaturationMode::FLOAT`: Saturation mode for floating-point calculation and floating-point precision conversion, enabled by default.<br>&bull;`SaturationMode::FLOAT8`: During floating-point precision conversion, controls whether an FP8 output of NAN is saturated to 0, enabled by default. This mode takes effect only when the precision conversion API is in saturation mode. For details, see [Constraints](#constraints).<br>&bull;`SaturationMode::INT`: Saturation mode for integer calculation, disabled by default.<br>&bull;`SaturationMode::CAST`: Precision conversion saturation mode for floating-point to integer or integer to integer conversion, enabled by default.<br>For the products supported by each mode, see [Constraints](#constraints). For the affected data types, see [Data Type](#data-type). The template parameter has no default value and must be explicitly specified when this API is called. |
 
 **Table 2**  Parameters
 
@@ -72,7 +66,7 @@ __aicore__ inline void SetSaturationFlag(bool enableSat)
 | --- | --- | --- |
 | enableSat | Input | Whether to enable the saturation mode specified by `mode`. `true` means enabled, and `false` means disabled. This parameter has no default value and must be explicitly passed when this API is called. |
 
-## Data Types
+## Data Type
 
 The data types affected by each saturation mode are as follows:
 
@@ -119,7 +113,7 @@ None
 - For FP8 precision conversion, whether NAN is saturated to 0 when the output is NAN is controlled by `SaturationMode::FLOAT8`: when `SaturationMode::FLOAT8` is not enabled, NAN is retained even in saturation mode (including the global `SaturationMode::FLOAT` or the per-API `satMode`); after `SaturationMode::FLOAT8` is enabled, NAN is saturated to 0 when saturation mode takes effect.
 <!-- end id17 -->
 
-## Example
+## Examples
 
 In the following examples, the input and output `LocalTensor` have been applied for and initialized, and `count` indicates the number of elements involved in the calculation.
 

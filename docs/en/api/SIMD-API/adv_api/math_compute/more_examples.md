@@ -10,7 +10,7 @@ On the host side, the Tiling API is called to obtain the required temporary spac
 
 The host-side Tiling API uses [AscendC::TensorShape](../data_structures/TensorShape.md) to describe the tensor shape of the input data. A usage example is as follows:
 
-```
+```cpp
 #include <vector>
 
 #include "register/op_def_registry.h"
@@ -62,7 +62,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
 On the kernel side, the tiling data is read to obtain the corresponding temporary space size, based on which the temporary space is allocated:
 
-```
+```cpp
 #include "kernel_operator.h"
 
 template <typename srcType>
@@ -141,7 +141,7 @@ On the host side, the ReserveLocalMemory API is called to reserve Unified Buffer
 
 Host-side Tiling API usage example:
 
-```
+```cpp
 #include <vector>
 
 #include "register/op_def_registry.h"
@@ -176,7 +176,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
 On the kernel side, the corresponding computation scale parameters are obtained by reading TilingData. Then, the kernel calls the math library API that does not require temporary space to perform various math operations:
 
-```
+```cpp
 #include "kernel_operator.h"
 
 template <typename srcType>
@@ -257,7 +257,7 @@ On the host side, the Tiling API is called to obtain maxLiveNodeCount and extraB
 
 Host-side Tiling API usage example:
 
-```
+```cpp
 #include <vector>
 #include <cassert>
 #include "register/op_def_registry.h"
@@ -330,7 +330,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
 Kernel-side example:
 
-```
+```cpp
 #include "kernel_operator.h"
 template <typename srcType>
 class KernelAsin {
@@ -416,9 +416,9 @@ The following uses the key call code of the [Exp](Exp_interface/Exp_interface.md
 
 The template parameter isReuseSource is of the bool type. If isReuseSource is false, the API does not reuse the memory space of the source operand during internal computation. If isReuseSource is true, the API reuses the memory space of the source operand during internal computation to store some intermediate results, thereby saving memory space. Note that after the API finishes execution, the memory space of the source operand no longer holds the original value.
 
--   isReuseSource = false
+- isReuseSource = false
 
-    ```
+    ```cpp
     // Values of dstLocal and srcLocal before calling Exp.
     // dstLocal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     // srcLocal: [-7.5, -6.5, -5.5, -4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]
@@ -431,9 +431,9 @@ The template parameter isReuseSource is of the bool type. If isReuseSource is fa
     // -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]
     ```
 
--   isReuseSource = true
+- isReuseSource = true
 
-    ```
+    ```cpp
     // Values of dstLocal and srcLocal before calling Exp.
     // dstLocal: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     // srcLocal: [-7.5, -6.5, -5.5, -4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5]

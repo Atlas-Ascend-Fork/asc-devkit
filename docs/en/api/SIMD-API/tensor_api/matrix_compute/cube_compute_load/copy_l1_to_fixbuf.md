@@ -1,6 +1,6 @@
 # copy (Movement from L1 Buffer to Fixpipe Buffer)
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-10-27T02:41:08.381Z pushedAt=2026-10-27T13:03:35.325Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:48:11.269Z pushedAt=2026-12-29T08:12:46.221Z nl=2 -->
 
 ## Applicable Products
 
@@ -34,7 +34,7 @@ The Tensor API uses the `copy` API to uniformly perform movement across differen
 
 The API supports moving a complete tensor, and also supports regional movement by specifying the start coordinate in the destination tensor, the start coordinate in the source tensor, and the shape of the movement region through `dst_coord`, `src_coord`, and `copy_shape`.
 
-## Function Prototype
+## Prototype
 
 - Performs movement from L1 Buffer to Fixpipe Buffer.
 
@@ -87,7 +87,7 @@ The API supports moving a complete tensor, and also supports regional movement b
 
 ## Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -100,7 +100,7 @@ The API supports moving a complete tensor, and also supports regional movement b
 | CopyOperation | Type of the movement operation object. |
 | CopyTrait | Type of the movement trait object. |
 
-**Table 2**  `copy` API parameter description
+**Table 2**  `copy` API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -111,7 +111,7 @@ The API supports moving a complete tensor, and also supports regional movement b
 | src_coord | Input | Start coordinate of the movement region in the source tensor; can also be `zero_coord`. |
 | copy_shape | Input | Shape of the movement region, used to specify the size of the movement region. |
 
-**Table 3**  `make_copy` API parameter description
+**Table 3**  `make_copy` API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -148,7 +148,6 @@ struct l1_to_fixbuf_trait_default {
 };
 ```
 
-
 ## Data Type
 
 The data type of both the source tensor and the destination tensor must be `uint64_t`.
@@ -164,7 +163,7 @@ The data type of both the source tensor and the destination tensor must be `uint
 - The memory address and size of the destination tensor must meet the 128-byte alignment requirement.
 - Because the Fixpipe Buffer size is 4 KB, each movement can move at most 4 KB of data.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

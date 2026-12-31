@@ -8,7 +8,7 @@ Sets the padding information.
 
 ## Prototype
 
-```
+```cpp
 void SetPadding(int64_t padFront, int64_t padBack, int64_t padUp, int64_t padDown, int64_t padLeft, int64_t padRight)
 ```
 
@@ -35,7 +35,7 @@ None
 
 ## Examples
 
-```
+```cpp
 optiling::Conv3DBackpropFilterTilingData tilingData;
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3dBpFilterTiling conv3dBpDwTiling(*ascendcPlatform);

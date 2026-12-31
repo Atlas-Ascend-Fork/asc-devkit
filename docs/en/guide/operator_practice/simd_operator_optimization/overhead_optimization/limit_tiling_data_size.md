@@ -1,6 +1,6 @@
 # Limiting the TilingData Structure Size<a name="ZH-CN_TOPIC_0000001846878548"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:37:10.080Z pushedAt=2026-11-19T06:32:19.794Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:17:55.293Z pushedAt=2026-12-29T02:20:27.168Z nl=2 -->
 
 [Priority] Medium
 
@@ -8,17 +8,17 @@
 
 You can limit the **TilingData** structure size from the following aspects:
 
--   Remove unnecessary **TilingData** structure variables.
--   Select an appropriate variable type based on the data range of the tiling.
--   Arrange the **TilingData** structure properly.
--   The overall **TilingData** structure must be padded to 8-byte alignment.
+- Remove unnecessary **TilingData** structure variables.
+- Select an appropriate variable type based on the data range of the tiling.
+- Arrange the **TilingData** structure properly.
+- The overall **TilingData** structure must be padded to 8-byte alignment.
 
 [Negative example]
 
--   The following example shows redundant **TilingData** structure variables: the **NumBlocks** information has already been set through the **SetSimdNumBlocks** API and can be obtained by calling the **GetBlockNum** API on the kernel function side, so it does not need to be passed through the **TilingData** structure.
--   In addition, the data types of the variables are also unreasonable: **formerNum** and **tailNum** are the number of cores for computing the whole block data and the tail block data respectively, and will not exceed the value of **NUM\_BLOCKS**, so the uint8\_t type is sufficient; variables such as **formerLength** will not exceed the range of uint32\_t according to their computation logic, so the uint32\_t type is sufficient.
+- The following example shows redundant **TilingData** structure variables: the **NumBlocks** information has already been set through the **SetSimdNumBlocks** API and can be obtained by calling the **GetBlockNum** API on the kernel function side, so it does not need to be passed through the **TilingData** structure.
+- In addition, the data types of the variables are also unreasonable: **formerNum** and **tailNum** are the number of cores for computing the whole block data and the tail block data respectively, and will not exceed the value of **NUM\_BLOCKS**, so the uint8\_t type is sufficient; variables such as **formerLength** will not exceed the range of uint32\_t according to their computation logic, so the uint32\_t type is sufficient.
 
-```
+```cpp
 // Tiling structure definition
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint64_t, numBlocks);
@@ -30,7 +30,7 @@ BEGIN_TILING_DATA_DEF(TilingDataUnalign)
 END_TILING_DATA_DEF;
 ```
 
-```
+```cpp
 // The tiling function on the host side computes the tiling structure information.
 constexpr uint32_t NUM_BLOCKS = 8;
 constexpr uint32_t SIZE_OF_HALF = 2;
@@ -57,7 +57,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext *context)
 
 The tiling variables have no redundancy, and the data types of the variables are minimized.
 
-```
+```cpp
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint8_t, formerNum);
   TILING_DATA_FIELD_DEF(uint8_t, tailNum); 
@@ -71,7 +71,7 @@ END_TILING_DATA_DEF;
 
 In the following example, the **TilingData** structure is unreasonable: because the AI processor requires 8-byte alignment for memory access, after the user defines the **TilingData** structure, the Ascend C project framework pads the bytes in an 8-byte aligned manner and ensures that the entire **TilingData** structure meets the 8-byte alignment requirement. In the following **TilingData** structure, both the **formerNum** and **tailNum** variables are padded with 3 bytes, and the entire **TilingData** structure is padded with another 4 bytes due to 8-byte alignment, so the **TilingData** structure is padded with a total of **10** bytes.
 
-```
+```cpp
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint8_t, formerNum); // Add 3 bytes so that the formerLength variable is accessed correctly.
   TILING_DATA_FIELD_DEF(uint32_t, formerLength);
@@ -85,7 +85,7 @@ END_TILING_DATA_DEF;
 
 In the following example, the layout of the tiling parameters is adjusted so that the byte layout is reasonable and only **2** bytes need to be padded, thereby reducing the **TilingData** structure size.
 
-```
+```cpp
 BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint8_t, formerNum);
   TILING_DATA_FIELD_DEF(uint8_t, tailNum); // Add 2 bytes so that the formerLength variable is accessed correctly.
@@ -94,4 +94,3 @@ BEGIN_TILING_DATA_DEF(TilingDataUnalign)
   TILING_DATA_FIELD_DEF(uint32_t, alignNum);
 END_TILING_DATA_DEF;
 ```
-

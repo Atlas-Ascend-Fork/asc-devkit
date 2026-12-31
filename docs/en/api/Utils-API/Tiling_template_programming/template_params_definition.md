@@ -8,7 +8,7 @@ The following function prototypes are used to define template parameters ASCENDC
 
 ## Function Prototype<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 // ParamStruct is a structure that stores the template argument declaration ASCENDC_TPL_ARGS_DECL and the template argument selection ASCENDC_TPL_ARGS_SEL set by the user. It is used for encoding and decoding between the subsequent Tilingkey and template arguments, and users do not need to pay attention to it.
 struct ParamStruct {
     const char* name;
@@ -63,7 +63,7 @@ using TilingSelectParams = std::vector<std::vector<ParamStruct>>;
 
 The native DataType values supported for setting by ASCENDC_TPL_DATATYPE_DECL are as follows:
 
-```
+```text
 C_DT_FLOAT
 C_DT_FLOAT16
 C_DT_INT8
@@ -91,7 +91,7 @@ C_DT_FLOAT4_E1M2
 
 The native Format options supported by ASCENDC_TPL_FORMAT_DECL are as follows:
 
-```
+```text
 C_FORMAT_NCHW
 C_FORMAT_NHWC
 C_FORMAT_ND

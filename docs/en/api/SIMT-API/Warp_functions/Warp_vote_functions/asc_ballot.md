@@ -61,7 +61,7 @@ The following example uses a mask to record the threads in the current Warp whos
 
 For the complete example, see [Sobel edge detection example](../../../../../../examples/03_simt_api/02_features/01_api_features/03_warp_instruction/sobel_warp_shfl/README.md).
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -83,7 +83,7 @@ For the complete example, see [Sobel edge detection example](../../../../../../e
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

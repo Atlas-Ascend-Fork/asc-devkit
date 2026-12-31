@@ -31,12 +31,12 @@ Calling **GetBatchTensorC** once obtains a C cube tile. This API can be used tog
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline GlobalTensor<DstT> GetBatchTensorC(uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
 ```
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void GetBatchTensorC(const LocalTensor<DstT>& c, uint32_t batchA, uint32_t batchB, bool enSequentialWrite = false)
 ```
@@ -64,12 +64,12 @@ GlobalTensor<DstT\>, returns the computed cube tile.
 
 ## Constraints
 
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
--   When the C cube tile is output to Local Memory and the N-direction size **singleCoreN** computed by a single core is not 32-byte aligned, the CubeFormat of the C cube supports only the ND\_ALIGN format. When outputting the C cube tile, the data in the **singleCoreN** direction is automatically padded to 32 bytes.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- When the C cube tile is output to Local Memory and the N-direction size **singleCoreN** computed by a single core is not 32-byte aligned, the CubeFormat of the C cube supports only the ND\_ALIGN format. When outputting the C cube tile, the data in the **singleCoreN** direction is automatically padded to 32 bytes.
 
 ## Examples
 
-```
+```cpp
 // Calculate the number of multi-batch compute loop iterations.
 int for_extent = tiling.ALayoutInfoB * tiling.ALayoutInfoN * g_lay / tiling.BatchNum;
 mm1.SetTensorA(gm_a[0], isTransposeAIn);

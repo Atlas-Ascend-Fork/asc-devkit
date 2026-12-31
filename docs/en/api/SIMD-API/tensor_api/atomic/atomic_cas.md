@@ -1,8 +1,8 @@
 # atomic_cas
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T02:08:24.975Z pushedAt=2026-11-19T05:54:06.617Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:42:58.068Z pushedAt=2026-12-29T08:12:46.208Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -72,7 +72,11 @@ PIPE_S
 - This API runs on the scalar pipeline (`PIPE_S`). If this API and a data movement instruction on `PIPE_MTE2` or `PIPE_MTE3` access the same Global Memory address and the execution order affects the result, the compiler cannot automatically complete cross-pipeline synchronization. The caller must insert [sync_pipe](../sync/sync_pipe.md) according to the actual dependency.
 - When accessing Global Memory, this API bypasses DCache and does not maintain cache coherence. If other cores or other paths access the same Global Memory address through the cache, the caller must use [datacache_clean_and_invalid_line](../cache_control/datacache_clean_and_invalid_line.md) to clean and invalidate the corresponding cache line, and use [sync_data_barrier](../sync/data_barrier.md) to ensure the execution order and data visibility of the related memory access operations.
 
-## Example
+<!-- npu="950" id8 -->
+- For Ascend 950PR&950DT products, this API does not support executing scalar atomic operations on host memory accessed through PCIe (Peripheral Component Interconnect Express).
+<!-- end id8 -->
+
+## Examples
 
 The following example compares data with an initial value of 10 in Global Memory. When they are equal, it replaces the value with 20. After the operation, the result is 20, and the old value before the operation is 10.
 
@@ -96,4 +100,3 @@ __global__ __vector__ void atomic_cas_kernel(__gm__ uint32_t* data)
     sync_data_barrier(mem_dsb_t::DSB_ALL);
 }
 ```
-

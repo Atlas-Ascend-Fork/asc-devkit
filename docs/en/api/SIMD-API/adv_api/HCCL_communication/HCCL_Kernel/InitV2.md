@@ -1,6 +1,6 @@
 # InitV2
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:33:16.373Z pushedAt=2026-11-18T04:56:51.297Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T02:38:52.811Z pushedAt=2026-12-28T11:34:27.064Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void InitV2(GM_ADDR context, const void* initTiling)
 ```
 
@@ -50,16 +50,16 @@ None
 
 ## Constraints
 
--   This API must be used together with the [SetCcTilingV2](SetCcTilingV2.md) API.
--   When calling this API, you must use the standard C++ syntax to define the **TilingData** structure.
--   The **initTiling** parameter passed to this API cannot use a Global Memory address. It is recommended to obtain the stack address of **TilingData** through the [GET\_TILING\_DATA\_WITH\_STRUCT](../../../basic_api/Kernel-Tiling/GET_TILING_DATA_WITH_STRUCT.md) API.
--   This API does not support initializing multiple HCCL objects with the same context.
+- This API must be used together with the [SetCcTilingV2](SetCcTilingV2.md) API.
+- When calling this API, you must use the standard C++ syntax to define the **TilingData** structure.
+- The **initTiling** parameter passed when calling this API cannot use a Global Memory address. It is recommended to obtain the stack address of **TilingData** through the [GET\_TILING\_DATA\_WITH\_STRUCT](../../../basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT.md) API.
+- This API does not support initializing multiple HCCL objects with the same context.
 
 ## Examples
 
 User-defined TilingData structure:
 
-```
+```cpp
 class UserCustomTilingData {
     AscendC::tiling::Mc2InitTiling initTiling;
     AscendC::tiling::Mc2CcTiling tiling;
@@ -69,7 +69,7 @@ class UserCustomTilingData {
 
 Create an HCCL object on all cores and call the **InitV2** API to initialize it:
 
-```
+```cpp
 extern "C" __global__ __aicore__ void userKernel(GM_ADDR aGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
 {
     REGISTER_TILING_DEFAULT(UserCustomTilingData);

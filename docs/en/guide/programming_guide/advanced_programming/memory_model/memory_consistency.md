@@ -1,6 +1,6 @@
 # Memory Consistency
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-09T10:54:30.211Z pushedAt=2026-11-19T06:32:19.902Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:41:55.600Z pushedAt=2026-12-29T02:20:27.199Z nl=2 -->
 
 This document describes memory consistency issues in NPU programming and explains how to establish predictable read/write ordering between different execution units, different AI Cores, different streams, and between the host side and the device side. This document focuses on "operation ordering and visibility". For issues such as cache copy writeback and invalidation, see [Cache Coherence](cache_coherence.md).
 
@@ -78,6 +78,7 @@ If either cache coherence or memory consistency is not handled properly, the dat
 #### NPU Hardware Execution Hierarchy and Consistency Boundary
 
 The NPU hardware architecture has multiple levels, which are characterized by asynchronous parallelism:
+
 - On the host side, tasks are asynchronously dispatched to the device side through Streams.
 - On the device side, a Kernel can be executed in parallel by multiple AI Cores.
 - Within each AI Core, there are multiple pipelines that can execute asynchronously in parallel.
@@ -141,7 +142,6 @@ From the perspective of consistency models in classic parallel architectures, th
 
 The NPU is closer to a weak consistency model: ordinary memory accesses have only limited local ordering by default, and ordering across pipelines, cores, Streams, and between Host and Device must be explicitly established by the user.
 
-
 ## Intra-Core Memory Consistency
 
 ### Intra-Core Consistency Issues
@@ -160,7 +160,6 @@ Therefore, when handling intra-core consistency, first determine which execution
 | RAW | Write first, then read. The read operation must read the data written by the preceding write. | MTE2 writes the UB first, and Vector reads the UB later. |
 | WAW | Write first, then write. The final result must be based on the later write. | Two MTE2 transfers write overlapping UB addresses. |
 | WAR | Read first, then write. The write operation must not overwrite data that the preceding read has not finished using. | Vector is still reading the UB, and MTE2 is about to reuse the same UB space. |
-
 
 ### Cross-Pipeline Memory Consistency
 
@@ -317,7 +316,6 @@ T2        MTE2.STORE_UB(region1)
 ```
 
 Here, `WAIT MTE2` is a software synchronization point inserted by the user to ensure that the later write occurs after the preceding write completes.
-
 
 ### Intra-Core Synchronization Primitives
 
@@ -478,7 +476,6 @@ T3        Scalar.STORE_GM_no_cache(addr) = 2
 
 Conversely, if a non-DCache access has already updated GM and the current core's DCache has already cached the cache line containing the same address, when the address is subsequently read through the DCache path, the stale copy in the DCache must be handled first. For the handling method, see the read-side maintenance method for DCache and GM consistency in [Cache Coherence](cache_coherence.md). If the current core's DCache already has a Dirty copy of the cache line containing the same address, DCCI and `Scalar.DSB` should be executed before the non-DCache write, following the previous process, to prevent the stale Dirty copy from overwriting the non-DCache write.
 
-
 #### Memory Consistency Between Scalar and Other Hardware Units
 
 When there is a data dependency between Scalar and other hardware units, the user needs to insert synchronization to ensure memory consistency. For example, if Scalar writes GM first and then MTE2, Vector, Fixpipe<!-- npu="950" id10 -->or SIMT<!-- end id10 --> reads the data, you cannot rely solely on the code order to infer that the subsequent hardware units will definitely see the Scalar write.
@@ -524,7 +521,6 @@ T2        STORE addr = 2
 T3        LOAD addr -> 2
 ```
 
-
 #### Accessing Different Addresses Within a Single Thread
 
 Within the same thread of SIMT, when accessing different addresses, the hardware does not guarantee that the externally visible order of accesses to different addresses is consistent with the code order. If subsequent logic requires a release order such as "write data first, then write flag" between different addresses, the user needs to use a memory fence (MEMBAR) to establish the visibility order.
@@ -560,7 +556,6 @@ The MEMBAR in the preceding example can be implemented using [asc_threadfence](.
 
 If the consumer uses SIMT DCache when accessing GM, it also needs to handle stale copies in combination with the [Cache Coherence](cache_coherence.md) requirements between SIMT DCache and GM. MEMBAR is responsible for constraining the access order, but it does not automatically invalidate the cache copies on the consumer side.
 
-
 #### Inter-Thread Access
 
 Between different threads in SIMT, regardless of whether the accesses target the same address, the hardware does not automatically guarantee inter-thread memory consistency. If data written by one thread is to be read by another thread, the user needs to insert synchronization manually.
@@ -589,7 +584,6 @@ T1        asc_syncthreads()                       asc_syncthreads()
 `asc_syncthreads` blocks until all threads in the current Thread Block reach the synchronization point, and guarantees that memory operations before the synchronization point are visible to threads within the block.
 
 <!-- end id11 -->
-
 
 ## Inter-Core Memory Consistency
 
@@ -720,7 +714,6 @@ Therefore, the boundary between atomic operations and memory consistency can be 
 
 If the user has ordering requirements for the program execution result, they need to insert synchronization themselves to handle consistency issues.
 
-
 ## Host-Device Memory Consistency
 
 ### Asynchronous Dispatch Semantics
@@ -780,7 +773,6 @@ T1        RECORD event
 ```
 
 The `RECORD event` in the preceding example can be implemented by calling `aclrtRecordEvent(event, stream0)`, which captures the tasks that have been dispatched on `stream0`. The `WAIT event` can be implemented by calling `aclrtStreamWaitEvent(stream1, event)`, which dispatches a wait task on `stream1` so that tasks after the wait point wait for the tasks captured by the event to complete. `aclrtStreamWaitEvent` constrains only the subsequent tasks on the specified stream, making it suitable for expressing precise producer-consumer dependencies across streams.
-
 
 ## Common Consistency Errors and Debugging
 

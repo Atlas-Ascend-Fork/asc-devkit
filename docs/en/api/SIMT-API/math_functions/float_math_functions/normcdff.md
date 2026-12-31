@@ -51,9 +51,9 @@ inline float normcdff(float x)
 
 Returns the cumulative distribution function value of the standard normal distribution for the input data.
 
--   When x is -inf, the return value is 0.
--   When x is inf, the return value is 1.
--   When x is nan, the return value is nan.
+- When x is -inf, the return value is 0.
+- When x is inf, the return value is 1.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.5987064, 0.7733727, 0.8943502, 0.9599409
 ```

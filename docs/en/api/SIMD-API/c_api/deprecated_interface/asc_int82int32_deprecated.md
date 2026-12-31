@@ -1,6 +1,6 @@
 # asc_int82int32 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:01:57.139Z pushedAt=2026-11-18T03:12:16.583Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:10:52.850Z pushedAt=2026-12-29T08:12:46.141Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,24 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface without explicit position parameters are deprecated. Use the explicit position parameter overloads of [asc_int82int32](../reg_compute/reg_convert/asc_int82int32.md) instead.**
+**The prototype of this API without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_int82int32](../reg_compute/reg_convert/asc_int82int32.md) instead.**
 
-Converts int8_t type to int32_t type.
+Converts int8_t data to int32_t data.
 
-Because the bit-width ratio between the source operand and the destination operand is 1:4, when reading data, one VL-sized data needs to be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to different interfaces.
+Because the bit width ratio between the source operand and the destination operand is 1:4, when reading data, one VL of data is divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the API.
 
 ## Prototype
 
 ```cpp
-// Read the data at index 0.
+// Position of data read index 0.
 __simd_callee__ inline void asc_int82int32(vector_int32_t& dst, vector_int8_t src, vector_bool mask)
-// Read the data at index 1.
+// Position of data read index 1.
 __simd_callee__ inline void asc_int82int32_v2(vector_int32_t& dst, vector_int8_t src, vector_bool mask)
-// Read the data at index 2.
+// Position of data read index 2.
 __simd_callee__ inline void asc_int82int32_v3(vector_int32_t& dst, vector_int8_t src, vector_bool mask)
-// Read the data at index 3.
+// Position of data read index 3.
 __simd_callee__ inline void asc_int82int32_v4(vector_int32_t& dst, vector_int8_t src, vector_bool mask)
 ```
 
@@ -57,7 +57,7 @@ __simd_callee__ inline void asc_int82int32_v4(vector_int32_t& dst, vector_int8_t
 | :------ | :----- | :----------------- |
 | dst    | Output    | Destination operand (vector data register).            |
 | src    | Input    | Source operand (vector data register).             |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. Elements not selected by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -79,6 +79,6 @@ None
 vector_int8_t src;
 vector_int32_t dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the Unified Buffer (UB) memory space address from external input.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_int82int32(dst, src, mask);
 ```

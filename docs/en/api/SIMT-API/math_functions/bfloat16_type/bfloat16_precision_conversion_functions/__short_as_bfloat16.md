@@ -1,6 +1,6 @@
 # \_\_short\_as\_bfloat16
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T14:57:18.567Z pushedAt=2026-10-26T06:23:22.937Z nl=2 -->
+<!-- md-trans-meta sourceCommit=9114141e316209a80ff31e6d0dddb9a921e130f6 translatedAt=2026-12-09T02:54:39.184Z pushedAt=2026-12-28T11:35:01.075Z nl=2 -->
 
 ## Applicable Products
 
@@ -52,7 +52,7 @@ Returns the bfloat16 value obtained by reinterpreting the bits of the short int 
 | x Value                            | Return Value  |
 |-------------------------------|------|
 | 0                             | 0    |
-| 32640(0x7F81)                 | inf  |
+| 32640(0x7F80)                 | inf  |
 | -128(0xFF80)                  | -inf |
 | 32641(0x7F81) ~ 32767(0x7FFF) | nan  |
 | -127(0xFF81) ~ -1(0xFFFF)     | nan  |

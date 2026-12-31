@@ -1,6 +1,6 @@
 # asc_lt_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:13:07.741Z pushedAt=2026-11-18T03:12:16.599Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:11:28.752Z pushedAt=2026-12-29T08:12:46.143Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,19 +30,19 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_lt_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_compare/asc_lt.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_lt_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_compare/asc_lt.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Determines element-wise whether src0 < src1 holds. If it holds, the corresponding bit in the output result dst is set to 1; otherwise, it is set to 0.
+Determines element by element whether src0 < src1 holds. If it holds, the corresponding bit of the result on dst is 1; otherwise, it is 0.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
   ```cpp
-  // Store the result in the register.
+  // The result is stored in the register.
   __aicore__ inline void asc_lt_sync(__ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
   __aicore__ inline void asc_lt_sync(__ubuf__ float* src0, __ubuf__ float* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
-  // Output the result to the destination address.
+  // The result is output to the destination address.
   __aicore__ inline void asc_lt_sync(__ubuf__ uint8_t* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
   __aicore__ inline void asc_lt_sync(__ubuf__ uint8_t* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
   ```
@@ -51,18 +51,18 @@ Determines element-wise whether src0 < src1 holds. If it holds, the correspondin
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | ------------ | ------------ | ------------ |
 | dst | Output | Start address of the destination operand (vector). |
 | src0 | Input | Start address of the source operand (vector). |
 | src1 | Input | Start address of the source operand (vector). |
 | repeat | Input    | Number of iterations. |
-| dst_block_stride | Input    | Address step between different DataBlocks within a single iteration of the destination operand. |
-| src0_block_stride | Input    | Address step between different DataBlocks within a single iteration of source operand 0. |
-| src1_block_stride | Input    | Address step between different DataBlocks within a single iteration of source operand 1. |
-| dst_repeat_stride | Input    | Address step of the same DataBlock between adjacent iterations of the destination operand. |
-| src0_repeat_stride | Input    | Address step of the same DataBlock between adjacent iterations of source operand 0. |
-| src1_repeat_stride | Input    | Address step of the same DataBlock between adjacent iterations of source operand 1. |
+| dst_block_stride | Input    | Address stride between different DataBlocks of the destination operand within a single iteration. |
+| src0_block_stride | Input    | Address stride between different DataBlocks of source operand 0 within a single iteration. |
+| src1_block_stride | Input    | Address stride between different DataBlocks of source operand 1 within a single iteration. |
+| dst_repeat_stride | Input    | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
+| src0_repeat_stride | Input    | Address stride of the same DataBlock of source operand 0 between adjacent iterations. |
+| src1_repeat_stride | Input    | Address stride of the same DataBlock of source operand 1 between adjacent iterations. |
 
 ## Return Value
 
@@ -76,11 +76,11 @@ PIPE_V
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst, src0, and src1 must be 32-byte aligned.
-- dst is arranged in little-endian order into a binary result, corresponding to the comparison result of the data at the corresponding position in src.
-- When the result is output to the destination address, the mask parameter is not effective.
-- When using the register-form interface, use [asc_get_cmp_mask](../vector_compute/vector_compare/asc_get_cmp_mask.md) to obtain the comparison result.
-- When the result is output to a register, 256B of data is processed in a fixed manner, and the repeat field is not effective.
-- When the result is output to a register, if a bit in the mask is 0 and the value of the corresponding bit in the output register does not change, the final result may contain residue from the previous calculation. To initialize the register, call the [asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md) interface.
+- dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- When the result is output to the destination address, the mask parameter does not take effect.
+- When using the register-form API, call [asc_get_cmp_mask](../vector_compute/vector_compare/asc_get_cmp_mask.md) to obtain the comparison result.
+- When the result is output to the register, 256B of data is processed in a fixed manner, and the repeat field does not take effect.
+- When the result is output to the register, if a bit of mask is 0, the value of the corresponding bit of the output register does not change, and the final result may contain residue from the previous calculation. To initialize the register, call the [asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md) API.
 
 ## Examples
 
@@ -97,13 +97,13 @@ uint8_t src1_block_stride = 1;
 uint8_t dst_repeat_stride = 8;
 uint8_t src0_repeat_stride = 8;
 uint8_t src1_repeat_stride = 8;
-…… // Data transfer and synchronization operations
+…… // Data movement and synchronous operation
 
-// Store the result in a register and obtain the comparison result through the register.
+// The result is stored in the register, and the comparison result is obtained through the register.
 asc_lt_sync(src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
-…… // Synchronization operations
+…… // Synchronous operation
 asc_get_cmp_mask(dst); // Read the result.
 
-// Output the result to the destination address.
+// The result is output to the destination address.
 asc_lt_sync(dst, src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 ```

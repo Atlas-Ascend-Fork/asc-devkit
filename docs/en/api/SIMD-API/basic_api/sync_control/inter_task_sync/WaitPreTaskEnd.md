@@ -1,9 +1,9 @@
 # WaitPreTaskEnd<a name="ZH-CN_TOPIC_0000002337883177"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-05T05:16:57.669Z pushedAt=2026-11-18T01:25:31.157Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a8ff1d9eac1d83876a5f8433901edfaa930ef351 translatedAt=2026-12-09T06:48:07.319Z pushedAt=2026-12-28T11:34:27.503Z nl=2 -->
 
-> [!NOTE]Note 
->This is an experimental API and may be adjusted or improved in later versions, with no guarantee of backward compatibility. Developers are advised to keep track of updates in later versions during use.
+> [!NOTE] Note
+>This is an experimental API and may be adjusted or improved in later versions, without guaranteeing backward compatibility. You should pay attention to updates in later versions when using it.
 
 ## Applicable Products<a name="section17196114513104"></a>
 
@@ -14,7 +14,7 @@
 - Atlas A3 products: Supported, and this API takes effect.
 <!-- end id11 -->
 <!-- npu="910b" id12 -->
-- Atlas A2 products: Supported, but only compilation compatibility is guaranteed, and the actual functionality does not take effect.
+- Atlas A2 products: Supported, this API takes effect
 <!-- end id12 -->
 <!-- npu="310b" id13 -->
 - Atlas 200I/500 A2 inference products: Supported, but only compilation compatibility is guaranteed, and the actual functionality does not take effect.
@@ -28,23 +28,17 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Supported, but only compilation compatibility is guaranteed, and the actual functionality does not take effect.
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported, but only compilation compatibility is guaranteed and the actual functionality does not take effect.
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Supported, but only compilation compatibility is guaranteed and the actual functionality does not take effect.
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_task_sync/WaitPreTaskEnd_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
 The header file path is `"basic_api/kernel_operator_common_intf.h"`.
 
-This API supports the Early-Start capability of the SuperKernel feature at the operator level. After it is called, at the TorchAir level: 1. it is enabled by default in GE graph mode; 2. it is controlled and enabled through the early_start option on the npugraph_ex backend.
+This API supports the Early-Start capability of the [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md) feature at the operator level. After being called, at the TorchAir level: 1. It is enabled by default in GE graph mode; 2. It is enabled through the early_start option in the npugraph_ex backend.
 
-Call this API in a sub-kernel function (Kernel) of [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md). The instructions before the call can run in parallel with the preceding sub-kernel functions (Kernels), improving overall performance. As shown in [Figure 1](#fig99271836191110), SuperKernel invokes sub-kernel functions (Kernels) in sequence. To ensure that data between sub-kernel functions (Kernels) does not interfere with each other, inter-operator synchronization is inserted between sub-kernel functions (Kernels) to preserve order. The instructions before sub-kernel function (Kernel)<sub>N+1</sub> calls this API run in parallel with the preceding sub-kernel function (Kernel)<sub>N</sub>.
+Call this API in a sub-kernel function of SuperKernel. Instructions before the call can achieve parallelism with preceding other sub-kernel functions (Kernel), improving overall performance. As shown in [Figure 1](#fig99271836191110), SuperKernel calls sub-kernel functions (Kernel) in sequence. To ensure that data between sub-kernel functions (Kernel) does not interfere with each other, inter-operator synchronization is inserted between sub-kernel functions (Kernel) for ordering. The instructions before sub-kernel function<sub>N+1</sub> calls this API can achieve parallelism with the preceding sub-kernel function<sub>N</sub>.
 
-SuperKernel is a binary fusion technology for operators. Unlike source-level fusion, it focuses on the scheduling scheme of the binary of kernel functions (Kernels) \( kernel functions (Kernels)\), performs in-depth optimization, and creates a super kernel function (Kernel) (SuperKernel) by fusing already-compiled binary code. It invokes multiple other kernel functions (Kernels), that is, sub-kernel functions (Kernels), in the manner of calling sub-functions. Compared with dispatching a single operator, SuperKernel technology can reduce task scheduling wait time and scheduling overhead, and further optimize the operator header overhead by utilizing the idle resources in task gaps.
+SuperKernel is a binary fusion technology for operators. Unlike source-level fusion, it focuses on the scheduling scheme of the binary of kernel functions (Kernels) \( kernel functions (Kernels)\), performs in-depth optimization, and creates a super kernel function (SuperKernel) by fusing already-compiled binary code. It invokes multiple other kernel functions (Kernels), that is, sub-kernel functions (Kernels), in the manner of calling sub-functions. Compared with dispatching a single operator, SuperKernel technology can reduce task scheduling wait time and scheduling overhead, and further optimize the operator header overhead by utilizing the idle resources in task gaps.
 
 **Developers must ensure that the instructions before calling this API do not interfere with the preceding operators and cause precision issues. It is recommended to call this API before the first data movement instruction of the entire operator.**
 
@@ -72,12 +66,13 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- This API applies to the TorchAir graph mode development scenario and takes effect only after the SuperKernel feature is enabled. For details, see [Marking the SuperKernel Scope in a Graph](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/ascend_ir/features/advanced/super_kernel_scope.md).
+- This API applies to TorchAir graph mode development scenarios and takes effect only after the SuperKernel feature is enabled. For details, see [SuperKernel Scope Calibration in Graph](https://gitcode.com/Ascend/torchair/blob/26.3.0/docs/en/ascend_ir/features/advanced/super_kernel_scope.md).
 - During operator execution, ensure that this API is called on every core, and that it is called only once on each core.
-- If a TilingKey branch of a sub-kernel function (Kernel) calls this API, the developer must ensure that all TilingKeys that the current operator may run also call this API. Otherwise, the execution may hang due to a mismatch in the number of synchronization instructions.
+- If a TilingKey branch of a sub-kernel function calls this API, the developer must ensure that all TilingKeys that the current operator may run also call this API. Otherwise, the execution may hang due to a mismatch in the number of synchronization instructions.
 - The internal implementation of this API occupies an inter-core synchronization flagId. If it is used together with CrossCoreSetFlag/CrossCoreWaitFlag, avoid flagId conflicts. For details, see [Inter-Core Synchronization flagId Usage](../inter_core_sync/key_features.md#inter_core_sync_flagid_usage).
+- When adapting a hand-written SK sub-function to the Early-Start feature, explicitly initialize system variables through `sk::SkSystemArgs` before calling this API. For details, see [SkSystemArgs](../../../../Utils-API/SuperKernel/SkSystemArgs.md).
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 ```cpp
 AscendC::LocalMemAllocator<AscendC::Hardware::UB> ubAllocator;
@@ -85,7 +80,7 @@ AscendC::LocalTensor<T> src0Local = ubAllocator.Alloc<T, TOTAL_LENGTH>();
 AscendC::LocalTensor<T> src1Local = ubAllocator.Alloc<T, TOTAL_LENGTH>();
 AscendC::LocalTensor<T> dstLocal = ubAllocator.Alloc<T, TOTAL_LENGTH>();
 
-// Call before the first copy instruction so that the preceding instructions can execute in parallel with the preceding sub-kernel function (Kernel).
+// Call before the first copy instruction so that the preceding instructions can execute in parallel with the preceding sub-kernel function.
 AscendC::WaitPreTaskEnd();
 
 AscendC::DataCopy(src0Local, src0Global, TOTAL_LENGTH);

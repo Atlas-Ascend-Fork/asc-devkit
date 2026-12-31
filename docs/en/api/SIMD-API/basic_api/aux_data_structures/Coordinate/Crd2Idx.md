@@ -1,6 +1,6 @@
 # Crd2Idx
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:22:13.969Z pushedAt=2026-11-18T01:25:06.601Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:04:12.072Z pushedAt=2026-12-28T11:34:27.234Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 ## Description
 
-The **Crd2Idx** function converts multidimensional coordinates (Coordinate) into a memory location index (Index) through a layout (Layout), where Layout contains Shape and Stride information.
+The Crd2Idx function converts a multi-dimensional coordinate (Coordinate) to a memory location index (Index) through a layout ([Layout](../Layout/Layout.md)), where the Layout contains Shape and Stride information.
 
 For a layout Layout with Shape \(d<sub>0</sub>, d<sub>1</sub>, ..., d<sub>n</sub>\), Stride \(s<sub>0</sub>, s<sub>1</sub>, ..., s<sub>n</sub>\), and Coordinate \(c<sub>0</sub>, c<sub>1</sub>, ..., c<sub>n</sub>\), the conversion formula to the linear index Index is:
 
@@ -47,7 +47,6 @@ Index = 20 + 10 + 3 = 33
 When the Coordinate dimension and the Stride dimension differ, the delinearization method can be used to make the Coordinate dimension and the Stride dimension identical, and then the above formula is used to compute the final result.
 
 The delinearize method is described as follows: for an n-dimensional array with shape \(d<sub>0</sub>, d<sub>1</sub>, ..., d<sub>n</sub>\), the multidimensional coordinates \(c<sub>0</sub>, c<sub>1</sub>, ..., c<sub>n</sub>\) corresponding to the linear coordinate c can be converted using the following formula:
-
 
 $c_n = c \% d_0$
 
@@ -159,7 +158,7 @@ Returns the index value converted from the **Coordinate** information.
 
 Input parameters must meet the corresponding data type requirements.
 
-## Example
+## Examples
 
 ```cpp
 // Calculate the index value using Layout-form input parameters.

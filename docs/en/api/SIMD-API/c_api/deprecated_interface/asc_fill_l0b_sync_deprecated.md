@@ -1,6 +1,6 @@
 # asc_fill_l0b_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:59:31.330Z pushedAt=2026-11-18T03:12:16.483Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:35:17.561Z pushedAt=2026-12-28T11:33:30.700Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_fill_l0b_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_load_aux_config/asc_fill_l0b.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**`asc_fill_l0b_sync`** is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_load_aux_config/asc_fill_l0b.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.
 
 Assigns the binary value of value to dst to initialize the Local Memory of the L0B Buffer.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous compute
 
     ```cpp
     __aicore__ inline void asc_fill_l0b_sync(__cb__ int16_t* dst, half value, const asc_fill_value_config& config)
@@ -64,7 +64,7 @@ Assigns the binary value of value to dst to initialize the Local Memory of the L
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (matrix). |
 | value | Input | Source operand (scalar). |
-| config | Input | Initialization-related parameters used. For details, see [asc_fill_value_config](../defs/union/asc_fill_value_config.md). |
+| config | Input | Initialization-related parameters to use. For details, see [asc_fill_value_config](../defs/union/asc_fill_value_config.md). |
 
 ## Return Value
 
@@ -78,27 +78,27 @@ PIPE_MTE1
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- If the data types of dst and value are different, the value of value must be converted according to the data type of dst. For details, see the calling example.
+- If the data types of dst and value are different, convert the value of value according to the data type of dst. For details, see the call example.
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 256;    // total_length indicates the total length of data involved in the transfer
+constexpr uint64_t total_length = 256;    // total_length is the total length of data to be moved.
 asc_fill_value_config config;
 
-// The data types of dst and value are different
+// The data types of dst and value are different.
 __cb__ float dst0[total_length];
-uint32_t value0 = 0x3F800000;  // The binary representation of float 1 is 0x3F800000.
+uint32_t value0 = 0x3F800000;  // The binary representation of 1 of type float is 0x3F800000.
 config.repeat = 1;
 config.blk_num = total_length * sizeof(float) / 512;
 config.dst_gap = 0;
-asc_fill_l0b_sync(dst0, value0, config);    // Initialize the 256 float elements in dst0 to 1.
+asc_fill_l0b_sync(dst0, value0, config);    // Initialize 256 elements of type float in dst0 to 1.
 
-// dst and value have the same data type.
+// The data types of dst and value are the same.
 __cb__ half dst1[total_length];
-half value1 = 1;  // No binary conversion is needed; directly fill in 1.
+half value1 = 1;  // No binary conversion is required. Fill 1 directly.
 config.repeat = 1;
 config.blk_num = total_length * sizeof(half) / 512;
 config.dst_gap = 0;
-asc_fill_l0b_sync(dst1, value1, config);    // Initialize the 256 half elements in dst1 to 1.
+asc_fill_l0b_sync(dst1, value1, config);    // Initialize 256 elements of type half in dst1 to 1.
 ```

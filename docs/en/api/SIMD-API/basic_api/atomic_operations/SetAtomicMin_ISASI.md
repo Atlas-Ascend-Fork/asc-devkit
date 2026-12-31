@@ -1,6 +1,6 @@
 # SetAtomicMin\(ISASI\)<a name="ZH-CN_TOPIC_0000001637481306"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:15:46.343Z pushedAt=2026-11-18T01:25:06.592Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T12:34:16.372Z pushedAt=2026-12-29T08:12:45.901Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -42,13 +42,13 @@ __aicore__ inline void SetAtomicMin()
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |--------|------|
 | T | Sets the data type for the atomic minimum operation. |
 
-## Data Types
+## Data Type
 
 The supported data types are int8_t, int16_t, half, bfloat16_t, int32_t, and float.
 
@@ -58,17 +58,18 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-<!-- npu="950" id1 -->
-- For the Ascend 950PR&950DT products, the supported data path is UB/L0C Buffer->GM.
-<!-- end id1 -->
+- Different products support different data paths due to different hardware architectures. The details are as follows:
+  <!-- npu="950" id1 -->
+  - For Ascend 950PR&950DT products, the supported data paths are UB/L0C Buffer-\>GM.
+  <!-- end id1 -->
 
-<!-- npu="A3" id2 -->
-- For the Atlas A3 products, the supported data path is UB/L0C Buffer/L1 Buffer->GM.
-<!-- end id2 -->
+  <!-- npu="A3" id2 -->
+  - For Atlas A3 products, the supported data paths are UB/L0C Buffer/L1 Buffer-\>GM.
+  <!-- end id2 -->
 
-<!-- npu="910b" id3 -->
-- For the Atlas A2 products, the supported data path is UB/L0C Buffer/L1 Buffer->GM.
-<!-- end id3 -->
+  <!-- npu="910b" id3 -->
+  - For Atlas A2 products, the supported data paths are UB/L0C Buffer/L1 Buffer-\>GM.
+  <!-- end id3 -->
 
 - After use, it is recommended that you call [DisableDmaAtomic](DisableDmaAtomic.md) to disable the atomic minimum operation to avoid affecting subsequent related functions.
 - This API does not automatically clear the GM data before execution. Developers need to determine whether to clear it based on the operator logic. If clearing is required, perform it manually before execution.
@@ -77,7 +78,11 @@ None
 - For [NPU architecture version 2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), integer types and the bfloat16_t data type **are in non-saturation mode by default**. The saturation mode during the atomic minimum operation cannot be set through [SetSaturationStrategy](../special_register_access/SetSaturationStrategy.md) or [SetCtrlSpr](../special_register_access/SetCtrlSpr_ISASI.md). It must be set at the device level through the `npu-smi` command. For details about the setting method, see [SetAtomicAdd Constraints](SetAtomicAdd.md#npu_smi_saturation_mode).
 <!-- end id4 -->
 
-## Example<a name="section177231425115410"></a>
+<!-- npu="950" id18 -->
+- For Ascend 950PR&950DT products, for data move APIs involving the UB -> GM data path, when the destination address is host memory accessed through PCIe (Peripheral Component Interconnect Express), only normal write is supported and atomic write is not supported. Therefore, these APIs cannot be used together with this API.
+<!-- end id18 -->
+
+## Examples<a name="section177231425115410"></a>
 
 ```cpp
 #include "kernel_operator.h"

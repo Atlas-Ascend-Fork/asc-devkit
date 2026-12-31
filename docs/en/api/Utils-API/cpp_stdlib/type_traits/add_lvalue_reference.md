@@ -31,7 +31,7 @@ At compile time, adds an lvalue reference qualifier to a specified type, which c
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct add_lvalue_reference;
 ```
@@ -54,7 +54,7 @@ add\_lvalue\_reference is a struct that provides a nested type named type, which
 
 ## Examples
 
-```
+```cpp
 // Test basic type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_lvalue_reference_t<int>, int&>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_lvalue_reference_t<float>, float&>));

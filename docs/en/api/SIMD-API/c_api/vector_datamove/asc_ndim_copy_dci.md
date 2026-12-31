@@ -1,6 +1,6 @@
 # asc_ndim_copy_dci
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.109000+00:00 pushedAt=2026-11-16T02:10:59.531Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:43:41.970Z pushedAt=2026-12-28T11:33:31.072Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-Flushes the NDDMA DataCache. In multi-core scenarios, when multiple AI Cores read the same GM (Global Memory) address, stale data may be cached in the NDDMA DataCache, causing some cores to read incorrect data. Therefore, before using [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md), call this API to flush the NDDMA DataCache and ensure that the cached data is up to date.
+Refreshes the NDDMA DataCache. In multi-core scenarios, when multiple AI Cores read the same block of GM (Global Memory) addresses, the NDDMA DataCache may cache stale data, causing some cores to read incorrect data. Therefore, before using [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md), call this API to refresh the NDDMA DataCache and ensure that the cached data is up to date.
 
-This API takes effect only on AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
@@ -54,19 +54,19 @@ PIPE_MTE2
 
 ## Constraints
 
-- Calling this API on a non-AIV returns directly.
-- This API is called only before using [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) to flush the NDDMA DataCache.
-- In multi-core scenarios, if multiple AI Cores may read the same GM address and the data at that GM address may be updated by other cores, call this API before calling [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) to ensure data consistency among multiple cores.
+- When called on a non-AIV, this API returns directly.
+- This API is called only before using [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) to refresh the NDDMA DataCache.
+- In multi-core scenarios, if multiple AI Cores may read the same block of GM addresses and the data at those GM addresses may be updated by other cores, call this API before calling [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) to ensure data consistency across cores.
 
 ## Examples
 
-2D Padding scenario, using the fixed-value padding method
+2D Padding scenario, using a fixed value to fill
 ![ ](../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png)
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -91,7 +91,7 @@ __global__ __vector__ void asc_ndim_copy_dci_kernel(__gm__ uint8_t* output, __gm
 {
     asc_init();
     __ubuf__ uint8_t local[64];
-    // Each input row contains 4 bytes. Padding 2 bytes on the left and 3 bytes on the right extends each output row to 9 bytes.
+    // Each input row is 4 bytes, with 2 bytes and 3 bytes padded on the left and right respectively, so each output row is expanded to 9 bytes.
     asc_set_ndim_loop0_stride(1, 1);
     asc_set_ndim_loop1_stride(6, 3);
     asc_set_ndim_loop2_stride(0, 0);
@@ -104,7 +104,7 @@ __global__ __vector__ void asc_ndim_copy_dci_kernel(__gm__ uint8_t* output, __gm
     asc_set_ndim_pad_count(config);
     asc_ndim_copy_gm2ub(local, input, 3, 4, 1, 1, 1, 2, 1, true,
         asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM);
-    // PIPE_MTE3 waits for the PIPE_MTE2 load to complete before copying UB data to GM.
+    // PIPE_MTE3 waits for PIPE_MTE2 to finish moving data in, and then moves the UB data out to GM.
     asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output, local, OUTPUT_BYTES);

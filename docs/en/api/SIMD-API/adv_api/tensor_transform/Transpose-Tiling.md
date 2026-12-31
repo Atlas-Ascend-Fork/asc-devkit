@@ -11,39 +11,39 @@ Used to obtain Transpose Tiling parameters.
 > [!NOTE]
 >The **GetConfusionTransposeMaxMinTmpSize**, **GetConfusionTransposeTilingInfo**, and **GetConfusionTransposeOnlyTilingInfo** APIs are deprecated and will be removed in a later version. Do not use these APIs. Use the **GetTransposeMaxMinTmpSize** and **GetTransposeTilingInfo** APIs instead.
 
--   Obtain the minimum temporary space size.
+- Obtain the minimum temporary space size.
 
-    ```
+    ```cpp
     void GetTransposeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const uint32_t transposeTypeIn, uint32_t& maxValue, uint32_t& minValue)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const uint32_t transposeTypeIn, uint32_t& maxValue, uint32_t& minValue)
     ```
 
--   Obtain Transpose Tiling.
+- Obtain Transpose Tiling.
 
-    ```
+    ```cpp
     void GetTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, optiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, AscendC::tiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeOnlyTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, optiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeOnlyTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, AscendC::tiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, optiling::ConfusionTransposeTiling& tiling)
     ```
 
-    ```
+    ```cpp
     void GetConfusionTransposeTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const uint32_t transposeTypeIn, AscendC::tiling::ConfusionTransposeTiling& tiling)
     ```
 
@@ -81,9 +81,9 @@ None
 
 The following example describes the process of obtaining Tiling parameters on the host side when using the Transpose high-level API, and how these parameters are used on the kernel function side. The example uses scenario 1, where the input Tensor shape is \[1, 2, 64, 32\], and the input data type is half.
 
-1.  Add the **ConfusionTransposeTiling** structure parameter to the **TilingData** structure as a field of the **TilingData** structure.
+1. Add the **ConfusionTransposeTiling** structure parameter to the **TilingData** structure as a field of the **TilingData** structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)         // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, tileNum); // Add a tiling field, the number of data blocks for the total computation on each core.
         ...                                       // Add other tiling fields.
@@ -93,9 +93,9 @@ The following example describes the process of obtaining Tiling parameters on th
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the **GetTransposeMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the Transpose API to complete computation, and set an appropriate space size based on this range and the actual memory usage. Then, based on the input shape, the remaining space available for computation, and other information, obtain the Tiling parameters required by the Transpose kernel function side API.
+2. In the Tiling implementation function, first call the **GetTransposeMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the Transpose API to complete computation, and set an appropriate space size based on this range and the actual memory usage. Then, based on the input shape, the remaining space available for computation, and other information, obtain the Tiling parameters required by the Transpose kernel function side API.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -129,9 +129,9 @@ The following example describes the process of obtaining Tiling parameters on th
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel function (Kernel) side, **TilingData** is obtained by calling GET\_TILING\_DATA in the kernel function (Kernel), and then the **ConfusionTransposeTiling** information in **TilingData** is passed to the **Transpose** API for computation. For the complete kernel function (Kernel) side example, see [Transpose](Transpose.md).
+3. On the corresponding kernel function (Kernel) side, **TilingData** is obtained by calling GET\_TILING\_DATA in the kernel function (Kernel), and then the **ConfusionTransposeTiling** information in **TilingData** is passed to the **Transpose** API for computation. For the complete kernel function (Kernel) side example, see [Transpose](Transpose.md).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR src_gm, GM_ADDR dst_gm, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(TilingData, tiling);

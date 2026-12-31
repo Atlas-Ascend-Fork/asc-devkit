@@ -1,6 +1,6 @@
 # asc_copy_l12fb (NPU Architecture Version 2201)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:39:04.211Z pushedAt=2026-11-18T08:15:34.266Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:06:50.189Z pushedAt=2026-12-28T11:33:30.555Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,21 +28,21 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Moves data from the L1 Buffer to the Fixpipe Buffer, where the Fixpipe Buffer is used to store quantization parameters.
+Moves data from the L1 Buffer to the Fixpipe Buffer, which stores quantize parameters.
 
-For the encoding of each column of quantization parameters and the Scalar/Vector distinction, see [Accompanying Quantization](../cube_store_key_features/accompanying_quantization.md). After moving the parameters in, configure the parameter region start address index through [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md), and then call the L0C move-out interface of the current architecture. If activation is also enabled, see [Accompanying Quantization and ReLU Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
+For the encoding of each column of quantize parameters and the Scalar/Vector difference, see [Accompanying Quantization](../cube_store_key_features/accompanying_quantization.md). After the parameters are moved in, configure the start address index of the parameter area through [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md), and then call the L0C move-out API of the current architecture. If activation is also enabled, see [Accompanying Quantization and ReLU Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
 
 ## Prototype
 
-- Move the first n data elements
+- First n data elements movement
 
     ```cpp
     __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst, __cbuf__ void* src, uint32_t size)
     ```
 
-- High-dimensional split move
+- High-dimensional split movement
 
     ```cpp
     __aicore__ inline void asc_copy_l12fb(__fbuf__ void* dst, __cbuf__ void* src, uint16_t n_burst, uint16_t len_burst, uint16_t src_gap_size, uint16_t dst_gap_size)
@@ -56,11 +56,11 @@ For the encoding of each column of quantization parameters and the Scalar/Vector
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand. |
 | src | Input | Start address of the source operand. |
-| size | Input | Size of the data to move (in bytes). |
-| n_burst | Input | Number of consecutive transfer data blocks to move. Value range: [1, 4095]. |
-| len_burst | Input | Length of each consecutive transfer data block to move, in DataBlock (32 bytes). Value range: [1, 65535]. |
-| src_gap_size | Input | Interval between adjacent consecutive data blocks of the source operand (the interval between the tail of the preceding data block and the head of the following data block).<br>Unit: DataBlock (32 bytes). |
-| dst_gap_size | Input | Interval between adjacent consecutive data blocks of the destination operand (the interval between the tail of the preceding data block and the head of the following data block).<br>Unit: DataBlock (32 bytes). |
+| size | Input | Size of data moved (in bytes). |
+| n_burst | Input | Number of consecutive data blocks to be moved. Value range: [1, 4095]. |
+| len_burst | Input | Length of each consecutive data block to be moved, in DataBlock (32 bytes). Value range: [1, 65535]. |
+| src_gap_size | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the end of the preceding data block and the start of the following data block).<br>In DataBlock (32 bytes). |
+| dst_gap_size | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the end of the preceding data block and the start of the following data block).<br>In DataBlock (32 bytes). |
 
 ## Return Value
 
@@ -73,8 +73,8 @@ PIPE_MTE1
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- When the first n data transfer interfaces are used, the transferred data size must be 32-byte aligned.
+- For the operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
+- When the first n data elements movement API is used, the size of data moved must be 32-byte aligned.
 
 ## Examples
 

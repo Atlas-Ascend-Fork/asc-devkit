@@ -1,12 +1,12 @@
 # asc_position_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:11:32.520Z pushedAt=2026-11-18T08:15:34.396Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:55:42.244Z pushedAt=2026-12-28T11:33:30.625Z nl=2 -->
 
-`asc_position_mode` indicates the even/odd position of the source or destination operand in a register, and is used by the Reg type conversion and fusion computation interfaces to select the data position. The constants `ASC_POSITION_EVEN` and `ASC_POSITION_ODD` can be directly used as the position parameter of the corresponding interfaces.
+`asc_position_mode` indicates the even or odd position of a source or destination operand in a register, and is used by Reg type conversion and fused computation APIs to select the data position. The constants `ASC_POSITION_EVEN` and `ASC_POSITION_ODD` can be directly used as the position parameter of the corresponding API.
 
-The header file path is: `"c_api/defs/enum.h"`.
+The header file path is `"c_api/defs/enum.h"`.
 
-## Specific Definition of the Enum Class
+## Enum Class Definition
 
 ```cpp
 enum class asc_position_mode {
@@ -22,7 +22,7 @@ constexpr std::integral_constant<asc_position_mode, asc_position_mode::ODD> ASC_
 
 **Table 1** Enum value description
 
-| enum value | value | Description | corresponding constant |
+| Enum Value | Value | Description | Corresponding Constant |
 | --- | --- | --- | --- |
 | EVEN | 0 | Selects the even position. | ASC_POSITION_EVEN |
 | ODD | 1 | Selects the odd position. | ASC_POSITION_ODD |

@@ -8,7 +8,7 @@ Declares the input and output counts of the operator definition.
 
 ## Prototype<a name="zh-cn_topic_0000001820650060_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 ContextBuilder &NodeIoNum(size_t inputNum, size_t outputNum)
 ```
 
@@ -50,7 +50,6 @@ It must be used together with [IrInstanceNum](IrInstanceNum.md).
 
 ## Examples<a name="zh-cn_topic_0000001820650060_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 auto builder = ContextBuilder().NodeIoNum(5, 3); // This operator has 5 inputs and 3 outputs.
 ```
-

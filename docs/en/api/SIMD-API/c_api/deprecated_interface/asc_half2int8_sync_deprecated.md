@@ -1,6 +1,6 @@
 # asc_half2int8_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:33:53.860Z pushedAt=2026-11-18T03:12:16.532Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:47:03.205Z pushedAt=2026-12-28T11:33:30.725Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_half2int8_sync`, `asc_half2int8_rn_sync`, `asc_half2int8_rna_sync`, `asc_half2int8_rd_sync`, `asc_half2int8_ru_sync`, and `asc_half2int8_rz_sync` interfaces are deprecated. Use the [corresponding non-sync interface](../vector_compute/vector_convert/asc_half2int8.md) and the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_half2int8_sync`, `asc_half2int8_rn_sync`, `asc_half2int8_rna_sync`, `asc_half2int8_rd_sync`, `asc_half2int8_ru_sync`, and `asc_half2int8_rz_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_half2int8.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts the half type to the int8_t type and supports multiple rounding modes.
 
@@ -42,7 +42,7 @@ Converts the half type to the int8_t type and supports multiple rounding modes.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
   ```cpp
     // No rounding mode specified.
@@ -63,11 +63,11 @@ Converts the half type to the int8_t type and supports multiple rounding modes.
 
 **Table 1** Parameter description
 
-| Parameter    | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | :------ | :----- | :----------------- |
-| dst    | Output    | Start address of the destination operand (vector).            |
-| src    | Input    | Start address of the source operand (vector).             |
-| count  | Input    | Number of elements involved in continuous computation.      |
+| dst    | Output    | Start address of the destination operand (vector). |
+| src    | Input    | Start address of the source operand (vector). |
+| count  | Input    | Number of elements that participate in the continuous calculation. |
 
 ## Return Value
 
@@ -85,7 +85,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the total length of data involved in the computation.
+// total_length indicates the total length of the data that participates in the calculation.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 __ubuf__ int8_t dst[total_length];

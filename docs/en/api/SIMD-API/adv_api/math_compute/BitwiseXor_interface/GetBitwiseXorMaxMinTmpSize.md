@@ -1,17 +1,17 @@
 # GetBitwiseXorMaxMinTmpSize
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T11:05:39.704Z pushedAt=2026-11-18T08:54:29.268Z nl=2 -->
+<!-- md-trans-meta sourceCommit=aa6d602ebc3dbc8f7b50f91dc72aceefdfa67b49 translatedAt=2026-12-09T02:58:20.043Z pushedAt=2026-12-28T11:34:27.103Z nl=2 -->
 
 ## Description
 
 The BitwiseXor API on the kernel side requires you to reserve or allocate temporary space for computation. This API is used to obtain the maximum and minimum temporary space sizes to reserve or allocate on the host side. Based on this range, you can select an appropriate space size as a Tiling parameter to pass to the kernel side.
 
--   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+- To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
 ## Prototype
 
-```
+```cpp
 void GetBitwiseXorMaxMinTmpSize(const platform_ascendc::PlatformAscendC& ascendcPlatform, const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -25,8 +25,8 @@ void GetBitwiseXorMaxMinTmpSize(const platform_ascendc::PlatformAscendC& ascendc
 | srcShape | Input | Input shape information. The parameter type is [AscendC::TensorShape](../../data_structures/TensorShape.md). |
 | typeSize | Input | Size of the input data type, in bytes. For example, if the input data type is uint16_t, pass 2 here. |
 | isReuseSource | Input | This parameter is reserved. Pass the default value false. |
-| maxValue | Output | Maximum temporary space size required for the BitwiseXor API to complete computation. Space exceeding this value is not used by this API. Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage. A maximum space size of 0 indicates that no temporary space is required for computation.<br><br>Note that maxValue is only a reference value and may be larger than the remaining space of the Unified Buffer (UB). In this case, you need to select an appropriate temporary space size based on the remaining UB space. |
-| minValue | Output | Minimum temporary space size required for the BitwiseXor API to complete computation. To ensure functional correctness, the temporary space reserved/allocated during API computation must not be smaller than this value. A minimum space size of 0 indicates that no temporary space is required for computation. |
+| maxValue | Output | Maximum temporary space size, in bytes, required for the BitwiseXor API to complete computation. Space exceeding this value is not used by this API. Within the range from the minimum temporary space to the maximum temporary space, as the temporary space increases, the kernel function side API computing performance will be optimized to a certain extent. To achieve better performance, developers can reserve/request space based on the actual memory usage. A maximum space size of 0 indicates that no temporary space is needed for computation.<br><br>Note that maxValue is only a reference value and may be larger than the remaining space of the Unified Buffer (UB). In this scenario, developers need to select an appropriate temporary space size based on the remaining space of the UB. |
+| minValue | Output | Minimum temporary space size, in bytes, required for the BitwiseXor API to complete computation. To ensure correct functionality, the temporary space reserved/requested during API computation must not be less than this value. A minimum space size of 0 indicates that no temporary space is needed for computation. |
 
 ## Return Value
 
@@ -40,7 +40,7 @@ None
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 std::vector<int64_t> shape_vec = {1024};
 AscendC::TensorShape shape(shape_vec);
 uint32_t maxValue = 0;

@@ -8,15 +8,15 @@ Determines whether a SoftMaxTiling structure conforms to the basic block charact
 
 ## Prototype
 
--   Computation API in the AscendC::optiling namespace
+- Computation API in the AscendC::optiling namespace
 
-    ```
+    ```cpp
     bool IsBasicBlockInSoftMax(optiling::SoftMaxTiling& tiling, const uint32_t dataTypeSize = 2)
     ```
 
--   Computation API in the AscendC namespace
+- Computation API in the AscendC namespace
 
-    ```
+    ```cpp
     bool IsBasicBlockInSoftMax(AscendC::tiling::SoftMaxTiling& tiling, const uint32_t dataTypeSize = 2)
     ```
 
@@ -31,8 +31,8 @@ Determines whether a SoftMaxTiling structure conforms to the basic block charact
 
 ## Return Value
 
--   Returns true if the SoftMaxTiling structure conforms to the basic block Tiling feature.
--   Returns false if the SoftMaxTiling structure does not conform to the basic block Tiling feature.
+- Returns true if the SoftMaxTiling structure conforms to the basic block Tiling feature.
+- Returns false if the SoftMaxTiling structure does not conform to the basic block Tiling feature.
 
 ## Constraints
 

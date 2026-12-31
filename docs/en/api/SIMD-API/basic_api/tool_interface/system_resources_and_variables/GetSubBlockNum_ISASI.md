@@ -1,6 +1,6 @@
 # GetSubBlockNum(ISASI)
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T05:44:48.298Z pushedAt=2026-11-18T01:25:31.218Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:55:18.061Z pushedAt=2026-12-28T11:34:27.518Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,19 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSubBlockNum_ISASI_res.md#id1 -->
 
 ## Description
 
 The header file path is `"basic_api/kernel_operator_sys_var_intf.h"`.
 
-In the [separate mode architecture](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md), obtain the number of Cube Cores (AIC) or Vector Cores (AIV) on a logical AI Core in the current configuration.
+In the [decoupled mode architecture](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md), obtain the number of Cube Cores (AIC) or Vector Cores (AIV) on a logical AI Core in the current configuration.
 
 ## Function Prototype
 
@@ -64,7 +58,7 @@ In the Kernel launch project scenario, the return values of this API called on A
 | Mix operator | \_\_mix\_\_(1, 1) | 1 | 1 |
 | Mix operator | \_\_mix\_\_(1, 2) | 1 | 2 |
 
-In the custom operator project and Kernel direct commissioning project scenarios, the return values of this API called on AIC and AIV for different Kernel types (set through [Setting the Kernel Type](../../Kernel-Tiling/set_Kernel_type.md)) are as follows:
+In the custom operator project and kernel function direct-call project scenarios, the return values of this API when called on AIC and AIV for different kernel function types (set through [setting the kernel function type](../../tool_interface/execution_mode/set_Kernel_type.md)) are as follows:
 
 **Table 2** Return values when the Kernel type is set through the Kernel Type API
 
@@ -79,7 +73,7 @@ In the custom operator project and Kernel direct commissioning project scenarios
 
 None
 
-## Example
+## Examples
 
 ```cpp
 int64_t subBlockNum = AscendC::GetSubBlockNum();

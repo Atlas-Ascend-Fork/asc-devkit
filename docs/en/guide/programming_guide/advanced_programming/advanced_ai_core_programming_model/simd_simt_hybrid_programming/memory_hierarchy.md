@@ -18,29 +18,30 @@ The total UB memory space is 256KB. In addition to the dynamic and static memory
 **Figure 2** UB memory allocation in SIMD and SIMT mixed programming  
 ![](../../../../figures/simt_ub.png "UB memory allocation diagram")
 
-1.  Static memory: A memory space of a specified size is allocated from the start address of the memory. Its size is determined at compile time and cannot be modified dynamically.
+1. Static memory: A memory space of a specified size is allocated from the start address of the memory. Its size is determined at compile time and cannot be modified dynamically.
 
     ```cpp
     // Allocate static memory through an array, for example:
     __ubuf__ char static_buf[1024];
     ```
 
-2.  Dynamic memory: Located after the static memory. Its size is specified by the `dyn_ub_size` parameter in [<<<...\>\>\>](kernel_and_vf_functions.md#zh-cn_topic_0000002571578013_section156822920311) and can be allocated in the following ways.
+2. Dynamic memory: Located after the static memory. Its size is specified by the `dyn_ub_size` parameter in [<<<...\>\>\>](kernel_and_vf_functions.md#zh-cn_topic_0000002571578013_section156822920311) and can be allocated in the following ways.
 
-    -   Allocate it using a dynamic array.
+   - Allocate it using a dynamic array.
 
-        ```cpp
-        // Allocate dynamic memory through a dynamic array, for example:
-        extern __ubuf__ char dynamic_buf[];
-        ```
-    -   Allocate it by calling the Alloc API of LocalMemAllocator.
+       ```cpp
+       // Allocate dynamic memory through a dynamic array, for example:
+       extern __ubuf__ char dynamic_buf[];
+       ```
+
+   - Allocate it by calling the Alloc API of LocalMemAllocator.
 
     Since dynamic memory is always allocated starting from the position after the end of the static memory, you can allocate dynamic memory in only one of these ways. Otherwise, address space overlap may occur, resulting in undefined behavior.
 
-3.  Reserved space: The space reserved by the compiler and Ascend C, with a size of 8KB. Of this, 6KB is used as the register spill stack space for various SIMD and SIMT registers, and 2KB is the space reserved internally for Ascend C APIs.
-4.  Data Cache: The Data Cache space dedicated to SIMT, used for caching data when SIMT threads access global memory. The configurable range of the Data Cache space is **a minimum of 32KB and a maximum of 128KB**. The actual memory size is affected by the static and dynamic memory sizes configured by the user. The specific compute formula is as follows:
+3. Reserved space: The space reserved by the compiler and Ascend C, with a size of 8KB. Of this, 6KB is used as the register spill stack space for various SIMD and SIMT registers, and 2KB is the space reserved internally for Ascend C APIs.
+4. Data Cache: The Data Cache space dedicated to SIMT, used for caching data when SIMT threads access global memory. The configurable range of the Data Cache space is **a minimum of 32KB and a maximum of 128KB**. The actual memory size is affected by the static and dynamic memory sizes configured by the user. The specific compute formula is as follows:
 
-    ```
+    ```text
     Data Cache space size = min(Total UB size (256KB) - static memory - dynamic memory - reserved space (8KB by default), 128KB)
     ```
 
@@ -56,8 +57,8 @@ The UB memory layout follows these rules:
 - There is only one copy of dynamic memory globally. The dynamic memory obtained in different execution spaces is located in the same address space, and the size of the dynamic memory is determined by the dynamic memory size configured at kernel launch.
 - Because VFs on the AIV are executed serially, the same static memory is reused among VFs to improve UB resource utilization. The size of this memory depends on the maximum static memory size required by each VF.
 - The start address of the dynamic memory requested by the user within a kernel is fixed to 32B alignment, and the static memory is laid out according to the following start address alignment rules:
-    -   By default, the start address of the requested static memory is aligned to 32B;
-    -   The user can manually specify the alignment by using `alignas(N)`. This configuration takes precedence over the default alignment.
+  - By default, the start address of the requested static memory is aligned to 32B;
+  - The user can manually specify the alignment by using `alignas(N)`. This configuration takes precedence over the default alignment.
 - The reserved space and Data Cache are located in the high-address region of the UB address space. The actual size of the Data Cache depends on the space actually occupied by the dynamic and static memory.
 
 ### Data Cache Memory Space Description<a name="zh-cn_topic_0000002571697985_section19291134194"></a>
@@ -95,17 +96,17 @@ For UB memory, reads and writes within a VF use the Vector pipeline, reads and w
 
 For GM memory, reads and writes from the SIMT VF and MainScalar to GM go through their respective Data Caches. In addition, the MTE pipeline may also cause cached data consistency issues, as described below:
 
--   When reading data from GM in the SIMT VF execution space, cached data inconsistency may occur:
-    -   When writing data, the underlying layer ensures that the data is immediately written out to GM, thereby ensuring that other paths read the latest data;
-    -   When reading data, the underlying implementation of the default memory access is the same as that of [asc\_ldca](../../../../../api/SIMT-API/memory_access_functions/asc_ldca.md). If the accessed memory data hits in the SIMT Data Cache, the cached data is read by default, which may cause the read data to be inconsistent with the latest data in GM.
--   When reading and writing data from GM through the Cache in the MainScalar execution space, consistency issues may occur in both reads and writes:
-    -   When writing data, the data is first written to the Cache, and the underlying layer cannot guarantee that the data is immediately flushed to GM. In this case, other paths may read stale data. You can use cache control to flush the data to GM immediately, ensuring that other paths read the latest data. For details, see [asc\_dcci](../../../../../api/SIMD-API/c_api/cache_ctrl/asc_dcci.md);
-    -   When reading data, if the accessed memory hits in the Cache, the latest data in GM will not be read, which may cause the read data to become stale.
+- When reading data from GM in the SIMT VF execution space, cached data inconsistency may occur:
+  - When writing data, the underlying layer ensures that the data is immediately written out to GM, thereby ensuring that other paths read the latest data;
+  - When reading data, the underlying implementation of the default memory access is the same as that of [asc\_ldca](../../../../../api/SIMT-API/memory_access_functions/asc_ldca.md). If the accessed memory data hits in the SIMT Data Cache, the cached data is read by default, which may cause the read data to be inconsistent with the latest data in GM.
+- When reading and writing data from GM through the Cache in the MainScalar execution space, consistency issues may occur in both reads and writes:
+  - When writing data, the data is first written to the Cache, and the underlying layer cannot guarantee that the data is immediately flushed to GM. In this case, other paths may read stale data. You can use cache control to flush the data to GM immediately, ensuring that other paths read the latest data. For details, see [asc\_dcci](../../../../../api/SIMD-API/c_api/cache_ctrl/asc_dcci.md);
+  - When reading data, if the accessed memory hits in the Cache, the latest data in GM will not be read, which may cause the read data to become stale.
 
 When reading data from GM in the SIMT VF execution space, the inconsistency between cached data and GM data described above can be resolved in the following ways:
 
--   You can use the `volatile` keyword to declare a pointer or variable to obtain the latest data.
--   Use the [asc\_dcci\_single](../../../../../api/SIMT-API/memory_access_functions/asc_dcci_single.md) API to refresh the cache line where the specified address resides, and use the [asc\_dcci\_entire](../../../../../api/SIMT-API/memory_access_functions/asc_dcci_entire.md) API to refresh the entire Data Cache in the core.
--   Use the [asc\_ldcg](../../../../../api/SIMT-API/memory_access_functions/asc_ldcg.md) API to ensure consistency between cached data and GM data through hardware.
+- You can use the `volatile` keyword to declare a pointer or variable to obtain the latest data.
+- Use the [asc\_dcci\_single](../../../../../api/SIMT-API/memory_access_functions/asc_dcci_single.md) API to refresh the cache line where the specified address resides, and use the [asc\_dcci\_entire](../../../../../api/SIMT-API/memory_access_functions/asc_dcci_entire.md) API to refresh the entire Data Cache in the core.
+- Use the [asc\_ldcg](../../../../../api/SIMT-API/memory_access_functions/asc_ldcg.md) API to ensure consistency between cached data and GM data through hardware.
 
 The preceding solutions introduce additional operations and affect overall running efficiency. You need to decide whether to use these methods based on your own requirements and actual scenarios.

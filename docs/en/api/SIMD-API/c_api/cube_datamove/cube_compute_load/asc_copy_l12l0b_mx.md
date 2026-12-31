@@ -1,6 +1,6 @@
 # asc_copy_l12l0b_mx
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:55:48.809Z pushedAt=2026-11-18T08:15:34.285Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:18:01.589Z pushedAt=2026-12-28T11:33:30.565Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,21 +28,21 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-It is responsible for copying the quantization coefficients corresponding to the right cube required during MX cube computation. The data path is L1 Buffer -> L0B_MX Buffer. The right quantization coefficient cube is copied in units of 32-byte data fractals (with a fixed data type of `fp8_e8m0_t` and a fractal size of 2×16).
+This API completes the movement of the quantization coefficient corresponding to the right cube required during MX cube computation. The data path is L1 Buffer -> L0B_MX Buffer. The right quantization coefficient cube is moved in units of 32-byte data fractals (with a fixed data type of `fp8_e8m0_t` and a fractal size of 2×16).
 
-The L0B_MX Buffer size is 4KB, and its address mapping relationship with the L0B Buffer is as follows:
+The size of the L0B_MX Buffer is 4KB, and its mapping relationship with the L0B Buffer address is as follows:
 
 $$
 L0B\_MX\ Buffer\ Address = L0B\ Buffer\ Address / 16
 $$
 
-This interface is the quantization coefficient copy interface for MX cube computation and must be used together with the corresponding data copy interface [asc_copy_l12l0b](asc_copy_l12l0b_2d_arch_3510.md).
+This API is the quantization coefficient movement API for MX cube computation. It needs to use the corresponding data movement API [asc_copy_l12l0b](asc_copy_l12l0b_2d_arch_3510.md) together.
 
-This interface is valid only when executed on the AIC.
+This API is valid only when executed on the AIC.
 
-For the data layout before copying, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and copy granularity requirements, see [Cube Computation Input Copy Constraints](cube_compute_input_move_constraint.md), and use them in conjunction with the parameter and constraint descriptions of this interface.
+For the data layout before moving in, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and movement granularity requirements, see [Cube Computation Input Movement Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this API.
 
 For the fractal layout of the Scale cube, see [Auxiliary Cube Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md). After preparing the data cube and the corresponding Scale cube, use [asc_mmad_mx](../../cube_compute/mmad_compute/asc_mmad_mx.md) to complete the computation.
 
@@ -63,16 +63,16 @@ __aicore__ inline void asc_copy_l12l0b_mx(uint64_t dst,
 
 **Table 1** Parameter description
 
-| Parameter | Input/Output | Description |
+| Parameter | Input/Output | Meaning |
 | --- | --- | --- |
-| dst | Output | Destination operand, stored in the L0B_MX Buffer. The start address must be 32-byte aligned. |
-| src | Input | Source operand, stored in the L1 Buffer. The start address must be 32-byte aligned. |
-| x_start_pos | Input | Start fractal position of the source cube on the X axis. Unit: 32 bytes, that is, one 2×16 fractal. |
-| y_start_pos | Input | Start fractal position of the source cube on the Y axis. Unit: 32 bytes, corresponding to the basic addressing granularity of the fractal. |
-| x_step | Input | Copy length of the source cube in the X-axis direction. Unit: 32 bytes, that is, one 2×16 fractal. Value range: [1, 255]. |
-| y_step | Input | Copy length of the source cube in the Y-axis direction. Unit: 32 bytes, corresponding to the basic addressing granularity of the fractal. Value range: [1, 255]. |
-| src_stride | Input | Interval between the start addresses of adjacent fractals of the source cube in the X-axis direction. Unit: 32 bytes, that is, one 2×16 fractal. |
-| dst_stride | Input | Interval between the start addresses of adjacent fractals of the destination cube in the X-axis direction. Unit: 32 bytes, that is, one 2×16 fractal. |
+| dst | Output | Destination operand, stored in the L0B_MX Buffer. The start address needs to be aligned to 32 bytes. |
+| src | Input | Source operand, stored in the L1 Buffer. The start address needs to be aligned to 32 bytes. |
+| x_start_pos | Input | Start fractal position of the source cube on the X axis. The unit is 32 bytes, that is, one 2×16 fractal. |
+| y_start_pos | Input | Start fractal position of the source cube on the Y axis. The unit is 32 bytes, corresponding to the basic addressing granularity of the fractal. |
+| x_step | Input | Movement length of the source cube along the X axis. The unit is 32 bytes, that is, one 2×16 fractal. Value range: [1, 255]. |
+| y_step | Input | Movement length of the source cube along the Y axis. The unit is 32 bytes, corresponding to the basic addressing granularity of the fractal. Value range: [1, 255]. |
+| src_stride | Input | Interval between the start addresses of adjacent fractals of the source cube along the X axis. The unit is 32 bytes, that is, one 2×16 fractal. |
+| dst_stride | Input | Interval between the start addresses of adjacent fractals of the destination cube along the X axis. The unit is 32 bytes, that is, one 2×16 fractal. |
 
 ## Return Value
 
@@ -86,32 +86,32 @@ PIPE_MTE1
 
 ### General Constraints
 
-- This API returns directly when called by a non-AIC.
-- `src` is located in the L1 Buffer, and dst is located in the L0B_MX Buffer. They reside in different physical storage units, so there is no address overlap.
-- If this instruction has data dependencies with other instructions, you need to insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that multiple instructions are serialized and to prevent abnormal data.
-- L0B_MX Buffer capacity limit: The total capacity of the L0B_MX Buffer is 4KB. The sum of the `dst` offset and the copy size must not exceed the boundary; otherwise, triggers an address overflow exception.
-- L1 Buffer capacity limit: The total capacity of the L1 Buffer is 512KB. The sum of the `src` offset and the size occupied by the source cube must not exceed the boundary; otherwise, triggers an address overflow exception.
+- When this API is not called on the AIC, it returns directly.
+- `src` is located in the L1 Buffer, and dst is located in the L0B_MX Buffer. They are located in different physical storage units, so no address overlap exists.
+- If a data dependency exists between this instruction and other instructions, a [synchronous instruction](../../sync/overview.md#synchronization-control-overview) needs to be inserted to ensure that multiple instructions are serialized and to prevent abnormal data.
+- L0B_MX Buffer capacity upper limit: The total capacity of the L0B_MX Buffer is 4KB. The sum of the `dst` offset and the movement size must not exceed the boundary; otherwise, an address overflow exception is triggered.
+- L1 Buffer capacity upper limit: The total capacity of the L1 Buffer is 512KB. The sum of the `src` offset and the size occupied by the source cube must not exceed the boundary; otherwise, an address overflow exception is triggered.
 
-### Copy Constraints
+### Movement Constraints
 
-- This API must be used together with the corresponding data copy API [asc_copy_l12l0b](asc_copy_l12l0b_2d_arch_3510.md), so that the quantization coefficients and the right cube data are written to mutually mapped L0B_MX Buffer and L0B Buffer addresses.
-- When `x_step` or `y_step` is configured as 0, this API is treated as a NOP (no operation). 0 is not within the valid value range and should not be configured as 0 in valid tasks, to avoid generating invalid instructions and affecting performance.
-- The minimum copy granularity of the quantization coefficient cube is one 2×16 fractal. When the cube edge is less than one fractal, the source cube needs to be padded to a complete fractal.
-- The fractal of the quantization coefficient cube is fixed at 2×16, and the corresponding fractal of the L0B Buffer is 32×16, occupying 1/16 of the L0B Buffer address. dst and dst_stride must be set according to the address mapping relationship, otherwise, a copy exception is triggered.
+- This API needs to use the corresponding data movement API [asc_copy_l12l0b](asc_copy_l12l0b_2d_arch_3510.md) together, so that the quantization coefficient and the right cube data are written to the mutually mapped L0B_MX Buffer and L0B Buffer addresses.
+- When `x_step` or `y_step` is configured to 0, this API is treated as a NOP (no operation). 0 is not within the valid value range and should not be configured to 0 in a valid task, to avoid generating invalid instructions and affecting performance.
+- The minimum movement granularity of the quantization coefficient cube is one 2×16 fractal. When the cube edge is smaller than one fractal, the source cube needs to be padded to a complete fractal.
+- The fractal of the quantization coefficient cube is fixed at 2×16, and the corresponding fractal of the L0B Buffer is 32×16, occupying 1/16 of the L0B Buffer address. dst and dst_stride need to be set according to the address mapping relationship; otherwise, a movement exception is triggered.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter needs to specify the corresponding NPU architecture based on the actual product model. For the mapping relationship between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-The NPU architecture corresponding to the Ascend 950PR&950DT products is `dav-3510`, and the compile and run command is as follows:
+The NPU architecture corresponding to the Ascend 950PR&950DT products is `dav-3510`. The compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The sample occupies 33KB L1 Buffer, 16KB L0A Buffer, 16KB L0B Buffer, and 64KB L0C Buffer on a single core, and occupies 512 bytes of L0A_MX Buffer and L0B_MX Buffer respectively. The sample sequentially reuses `EVENT_ID0` to complete the synchronization from MTE2 to MTE1, MTE1 to M, and M to FIX.
+The sample occupies 33KB of L1 Buffer, 16KB of L0A Buffer, 16KB of L0B Buffer, and 64KB of L0C Buffer on a single core, and occupies 512 bytes of L0A_MX Buffer and L0B_MX Buffer respectively. The sample reuses `EVENT_ID0` in sequence to complete the synchronization from MTE2 to MTE1, from MTE1 to M, and from M to FIX.
 
 ```cpp
 #include <cmath>
@@ -141,7 +141,7 @@ __global__ __cube__ void AscCopyL12l0bMxKernel(__gm__ uint8_t* a, __gm__ uint8_t
     __cb__ fp8_e4m3fn_t b_l0[N * K];
     __cc__ float c_l0[M * N];
 
-    // Copy the cube and quantization coefficients from GM to L1 Buffer, and convert them to the corresponding Nz format.
+    // Move the cube and quantization coefficient from GM into the L1 Buffer, and convert them to the corresponding Nz format.
     asc_set_gm2l1_nz_para(1, 1, 128, 0);
     asc_copy_gm2l1_nd2nz(a_l1, reinterpret_cast<__gm__ fp8_e4m3fn_t*>(a), K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, M, K, 0, false);
     asc_set_gm2l1_nz_para(1, 1, 2, 0);
@@ -157,7 +157,7 @@ __global__ __cube__ void AscCopyL12l0bMxKernel(__gm__ uint8_t* a, __gm__ uint8_t
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
-    // Copy the left and right cubes and their quantization coefficients to L0A, L0A_MX, L0B, and L0B_MX Buffer respectively.
+    // Move the left and right cubes and their quantization coefficients into the L0A, L0A_MX, L0B, and L0B_MX Buffers respectively.
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_M, K / CUBE_K, M / CUBE_M, M / CUBE_M);
     asc_copy_l12l0a_mx(static_cast<uint64_t>(reinterpret_cast<uintptr_t>(a_l0)) / 16,
         scale_a_l1, 0, 0, M / CUBE_M, SCALE_K / 2, SCALE_K / 2, SCALE_K / 2);
@@ -167,12 +167,12 @@ __global__ __cube__ void AscCopyL12l0bMxKernel(__gm__ uint8_t* a, __gm__ uint8_t
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
-    // Perform cube multiplication with M=N=K=128 using MX quantization coefficients.
+    // Use the MX quantization coefficient to execute cube multiplication with M=N=K=128.
     asc_mmad_mx(c_l0, a_l0, b_l0, M, K, N, asc_unit_flag_mode::DISABLE, true, false, true);
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
 
-    // Convert the Nz result in L0C Buffer to ND format and copy it out to GM.
+    // Convert the Nz result in the L0C Buffer to the ND format and move it out to GM.
     asc_set_l0c_copy_nz_para(1, 0, 0);
     asc_copy_l0c2gm(output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
         asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
@@ -196,7 +196,7 @@ void PrintRow(const char* label, const std::vector<float>& data)
 
 int main()
 {
-    // Construct FP8 inputs and quantization coefficients, and compute the Golden result on the Host side.
+    // Construct the FP8 input and quantization coefficient, and compute the Golden result on the Host side.
     std::vector<uint8_t> a(M * K), b(N * K);
     std::vector<uint8_t> scale_a(M * SCALE_K, 127), scale_b(N * SCALE_K);
     std::vector<float> output(M * N), golden(M * N);
@@ -224,7 +224,7 @@ int main()
         }
     }
 
-    // Allocate Device memory, execute the kernel, and retrieve the result.
+    // Allocate Device memory, execute the kernel function, and retrieve the result.
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t *a_device = nullptr, *b_device = nullptr;

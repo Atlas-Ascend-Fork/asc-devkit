@@ -31,7 +31,7 @@ Waits for the [IterateBatch](IterateBatch.md) asynchronous API or the [IterateNB
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void WaitIterateBatch()
 ```
 
@@ -45,13 +45,13 @@ None
 
 ## Constraints
 
--   Used together with the [IterateBatch](IterateBatch.md) or [IterateNBatch](IterateNBatch.md) asynchronous API.
--   Only continuous output to Global Memory is supported.
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- Used together with the [IterateBatch](IterateBatch.md) or [IterateNBatch](IterateNBatch.md) asynchronous API.
+- Only continuous output to Global Memory is supported.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
 
 ## Examples
 
-```
+```cpp
 AscendC::Matmul<aType, bType, cType, biasType> mm;
 mm.SetTensorA(gm_a[offsetA]);
 mm.SetTensorB(gm_b[offsetB]);

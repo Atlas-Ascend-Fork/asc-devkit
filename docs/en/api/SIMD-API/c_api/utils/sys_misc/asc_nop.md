@@ -1,6 +1,6 @@
 # asc_nop
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.598472+00:00 pushedAt=2026-11-16T02:10:57.897Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:18:11.860Z pushedAt=2026-12-28T11:33:30.989Z nl=2 -->
 
 ## Applicable Products
 
@@ -52,10 +52,10 @@ PIPE_S
 
 ## Constraints
 
-To block exactly n pipeline stages, insert [`asc_sync`](../../sync/intra_core_sync/asc_sync.md) before and after n `asc_nop` API calls, for example:
+To precisely block n pipeline cycles, insert [`asc_sync`](../../sync/intra_core_sync/asc_sync.md) before and after the n `asc_nop` API calls, for example:
 
 ```c
-// Block 3 pipeline stages.
+// Block 3 pipeline cycles.
 asc_sync();
 asc_nop();
 asc_nop();
@@ -65,10 +65,10 @@ asc_sync();
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

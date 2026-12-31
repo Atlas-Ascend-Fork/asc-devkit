@@ -1,6 +1,6 @@
 # asc_fill_l0a
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:24:27.351Z pushedAt=2026-11-18T08:15:34.315Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:28:18.604Z pushedAt=2026-12-28T11:33:30.578Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,15 +28,15 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
 Assigns the binary value of value to dst to initialize the Local Memory of the L0A Buffer.
 
-The fill operation is used to prepare the cube input buffer. For the connection between subsequent data movement and cube multiply-accumulate, see [Cube Computation Flow](../../cube_compute/overview.md#cube-computation-flow); for the input buffer layout, see [L1 Buffer, L0A Buffer/L0B Buffer Memory Structure Introduction](../cube_compute_load/L1_L0A_B_memory_structure_intro.md).
+The fill operation is used to prepare the matrix input buffer. For the subsequent data transfer and matrix multiply-accumulate flow, see [Matrix Computation Flow](../../cube_compute/overview.md#cube-computation-flow). For the input buffer layout, see [L1 Buffer and L0A Buffer/L0B Buffer Memory Structure Introduction](../cube_compute_load/L1_L0A_B_memory_structure_intro.md).
 
 ## Prototype
 
-- Regular compute
+- Conventional computation
 
     ```cpp
     __aicore__ inline void asc_fill_l0a(__ca__ int16_t* dst, half value, const asc_fill_value_config& config)
@@ -62,7 +62,7 @@ The fill operation is used to prepare the cube input buffer. For the connection 
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | value | Input | Source operand (scalar). |
-| config | Input | Initialization-related parameters used. For details, see [asc_fill_value_config](../../defs/union/asc_fill_value_config.md). |
+| config | Input | Initialization-related parameters to use. For details, see [asc_fill_value_config](../../defs/union/asc_fill_value_config.md). |
 
 ## Return Value
 
@@ -74,29 +74,29 @@ PIPE_MTE1
 
 ## Constraints
 
-- For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
+- For the size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- If the data types of dst and value are different, the value of value needs to be converted according to the data type of dst. For details, see the call example.
+- If the data types of dst and value are different, the value of value is converted according to the data type of dst. For details, see the call example.
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 256;    // total_length indicates the total length of data involved in the transfer.
+constexpr uint64_t total_length = 256;    // total_length is the total length of the data to be transferred.
 asc_fill_value_config config;
 
 // The data types of dst and value are different.
 __ca__ float dst0[total_length];
-uint32_t value0 = 0x3F800000;  // The binary representation of 1 in float type is 0x3F800000.
+uint32_t value0 = 0x3F800000;  // The binary representation of 1 of the float type is 0x3F800000.
 config.repeat = 1;
 config.blk_num = total_length * sizeof(float) / 512;
 config.dst_gap = 0;
-asc_fill_l0a(dst0, value0, config);    // Initialize the 256 float-type elements in dst0 to 1.
+asc_fill_l0a(dst0, value0, config);    // Initialize the 256 elements of the float type in dst0 to 1.
 
 // The data types of dst and value are the same.
 __ca__ half dst1[total_length];
-half value1 = 1;  // No binary conversion is needed. Directly fill with 1.
+half value1 = 1;  // No binary conversion is required. Fill 1 directly.
 config.repeat = 1;
 config.blk_num = total_length * sizeof(half) / 512;
 config.dst_gap = 0;
-asc_fill_l0a(dst1, value1, config);    // Initialize the 256 half-type elements in dst1 to 1.
+asc_fill_l0a(dst1, value1, config);    // Initialize the 256 elements of the half type in dst1 to 1.
 ```

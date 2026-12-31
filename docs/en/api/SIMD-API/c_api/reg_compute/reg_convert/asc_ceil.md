@@ -1,6 +1,6 @@
 # asc_ceil
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.710682+00:00 pushedAt=2026-11-16T02:10:55.987Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:08:38.783Z pushedAt=2026-12-28T11:33:30.861Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,37 +30,37 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-Rounds the floating-point elements in `src` to integer values using the CEIL rounding mode (round toward positive infinity), while preserving the original floating-point data type. The API supports returning the result through the function return value, and also supports outputting the result through a reference parameter: the former directly returns the rounded result, and the latter writes the rounded result to `dst`. The rounding rule is equivalent to the C standard library `ceil` semantics: round toward positive infinity, that is, take the smallest integer greater than or equal to the input value. Positive numbers are rounded toward larger values (for example, 1.3 -> 2.0), negative numbers are rounded toward 0 (for example, -1.7 -> -1.0), and integer values remain unchanged. Elements not selected by `mask` are set to zero.
+Rounds the floating-point elements in `src` to integer values using the CEIL rounding mode (round toward positive infinity), while the result retains the original floating-point data type. The API supports returning results through function returns and returning results through references and parameters: the former directly returns the rounding result, and the latter writes the rounding result to `dst`. The rounding rule is equivalent to the `ceil` semantics of the C standard library: round toward positive infinity, that is, take the smallest integer greater than or equal to the input value. Positive numbers are rounded toward larger values (for example, 1.3 -> 2.0), negative numbers are rounded toward 0 (for example, -1.7 -> -1.0), and integer values remain unchanged. Elements not filtered by `mask` are set to zero.
 
-For details about rounding modes, see [Rounding Modes and Saturation Modes](rounding_mode.md).
+For a detailed description of rounding modes, see [Rounding Modes and Saturation Modes](rounding_mode.md).
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```cpp
-// Return the result through the function return value (placeholder form).
+// Return results through function returns (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_ceil(vector_<dtype> src,
                                                vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Return results through references and parameters (placeholder form).
 __simd_callee__ inline void asc_ceil(vector_<dtype>& dst,
                                      vector_<dtype> src,
                                      vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types for dtype
 
-`dtype` values are: `half`, `bfloat16_t`, and `float`.
+The values of `dtype` are `half`, `bfloat16_t`, and `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```cpp
-// Return the result through the function return value.
+// Return results through function returns.
 __simd_callee__ inline vector_half asc_ceil(vector_half src,
                                             vector_bool mask)
 
-// Output the result through a reference parameter.
+// Return results through references and parameters.
 __simd_callee__ inline void asc_ceil(vector_half& dst,
                                      vector_half src,
                                      vector_bool mask)
@@ -68,33 +68,33 @@ __simd_callee__ inline void asc_ceil(vector_half& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
-| dst | Output | Destination operand (vector data register), used to store the rounded result when outputting the result through a reference parameter. |
+| dst | Output | Destination operand (vector data register), used to save the rounding result when returning results through references and parameters. |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), which indicates which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by `mask` are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the calculation. A value of 1 at the corresponding position indicates participation in the calculation, and 0 indicates no participation. Elements not filtered by `mask` are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- Returning the result through the function return value: returns a vector data register of type `vector_half`, `vector_bfloat16_t`, or `vector_float` that stores the rounded result.
-- Outputting the result through a reference parameter: no return value; the rounded result is written to `dst`.
+- Return results through function returns: returns a vector data register of type `vector_half`, `vector_bfloat16_t`, or `vector_float`, which saves the rounding result.
+- Return results through references and parameters: no return value; the rounding result is written to `dst`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- `half` and `bfloat16_t` support saturation mode. `float` supports only non-saturation mode.
-- When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- `half` and `bfloat16_t` support saturation mode. The `float` type supports only the non-saturation mode.
+- When the `mask` bit is 0, the corresponding element of `dst` is set to 0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -127,26 +127,26 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t DATA_BYTES = 133 * sizeof(uint8_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the processing capacity of a single round to ensure that tail blocks of non-integer register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to integer registers in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(uint16_t);
 
 __simd_vf__ inline void ceil_vf(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

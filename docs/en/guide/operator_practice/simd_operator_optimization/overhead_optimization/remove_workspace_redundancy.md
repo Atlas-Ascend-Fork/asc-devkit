@@ -1,6 +1,6 @@
 # Removing Redundant Workspace Operations in the Kernel Function<a name="ZH-CN_TOPIC_0000002499260290"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:37:13.015Z pushedAt=2026-11-19T06:32:19.795Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:17:50.519Z pushedAt=2026-12-29T02:20:27.167Z nl=2 -->
 
 [Priority] Medium
 
@@ -10,7 +10,7 @@
 
 The workspace parameter of the **fast\_gelu** function is equivalent to the user workspace and is not null, but the code still performs a null check on workspace and calls **SetSysWorkspace** and **GetUserWorkspace** to obtain the user workspace.
 
-```
+```cpp
 template <uint64_t schMode, uint64_t dType>
 __global__ __aicore__ void fast_gelu(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* workspace, __gm__ uint8_t* tiling)
 {
@@ -47,7 +47,7 @@ __global__ __aicore__ void fast_gelu(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm_
 
 In the **fast\_gelu** function, remove the null pointer check on the workspace parameter. There is also no need to call **SetSysWorkspace** or obtain the workspace through **GetUserWorkspace**.
 
-```
+```cpp
 template <uint64_t schMode, uint64_t dType>
 __global__ __aicore__ void fast_gelu(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* workspace, __gm__ uint8_t* tiling)
 {
@@ -70,4 +70,3 @@ __global__ __aicore__ void fast_gelu(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm_
     }
 }
 ```
-

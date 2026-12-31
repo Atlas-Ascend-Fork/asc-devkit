@@ -1,6 +1,6 @@
 # asc_ne
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.754799+00:00 pushedAt=2026-11-16T02:10:58.444Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:37:09.028Z pushedAt=2026-12-29T08:12:46.194Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,32 +30,32 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_compare.h"`.
 
-Determines element-wise whether src0 != src1 holds. If it holds, the output is 1; otherwise, the output is 0. The comparison result of each element occupies 1 bit.
-When the result is output to registers, call [asc_get_cmp_mask](asc_get_cmp_mask.md) after the computation is complete to obtain the comparison result.
+Determines element by element whether src0 != src1 holds. If it holds, the output result is 1; otherwise, it is 0. The comparison result of each element occupies 1 bit.
+When the result is output to the register, call [asc_get_cmp_mask](asc_get_cmp_mask.md) after the computation is complete to obtain the comparison result.
 
 ## Prototype
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
-    // Output the result to the register.
+    // The result is output to the register.
     __aicore__ inline void asc_ne(__ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
     __aicore__ inline void asc_ne(__ubuf__ float* src0, __ubuf__ float* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
 
-    // Output the result to the destination address.
+    // The result is output to the destination address.
     __aicore__ inline void asc_ne(__ubuf__ uint8_t* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
     __aicore__ inline void asc_ne(__ubuf__ uint8_t* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
     ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |
-|dst| Output |Start address of the destination operand (vector).|
-|src0| Input |Start address of the source operand (vector).|
-|src1| Input |Start address of the source operand (vector).|
+|dst| Output |Starting address of the destination operand (vector).|
+|src0| Input |Starting address of the source operand (vector).|
+|src1| Input |Starting address of the source operand (vector).|
 | repeat | Input | Number of iterations. |
 | dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of dst. |
 | src0_block_stride | Input | Address stride between different DataBlocks within a single iteration of src0. |
@@ -75,17 +75,17 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst, src0, and src1 must be 32-byte aligned.
-- dst is arranged into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
-- When the result is output to the destination address, the mask parameter does not take effect.
-- When the register-based API is used, [asc_get_cmp_mask](asc_get_cmp_mask.md) must be used to obtain the comparison result.
-- When the result is output to a register, a fixed amount of 256B of data is processed, and the repeat field does not take effect.
-- When the result is output to a register, if a bit of mask is 0 and the value of the corresponding bit of the output register does not change, the final result may retain residue from the previous computation. To initialize the register, call the [asc_set_cmp_mask](asc_set_cmp_mask.md) API.
+- The starting addresses of dst, src0, and src1 must be 32-byte aligned.
+- dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- When the result is output to the destination address, the mask parameter takes no effect.
+- When the register-based API is used, [asc_get_cmp_mask](asc_get_cmp_mask.md) is required to obtain the comparison result.
+- When the result is output to the register, 256B of data is processed in a fixed manner, and the repeat field takes no effect.
+- When the result is output to the register, if a bit of mask is 0 and the value of the corresponding bit of the output register does not change, the final result may contain residue from the previous computation. To initialize the register, call the [asc_set_cmp_mask](asc_set_cmp_mask.md) API.
 
 ## Examples
 
 ```cpp
-// The input is fixed at 128 elements.
+// The input is fixed to 128 elements.
 constexpr uint32_t total_length = 128;
 __ubuf__ uint8_t dst[total_length / 8];
 __ubuf__ half src0[total_length];
@@ -97,13 +97,13 @@ uint8_t src1_block_stride = 1;
 uint8_t dst_repeat_stride = 8;
 uint8_t src0_repeat_stride = 8;
 uint8_t src1_repeat_stride = 8;
-…… // data movement and synchronization operations.
+…… // Data movement and synchronous operation.
 
-// Store the result in a register and obtain the comparison result through the register.
+// The result is stored in the register, and the comparison result is obtained through the register.
 asc_ne(src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
-…… // Synchronization operation.
+…… // Synchronous operation.
 asc_get_cmp_mask(dst); // Read the result.
 
-// Output the result to the destination address.
+// The result is output to the destination address.
 asc_ne(dst, src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 ```

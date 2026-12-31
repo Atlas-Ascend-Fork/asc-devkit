@@ -1,6 +1,6 @@
 # Ands<a name="ZH-CN_TOPIC_0000002167909713"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:33:35.507Z pushedAt=2026-11-18T01:25:07.141Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:25:56.895Z pushedAt=2026-12-28T11:34:27.375Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -29,7 +29,7 @@
 
 ## Description<a name="section618mcpsimp"></a>
 
-Performs a bitwise AND operation between each element in the vector and a scalar, supporting both scalar-first and scalar-last scenarios. The scalar input supports configuring a LocalTensor single-point element. The calculation formulas are as follows, where idx indicates the position coefficient of the LocalTensor single-point element.
+A bitwise AND operation is performed between each element in the vector and the scalar. Both scalar-first and scalar-last scenarios are supported. The scalar input supports configuring a single-point element of [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). The calculation formula is as follows, where idx indicates the position coefficient of the LocalTensor single-point element.
 
 $dst_i = src_i \& scalar$
 
@@ -41,27 +41,27 @@ $dst_i = scalar_{idx} \& src_i$
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Tensor First n Elements Computation
+- Tensor First n Elements Computation
 
     ```cpp
     template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
     __aicore__ inline void Ands(const U& dst, const S& src0, const V& src1, const int32_t& count)
     ```
 
--   Tensor High-Dimensional Split Computation
-    -   mask bit-by-bit mode
+- Tensor High-Dimensional Split Computation
+  - mask bit-by-bit mode
 
-        ```cpp
-        template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-        __aicore__ inline void Ands(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
+      __aicore__ inline void Ands(const U& dst, const S& src0, const V& src1, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    -   **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
-        __aicore__ inline void Ands(const U& dst, const S& src0, const V& src1, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T = BinaryDefaultType, bool isSetMask = true, const BinaryConfig& config = DEFAULT_BINARY_CONFIG, typename U, typename S, typename V>
+      __aicore__ inline void Ands(const U& dst, const S& src0, const V& src1, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -100,23 +100,23 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   When using the Tensor high-dimensional slicing computation API, to save address space, you can define a single Tensor that is used by both the source operand and the destination operand (that is, with overlapping addresses). The related constraints are as follows:
-    -   For a single repeat (repeatTime=1), the source operand and the destination operand must overlap 100% completely. Partial overlap is not supported.
-    -   For multiple repeats (repeatTime\>1), when a dependency exists between the operand and the destination operand, that is, when the destination operand of the Nth iteration is the source operand of the (N+1)th iteration, address overlap is not supported.
-    -   When the source operand is a single-point element of a LocalTensor, address overlap between the source operand and the destination operand is not supported.
+- When using the Tensor high-dimensional slicing computation API, to save address space, you can define a single Tensor that is used by both the source operand and the destination operand (that is, with overlapping addresses). The related constraints are as follows:
+  - For a single repeat (repeatTime=1), the source operand and the destination operand must overlap 100% completely. Partial overlap is not supported.
+  - For multiple repeats (repeatTime\>1), when a dependency exists between the operand and the destination operand, that is, when the destination operand of the Nth iteration is the source operand of the (N+1)th iteration, address overlap is not supported.
+  - When the source operand is a single-point element of a LocalTensor, address overlap between the source operand and the destination operand is not supported.
 
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For the operand address alignment requirement, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 <!-- npu="950" id9 -->
--   For Ascend 950PR&950DT products, the isSetMask parameter in the API for computing the first n tensor data does not take effect. Keep the default value.
+- For Ascend 950PR&950DT products, the isSetMask parameter in the API for computing the first n tensor data does not take effect. Keep the default value.
 <!-- end id9 -->
--   At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
--   When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
+- At least one of the left operand and the right operand must be a vector. Both operands being scalars at the same time is not supported.
+- When this API passes a single-point LocalTensor data element as a scalar, the idx parameter must be a compile-time constant. If a variable is passed, it must be declared as constexpr.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Ands_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
--   Tensor high-dimensional slicing computation example - mask continuous mode
+- Tensor high-dimensional slicing computation example - mask continuous mode
 
     ```cpp
     // dstLocal: Output tensor.
@@ -135,7 +135,7 @@ None
     AscendC::Ands<BinaryDefaultType, true, config>(dstLocal, src0Local[0], src1Local, mask, 4, {1, 1, 8, 8});
     ```
 
--   Tensor high-dimensional slicing computation example - mask bit-by-bit mode
+- Tensor high-dimensional slicing computation example - mask bit-by-bit mode
 
     ```cpp
     // dstLocal: Output tensor.
@@ -154,7 +154,7 @@ None
     AscendC::Ands<BinaryDefaultType, true, config>(dstLocal, src0Local[0], src1Local, mask, 4, {1, 1, 8, 8});
     ```
 
--   Tensor First n Elements Computation Example
+- Tensor First n Elements Computation Example
 
     ```cpp
     // Example with the scalar as the last operand.

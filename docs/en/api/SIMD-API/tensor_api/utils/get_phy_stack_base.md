@@ -69,4 +69,3 @@ __global__ __vector__ void get_phy_stack_base_kernel(__gm__ int64_t* output)
     output[0] = get_phy_stack_base();
 }
 ```
-

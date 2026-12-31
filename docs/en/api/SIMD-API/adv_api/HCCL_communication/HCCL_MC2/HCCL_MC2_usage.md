@@ -1,8 +1,8 @@
 # HCCL MC2 Usage
 
-<!-- md-trans-meta sourceCommit=579cf014ea1f1354d4fbc547cc9cca11057b444b translatedAt=2026-11-02T05:42:41.667Z pushedAt=2026-11-18T04:57:17.756Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0abbc200556d7aa85d42997cf26b67ac564e2194 translatedAt=2026-12-09T02:40:47.589Z pushedAt=2026-12-28T11:34:27.066Z nl=2 -->
 
-> [!NOTE]Note
+> [!NOTE] Note
 > This chapter describes the Host-side APIs of the built-in communication operators of MC2. You can use these APIs to configure communication tasks, apply for communication resource contexts, and start the communication server. The APIs support both AI CPU and CCU communication servers, which share the same set of parameter configuration and resource context APIs.
 
 The HCCL MC2 APIs consist of three parts: Host-side parameter configuration, resource context application, and communication server startup. After you configure the communication task parameters on the Host side, the APIs internally complete algorithm selection, communication resource application, and writing of the device-side resource context.
@@ -11,25 +11,28 @@ The communication engine is used to select the execution mode of the communicati
 
 Before formally applying for resources, when the communication engine is set to `CCU_SCHED`, you can call [CheckOpResSufficient](CheckOpResSufficient.md) to pre-check whether the communication resources are sufficient.
 
+Before formally applying for resources, you can also call [Mc2GetSupportAlgList](Mc2GetSupportAlgList.md) to query the list of available algorithms for a specified communication task type and communication engine on the current communicator. Before the query, you can call [Mc2SetCcDataLenRange](Mc2SetCcDataLenRange.md) to set the data length range, after which the list is filtered by that range; if it is not set, all available algorithms are queried. The names in the query result can be directly used as the algorithm name parameter of [Mc2SetCcAlgConfig](Mc2SetCcAlgConfig.md), after which communication resources are applied for and the task is executed following the normal process. The query does not apply for communication resources or start the communication server. For a call example, see [Mc2GetSupportAlgList](Mc2GetSupportAlgList.md).
+
 The typical process is as follows:
 
-1.  Call [Mc2GetCcArgs](Mc2GetCcArgs.md) to create a communication parameter object.
+1. Call [Mc2GetCcArgs](Mc2GetCcArgs.md) to create a communication parameter object.
 
-2.  Call the configuration APIs to fill in the communication parameters.
+2. Call the configuration APIs to fill in the communication parameters.
 
-    -   [Mc2SetCcCommEngine](Mc2SetCcCommEngine.md): Set the communication engine.
-    -   [Mc2SetCcSrcDataType](Mc2SetCcSrcDataType.md): Set the input data type.
-    -   [Mc2SetCcDstDataType](Mc2SetCcDstDataType.md): Sets the output data type.
-    -   [Mc2SetCcReduceType](Mc2SetCcReduceType.md): Sets the Reduce operation type. This is required only for reduction tasks such as AllReduce and ReduceScatter.
-    -   [Mc2SetCcAlgConfig](Mc2SetCcAlgConfig.md): Sets the communication algorithm.
+   - [Mc2SetCcCommEngine](Mc2SetCcCommEngine.md): Set the communication engine.
+   - [Mc2SetCcSrcDataType](Mc2SetCcSrcDataType.md): Set the input data type.
+   - [Mc2SetCcDstDataType](Mc2SetCcDstDataType.md): Sets the output data type.
+   - [Mc2SetCcReduceType](Mc2SetCcReduceType.md): Sets the Reduce operation type. This is required only for reduction tasks such as AllReduce and ReduceScatter.
+   - [Mc2SetCcAlgConfig](Mc2SetCcAlgConfig.md): Sets the communication algorithm.
+   - [Mc2SetCcDataLenRange](Mc2SetCcDataLenRange.md): Sets the per-device data length window, in bytes. This is an optional configuration and only affects the query result of [Mc2GetSupportAlgList](Mc2GetSupportAlgList.md).
 
-3.  Call [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md) to apply for a communication resource context and obtain the device-side resource context address and size.
+3. Call [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md) to apply for a communication resource context and obtain the device-side resource context address and size.
 
-4.  Call [Mc2CcKernelLaunch](Mc2CcKernelLaunch.md) to start the communication server. For the AI CPU path, pass an AI CPU task flow that is independent of the AI Core task. For the CCU path, you can pass nullptr.
+4. Call [Mc2CcKernelLaunch](Mc2CcKernelLaunch.md) to start the communication server. For the AI CPU path, pass an AI CPU task flow that is independent of the AI Core task. For the CCU path, you can pass nullptr.
 
-5.  In the AI Core kernel function, pass the resource context returned in step 3 to [InitV2](../HCCL_Kernel/InitV2.md), and then call high-level HCCL APIs such as AllGather, AllReduce, and AlltoAll to submit client communication tasks.
+5. In the AI Core kernel function, pass the resource context returned in step 3 to [InitV2](../HCCL_Kernel/InitV2.md), and then call high-level HCCL APIs such as AllGather, AllReduce, and AlltoAll to submit client communication tasks.
 
-6.  After the parameter object is no longer used, call [Mc2FreeCcArgs](Mc2FreeCcArgs.md) to release it.
+6. After the parameter object is no longer used, call [Mc2FreeCcArgs](Mc2FreeCcArgs.md) to release it.
 
 Steps 3 and 5 in the preceding process must use the same resource context. ccResCtx is the device-side communication resource context address returned by [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md), and it contains information about the communication algorithm and communication resources. This resource is managed by the communicator lifecycle, so you do not need to call a separate API to release it.
 

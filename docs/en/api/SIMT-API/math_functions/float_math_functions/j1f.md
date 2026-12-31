@@ -51,9 +51,9 @@ inline float j1f(float x)
 
 Returns the value of the first-order Bessel function of the first kind, j1, for the input data.
 
--   When x=0, the return value is 0.
--   When x=inf or -inf, the return value is 0.
--   When x=nan, the return value is nan.
+- When x=0, the return value is 0.
+- When x=inf or -inf, the return value is 0.
+- When x=nan, the return value is nan.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.124026, 0.3492436, 0.5106233, 0.5801562
 ```

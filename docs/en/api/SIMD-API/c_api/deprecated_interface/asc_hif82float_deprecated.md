@@ -1,6 +1,6 @@
 # asc_hif82float (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:38:14.761Z pushedAt=2026-11-18T03:12:16.538Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:48:11.705Z pushedAt=2026-12-28T11:33:30.728Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface without an explicit position parameter is deprecated. Use the overload with an explicit position parameter of [asc_hif82float](../reg_compute/reg_convert/asc_hif82float.md) instead.**
+**The prototype of this API without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_hif82float](../reg_compute/reg_convert/asc_hif82float.md) instead.**
 
-Converts hifloat8_t data to float type.
+Converts hifloat8_t data to float.
 
-Because the bit-width ratio between the source operand and the destination operand is 1:4, when reading data, one VL of data must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the different interface.
+Because the bit width ratio between the source operand and the destination operand is 1:4, the data of one VL must be divided into four parts when reading. Select index 0, index 1, index 2, or index 3 according to the API.
 
 ## Prototype
 
@@ -57,7 +57,7 @@ __simd_callee__ inline void asc_hif82float_v4(vector_float& dst, vector_hifloat8
 | ------------ | ------------ | ------------ |
 | dst        | Output    | Destination operand (vector data register). |
 | src        | Input    | Source operand (vector data register). |
-| mask       | Input    | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
+| mask       | Input    | Source operand mask (mask register), which indicates the elements that participate in the computation. Elements at positions with a value of 1 participate in the computation, and elements at positions with a value of 0 do not. Elements not selected by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -79,6 +79,6 @@ None
 vector_hifloat8_t src;
 vector_float dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the Unified Buffer (UB) memory space address input from outside.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_hif82float(dst, src, mask);
 ```

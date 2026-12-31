@@ -8,11 +8,11 @@ This API is used to obtain maxLiveNodeCount and extraBuffer. With a fixed buffer
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the Exp API. You reserve a buffer of currBuff size for it, and use the GetExpTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuffer. The maximum number of elements that can be computed in a single pass can then be derived as:
+- The operator implementation needs to call the Exp API. You reserve a buffer of currBuff size for it, and use the GetExpTmpBufferFactorSize API to obtain the output values maxLiveNodeCount and extraBuffer. The maximum number of elements that can be computed in a single pass can then be derived as:
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuffer\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-level APIs to be called), together with the currently available temporary space, the maximum number of elements that can be computed in a single pass, currentShapeSize, is derived as:
+- The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuffer\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-level APIs to be called), together with the currently available temporary space, the maximum number of elements that can be computed in a single pass, currentShapeSize, is derived as:
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
 
@@ -24,7 +24,7 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetExpTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuffer)
 ```
 
@@ -50,7 +50,7 @@ When the currentShapeSize \* typeSize derived from maxLiveNodeCount and extraBuf
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;
 AscendC::GetExpTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuf);

@@ -1,6 +1,6 @@
 # MatmulPolicy
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:35:23.840Z pushedAt=2026-11-18T04:53:17.090Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:14:26.768Z pushedAt=2026-12-28T11:34:27.031Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,9 +25,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy_res.md#id2 -->
 
 ### TrianUpperMatmulPolicy/TrianLowerMatmulPolicy
@@ -51,9 +48,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: Not supported
 <!-- end id16 -->
-<!-- npu="x90" id2 -->
-- Kirin X90 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy_res.md#id3 -->
 
 ### NBuffer33MatmulPolicy
@@ -77,9 +71,6 @@
 <!-- npu="910" id22 -->
 - Atlas training products: Not supported
 <!-- end id22 -->
-<!-- npu="x90" id3 -->
-- Kirin X90 processor products: Supported
-<!-- end id3 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy_res.md#id4 -->
 
 ### MatmulWithScalePolicy/SplitMMatmulPolicy/SplitNMatmulPolicy
@@ -103,34 +94,31 @@
 <!-- npu="910" id28 -->
 - Atlas training products: Not supported
 <!-- end id28 -->
-<!-- npu="x90" id4 -->
-- Kirin X90 processor products: Not supported
-<!-- end id4 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy_res.md#id1 -->
 
 ## Description
 
-The **MatmulPolicy** template parameter defines the Matmul extensible module strategy. Currently, the following built-in Matmul template strategies are supported.
+The template parameter MatmulPolicy is used to define the policy of the Matmul extensible module. The following built-in Matmul template policies are supported for setting.
 
--   **MatmulPolicy** (default template strategy)
+- **MatmulPolicy** (default template strategy)
 
     Enables the default implementation strategy of the Matmul API.
 
--   TrianUpperMatmulPolicy (upper triangular template strategy)
+- TrianUpperMatmulPolicy (upper triangular template strategy)
 
     The result computed by one cube multiplication instruction is a cube block of size [baseM \* baseN](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566), which is called a base block. If a base block in the Matmul result cube C is located in the lower triangular position, Matmul does not process this base block during internal data computation and data moving out, and the resulting cube C is an upper triangular cube. The upper triangular template strategy is shown in the following figure, where the relevant cube shape sizes are M=N=512, K=256, and baseM=baseN=baseK=32.
 
     **Figure 1**  Upper triangular template strategy schematic diagram  
     ![](../../../../figures/upper_triangle_strategy.png "Upper triangular template strategy schematic diagram")
 
--   TrianLowerMatmulPolicy (lower triangular template strategy)
+- TrianLowerMatmulPolicy (lower triangular template strategy)
 
     The result computed by one cube multiplication instruction is a cube block of size [baseM \* baseN](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566), which is called a base block. If a base block in the Matmul result cube C is located in the upper triangular position, Matmul does not process this base block during internal data computation and data moving out, and the resulting cube C is a lower triangular cube. The lower triangular template strategy is shown in the following figure, where the relevant cube shape sizes are M=N=512, K=256, and baseM=baseN=baseK=32.
 
     **Figure 2**  Lower triangular template strategy schematic diagram  
     ![](../../../../figures/lower_triangle_strategy.png "Lower triangular template strategy schematic diagram")
 
--   NBuffer33MatmulPolicy (NBuffer33 template strategy)
+- NBuffer33MatmulPolicy (NBuffer33 template strategy)
 <a name="li194081238103913"></a>
 
     The result computed by one cube multiplication instruction is a cube block of size [baseM \* baseN](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566), which is called a base block. The A cube computed by a single core is divided into 3x3 base blocks. These 3x3 base blocks of the A cube are fully loaded into and kept in the L1 Buffer, and each time they are multiplied by 3x1 base blocks of the B cube. Meanwhile, DoubleBuffer moves in the 3x1 base blocks of the B cube required for the next computation in parallel, until the cube multiplication in the singleCoreN direction is completed. The NBuffer33 template strategy is shown in the following figure, where [singleCoreM, singleCoreN, and singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md#p11899125875617) represent the shape sizes of the A and B cubes within a single core. The A cube computed by a single core is divided into 3x3 base blocks, which are fully loaded into the L1 Buffer, and these base blocks are multiplied by 3x1 base blocks of the B cube each time.
@@ -138,7 +126,7 @@ The **MatmulPolicy** template parameter defines the Matmul extensible module str
     **Figure 3**  NBuffer33 template strategy schematic diagram  
     ![](../../../../figures/nbuffer33_strategy.png "NBuffer33 template strategy schematic diagram")
 
--   MatmulWithScalePolicy (MxMatmul template strategy)
+- MatmulWithScalePolicy (MxMatmul template strategy)
 
     Implements cube multiplication with quantization coefficients, that is, both the left cube and the right cube have corresponding quantization coefficient cubes: the left quantization coefficient cube **scaleA** and the right quantization coefficient cube **scaleB**. In the MxMatmul scenario, the left quantization coefficient cube is multiplied by the left cube, the right quantization coefficient cube is multiplied by the right cube, and cube multiplication is performed on the results of the two products.
 
@@ -146,14 +134,14 @@ The **MatmulPolicy** template parameter defines the Matmul extensible module str
 
     ![](../../../../figures/matmulmx_formula.png)
 
--   SplitMMatmulPolicy (SplitM template strategy)
+- SplitMMatmulPolicy (SplitM template strategy)
 
     When the computation result of one Matmul [Iterate](Iterate.md) is moved from the L0C Buffer to the Unified Buffer (UB), the dual-output mode is used. That is, in separated mode, when the core count ratio of AIC cores to AIV cores is 1:2, after the [GetTensorC](GetTensorC.md) API is called, the computation result of one Matmul Iterate is split into two parts in the M direction of the cube, and the two split result blocks are moved to the UBs of two AIV cores respectively. The template strategy schematic diagram is as follows.
 
     **Figure 5**  SplitM template strategy schematic diagram  
     ![](../../../../figures/splitm_strategy.png "SplitM template strategy schematic diagram")
 
--   SplitNMatmulPolicy (SplitN template strategy)
+- SplitNMatmulPolicy (SplitN template strategy)
 
     When the computation result of one Matmul [Iterate](Iterate.md) is moved from the L0C Buffer to the UB, the dual-output mode is used. That is, in separated mode, when the core count ratio of AIC cores to AIV cores is 1:2, after the [GetTensorC](GetTensorC.md) API is called, the computation result of one Matmul Iterate is split into two parts in the N direction of the cube, and the two split result blocks are moved to the UBs of two AIV cores respectively. The template strategy schematic diagram is as follows.
 
@@ -162,35 +150,35 @@ The **MatmulPolicy** template parameter defines the Matmul extensible module str
 
 ## Constraints
 
--   **TrianUpperMatmulPolicy** currently supports only the [Norm template](MatmulConfig.md#template-features) and [MDL template](MatmulConfig.md#template-features).
--   **TrianLowerMatmulPolicy** currently supports only the [Norm template](MatmulConfig.md#template-features) and [MDL template](MatmulConfig.md#template-features).
--   NBuffer33MatmulPolicy:
-    -   Currently supports only the [MDL template](MatmulConfig.md#template-features).
-    -   The memory logical positions of cube A and cube B support only **TPosition::GM**.
-    -   The MIX mode (including both cube computation and vector computation) is not supported. Only the pure Cube mode (cube computation only) is supported.
-    -   The computation result cube C of Matmul can be obtained only through the [IterateAll](IterateAll.md) API.
-    -   [stepM, stepKa, stepKb](../Matmul_Tiling/TCubeTiling_struct.md#p139009583566) must be less than or equal to 3, and must satisfy: stepKa=stepKb=ceil\([singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md#p11899125875617)/baseK\).
-    -   The sum of the base block size for fully loading cube A and the base block size for loading cube B must not exceed the L1 Buffer size.
-    -   Before using the [GetTiling](../Matmul_Tiling/GetTiling.md) API to generate Tiling parameters, you must use the [SetMatmulConfigParams](../Matmul_Tiling/SetMatmulConfigParams.md) API to set the **scheduleTypeIn** parameter to ScheduleType::N\_BUFFER\_33 to enable the Tiling generation logic of the NBuffer33 template strategy.
+- **TrianUpperMatmulPolicy** currently supports only the [Norm template](MatmulConfig.md#template-features) and [MDL template](MatmulConfig.md#template-features).
+- **TrianLowerMatmulPolicy** currently supports only the [Norm template](MatmulConfig.md#template-features) and [MDL template](MatmulConfig.md#template-features).
+- NBuffer33MatmulPolicy:
+  - Currently supports only the [MDL template](MatmulConfig.md#template-features).
+  - The memory logical positions of cube A and cube B support only **TPosition::GM**.
+  - The MIX mode (including both cube computation and vector computation) is not supported. Only the pure Cube mode (cube computation only) is supported.
+  - The computation result cube C of Matmul can be obtained only through the [IterateAll](IterateAll.md) API.
+  - [stepM, stepKa, stepKb](../Matmul_Tiling/TCubeTiling_struct.md#p139009583566) must be less than or equal to 3, and must satisfy: stepKa=stepKb=ceil\([singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md#p11899125875617)/baseK\).
+  - The sum of the base block size for fully loading cube A and the base block size for loading cube B must not exceed the L1 Buffer size.
+  - Before using the [GetTiling](../Matmul_Tiling/GetTiling.md) API to generate Tiling parameters, you must use the [SetMatmulConfigParams](../Matmul_Tiling/SetMatmulConfigParams.md) API to set the **scheduleTypeIn** parameter to ScheduleType::N\_BUFFER\_33 to enable the Tiling generation logic of the NBuffer33 template strategy.
 
--   MatmulWithScalePolicy:
-    -   Currently only the [Norm template](MatmulConfig.md) and [MDL template](MatmulConfig.md) are supported.
+- MatmulWithScalePolicy:
+  - Currently only the [Norm template](MatmulConfig.md) and [MDL template](MatmulConfig.md) are supported.
 
--   SplitMMatmulPolicy:
-    -   Only supports outputting the C cube to the UB.
-    -   The [IBSHARE](Matmul_usage.md) parameter in the A cube and B cube type information **MatmulType** must be **true**.
+- SplitMMatmulPolicy:
+  - Only supports outputting the C cube to the UB.
+  - The [IBSHARE](Matmul_usage.md) parameter in the A cube and B cube type information **MatmulType** must be **true**.
 
--   SplitNMatmulPolicy:
-    -   Only supports outputting the C cube to the UB.
-    -   **baseN** must be a multiple of 16.
-    -   The [Tiling parameters](../Matmul_Tiling/TCubeTiling_struct.md#tcubetiling-struct) must satisfy: **singleCoreM** = **baseM**, **singleCoreN** = **baseN**, **singleCoreK** = **baseK**.
-    -   The [IBSHARE](Matmul_usage.md) parameter in the A cube and B cube type information **MatmulType** must be **true**.
+- SplitNMatmulPolicy:
+  - Only supports outputting the C cube to the UB.
+  - baseN must be a multiple of 16.
+  - The [Tiling parameters](../Matmul_Tiling/TCubeTiling_struct.md#tcubetiling-struct) must satisfy: **singleCoreM** = **baseM**, **singleCoreN** = **baseN**, **singleCoreK** = **baseK**.
+  - The [IBSHARE](Matmul_usage.md) parameter in the A cube and B cube type information **MatmulType** must be **true**.
 
 ## Examples
 
 The default template strategy **MatmulPolicy** is the default value of the template parameter. The following mainly describes how to use **TrianUpperMatmulPolicy** (upper triangular template strategy) and **TrianLowerMatmulPolicy** (lower triangular template strategy).
 
--   Upper triangular template strategy usage example
+- Upper triangular template strategy usage example
 
     ```cpp
     #include "lib/matmul_intf.h"
@@ -218,7 +206,7 @@ The default template strategy **MatmulPolicy** is the default value of the templ
     mm.End();
     ```
 
--   Lower triangular template strategy usage example
+- Lower triangular template strategy usage example
 
     ```cpp
     #include "lib/matmul_intf.h"
@@ -246,7 +234,7 @@ The default template strategy **MatmulPolicy** is the default value of the templ
     mm.End();
     ```
 
--   NBuffer33 template strategy usage example
+- NBuffer33 template strategy usage example
 
     ```cpp
     #define ASCENDC_CUBE_ONLY
@@ -276,7 +264,7 @@ The default template strategy **MatmulPolicy** is the default value of the templ
     mm.End();
     ```
 
--   MxMatmul template strategy usage example
+- MxMatmul template strategy usage example
 
     ```cpp
     #include "lib/matmul_intf.h"
@@ -305,7 +293,7 @@ The default template strategy **MatmulPolicy** is the default value of the templ
     mm.End();
     ```
 
--   SplitM template strategy usage example
+- SplitM template strategy usage example
 
     ```cpp
     #include "lib/matmul_intf.h"
@@ -347,14 +335,14 @@ The default template strategy **MatmulPolicy** is the default value of the templ
     uint16_t baseOffset = tiling.M / 2 * tiling.N;
     uint16_t stride = tiling.M / 2 * tiling.N * sizeof(C_T) / 32; // 32B
     const uint16_t blockCount = tiling.M / tiling.M;
-    if (GetSubBlockIdxImpl() == 0) {
+    if (GetSubBlockIdx() == 0) {
         DataCopy(gmC, bufferC, {blockCount, stride, stride, stride});
     } else {
         DataCopy(gmC[baseOffset], bufferC, {blockCount, stride, stride, stride});
     }
     ```
 
--   SplitN template strategy usage example
+- SplitN template strategy usage example
 
     ```cpp
     #include "lib/matmul_intf.h"
@@ -398,7 +386,7 @@ The default template strategy **MatmulPolicy** is the default value of the templ
     uint16_t blockLen = (tiling.N / 2 * sizeof(C_T)) / 32;
     uint16_t srcStride = 0;
     uint16_t dstStride = (tiling.N / 2 * sizeof(C_T)) / 32;
-    if (GetSubBlockIdxImpl() == 0) {
+    if (GetSubBlockIdx() == 0) {
         DataCopy(gmC, bufferC, {blockCount, blockLen, srcStride, dstStride});
     } else {
         DataCopy(gmC[baseOffset], bufferC, {blockCount, blockLen, srcStride, dstStride});

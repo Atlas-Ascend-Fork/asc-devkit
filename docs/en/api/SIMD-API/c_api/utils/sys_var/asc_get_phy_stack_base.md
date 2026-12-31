@@ -1,6 +1,6 @@
 # asc_get_phy_stack_base
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.616087+00:00 pushedAt=2026-11-16T02:10:57.957Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:19:43.814Z pushedAt=2026-12-28T11:33:30.994Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Obtains the physical stack base address. It is commonly used in debugging to locate the position of the current core's stack in physical memory.
+Obtains the physical stack base address. It is commonly used to locate the stack of the current core in physical memory during debugging.
 
 ## Prototype
 
@@ -56,10 +56,10 @@ None
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Take the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -67,11 +67,11 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 <!-- end id8 -->
 
 ```cpp
-// Example function: Demonstrates the usage of the asc_get_phy_stack_base API by reading the base address of the current core's physical stack.
+// Example function: Demonstrate the usage of the asc_get_phy_stack_base API to read the base address of the current core's physical stack.
 //
-// Procedure:
-//   1. Call asc_get_phy_stack_base() twice consecutively and write the results to output[0] and output[1] respectively.
-//   2. Verify that the two stack base addresses read are consistent, indicating that the address is stable within the core.
+// Run steps:
+//   1. Call asc_get_phy_stack_base() twice consecutively, writing the results to output[0] and output[1] respectively;
+//   2. Verify that the two stack base addresses read are identical (indicating that the address is stable within the core).
 
 #include <cstdint>
 #include <iomanip>

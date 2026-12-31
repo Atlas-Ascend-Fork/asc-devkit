@@ -1,6 +1,6 @@
 # asc_get_ctrl
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.465777+00:00 pushedAt=2026-11-16T02:10:57.570Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:09:44.517Z pushedAt=2026-12-28T11:33:30.970Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/spr/spr.h"`.
 
-Reads the value of a specific bit in the CTRL register (control register).
+Reads the value of specific bits of the CTRL register (control register).
 
 ## Prototype
 
@@ -44,7 +44,7 @@ None
 
 ## Return Value
 
-The value of the CTRL register. For details, see the description in [asc_set_ctrl](asc_set_ctrl.md).
+Value of the CTRL register. For the specific meaning, see the description in [asc_set_ctrl](asc_set_ctrl.md).
 
 ## Pipeline Type
 
@@ -56,10 +56,10 @@ None
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

@@ -52,19 +52,19 @@ inline float ynf(int n, float x)
 
 The value of the Bessel function of the second kind yn for the input data.
 
--   When n<0, returns nan.
--   When x=0, returns -inf.
--   When x<0, returns nan.
--   When x=inf, returns 0.
--   When x=nan, returns nan.
--   In fast math mode (with [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), if the divisor in the internal computation is a Subnormal value, the API returns ±inf.
+- When n<0, returns nan.
+- When x=0, returns -inf.
+- When x<0, returns nan.
+- When x=inf, returns 0.
+- When x=nan, returns nan.
+- In fast math mode (with [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), if the divisor in the internal computation is a Subnormal value, the API returns ±inf.
 
 ## Constraints
 
--  The maximum value of n is 128.
--  This API is affected by the `--cce-use-fast-math` compilation option.
-    -   --cce-use-fast-math=true: Enables fast math mode. The internal implementation of this API uses the division operator. Because the division operator does not support Subnormal scenarios in fast math mode, this API does not support scenarios where the divisor in the internal computation is a Subnormal value.
-    -   --cce-use-fast-math=false: Supports high-precision computation for Subnormal scenarios.
+- The maximum value of n is 128.
+- This API is affected by the `--cce-use-fast-math` compilation option.
+  - --cce-use-fast-math=true: Enables fast math mode. The internal implementation of this API uses the division operator. Because the division operator does not support Subnormal scenarios in fast math mode, this API does not support scenarios where the divisor in the internal computation is a Subnormal value.
+  - --cce-use-fast-math=false: Supports high-precision computation for Subnormal scenarios.
 
 ## Examples
 
@@ -105,7 +105,7 @@ The value of the Bessel function of the second kind yn for the input data.
 
 The input and output examples are as follows:
 
-```
+```text
 n: 1, 2, 3, 1
 x: 1, 2, 3, 4
 result: -0.7812128, -0.6174081, -0.5385417, 0.3979257

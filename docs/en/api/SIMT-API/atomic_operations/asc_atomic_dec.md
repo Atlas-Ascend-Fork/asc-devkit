@@ -1,6 +1,6 @@
 # asc\_atomic\_dec
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-10-23T12:03:12.517Z pushedAt=2026-10-26T06:23:22.584Z nl=2 -->
+<!-- md-trans-meta sourceCommit=b9d44a94fe0c305112a1670e7759b596e627539e translatedAt=2026-12-28T16:05:44.219Z pushedAt=2026-12-29T08:12:46.247Z nl=2 -->
 
 ## Applicable Products
 
@@ -65,11 +65,12 @@ Initial data in UB or Global Memory.
 
 ## Constraints
 
--   The atomic operation guarantees the atomicity of the read-modify-write process on the same address, but does not guarantee the execution order among multiple threads. In scenarios where the return value is used to allocate sequence numbers or slots, the sequence number corresponding to the return value is unique, but the order in which specific threads are assigned may vary with thread scheduling.
--   The performance of this API is affected by the following factors. For the related principles, see [Atomic Operation Mechanism](atomic_operations_intro.md#atomic-operation-mechanism).
-    -   Memory space: The access path of UB is shorter than that of Global Memory, and UB usually has lower access overhead. When the data type used supports UB (that is, uint32_t), it is recommended to perform the atomic operation in UB first.
-    -   Return value: This API has no corresponding performance optimization instruction. For all data types, whether the return value of this API is used in the program has little impact on API performance.
-    -   Address distribution: Global Memory atomic operations are processed through L2 Cache. L2 Cache uses a 512B Cache Line as the cache management unit, and each Cache Line contains four 128B sectors. Global Memory atomic operations use a 128B Sector as the processing granularity. When destination addresses are concentrated in the same Sector, the processing efficiency is lower; when destination addresses are distributed across more Sectors, the processing efficiency is higher. Therefore, when the service allows, it is recommended to distribute the destination addresses of atomic operations across more Sectors.
+- This API does not support atomic operations on host memory accessed through PCIe (Peripheral Component Interconnect Express).
+- The atomic operation guarantees the atomicity of the read-modify-write process on the same address, but does not guarantee the execution order among multiple threads. In scenarios where the return value is used to allocate sequence numbers or slots, the sequence number corresponding to the return value is unique, but the order in which specific threads are assigned may vary with thread scheduling.
+- The performance of this API is affected by the following factors. For the related principles, see [Atomic Operation Mechanism](atomic_operations_intro.md#atomic-operation-mechanism).
+  - Memory space: The access path of UB is shorter than that of Global Memory, and UB usually has lower access overhead. When the data type used supports UB (that is, uint32_t), it is recommended to perform the atomic operation in UB first.
+  - Return value: This API has no corresponding performance optimization instruction. For all data types, whether the return value of this API is used in the program has little impact on API performance.
+  - Address distribution: Global Memory atomic operations are processed through L2 Cache. L2 Cache uses a 512B Cache Line as the cache management unit, and each Cache Line contains four 128B sectors. Global Memory atomic operations use a 128B Sector as the processing granularity. When destination addresses are concentrated in the same Sector, the processing efficiency is lower; when destination addresses are distributed across more Sectors, the processing efficiency is higher. Therefore, when the service allows, it is recommended to distribute the destination addresses of atomic operations across more Sectors.
 
 ## Examples
 
@@ -84,7 +85,7 @@ The example scenario is as follows: multiple threads allocate slots cyclically f
 
 The core code implementation is as follows:
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_atomic_functions.h"
@@ -104,7 +105,7 @@ The core code implementation is as follows:
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     In SIMD and SIMT mixed programming scenarios, address space qualifiers must be used explicitly to indicate the address space: `__gm__` indicates the Global Memory memory space, and `__ubuf__` indicates the UB memory space.
 
@@ -128,7 +129,7 @@ The core code implementation is as follows:
 
 The following is an example of the output:
 
-```
+```text
 ticket before: 0
 capacity: 4
 n: 6

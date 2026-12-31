@@ -27,11 +27,11 @@ Cooperative groups are classified into implicit groups and explicit groups. An i
 The following cooperative group types are currently provided:
 
 - Implicit groups:
-    - [grid_group](../../../api/SIMT-API/cooperative_groups/grid_group/grid_group_intro.md): An abstraction of all SIMT threads in the current grid. It provides grid-level information query and cross-thread-block synchronization APIs.
-    - [thread_block](../../../api/SIMT-API/cooperative_groups/thread_block/thread_block_intro.md): An abstraction of a thread block that provides thread management and synchronization APIs at the thread block level.
+  - [grid_group](../../../api/SIMT-API/cooperative_groups/grid_group/grid_group_intro.md): An abstraction of all SIMT threads in the current grid. It provides grid-level information query and cross-thread-block synchronization APIs.
+  - [thread_block](../../../api/SIMT-API/cooperative_groups/thread_block/thread_block_intro.md): An abstraction of a thread block that provides thread management and synchronization APIs at the thread block level.
 - Explicit groups:
-    - [thread_block_tile](../../../api/SIMT-API/cooperative_groups/thread_block_tile/thread_block_tile_intro.md): A fixed-size thread subgroup obtained by partitioning a parent group. It supports intra-group synchronization and shfl- and vote-type thread operations.
-    - [coalesced_group](../../../api/SIMT-API/cooperative_groups/coalesced_group/coalesced_group_intro.md): A set of active threads on the same execution path within the current warp. It is commonly used for thread collaboration after branch divergence.
+  - [thread_block_tile](../../../api/SIMT-API/cooperative_groups/thread_block_tile/thread_block_tile_intro.md): A fixed-size thread subgroup obtained by partitioning a parent group. It supports intra-group synchronization and shfl- and vote-type thread operations.
+  - [coalesced_group](../../../api/SIMT-API/cooperative_groups/coalesced_group/coalesced_group_intro.md): A set of active threads on the same execution path within the current warp. It is commonly used for thread collaboration after branch divergence.
 
 **Figure 1** Cooperative group hierarchy in a thread block
 

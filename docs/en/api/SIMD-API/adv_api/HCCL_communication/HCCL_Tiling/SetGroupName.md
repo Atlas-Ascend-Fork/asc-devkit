@@ -8,7 +8,7 @@ Sets the communicator where the communication task resides.
 
 ## Prototype
 
-```
+```cpp
 uint32_t SetGroupName(const std::string& groupName)
 ```
 
@@ -22,8 +22,8 @@ uint32_t SetGroupName(const std::string& groupName)
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates failure.
+- 0 indicates success.
+- A non-zero value indicates failure.
 
 ## Constraints
 

@@ -1,8 +1,8 @@
 # sflbits
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T03:12:14.181Z pushedAt=2026-11-19T05:54:06.688Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:02:10.855Z pushedAt=2026-12-29T08:12:46.242Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -58,7 +58,7 @@ PIPE_S
 
 - The API supports only `int64_t`. Values of other bit widths are implicitly converted to `int64_t` before the bit operation, and the result is returned as `int64_t`.
 
-## Example
+## Examples
 
 The following example calls the `sflbits` API.
 
@@ -75,5 +75,3 @@ __global__ __vector__ void sflbits_kernel(__gm__ int64_t* output)
     // output[0] is 60.
 }
 ```
-
-

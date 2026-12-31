@@ -1,6 +1,6 @@
 # GetTPipePtr<a name="ZH-CN_TOPIC_0000001808018758"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:42:51.577Z pushedAt=2026-11-18T01:25:31.097Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:25:03.162Z pushedAt=2026-12-28T11:34:27.454Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/GetTPipePtr_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -49,7 +43,7 @@ __aicore__ inline AscendC::TPipe* GetTPipePtr()
 
 None
 
-## Example<a name="section6191129670"></a>
+## Examples<a name="section6191129670"></a>
 
 In the following sample, a **TPipe** object is created at the entry of the kernel function. Object initialization sets the globally unique **TPipe** pointer. When calling the **Init** function of the **KernelAdd** class, you do not need to explicitly pass in the **TPipe** pointer. Instead, the function directly uses **GetTPipePtr** to obtain the global **TPipe** pointer for operations such as **InitBuffer**. To run the sample, see [GetTPipePtr sample](../../../../../../examples/01_simd_cpp_api/03_basic_api/07_tpipe_tque/get_tpipe_ptr) for the complete code.
 

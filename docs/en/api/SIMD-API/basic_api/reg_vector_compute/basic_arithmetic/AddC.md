@@ -1,6 +1,6 @@
 # AddC<a name="ZH-CN_TOPIC_0000002008389964"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T02:19:17.158Z pushedAt=2026-11-18T01:25:30.797Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:41:33.413Z pushedAt=2026-12-28T11:34:27.395Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@
 
 Header file path: `"basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h"`.
 
-This API performs an element-wise sum operation on the source operands **srcReg0**, **srcReg1**, and the input carry **carrySrc** according to the mask, writes the result to the destination operand **dstReg**, and writes the carry result of each element to **carry** (the MaskReg register that stores the carry).
+This API performs an element-wise sum operation on the source operands srcReg0 and srcReg1 and the input carry carrySrc based on the mask, writes the result to the destination operand dstReg, and writes the carry result of each element to carry (the [MaskReg](../register_data_types/MaskReg.md) register that stores the carry).
 
 The carry flag (carry/borrow flag) indicates an addition carry or a subtraction without borrow. If the highest bit of the bitwise sum of **srcReg0**, **srcReg1**, and **carrySrc** produces a carry, each 4-bit group at the corresponding position in **carry** is set to 1; otherwise, 0 is written.
 
@@ -61,17 +61,17 @@ __simd_callee__ inline void AddC(MaskReg& carry, U& dstReg, U& srcReg0, U& srcRe
 | Parameter | Description |
 | --- | --- |
 | T | Operand data type. For supported data types, see [Data Type](#data-type). |
-| U | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically inferred by the compiler and does not require you to specify it. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| carry | Output | Destination operand. Outputs the carry value.<br>Type is [MaskReg](../register_data_types/MaskReg.md). |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| carrySrc | Input | Input carry register.<br>Type is [MaskReg](../register_data_types/MaskReg.md). |
+| carry | Output | Destination operand. Output carry value.<br>Type: MaskReg. |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source operand.<br>Type: RegTensor. |
+| srcReg1 | Input | Source operand.<br>Type: RegTensor. |
+| carrySrc | Input | Input carry register.<br>Type: MaskReg. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -86,7 +86,7 @@ None
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T>

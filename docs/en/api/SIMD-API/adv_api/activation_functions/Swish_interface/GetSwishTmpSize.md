@@ -8,7 +8,7 @@ Obtains the Swish Tiling parameters: the maximum and minimum temporary space siz
 
 ## Prototype
 
-```
+```cpp
 inline void GetSwishTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -34,7 +34,7 @@ None
 
 ## Examples
 
-```
+```cpp
 // Input shape information is 1024; the operator input data type is half; the source operand cannot be modified.
 std::vector<int64_t> shape_vec = {1024};
 AscendC::TensorShape shape(shape_vec);

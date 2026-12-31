@@ -1,6 +1,6 @@
 # UnPack<a name="ZH-CN_TOPIC_0000002047032737"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:52:12.082Z pushedAt=2026-11-18T01:25:30.862Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:56:46.417Z pushedAt=2026-12-28T11:34:27.420Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,20 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_compression/UnPack_res.md#id1 -->
-
 
 ## Description<a name="section1922292299"></a>
 
@@ -66,15 +53,15 @@ __simd_callee__ inline void UnPack(S& dstReg, V& srcReg)
 | T | Destination operand data type.<br> For the data type constraints of the source operand and destination operand, see [Table Data type mapping between source operand and destination operand](#table3).|
 | U | Data type of the source operand. |
 | part | Enumeration type that controls whether the lower half or upper half of srcReg is read.<br>• HighLowPart::LOWEST, low-bit mode, reads the lower half of srcReg.<br>• HighLowPart::HIGHEST, high-bit mode, reads the upper half of srcReg.<br>Note: RegTraitNumTwo supports only the LOWEST mode.|
-| S | Destination operand RegTensor type. |
+| S | Destination operand of the [RegTensor](../register_data_types/RegTensor.md) type. |
 | V | Source operand RegTensor type. |
 
 **Table 2** Function parameter description
 
 | Parameter | Description |
 | ------ | ------ |
-| dstReg | Destination operand.<br> The type is [RegTensor](../register_data_types/RegTensor.md).|
-| srcReg | Source operand.<br> The type is [RegTensor](../register_data_types/RegTensor.md).|
+| dstReg | Destination operand.<br> Type: RegTensor. |
+| srcReg | Source operand.<br> Type: RegTensor. |
 
 ## Return Value<a name="section640mcpsimp"></a>
 

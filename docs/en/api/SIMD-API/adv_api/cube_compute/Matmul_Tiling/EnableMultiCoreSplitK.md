@@ -8,7 +8,7 @@ In multi-core scenarios, this API enables K-axis splitting. If this API is not c
 
 ## Prototype
 
-```
+```cpp
 void EnableMultiCoreSplitK(bool flag)
 ```
 
@@ -26,13 +26,13 @@ None
 
 ## Constraints
 
--   When this API is used in an operator, the C cube result can only be output to Global Memory.
--   When this API is used in an operator, before the C cube tile result is first written to Global Memory in the kernel function code, Global Memory must be cleared first, and then AtomicAdd accumulation must be enabled when obtaining the C cube tile result. If Global Memory is not cleared in advance, precision issues may occur due to accumulation of the original invalid data in Global Memory.
--   When this API is used in an operator, Bias is not supported in cube multiplication.
+- When this API is used in an operator, the C cube result can only be output to Global Memory.
+- When this API is used in an operator, before the C cube tile result is first written to Global Memory in the kernel function code, Global Memory must be cleared first, and then AtomicAdd accumulation must be enabled when obtaining the C cube tile result. If Global Memory is not cleared in advance, precision issues may occur due to accumulation of the original invalid data in Global Memory.
+- When this API is used in an operator, Bias is not supported in cube multiplication.
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 

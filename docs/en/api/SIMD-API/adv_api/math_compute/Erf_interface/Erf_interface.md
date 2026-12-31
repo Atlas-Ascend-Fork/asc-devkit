@@ -1,10 +1,9 @@
 # Erf APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:08:17.711Z pushedAt=2026-11-18T08:54:29.356Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:05:13.796Z pushedAt=2026-12-28T11:34:27.116Z nl=2 -->
 
--   **[Erf](Erf.md)**
+- **[Erf](Erf.md)**
 
--   **[GetErfMaxMinTmpSize](GetErfMaxMinTmpSize.md)**
+- **[GetErfMaxMinTmpSize](GetErfMaxMinTmpSize.md)**
 
--   **[GetErfTmpBufferFactorSize](GetErfTmpBufferFactorSize.md)**
-
+- **[GetErfTmpBufferFactorSize](GetErfTmpBufferFactorSize.md)**

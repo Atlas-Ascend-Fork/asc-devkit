@@ -1,6 +1,6 @@
 # SetSingleWeightShape
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-10T06:24:03.651Z pushedAt=2026-11-18T11:07:26.568Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:43:17.471Z pushedAt=2026-12-28T11:34:26.995Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Sets the shape of the weight matrix Weight on a single core.
 
 ## Prototype
 
-```
+```cpp
 void SetSingleWeightShape(int64_t singleCi, int64_t singleKd, int64_t singleKh, int64_t singleKw)
 ```
 
@@ -31,10 +31,9 @@ None
 
 ## Examples
 
-```
+```cpp
 // Instantiate the Conv3D Api.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);
 conv3dApiTiling.SetSingleWeightShape(singleCi, singleKd, singleKh, singleKw);
 ```
-

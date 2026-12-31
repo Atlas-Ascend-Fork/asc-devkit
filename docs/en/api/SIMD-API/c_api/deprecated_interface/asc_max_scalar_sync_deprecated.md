@@ -1,6 +1,6 @@
 # asc_max_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:14:21.487Z pushedAt=2026-11-18T03:12:16.600Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:02:06.740Z pushedAt=2026-12-28T11:33:30.752Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_max_scalar_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_arith/asc_max_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_max_scalar_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_arith/asc_max_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Compares each element of the vector src with the scalar value, and then stores the maximum value into dst according to the corresponding bit. The calculation formula is as follows:
+Each element of the vector src is compared with the scalar value, and the maximum value is stored into dst according to the corresponding bit. The calculation formula is as follows:
 
 $$
 dst_i = max(src_i, value)
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
   ```cpp
   __aicore__ inline void asc_max_scalar_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, int16_t value, uint32_t count)
@@ -53,12 +53,12 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description               |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
-| dst       | Output    | Start address of the destination operand (vector).            |
-| src | Input    | Start address of the source operand (vector).           |
-| value | Input    | Source operand (scalar).       |
-| count     | Input    | Number of elements involved in continuous computation.      |
+| dst | Output | Start address of the destination operand (vector). |
+| src | Input | Start address of the source operand (vector). |
+| value | Input | Source operand (scalar). |
+| count | Input | Number of elements participating in consecutive calculation. |
 
 ## Return Value
 
@@ -76,7 +76,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr int total_length = 256; //total_length refers to the data length involved in the calculation.
+constexpr int total_length = 256; //total_length is the data length participating in the calculation.
 half value = 3;
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];

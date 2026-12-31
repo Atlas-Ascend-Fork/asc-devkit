@@ -1,6 +1,6 @@
 # Sort32<a name="ZH-CN_TOPIC_0000001487536634"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T02:07:57.332Z pushedAt=2026-11-18T01:25:30.770Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:10:39.890Z pushedAt=2026-12-29T08:12:46.019Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -53,7 +53,7 @@ __aicore__ inline void Sort32(const LocalTensor<T>& dst, const LocalTensor<T>& s
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |---|---|
@@ -72,7 +72,7 @@ __aicore__ inline void Sort32(const LocalTensor<T>& dst, const LocalTensor<T>& s
 
 **Table 3**  Data type combinations
 
-| src0 data type | src1 data type | dst data type | 
+| src0 Data Type | src1 Data Type | dst Data Type | 
 |---|---|---|
 | half | uint32_t | half |
 | float | uint32_t | float |
@@ -83,18 +83,18 @@ __aicore__ inline void Sort32(const LocalTensor<T>& dst, const LocalTensor<T>& s
 - For address alignment constraints, see [General Address Alignment Constraints](../../../general_description_and_constraints.md).
 <!-- npu="A3,910b,950" id12 -->
 - When the repeatTime parameter is set to 0, this API behaves as follows:
-    <!-- npu="A3,910b" id10 -->
-    - For the following models, when the repeatTime parameter is set to 0, no computation is performed and no data is written to the destination operand. This API is treated as a NOP (no operation).
-       <!-- npu="A3" id8 -->
-       - Atlas A3 products
-       <!-- end id8 -->
-       <!-- npu="910b" id9 -->
-       - Atlas A2 products
-       <!-- end id9 -->
-    <!-- end id10 -->
-    <!-- npu="950" id11 -->
-    - For Ascend 950PR&950DT products, when the repeatTime parameter is set to 0, this API is not guaranteed to be treated as a NOP (no operation).
-    <!-- end id11 -->
+  <!-- npu="A3,910b" id10 -->
+  - For the following models, when the repeatTime parameter is set to 0, no computation is performed and no data is written to the destination operand. This API is treated as a NOP (no operation).
+    <!-- npu="A3" id8 -->
+    - Atlas A3 products
+    <!-- end id8 -->
+    <!-- npu="910b" id9 -->
+    - Atlas A2 products
+    <!-- end id9 -->
+  <!-- end id10 -->
+  <!-- npu="950" id11 -->
+  - For Ascend 950PR&950DT products, when the repeatTime parameter is set to 0, this API is not guaranteed to be treated as a NOP (no operation).
+  <!-- end id11 -->
 <!-- end id12 -->
 
 - If score\[i\]==score\[j\] and i\>j exist, score\[j\] is placed first.
@@ -102,7 +102,7 @@ __aicore__ inline void Sort32(const LocalTensor<T>& dst, const LocalTensor<T>& s
 - For each iteration, the input src0 requires 128B\(float\)/64B\(half\) alignment, src1 requires 128B alignment, and the output dst requires 256B alignment.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/Sort32_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For the complete example, see [Sort32 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/mrg_sort).
 
@@ -116,3 +116,9 @@ outQueueDst.EnQue<float>(dstLocal);
 inQueueSrc0.FreeTensor(srcLocal0);
 inQueueSrc1.FreeTensor(srcLocal1);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [MrgSort](MrgSort.md) | Passes the ordered queue output by Sort32 to MrgSort. MrgSort merges up to four queues at a time. |

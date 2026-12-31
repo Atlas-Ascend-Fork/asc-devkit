@@ -1,6 +1,6 @@
 # AbsSub\(ISASI\)<a name="ZH-CN_TOPIC_0000002158325168"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:23:41.184Z pushedAt=2026-11-18T01:25:07.065Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:50:26.840Z pushedAt=2026-12-29T08:12:45.987Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -46,7 +46,7 @@ __aicore__ inline void AbsSub(const LocalTensor<T> &dst, const LocalTensor<T> &s
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
@@ -60,7 +60,7 @@ __aicore__ inline void AbsSub(const LocalTensor<T> &dst, const LocalTensor<T> &s
 | src0, src1 | Input | Source operands.<br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned.<br>The data type of the two source operands must be the same as that of the destination operand. |
 | count | Input | Number of elements involved in the computation. |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id8 -->
 For Ascend 950PR&950DT products, the data types supported by T are half and float.
@@ -73,16 +73,16 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 <!-- npu="950" id9 -->
 - This API is implemented for compatibility by calling the [Reg vector compute API](../../reg_vector_compute/reg_vector_compute.md) through VF. When the count parameter is 0, it is not guaranteed that this API is treated as a NOP (no operation).
-  <!-- end id9 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/AbsSub_ISASI_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 AscendC::AbsSub(dstLocal, src0Local, src1Local, 512);

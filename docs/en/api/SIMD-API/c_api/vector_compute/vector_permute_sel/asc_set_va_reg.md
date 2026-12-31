@@ -1,6 +1,6 @@
 # asc_set_va_reg
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.939906+00:00 pushedAt=2026-11-16T02:10:59.106Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:37:02.078Z pushedAt=2026-12-28T11:33:31.055Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_permute_sel.h"`.
 
-Sets the 16 [DataBlock](../../general_description_and_constraints.md) addresses for the transpose operation and associates the operand address sequences with address registers. The API requires the first 8 and the last 8 address sequences to be associated with address registers separately.
+This API is used to set the 16 [DataBlock](../../general_description_and_constraints.md) addresses for transpose, associating the operand address sequence with the address register. The API requires the first eight and the last eight address sequences to be associated with the address register respectively.
 
 ## Prototype
 
@@ -40,9 +40,9 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr,
                                       __ubuf__ <dtype>** src_array)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `int32_t`, `uint32_t`, `float`.
+The value of `dtype` is one of the following: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `int32_t`, `uint32_t`, and `float`.
 
 ### Typical Prototype Example
 
@@ -53,11 +53,11 @@ __aicore__ inline void asc_set_va_reg(ub_addr8_t addr,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |  Parameter  |  Input/Output  |  Description  |
 | ------------ | ------------ | ------------ |
-| addr | Input | Address register, of type ub_addr8_t. Possible values are:<br>&bull; VA0<br>&bull; VA1<br>&bull; VA2<br>&bull; VA3<br>&bull; VA4<br>&bull; VA5<br>&bull; VA6<br>&bull; VA7<br>The number indicates the register order. Each address register can be associated with only 8 addresses. For usage, see the example.|
+| addr | Input | Address register, of the type ub_addr8_t. The value can be:<br>&bull; VA0<br>&bull; VA1<br>&bull; VA2<br>&bull; VA3<br>&bull; VA4<br>&bull; VA5<br>&bull; VA6<br>&bull; VA7<br>The number indicates the register order. Each address register can be associated with only eight addresses. For usage, see Examples. |
 | src_array | Input | Operand address sequence. |
 
 ## Return Value
@@ -75,10 +75,10 @@ PIPE_V
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -111,9 +111,9 @@ __global__ __vector__ void transto5hd_kernel(__gm__ uint16_t* matrix_out,
     __ubuf__ half* src_list[16];
     __ubuf__ half* dst_list[16];
 
-    // Scenario 1: Complete a 16x16 matrix transposition in one repeat. When stride is 0, read from the start of the address list.
+    // Scenario 1: Complete a 16x16 cube transpose in one repeat. When stride is 0, read from the start of the address list.
     asc_copy_gm2ub_align(src, matrix_in, MATRIX_ELEMENTS * sizeof(uint16_t));
-    // Wait for the matrix data load to complete before transposition.
+    // Wait for the cube data to be moved in before transposing.
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
     for (int i = 0; i < 16; ++i) {
@@ -127,19 +127,19 @@ __global__ __vector__ void transto5hd_kernel(__gm__ uint16_t* matrix_out,
     asc_set_va_reg(VA2, src_list);
     asc_set_va_reg(VA3, src_list + 8);
     asc_transto5hd_b16(VA0, VA2, 1, 0, 0);
-    // Wait for transposition to complete before storing the matrix.
+    // Wait for the transpose to complete before moving the cube out.
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(matrix_out, dst, MATRIX_ELEMENTS * sizeof(uint16_t));
 
     // Scenario 2: N=2, C=32, H=W=16. Four groups of C0=16 channels are processed separately.
-    // Wait for the preceding transposition to complete before reusing src and the address list.
+    // Wait for the previous transpose to complete before reusing src and the address list.
     asc_sync_notify(PIPE_V, PIPE_S, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_S, EVENT_ID0);
     asc_copy_gm2ub_align(src, layout_in, TOTAL_ELEMENTS * sizeof(uint16_t));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    // Before writing dst again, wait for the preceding matrix store to finish reading dst.
+    // Before rewriting dst, wait for the previous cube move-out to finish reading dst.
     asc_sync_notify(PIPE_MTE3, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE3, PIPE_V, EVENT_ID0);
     for (int j = 0; j < 4; ++j) {
@@ -153,10 +153,10 @@ __global__ __vector__ void transto5hd_kernel(__gm__ uint16_t* matrix_out,
         asc_set_va_reg(VA1, dst_list + 8);
         asc_set_va_reg(VA2, src_list);
         asc_set_va_reg(VA3, src_list + 8);
-        // 16 repeats advance along the HW direction, with src_stride=1 and dst_stride=16, both in DataBlocks.
+        // 16 repeats advance along the HW direction, with src_stride=1 and dst_stride=16, both in DataBlock units.
         asc_transto5hd_b16(VA0, VA2, 16, 16, 1);
         if (j < 3) {
-            // The next group modifies the address list. Wait until PIPE_V has consumed the addresses of this group.
+            // The next group will rewrite the address list. Wait for PIPE_V to finish consuming the current group of addresses first.
             asc_sync_notify(PIPE_V, PIPE_S, EVENT_ID0);
             asc_sync_wait(PIPE_V, PIPE_S, EVENT_ID0);
         }

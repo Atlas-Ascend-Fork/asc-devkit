@@ -1,6 +1,6 @@
 # asc_get_phy_buf_addr
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.613095+00:00 pushedAt=2026-11-16T02:10:57.942Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:19:37.012Z pushedAt=2026-12-28T11:33:30.993Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Obtains the on-chip physical address based on the offset. It is commonly used in debugging, address derivation, or tiling data address calculation scenarios to convert a relative offset into a physical address form that can be used directly on hardware.
+Obtains the actual on-chip physical address based on the offset. It is commonly used in debugging, address derivation, or tiling data address calculation scenarios to convert a relative offset into a physical address form that can be directly used on hardware.
 
 ## Prototype
 
@@ -40,7 +40,7 @@ __aicore__ inline uint64_t asc_get_phy_buf_addr(uint64_t offset)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 | :------ | :--- | :------------ |
@@ -48,7 +48,7 @@ __aicore__ inline uint64_t asc_get_phy_buf_addr(uint64_t offset)
 
 ## Return Value
 
-Returns the physical memory address.
+Address of the physical memory.
 
 ## Pipeline Type
 
@@ -56,16 +56,16 @@ PIPE_S
 
 ## Constraints
 
-This method cannot be mixed with the [method of applying for memory in array form](../../general_description_and_constraints.md#allocating-buffers-as-arrays).
+It cannot be mixed with the [method of allocating memory in array form](../../general_description_and_constraints.md#allocating-memory-as-an-array).
 
 ## Examples
 
-This example simulates a scenario where the kernel function (Kernel) manually plans Unified Buffer (UB) space: it obtains the physical addresses of two source operands and one destination operand through three offsets of 0 bytes, 32 bytes, and 64 bytes, completes the addition in UB, and then writes the result to GM. This method is suitable for low-level implementations that need to manage the on-chip memory layout by themselves; it cannot be mixed with [the method of allocating memory in array form](../../general_description_and_constraints.md#allocating-buffers-as-arrays).
+This example simulates a scenario in which a kernel function manually plans the Unified Buffer (UB): it obtains the physical addresses of two source operands and one destination operand through three offsets of 0 bytes, 32 bytes, and 64 bytes, completes the addition in the UB, and then writes the result to GM. This method is suitable for low-level implementations that need to manage the on-chip memory layout by themselves; it cannot be mixed with the [method of allocating memory in array form](../../general_description_and_constraints.md#allocating-memory-as-an-array).
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run through the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -85,10 +85,10 @@ constexpr uint32_t ELEMENTS = 16;
 constexpr uint32_t BYTES = ELEMENTS * sizeof(uint32_t);
 
 /*
- * This example shows:
- * - Each Unified Buffer space segment is aligned to 32 bytes to avoid overlap between different operands.
- * - asc_get_phy_buf_addr returns the on-chip physical address based on the offset.
- * - The kernel function (Kernel) completes 10+32 in the manually allocated Unified Buffer space and writes the result to GM.
+ * Description of this example:
+ * - Each Unified Buffer space is aligned to 32 bytes to avoid overlap between different operands.
+ * - asc_get_phy_buf_addr returns the on-chip physical address according to the offset.
+ * - The kernel function completes 10+32 in the manually allocated Unified Buffer space and writes the result to GM.
  */
 __global__ __vector__ void asc_get_phy_buf_addr_kernel(__gm__ uint32_t* output)
 {

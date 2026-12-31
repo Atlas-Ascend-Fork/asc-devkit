@@ -1,6 +1,6 @@
 # PRELOAD
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T02:45:43.715Z pushedAt=2026-11-18T01:25:06.668Z nl=2 -->
+<!-- md-trans-meta sourceCommit=81e9ecfa7662548172cee6b0c88d4206ef12290a translatedAt=2026-12-09T04:08:19.667Z pushedAt=2026-12-28T11:34:27.245Z nl=2 -->
 
 ## Applicable Products
 
@@ -73,9 +73,15 @@ None
 
 It can be called only on the Kernel side.
 
-## Example
+## Examples
 
 ```cpp
 // Preload four units of instructions starting from the current instruction address.
 PRELOAD(4);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [ICachePreLoad(ISASI)](ICachePreLoad_ISASI.md) | Use ICachePreLoad when the starting address for instruction prefetch needs to be specified. PRELOAD prefetches starting from the address of the current instruction. |

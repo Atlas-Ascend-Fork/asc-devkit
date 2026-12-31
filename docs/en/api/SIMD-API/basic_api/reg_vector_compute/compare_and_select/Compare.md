@@ -1,6 +1,6 @@
 # Compare<a name="ZH-CN_TOPIC_0000001929827672"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:41:45.997Z pushedAt=2026-11-18T01:25:30.839Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:49:56.001Z pushedAt=2026-12-28T11:34:27.409Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/Compare_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -99,7 +88,7 @@ None
 - Unselected elements controlled by the mask parameter are set to zero in the destination operand.
 - Operand overlap constraint: srcReg0 and srcReg1 can be the same `RegTensor`.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // Example: Compare the data at src0Addr and src1Addr element by element (EQ mode), and then select elements by the comparison result mask to write to dstAddr.

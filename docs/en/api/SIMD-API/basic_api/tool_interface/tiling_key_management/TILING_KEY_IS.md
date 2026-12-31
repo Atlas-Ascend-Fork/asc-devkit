@@ -1,8 +1,8 @@
 # TILING\_KEY\_IS<a name="ZH-CN_TOPIC_0000001586995454"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:11:20.838Z pushedAt=2026-11-19T05:58:49.127Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:33:37.034Z pushedAt=2026-12-29T08:12:46.061Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,8 +27,7 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/TILING_KEY_IS_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001610027821_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001610027821_section212607105720"></a>
 
 The header file path is `"utils/base/sys_macros.h"`.
 
@@ -36,7 +35,7 @@ In a kernel function, determine whether the tiling\_key at the current execution
 
 ## Prototype<a name="zh-cn_topic_0000001610027821_section1630753514297"></a>
 
-```
+```text
 TILING_KEY_IS(key)
 ```
 
@@ -63,12 +62,12 @@ TILING_KEY_IS(key)
 
 ## Constraints<a name="zh-cn_topic_0000001610027821_section65498832"></a>
 
--   TILING\_KEY\_IS applies to if and else if branches, and does not support the else branch. That is, to represent N branches using the TILING\_KEY\_IS function, N TILING\_KEY\_IS\(key\) must be used to represent them separately.
--   The kernel function direct invocation project is not supported yet.
+- TILING\_KEY\_IS applies to if and else if branches, and does not support the else branch. That is, to represent N branches using the TILING\_KEY\_IS function, N TILING\_KEY\_IS\(key\) must be used to represent them separately.
+- The kernel function direct invocation project is not supported yet.
 
-## Example<a name="zh-cn_topic_0000001610027821_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001610027821_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *workspace, __gm__ uint8_t *tiling)
 {
     GET_TILING_DATA(tilingData, tiling);
@@ -96,7 +95,7 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
 
 The corresponding host-side tiling function example (pseudocode):
 
-```
+```cpp
 ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
     // Other code logic.
@@ -111,3 +110,8 @@ ge::graphStatus TilingFunc(gert::TilingContext* context)
 }
 ```
 
+## See Also
+
+| API | Description |
+| --- | --- |
+| [TILING_KEY_LIST](TILING_KEY_LIST.md) | When multiple TilingKey values share the same kernel function branch, **TILING_KEY_LIST** can be used to match multiple values at once. |

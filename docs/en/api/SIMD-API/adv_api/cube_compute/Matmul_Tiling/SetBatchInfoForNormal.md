@@ -8,7 +8,7 @@ Sets the M/N/K axis information of cubes A and B, as well as the batch counts of
 
 ## Prototype
 
-```
+```cpp
 int32_t SetBatchInfoForNormal(int32_t batchA, int32_t batchB, int32_t m, int32_t n, int32_t k)
 ```
 
@@ -34,7 +34,7 @@ In scenarios where the layout type is NORMAL, before calling [IterateBatch](../M
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 int32_t M = 32;

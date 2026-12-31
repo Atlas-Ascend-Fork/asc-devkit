@@ -8,7 +8,7 @@ Adds the description of the input tensor for the operator.
 
 ## Prototype<a name="zh-cn_topic_0000001867409737_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 ContextBuilder &AddInputTd(int32_t index, ge::DataType dtype, ge::Format originFormat,
 ge::Format storageFormat, gert::StorageShape storageShape)
 ContextBuilder &AddInputTd(int32_t index, ge::DataType dtype, ge::Format originFormat,
@@ -92,7 +92,7 @@ Before calling AddInputTd, call the NodeIoNum and IrInstanceNum APIs.
 
 ## Examples<a name="zh-cn_topic_0000001867409737_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 gert::StorageShape x_shape = {{1024, 5120}, {1024, 5120}};
 gert::StorageShape expert_tokens_shape = {{16}, {16}};
 gert::StorageShape weight1_shape = {{16, 5120, 0}, {16, 5120, 0}};

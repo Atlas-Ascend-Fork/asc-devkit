@@ -1,6 +1,6 @@
 # \_\_hbgeux2
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T13:48:38.625Z pushedAt=2026-10-27T02:14:54.162Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:32:43.461Z pushedAt=2026-12-28T11:35:01.149Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,7 +41,7 @@ bool __hbgeux2(half2 x, half2 y)
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Source operand. |
 | y | Input | Source operand. |
@@ -52,9 +52,9 @@ Returns the result of comparing whether each component of the inputs satisfies t
 
 <table>
   <tr>
-    <th>x component</th>
-    <th>y component</th>
-    <th>Return value (this component)</th>
+    <th>x Component</th>
+    <th>y Component</th>
+    <th>Return Value (This Component)</th>
   </tr>
   <tr>
     <td colspan="2">x or y is nan</td>
@@ -116,14 +116,13 @@ Returns the result of comparing whether each component of the inputs satisfies t
   </tr>
 </table>
 
-
 ## Constraints
 
 None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -142,7 +141,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

@@ -1,6 +1,6 @@
 # Call Examples<a name="ZH-CN_TOPIC_0000001741451164"></a>
 
-<!-- md-trans-meta sourceCommit=b3048a4a29e48bfb5f8142e2730ddb36cb9017fe translatedAt=2026-11-09T10:50:22.389Z pushedAt=2026-11-19T06:32:19.883Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:36:19.974Z pushedAt=2026-12-29T02:20:27.193Z nl=2 -->
 
 After completing the development of the ONNX framework adaptation plugin, you can call Ascend C custom operators from the ONNX framework. The following uses an ONNX framework network that contains only a LeakyRelu operator as an example (the LeakyRelu operator in this network is mapped to a custom LeakyRelu operator through the adaptation plugin) to demonstrate the inference process using an inference tool. The purpose is to help you quickly experience the process of calling custom operators in a network during inference.
 
@@ -8,31 +8,31 @@ Before performing the following steps, you need to complete the kernel-side and 
 
 For the complete sample of the LeakyRelu operator implementation, click [here](../../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op). For the complete example of ONNX framework invocation, click [here](../../../../../../../examples/01_simd_cpp_api/02_features/00_framework/02_onnx).
 
-1.  Obtain the ONNX framework network model by running the following command. As an example, this model contains only one LeakyRelu operator.
+1. Obtain the ONNX framework network model by running the following command. As an example, this model contains only one LeakyRelu operator.
 
-    ```
+    ```cpp
     wget https://obs-9be7.obs.cn-east-2.myhuaweicloud.com/AscendC/leaky_relu.onnx
     ```
 
-2.  Run the following command to generate an offline model. (The directories and files used in the following command are examples. Use the actual ones in your code.)
+2. Run the following command to generate an offline model. (The directories and files used in the following command are examples. Use the actual ones in your code.)
 
-    ```
+    ```bash
     atc --model=$HOME/module/leaky_relu.onnx --framework=5 --soc_version=<soc_version> --output=$HOME/module/out/leaky_relu --input_shape="X:8,16,128" --input_format=ND
     ```
 
     The key parameters are described as follows:
 
-    -   **--model**: path of the ONNX framework network model file (\*.onnx).
-    -   **--framework**: type of the original framework. **5** indicates ONNX.
-    -   **--output**: path and file name of the converted offline model. Note that you need to record the path where the OM model file is saved, which is required for subsequent application development.
-    -   **--soc\_version**: model of the AI processor.
+   - **--model**: path of the ONNX framework network model file (\*.onnx).
+   - **--framework**: type of the original framework. **5** indicates ONNX.
+   - **--output**: path and file name of the converted offline model. Note that the path where the OM model file is saved needs to be recorded, which is required for subsequent application development.
+   - **--soc\_version**: model of the AI processor.
 
-    -   **--input\_shape**: shape of the model input data. Set it based on the shape range supported by the operator and the actual usage scenario. Here, the input X is set to a fixed shape \[8,16,128\].
-    -   **--input\_format**: format of the model input data. Set it based on the formats supported by the operator and the actual usage scenario. Here, it is set to ND.
+   - **--input\_shape**: shape of the model input data. Set it based on the shape range supported by the operator and the actual usage scenario. Here, the input X is set to a fixed shape \[8,16,128\].
+   - **--input\_format**: format of the model input data. Set it based on the formats supported by the operator and the actual usage scenario. Here, it is set to ND.
 
-3.  Run **export ASCEND\_GLOBAL\_LOG\_LEVEL=1** to change the log level to **INFO**. If the following information is displayed, the Ascend C custom operator compilation process has been entered and the model conversion is successful.
+3. Run **export ASCEND\_GLOBAL\_LOG\_LEVEL=1** to change the log level to **INFO**. If the following information is displayed, the Ascend C custom operator compilation process has been entered and the model conversion is successful.
 
-    ```
+    ```text
     ...
     start compile Ascend C operator LeakyReluCustom. kernel name is leaky_relu_custom
     compile Ascend C operator: LeakyReluCustom success!
@@ -42,5 +42,4 @@ For the complete sample of the LeakyRelu operator implementation, click [here](.
 
     After the command is successfully executed, you can view the offline model (for example, **leaky\_relu.om**) in the path specified by the **--output** parameter.
 
-4.  Load the model and perform inference in the application by calling APIs such as **aclmdlExecute**.
-
+4. Load the model and perform inference in the application by calling APIs such as **aclmdlExecute**.

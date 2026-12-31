@@ -1,6 +1,6 @@
 # asc_exp
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.667261+00:00 pushedAt=2026-11-16T02:10:58.138Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:22:41.512Z pushedAt=2026-12-28T11:33:31.005Z nl=2 -->
 
 ## Applicable Products
 
@@ -37,14 +37,14 @@ $$
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
 ```cpp
 __aicore__ inline void asc_exp(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
 __aicore__ inline void asc_exp(__ubuf__ float* dst, __ubuf__ float* src, uint32_t count)
 ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
 ```cpp
 __aicore__ inline void asc_exp(__ubuf__ half* dst, __ubuf__ half* src, uint8_t repeat,
@@ -55,18 +55,18 @@ __aicore__ inline void asc_exp(__ubuf__ float* dst, __ubuf__ float* src, uint8_t
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |
 |dst|Output|Start address of the destination operand (vector).|
 |src|Input|Start address of the source operand (vector).|
 | repeat     | Input    | Number of iterations.        |
-| dst_block_stride |Input| Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input| Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input| Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input| Address stride of the same DataBlock of the source operand between adjacent iterations. |
-|count|Input|Number of elements involved in the computation.|
+| dst_block_stride |Input| Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride |Input| Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the source operand. |
+|count|Input|Count of elements participating in calculation.|
 
 ## Return Value
 
@@ -84,7 +84,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length refers to the total length of the data involved in the computation.
+// total_length refers to the total length of the data participating in calculation.
 constexpr uint64_t total_length = 64;
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];

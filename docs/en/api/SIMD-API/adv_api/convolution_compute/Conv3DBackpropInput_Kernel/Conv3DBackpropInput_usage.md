@@ -8,9 +8,9 @@ The computation formula of Conv3DBackpropInput is:
 
 ![](../../../../figures/formulaimage_0000002073192576.png)
 
--   ∂L/∂Y is the gradient GradOutput of the convolution forward loss function with respect to the output Y, which serves as the input for solving the backpropagation error ∂L/∂X.
--   W is the convolution forward Weight, that is, the matrix kernel-side API, which is also the filter Filter. It serves as the input for solving the backpropagation error ∂L/∂X, and W<sup>T</sup> represents the transpose of W.
--   ∂L/∂X is the backpropagation error GradInput of the feature matrix.
+- ∂L/∂Y is the gradient GradOutput of the convolution forward loss function with respect to the output Y, which serves as the input for solving the backpropagation error ∂L/∂X.
+- W is the convolution forward Weight, that is, the matrix kernel-side API, which is also the filter Filter. It serves as the input for solving the backpropagation error ∂L/∂X, and W<sup>T</sup> represents the transpose of W.
+- ∂L/∂X is the backpropagation error GradInput of the feature matrix.
 
 **Figure 1**  Forward and backward propagation of the convolutional layer<a name="fig1069918872512"></a>  
 ![](../../../../figures/conv_forward_backward.png "Forward and backward propagation of the convolutional layer")
@@ -20,20 +20,20 @@ The computation formula of Conv3DBackpropInput is:
 
 The steps for implementing the Conv3DBackpropInput operation to solve the backpropagation error on the kernel-side are summarized as follows:
 
-1.  Create a Conv3DBackpropInput object.
-2.  Initialize the operation.
-3.  Set GradOutput, the output of the convolution backward operation, and Weight, the input of the convolution.
-4.  Complete the convolution backward operation.
-5.  End the convolution backward operation.
+1. Create a Conv3DBackpropInput object.
+2. Initialize the operation.
+3. Set GradOutput, the output of the convolution backward operation, and Weight, the input of the convolution.
+4. Complete the convolution backward operation.
+5. End the convolution backward operation.
 
     > [!NOTE]
     > In the following description, the M axis direction is the vertical direction of the GradOutput matrix; the K axis direction is the horizontal direction of the GradOutput matrix or the vertical direction of the Weight matrix; and the N axis direction is the horizontal direction of the Weight matrix.
 
 The specific steps for using the high-order Conv3DBackpropInput API to solve the backpropagation error computation are as follows:
 
-1.  Create a Conv3DBackpropInput object.
+1. Create a Conv3DBackpropInput object.
 
-    ```
+    ```cpp
     #include "lib/conv_backprop/conv3d_bp_input_api.h"
 
     using weightDxType =
@@ -48,7 +48,7 @@ The specific steps for using the high-order Conv3DBackpropInput API to solve the
 
     When creating the object, you need to  the weight matrix Weight, the shape information InputSize of the convolution forward feature matrix Input, and the parameter type information of GradOutput and GradInput. The type information is defined by [ConvType](#table19081115275), including the memory logical position, data format, and data type.
 
-    ```
+    ```cpp
     template <TPosition POSITION, ConvFormat FORMAT, typename T>
     struct ConvType {
         constexpr static TPosition pos = POSITION;   // Logical position of the Convolution input or output.
@@ -59,7 +59,7 @@ The specific steps for using the high-order Conv3DBackpropInput API to solve the
 
     The following briefly describes the data structures used when creating an object. You can read this section as needed. The data structures used to create a Conv3DBackpropInput object are defined as follows:
 
-    ```
+    ```cpp
     using Conv3DBackpropInput = Conv3DBpInputIntf<
         Conv3DBpInputCfg<WEIGHT_TYPE, INPUT_TYPE, GRAD_OUTPUT_TYPE, GRAD_INPUT_TYPE, CONV3D_CFG_DEFAULT>,
         Conv3DBpInputImpl>;
@@ -67,12 +67,12 @@ The specific steps for using the high-order Conv3DBackpropInput API to solve the
 
     The Conv3DBpInputIntf and Conv3DBpInputCfg data structures are defined as follows:
 
-    ```
+    ```cpp
     template <class Config_, template <typename, class> class Impl>
     struct Conv3DBpInputIntf {}
     ```
 
-    ```
+    ```cpp
     template <
         class WEIGHT_TYPE, class INPUT_TYPE, class GRAD_OUTPUT_TYPE, class GRAD_INPUT_TYPE,
         const Conv3dConfig& CONV3D_CONFIG = CONV3D_CFG_DEFAULT>
@@ -99,41 +99,41 @@ The specific steps for using the high-order Conv3DBackpropInput API to solve the
 
     <!-- end id5 -->
 
-2.  Initialize the operation.
+2. Initialize the operation.
 
-    ```
+    ```cpp
     // Initialize after registration.
     ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;
     gradInput_.Init(&(tilingData->conv3DDxTiling));
     ```
 
-3.  Set the output GradOutput of the 3D convolution backward operation and the input Weight of the 3D convolution.
+3. Set the output GradOutput of the 3D convolution backward operation and the input Weight of the 3D convolution.
 
-    ```
+    ```cpp
     gradInput_.SetSingleShape(singleShapeM_, singleShapeK_, singleShapeN_); // Set the shape for single-core computation.
     gradInput_.SetStartPosition(dinStartIdx_, curHoStartIdx_); // Set the start position for loading gradOutput on a single core.
     gradInput_.SetGradOutput(gradOutputGm_[offsetA_]);
     gradInput_.SetWeight(weightGm_[offsetB_]);
     ```
 
-4.  Complete the convolution backward operation.
+4. Complete the convolution backward operation.
 
     Call [Iterate](Iterate.md) to complete a single iteration, and use a while loop to complete the computation of all data on a single core. With the Iterate method, you can control the number of iterations to compute the required amount of data.
 
-    ```
+    ```cpp
     while (gradInput_.Iterate()) {
         gradInput_.GetTensorC(gradInputGm_[offsetC_]);
     }
     ```
 
-5.  End the convolution backward operation.
+5. End the convolution backward operation.
 
-    ```
+    ```cpp
     gradInput_.End();
     ```
 
 ## Header Files to Include
 
-```
+```cpp
 #include "lib/conv_backprop/conv3d_bp_input_api.h"
 ```

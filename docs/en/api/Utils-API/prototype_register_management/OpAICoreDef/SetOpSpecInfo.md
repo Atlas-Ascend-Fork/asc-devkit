@@ -8,7 +8,7 @@ Registers additional operator information for the FE to parse.
 
 ## Prototype<a name="zh-cn_topic_0000001626209309_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpAICoreDef &SetOpSpecInfo(optiling::OP_CHECK_FUNC func)
 ```
 
@@ -41,4 +41,3 @@ OpAICoreDef operator definition. For details about OpAICoreDef, see [OpAICoreDef
 ## Constraints<a name="zh-cn_topic_0000001626209309_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

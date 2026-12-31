@@ -1,10 +1,9 @@
 # HCCL Context
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-02T06:01:02.150Z pushedAt=2026-11-18T04:58:31.286Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:47:13.518Z pushedAt=2026-12-28T11:34:27.078Z nl=2 -->
 
--   **[HCCL Context Introduction](HCCL_Context_intro.md)**
+- **[HCCL Context Introduction](HCCL_Context_intro.md)**
 
--   **[SetHcclContext](SetHcclContext.md)**
+- **[SetHcclContext](SetHcclContext.md)**
 
--   **[GetHcclContext](GetHcclContext.md)**
-
+- **[GetHcclContext](GetHcclContext.md)**

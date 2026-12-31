@@ -1,6 +1,6 @@
 # InitSocState
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:37:40.574Z pushedAt=2026-11-18T01:25:31.204Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a5710bf3f79bd344e7d43939c591ad06eba17605 translatedAt=2026-12-28T14:30:10.122Z pushedAt=2026-12-29T08:12:46.051Z nl=2 -->
 
 ## Applicable Products
 
@@ -100,7 +100,7 @@ This API initializes the global state of the AI Core, including the common state
 
 <!-- end id11 -->
 
-## Function Prototype
+## Prototype
 
 ```cpp
 __aicore__ inline void InitSocState()
@@ -116,17 +116,18 @@ None
 
 ## Constraints
 
-- In actual execution, these values may be modified by previously executed operators. If this API is not called for initialization, unexpected values may cause precision errors in the computation results.
+- In actual execution, these values may be modified by preceding operators. If initialization is not performed, unexpected values may cause precision errors in the computation result.
 
   For example, if a preceding operator uses Counter mode but does not reset it to Normal mode, setting the Mask in the default Normal mode of the current operator will cause the Mask setting to be unexpected, which in turn leads to precision errors.
-- In [TPipe framework programming](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md), the initialization is performed by TPipe, so developers do not need to pay attention to it. In the [static Tensor programming](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md) scenario, users must call this function at the entry of the kernel function (Kernel) to initialize the AI Core state.
+- In [TPipe framework programming](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md), the initialization process is completed by TPipe, and no developer attention is required. In the [static tensor programming](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md) scenario, for versions earlier than CANN 9.3.0, you must call this function at the kernel function entry to initialize the AI Core state. For CANN 9.3.0 and later versions, the compiler manages initialization at the kernel function entry, and you do not need to manually call `InitSocState`.
+- `InitSocState` is used only to perform initialization at the kernel function entry. It should be the first statement at the kernel function entry and be called before all configuration APIs, and it should not be called in the middle of the kernel function code. This API only performs initialization and does not provide state reset capability during execution. If the control state is modified during kernel function execution and needs to be restored, use the corresponding companion API. For example, for atomic operations, use [DisableDmaAtomic](../../atomic_operations/DisableDmaAtomic.md) to disable them.
 
-## Example
+## Examples
 
 ```cpp
 __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z)
 {
-    // In static Tensor programming, you need to manually call the InitSocState() API to initialize the global state registers.
+    // In static Tensor programming, before CANN 9.3.0, InitSocState() must be manually called at the kernel function entry to initialize the global state registers; in CANN 9.3.0 and later versions, the compiler manages initialization at the kernel function entry.
     AscendC::InitSocState();
     KernelAdd op;
     op.Init(x, y, z);

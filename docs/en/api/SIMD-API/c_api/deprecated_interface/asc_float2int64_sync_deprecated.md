@@ -1,6 +1,6 @@
 # asc_float2int64_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:15:04.925Z pushedAt=2026-11-18T03:12:16.504Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:39:58.781Z pushedAt=2026-12-28T11:33:30.712Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_float2int64_rn_sync`, `asc_float2int64_rna_sync`, `asc_float2int64_rd_sync`, `asc_float2int64_ru_sync`, and `asc_float2int64_rz_sync` interfaces are deprecated. Use the [corresponding non-sync interface](../vector_compute/vector_convert/asc_float2int64.md) and the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_float2int64_rn_sync`, `asc_float2int64_rna_sync`, `asc_float2int64_rd_sync`, `asc_float2int64_ru_sync`, and `asc_float2int64_rz_sync` APIs are deprecated. Use the [corresponding non-synchronous APIs](../vector_compute/vector_convert/asc_float2int64.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts the float type to the int64_t type and supports multiple rounding modes:
 
-* RINT rounding mode: round to nearest even
-* ROUND rounding mode: round half away from zero
+* RINT rounding mode: round to nearest, ties to even
+* ROUND rounding mode: round half up
 * FLOOR rounding mode: round toward negative infinity
 * CEIL rounding mode: round toward positive infinity
 * TRUNC rounding mode: round toward zero
@@ -63,9 +63,9 @@ Converts the float type to the int64_t type and supports multiple rounding modes
 
 | Parameter    | Input/Output | Description                |
 | ------ | ----- | ----------------- |
-| dst    | Output    | Start address of the destination operand (vector). |
-| src    | Input    | Start address of the source operand (vector).   |
-| count  | Input    | Number of elements involved in continuous computation.      |
+| dst    | Output    | Starting address of the destination operand (vector). |
+| src    | Input    | Starting address of the source operand (vector).   |
+| count  | Input    | Number of elements involved in the continuous computation.      |
 
 ## Return Value
 
@@ -78,7 +78,7 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 

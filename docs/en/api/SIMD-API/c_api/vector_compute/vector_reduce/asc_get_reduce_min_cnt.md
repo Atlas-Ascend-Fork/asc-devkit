@@ -1,6 +1,6 @@
 # asc_get_reduce_min_cnt
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.971049+00:00 pushedAt=2026-11-16T02:10:59.219Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:39:18.454Z pushedAt=2026-12-28T11:33:31.061Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_reduce.h"`.
 
-This API is used to obtain the minimum value after the [asc_repeat_reduce_min](asc_repeat_reduce_min.md) operation, as well as the index of the first minimum value.
+This API is used to obtain the minimum value after executing the [asc_repeat_reduce_min](asc_repeat_reduce_min.md) operation, as well as the index of the first minimum value.
 
 ## Prototype
 
@@ -41,9 +41,9 @@ __aicore__ inline void asc_get_reduce_min_cnt(float& val, uint32_t& index)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | val | Output | Minimum value. |
 | index | Output | Index of the first minimum value. |
@@ -59,12 +59,12 @@ PIPE_S
 ## Constraints
 
 - Must be used together with the [asc_repeat_reduce_min](asc_repeat_reduce_min.md) operation.
-- A synchronization operation is required to ensure that [asc_repeat_reduce_min](asc_repeat_reduce_min.md) has completed before this API is called to obtain the result.
+- A synchronization operation is required to ensure that the [asc_repeat_reduce_min](asc_repeat_reduce_min.md) operation completes execution before this API is called to obtain the result.
 
 ## Examples
 
 ```cpp
-// Example: Compute the minimum value and index of 256 half values in 2 iterations, producing 2 groups of value_index.
+// Compute the minimum value and index of 256 half values in 2 iterations, producing 2 groups of value_index.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 constexpr uint32_t dst_length = 4;
@@ -80,7 +80,7 @@ asc_get_reduce_min_cnt(minValue, minIndex);
 
 Result example:
 
-```
+```text
 Input data src: [256, 255, 254, ..., 129, 128, ..., 2, 1]
 minValue: 1.0
 minIndex: 255

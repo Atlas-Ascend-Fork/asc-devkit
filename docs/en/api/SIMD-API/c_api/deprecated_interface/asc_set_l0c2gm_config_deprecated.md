@@ -1,6 +1,6 @@
 # asc_set_l0c2gm_config (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:49:26.057Z pushedAt=2026-11-18T03:12:16.661Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:15:51.872Z pushedAt=2026-12-28T11:33:30.779Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-**The `asc_set_l0c2gm_config` interface is deprecated. Use the [asc_set_l0c_copy_config](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md) interface instead.**
+**The `asc_set_l0c2gm_config` API is deprecated. Use the [asc_set_l0c_copy_config](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md) API instead.**
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-When performing in-transit quantization during data movement, call this interface to set the vector quantization parameters in the quantization process.
+When quantize-on-the-fly is performed during data copy, call this API to set the vector quantization parameters in the quantization process.
 
 ## Prototype
 
@@ -48,7 +48,7 @@ __aicore__ inline void asc_set_l0c2gm_config(uint64_t relu_pre, uint64_t quant_p
 |------------|------------|-----------|
 | relu_pre | Input     | Start address of the vector before the ReLU operation.|
 | quant_pre | Input     | Start address of the vector before the quantization operation.|
-| enable_unit_flag | Input     | Whether to enable unit_flag. unit_flag is a fine-grained parallelism between matrix computation instructions and matrix movement instructions. After this function is enabled, the computation result is moved out as soon as the hardware finishes computing each fractal. This function is not applicable to L0C Buffer accumulation scenarios.|
+| enable_unit_flag | Input     | Whether to enable unit_flag. unit_flag is a fine-grained parallelization between matrix computation instructions and matrix copy instructions. When this function is enabled, the hardware copies out the computation result each time it finishes computing a fractal. This function does not apply to L0C Buffer accumulation scenarios.|
 
 ## Return Value
 
@@ -60,17 +60,18 @@ PIPE_S
 
 ## Constraints
 
-Quantization parameters cannot be inf/nan or denormalized numbers.
+The quantization parameters cannot be inf/nan or denormalized numbers.
 
 The following three parameter passing forms are supported:
-- Set relu_pre and quant_pre at the same time.
-- Pass only relu_pre, and pass 0 for quant_pre.
-- Only quant_pre is passed in, and relu_pre is passed in as 0.
+
+- Set both relu_pre and quant_pre.
+- Pass only relu_pre, with quant_pre set to 0.
+- Pass only quant_pre, with relu_pre set to 0.
 
 ## Examples
 
 ```cpp
 constexpr uint64_t relu_pre = 0;
-constexpr uint64_t quant_pre = 0x1000;// Assume the effective address of the quantization operation is 0x1000
+constexpr uint64_t quant_pre = 0x1000;// Assume the effective address of the quantization operation is 0x1000.
 asc_set_l0c2gm_config(relu_pre, quant_pre, true);
 ```

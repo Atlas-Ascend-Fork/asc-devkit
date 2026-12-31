@@ -1,6 +1,6 @@
 # Mmad<a name="ZH-CN_TOPIC_00000025382311899"></a>
 
-<!-- md-trans-meta sourceCommit=4c69e532383a1f7cc3ed035990d20d08668f50f8 translatedAt=2026-11-02T04:33:46.887Z pushedAt=2026-11-18T01:25:06.808Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:37:22.904Z pushedAt=2026-12-28T11:34:27.293Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,12 +27,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id1 -->
 
 ### Prototype with bias passed in
@@ -58,12 +53,7 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id2 -->
 
 ## Description
@@ -174,15 +164,15 @@ Atlas A2 products
 | n | Width of the right matrix. Value range: n∈[0, 4095]. The default value is 0. |
 | k | Width of the left matrix and height of the right matrix. Value range: k∈[0, 4095]. The default value is 0. |
 | cmatrixInitVal | Whether to enable the default zero-initialization of matrix C. The default value is true.<br>&nbsp;&nbsp;&bull; true: Matrix C is initialized to 0 by default.<br>&nbsp;&nbsp;&bull; false: No default operation is performed on matrix C, and it is initialized by setting the **cmatrixSource** parameter. |
-| cmatrixSource | Whether the initial value of the C matrix comes from the BT Buffer. Default value: false.<br>&nbsp;&nbsp;&bull; false: The L0C Buffer is not initialized.<br>&nbsp;&nbsp;&bull; true: The L0C Buffer is initialized with the data in the BT Buffer (TPosition:C2).<br><br>Atlas training products support only false.<br><br>Atlas inference products (AI Core) support only false.<br><br>Atlas A2 products support true/false.<br><br>Atlas A3 products support true/false.<br><br>Atlas 200I/500 A2 inference products support true/false.<br><br>Ascend 950PR&950DT products support true/false.<br><br>Kirin X90 processor products support only false.<br><br>Kirin 9030 processor products support only false.<br><br>Note: For APIs with Bias input, this parameter is invalid. Whether the initial value of the C matrix comes from the BT Buffer is determined by the position of the bias input. |
+| cmatrixSource | Whether the initial value of the C cube comes from the BT Buffer. The default value is false.<br>&nbsp;&nbsp;&bull; false: The L0C Buffer is not initialized.<br>&nbsp;&nbsp;&bull; true: The L0C Buffer is initialized with the data in the BT Buffer (TPosition:C2).<br><br><!-- npu="910" id30 -->Atlas training products: only false is supported.<br><!-- end id30 --><!-- npu="310p" id31 -->Atlas inference products AI Core: only false is supported.<br><!-- end id31 --><!-- npu="910b" id32 -->Atlas A2 products: both true and false are supported.<br><!-- end id32 --><!-- npu="A3" id33 -->Atlas A3 products: both true and false are supported.<br><!-- end id33 --><!-- npu="310b" id34 -->Atlas 200I/500 A2 inference products: both true and false are supported.<br><!-- end id34 --><!-- npu="950" id35 -->Ascend 950PR&950DT products: both true and false are supported.<br><!-- end id35 --><br>Note: This parameter is invalid for APIs with bias input. Whether the initial value of the C cube comes from the BT Buffer is determined by the position of the bias input. |
 | isBias | This parameter is deprecated. Do not use it in new development. To accumulate the initial matrix, use the API with Bias, or configure the source of the initial value of matrix C through the **cmatrixInitVal** and **cmatrixSource** parameters. The API with Bias is recommended, as it is simpler and more convenient than configuring the **cmatrixInitVal** and **cmatrixSource** parameters.<br><br>Configures whether to accumulate the initial matrix. The default value is **false**. The value description is as follows:<br>&nbsp;&nbsp;&bull; **false**: Matrix multiplication, without accumulating the initial matrix, C = A \* B.<br>&nbsp;&nbsp;&bull; **true**: Matrix multiplication and addition, with the initial matrix accumulated, C += A \* B. |
-| disableGemv | When M=1, this parameter configures whether the Mmad computation enables the [GEMV](../mmad_compute_key_features/GEMV.md#ZH-CN_TOPIC_0000002538231187) mode.<br>&nbsp;&nbsp;&bull; **false**: Enables the GEMV mode.<br>&nbsp;&nbsp;&bull; **true**: Disables the GEMV mode.<br><br>This parameter is supported only on the following models:<br><br>Ascend 950PR&950DT products |
-| unitFlag | **unitFlag** controls fine-grained parallelism between the Mmad instruction and the Fixpipe instruction. When this feature is enabled, the computation result is moved out after the hardware finishes computing each fractal. The value description is as follows:<br>&nbsp;&nbsp;&bull; 0 (2'b00): **unitFlag** is disabled.<br>&nbsp;&nbsp;&bull; 2 (2'b10): **unitFlag** is enabled, and the hardware does not reset the unit flag bit after executing the instruction.<br>&nbsp;&nbsp;&bull; 3 (2'b11): **unitFlag** is enabled, and the hardware resets the unit flag bit after executing the instruction.<br><br>When this feature is enabled, set the **unitFlag** value of both the Mmad instruction and the Fixpipe instruction to 2 or 3.<br><br>This parameter is supported only on the following models:<br><br>Ascend 950PR&950DT products<br><br>Atlas A2 products<br><br>Atlas A3 products. For the parameter configuration scheme and feature details, see [UnitFlag feature description](../mmad_compute_key_features/UnitFlag.md#ZH-CN_TOPIC_00000025690709788). |
-| kDirectionAlign | The core function of K-direction alignment is to control, through the `kDirectionAlign` parameter, the alignment of the L0A Buffer and L0B Buffer matrices in the K direction when the float data type is used.<br><br>Value description:<br>&nbsp;&nbsp;&bull; false: Default value. The K direction is aligned to `ceil(K / 8) * 8`.<br>&nbsp;&nbsp;&bull; true: The K direction is aligned to `ceil(K/16)*16`.<br><br>Atlas training products support only false.<br><br>Atlas inference products (AI Core) support only false.<br><br>Atlas A2 products support only true/false.<br><br>Atlas A3 products support only true/false.<br><br>Atlas 200I/500 A2 inference products support only false.<br><br>Ascend 950PR&950DT products support only false.<br><br>Kirin X90 processor products support true/false.<br><br>Kirin 9030 processor products support true/false.<br><br>For feature details, see [kDirectionAlign Feature Description](../mmad_compute_key_features/k_direction_alignment_constraint.md#ZH-CN_TOPIC_0000002569070973). |
-| fmOffset | Offset of the left matrix (one value for the entire left matrix). Supports Scalar (which should be consistent with src_fm.dtype) or an immediate value. The default value is 0.<br><br>Note: Not used. Passed in for compatibility with older product APIs. Atlas A2 products and later products do not process it. |
-| enSsparse | Enables the structured sparsity feature. The default value is **false**.<br><br>Note: Not used. Passed in for compatibility with older product APIs. Atlas A2 products and later products do not process it. |
-| enWinogradA | Indicates whether matrix a is generated by winograd_feature_map_transform() to support the winograd feature. Type: bool. The default value is **false**.<br><br>Note: Not used. Passed in for compatibility with older product APIs. Atlas A2 products and later products do not process it. |
-| enWinogradB | Indicates whether matrix b is generated by winograd_weight_transform() to support the winograd feature. Type: bool. The default value is **false**.<br><br>Note: Not used. Passed in for compatibility with older product APIs. Atlas A2 products and later products do not process it. |
+| disableGemv | When M=1, this parameter configures whether the Mmad computation enables the [GEMV](../mmad_compute_key_features/GEMV.md#ZH-CN_TOPIC_0000002538231187) mode.<br>&nbsp;&nbsp;&bull; false: The GEMV mode is enabled.<br>&nbsp;&nbsp;&bull; true: The GEMV mode is disabled.<br><br>The product support status of this parameter is as follows:<!-- npu="950" id38 --><br>Ascend 950PR&950DT products: Supported<!-- end id38 --><!-- npu="A3" id51 --><br>Atlas A3 products: Not supported<!-- end id51 --><!-- npu="910b" id52 --><br>Atlas A2 products: Not supported<!-- end id52 --><!-- npu="310b" id53 --><br>Atlas 200I/500 A2 inference products: Not supported<!-- end id53 --><!-- npu="310p" id54 --><br>Atlas inference products AI Core: Not supported<!-- end id54 --><!-- npu="310p" id55 --><br>Atlas inference products Vector Core: Not supported<!-- end id55 --><!-- npu="910" id56 --><br>Atlas training products: Not supported<!-- end id56 --> |
+| unitFlag | unitFlag controls fine-grained parallelism between the Mmad instruction and the Fixpipe instruction. When this function is enabled, the hardware moves out the computation result after each fractal is computed. The value description is as follows:<br>&nbsp;&nbsp;&bull; 0 (2'b00): unitFlag is disabled.<br>&nbsp;&nbsp;&bull; 2 (2'b10): unitFlag is enabled. After the hardware executes the instruction, the unit flag bit is not reset.<br>&nbsp;&nbsp;&bull; 3 (2'b11): unitFlag is enabled. After the hardware executes the instruction, the unit flag bit is reset.<br>When this function is enabled, set the unitFlag value of both the Mmad instruction and the Fixpipe instruction to 2 or 3.<br><br>The product support status of this parameter is as follows:<br><!-- npu="950" id69 -->Ascend 950PR&950DT products: Supported<br><!-- end id69 --><!-- npu="A3" id61 -->Atlas A3 products: Supported<br><!-- end id61 --><!-- npu="910b" id62 -->Atlas A2 products: Supported<br><!-- end id62 --><!-- npu="310b" id63 -->Atlas 200I/500 A2 inference products: Not supported<br><!-- end id63 --><!-- npu="310p" id64 -->Atlas inference products AI Core: Not supported<br><!-- end id64 --><!-- npu="310p" id65 -->Atlas inference products Vector Core: Not supported<br><!-- end id65 --><!-- npu="910" id66 -->Atlas training products: Not supported<br><!-- end id66 --><br>For the parameter configuration scheme and feature details, refer to [UnitFlag feature description](../mmad_compute_key_features/UnitFlag.md#ZH-CN_TOPIC_00000025690709788). |
+| kDirectionAlign | The core function of K-direction alignment is to control, through the `kDirectionAlign` parameter, the alignment method of the L0A Buffer and L0B Buffer cubes in the K direction when the float data type is used.<br><br>The value description is as follows:<br>&nbsp;&nbsp;&bull; false: Default value. The K direction is aligned to `ceil(K / 8) * 8`.<br>&nbsp;&nbsp;&bull; true: The K direction is aligned to `ceil(K/16)*16`.<br><br><!-- npu="910" id42 -->Atlas training products: only false is supported.<br><!-- end id42 --><!-- npu="310p" id43 -->Atlas inference products AI Core: only false is supported.<br><!-- end id43 --><!-- npu="910b" id44 -->Atlas A2 products: only true/false is supported.<br><!-- end id44 --><!-- npu="A3" id45 -->Atlas A3 products: only true/false is supported.<br><!-- end id45 --><!-- npu="310b" id46 -->Atlas 200I/500 A2 inference products: only false is supported.<br><!-- end id46 --><!-- npu="950" id47 -->Ascend 950PR&950DT products: only false is supported.<br><!-- end id47 --><br>For feature details, refer to [kDirectionAlign feature description](../mmad_compute_key_features/k_direction_alignment_constraint.md#ZH-CN_TOPIC_0000002569070973). |
+| fmOffset | Note: This parameter is a reserved extension parameter. It has been deprecated due to subsequent architecture upgrades and is not processed.<br>Left cube offset (one value for the entire left cube). Scalar (consistent with src_fm.dtype) or an immediate value is supported. The default value is 0. |
+| enSsparse | Note: This parameter is a reserved extension parameter. It has been deprecated due to subsequent architecture upgrades and is not processed.<br>Enables the structured sparsity feature. The default value is false. |
+| enWinogradA | Note: This parameter is a reserved extension parameter. It has been deprecated due to subsequent architecture upgrades and is not processed.<br>Whether cube a is generated by winograd_feature_map_transform() to support the winograd feature. The type is bool. The default value is false. |
+| enWinogradB | Note: This parameter is a reserved extension parameter. It has been deprecated due to subsequent architecture upgrades and is not processed.<br>Whether cube b is generated by winograd_weight_transform() to support the winograd feature. The type is bool. The default value is false. |
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id3 -->
 
 ## Data Type<a id="zh_cn_topic_mmad_section5"></a>
@@ -267,25 +257,6 @@ Atlas A2 products
 
 <!-- end id26 -->
 
-<!-- npu="x90" id27 -->
-**Table 11** Supported precision type combinations of dst, fm, filter, and bias (Kirin X90 processor products)
-
-| left matrix fm type | right matrix filter type | bias type | result matrix dst type |
-| --- | --- | --- | --- |
-| int8_t | int8_t | int32_t | int32_t |
-| half | half | half | half |
-
-<!-- end id27 -->
-
-<!-- npu="9030" id28 -->
-**Table 12** Supported precision type combinations of dst, fm, filter, and bias (Kirin 9030 processor products)
-
-| left matrix fm type | right matrix filter type | bias type | result matrix dst type |
-| --- | --- | --- | --- |
-| half | half | half | half |
-
-<!-- end id28 -->
-
 ## Return Value
 
 None
@@ -350,7 +321,7 @@ None
 
   For integer types, only the saturation mode is available.
 
-## Example
+## Examples
 
 For a matrix multiplication sample, see [Mmad sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/mmad).
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id5 -->

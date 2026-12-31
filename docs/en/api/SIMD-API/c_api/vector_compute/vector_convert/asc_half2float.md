@@ -1,6 +1,6 @@
 # asc_half2float
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.797867+00:00 pushedAt=2026-11-16T02:10:58.569Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:37:41.044Z pushedAt=2026-12-29T08:12:46.193Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,38 +30,38 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
-Converts the half type to the float type without a rounding mode.
+Converts half type to float type without a rounding mode.
 
 ## Prototype
 
-* Computation on the first n elements
+* Compute the first n data
 
   ```cpp
-  //When the conversion involves precision loss, it represents the RINT rounding mode; when no precision loss is involved, it represents no rounding.
+  //indicates, when precision loss occurs during conversion, the RINT rounding mode; indicates no rounding when no precision loss is involved
   __aicore__ inline void asc_half2float(__ubuf__ float* dst, __ubuf__ half* src, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
-  //When the conversion involves precision loss, it represents the RINT rounding mode; when no precision loss is involved, it represents no rounding.
+  //indicates, when precision loss occurs during conversion, the RINT rounding mode; indicates no rounding when no precision loss is involved
   __aicore__ inline void asc_half2float(__ubuf__ float* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
   ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter    | Input/Output | Description                |
 | ------ | ----- | ----------------- |
-| dst    | Output    | Start address of the destination operand (vector).            |
-| src    | Input    | Start address of the source operand (vector).             |
-| count  | Input    | Number of contiguous elements involved in computation.      |
+| dst    | Output    | The start address of the destination operand (vector).            |
+| src    | Input    | The start address of the source operand (vector).             |
+| count  | Input    | The number of elements involved in continuous computation.      |
 | repeat |Input    | Number of iterations. |
-| dst_block_stride |Input    | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input    | Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input    | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input    | Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| dst_block_stride |Input    | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride |Input    | Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride |Input    | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride |Input    | Address stride of the same DataBlock between adjacent iterations of the source operand. |
 
 ## Return Value
 

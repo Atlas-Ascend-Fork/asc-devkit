@@ -1,6 +1,6 @@
 # asc_storeunalign_postupdate (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:05:44.282Z pushedAt=2026-11-18T03:12:16.683Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:14:19.149Z pushedAt=2026-12-29T08:12:46.150Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/store/storeunalign.h"`.
+The header file path is `"c_api/reg_compute/store/storeunalign.h"`.
 
-**The prototype of this API with unspecified storage offset is deprecated. Use [asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md) instead to implement this function. The b8 data type prototype of the mask register move-out mode is deprecated. Use the b16 or b32 data type prototype instead.**
+**The prototype of this API with an unspecified storage offset is deprecated. Please use [asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md) to implement this function. The b8 data type prototype in mask register move-out mode is deprecated. Please use the b16 or b32 data type prototype.**
 
-A reg compute data move API, applicable to the scenario of continuously moving data out from a vector data register or mask register to a Unified Buffer (UB) starting address that is not 32B aligned.
+A reg compute data move API, applicable to the scenario of continuously moving out data from a start address that is not 32B-aligned in a vector data register or mask register to the Unified Buffer (UB).
 
-Each call to this API updates the address of the destination operand in the UB.
+Each call to this API updates the address of the destination operand in UB.
 
 ## Prototype
 
@@ -71,7 +71,7 @@ Each call to this API updates the address of the destination operand in the UB.
 
     **Table 1** Parameter description
 
-    | Parameter  | Input/Output | Description |
+    | Parameter | Input/Output | Description |
     | :----- | :------- | :------- |
     | dst | Output | Start address of the destination operand (vector). |
     | src0 | Input/Output | Unaligned register, used to store unaligned data, with a length of 32B. |
@@ -79,12 +79,12 @@ Each call to this API updates the address of the destination operand in the UB.
 
 - Mask register move-out mode (b8 data type)
 
-    **Table 2** Parameter Description
+    **Table 2** Parameters
 
     | Parameter | Input/Output | Description |
     | :----- | :------- | :------- |
-    | dst | Input/Output | Starting address of the destination operand in UB, with the data type `uint8_t`. After the move-out, `dst` is automatically updated to the end address of this move-out. |
-    | src0 | Input/Output | Unaligned register used to store unaligned data, with a length of 32B. |
+    | dst | Input/Output | Start address of the destination operand in UB, with the data type `uint8_t`. After the move-out, `dst` is automatically updated to the end address of this move-out. |
+    | src0 | Input/Output | Unaligned register, used to store unaligned data, with a length of 32B. |
     | src1 | Input | Source operand (mask register), with the type `vector_bool`. |
 
 For details about the vector data register, unaligned register, and address register, see [reg data type definition](../defs/type/data_type_definition.md).
@@ -99,16 +99,16 @@ PIPE_V
 
 ## Constraints
 
-- The dst in this API does not need to be 32B aligned.
-- This API should be used together with [asc_storeunalign_post](asc_storeunalign_post_deprecated.md).
-- The b8 data type prototype of the mask register move-out mode is deprecated. Use the b16 or b32 data type prototype instead.
+- dst in this API does not need to be 32B-aligned.
+- This API should be used together with the [asc_storeunalign_post](asc_storeunalign_post_deprecated.md) API.
+- The b8 data type prototype in mask register move-out mode is deprecated. Please use the b16 or b32 data type prototype.
 
 ## Examples
 
 - Unspecified storage offset
 
     ```cpp
-    // dst is a UB address, with the starting address 8, not 32B aligned
+    // dst is the UB address with a start address of 8, not 32B-aligned.
     vector_store_unalign ureg;
     vector_uint32_t src;
     asc_storeunalign_postupdate(dst, ureg, src);

@@ -1,6 +1,6 @@
 # Extract
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:07:01.866Z pushedAt=2026-11-18T04:58:44.110Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:53:57.204Z pushedAt=2026-12-28T11:34:27.215Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Processes the result data of Sort and outputs the sorted value and index.
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline void Extract(const LocalTensor<T>& dstValue, const LocalTensor<uint32_t>& dstIndex, const LocalTensor<T>& sorted, const int32_t repeatTime)
 ```
@@ -59,7 +59,7 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 

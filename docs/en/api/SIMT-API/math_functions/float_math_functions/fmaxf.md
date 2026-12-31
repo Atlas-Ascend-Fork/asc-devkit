@@ -52,14 +52,14 @@ inline float fmaxf(float x, float y)
 
 Returns the maximum value of the two input data.
 
--   When x is +0 and y is -0, returns x.
--   When x is -0 and y is +0, returns y.
--   When x is nan, the return value is y.
--   When y is nan, the return value is x.
--   When both x and y are nan, the return value is nan.
--   When either x or y is inf, the return value is inf.
--   When x is -inf, the return value is y.
--   When y is -inf, the return value is x.
+- When x is +0 and y is -0, returns x.
+- When x is -0 and y is +0, returns y.
+- When x is nan, the return value is y.
+- When y is nan, the return value is x.
+- When both x and y are nan, the return value is nan.
+- When either x or y is inf, the return value is inf.
+- When x is -inf, the return value is y.
+- When y is -inf, the return value is x.
 
 ## Constraints
 
@@ -104,7 +104,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 result: 1.5, 2.5, 3.5, 4.5

@@ -1,6 +1,6 @@
 # asc_copy_l12fb_sync (NPU Architecture Version 3510, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:06:50.686Z pushedAt=2026-11-18T03:12:16.424Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:18:10.827Z pushedAt=2026-12-28T11:33:30.671Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12fb_sync` API is deprecated. Use the [corresponding non-synchronous API](../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) together with the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12fb_sync` API is deprecated. Use the [corresponding non-synchronization API](../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves data from the L1 Buffer to the Fixpipe Buffer, which is used to store quantization parameters.
+Copies data from the L1 Buffer to the Fixpipe Buffer. The Fixpipe Buffer stores quantization parameters.
 
 ## Prototype
 
-- Synchronous move
+- Synchronized copy
 
     ```cpp
     __aicore__ inline void asc_copy_l12fb_sync(__fbuf__ void* dst, __cbuf__ void* src, uint32_t size)
@@ -50,7 +50,7 @@ Moves data from the L1 Buffer to the Fixpipe Buffer, which is used to store quan
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand. |
 | src | Input | Start address of the source operand. |
-| size | Input | Size of the data to move (in bytes). |
+| size | Input | Size of the data to copy, in bytes. |
 
 ## Return Value
 
@@ -68,7 +68,7 @@ PIPE_FIX
 ## Examples
 
 ```cpp
-// The synchronous API moves data continuously by byte count. Here a 32-byte data block is moved.
+// The synchronization API copies data continuously by byte count. Here, a 32-byte data block is copied.
 constexpr uint32_t copy_size = 32;
 __cbuf__ half src[256];
 __fbuf__ half dst[256];

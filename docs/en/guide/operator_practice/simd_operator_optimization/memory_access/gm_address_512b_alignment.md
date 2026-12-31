@@ -1,6 +1,6 @@
 # Aligning GM Addresses to 512B Wherever Possible<a name="ZH-CN_TOPIC_0000001892919369"></a>
 
-<!-- md-trans-meta sourceCommit=6077752645c837632b476e9dd86a739eeb461024 translatedAt=2026-11-09T10:35:52.022Z pushedAt=2026-11-19T06:32:19.773Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:15:10.896Z pushedAt=2026-12-29T02:20:27.161Z nl=2 -->
 
 [Priority] High
 

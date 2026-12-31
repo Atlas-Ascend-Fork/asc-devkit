@@ -1,6 +1,6 @@
 # Iterate
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:22:32.027Z pushedAt=2026-11-18T04:52:50.836Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:09:51.900Z pushedAt=2026-12-28T11:34:27.026Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate_res.md#id1 -->
 
 ## Description
@@ -37,29 +31,29 @@ Each call to Iterate computes a baseM \* baseN C cube. The API maintains the ite
 
 The result C cube of a single Iterate cube multiplication is stored in the L0C Buffer (CO1). The following two methods are currently supported for obtaining the computation result in the L0C Buffer (CO1):
 
--   You do not need to manage the allocation and release of the L0C Buffer (CO1) memory that stores the cube multiplication result; the Matmul API manages it internally. After calling the Iterate function prototype for [API-managed CO1](#li135771283591), call the [GetTensorC](GetTensorC.md) API to move the computation result out of the L0C Buffer (CO1).
--   You can flexibly control the movement of the cube multiplication result. For example, you can cache the results of multiple Iterate cube multiplications in the L0C Buffer (CO1) memory and move multiple baseM \* baseN C cubes at once when needed. In this flexible movement scenario, you need to allocate the L0C Buffer (CO1) memory in advance. After calling the Iterate function prototype for [user-managed CO1](#li4843165185812), the result of a single Iterate is output to the L0C Buffer (CO1) memory that you allocated. When you need to move the result out, call the [Fixpipe](../../../basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md) API to move the result from the L0C Buffer (CO1), and release the allocated L0C Buffer (CO1) memory after completion. For a specific example, see [Cube multiplication with user-managed CO1](Matmul_usage.md#user-managed-co1).
+- You do not need to manage the allocation and release of the L0C Buffer (CO1) memory that stores the cube multiplication result; the Matmul API manages it internally. After calling the Iterate function prototype for [API-managed CO1](#li135771283591), call the [GetTensorC](GetTensorC.md) API to move the computation result out of the L0C Buffer (CO1).
+- You can flexibly control the movement of the cube multiplication result. For example, you can cache the results of multiple Iterate cube multiplications in the L0C Buffer (CO1) memory and move multiple baseM \* baseN C cubes at once when needed. In this flexible movement scenario, you need to allocate the L0C Buffer (CO1) memory in advance. After calling the Iterate function prototype for [user-managed CO1](#li4843165185812), the result of a single Iterate is output to the L0C Buffer (CO1) memory that you allocated. When you need to move the result out, call the [Fixpipe](../../../basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md) API to move the result from the L0C Buffer (CO1), and release the allocated L0C Buffer (CO1) memory after completion. For a specific example, see [Cube multiplication with user-managed CO1](Matmul_usage.md#user-managed-co1).
 
 ## Prototype
 
--   <a name="li135771283591"></a>API-managed L0C Buffer (CO1)
+- <a name="li135771283591"></a>API-managed L0C Buffer (CO1)
 
-    ```
+    ```cpp
     template <bool sync = true> __aicore__ inline bool Iterate(bool enPartialSum = false)
     ```
 
--   <a name="li4843165185812"></a>User-managed L0C Buffer (CO1)
+- <a name="li4843165185812"></a>User-managed L0C Buffer (CO1)
 
-    ```
+    ```cpp
     template <bool sync = true, typename T> __aicore__ inline bool Iterate(bool enPartialSum, const LocalTensor<T>& localCmatrix)
     ```
 
-    <!-- npu="310p" id9 -->
-    -   Atlas inference products: AI Core does not support user-managed L0C Buffer (CO1) yet.
-    <!-- end id9 -->
-    <!-- npu="310b" id10 -->
-    -   Atlas 200I/500 A2 inference products do not support user-managed L0C Buffer (CO1) yet.
-    <!-- end id10 -->
+  <!-- npu="310p" id9 -->
+  - Atlas inference products: AI Core does not support user-managed L0C Buffer (CO1) yet.
+  <!-- end id9 -->
+  <!-- npu="310b" id10 -->
+  - Atlas 200I/500 A2 inference products do not support user-managed L0C Buffer (CO1) yet.
+  <!-- end id10 -->
 
 ## Parameters
 
@@ -91,14 +85,14 @@ The result C cube of a single Iterate cube multiplication is stored in the L0C B
 
 ## Constraints
 
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
--   For the Iterate function with user-managed CO1, when creating the Matmul object, the memory logical position of the C cube must be defined as TPosition::CO1, the data format as CubeFormat::NZ, and the data type as float or int32\_t.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- For the Iterate function with user-managed CO1, when creating the Matmul object, the memory logical position of the C cube must be defined as TPosition::CO1, the data format as CubeFormat::NZ, and the data type as float or int32\_t.
 
 ## Examples
 
 The following are simple examples of calling in synchronous and asynchronous modes.
 
-```
+```cpp
 // Synchronous mode example.
 while (mm.Iterate()) {
     mm.GetTensorC(ubCmatrix);

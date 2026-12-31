@@ -47,8 +47,8 @@ inline bool isinf(float x)
 
 ## Return Value
 
--   **false**: The input is not infinity.
--   **true**: The input is **inf** or **-inf**.
+- **false**: The input is not infinity.
+- **true**: The input is **inf** or **-inf**.
 
 ## Constraints
 
@@ -93,7 +93,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0, 0, 0, 0
 ```

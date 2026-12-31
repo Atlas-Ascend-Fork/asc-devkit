@@ -1,6 +1,6 @@
 # asc_set_ndim_pad_value
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.143616+00:00 pushedAt=2026-11-16T02:10:59.611Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:46:22.144Z pushedAt=2026-12-28T11:33:31.079Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
+The header file path is: `"c_api/vector_datamove/vector_datamove.h"`.
 
-This API sets the padding value used by [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) in constant padding mode. When `padding_mode` is set to `true`, subsequent calls to `asc_ndim_copy_gm2ub` use this value to pad the boundary regions of the copied data.
+This API is used to set the padding value used by [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md) in constant padding mode. When `padding_mode` is set to `true`, subsequent calls to `asc_ndim_copy_gm2ub` will use this value to pad the boundary area of the moved data.
 
-The data type of the padding value should be a data type supported by this API and consistent with the type of data copied by `asc_ndim_copy_gm2ub`.
+The data type of the padding value should be a data type supported by this API and consistent with the data type moved by `asc_ndim_copy_gm2ub`.
 
-This API is effective only when executed on AIV; calling it on AIC is a no-op.
+This API only takes effect when executed on the AIV; calling it on the AIC is a no-op.
 
 ## Prototype
 
@@ -42,24 +42,24 @@ This API is effective only when executed on AIV; calling it on AIC is a no-op.
 __aicore__ inline void asc_set_ndim_pad_value(<dtype> pad_value)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types for dtype
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+The value of `dtype` can be: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
 
 ### Typical Prototype Example
 
 ```c
-// Example: Setting a padding value of type int32_t.
+// Example: Set the padding value of the int32_t type.
 __aicore__ inline void asc_set_ndim_pad_value(int32_t pad_value)
 ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| pad_value | Input | Constant padding value. When `padding_mode` is set to `true`, subsequent calls to `asc_ndim_copy_gm2ub` use this value to pad the boundary regions of the copied data. For data types directly supported by this API, the data type of `pad_value` should be consistent with the data type of the data movement. |
+| pad_value | Input | Constant padding value. When `padding_mode` is set to `true`, subsequent calls to `asc_ndim_copy_gm2ub` will use this value to pad the boundary area of the moved data. For data types directly supported by this API, the data type of `pad_value` should be consistent with the moved data type. |
 
 ## Return Value
 
@@ -71,18 +71,18 @@ PIPE_S
 
 ## Constraints
 
-- This API takes effect only on AIV. Calls from non-AIV cores return directly.
-- This API only sets the padding value. The actual padding is completed by the subsequently called multi-dimensional data movement API, which retrieves this padding value during the data movement process. You must first call this API to write the configuration, and then call the corresponding data movement API.
-- In constant padding mode, configure the number of padding elements on the left and right sides of each dimension. The left and right padding element counts of `loop0` are configured through the `loop0_lp_count` and `loop0_rp_count` parameters of `asc_ndim_copy_gm2ub`, and the left and right padding element counts of `loop1` to `loop4` are configured through [asc_set_ndim_pad_count](asc_set_ndim_pad_count.md).
-- The padding value configuration remains in effect until reconfigured. If a subsequent copy task uses a different padding value, call this API to reconfigure it before calling `asc_ndim_copy_gm2ub`.
-- The padding value is used only when the copy API selects constant padding mode. If nearest-value padding mode is selected, this API setting does not take effect.
+- This API takes effect only on the AIV; calls from non-AIV cores return directly.
+- This API only sets the padding value. The actual padding is completed by the subsequent multi-dimensional data move API, which retrieves the padding value during the move. You must call this API to write the configuration before calling the corresponding move API.
+- In constant padding mode, the number of padding elements on the left and right sides of each dimension must also be configured. The number of left and right padding elements of `loop0` is configured through the `loop0_lp_count` and `loop0_rp_count` parameters of `asc_ndim_copy_gm2ub`, and the number of left and right padding elements of `loop1` to `loop4` is configured through [asc_set_ndim_pad_count](asc_set_ndim_pad_count.md).
+- The padding value configuration remains in effect until it is reconfigured. If a subsequent move task uses a different padding value, call this API to reconfigure it before calling `asc_ndim_copy_gm2ub`.
+- The padding value is retrieved only when the move API selects constant padding mode. If nearest value padding mode is selected, the setting of this API does not take effect.
 
 ## Examples
 
-Save the following code as `example.asc` and then run the corresponding compilation and execution command.
+Save the following code as `example.asc` and then execute the corresponding compile and run command.
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

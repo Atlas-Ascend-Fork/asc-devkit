@@ -1,6 +1,6 @@
 # Summary of Dual-Issue and Single-Issue Reg Vector Computation Interface Instructions<a name="reg-vector-dual-issue"></a>
 
-<!-- md-trans-meta sourceCommit=aff19f76633e6edc0b718e456c0601a03d2f7983 translatedAt=2026-11-17T03:28:28.844Z pushedAt=2026-11-17T09:52:41.760Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a21d6f39e5834bdb658f91239319418748a1bbe translatedAt=2026-12-28T12:15:16.763Z pushedAt=2026-12-29T08:12:45.883Z nl=2 -->
 
 This section summarizes the dual-issue and single-issue situations of Reg vector computation API instructions. Single-issue means that one instruction can be executed in one cycle, and dual-issue means that two instructions can be executed in one cycle.
 <br>**For registers: only two Reg registers can be written in one cycle. For Unified Buffer (UB): only two VLs can be read in one cycle (one VL is 256B), or one VL can be read and one VL can be written in one cycle.**
@@ -91,7 +91,7 @@ Ascend 950PR & 950DT products
 | Reduction Computation | VCMAX | Reduce (ReduceType::MAX) |
 | Reduction Computation | VCMIN | Reduce (ReduceType::MIN) |
 | Reduction Computation | VCGADD | ReduceDataBlock (ReduceType::SUM) |
-| Reduction Computation | VCCGMAX | ReduceDataBlock (ReduceType::MAX) |
+| Reduction Computation | VCGMAX | ReduceDataBlock(ReduceType::MAX) |
 | Reduction Computation | VCGMIN | ReduceDataBlock (ReduceType::MIN) |
 | Reduction Computation | VCPADD | PairReduceElem |
 | Comparison and selection | VSQZ | Squeeze |

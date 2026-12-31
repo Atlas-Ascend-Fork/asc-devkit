@@ -1,6 +1,6 @@
 # asc_intlv
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.176533+00:00 pushedAt=2026-11-16T02:10:56.907Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:47:39.914Z pushedAt=2026-12-28T11:33:30.925Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,20 +30,20 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Interleaves the data in two source operand vector data registers and writes the results into two destination vector data registers. Depending on the operand type, this API provides two functional modes:
+Interleaves the data in the two source operand vector data registers and writes the results to the two destination vector data registers respectively. Depending on the operand type, this API provides two function modes:
 
-- **Operands are vector data registers:** Interleaving is performed element by element. The elements in the first half of `src0` and `src1` are alternately written to `dst0`, and the elements in the second half are alternately written to `dst1`. Taking the `int8_t` type as an example, the interleaving process is shown in the following figure.
-- **Operands are mask registers:** Interleaving is performed at the granularity specified by the API suffix. `asc_intlv_b8` uses 1-bit groups, `asc_intlv_b16` uses 2-bit groups, and `asc_intlv_b32` uses 4-bit groups.
+- **Operand is a vector data register:** Interleaving is performed element by element. The elements in the first half of `src0` and `src1` are written to `dst0` in alternating order, and the elements in the second half are written to `dst1` in alternating order. Taking the `int8_t` type as an example, the interleaving process is shown in the following figure.
+- **Operand is a mask register:** Interleaving is performed at the granularity specified by the API suffix. `asc_intlv_b8` uses 1 bit as a group, `asc_intlv_b16` uses 2 bits as a group, and `asc_intlv_b32` uses 4 bits as a group.
 
-**Figure 1** Interleaving process for the int8_t type
+**Figure 1** Interleaving process of the int8_t type
 
 ![](../../../../figures/asc_intlv.png)
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
-### Vector Data Register Interleaving Mode
+### Vector Data Register Interleave Mode
 
 ```c
 // Placeholder form.
@@ -53,11 +53,11 @@ __simd_callee__ inline void asc_intlv(vector_<dtype>& dst0,
                                       vector_<dtype> src1)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
+The value of `dtype` is: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_intlv(vector_int8_t& dst0,
@@ -66,7 +66,7 @@ __simd_callee__ inline void asc_intlv(vector_int8_t& dst0,
                                       vector_int8_t src1)
 ```
 
-### Mask Register Interleaving Mode
+### Mask Register Interleave Mode
 
 ```c
 __simd_callee__ inline void asc_intlv_b8(vector_bool& dst0,
@@ -85,29 +85,29 @@ __simd_callee__ inline void asc_intlv_b32(vector_bool& dst0,
 
 ## Parameters
 
-### Vector Data Register Interleaving Mode
+### Vector Data Register Interleave Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst0 | Output | Destination operand (vector data register), used to store the lower half of the interleaved data. The data type must be the same as that of `src0` and `src1`. |
-| dst1 | Output | Destination operand (vector data register), used to store the upper half of the interleaved data. The data type must be the same as that of `src0` and `src1`. |
+| dst0 | Output | Destination operand (vector data register), used to store the lower half data after interleaving. The data type must be the same as that of `src0` and `src1`. |
+| dst1 | Output | Destination operand (vector data register), used to store the upper half data after interleaving. The data type must be the same as that of `src0` and `src1`. |
 | src0 | Input | Source operand (vector data register). |
-| src1 | Input | Source operand (vector data register). The data type must be the same as `src0`. |
+| src1 | Input | Source operand (vector data register). The data type must be the same as that of `src0`. |
 
-### Mask Register Interleaving Mode
+### Mask Register Interleave Mode
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst0 | Output | Destination operand (mask register), used to store the lower half of the interleaved data. |
-| dst1 | Output | Destination operand (mask register), used to store the upper half of the interleaved data. |
+| dst0 | Output | Destination operand (mask register), used to store the lower half data after interleaving. |
+| dst1 | Output | Destination operand (mask register), used to store the upper half data after interleaving. |
 | src0 | Input | Source operand (mask register). |
 | src1 | Input | Source operand (mask register). |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -117,21 +117,21 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The source and destination operands are vector data registers or mask registers.
+- For the general constraints of Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- The source operands and destination operands are vector data registers or mask registers.
 
 ### Register Constraints
 
 - `src0` and `src1` can be the same vector data register or mask register.
 - `dst0` and `dst1` cannot be the same vector data register or mask register.
-- The source and destination operands can use the same vector data register or mask register, for example, `asc_intlv(src0, src1, src0, src1)`.
+- The source operands and destination operands can use the same vector data register or mask register, for example, `asc_intlv(src0, src1, src0, src1)`.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -151,12 +151,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 557 * sizeof(uint8_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capability to ensure that the tail block of a non-whole register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity according to complete register blocks to avoid out-of-bounds access to the whole register in the tail; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t HALF_COUNT = ELEMENTS_PER_REGISTER / 2;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
@@ -267,3 +267,9 @@ int main()
     return passed ? 0 : 1;
 }
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_deintlv](asc_deintlv.md) | Use asc_deintlv when vector data needs to be separated from the interleaving result. This API also provides a mask deinterleave mode. |

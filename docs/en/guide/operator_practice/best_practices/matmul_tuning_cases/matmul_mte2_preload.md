@@ -1,21 +1,21 @@
 # Enabling MTE2 Preload for the Matmul Advanced API<a name="ZH-CN_TOPIC_0000002360914053"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-09T10:25:51.685Z pushedAt=2026-11-19T06:32:19.708Z nl=2 -->
+<!-- md-trans-meta sourceCommit=1f6b2c51ca9fc38226f87acbeca23d4a1116095e translatedAt=2026-12-07T03:40:29.465Z pushedAt=2026-12-28T11:32:46.795Z nl=2 -->
 
 ## Case Introduction<a name="section17413194624510"></a>
 
 This case demonstrates the performance improvement achieved by enabling MTE2 Preload when using the Matmul advanced API for cube multiplication in a cube multiplication operator scenario. The **doMTE2Preload** parameter in **MatmulConfig** enables the preloading function in the M or N direction of the cube. Preloading means loading cube A/cube B data in advance during MTE2 gaps. After the preloading function is enabled, MTE2 gaps are reduced and operator performance is improved. For details about the **doMTE2Preload** parameter, see [MatmulConfig](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
 
--   Scenarios for enabling MTE2 Preload
+- Scenarios for enabling MTE2 Preload
 
     The MTE2 pipeline gap is large and the M or N value is large.
 
--   Constraints for enabling MTE2 Preload
-    -   MTE2 Preload takes effect only when the MDL template is used.
-    -   When the preloading function in the M or N direction is enabled, ensure that the K-direction data is fully loaded and DoubleBuffer is enabled in the M or N direction.
-    -   The condition for fully loading K-direction data is singleK <= baseK \* stepK.
-    -   The condition for enabling DoubleBuffer in the M direction is depthA1 = stepM \* stepK \* 2.
-    -   The condition for enabling DoubleBuffer in the N direction is depthB1 = stepN \* stepK \* 2.
+- Constraints for enabling MTE2 Preload
+  - MTE2 Preload takes effect only when the MDL template is used.
+  - When the preloading function in the M or N direction is enabled, ensure that the K-direction data is fully loaded and DoubleBuffer is enabled in the M or N direction.
+  - The condition for fully loading K-direction data is singleK <= baseK \* stepK.
+  - The condition for enabling DoubleBuffer in the M direction is depthA1 = stepM \* stepK \* 2.
+  - The condition for enabling DoubleBuffer in the N direction is depthB1 = stepN \* stepK \* 2.
 
 The operator specifications in this case are as follows:
 
@@ -54,10 +54,10 @@ The operator specifications in this case are as follows:
 
 The AI processor used in this case has 24 cores in total, and the operator enables the cube-only mode of the Matmul advanced API. The MDL template is used, and the tiling parameters are as follows:
 
--   Original shape: M=128, N=24576, K=512.
--   Single-core shape: singleCoreM=128, singleCoreN=1024, singleCoreK=512.
--   Base block shape: baseM=128, baseN=128, baseK=64.
--   L1 cache-related tiling parameters: stepM=1, stepN=1, stepKa=8, stepKb=8, depthA1=8, depthB1=16.
+- Original shape: M=128, N=24576, K=512.
+- Single-core shape: singleCoreM=128, singleCoreN=1024, singleCoreK=512.
+- Base block shape: baseM=128, baseN=128, baseK=64.
+- L1 cache-related tiling parameters: stepM=1, stepN=1, stepKa=8, stepKb=8, depthA1=8, depthB1=16.
 
 ## Obtaining Performance Data<a name="section851404010469"></a>
 
@@ -65,23 +65,23 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section221431704714"></a>
 
--   The following pipeline diagram shows the state before optimization. The M and K dimensions are fully loaded, so cube A is transferred only once. Because N is large, cube B is transferred multiple times, and gaps can be observed between individual MTE2 operations. ![](../../../figures/image_0000002394102925.png)
--   The following profiling data shows the state before optimization. The average duration (**aic\_time**) is 30.88 us. ![](../../../figures/image_0000002394115169.png)
+- The following pipeline diagram shows the state before optimization. The M and K dimensions are fully loaded, so cube A is transferred only once. Because N is large, cube B is transferred multiple times, and gaps can be observed between individual MTE2 operations. ![](../../../figures/image_0000002394102925.png)
+- The following profiling data shows the state before optimization. The average duration (**aic\_time**) is 30.88 us. ![](../../../figures/image_0000002394115169.png)
 
 ## Designing an Optimization Solution<a name="section33901368431"></a>
 
 Enable the MTE2 Preload feature: when creating a Matmul object, enable the **doMTE2Preload** switch. For a complete sample of enabling MTE2 Preload, see [M-direction Preload Matmul Operator Sample](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_preload). The specific steps are as follows:
 
-1.  Configure the MDL template parameters and set the **doMTE2Preload** parameter to **2** to enable the N-direction Preload feature.
+1. Configure the MDL template parameters and set the **doMTE2Preload** parameter to **2** to enable the N-direction Preload feature.
 
-    ```
+    ```cpp
      // preloadMode = 2
     static constexpr MatmulConfig MM_CFG = GetMDLConfig(false, false, preloadMode); 
     ```
 
-2.  Create a Matmul object based on the custom **MatmulConfig** template parameters.
+2. Create a Matmul object based on the custom **MatmulConfig** template parameters.
 
-    ```
+    ```cpp
     AscendC::Matmul<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, aType>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, bType>,
         AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, cType>,
@@ -90,8 +90,8 @@ Enable the MTE2 Preload feature: when creating a Matmul object, enable the **doM
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section19022397498"></a>
 
--   The optimized pipeline diagram is as follows. The tiling parameters remain unchanged. As shown, the data of cube B used in the next computation is loaded in advance, shortening the gap between MTE2 operations. ![](../../../figures/image_0000002394160225.png)
--   The optimized profiling data is as follows. The average duration (**aic\_time**) is 28.50 us, which is lower than the 30.88 us before optimization. ![](../../../figures/image_0000002394120757.png)
+- The optimized pipeline diagram is as follows. The tiling parameters remain unchanged. As shown, the data of cube B used in the next computation is loaded in advance, shortening the gap between MTE2 operations. ![](../../../figures/image_0000002394160225.png)
+- The optimized profiling data is as follows. The average duration (**aic\_time**) is 28.50 us, which is lower than the 30.88 us before optimization. ![](../../../figures/image_0000002394120757.png)
 
 ## Summary<a name="section8281219125011"></a>
 

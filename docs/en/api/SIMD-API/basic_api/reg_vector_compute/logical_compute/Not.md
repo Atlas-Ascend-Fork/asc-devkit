@@ -1,6 +1,6 @@
 # Not<a name="ZH-CN_TOPIC_0000001929668260"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T03:04:34.968Z pushedAt=2026-11-18T01:25:30.890Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:00:34.139Z pushedAt=2026-12-28T11:34:27.427Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -29,9 +29,9 @@
 
 ## Description<a name="section618mcpsimp"></a>
 
-The header file paths are: `"basic_api/reg_compute/kernel_reg_compute_vec_unary_intf.h"` (for `RegTensor` operations) and `"basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h"` (for `MaskReg` operations).
+The header file paths are `"basic_api/reg_compute/kernel_reg_compute_vec_unary_intf.h"` (for [RegTensor](../register_data_types/RegTensor.md) operations) and `"basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h"` (for [MaskReg](../register_data_types/MaskReg.md) operations).
 
-This section describes two APIs, which are used to operate on [RegTensor](../register_data_types/RegTensor.md) and [MaskReg](../register_data_types/MaskReg.md) respectively:
+This section describes two APIs for performing operations on RegTensor and MaskReg, respectively:
 
 - For `RegTensor` operations:
 
@@ -73,7 +73,7 @@ This section describes two APIs, which are used to operate on [RegTensor](../reg
   | Parameter | Input/Output | Description |
   | :----- | :-------- | :--- |
   | dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-  | srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type of the source operand must be consistent with the destination operand. |
+  | srcReg | Input | Source operand.<br>Type is RegTensor.<br>The data type of the source operand must be consistent with that of the destination operand. |
   | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 - For `MaskReg` operations
@@ -98,7 +98,7 @@ The supported data types are int8_t, uint8_t, int16_t, uint16_t, half, int32_t, 
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Operate on `RegTensor`
 

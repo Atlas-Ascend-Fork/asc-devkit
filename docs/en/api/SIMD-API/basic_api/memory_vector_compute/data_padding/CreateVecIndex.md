@@ -1,6 +1,6 @@
 # CreateVecIndex<a name="ZH-CN_TOPIC_0000002573904793"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:23:46.613Z pushedAt=2026-11-18T01:25:07.128Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:55:50.507Z pushedAt=2026-12-29T08:12:46.001Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -52,29 +52,29 @@ def CreateVecIndex(dst, firstValue, count):
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void CreateVecIndex(LocalTensor<T> &dst, const T &firstValue, uint64_t mask[], uint8_t repeatTime, uint16_t dstBlkStride, uint8_t dstRepStride)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void CreateVecIndex(LocalTensor<T> &dst, const T &firstValue, uint64_t mask[], uint8_t repeatTime, uint16_t dstBlkStride, uint8_t dstRepStride)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void CreateVecIndex(LocalTensor<T> &dst, const T &firstValue, uint64_t mask, uint8_t repeatTime, uint16_t dstBlkStride, uint8_t dstRepStride)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void CreateVecIndex(LocalTensor<T> &dst, const T &firstValue, uint64_t mask, uint8_t repeatTime, uint16_t dstBlkStride, uint8_t dstRepStride)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | ------ | ------ |
 | T | Operand data type. |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameters | Input/Output | Meaning |
 | ------ | ------ | ------ |
@@ -105,13 +105,15 @@ def CreateVecIndex(dst, firstValue, count):
 <!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/CreateVecIndex_res.md#id2 -->
 
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/CreateVecIndex_res.md#id2 -->
+
 ## Return Value<a name="section640mcpsimp"></a>
 
 None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - firstValue must not exceed the value range of the data type of the elements in dst.
 <!-- npu="A3,910b,950" id13 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
@@ -130,7 +132,7 @@ None
 <!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/CreateVecIndex_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 This example shows only the API-related code from the complete sample. To run the sample code, compile and execute the complete sample [CreateVecIndex sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/create_vec_index).
 

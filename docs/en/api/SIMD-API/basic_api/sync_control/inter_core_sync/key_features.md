@@ -1,17 +1,17 @@
 # Key Features<a id="inter_core_sync_key_features"></a>
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-05T05:10:35.254Z pushedAt=2026-11-18T01:25:31.153Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T06:46:32.278Z pushedAt=2026-12-28T11:34:27.502Z nl=2 -->
 
 This document mainly introduces two key aspects of inter-core synchronization:
 
-- The flagId occupancy status of inter-core synchronization, which describes the flagId value ranges occupied internally by each API to help you avoid flagId conflicts when using CrossCoreSetFlag/CrossCoreWaitFlag.
+- The occupancy status of inter-core synchronization flagIds, which describes the flagId value scope occupied inside each API and helps you avoid flagId conflicts when using [CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md)/[CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md).
 - The implementation principles of each inter-core synchronization control mode, which, together with timing diagrams, introduce the working mechanisms of modes 0, 1, 2, and 4.
 
 ## Inter-Core Synchronization flagId Occupancy<a id="inter_core_sync_flagid_usage"></a>
 
 ### Overview
 
-When you use the [CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md) and [CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md) APIs for inter-core synchronization, you need to pass an inter-core synchronization flag **flagId**. Each flagId corresponds to a counter used to control synchronization.
+When you use the **CrossCoreSetFlag** and **CrossCoreWaitFlag** APIs to perform inter-core synchronization, you need to pass in the inter-core synchronization flag **flagId**. Each **flagId** corresponds to one counter used to control synchronization.
 
 The internal implementation of some APIs also occupies a portion of flagIds. When you use these APIs together with CrossCoreSetFlag/CrossCoreWaitFlag, if flagId conflicts occur (that is, mutually independent synchronization operations reuse the same flagId), the corresponding counters are incorrectly shared and modified, causing abnormal inter-core synchronization behavior: blocking may fail to be released and the program may hang, or synchronization may complete early and blocking may be released prematurely, resulting in incorrect computation results.
 
@@ -23,23 +23,23 @@ Inter-core synchronization is divided into **modes 0, 1, and 2** and **mode 4**.
 
 **Table 1**  flagId occupancy status in modes 0, 1, and 2
 
-| API | Constraint | flagId occupancy | Occupancy status per compute core | NPU architecture version |
+| API | Constraint | flagId Occupancy | Occupancy Status per Compute Core | NPU Architecture Version |
 | :--- | :--- | :--- | :--- | :--- |
 | [SyncAll](SyncAll.md) | `isAIVOnly=true` | 14 | AIV: 14 | 2201, 3510 |
 | [SyncAll](SyncAll.md) | `isAIVOnly=false` | 11, 12, 13 | AIC: 11, 12, 13; AIV: 12, 13 | 2201, 3510 |
-| [SetNextTaskStart](../inter_task_sync/SetNextTaskStart.md) | Called in a SuperKernel sub-kernel function (Kernel) | 11, 14 | AIC: 11; AIV: 14 | 2201, 3510 |
-| [WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md) | Called in a SuperKernel sub-kernel function (Kernel) | 11, 12, 13, 14 | AIC: 11, 12, 13; AIV: 12, 13, 14 | 2201, 3510 |
-| [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | N Matmul objects defined | `[0, 2N-1]` | Allocated to AIV/AIC by object and subBlock | 2201 |
+| [SetNextTaskStart](../inter_task_sync/SetNextTaskStart.md) | Called in the [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md) sub-kernel function | 11, 14 | AIC: 11; AIV: 14 | 2201, 3510 |
+| [WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md) | Called in a SuperKernel sub-kernel function | 11, 12, 13, 14 | AIC: 11, 12, 13; AIV: 12, 13, 14 | 2201, 3510 |
+| [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | Definition of N [Matmul objects](../../../adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md) | `[0, 2N-1]` | AIV/AIC allocation by object and subBlock | 2201 |
 | [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | SuperKernel fusion scenario ([GetTaskRatio](../../tool_interface/system_resources_and_variables/GetTaskRatio.md) returns 2, that is, a 1:2 ratio) | 15 | AIV: 15 | 2201 |
 
 ### flagId Occupancy of Mode 4<a id="inter_core_sync_flagid_mode4"></a>
 
 **Table 2**  flagId occupancy status of Mode 4
 
-| API | Condition | flagId occupancy | Occupancy status per compute core | NPU architecture version |
+| API | Condition | flagId Occupancy | Occupancy Status per Compute Core | NPU Architecture Version |
 | :--- | :--- | :--- | :--- | :--- |
-| [SyncAll](SyncAll.md) | `isAIVOnly=false` (when the kernel function (Kernel) is decorated with `__mix__(1, 2)`) | 12, 13, 28, 29 | AIC: 12, 13, 28, 29; AIV: 12, 13 | 3510 |
-| [WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md) | Called in the SuperKernel sub-kernel function (Kernel) | 12, 13, 28, 29 | AIC: 12, 13, 28, 29; AIV: 12, 13 | 3510 |
+| [SyncAll](SyncAll.md) | `isAIVOnly=false` (when the kernel function is decorated with `__mix__(1, 2)`) | 12, 13, 28, 29 | AIC: 12, 13, 28, 29; AIV: 12, 13 | 3510 |
+| [WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md) | Called in the [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md) sub-kernel function | 12, 13, 28, and 29 | AIC: 12, 13, 28, and 29; AIV: 12, 13 | 3510 |
 | [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | Defines N [Matmul objects](../../../adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md) | `[0, N+17]` | AIC/AIV allocated by object, eventType, and subBlock | 3510 |
 | [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | Scenario where both matrix A and matrix B enable [IBSHARE](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md#p84551411817) | 15 | AIV: 15 | 3510 |
 | [TSCM](../../resource_management/TSCM/TSCM.md) | L1 Buffer (TSCM) queue initiated from UB | 0 to 11 (allocated one by one downward from 11) | AIV | 3510 |
@@ -51,20 +51,20 @@ Inter-core synchronization is divided into **modes 0, 1, and 2** and **mode 4**.
 
 - **isAIVOnly=true**: All-core synchronization for pure Vector operators, with flagId 14 (AIV) in occupancy modes 0, 1, and 2.
 - **isAIVOnly=false**: All-core synchronization for Mix operators (including Cube and Vector computation), with flagId occupancy status varying by NPU architecture and kernel function type:
-    - **2201 architecture**: flagId 11, 12, and 13 in occupancy modes 0, 1, and 2.
-    - **3510 architecture**:
-        - When the kernel function is decorated with `__mix__(1, 1)`, flagId 11, 12, and 13 in occupancy modes 0, 1, and 2.
-        - When the kernel function is decorated with `__mix__(1, 2)`, flagId 11 in occupancy modes 0, 1, and 2, and flagId 12, 13, 28, and 29 in mode 4.
+  - **2201 architecture**: flagId 11, 12, and 13 in occupancy modes 0, 1, and 2.
+  - **3510 architecture**:
+    - When the kernel function is decorated with `__mix__(1, 1)`, flagId 11, 12, and 13 in occupancy modes 0, 1, and 2.
+    - When the kernel function is decorated with `__mix__(1, 2)`, flagId 11 in occupancy modes 0, 1, and 2, and flagId 12, 13, 28, and 29 in mode 4.
 
     For the `isAIVOnly` template parameter, see [SyncAll](SyncAll.md); for the `__mix__(1, 1)`/`__mix__(1, 2)` modifiers, see [Function Execution Space Qualifier](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#function-execution-space-qualifiers).
 
 #### SetNextTaskStart / WaitPreTaskEnd
 
-- These two are dedicated APIs for the **SuperKernel** scenario and take effect only when the operator is fused in the [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md) manner and called from a sub-kernel function (Kernel).
+- These two are dedicated APIs for the **SuperKernel** scenario and take effect only when the operator is fused in the [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md) manner and called from a sub-kernel function.
 - **SetNextTaskStart**: Occupies flagId 11 (AIC) and 14 (AIV) in occupancy modes 0, 1, and 2. See [SetNextTaskStart](../inter_task_sync/SetNextTaskStart.md).
 - **WaitPreTaskEnd**: See [WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md).
-    - **2201 architecture**: Occupies flagId 11, 12, 13, and 14 in occupancy modes 0, 1, and 2.
-    - **3510 architecture**: Occupies flagId 11, 12, 13, and 14 in occupancy modes 0, 1, and 2, and flagId 12, 13, 28, and 29 in occupancy mode 4.
+  - **2201 architecture**: Occupies flagId 11, 12, 13, and 14 in occupancy modes 0, 1, and 2.
+  - **3510 architecture**: Occupies flagId 11, 12, 13, and 14 in occupancy modes 0, 1, and 2, and flagId 12, 13, 28, and 29 in occupancy mode 4.
 
 #### Matmul
 
@@ -92,13 +92,14 @@ As shown in Figure 1, this chapter uses timing diagrams to explain the implement
 
 > [!NOTE]Note
 > The pipeline types blocked by `CrossCoreWaitFlag` in modes 0, 1, and 2 vary by NPU architecture:
+>
 > - On [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the `pipe` parameter passed to `CrossCoreWaitFlag` is ineffective. Regardless of its value, all subsequent instructions in all pipelines are blocked by default. It is recommended to omit the `pipe` parameter and use the default value.
 > - On [NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the `pipe` parameter passed to `CrossCoreWaitFlag` takes effect and blocks the subsequent instructions in the pipeline specified by the template parameter `pipe`.
 
 **Figure 1**  Diagram of synchronization control modes<a id="sync_control_mode_diagram"></a>    
 ![](../../../../figures/3510_sync_control_mode_diagram.png "Diagram of synchronization control modes")
 
-The following synchronization features use the following scenario configuration as an example: the kernel function (Kernel) is decorated with `__mix__(1, 2)`, meaning each AI Core contains 1 AIC and 2 AIVs, and the logical core count `numBlocks=2` is set, meaning 2 AI Cores are started in total, resulting in 2 AICs and 4 AIVs. For ease of description, the 2 AICs are individually numbered AIC0 and AIC1; the 2 AIVs in AI Core0 are individually numbered AIV0-0 and AIV0-1, and the 2 AIVs in AI Core1 are individually numbered AIV1-0 and AIV1-1. **The initial value of the counter corresponding to `flagId` in each core is 0.**
+The following synchronization features use the following scenario configuration as an example: the kernel function is decorated with `__mix__(1, 2)`, meaning each AI Core contains 1 AIC and 2 AIVs, and the logical core count `numBlocks=2` is set, meaning 2 AI Cores are started in total, resulting in 2 AICs and 4 AIVs. For ease of description, the 2 AICs are individually numbered AIC0 and AIC1; the 2 AIVs in AI Core0 are individually numbered AIV0-0 and AIV0-1, and the 2 AIVs in AI Core1 are individually numbered AIV1-0 and AIV1-1. **The initial value of the counter corresponding to `flagId` in each core is 0.**
 
 <!-- npu="A3,910b" id1 -->
 
@@ -124,7 +125,7 @@ All-core synchronization of AIC or AIV across multiple AI Cores requires using t
 Taking Figure 2 as an example, the following code snippet demonstrates all-core synchronization of two AICs (AIC0 and AIC1) in two AI Cores:
 
 ```cpp
-// During inter-core synchronization, even if only AICs participate in the synchronization, the kernel function (Kernel) cannot be modified with __cube__. For details, see the constraints of CrossCoreSetFlag.
+// During inter-core synchronization, even if only AICs participate in the synchronization, the kernel function cannot be modified with __cube__. For details, see the constraints of CrossCoreSetFlag.
 if (ASCEND_IS_AIC) {
     // Each core should have paired calls to CrossCoreSetFlag and CrossCoreWaitFlag similar to the following.
     // modeId must be set to 0, and flagId must be consistent. The pipe of CrossCoreWaitFlag uses the default value.
@@ -152,7 +153,7 @@ Two AIVs in one AI Core perform all-core synchronization. When both AIVs have fi
 Using Figure 3 as an example, the following code snippet demonstrates all-core synchronization of the two AIVs (AIV0-0 and AIV0-1) in AI Core 0:
 
 ```cpp
-// When performing inter-core synchronization, even if only AIVs participate in the synchronization, the kernel function (Kernel) cannot be modified with __vector__. For details, see the constraints of CrossCoreSetFlag.
+// When performing inter-core synchronization, even if only AIVs participate in the synchronization, the kernel function cannot be modified with __vector__. For details, see the constraints of CrossCoreSetFlag.
 if (ASCEND_IS_AIV) {
     if (AscendC:: GetBlockIdx() <= 1) {
         // The two AIVs participating in the synchronization belong to AI Core 0.

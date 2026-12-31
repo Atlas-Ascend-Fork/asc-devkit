@@ -1,6 +1,6 @@
-# asc_float2half_sync (deprecated)
+# asc_float2half_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:09:33.550Z pushedAt=2026-11-18T03:12:16.493Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:37:47.802Z pushedAt=2026-12-28T11:33:30.708Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,23 +30,23 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_float2half_sync`, `asc_float2half_rn_sync`, `asc_float2half_rna_sync`, `asc_float2half_rd_sync`, `asc_float2half_ru_sync`, `asc_float2half_rz_sync`, and `asc_float2half_ro_sync` interfaces are deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_convert/asc_float2half.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_float2half_sync`, `asc_float2half_rn_sync`, `asc_float2half_rna_sync`, `asc_float2half_rd_sync`, `asc_float2half_ru_sync`, `asc_float2half_rz_sync`, and `asc_float2half_ro_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_float2half.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts float data to half type, supporting multiple rounding modes:
+Converts float data to half data, supporting multiple rounding modes:
 
-- RINT rounding mode: round half to even.
-- ROUND rounding mode: round half away from zero.
+- RINT rounding mode: round to nearest, with ties rounding to even.
+- ROUND rounding mode: round to nearest, with ties rounding away from zero.
 - FLOOR rounding mode: round toward negative infinity.
 - CEIL rounding mode: round toward positive infinity.
 - TRUNC rounding mode: round toward zero.
-- ODD rounding mode: Von Neumann rounding, round to nearest odd.
+- ODD rounding mode: Von Neumann rounding, round to the nearest odd number.
 
 ## Prototype
 
 - Synchronous computation
 
     ```cpp
-  // Indicates the RINT rounding mode when conversion involves precision loss, and indicates no rounding when no precision loss is involved.
+  // Indicates the RINT rounding mode when the conversion incurs precision loss, and no rounding when no precision loss is involved.
   __aicore__ inline void asc_float2half_sync(__ubuf__ half* dst, __ubuf__ float* src, uint32_t count)
   // RINT rounding mode
   __aicore__ inline void asc_float2half_rn_sync(__ubuf__ half* dst, __ubuf__ float* src, uint32_t count)

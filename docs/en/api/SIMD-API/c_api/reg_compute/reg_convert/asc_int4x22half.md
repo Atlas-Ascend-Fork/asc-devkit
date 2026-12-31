@@ -1,6 +1,6 @@
 # asc_int4x22half
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.902572+00:00 pushedAt=2026-11-16T02:10:56.359Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:24:30.167Z pushedAt=2026-12-28T11:33:30.888Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This API converts the 4-bit signed integers in `src` that participate in the computation to the `half` type according to `mask`, and outputs the result through a reference parameter or the function return value.
+`int4x2_t` packs two consecutive 4bit signed integers into one 8bit storage unit. This API converts the 4bit signed integers in `src` that participate in calculation to the `half` type according to `mask`, and outputs the result through a reference parameter or function returns.
 
-Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing the two 4-bit signed integers in the same `int4x2_t` storage unit correspond to one mask bit in `mask`. When this mask bit is 1, both 4-bit signed integers participate in the conversion, and the conversion results are written to `dst` as two consecutive `half` elements. When it is 0, the corresponding two `half` elements are set to 0.
+Because the bit width of each 4bit signed integer is less than 1Byte, during actual processing, the two 4bit signed integers in the same `int4x2_t` storage unit jointly correspond to one mask bit in `mask`. When the mask bit is 1, the two 4bit signed integers participate in conversion simultaneously, and the conversion results are written to `dst` as two consecutive `half` type elements; when it is 0, the corresponding two `half` type elements are both set to 0.
 
-Because the bit-width ratio of a single source data element to a destination data element is 1:4, the `int4x2_t` storage units in `src` are divided into four groups by index. The `src_quarter_pos` parameter discretely selects positions at intervals of 4 storage units from `src` for reading, specifically indices 0, 4, 8, ..., indices 1, 5, 9, ..., indices 2, 6, 10, ..., or indices 3, 7, 11, ....
+Because the type bit width ratio of a single source data element to a destination data element is 1:4, the `int4x2_t` storage units in `src` are divided into four groups by index. The `src_quarter_pos` parameter discretely selects positions at intervals of every 4 storage units from `src` to read data, specifically index 0, 4, 8, ..., index 1, 5, 9, ..., index 2, 6, 10, ..., or index 3, 7, 11, ....
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -47,15 +47,15 @@ __simd_callee__ inline void asc_int4x22half(vector_half& dst,
                                             vector_bool mask,
                                             std::integral_constant<asc_position_quarter_mode, <quarter_pos>> src_quarter_pos)
 
-// Return the result through the function return value (placeholder form).
+// Return the result through function returns (placeholder form).
 __simd_callee__ inline vector_half asc_int4x22half(vector_int4x2_t src,
                                                    vector_bool mask,
                                                    std::integral_constant<asc_position_quarter_mode, <quarter_pos>> src_quarter_pos)
 ```
 
-**Placeholder description:**
+**The placeholder description is as follows:**
 
-`<quarter_pos>` supports four values of the `asc_position_quarter_mode` enum class:
+`<quarter_pos>` supports the four values of the `asc_position_quarter_mode` enumeration class:
 
 ```c
 enum class asc_position_quarter_mode {
@@ -66,7 +66,7 @@ enum class asc_position_quarter_mode {
 };
 ```
 
-### Typical Prototype Example
+### Typical Prototype Examples
 
 ```cpp
 // Output the result through a reference parameter.
@@ -76,7 +76,7 @@ __simd_callee__ inline void asc_int4x22half(vector_half& dst,
                                             std::integral_constant<asc_position_quarter_mode,
                                                                    asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> src_quarter_pos)
 
-// Return the result through the function return value.
+// Return the result through function returns.
 __simd_callee__ inline vector_half asc_int4x22half(vector_int4x2_t src,
                                                    vector_bool mask,
                                                    std::integral_constant<asc_position_quarter_mode,
@@ -85,34 +85,34 @@ __simd_callee__ inline vector_half asc_int4x22half(vector_int4x2_t src,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
-| src_quarter_pos | Input | Quarter-position selection tag (compile-time tag dispatch, with the implementation selected through compile-time overloading), used to select the read position of the source operand. The following compile-time tags can be passed: `ASC_DISPERSE_FIRST_QUARTER`, `ASC_DISPERSE_SECOND_QUARTER`, `ASC_DISPERSE_THIRD_QUARTER`, and `ASC_DISPERSE_FOURTH_QUARTER`. |
+| mask | Input | Mask register, used to control whether each element participates in calculation. When the bit in `mask` corresponding to an element is 1, the element participates in calculation; when it is 0, the element does not participate in calculation. |
+| src_quarter_pos | Input | Quarter position selection label (compile-time label dispatch, selecting the corresponding implementation through compile-time overloading), used to select the read position of the source operand. The corresponding compile-time labels can be passed: `ASC_DISPERSE_FIRST_QUARTER`, `ASC_DISPERSE_SECOND_QUARTER`, `ASC_DISPERSE_THIRD_QUARTER`, and `ASC_DISPERSE_FOURTH_QUARTER`. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the function return value returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs the result through a reference parameter has no return value.
+- The function prototype that outputs the result through function returns returns the calculation result, and the return value type is the same as the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The position selection tag parameter can only use the compile-time constants described above.
-- When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- The position selection label parameter can only use the compile-time constants described above.
+- When the `mask` mask bit is 0, the corresponding element in `dst` is set to 0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run through the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -132,16 +132,16 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DATA_BYTES = 260;
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capacity to ensure that tail blocks of non-integral register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint8_t);
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

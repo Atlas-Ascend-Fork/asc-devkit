@@ -1,6 +1,6 @@
 # asc_storealign_pack_v2 (Address Register Offset, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:02:16.501Z pushedAt=2026-11-18T03:12:16.679Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:19:51.421Z pushedAt=2026-12-28T11:33:30.788Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/store/storealign.h"`.
+The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
 **This API is deprecated. Use [asc_storealign_pack_quarter](../reg_compute/store/asc_storealign_pack_quarter.md) to implement this function.**
 
-Compresses and moves the low 8-bit data of the valid 32-bit elements indicated by `mask` in the vector data register to the Unified Buffer (UB). This API passes the offset through the address register `offset`, and the user can choose to update the offset or the destination operand address.
+Moves out the low 8-bit data of the valid 32-bit elements indicated by `mask` in the vector data register to the Unified Buffer (UB) in a compressed manner. This API passes in the offset via the address register `offset`, and you can choose to update the offset or the destination operand address.
 
 ## Prototype
 
@@ -50,10 +50,10 @@ __simd_callee__ inline void asc_storealign_pack_v2(__ubuf__ float* dst_align32b,
 | --- | --- | --- |
 | dst_align32b | Output | Start address of the destination operand, which must be 32-byte aligned. |
 | src | Input | Source operand (vector data register). Supported data types are `int32_t`, `uint32_t`, and `float`. |
-| offset | Input | Address register offset, of type `addr_reg`, pre-constructed by the corresponding address register construction API. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the move. A value of 1 at the corresponding position indicates participation in the move, and 0 indicates no participation. |
+| offset | Input | Address register offset, of type `addr_reg`, pre-constructed by the matching address register construction API. |
+| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the move-out. A value of 1 at the corresponding position indicates participation in the move-out, and 0 indicates no participation. |
 
-For details about the vector data register, mask register, and address register, see [reg Data Type Definition](../defs/type/data_type_definition.md).
+For details about the vector data register, mask register, and address register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -66,8 +66,8 @@ PIPE_V
 ## Constraints
 
 - The start address of `dst_align32b` must be 32-byte aligned.
-- `offset` must be pre-constructed through [asc_update_addr_reg](../reg_compute/reg_addr_reg/asc_update_addr_reg.md).
-- `mask` must be assigned a value through the mask setting API before being passed in.
+- `offset` must be pre-constructed via [asc_update_addr_reg](../reg_compute/reg_addr_reg/asc_update_addr_reg.md).
+- `mask` must be assigned a value via the mask setting API before being passed in.
 
 ## Examples
 

@@ -8,7 +8,7 @@ Creates and releases an OpTilingRegistry object.
 
 ## Prototype<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 OpTilingRegistry()
 ~OpTilingRegistry()
 ```
@@ -27,8 +27,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 context_ascendc::OpTilingRegistry tmpIns;
 // ... ...
 ```
-

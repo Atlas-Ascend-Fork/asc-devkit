@@ -8,7 +8,7 @@ Constructs an OpParamDef for operator parameters. OpParamDef describes the infor
 
 ## Prototype<a name="zh-cn_topic_0000001600307125_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 explicit OpParamDef(const char *name);
 OpParamDef(const OpParamDef &def);
 ```
@@ -48,4 +48,3 @@ None
 ## Constraints<a name="zh-cn_topic_0000001600307125_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

@@ -36,7 +36,7 @@ The approach to avoiding register overflow is as follows: first, use the `--cce-
 
   In the preceding implementation, because `__launch_bounds__` is not configured, the maximum thread count takes the default value of 1024. Accordingly, the compiler allocates only 32 registers to each thread, while the registers required by the `sincosf` computation exceed this limit, and the excess overflows to the stack space. Use the `--cce-res-usage` compilation option to check the register usage:
 
-  ```
+  ```text
   [BISHENG] Function properties for _Z18sincos_thread_1024PfS_S_m_simt_entry: Stack size: 32 bytes, Used register number: 32
   ```
 
@@ -68,7 +68,7 @@ The approach to avoiding register overflow is as follows: first, use the `--cce-
 
   After configuring `__launch_bounds__(512)`, the compiler allocates 64 registers per thread. The registers required by the `sincosf` computation are within the limit, so no overflow occurs. The compilation information is as follows:
 
-  ```
+  ```text
   [BISHENG] Function properties for _Z17sincos_thread_512PfS_S_m_simt_entry: Stack size: 0 bytes, Used register number: 48
   ```
 
@@ -82,8 +82,8 @@ The approach to avoiding register overflow is as follows: first, use the `--cce-
 
   **Optimization effect analysis**:
 
-  - **End-to-end duration**: reduced from 102.47 us to 96.22 us, a decrease of about 6.1%.
-  - **DCache Read GM**: remains unchanged at 256 times, indicating that the optimization does not introduce additional Global Memory read overhead.
-  - **DCache Read/Write Vector**: Read Vector decreases from 640 to 512, and Write Vector decreases from 768 to 256. The stack space is physically located in Global Memory, so when register overflow occurs, accesses to the stack are reflected in the Data Cache read/write counts. After eliminating the overflow, these two access counts are significantly reduced.
+- **End-to-end duration**: reduced from 102.47 us to 96.22 us, a decrease of about 6.1%.
+- **DCache Read GM**: remains unchanged at 256 times, indicating that the optimization does not introduce additional Global Memory read overhead.
+- **DCache Read/Write Vector**: Read Vector decreases from 640 to 512, and Write Vector decreases from 768 to 256. The stack space is physically located in Global Memory, so when register overflow occurs, accesses to the stack are reflected in the Data Cache read/write counts. After eliminating the overflow, these two access counts are significantly reduced.
 
 [Summary] For compute-intensive operators, first use the `--cce-res-usage` compilation option to check register usage, then select a maximum thread count that satisfies the per-thread register requirement based on the relationship between registers and the maximum thread count, and configure it to the compiler through `__launch_bounds__` to relax the register quota and avoid register overflow to Global Memory. Finally, compare the `Stack size`, `Task Duration`, and DCache access counts before and after optimization to verify the optimization effect.

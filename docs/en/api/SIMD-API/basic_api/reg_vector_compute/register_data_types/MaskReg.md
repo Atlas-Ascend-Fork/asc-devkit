@@ -1,6 +1,6 @@
 # MaskReg<a name="ZH-CN_TOPIC_0000001955873477"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:41:53.135Z pushedAt=2026-11-18T01:25:30.951Z nl=2 -->
+<!-- md-trans-meta sourceCommit=c456d42736a5aeb17fbb4c42157cea8f41cfd3fd translatedAt=2026-12-28T14:17:18.004Z pushedAt=2026-12-29T08:12:46.027Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/MaskReg_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -83,8 +71,7 @@ The MaskReg register indicates which elements participate in the calculation pro
 | :-- | :------------ | :------------ |
 | T | Input | Template parameter. Supported data types are b8, b16, b32, and b64. |
 | regTrait | Input | The default value of this parameter is RegTraitNumOne. |
-| scalarValue | Input/Output | Specific number of elements to be operated on in the vector calculation, used to generate the corresponding MaskReg. The valid element range is from 0 to VL_T (a vector register with a bit width of VL can hold VL_T elements of data type T).<br>After this function is executed, scalarValue is decremented by VL_T.<br>`scalarValue = (scalarValue < VL_T) ? 0 : (scalarValue - VL_T)` |
-
+| scalarValue | Input/Output | Specific number of elements to be operated on in the vector computation, used to generate the corresponding MaskReg. The valid element range is from 0 to VL_T (a vector register with a bit width of VL can hold VL_T elements of data type T).<br>After this function is executed, scalarValue is decremented by VL_T.<br>`scalarValue = (scalarValue < VL_T) ? 0 : (scalarValue - VL_T)` |
 
 ## Return Value<a name="section1575141714439"></a>
 
@@ -93,6 +80,7 @@ MaskReg
 ## Constraints<a name="section177921451558"></a>
 
 - The maximum number of **MaskReg** registers is 8. Register data exceeding this limit is written to the reserved 8 KB UB memory, which may cause performance degradation. The compiler automatically reuses registers whose lifecycle has ended and the reserved memory. If both registers and reserved memory have available space, registers are reused first.
+- During Reg vector computation, if `mask` is not set properly and causes access to invalid memory locations, undefined behavior occurs.
 
 ## Key Features
 
@@ -124,19 +112,19 @@ Figure [fp4x2_e2m1_t-to-bfloat16_t type conversion process](#fig6) and Figure [b
 
 ### Mask Setting Method
 
-In Mask setting, Reg vector calculation supports multiple flexible configuration methods. You can select strategies such as the fixed Mask mode, moving from the Unified Buffer (UB), or moving from RegTensor based on the actual calculation scenario to meet the requirements of different calculation scenarios. The specific setting methods are shown in the following table:
+In Mask setting, Reg vector computation supports multiple flexible configuration methods. You can select strategies such as the fixed Mask mode, moving from the Unified Buffer (UB), or moving from RegTensor based on the actual calculation scenario to meet the requirements of different calculation scenarios. The specific setting methods are shown in the following table:
 
 **Table 3** Mask setting methods
 
 | Number | Setting Method | Involved APIs | Description |
 | :-- | :------------ | :------------ | :------------ |
 | 1 | Set by calling an API | CreateMask | Call the CreateMask API to set the mask with a fixed pattern. Each loop calculation uses this mask. See [Method 1](#method1). |
-| 2 | Set by calling an API | UpdateMask | Call UpdateMask to set the mask. See Method 2.<br>&bull; Call UpdateMask outside the loop to set a fixed mask. The mask indicates that the first count elements participate in the calculation in one iteration, and each loop calculation uses this mask.<br>&bull; Call UpdateMask inside the loop to set the mask, indicating that the first count elements participate in the calculation. The mask is automatically updated in each iteration. See [Method 2](#method2). |
-| 3 | Move from UB | LoadAlign | Move the mask from UB to MaskReg. See [Method 3](#method3). |
-| 4 | Move from RegTensor | MaskGenWithRegTensor | Move the mask from RegTensor to MaskReg. See [Method 4](#method4). |
-| 5 | Read from the mask register | MoveMask | Read the mask value from the mask register {MASK1,MASK0} set by SetVectorMask. See [Method 5](#method5). |
+| 2 | Call the API to set | UpdateMask | Call UpdateMask to set the mask. See [Method 2](#method2).<br>&bull; Call UpdateMask outside the loop to set a fixed mask. The mask indicates that the first count elements participate in the computation in one loop computation, and each loop computation uses this mask.<br>&bull; Call UpdateMask inside the loop to set the mask, which indicates that the first count elements participate in the computation. The mask is automatically updated in each loop iteration. |
+| 3 | Transfer from UB | [LoadAlign](../reg_data_load/LoadAlign_MaskReg.md) | Transfer the mask from UB to MaskReg. See [Method 3](#method3). |
+| 4 | Transfer from RegTensor | [MaskGenWithRegTensor](../reg_data_load/MaskGenWithRegTensor_MaskReg.md) | Transfer the mask from RegTensor to MaskReg. See [Method 4](#method4). |
+| 5 | Read from the mask register | [MoveMask](../MaskReg_compute/MoveMask.md) | Read the mask value from the configured mask register {MASK1, MASK0} set by SetVectorMask. See [Method 5](#method5). |
 
-In Reg vector calculation, the mask configuration method is determined by the MaskReg register, and only in-API mask setting is supported. The mask value can be passed directly as an input parameter to the vector calculation API through a MaskReg type parameter.
+In Reg vector computation, the mask configuration method is determined by the MaskReg register, and only in-API mask setting is supported. The mask value can be passed directly as an input parameter to the vector computation API through a MaskReg type parameter.
 
 - CreateMask: Sets a mask with a specific pattern to the MaskReg register. For the patterns, see [CreateMask parameter description](#create-mask-params).
 
@@ -197,7 +185,7 @@ __simd_callee__ inline void Add(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& mask
     }
     ```
 
-  >[!NOTE]Note
+  >[!NOTE] Note
   >
   >When the data type is int16_t (the operand is 16-bit), the number of elements that can be processed within each iteration is Mask∈[1, 128]. When count>128, it is still executed as one repeat (128 elements), and Mask control exceeding 128 elements is not supported.
 
@@ -289,7 +277,7 @@ __simd_callee__ inline void Add(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& mask
 
 ### Mask Mechanism Comparison Between NPU Architecture Version 2201 and NPU Architecture Version 3510
 
-This section compares the Mask mechanism in the per-bit calculation of [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) in Normal mode with the Mask mechanism in the Reg vector calculation of [NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md).
+This section compares the Mask mechanism in the per-bit calculation of [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) in Normal mode with the Mask mechanism in the Reg vector computation of [NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md).
 
 <!-- npu="910b" id13 -->
 - For Atlas A2 products
@@ -315,12 +303,12 @@ This section compares the Mask mechanism in the per-bit calculation of [NPU arch
   - When the operand type is b8, each element corresponds to 1 bit of MaskReg; when the operand type is b16, each element corresponds to 2 bits of MaskReg, and only the lowest bit of the 2 bits is valid; when the operand type is b32, each element corresponds to 4 bits of MaskReg, and only the lowest bit of the 4 bits is valid.
 <!-- end id15 -->
 
-**Figure 8** Mask mechanism comparison between Memory vector calculation of NPU architecture version 2201 and Reg vector calculation of NPU architecture version 3510<a id="fig8"></a>
+**Figure 8** Mask mechanism comparison between Memory vector computation of NPU architecture version 2201 and Reg vector computation of NPU architecture version 3510<a id="fig8"></a>
 
-![](../../../../figures/memory_vs_reg_mask_comparison.png "Mask mechanism comparison between Memory vector calculation of NPU architecture version 2201 and Reg vector calculation of NPU architecture version 3510")
+![](../../../../figures/memory_vs_reg_mask_comparison.png "Mask mechanism comparison between Memory vector computation of NPU architecture version 2201 and Reg vector computation of NPU architecture version 3510")
 <!-- end id12 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 AscendC::Reg::RegTensor<uint32_t> srcReg;

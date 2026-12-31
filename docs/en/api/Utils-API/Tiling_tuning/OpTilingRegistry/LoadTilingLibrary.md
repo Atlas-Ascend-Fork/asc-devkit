@@ -1,18 +1,18 @@
 # LoadTilingLibrary<a name="ZH-CN_TOPIC_0000002333459065"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-13T09:50:14.311Z pushedAt=2026-11-16T07:07:41.644Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:22:15.642Z pushedAt=2026-12-29T08:12:46.289Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section36583473819"></a>
 
 Loads the corresponding Tiling dynamic library based on the input path. After you complete the operator implementation using the engineering-based operator development approach, you can obtain the corresponding Tiling dynamic library file through **operator package compilation** or **operator dynamic library compilation**.
 
--   Operator package compilation: The dynamic library corresponding to the Tiling implementation is liboptiling.so in the operator package deployment directory. For the specific path, see [Operator Package Deployment](../../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#operator-package-deployment).
+- Operator package compilation: The dynamic library corresponding to the Tiling implementation is liboptiling.so in the operator package deployment directory. For the specific path, see [Operator Package Deployment](../../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#operator-package-deployment).
 
--   Dynamic library compilation: The Tiling implementation is integrated into the operator dynamic library libcust\_opapi.so. For the specific path, see [Operator Dynamic Library and Static Library Compilation](../../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md).
+- Dynamic library compilation: The Tiling implementation is integrated into the operator dynamic library libcust\_opapi.so. For the specific path, see [Operator Dynamic Library and Static Library Compilation](../../../../guide/programming_guide/advanced_programming/aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md).
 
 ## Prototype<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 bool LoadTilingLibrary(const char *tilingSoPath) const
 ```
 
@@ -41,7 +41,7 @@ bool LoadTilingLibrary(const char *tilingSoPath) const
 
 true: The Tiling dynamic library is loaded successfully; false: The Tiling dynamic library fails to load. For details about the error, see the log information.
 
-For log configuration and viewing, refer to the log-related environment variables in [*Environment Variable Reference*](https://gitcode.com/cann/docs/blob/master/docs/en/env-vars/README.md).
+For log configuration and viewing, see the log-related environment variables in [Environment Variable Reference](https://gitcode.com/cann/docs/blob/9.3.0/docs/en/env-vars/README.md).
 
 ## Constraints<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section19165124931511"></a>
 
@@ -49,7 +49,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 context_ascendc::OpTilingRegistry tmpIns;
 bool flag = tmpIns.LoadTilingLibrary("/your/path/to/so_path/liboptiling.so");
 if (flag == false) {

@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-10-27T04:19:11.895Z pushedAt=2026-10-27T09:21:55.801Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:37:12.702Z pushedAt=2026-12-28T11:35:01.043Z nl=2 -->
 
 ## API Categories
 
@@ -30,7 +30,7 @@ After installing the CANN software package and configuring the Ascend C compilat
 | --- | --- |
 | `simt_api/asc_simt.h` | Aggregate header file of basic SIMT APIs, suitable for common SIMT programming scenarios. |
 | `simt_api/common_functions.h` | Header file of common SIMT capabilities, providing basic definitions such as SIMT VF invocation. |
-| `simt_api/device_functions.h` | Device function header file, covering APIs such as address space predicates, address space conversion, memory access functions, and Lane-ID functions, and including the synchronization, atomic, and Warp function header files. |
+| `simt_api/device_functions.h` | Device function header file, covering APIs such as address space predicates, address space conversions, memory access functions, and Lane ID functions, and including synchronization, atomic, and Warp function header files. |
 | `simt_api/device_sync_functions.h` | Header file of synchronization and memory fence APIs. |
 | `simt_api/device_atomic_functions.h` | Header file of atomic operation APIs. |
 | `simt_api/device_warp_functions.h` | Header file of Warp-level voting, data exchange, and reduction APIs. |
@@ -50,7 +50,7 @@ When using SIMT APIs, include the corresponding header file based on the APIs ac
 | [Synchronization and Memory Fence](sync_and_memory_fence/sync_and_memory_fence.md) | `#include "simt_api/device_sync_functions.h"` |
 | [Atomic Operations](atomic_operations/atomic_operations.md) | `#include "simt_api/device_atomic_functions.h"` |
 | [Warp Functions](Warp_functions/Warp_functions.md) | `#include "simt_api/device_warp_functions.h"` |
-| [Mathematical Functions](math_functions/math_functions.md) | Standard library APIs of mathematical functions: `#include "simt_api/math_functions.h" `<br><br>Intrinsic APIs of mathematical functions: `#include "simt_api/device_functions.h"` |
+| [Math Functions](math_functions/math_functions.md) | Standard library API for mathematical functions: `#include "simt_api/math_functions.h"`<br><br>Intrinsic API for mathematical functions: `#include "simt_api/device_functions.h"` |
 | [Address Space Predicate Functions](address_space_predicate_functions/address_space_predicate_functions.md)<br><br>[Address Space Conversion Functions](address_space_conversion_functions/address_space_conversion_functions.md)<br><br>[Memory Access Functions](memory_access_functions/memory_access_functions.md) | `#include "simt_api/device_functions.h"` |
 | [Cooperative Groups](cooperative_groups/cooperative_groups.md) | `#include "simt_api/cooperative_groups.h"` |
 
@@ -62,7 +62,7 @@ When using APIs related to data types such as `half`, `half2`, `bfloat16_t`, `bf
 
 **Table 4**  Header files required for using APIs with different data types
 
-| data type | header file |
+| Data Type | Header File |
 | --- | --- |
 | Types other than `half`, `half2`, `bfloat16_t`, `bfloat16x2_t`, `hifloat8x2_t`, `float8_e4m3x2_t`, and `float8_e5m2x2_t` | `#include "simt_api/asc_simt.h"` |
 | `half`,`half2` | `#include "simt_api/asc_fp16.h"` |

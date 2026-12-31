@@ -1,6 +1,6 @@
 # asc_copy_gm2l0a
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:25:31.179Z pushedAt=2026-11-18T08:15:34.242Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:00:00.070Z pushedAt=2026-12-28T11:33:30.542Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
 Moves data from GM to the L0A Buffer.
 
-For the data layout before the move, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and move granularity requirements, see [Cube Compute Input Move Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this API.
+For the data layout before the move, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and move granularity requirements, see [Cube Compute Input Move Constraints](cube_compute_input_move_constraint.md), and use them together with the parameters and constraints of this API.
 
 ## Prototype
 
@@ -53,14 +53,14 @@ For the data layout before the move, see [Key Fractal Format Details](../../cube
 
 **Table 1** Parameter description
 
-| Parameter | Input/Output | Description                                                        |
+| Parameter | Input/Output | Description |
 |-----| ------------ |-----------------------------------------------------------|
-| dst | Output | Start address of the destination operand.                                                |
-| src | Input | Start address of the source operand.                                                 |
-| base_idx | Input | Fractal cube ID, indicating the position of the fractal from which the move starts in the source operand (0 indicates the first fractal cube in the source operand). Value range: [0, 65535]. |
-| repeat | Input | Number of iterations. Each iteration can process 512B of data. Value range: [1, 255].                        |
-| src_stride | Input | Interval between the start addresses of the previous fractal and the next fractal of the source operand in adjacent iterations. Unit: 512B. Value range: [0, 65535].    |
-| dst_gap | Input | Interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand in adjacent iterations. Unit: 512B. Value range: [0, 65535].   |
+| dst | Output | Start address of the destination operand. |
+| src | Input | Start address of the source operand. |
+| base_idx | Input | Fractal cube ID, indicating the fractal position from which the move starts in the source operand (0 indicates the first fractal cube in the source operand). Value range: [0, 65535]. |
+| repeat | Input | Number of iterations. Each iteration processes 512B of data. Value range: [1, 255]. |
+| src_stride | Input | Interval between the start addresses of the previous and next fractals of the source operand in adjacent iterations, in 512B. Value range: [0, 65535]. |
+| dst_gap | Input | Interval between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration in the destination operand, in 512B. Value range: [0, 65535]. |
 
 ## Return Value
 

@@ -31,7 +31,7 @@ Obtains the context (message area) address of the communicator specified by **in
 
 ## Prototype
 
-```
+```cpp
 template <uint32_t index>
 __aicore__ inline __gm__ uint8_t* __gm__ GetHcclContext(void)
 ```
@@ -54,6 +54,6 @@ Currently, a maximum of two communicators are supported.
 
 ## Examples
 
-```
+```cpp
 GM_ADDR contextGM = AscendC::GetHcclContext<0>();
 ```

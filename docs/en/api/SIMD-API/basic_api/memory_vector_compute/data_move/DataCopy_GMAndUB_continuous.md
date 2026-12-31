@@ -1,6 +1,6 @@
 # DataCopy (Contiguous Data Movement Between GM and UB)<a name="ZH-CN_TOPIC_0000002382908021"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T07:57:08.814Z pushedAt=2026-11-18T01:25:07.103Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T05:19:09.256Z pushedAt=2026-12-28T11:34:27.360Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id27 -->
 - Atlas training products: supported
 <!-- end id27 -->
-<!-- npu="x90" id28 -->
-- Kirin X90 processor family products: Supported
-<!-- end id28 -->
-<!-- npu="9030" id29 -->
-- Kirin 9030 processor family products: Supported
-<!-- end id29 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_continuous_res.md#id1 -->
 
 ## Description<a name="section474617392321"></a>
@@ -42,12 +36,18 @@ Supports continuous data copy between Global Memory and Unified Buffer (UB). The
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id1 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id1 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id1 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id1 -->
+
+<!-- npu="950" id34 -->
+For Ascend 950PR&950DT products, continuous data movement between GM and UB supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When host memory is accessed through PCIe, the L2 cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) is ignored.
+
+When writing to host memory accessed through PCIe via the UB -> GM path, only normal write is supported and atomic write is not supported. Therefore, this API cannot be used together with the data movement atomic operation APIs (such as [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md), and [SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)).
+<!-- end id34 -->
 
 ## Prototype<a name="section1954364615315"></a>
 
@@ -118,14 +118,6 @@ The source operand and destination operand support the same data types. The Glob
 - Atlas training products: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
 <!-- end id8 -->
 
-<!-- npu="x90" id9 -->
-- Kirin X90 processor family products: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id9 -->
-
-<!-- npu="9030" id10 -->
-- Kirin 9030 processor family products: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-<!-- end id10 -->
-
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_continuous_res.md#id2 -->
 
 ## Return Value<a name="section44801012174220"></a>
@@ -142,8 +134,8 @@ None
 
 <!-- npu="910b,A3" id11 -->
 - For the following product models:
-    - Atlas A2 products
-    - Atlas A3 products
+  - Atlas A2 products
+  - Atlas A3 products
 
     In the cross-card communication operator development scenario, the DataCopy class APIs support cross-card data copy only over the HCCS physical link, and do not support other paths. During development, pay attention to the physical path involved in inter-card communication. You can run the `npu-smi info -t topo` command to query the HCCS physical link.
 <!-- end id11 -->

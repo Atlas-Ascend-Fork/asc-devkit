@@ -1,6 +1,6 @@
 # ShiftRight<a name="ZH-CN_TOPIC_0000001475200925"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:43:21.169Z pushedAt=2026-11-18T01:25:07.157Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:01:30.655Z pushedAt=2026-12-29T08:12:46.007Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -50,19 +50,19 @@ $dst_i = src_i \gg scalarValue$
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn = false)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn = false)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn = false)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const T& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn = false)
+      ```
 
 When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.md) type, the data type TensorTrait is inconsistent with the data type of scalarValue (corresponding to the LiteType type in TensorTrait). Therefore, a new template type U is introduced to represent the data type of scalarValue, and std::enable\_if is used to check whether the LiteType extracted from T is exactly the same as U. If they are the same, the API passes compilation; otherwise, compilation fails. The API prototype is defined as follows:
 
@@ -74,25 +74,25 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
-        __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn)
-        ```
+      ```cpp
+      template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+      __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
-        __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn)
-        ```
+      ```cpp
+      template <typename T, typename U, bool isSetMask = true, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+      __aicore__ inline void ShiftRight(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& scalarValue, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams, bool roundEn)
+      ```
 
 ## Parameters<a name="section1436019411811"></a>
 
 ### Template Parameters and API Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |---|---|
@@ -111,7 +111,7 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
 | mask[]/mask | Input | mask controls the elements involved in the calculation in each iteration. For details, see [Mask](../SIMD_compute/mask.md). |
 | repeatTime | Input | Number of repeated iterations. The vector compute unit reads 256 consecutive bytes of data for calculation each time. To process all input data, multiple iterations (repeat) are required to read and compute all data. repeatTime indicates the number of iterations.<br>For details about this parameter, see [High-Dimensional Split](../SIMD_compute/high_dim_split.md). |
 | repeatParams | Input | Parameter that controls the address stride of the operand. Type: [UnaryRepeatParams](../../aux_data_structures/UnaryRepeatParams.md), which contains parameters such as the address stride of the same DataBlock between adjacent iterations of the operand and the address stride of different DataBlocks within the same iteration of the operand.<br>For details about the address stride between adjacent iterations, see [repeatStride](../SIMD_compute/high_dim_split.md). For details about the address stride of DataBlocks within the same iteration, see [dataBlockStride](../SIMD_compute/high_dim_split.md). |
-| roundEn | Input | Switch for enabling the rounding function. Supported data type: bool. true enables it, and false disables it. It takes effect only when src is of the int16\_t/int32\_t type.<br>Example: Enable the rounding function. The src data type is int16\_t. Shift src arithmetically right by 5 bits. If the fifth bit of the src\_ele binary number is 1, the dst\_ele value is the result of arithmetically shifting src\_ele right by 5 and then adding 1. <br>src\_ele = 17 = 0b00000000000**1**0001, the fifth bit is 1<br>dst\_ele = arithmetic\_right\_shift(src\_ele, 5) + 1 = 0b00000000000**00000** + 1 = 0b00000000000**00001**<br><!-- npu="310b" id11 -->For Atlas 200I/500 A2 inference products, enabling the rounding function is not supported. Only false can be passed.<!-- end id11 --><br><!-- npu="950" id12 -->For Ascend 950PR&950DT products, enabling the rounding function is not supported. Only false can be passed.<!-- end id12 --> |
+| roundEn | Input | Rounding function switch. Supported data type: bool. true enables the function, and false disables it. It takes effect only when src is of the int16\_t/int32\_t type.<br>Example: Enable the rounding function. The src data type is int16\_t. Shift src right by 5 bits arithmetically. If bit 5 of the src\_ele binary number is 1, the dst\_ele value is the result of shifting src\_ele right by 5 bits arithmetically and then adding 1. <br>src\_ele = 17 = 0b00000000000**1**0001, bit 5 is 1<br>dst\_ele = arithmetic\_right\_shift(src\_ele, 5) + 1 = 0b00000000000**00000** + 1 = 0b00000000000**00001**<br><!-- npu="310b" id11 -->For Atlas 200I/500 A2 inference products, enabling the rounding function is not supported, and only false can be passed in.<!-- end id11 --><br><!-- npu="950" id12 -->For Ascend 950PR&950DT products, enabling the rounding function is not supported, and only false can be passed in.<!-- end id12 --> |
 
 ### Value Description of scalarValue
 
@@ -142,6 +142,7 @@ When dst and src use the [TensorTrait](../../aux_data_structures/TensorTrait/Ten
 <!-- npu="310b" id20 -->
 - For Atlas 200I/500 A2 inference product, the data types supported by T and U are: int16_t, uint16_t, int32_t, uint32_t.
 <!-- end id20 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight_res.md#id2 -->
 
 ## Return Value<a name="section194321251175110"></a>
@@ -172,7 +173,7 @@ None
 <!-- end id26 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Tensor high-dimensional split calculation example - mask continuous mode
 

@@ -51,10 +51,10 @@ inline float sinhf(float x)
 
 Returns hyperbolic sine of the input data.
 
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is -inf.
--   When x is nan, the return value is nan.
--   When x is 0, the return value is 0.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is -inf.
+- When x is nan, the return value is nan.
+- When x is 0, the return value is 0.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ The input data supported by this API is within the range of \[-89.4, 89.4\].
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.2526123, 0.8223166, 1.601919, 2.790414
 ```

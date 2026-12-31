@@ -1,6 +1,6 @@
 # asc_copy_ub2gm_align (NPU Architecture Version 3510)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.091491+00:00 pushedAt=2026-11-16T02:10:59.499Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:42:00.778Z pushedAt=2026-12-29T08:12:46.205Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,65 +30,65 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-Copies data from the Unified Buffer (UB) to Global Memory (GM) and supports data lengths that are not integer multiples of 32 bytes. During the copy, the data is padded to an integer multiple of 32 bytes. When writing to GM, the padding data is discarded and only valid data of the specified length is written. This API supports copying 8-bit/16-bit/32-bit data types. The copied data length must still meet the byte alignment requirement of the corresponding data type. For the alignment requirements of the source and destination start addresses, see [Parameters](#parameters).
+Moves data from the Unified Buffer (UB) to Global Memory (GM), supporting data whose movement length is not an integer multiple of 32 bytes. During movement, the data is padded to an integer multiple of 32 bytes. When writing to GM, the padded data is discarded, and only the valid data of the specified length is written. This API supports 8-bit/16-bit/32-bit data type movement. The movement data length must still satisfy the byte alignment requirement of the corresponding data type. For the alignment requirements of the source and destination starting addresses, see [Parameters](#parameters).
 
-This API supports the following two data movement methods, neither of which supports setting a padding value:
+This API supports the following two data movement modes. Neither mode supports setting a fill value:
 
 - Contiguous data movement
 
-    If the copied data length is not 32-byte aligned, the hardware automatically pads dummy data when reading UB data to make the copied data 32-byte aligned. The padded dummy data is discarded when writing to GM.
+    If the movement data length is not 32-byte aligned, the hardware automatically pads dummy data when reading UB data, padding the movement data to 32-byte alignment. When writing to GM, the padded dummy data is discarded.
 
-- High-dimensional slicing data movement
+- High-dimensional split data movement
 
-    If the copied data length is not 32-byte aligned, the hardware pads dummy data when reading UB data to make the copied data 32-byte aligned. The padded dummy data is discarded when writing to GM. You can select Normal mode or Compact mode by configuring the parameter `src_stride`:
+    If the movement data length is not 32-byte aligned, the hardware pads dummy data when reading UB data, padding the movement data to 32-byte alignment. When writing to GM, the padded dummy data is discarded. The Normal mode or Compact mode can be selected through the `src_stride` parameter:
 
-    - Compact mode: Set `src_stride` to `burst_len`. Multiple data blocks are tightly arranged in UB and are treated as a whole for 32-byte padding. If the total length of all data blocks is not 32-byte aligned, dummy data is padded only at the end of the entire copy to achieve 32-byte alignment, and the padded dummy data is discarded when writing to GM.
-    - Normal mode: Set `src_stride` to a value that is not equal to `burst_len` and satisfies 32-byte alignment. Each data block is individually processed for 32-byte alignment.
-        - If `burst_len` is 32-byte aligned, no dummy data is read, and all data read from UB is written to GM.
-        - If `burst_len` is not 32-byte aligned, dummy data is padded to achieve 32-byte alignment when reading UB data, and the padded dummy data is discarded when writing to GM.
+  - Compact mode: Set `src_stride` to `burst_len`. Multiple data blocks are tightly arranged in UB and are treated as a whole in 32-byte padding processing. If the total length of all data blocks is not 32-byte aligned, dummy data is padded only at the end of the whole to 32-byte alignment. When writing to GM, the padded dummy data is discarded.
+  - Normal mode: Set `src_stride` to a value that is not equal to `burst_len` and satisfies 32-byte alignment. Each data block is processed for 32-byte alignment separately.
+    - If `burst_len` is 32-byte aligned, no dummy data is read, and all data read from UB is written to GM.
+    - If `burst_len` is not 32-byte aligned, dummy data is padded to 32-byte alignment when reading UB data. When writing to GM, the padded dummy data is discarded.
 
-    For example, when copying 3 data blocks of 48 bytes each:
-    - In Compact mode, set `src_stride` to 48. The start offsets of the data blocks in UB are 0, 48, and 96, and 16 bytes of dummy data are supplemented only at the end of the 144 bytes of valid data.
-    - In Normal mode, set `src_stride` to 64. The start offsets of the data blocks in UB are 0, 64, and 128, and 16 bytes of dummy data are supplemented for each data block.
+    For example, when moving three data blocks of 48 bytes each:
+  - In Compact mode, set `src_stride` to 48. The starting offsets of the data blocks in UB are 0, 48, and 96 in order. Only 16 bytes of dummy data are padded at the end of the 144 bytes of valid data.
+  - In Normal mode, set `src_stride` to 64. The starting offsets of the data blocks in UB are 0, 64, and 128 in order. Each data block is padded with 16 bytes of dummy data separately.
 
-    **Figure 1** Compact mode 32-byte aligned read diagram
+    **Figure 1**  Compact mode 32-byte alignment read diagram
     ![](../../../../figures/asc_copy_ub2gm_align_compact_padding.png "Compact mode 32-byte padding diagram")
 
-    **Figure 2** Normal mode 32-byte aligned read diagram
-    ![](../../../../figures/asc_copy_ub2gm_align_normal_padding.png "Compact mode 32-byte padding diagram")
+    **Figure 2**  Normal mode 32-byte alignment read diagram
+    ![](../../../../figures/asc_copy_ub2gm_align_normal_padding.png "Normal mode 32-byte padding diagram")
 
-    In both modes, dummy data is not written to GM. When only 1 data block is copied, or when `burst_len` is already 32-byte aligned, the copy results of the two modes are the same.
+    In both modes, dummy data is not written to GM. When only one data block is moved, or when `burst_len` is already 32-byte aligned, the movement result is the same in both modes.
 
-This API takes effect only on AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
 ### Contiguous Data Movement
 
 ```c
-// Placeholder form.
+// Placeholder form
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ <dtype>* dst,
                                             __ubuf__ <dtype>* src,
                                             uint32_t size)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
+The value of `dtype` is: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
-// Example: The source and destination data type is bfloat16_t.
+// Example: The source and destination data types are bfloat16_t.
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ bfloat16_t* dst,
                                             __ubuf__ bfloat16_t* src,
                                             uint32_t size)
 ```
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Sharding Data Movement
 
 ```c
-// Placeholder form.
+// Placeholder form
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ <dtype>* dst,
                                             __ubuf__ <dtype>* src,
                                             uint32_t burst_count,
@@ -98,14 +98,14 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ <dtype>* dst,
                                             uint32_t src_stride)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
+The value of `dtype` is: `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
-// Example: The source and destination data type is bfloat16_t.
+// Example: The source and destination data types are bfloat16_t.
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ bfloat16_t* dst,
                                             __ubuf__ bfloat16_t* src,
                                             uint32_t burst_count,
@@ -119,27 +119,27 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ bfloat16_t* dst,
 
 ### Contiguous Data Movement
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination GM. Must be 1-byte aligned. |
-| src | Input | Start address of the source UB. Must be 32-byte aligned. |
-| size | Input | Size of data to be copied, in bytes. Value range: [1, $2^{21}−1$]. |
+| dst | Output | Starting address of the destination GM. Must be 1-byte aligned. |
+| src | Input | Starting address of the source UB. Must be 32-byte aligned. |
+| size | Input | Size of the movement data, in bytes. Value range: [1, $2^{21}−1$]. |
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Sharding Data Movement
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination GM. Must be 1-byte aligned. |
-| src | Input | Start address of the source UB. Must be 32-byte aligned. |
-| burst_count | Input | Number of consecutive data blocks to be copied. Value range: [1, $2^{21}−1$]. |
-| burst_len | Input | Length of each consecutive data block to be copied, in bytes. Value range: [1, $2^{21}−1$]. |
-| l2_cache_mode | Input | Enum value of the [asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md) type, which configures the data management policy in L2 Cache. |
-| dst_stride | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the head of the preceding data block and the head of the following data block). The unit is bytes. Value range: [0, $2^{40}−1$].<br>When only 1 data block is copied, that is, when `burst_count` is set to 1, this parameter can be set to 0. |
-| src_stride | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the head of the preceding data block and the head of the following data block). The unit is bytes. It is used to select the data copy mode. Value range: [0, $2^{21}−1$].<br>&bull; Equal to `burst_len`: Compact mode. Source data blocks are tightly arranged in UB, and `src_stride` supports byte alignment.<br>&bull; Not equal to `burst_len`: Normal mode. `src_stride` must satisfy the 32-byte alignment requirement.<br>When only 1 data block is copied, that is, when `burst_count` is set to 1, this parameter can be set to 0. |
+| dst | Output | Starting address of the destination GM. Must be 1-byte aligned. |
+| src | Input | Starting address of the source UB. Must be 32-byte aligned. |
+| burst_count | Input | Number of contiguous transfer data blocks to be moved. Value range: [1, $2^{21}−1$]. |
+| burst_len | Input | Length of each contiguous transfer data block to be moved, in bytes. Value range: [1, $2^{21}−1$]. |
+| l2_cache_mode | Input | Enumeration value of the [asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md) type, configuring the management policy of data in L2 Cache. |
+| dst_stride | Input | Distance between adjacent contiguous data blocks of the destination operand (the interval between the head of the preceding data block and the head of the following data block), in bytes. Value range: [0, $2^{40}−1$].<br>When only one data block is moved, that is, when `burst_count` is set to 1, this parameter can be set to 0. |
+| src_stride | Input | Distance between adjacent contiguous data blocks of the source operand (the interval between the head of the preceding data block and the head of the following data block), in bytes, used to select the data movement mode. Value range: [0, $2^{21}−1$].<br>&bull; Equal to `burst_len`: Compact mode, where source data blocks are tightly arranged in UB, and `src_stride` supports byte alignment.<br>&bull; Not equal to `burst_len`: Normal mode, where `src_stride` must satisfy the 32-byte alignment requirement.<br>When only one data block is moved, that is, when `burst_count` is set to 1, this parameter can be set to 0. |
 
 ## Return Value
 
@@ -153,33 +153,39 @@ PIPE_MTE3
 
 ### General Constraints
 
-- Calling this API on a non-AIV returns directly.
+- When this API is called on a non-AIV, it returns directly.
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
-- If there is a data dependency between this instruction and other instructions, you must insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- If this instruction has data dependencies with other instructions, insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that multiple instructions are serialized and to prevent abnormal data.
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When PCIe through is enabled, the L2 Cache mode set by [asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md) is ignored.
+
+- For Ascend 950PR&950DT products, when writing to host memory accessed through PCIe over the UB->GM path, only normal write is supported and atomic write is not supported. Therefore, this API cannot be used together with data movement atomic operation APIs (such as [asc_set_atomic_add](../../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../../atomic/datamove_atomic/asc_set_atomic_max.md), and [asc_set_atomic_min](../../atomic/datamove_atomic/asc_set_atomic_min.md)).
+<!-- end id9 -->
 
 ### Contiguous Data Movement Constraints
 
-- `size` must satisfy dtype byte alignment: when dtype is b16, it must be a multiple of 2; when dtype is b32, it must be a multiple of 4.
+- `size` must satisfy the dtype byte alignment: when dtype is b16, it must be a multiple of 2; when dtype is b32, it must be a multiple of 4.
 
-### High-Dimensional Slicing Data Movement Constraints
+### High-Dimensional Sharding Data Movement Constraints
 
-- `len_burst` must meet the dtype byte alignment requirement: when dtype is b16, it must be a multiple of 2; when dtype is b32, it must be a multiple of 4.
+- `len_burst` must satisfy the dtype byte alignment: when dtype is b16, it must be a multiple of 2; when dtype is b32, it must be a multiple of 4.
 - When `src_stride` is not equal to `burst_len`, `src_stride` must be 32-byte aligned.
-- When `src_stride` is set to 0, **hardware undefined behavior** may occur. To broadcast the same source data block to multiple consecutive locations in GM, use the loop function. For details, see [Key Feature Description](#key-feature-description).
+- When `src_stride` is set to 0, **hardware undefined behavior** may occur. To broadcast the same source data block to multiple contiguous positions in GM, use the loop function. For details, see [Key Feature Description](#key-features).
 
-## Key Feature Description
+## Key Features
 
 ### Broadcast Scenario
 
-When using the high-dimensional slicing data movement API, it is not recommended to implement Broadcast by setting `src_stride` to 0. Broadcast can be implemented through the loop function by setting `burst_count` to 1 and configuring loop copy through [asc_set_ub2gm_loop_size](../asc_set_ub2gm_loop_size.md), [asc_set_ub2gm_loop1_stride](../asc_set_ub2gm_loop1_stride.md), and [asc_set_ub2gm_loop2_stride](../asc_set_ub2gm_loop2_stride.md):
+When using the high-dimensional split movement API, it is not recommended to implement Broadcast by setting `src_stride` to 0. Broadcast can be implemented through the loop function by setting `burst_count` to 1 and configuring loop movement through [asc_set_ub2gm_loop_size](../asc_set_ub2gm_loop_size.md), [asc_set_ub2gm_loop1_stride](../asc_set_ub2gm_loop1_stride.md), and [asc_set_ub2gm_loop2_stride](../asc_set_ub2gm_loop2_stride.md):
 
-- Set `loop1_size` to the number of Broadcast times and `loop2_size` to 1.
-- Set `loop1_src_stride` to 0 so that each inner loop iteration reads the same source data block from the UB.
-- Set `loop1_dst_stride` to the number of bytes in a single data block so that each inner loop writes to the next consecutive location in GM.
-- Set `loop2_src_stride` and `loop2_dst_stride` to 0. The outer loop executes only 1 time, so these two parameters do not produce an address offset.
-- Set `burst_count` of `asc_copy_ub2gm_align` to 1 and set `src_stride` to a non-0 value. After the loop copy completes, call `asc_set_ub2gm_loop_size` to reset the loop count to 1.
+- Set `loop1_size` to the Broadcast count and `loop2_size` to 1.
+- Set `loop1_src_stride` to 0 so that each inner loop reads the same UB source data block.
+- Set `loop1_dst_stride` to the number of bytes of a single data block so that each inner loop writes to the next contiguous position in GM.
+- Set `loop2_src_stride` and `loop2_dst_stride` to 0. The outer loop executes only once, and these two parameters do not produce an address offset.
+- Set `burst_count` of `asc_copy_ub2gm_align` to 1 and set `src_stride` to a non-zero value. After the loop movement ends, call `asc_set_ub2gm_loop_size` to reset the loop count to 1.
 
-The following example repeatedly copies a 256-byte source data block from UB 2048 times, generating 512 KB of consecutive data in GM. Before use, ensure that the UB space pointed to by `src` contains at least 256 bytes of valid data and that the GM space pointed to by `dst` contains at least 512 KB of writable space.
+The following example repeatedly moves a 256-byte source data block in UB 2048 times, generating 512KB of contiguous data in GM. Before use, ensure that the UB space pointed to by `src` contains at least 256 bytes of valid data and that the GM space pointed to by `dst` contains at least 512KB of writable space.
 
 ```cpp
 constexpr uint32_t block_bytes = 256;
@@ -195,10 +201,10 @@ asc_set_ub2gm_loop_size(1, 1);
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run through the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -223,10 +229,10 @@ __global__ __vector__ void asc_copy_ub2gm_align_arch3510_kernel(__gm__ uint8_t* 
     asc_init();
     __ubuf__ uint8_t local[INPUT_BYTES];
     asc_copy_gm2ub_align(local, input, INPUT_BYTES);
-    // PIPE_MTE3 waits for the PIPE_MTE2 load to complete before copying UB data to GM.
+    // PIPE_MTE3 waits for PIPE_MTE2 to finish moving data in, and then moves the UB data out to GM.
     asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
-    // Use 256 bytes to cover a full register of data, allowing the aligned store result to be checked byte by byte.
+    // Select 256 bytes to cover the data volume of one complete register, facilitating byte-by-byte verification of the aligned move-out result.
     asc_copy_ub2gm_align(output, local, INPUT_BYTES);
     asc_sync();
 }

@@ -1,6 +1,6 @@
 # Comment<a name="ZH-CN_TOPIC_0000002078492696"></a>
 
-<!-- md-trans-meta sourceCommit=e2a2709368f65375f9b4d904990c7884199bd22e translatedAt=2026-11-10T10:56:58.804Z pushedAt=2026-11-13T08:46:49.375Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:15:41.942Z pushedAt=2026-12-29T08:12:46.273Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000002091517061_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,11 +8,11 @@ Sets the operator group information and operator prototype comments, including t
 
 Based on the OpDef operator prototype definition, a custom operator project can provide the following automation capabilities: automatically generate the operator prototype header file used in graph mode scenarios, so that you can use the generated operator prototype to perform operations such as graph construction, graph compilation, and graph execution.
 
-The generated comments help you understand the operator prototype, and can be used to automatically generate documentation for the operator prototype. In most cases, built-in CANN operators use these comments extensively. You can use them as needed.
+The generated comments help you understand the operator prototype and can be used to automatically generate the documentation description of the operator prototype. Generally, built-in CANN operators use them more frequently. You can use them as needed.
 
 ## Prototype<a name="zh-cn_topic_0000002091517061_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpDef &Comment(CommentSection section, const char *comment)
 ```
 
@@ -57,35 +57,34 @@ For details, see [Operator project compilation error due to file name too long](
 
 ## Examples<a name="zh-cn_topic_0000002091517061_zh-cn_topic_0000001526111046_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
- AddCustomComment(const char* name) : OpDef(name)
+```cpp
+    AddCustomComment(const char* name) : OpDef(name)
 {
-	this->Comment(CommentSection::CATEGORY, "catg"); // Operator group.
-	this->Comment(CommentSection::BRIEF, "Brief cmt") // BRIEF comment.
-	        .Comment(CommentSection::CONSTRAINTS, "Constraints cmt1") // CONSTRAINTS comment.
-	        .Comment(CommentSection::CONSTRAINTS, "Constraints cmt2");
-	this->Comment(CommentSection::RESTRICTIONS, "Restrictions cmt1") // RESTRICTIONS comment.
-		.Comment(CommentSection::RESTRICTIONS, "Restrictions cmt2")
-		.Comment(CommentSection::THIRDPARTYFWKCOMPAT, "Third-party framework compatibility cmt1") // THIRDPARTYFWKCOMPAT comment.
-		.Comment(CommentSection::THIRDPARTYFWKCOMPAT, "Third-party framework compatibility cmt2")
-		.Comment(CommentSection::SEE, "See cmt1")// SEE comment.
-		.Comment(CommentSection::SEE, "See cmt2");
-	this->Input("x")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT, ge::DT_INT32})
-		.FormatList({ge::FORMAT_ND});
-	this->Input("y")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT, ge::DT_INT32})
-		.FormatList({ge::FORMAT_ND});
+    this->Comment(CommentSection::CATEGORY, "catg"); // operator group
+    this->Comment(CommentSection::BRIEF, "Brief cmt") // BRIEF comment
+        .Comment(CommentSection::CONSTRAINTS, "Constraints cmt1") // CONSTRAINTS comment
+        .Comment(CommentSection::CONSTRAINTS, "Constraints cmt2");
+    this->Comment(CommentSection::RESTRICTIONS, "Restrictions cmt1") // RESTRICTIONS comment
+        .Comment(CommentSection::RESTRICTIONS, "Restrictions cmt2")
+        .Comment(CommentSection::THIRDPARTYFWKCOMPAT, "Third-party framework compatibility cmt1") // THIRDPARTYFWKCOMPAT comment
+        .Comment(CommentSection::THIRDPARTYFWKCOMPAT, "Third-party framework compatibility cmt2")
+        .Comment(CommentSection::SEE, "See cmt1")// SEE comment
+        .Comment(CommentSection::SEE, "See cmt2");
+    this->Input("x")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT, ge::DT_INT32})
+        .FormatList({ge::FORMAT_ND});
+    this->Input("y")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT, ge::DT_INT32})
+        .FormatList({ge::FORMAT_ND});
 
-	this->Output("z")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT, ge::DT_INT32})
-		.FormatList({ge::FORMAT_ND});
-	this->AICore()
-		.SetTiling(optiling::TilingFunc);
-	this->AICore().AddConfig("ascendxxx");
+    this->Output("z")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT, ge::DT_INT32})
+        .FormatList({ge::FORMAT_ND});
+    this->AICore()
+        .SetTiling(optiling::TilingFunc);
+    this->AICore().AddConfig("ascendxxx");
 }
 ```
-

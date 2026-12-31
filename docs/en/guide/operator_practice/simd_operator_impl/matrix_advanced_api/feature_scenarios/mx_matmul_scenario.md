@@ -8,9 +8,9 @@ Floating-point numbers are widely used in scientific computing, image processing
 
 The MX format is a block data format. Multiple data elements can form a block (or a group), and data is organized in units of blocks. Data in the MX format consists of three parts:
 
--   A shared scaling factor X with a bit width of w bits;
--   Private elements P<sub>i</sub> with a bit width of d bits;
--   A block size k, which indicates how many low-bit data elements form a block;
+- A shared scaling factor X with a bit width of w bits;
+- Private elements P<sub>i</sub> with a bit width of d bits;
+- A block size k, which indicates how many low-bit data elements form a block;
 
 All k elements P<sub>i</sub> have the same bit width and data type and share a single scaling factor X. Each block containing k elements can be encoded using (w+k\*d) bits. The data type of the elements and the scaling factor can be selected independently.
 
@@ -36,9 +36,9 @@ MxMatmul (Microscaling Matmul) is cube multiplication with quantization coeffici
 
 The formula of MxMatmul is: C = \(scaleA ⊗ A\) \* \(scaleB ⊗ B\) + Bias, where "⊗" denotes broadcast multiplication. When the left/right cube is multiplied by the left/right quantization coefficient cube, every 32 elements in the K direction share one quantization factor, as shown in [Figure 2](#zh-cn_topic_0000002270097206_fig1942919398330).
 
--   A, scaleA, B, and scaleB are source operands. A is the left cube with the shape \[M, K\]; scaleA is the left quantization coefficient cube with the shape \[M, K/32\]; B is the right cube with the shape \[K, N\]; scaleB is the right quantization coefficient cube with the shape \[K/32, N\].
--   C is the destination operand, which is the cube that stores the cube multiplication result, with the shape \[M, N\].
--   Bias is the cube multiplication bias, with the shape \[1, N\]. The Bias is applied to each row of the result cube of \(scaleA ⊗ A\) \* \(scaleB ⊗ B\).
+- A, scaleA, B, and scaleB are source operands. A is the left cube with the shape \[M, K\]; scaleA is the left quantization coefficient cube with the shape \[M, K/32\]; B is the right cube with the shape \[K, N\]; scaleB is the right quantization coefficient cube with the shape \[K/32, N\].
+- C is the destination operand, which is the cube that stores the cube multiplication result, with the shape \[M, N\].
+- Bias is the cube multiplication bias, with the shape \[1, N\]. The Bias is applied to each row of the result cube of \(scaleA ⊗ A\) \* \(scaleB ⊗ B\).
 
 **Figure 2**  MxMatmul cube multiplication diagram<a name="zh-cn_topic_0000002270097206_fig1942919398330"></a>  
 ![](../../../../figures/mx_matmul.png "MxMatmul cube multiplication diagram")
@@ -74,20 +74,20 @@ Scenarios where cubes A and B need to be quantized before cube computation. In t
 
 The key steps for automatically obtaining tiling parameters on the host side are described as follows:
 
-1.  **Create a tiling object.**
+1. **Create a tiling object.**
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling cubeTiling(ascendcPlatform);
     ```
 
     Pass in the hardware platform information to create a **PlatformAscendC** object, and then create a tiling object. The hardware platform information can be obtained through **GetPlatformInfo**.
 
-2.  **Set the memory logical position, format, data type, and transpose information of A, B, C, and Bias, and set the memory logical position, format, and transpose information of scaleA and scaleB.**
+2. **Set the memory logical position, format, data type, and transpose information of A, B, C, and Bias, and set the memory logical position, format, and transpose information of scaleA and scaleB.**
 
     Call the [SetScaleAType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleAType.md) and [SetScaleBType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetScaleBType.md) APIs to set the memory logical position, format, and transpose information of scaleA and scaleB.
 
-    ```
+    ```cpp
     cubeTiling.SetAType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT8_E5M2, false);
     cubeTiling.SetBType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT8_E5M2, true);
     cubeTiling.SetScaleAType(AscendC::TPosition::GM, CubeFormat::ND, false);
@@ -96,51 +96,51 @@ The key steps for automatically obtaining tiling parameters on the host side are
     cubeTiling.SetBiasType(AscendC::TPosition::GM, CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     ```
 
-3.  **Set the MxMatmul scenario.**
+3. **Set the MxMatmul scenario.**
 
     Call the [SetMadType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetMadType.md) API to set the tiling computation logic to the MxMatmul scenario.
 
-    ```
+    ```cpp
     cubetiling.SetMadType(MatrixMadType::MXMODE);
     ```
 
-4.  **Set the cube shape information.**
+4. **Set the cube shape information.**
 
-    ```
+    ```cpp
     cubeTiling.SetShape(M, N, K);
     cubeTiling.SetOrgShape(M, N, K); // Set the original complete shape M, N, and K.
     ```
 
-5.  **Set the available space size information.**
+5. **Set the available space size information.**
 
     Set the available L1 Buffer/L0C Buffer/Unified Buffer (UB) space size for Matmul computation. **-1** indicates the size of the corresponding buffer on the AI processor.
 
-    ```
+    ```cpp
     cubeTiling.SetBufferSpace(-1, -1, -1);
     ```
 
-6.  **Set other parameters as required, for example, enable bias to participate in the computation.**
+6. **Set other parameters as required, for example, enable bias to participate in the computation.**
 
-    ```
+    ```cpp
     cubeTiling.EnableBias(true);
     ```
 
-7.  **Obtain the tiling parameters.**
+7. **Obtain the tiling parameters.**
 
-    ```
+    ```cpp
     MatmulCustomTilingData tiling;
     if (cubeTiling.GetTiling(tiling.cubeTilingData) == -1){
         return ge::GRAPH_FAILED;
     }
     ```
 
-8.  Perform other operations such as serializing and saving the tiling parameters.
+8. Perform other operations such as serializing and saving the tiling parameters.
 
 The key steps on the kernel side are described as follows:
 
-1.  **Create a Matmul object.**
+1. **Create a Matmul object.**
 
-    ```
+    ```cpp
     // In the MxMatmul scenario, MatmulTypeWithScale defines the parameter type information of A, scaleA, B, and scaleB.
     typedef AscendC::MatmulTypeWithScale<AscendC::TPosition::GM, AscendC::TPosition::GM, CubeFormat::ND, fp8_e5m2_t, isTransposeA> aType;
     typedef AscendC::MatmulTypeWithScale<AscendC::TPosition::GM, AscendC::TPosition::GM, CubeFormat::ND, fp8_e5m2_t, isTransposeB> bType;
@@ -152,7 +152,7 @@ The key steps on the kernel side are described as follows:
 
     When creating the object, you need to pass the parameter type information of A, scaleA, B, scaleB, C, and Bias. The type information of A, scaleA, B, and scaleB is defined through [MatmulTypeWithScale](#zh-cn_topic_0000002270097206_table14759942142014), and the type information of C and Bias is defined through [MatmulType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md), including the memory logical position, data format, data type, and transpose information. In addition, pass [MatmulWithScalePolicy](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md) through the template parameter [MatmulPolicy](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md) to enable the MxMatmul scenario.
 
-    ```
+    ```cpp
     template <TPosition POSITION, TPosition SCALE_POSITION, CubeFormat FORMAT, typename TYPE, bool ISTRANS = false, TPosition SRCPOS = TPosition::GM, CubeFormat SCALE_FORMAT = FORMAT, bool SCALE_ISTRANS = ISTRANS, TPosition SCALE_SRCPOS = SRCPOS>
     struct MatmulTypeWithScale: public MatmulType<POSITION, FORMAT, TYPE, ISTRANS> {
         constexpr static TPosition scalePosition = SCALE_POSITION;
@@ -162,17 +162,17 @@ The key steps on the kernel side are described as follows:
     };
     ```
 
-2.  **Perform initialization.**
+2. **Perform initialization.**
 
-    ```
+    ```cpp
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // Initialize.
     ```
 
-3.  **Set left cube A, right cube B, left quantization coefficient cube scaleA, right quantization coefficient cube scaleB, and Bias.**
+3. **Set left cube A, right cube B, left quantization coefficient cube scaleA, right quantization coefficient cube scaleB, and Bias.**
 
     Set the left quantization coefficient cube scaleA and right quantization coefficient cube scaleB through [SetTensorScaleA](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleA.md) and [SetTensorScaleB](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleB.md).
 
-    ```
+    ```cpp
     mm.SetTensorA(gm_a, isTransposeA);    // Set the left cube A.
     mm.SetTensorB(gm_b, isTransposeB);    // Set the right cube B.
     mm.SetTensorScaleA(gm_scaleA, isTransposeScaleA);    // Set the left quantization coefficient cube scaleA.
@@ -180,24 +180,24 @@ The key steps on the kernel side are described as follows:
     mm.SetBias(gm_bias);    // Set the Bias.
     ```
 
-4.  **Complete the cube multiplication operation.**
-    -   Call [Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) to complete a single iteration computation, and use a **while** loop to complete the computation of all data on a single core. With the **Iterate** method, you can control the number of iterations to compute the required amount of data, which is more flexible.
+4. **Complete the cube multiplication operation.**
+   - Call [Iterate](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) to complete a single iteration computation, and use a **while** loop to complete the computation of all data on a single core. With the **Iterate** method, you can control the number of iterations to compute the required amount of data, which is more flexible.
 
-        ```
-        while (mm.Iterate()) {
-            mm.GetTensorC(gm_c);
-        }
-        ```
+       ```cpp
+       while (mm.Iterate()) {
+           mm.GetTensorC(gm_c);
+       }
+       ```
 
-    -   Call [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) to complete the computation of all data on a single core. The [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) method does not require loop iteration and is simpler to use.
+   - Call [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) to complete the computation of all data on a single core. The [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) method does not require loop iteration and is simpler to use.
 
-        ```
-        mm.IterateAll(gm_c);
-        ```
+       ```cpp
+       mm.IterateAll(gm_c);
+       ```
 
-5.  **End the cube multiplication operation.**
+5. **End the cube multiplication operation.**
 
-    ```
+    ```cpp
     mm.End();
     ```
 
@@ -221,16 +221,16 @@ For more complete operator examples, see the [MxMatmul example](../../../../../.
 
 ## Constraints
 
--   The MxMatmul scenario supports only the [Norm template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) and the [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
+- The MxMatmul scenario supports only the [Norm template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) and the [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
 
--   In the MxMatmul scenario, if the positions of the A and B cubes are both GM, there is no special restriction on singleKIn. In this case, if the K-direction size of scaleA and scaleB (that is, Ceil\(singleKIn, 32\)) is an odd number, you need to pad zeros in the K direction of scaleA and scaleB to make it an even number. For example, when singleKIn is 30, Ceil\(singleKIn, 32\) is 1, and you need to pad zeros in the K direction of scaleA and scaleB to make the K direction value an even number. For other combinations of the logical positions of the A and B cubes, that is, when the positions of the A and B cubes are not both GM, the value obtained by aligning singleKIn upward to 32 elements must be an even multiple of 32.
--   In the MxMatmul scenario, when the input data type is fp4x2\_e2m1\_t/fp4x2\_e1m2\_t, the inner axis must be an even number.
--   In the MxMatmul scenario, set the data format of cube A and cube scaleA to VECTOR to enable [GEMV mode](matrix_vector_multiply.md). In this mode, cube A and cube scaleA support only the GM memory logical position, and neither supports transpose.
--   When cube A and cube B use UB inputs, the inner axis of the cube must be aligned upward to 32 bytes. For example, when the shape of cube A is \(M, K\), align K to 32 bytes; when the shape of cube A is \(K, M\), align M to 32 bytes.
--   When cube scaleA and cube scaleB are UB inputs, the inner axis of the cube must be aligned upward to 32 bytes. For example, when the shape of cube scaleA is \(M, K/32\), align K/32 to 32 bytes; when the shape of cube scaleA is \(K/32, M\), align M to 32 bytes.
--   When cube scaleA and cube scaleB are input in ND format, the advanced API occupies UB temporary space when performing format conversion internally. Developers need to use the [SetLocalWorkspace](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetLocalWorkspace.md) API to configure the temporary space. The formula for calculating the temporary space size (in bytes) is as follows.
+- In the MxMatmul scenario, if the positions of the A and B cubes are both GM, there is no special restriction on singleKIn. In this case, if the K-direction size of scaleA and scaleB (that is, Ceil\(singleKIn, 32\)) is an odd number, you need to pad zeros in the K direction of scaleA and scaleB to make it an even number. For example, when singleKIn is 30, Ceil\(singleKIn, 32\) is 1, and you need to pad zeros in the K direction of scaleA and scaleB to make the K direction value an even number. For other combinations of the logical positions of the A and B cubes, that is, when the positions of the A and B cubes are not both GM, the value obtained by aligning singleKIn upward to 32 elements must be an even multiple of 32.
+- In the MxMatmul scenario, when the input data type is fp4x2\_e2m1\_t/fp4x2\_e1m2\_t, the inner axis must be an even number.
+- In the MxMatmul scenario, set the data format of cube A and cube scaleA to VECTOR to enable [GEMV mode](matrix_vector_multiply.md). In this mode, cube A and cube scaleA support only the GM memory logical position, and neither supports transpose.
+- When cube A and cube B use UB inputs, the inner axis of the cube must be aligned upward to 32 bytes. For example, when the shape of cube A is \(M, K\), align K to 32 bytes; when the shape of cube A is \(K, M\), align M to 32 bytes.
+- When cube scaleA and cube scaleB are UB inputs, the inner axis of the cube must be aligned upward to 32 bytes. For example, when the shape of cube scaleA is \(M, K/32\), align K/32 to 32 bytes; when the shape of cube scaleA is \(K/32, M\), align M to 32 bytes.
+- When cube scaleA and cube scaleB are input in ND format, the advanced API occupies UB temporary space when performing format conversion internally. Developers need to use the [SetLocalWorkspace](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetLocalWorkspace.md) API to configure the temporary space. The formula for calculating the temporary space size (in bytes) is as follows.
 
-    ```
+    ```cpp
     int32_t scaleATmpBuf = 0;
     int32_t scaleBTmpBuf = 0;
     if constexpr (A_TYPE::scalePosition == TPosition::VECOUT) {

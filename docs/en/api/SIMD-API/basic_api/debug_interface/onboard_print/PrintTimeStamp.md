@@ -1,6 +1,6 @@
 # PrintTimeStamp<a name="ZH-CN_TOPIC_0000002122196581"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T06:00:01.960Z pushedAt=2026-11-18T01:25:06.964Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:33:53.216Z pushedAt=2026-12-29T08:12:45.973Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_operator_dump_tensor_intf.h"`.
 
-Provides the timestamp marking capability for marking key execution points in the operator kernel function (Kernel) code. After the call, the following information is printed:
+Provides the timestamp marking capability for marking key execution points in the operator kernel function code. After the call, the following information is printed:
 
 - descId: User-defined identifier used to distinguish different marking positions.
 - rsv: Reserved value, which defaults to 0 and does not need attention.
@@ -45,10 +45,11 @@ The print example is as follows:
 descId is 11, rsv is 0, timeStamp is 815603975350485, pcPtr is 19792358553124, entry is 815603975328116.
 ```
 
-> [!CAUTION]Note
-> This API is mainly used for debugging and analysis. Enabling it has a certain impact on operator performance. It is usually used in the debugging phase, and it is recommended to disable it in the production environment.<br>
-> By default, this function is disabled. Developers can enable the marking function by modifying the CMakeLists.txt file or the xxx.cmake file and adding -DASCENDC_TIME_STAMP_ON to the target_compile_definitions command. The example is as follows:<br>
-> ```
+> [!CAUTION] Caution
+> This API is mainly used for debugging and analysis. Enabling it affects operator performance to a certain extent. It is typically used during the debugging phase, and it is recommended that you disable it in the production environment.<br>
+> By default, this function is disabled. You can enable the logging function by modifying the CMakeLists.txt file or the xxx.cmake file to add -DASCENDC_TIME_STAMP_ON to the target_compile_definitions command. The following is an example:<br>
+>
+> ```cmake
 > target_compile_definitions({kernel_target_name} PRIVATE
 >   -DASCENDC_TIME_STAMP_ON
 > )
@@ -74,7 +75,7 @@ None
 
 Refer to [asc_time_stamp](../../../../Utils-API/tuning_interface/asc_time_stamp.md) under the SIMD constraints in the utils directory for details.
 
-## Example<a name="section82241477610"></a>
+## Examples<a name="section82241477610"></a>
 
 ```cpp
 AscendC::PrintTimeStamp(65577);

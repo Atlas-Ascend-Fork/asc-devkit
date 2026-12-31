@@ -1,8 +1,8 @@
 # copy (L0C Buffer to Global Memory Data Movement)
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-11-19T02:32:13.696Z pushedAt=2026-11-19T05:54:06.641Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:52:07.808Z pushedAt=2026-12-29T08:12:46.228Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -168,8 +168,6 @@ To configure runtime movement parameters, first bind the `l0c_to_gm_params` obje
 | operation | Input | Movement operation object. L0C Buffer to Global Memory movement uses `copy_l0c_to_gm{}`. |
 | trait | Input | Movement static feature object. L0C Buffer to Global Memory movement uses `l0c_to_gm_trait_default{}` by default. |
 
-
-
 ### copy_l0c_to_gm Description
 
 `copy_l0c_to_gm` is used to identify the L0C Buffer to Global Memory data movement path. Only its public content is listed:
@@ -292,11 +290,15 @@ When `quant` is not passed in, the API selects the non-quantized or direct conve
 - The convolution output path from `NZ` to `NC1HWC0`, `NHWC`, or `NCHW` currently supports only N = 1. `NZ` to `NHWC` or `NCHW` supports only the call form without passing in `quant`.
 - In the convolution output path, the logical shape of the source `NZ` tensor must be `(H * W, C)`. When the destination tensor is `NC1HWC0`, `C = C1 * C0` must be satisfied.
 
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id9 -->
+
 ## Key Features
 
 L0C Buffer to Global Memory movement involves key features such as [real-time quantization](../cube_store_key_features/quant_pre.md), [real-time ReLU](../cube_store_key_features/relu_pre.md), [F32 Channel Split](../cube_store_key_features/f32_channel_split.md), [Int8 Channel Merge](../cube_store_key_features/int8_channel_merge.md), and [batch movement](../cube_store_key_features/batch_copy.md).
 
-## Example
+## Examples
 
 `make_copy` has two parameter-passing forms: `make_copy(operation, trait)` directly specifies the static trait; `make_copy(operation)` constructs using the default trait of the path and can further bind the `l0c_to_gm_params` runtime parameters through `.with(params)`. The default value is used when params is not bound.
 

@@ -1,6 +1,6 @@
 # DumpTensor<a name="ZH-CN_TOPIC_0000001584608650"></a>
 
-<!-- md-trans-meta sourceCommit=34ad17a8d87870317d5b7893a20bc79eb5a6bd50 translatedAt=2026-11-02T05:58:27.416Z pushedAt=2026-11-18T01:25:06.962Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:49:20.878Z pushedAt=2026-12-28T11:34:27.313Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpTensor_res.md#id1 -->
 
 ## Description<a name="section259105813316"></a>
@@ -112,10 +106,6 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 - Atlas 200I/500 A2 inference product, the supported data types for T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id104 -->
 <!-- npu="310p" id105 -->
 - On the AI Core of Atlas inference products, the supported data types for T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id105 -->
-<!-- npu="x90" id107 -->
-- Kirin X90 processor products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id107 -->
-<!-- npu="9030" id108 -->
-- Kirin 9030 processor products, the supported data types of T are: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.<!-- end id108 -->
 
 ## Constraints<a name="section794123819592"></a>
 
@@ -130,10 +120,35 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 - For Ascend 950PR&950DT products, the scenario of printing Tensor information in Fixpipe Buffer:
   - Fixpipe Buffer stores hardware parameter bit fields, so the print result may not be bitwise identical to the original data in L1 Buffer. For the preceding Quant parameters, every 8 bytes retain bit[7:0], bit[31:13], and bit[46:37], with the expected value of `input & 0x00007fe0ffffe0ffULL`; for the preceding ReLU parameters, every 4 bytes retain bit[31:13], with the expected value of `word & 0xffffe000U`.
 <!-- end id113 --> 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- In SIMD scenarios, the total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30KB. Note that if this limit is exceeded, the data will not be printed. You can configure this through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range from a minimum of 1KB to a maximum of 64MB. Note that if this limit is exceeded, the data will not be printed.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- In the SIMD scenario, the per-core print buffer size defaults to 32KB and can be configured through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range from a minimum of 1KB to a maximum of 64MB.
+<!-- npu="950,A3,910b,310p" id114 -->
+- Oversized tensor printing is supported for the following products:
+  <!-- npu="950" id115 -->
+  - Ascend 950PR&950DT products
+  <!-- end id115 -->
+  <!-- npu="A3" id116 -->
+  - Atlas A3 products
+  <!-- end id116 -->
+  <!-- npu="910b" id117 -->
+  - Atlas A2 products
+  <!-- end id117 -->
+  <!-- npu="310p" id118 -->
+  - Atlas inference products AI Core
+  <!-- end id118 -->
 
-## Example<a name="section82241477610"></a>
+  In the SIMD scenario, on-board debugging on the NPU supports printing oversized tensors, that is, a single call can print a tensor whose data volume exceeds the per-core print buffer size. Data sharding and transfer are automatically completed by the framework. When the oversized tensor data volume exceeds 32KB, only the content corresponding to the first 32KB of data is printed, the excess part is represented by `...`, and a warning is output. To view the complete data, enable debug information dumping and use the [show_kernel_debug_data tool](../../../../../guide/programming_guide/appendix/show_kernel_debug_data_tool.md) to parse it.
+<!-- end id114 -->
+<!-- npu="310b" id119 -->
+- For the following products:
+  <!-- npu="310b" id120 -->
+  - Atlas 200I/500 A2 inference products
+  <!-- end id120 -->
+
+  The total amount of data printed by a single call to this API must not exceed the per-core print buffer size. Note that if this limit is exceeded, the data will not be printed.
+<!-- end id119 -->
+
+## Examples<a name="section82241477610"></a>
 
 - Printing without **Tensor** shape.
 
@@ -143,60 +158,70 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 
 - Printing with **Tensor** shape.
 
-    - Shape equals the number of elements in dumpSize.
-        ```cpp
-        uint32_t array[] = {static_cast<uint32_t>(8), static_cast<uint32_t>(8)};
-        AscendC::ShapeInfo shapeInfo(2, array);       // dim is 2, shape is (8,8).
-        AscendC::DumpTensor(x, 2, 64, shapeInfo);     // Dump 64 elements of x, and parse them in the (8,8) layout of shapeInfo.
-        ```
-        The print result is as follows:
-        ```plain
-        DumpTensor: desc=2, addr=0x0, data_type=float16, position=UB, dump_size=64
-        [[2.048828,0.113037,4.042969,3.505859,4.554688,4.019531,0.598633,2.160156],
-        [2.707031,0.117981,1.134766,4.835938,1.190430,3.085938,1.334961,0.406250],
-        [2.658203,1.674805,3.791016,0.747070,3.541016,4.546875,0.394043,2.455078],
-        [1.161133,2.775391,0.453857,2.857422,2.837891,1.052734,2.654297,1.828125],
-        [0.358643,4.765625,3.681641,0.850098,2.250000,2.001953,0.446777,0.830078],
-        [2.154297,4.781250,1.773438,0.201294,0.028412,3.285156,0.772949,3.261719],
-        [0.532227,2.789062,0.588867,4.316406,0.146606,2.201172,3.775391,2.023438],
-        [2.820312,2.835938,2.957031,2.398438,4.449219,0.516113,4.796875,0.786133]]
-        ```
+  - Shape equals the number of elements in dumpSize.
 
-    - Shape is smaller than the number of elements in dumpSize.
-        ```cpp
-        uint32_t array1[] = {static_cast<uint32_t>(7), static_cast<uint32_t>(8)};
-        AscendC::ShapeInfo shapeInfo1(2, array1); // dim is 2, and shape is (7,8).
-        AscendC::DumpTensor(x1, 3, 64, shapeInfo1); // When the shape size is less than or equal to the number of elements in dumpSize, print elements according to ShapeInfo, and the extra dump data is not displayed.
-        ```
-        The print result is as follows:
-        ```plain
-        DumpTensor: desc=3, addr=0x0, data_type=float16, position=UB, dump_size=64
-        shape is [7, 8], dumpSize is 64, dumpSize is greater than shapeSize.
-        [[2.048828,0.113037,4.042969,3.505859,4.554688,4.019531,0.598633,2.160156],
-        [2.707031,0.117981,1.134766,4.835938,1.190430,3.085938,1.334961,0.406250],
-        [2.658203,1.674805,3.791016,0.747070,3.541016,4.546875,0.394043,2.455078],
-        [1.161133,2.775391,0.453857,2.857422,2.837891,1.052734,2.654297,1.828125],
-        [0.358643,4.765625,3.681641,0.850098,2.250000,2.001953,0.446777,0.830078],
-        [2.154297,4.781250,1.773438,0.201294,0.028412,3.285156,0.772949,3.261719],
-        [0.532227,2.789062,0.588867,4.316406,0.146606,2.201172,3.775391,2.023438]]
-        ```
-    - Shape larger than the number of dumpSize elements
-        ```cpp
-        uint32_t array2[] = {static_cast<uint32_t>(9), static_cast<uint32_t>(8)};
-        AscendC::ShapeInfo shapeInfo2(2, array2); // dim is 2, and shape is (9,8).
-        AscendC::DumpTensor(x2, 4, 64, shapeInfo2); // When the shape size is greater than the number of elements in dumpSize, print elements according to ShapeInfo, and the insufficient dump data is displayed with "-".
-        ```
-        The print result is as follows:
-        ```plain
-        DumpTensor: desc=4, addr=0x0, data_type=float16, position=UB, dump_size=64
-        shape is [9, 8], dumpSize is 64, data is not enough.
-        [[2.048828,0.113037,4.042969,3.505859,4.554688,4.019531,0.598633,2.160156],
-        [2.707031,0.117981,1.134766,4.835938,1.190430,3.085938,1.334961,0.406250],
-        [2.658203,1.674805,3.791016,0.747070,3.541016,4.546875,0.394043,2.455078],
-        [1.161133,2.775391,0.453857,2.857422,2.837891,1.052734,2.654297,1.828125],
-        [0.358643,4.765625,3.681641,0.850098,2.250000,2.001953,0.446777,0.830078],
-        [2.154297,4.781250,1.773438,0.201294,0.028412,3.285156,0.772949,3.261719],
-        [0.532227,2.789062,0.588867,4.316406,0.146606,2.201172,3.775391,2.023438],
-        [2.820312,2.835938,2.957031,2.398438,4.449219,0.516113,4.796875,0.786133],
-        [-,-,-,-,-,-,-,-]]
-        ```
+      ```cpp
+      uint32_t array[] = {static_cast<uint32_t>(8), static_cast<uint32_t>(8)};
+      AscendC::ShapeInfo shapeInfo(2, array);       // dim is 2, shape is (8,8).
+      AscendC::DumpTensor(x, 2, 64, shapeInfo);     // Dump 64 elements of x, and parse them in the (8,8) layout of shapeInfo.
+      ```
+
+      The print result is as follows:
+
+      ```plain
+      DumpTensor: desc=2, addr=0x0, data_type=float16, position=UB, dump_size=64
+      [[2.048828,0.113037,4.042969,3.505859,4.554688,4.019531,0.598633,2.160156],
+      [2.707031,0.117981,1.134766,4.835938,1.190430,3.085938,1.334961,0.406250],
+      [2.658203,1.674805,3.791016,0.747070,3.541016,4.546875,0.394043,2.455078],
+      [1.161133,2.775391,0.453857,2.857422,2.837891,1.052734,2.654297,1.828125],
+      [0.358643,4.765625,3.681641,0.850098,2.250000,2.001953,0.446777,0.830078],
+      [2.154297,4.781250,1.773438,0.201294,0.028412,3.285156,0.772949,3.261719],
+      [0.532227,2.789062,0.588867,4.316406,0.146606,2.201172,3.775391,2.023438],
+      [2.820312,2.835938,2.957031,2.398438,4.449219,0.516113,4.796875,0.786133]]
+      ```
+
+  - Shape is smaller than the number of elements in dumpSize.
+
+      ```cpp
+      uint32_t array1[] = {static_cast<uint32_t>(7), static_cast<uint32_t>(8)};
+      AscendC::ShapeInfo shapeInfo1(2, array1); // dim is 2, and shape is (7,8).
+      AscendC::DumpTensor(x1, 3, 64, shapeInfo1); // When the shape size is less than or equal to the number of elements in dumpSize, print elements according to ShapeInfo, and the extra dump data is not displayed.
+      ```
+
+      The print result is as follows:
+
+      ```plain
+      DumpTensor: desc=3, addr=0x0, data_type=float16, position=UB, dump_size=64
+      shape is [7, 8], dumpSize is 64, dumpSize is greater than shapeSize.
+      [[2.048828,0.113037,4.042969,3.505859,4.554688,4.019531,0.598633,2.160156],
+      [2.707031,0.117981,1.134766,4.835938,1.190430,3.085938,1.334961,0.406250],
+      [2.658203,1.674805,3.791016,0.747070,3.541016,4.546875,0.394043,2.455078],
+      [1.161133,2.775391,0.453857,2.857422,2.837891,1.052734,2.654297,1.828125],
+      [0.358643,4.765625,3.681641,0.850098,2.250000,2.001953,0.446777,0.830078],
+      [2.154297,4.781250,1.773438,0.201294,0.028412,3.285156,0.772949,3.261719],
+      [0.532227,2.789062,0.588867,4.316406,0.146606,2.201172,3.775391,2.023438]]
+      ```
+
+  - Shape larger than the number of dumpSize elements
+
+      ```cpp
+      uint32_t array2[] = {static_cast<uint32_t>(9), static_cast<uint32_t>(8)};
+      AscendC::ShapeInfo shapeInfo2(2, array2); // dim is 2, and shape is (9,8).
+      AscendC::DumpTensor(x2, 4, 64, shapeInfo2); // When the shape size is greater than the number of elements in dumpSize, print elements according to ShapeInfo, and the insufficient dump data is displayed with "-".
+      ```
+
+      The print result is as follows:
+
+      ```plain
+      DumpTensor: desc=4, addr=0x0, data_type=float16, position=UB, dump_size=64
+      shape is [9, 8], dumpSize is 64, data is not enough.
+      [[2.048828,0.113037,4.042969,3.505859,4.554688,4.019531,0.598633,2.160156],
+      [2.707031,0.117981,1.134766,4.835938,1.190430,3.085938,1.334961,0.406250],
+      [2.658203,1.674805,3.791016,0.747070,3.541016,4.546875,0.394043,2.455078],
+      [1.161133,2.775391,0.453857,2.857422,2.837891,1.052734,2.654297,1.828125],
+      [0.358643,4.765625,3.681641,0.850098,2.250000,2.001953,0.446777,0.830078],
+      [2.154297,4.781250,1.773438,0.201294,0.028412,3.285156,0.772949,3.261719],
+      [0.532227,2.789062,0.588867,4.316406,0.146606,2.201172,3.775391,2.023438],
+      [2.820312,2.835938,2.957031,2.398438,4.449219,0.516113,4.796875,0.786133],
+      [-,-,-,-,-,-,-,-]]
+      ```

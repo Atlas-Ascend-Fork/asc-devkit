@@ -1,7 +1,8 @@
 # Logical Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.152466+00:00 pushedAt=2026-11-16T02:10:56.848Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T15:27:32.225Z pushedAt=2026-12-29T08:12:46.170Z nl=2 -->
 
+- **[Overview](overview.md)**
 - **[asc_and](asc_and.md)**
 - **[asc_not](asc_not.md)**
 - **[asc_or](asc_or.md)**

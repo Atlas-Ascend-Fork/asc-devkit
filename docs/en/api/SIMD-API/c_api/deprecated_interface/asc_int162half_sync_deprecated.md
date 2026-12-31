@@ -1,6 +1,6 @@
 # asc_int162half_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:42:59.637Z pushedAt=2026-11-18T03:12:16.545Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:49:35.896Z pushedAt=2026-12-28T11:33:30.730Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,10 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_int162half_sync`, `asc_int162half_rn_sync`, `asc_int162half_rna_sync`, `asc_int162half_rd_sync`, `asc_int162half_ru_sync`, and `asc_int162half_rz_sync` interfaces are deprecated. Use the [corresponding non-sync interfaces](../vector_compute/vector_convert/asc_int162half.md) and the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_int162half_sync`, `asc_int162half_rn_sync`, `asc_int162half_rna_sync`, `asc_int162half_rd_sync`, `asc_int162half_ru_sync`, and `asc_int162half_rz_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_int162half.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts int16_t data to the half type, supporting multiple rounding modes:
+Converts int16_t data to half type, supporting multiple rounding modes:
+
 - No rounding mode specified: no rounding.
 - RINT rounding mode: round half to even.
 - ROUND rounding mode: round half away from zero.
@@ -45,7 +46,7 @@ Converts int16_t data to the half type, supporting multiple rounding modes:
 - Synchronous computation
 
   ```cpp
-  // Indicates the RINT rounding mode when the conversion has precision loss, and indicates no rounding when no precision loss is involved.
+  // Indicates the RINT rounding mode when the conversion incurs precision loss, and no rounding when no precision loss is involved.
   __aicore__ inline void asc_int162half_sync(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
   // RINT rounding mode
   __aicore__ inline void asc_int162half_rn_sync(__ubuf__ half* dst, __ubuf__ int16_t* src, uint32_t count)
@@ -65,9 +66,9 @@ Converts int16_t data to the half type, supporting multiple rounding modes:
 
 | Parameter | Input/Output | Description |
 | :----| :-----| :-----|
-| dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
+| dst | Output | Starting address of the destination operand (vector). |
+| src  | Input | Starting address of the source operand (vector).|
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -79,13 +80,13 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length refers to the data length involved in the computation
+constexpr uint64_t total_length = 128;    // total_length indicates the data length participating in calculation.
 __ubuf__ half dst[total_length];
 __ubuf__ int16_t src[total_length];
 asc_int162half_sync(dst, src, total_length);

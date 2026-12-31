@@ -1,6 +1,6 @@
 # htrunc
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T13:35:11.452Z pushedAt=2026-10-26T06:23:22.790Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f03f9d015a5c92310c569a94cf6284046c59b8cf translatedAt=2026-12-09T02:50:39.014Z pushedAt=2026-12-28T11:35:01.067Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_bf16.h"`.
 
-Obtains the integer after truncating the floating-point number of the input data.
+Obtains the floating-point value of the input data after removing its fractional part.
 
 ## Prototype
 
@@ -47,7 +47,7 @@ inline bfloat16_t htrunc(bfloat16_t x)
 
 ## Return Value
 
-Returns the integer obtained after truncating the floating-point input data. This API is affected by the global saturation mode. The special values are as follows:
+Returns the floating-point value of the input data after removing its fractional part. This API is affected by the global saturation mode. The special values are as follows:
 
 | x Value | Return Value in Non-saturation Mode  | Return Value in Saturation Mode |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ Returns the integer obtained after truncating the floating-point input data. Thi
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API is executed in non-saturation mode. To set the saturation mode, configure it in a hybrid SIMD and SIMT programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

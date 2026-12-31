@@ -1,6 +1,6 @@
 # asc_int162uint8 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:45:35.091Z pushedAt=2026-11-18T03:12:16.550Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:51:19.180Z pushedAt=2026-12-28T11:33:30.731Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,24 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface that controls the destination operand write position through the interface suffix (including only the source operand, destination operand, and mask register parameters) is deprecated. Use the explicit position parameter overload of [asc_int162uint8](../reg_compute/reg_convert/asc_int162uint8.md) instead.**
+**The prototype of this API, which controls the write position of the destination operand through the API suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_int162uint8](../reg_compute/reg_convert/asc_int162uint8.md) instead.**
 
-Converts the int16_t elements in src to uint8_t type and writes the results to dst. Both non-saturating and saturating modes are supported.
+Converts the int16_t elements in src to the uint8_t type and writes the result to dst. Both non-saturation and saturation modes are supported.
 
-Because the bit-width ratio of the source operand to the destination operand is 2:1, when writing data, one VL-sized data must be divided into two parts. Depending on the interface, data is written to positions with odd indexes or even indexes.
+Because the bit-width ratio of the source operand type to the destination operand type is 2:1, data of one VL size must be divided into two parts when writing. Depending on the API, the data is written to positions with odd indices or positions with even indices.
 
 ## Prototype
 
 ```cpp
-// Non-saturating mode. The result is written to position 0 in each group of dst, directly clipped. mask is grouped in 2 bits. Only when the LSB in a group is 1 is the int16_t element at the corresponding position selected.
+// Non-saturation mode. The result is written to the 0th position within each group of dst, with direct truncation. Every 2 bits of mask form a group. Only when the LSB within the group is 1 is the int16_t element at the corresponding position selected.
 __simd_callee__ inline void asc_int162uint8(vector_uint8_t& dst, vector_int16_t src, vector_bool mask)
-// Non-saturating mode. The result is written to position 1 in each group of dst, directly clipped. mask is grouped in 2 bits. Only when the LSB in a group is 1 is the int16_t element at the corresponding position selected.
+// Non-saturation mode. The result is written to the 1st position within each group of dst, with direct truncation. Every 2 bits of mask form a group. Only when the LSB within the group is 1 is the int16_t element at the corresponding position selected.
 __simd_callee__ inline void asc_int162uint8_v2(vector_uint8_t& dst, vector_int16_t src, vector_bool mask)
-// Saturating mode. Values outside the range [0, 255] are clamped to the boundary. The result is written to position 0 in each group of dst. mask is grouped in 2 bits. Only when the LSB in a group is 1 is the int16_t element at the corresponding position selected.
+// Saturation mode. Values exceeding the range [0, 255] are clamped to the boundary. The result is written to the 0th position within each group of dst. Every 2 bits of mask form a group. Only when the LSB within the group is 1 is the int16_t element at the corresponding position selected.
 __simd_callee__ inline void asc_int162uint8_sat(vector_uint8_t& dst, vector_int16_t src, vector_bool mask)
-// Saturating mode. Values outside the range [0, 255] are clamped to the boundary. The result is written to position 1 in each group of dst. mask is grouped in 2 bits. Only when the LSB in a group is 1 is the int16_t element at the corresponding position selected.
+// Saturation mode. Values exceeding the range [0, 255] are clamped to the boundary. The result is written to the 1st position within each group of dst. Every 2 bits of mask form a group. Only when the LSB within the group is 1 is the int16_t element at the corresponding position selected.
 __simd_callee__ inline void asc_int162uint8_sat_v2(vector_uint8_t& dst, vector_int16_t src, vector_bool mask)
 ```
 
@@ -57,7 +57,7 @@ __simd_callee__ inline void asc_int162uint8_sat_v2(vector_uint8_t& dst, vector_i
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates which elements participate in the calculation. When the corresponding position is 1, the element participates in the calculation; when it is 0, the element does not participate. Elements of src that are not selected by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -67,7 +67,7 @@ None
 
 ## Constraints
 
-mask controls whether the source operand participates in the computation. For elements of the source operand that do not participate in the computation, the corresponding positions in the output are set to zero.
+mask controls whether the source operand participates in the calculation. Elements of the source operand that do not participate in the calculation are set to zero at the corresponding positions in the output.
 
 ## Examples
 

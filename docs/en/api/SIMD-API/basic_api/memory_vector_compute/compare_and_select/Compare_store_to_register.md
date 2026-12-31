@@ -1,6 +1,6 @@
 # Compare (Result Stored in Register)<a name="ZH-CN_TOPIC_0000001835561717"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:08:17.643Z pushedAt=2026-11-18T01:25:07.050Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2d2bea2e5a199cbf5334a9e2e690a7bd068eb808 translatedAt=2026-12-09T05:06:49.354Z pushedAt=2026-12-28T11:34:27.339Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -113,11 +113,11 @@ None
 <!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare_store_to_register_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-In this sample, the source operands src0Local and src1Local each store 64 float data elements. The sample compares the data in src0Local and src1Local element by element. If an element in src0Local is less than the corresponding element in src1Local, the corresponding bit in the dstLocal result is set to 1; otherwise, it is set to 0. The dstLocal result is stored using the uint8\_t data type.
+In this example, the source operands src0Local and src1Local each store 64 float data elements. The function implemented in this example compares the data in src0Local and src1Local element-wise. If an element in src0Local is less than the corresponding element in src1Local, the corresponding bit in the CmpMask register is set to 1; otherwise, it is set to 0. The complete example then calls the GetCmpMask API to read the result in the CmpMask register into dstLocal of the uint8\_t type.
 
-This sample shows only key code. For the complete sample, see scenario 2 of the [Compare sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/compare).
+In this example, only some key code is shown. For the complete example, see scenario 2 of the [Compare example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/compare).
 
 - **mask** continuous mode
 

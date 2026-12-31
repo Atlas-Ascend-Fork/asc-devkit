@@ -2,7 +2,7 @@
 
 <!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-02T06:45:43.135Z pushedAt=2026-11-18T01:25:07.028Z nl=2 -->
 
--   Use the mask continuous mode of the tensor high-dimensional splitting computation API to implement non-continuous data computation.
+- Use the mask continuous mode of the tensor high-dimensional splitting computation API to implement non-continuous data computation.
 
     ```cpp
     uint64_t mask = 64;  // Only the first 64 numbers are computed in each iteration.
@@ -21,7 +21,7 @@
      1282 1284 1286 ... 1408 undefined ... undefined]
     ```
 
--   Use the mask bit-by-bit mode of the tensor high-dimensional partitioning computation interface to implement non-contiguous counting of data.
+- Use the mask bit-by-bit mode of the tensor high-dimensional partitioning computation interface to implement non-contiguous counting of data.
 
     ```cpp
     uint64_t mask[2] = { UINT64_MAX, 0 };  // mask[0] is full and mask[1] is empty, so only the first 64 numbers are computed each time.
@@ -40,7 +40,7 @@
      1282 1284 1286 ... 1408 undefined ... undefined]
     ```
 
--   Implement non-contiguous computation of data by controlling the Repeat Stride parameter of the tensor high-dimensional partitioning computation interface.
+- Implement non-contiguous computation of data by controlling the Repeat Stride parameter of the tensor high-dimensional partitioning computation interface.
 
     ```cpp
     uint64_t mask = 128;
@@ -59,7 +59,7 @@
     [514 516 518 ...768 898 900 902 ... 1150 1152 undefined ... undefined]
     ```
 
--   Implement non-contiguous computation of data by controlling the DataBlock Stride and Repeat Stride parameters of the tensor high-dimensional partitioning computation interface.
+- Implement non-contiguous computation of data by controlling the DataBlock Stride and Repeat Stride parameters of the tensor high-dimensional partitioning computation interface.
 
     ```cpp
     uint64_t mask = 128;
@@ -82,7 +82,7 @@
     undefined ... undefined]
     ```
 
--   Example of using an API that requires scalar parameters.
+- Example of using an API that requires scalar parameters.
 
     ```cpp
     #include "kernel_operator.h"

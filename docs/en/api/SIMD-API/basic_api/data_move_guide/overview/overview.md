@@ -1,6 +1,6 @@
 # Overview<a name="ZH-CN_TOPIC_0000002565807407"></a>
 
-<!-- md-trans-meta sourceCommit=4ecc2a7539ac06aecd1976e53dc28db4535af552 translatedAt=2026-11-02T05:04:51.487Z pushedAt=2026-11-18T01:25:06.872Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:12:33.633Z pushedAt=2026-12-29T08:12:45.946Z nl=2 -->
 
 Data migration is one of the most fundamental and critical operations in operator development. In the hierarchical storage architecture of the Ascend AI Core, data must flow between storage units at different levels to complete computation tasks. The data migration APIs (DataCopy, DataCopyPad, Copy, LoadData (2D matrix migration), LoadData (convolution data migration), FixPipe, and others) expose the capabilities of the underlying hardware migration units (MTE1/MTE2/MTE3/FixPipe), enabling you to efficiently and flexibly transfer data between [Global Memory](../../../basic_api/data_structures/GlobalTensor/GlobalTensor_intro.md) and various levels of [Local Memory](../../../basic_api/data_structures/LocalTensor/LocalTensor_intro.md), as well as within Local Memory.
 
@@ -19,10 +19,3 @@ This chapter provides an overview of data migration, aiming to help you build a 
 - **[Overall Constraints](overall_constraints.md)**, which mainly covers the following:
 
   - Address alignment requirements, data volume constraints, and synchronization rules common to all data migration APIs.
-
-
-
-
-
-
-

@@ -1,6 +1,6 @@
 # MulCast<a name="ZH-CN_TOPIC_0000001786581974"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:42:16.843Z pushedAt=2026-11-18T01:25:07.088Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:14:02.412Z pushedAt=2026-12-28T11:34:27.354Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_operator_vec_mulcast_intf.h"`.
 
-Performs element-wise multiplication, and performs precision conversion based on the data types of the source and destination operand Tensors. The calculation formula is as follows:
+Computes the element-wise product and converts the precision based on the data types of the source operand and destination operand tensors. See [precision conversion](../../data_structures/precision_conversion.md). The formula is as follows:
 
 $$
 dst_i = Cast(src0_i * src1_i)
@@ -142,6 +142,7 @@ For Ascend 950PR&950DT products, the data type combination where the data types 
 | half               | uint8_t     |
 
 <!-- end id12 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulCast_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -150,8 +151,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [Generic Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [Generic Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - When using the tensor high-dimensional split computation API, the number of source operand elements processed in one iteration must be consistent with that of the target operand. A single computation inputs at most 128 half data, so the target operand outputs at most 128 b8 data. Therefore, each iteration outputs to the first four datablocks, srcRepStride must be set to 8, and dstRepStride must be set to 4.
 <!-- npu="A3,910b,950" id13 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
@@ -176,7 +177,7 @@ None
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulCast_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Tensor high-dimensional splitting computation sample - mask continuous mode.
 

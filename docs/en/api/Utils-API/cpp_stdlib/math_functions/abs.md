@@ -31,7 +31,7 @@ Obtains the absolute value of the input.
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline T abs(const T src)
 ```
@@ -60,7 +60,7 @@ Returns the absolute value of the input data.
 
 ## Examples
 
-```
+```cpp
 int64_t src = -2;
 
 int64_t result = AscendC::Std::abs(src);

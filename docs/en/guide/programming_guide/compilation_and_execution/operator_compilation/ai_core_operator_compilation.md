@@ -1,6 +1,6 @@
 # AI Core Compilation Basics<a name="section229217121411"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-09T11:03:35.299Z pushedAt=2026-11-19T06:32:19.953Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:53:50.983Z pushedAt=2026-12-29T02:20:27.218Z nl=2 -->
 
 After a developer finishes writing a kernel function and launches it on the host side using the <<<\>\>\> syntax, the operator source code needs to be compiled and the operator needs to be run. This section describes the basic usage of compiling operators with the BiSheng Compiler.
 
@@ -107,7 +107,6 @@ The basic compilation process of AI Core SIMT is as follows: the host code is co
 |Dynamic library compilation|bisheng **-shared** <source_file>.asc -o \<output_file\>**.so** --npu-arch=dav-\<npu architecture\> **-fPIC**| bisheng **-shared** <source_file>.asc -o <output_file>**.so** --npu-arch=dav-\<npu architecture\> **--enable-simt** **-fPIC**|
 |Static library compilation|bisheng **-lib** <source_file>.asc -o \<output_file\>**.a** --npu-arch=dav-\<npu architecture\>| bisheng **-lib** <source_file>.asc -o <output_file>**.a** --npu-arch=dav-\<npu architecture\> **--enable-simt**|
 
-
 ## Common Compilation Options<a name="ZH-CN_TOPIC_0000002462746461"></a>
 
 | Option | Required | Description |
@@ -163,7 +162,7 @@ The basic compilation process of AI Core SIMT is as follows: the host code is co
 >- For Ascend 950PR&950DT products, the following compilation options are supported: **--cce-ftz**, **--cce-prec-div**, **--cce-prec-sqrt**, and **--cce-use-fast-math**.
 ><!-- end id19 -->
 
-For more compilation commands and usage, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
+For more compilation commands and usage, see [BiSheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930/compiler/BishengCompiler/atlas_bisheng_10_0001.html).
 
 >[!NOTE] Note<a id="note-reference"></a>
 ><!-- npu="910b,910,310p,310b" id1 -->
@@ -190,7 +189,6 @@ For more compilation commands and usage, see [BiSheng Compiler](https://www.hias
 ><!-- npu="950" id7 -->
 >- For Ascend 950PR&950DT products, run the `npu-smi info -t board -i <id>` command on the server where the AI processor is installed to query and obtain the **Chip Name** and **NPU Name** information. The actual configuration value is `Chip Name_NPU Name`. For example, if the **Chip Name** value is **Ascendxxx** and the **NPU Name** value is **1234**, the actual configuration value is **Ascendxxx_1234**.<br>Where: `id` is the device ID. The NPU ID queried by the `npu-smi info -l` command is the device ID, represented as `<id>` in the command.
 ><!-- end id7 -->
-
 
 ## CMake Compilation<a name="ZH-CN_TOPIC_0000002428982142"></a>
 
@@ -233,7 +231,7 @@ add_executable(demo
 
 The following shows examples of dynamic library and static library compilation, and how to switch the source file to be compiled with the ASC language:
 
--   Compile the .asc file to generate a dynamic library.
+- Compile the .asc file to generate a dynamic library.
 
     ```cmake
     # 3. Use the CMake API to compile a dynamic library.
@@ -244,7 +242,7 @@ The following shows examples of dynamic library and static library compilation, 
     )
     ```
 
--   Compile the .asc file to generate a static library.
+- Compile the .asc file to generate a static library.
 
     ```cmake
     # 3. Use the CMake API to compile a static library.
@@ -284,48 +282,72 @@ The following shows examples of dynamic library and static library compilation, 
 ### Built-in Compilation Macro Switches<a name="section57020345148"></a>
 
 The built-in compilation macro switches are listed as follows:
- -   **ASCENDC\_DUMP** controls the Dump switch. The default switch is enabled. After developers call **printf**/**DumpTensor**/**assert**, information is printed. (Note that the kernel function file of a direct-call project contains host functions. If **printf** is called in a host function, the printf-related initialization in the kernel function is also triggered, which affects the kernel function execution performance.\) When it is set to 0, the switch is disabled. The following is an example:
-     ```shell
-     # Disable the printf printing of all operators.
-     bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DUMP=0
-     ```
- <!-- npu="910b,310p" id8 -->
- -   **ASCENDC\_DEBUG** controls the debugging switch of the Ascend C API. The default switch is disabled. After this compilation macro is added, the switch is enabled. In this case, the assert check inside the API takes effect. If the check fails, assert logs are printed to the screen. Enabling this function affects the actual running performance of the operator to a certain extent, and it is usually used in the debugging phase. The following is an example:
-     ```shell
-     bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DEBUG
-     ```
-     The product models that currently support the ASCENDC\_DEBUG feature are:
-     <!-- npu="310p" id9 -->
-     Atlas inference products
-     <!-- end id9 -->
-     <!-- npu="910b" id10 -->
-     Atlas A2 products
-     <!-- end id10 -->
- <!-- end id8 -->
 
- <!-- npu="950" id11 -->
- -   **ENABLE\_CV\_COMM\_VIA\_SSBUF** controls whether to use SSBuffer and the hard channel from UB to the L1 Buffer. Pay attention to this option when CV communication (AIC and AIV) is involved or when data movement APIs are used. Enabling this option can improve the performance of related APIs or extend more functions. The default switch is disabled. When it is set to true, the switch is enabled. The following is an example:
-     ```shell
-     bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DENABLE_CV_COMM_VIA_SSBUF=true
-     ```
-     This option is supported only on Ascend 950PR&950DT products.
-     -   For operators ported from other hardware platforms to this platform, the switch is disabled by default to maintain compatibility.
-     -   For operators newly developed on this platform, the switch needs to be enabled in the following scenarios: using the Matmul advanced API for cube computation and using APIs such as SetTensorScaleA. These APIs are new functions of Ascend 950PR&950DT products, and their internal implementation uses SSBuffer; using the DataCopy API to copy data from UB to the L1 Buffer.
- <!-- end id11 -->
+- **ASCENDC\_DUMP** controls the Dump switch. The default switch is enabled. After developers call **printf**/**DumpTensor**/**assert**, information is printed. (Note that the kernel function file of a direct-call project contains host functions. If **printf** is called in a host function, the printf-related initialization in the kernel function is also triggered, which affects the kernel function execution performance.\) When it is set to 0, the switch is disabled. The following is an example:
 
- <!-- npu="950" id12 -->
- -   **NO\_OVERLAP\_IN\_MULTI\_REPEAT**
-  This compilation option is used to remove unnecessary memory synchronization instructions when there is no address overlap, so as to improve performance. For Ascend 950PR&950DT products, when using the high-dimensional sharding computation APIs of the basic API, memory synchronization instructions are inserted by default to ensure data correctness in complex scenarios such as address overlap, but these synchronization instructions incur performance overhead. In scenarios that pursue ultimate performance, if you can confirm that memory overlap will never occur in the code under any circumstances, you can use this option.
- <!-- end id12 -->
+    ```shell
+    # Disable the printf printing of all operators.
+    bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DUMP=0
+    ```
+<!-- npu="910b,310p" id8 -->
+- **ASCENDC\_DEBUG** controls the debugging switch of the Ascend C API. The default switch is disabled. After this compilation macro is added, the switch is enabled. In this case, the assert check inside the API takes effect. If the check fails, assert logs are printed to the screen. Enabling this function affects the actual running performance of the operator to a certain extent, and it is usually used in the debugging phase. The following is an example:
 
- <!-- npu="950" id20 -->
- -   **ASCENDC\_USE\_LEGACY\_PRECISION** Used to control the implementation version of SIMT APIs. The switch is disabled by default. For Ascend 950PR&950DT products, CANN 9.2.0 improves the precision of the implementation of some SIMT APIs. If your operator is not sensitive to precision and you find that performance has degraded, you can enable this macro to roll back the related SIMT APIs to the previous implementation version and restore the original performance level. The following is an example:
-     ```shell
-     bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_USE_LEGACY_PRECISION
-     ```
-     This option is supported only on Ascend 950PR&950DT products, and is used to ensure that operators developed before CANN 9.2.0 remain compatible after the SIMT API implementation changes. It is not recommended for operators developed after CANN 9.2.0.
- <!-- end id20 -->
+    ```shell
+    bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DEBUG
+    ```
 
+    The product models that currently support the ASCENDC\_DEBUG feature are:
+    <!-- npu="310p" id9 -->
+    Atlas inference products
+    <!-- end id9 -->
+    <!-- npu="910b" id10 -->
+    Atlas A2 products
+    <!-- end id10 -->
+<!-- end id8 -->
+
+<!-- npu="950" id11 -->
+- **ENABLE\_CV\_COMM\_VIA\_SSBUF** controls whether to use SSBuffer and the hard channel from UB to the L1 Buffer. Pay attention to this option when CV communication (AIC and AIV) is involved or when data movement APIs are used. Enabling this option can improve the performance of related APIs or extend more functions. The default switch is disabled. When it is set to true, the switch is enabled. The following is an example:
+
+    ```shell
+    bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DENABLE_CV_COMM_VIA_SSBUF=true
+    ```
+
+    This option is supported only on Ascend 950PR&950DT products.
+  - For operators ported from other hardware platforms to this platform, the switch is disabled by default to maintain compatibility.
+  - For operators newly developed on this platform, the switch needs to be enabled in the following scenarios: using the Matmul advanced API for cube computation and using APIs such as SetTensorScaleA. These APIs are new functions of Ascend 950PR&950DT products, and their internal implementation uses SSBuffer; using the DataCopy API to copy data from UB to the L1 Buffer.
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+- **NO\_OVERLAP\_IN\_MULTI\_REPEAT**
+ This compilation option is used to remove unnecessary memory synchronization instructions when there is no address overlap, so as to improve performance. For Ascend 950PR&950DT products, when using the high-dimensional sharding computation APIs of the basic API, memory synchronization instructions are inserted by default to ensure data correctness in complex scenarios such as address overlap, but these synchronization instructions incur performance overhead. In scenarios that pursue ultimate performance, if you can confirm that memory overlap will never occur in the code under any circumstances, you can use this option.
+<!-- end id12 -->
+
+<!-- npu="950" id20 -->
+- **ASCENDC\_USE\_LEGACY\_PRECISION** Used to control the implementation version of SIMT APIs. The switch is disabled by default. For Ascend 950PR&950DT products, CANN 9.2.0 improves the precision of the implementation of some SIMT APIs. If your operator is not sensitive to precision and you find that performance has degraded, you can enable this macro to roll back the related SIMT APIs to the previous implementation version and restore the original performance level. The following is an example:
+
+    ```shell
+    bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_USE_LEGACY_PRECISION
+    ```
+
+    This option is supported only on Ascend 950PR&950DT products, and is used to ensure that operators developed before CANN 9.2.0 remain compatible after the SIMT API implementation changes. It is not recommended for operators developed after CANN 9.2.0.
+<!-- end id20 -->
+
+<!-- npu="950" id21 -->
+- **ASC_SIMT_SIMULATION_CHECK** is used to enable the SIMT software-simulation API prompt. This switch is off by default. When enabled, the compiler outputs a prompt at the software-simulation interface definition, helping developers identify whether the current interface directly maps to a single hardware instruction. The prompt format is as follows:
+
+    ```text
+    warning: Hardware lacks native support for `<API name>`. Falling back to software emulation.
+    ```
+
+    The following is an example:
+
+    ```shell
+    bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASC_SIMT_SIMULATION_CHECK
+    ```
+
+    This option is supported only on the Ascend 950PR&950DT products, and it takes effect only after CANN 9.3.0.
+     
+<!-- end id21 -->
 
 ### Built-In Libraries<a name="section57020345148"></a>
 

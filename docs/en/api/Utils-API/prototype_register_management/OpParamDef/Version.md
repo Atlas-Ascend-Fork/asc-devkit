@@ -8,7 +8,7 @@ After the operator is compiled and deployed, a single-operator API \(aclnnxxx\) 
 
 When a new optional input is added, to maintain the compatibility of the existing single-operator API (aclnnxxx), you can configure the version number of the aclnn API through the Version API. The version number must start from 1 and be configured consecutively (numbered together with [optional attributes](../OpAttrDef/OpAttrDef_functions.md)). After configuration, the automatically generated aclnn API carries the version number. An API with a higher version number contains all parameters of the API with a lower version number. The following sample shows the prototype definition:
 
-```
+```cpp
 class AddCustom : public OpDef {
    public:
     explicit AddCustom(const char* name) : OpDef(name) {
@@ -38,7 +38,7 @@ OP_ADD(AddCustom);
 
 Three versions of the aclnn API are automatically generated, defined as follows:
 
-```
+```cpp
 aclnnStatus aclnnAddCustomGetWorkspaceSize(
     const aclTensorList *x,
     const aclTensorList *out,
@@ -78,7 +78,7 @@ aclnnStatus aclnnAddCustomV2(
 
 ## Prototype<a name="zh-cn_topic_0000001797014949_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &Version(uint32_t version)
 ```
 

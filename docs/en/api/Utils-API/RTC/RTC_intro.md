@@ -6,9 +6,8 @@ RTC is the Ascend C runtime compilation library. Through the aclrtc API, it dyna
 
 Before using the aclrtc API, include the following header file:
 
-```
+```cpp
 #include "acl/acl_rt_compile.h"
 ```
 
 Library file to be linked: libacl\_rtc.so.
-

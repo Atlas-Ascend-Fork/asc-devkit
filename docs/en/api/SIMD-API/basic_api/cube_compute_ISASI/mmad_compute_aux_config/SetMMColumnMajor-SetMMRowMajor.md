@@ -1,6 +1,6 @@
 # SetMMColumnMajor/SetMMRowMajor
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:41:20.135Z pushedAt=2026-11-18T01:25:06.811Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:10:30.776Z pushedAt=2026-12-29T08:12:45.942Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,11 +31,11 @@
 
 Controls which direction of M/N is prioritized by Mmad/MmadWithSparse.
 
-## Function Prototype
+## Prototype
 
 ```cpp
 __aicore__ inline void SetMMColumnMajor() // Indicates that CUBE generates results by traversing the M direction first and then the N direction.
-__aicore__ inline void SetMMRowMajor()   // Indicates that CUBE generates results by traversing the N direction first and then the M direction.
+__aicore__ inline void SetMMRowMajor()   // Represent that CUBE will first pass through the N direction, then pass through the M direction to generate the result.
 ```
 
 ## Parameters
@@ -50,7 +50,7 @@ None
 
 None
 
-## Example
+## Examples
 
 ```cpp
 AscendC::SetMMRowMajor();

@@ -1,6 +1,6 @@
 # asc_deq_int322half_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:45:49.326Z pushedAt=2026-11-18T03:12:16.462Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:30:24.943Z pushedAt=2026-12-28T11:33:30.691Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,11 +32,11 @@ The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
 **The `asc_deq_int322half_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_deq_int322half.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Quantizes the input int32_t data element-wise and converts it to the half type. The calculation formula is as follows:
+Quantizes the input int32_t data element by element and converts it to the half type. The calculation formula is as follows:
 $$
 dst_i = Cast(src_i * scale)
 $$
-where scale can be set through [asc_set_deq_scale](../vector_compute/vector_fused/asc_set_deq_scale.md).
+Here, scale can be set through [asc_set_deq_scale](../vector_compute/vector_fused/asc_set_deq_scale.md).
 
 ## Prototype
 
@@ -50,11 +50,11 @@ where scale can be set through [asc_set_deq_scale](../vector_compute/vector_fuse
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -66,17 +66,17 @@ PIPE_V
 
 ## Constraints
 
-- Must be used together with the non-vector mode of the [asc_set_deq_scale](../vector_compute/vector_fused/asc_set_deq_scale.md) API, which is used to set the quantization parameters.
+- Must be used with the non-vector mode of the [asc_set_deq_scale](../vector_compute/vector_fused/asc_set_deq_scale.md) API, which is used to set quantization parameters.
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the data length involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length indicates the data length participating in calculation.
 __ubuf__ int32_t src[total_length];
 __ubuf__ half dst[total_length];
 asc_set_deq_scale(2.0);
-…… // Data transfer and synchronization operations.
+... // Data transfer and synchronization operations.
 asc_deq_int322half_sync(dst, src, total_length);
 ```

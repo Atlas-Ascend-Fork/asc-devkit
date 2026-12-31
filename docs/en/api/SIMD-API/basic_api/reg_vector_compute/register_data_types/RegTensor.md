@@ -1,6 +1,6 @@
 # RegTensor<a name="ZH-CN_TOPIC_0000001928794188"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:44:25.620Z pushedAt=2026-11-18T01:25:30.953Z nl=2 -->
+<!-- md-trans-meta sourceCommit=6c1274570eeb8b5271070b1efd2bc9b66581b475 translatedAt=2026-12-28T14:17:58.074Z pushedAt=2026-12-29T08:12:46.028Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/RegTensor_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -51,7 +39,7 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :-- | :------------ |
@@ -60,13 +48,12 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
 
 ## Constraints<a name="section177921451558"></a>
 
--   The maximum number of **RegTensor** registers is 32. Register data exceeding this limit is written to the reserved 8K **UB** memory, which may cause performance degradation. The compiler automatically reuses registers and reserved memory whose lifecycles have ended. If both registers and reserved memory have available space, registers are reused first.
--   The lifecycle of a register is limited to within a single **VF**.
--   The Kirin 9050/KirinDev0001/KirinDev0002/KirinDev0003 processor products do not support the complex32, complex64, and b64 types.
+- The maximum number of **RegTensor** registers is 32. Register data exceeding this limit is written to the reserved 8K **UB** memory, which may cause performance degradation. The compiler automatically reuses registers and reserved memory whose lifecycles have ended. If both registers and reserved memory have available space, registers are reused first.
+- The lifecycle of a register is limited to within a single **VF**.
 
 ## Key Features
 
--   Storage structure of the **complex32** RegTensor
+- Storage structure of the **complex32** RegTensor
 
     The following figure shows the storage status of the **complex32** RegTensor in the **RegTraitNumOne** and **RegTraitNumTwo** scenarios:
 
@@ -80,7 +67,7 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
     
     In the **RegTraitNumTwo** scenario, a data volume of 2*VL is read from the UB (**src0Addr**) in **DIST_DINTLV_B16** dual-load mode, and the **complex32** data is interleaved. The elements at even indexes (real parts) are stored in **reg[0]**, and the elements at odd indexes (imaginary parts) are stored in **reg[1]**, with the data type being **uint16_t**. The two **RegTensors** store a data volume of 512B. **reg[0]** stores the first 16 bits (real part) of the 128 **complex32** values, and **reg[1]** stores the last 16 bits (imaginary part) of the 128 **complex32** values.
 
--   Storage structure of the **complex64** RegTensor
+- Storage structure of the **complex64** RegTensor
 
     The following figure shows the storage status of the **complex64** RegTensor in the **RegTraitNumOne** and **RegTraitNumTwo** scenarios:
 
@@ -94,7 +81,7 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
     
     In the RegTraitNumTwo scenario, a data volume of 2*VL is read from UB (src0Addr) in DIST_DINTLV_B32 dual-load mode, and the complex64 data is transferred in an interleaved manner. Elements at even indexes (real part) are stored in reg[0], and elements at odd indexes (imaginary part) are stored in reg[1], with the data type being uint32_t. The two RegTensors store 512B of data. reg[0] stores the first 32 bits (real part) of the 64 complex64 values, and reg[1] stores the last 32 bits (imaginary part) of the 64 complex64 values.
 
--   b64 type RegTensor storage structure
+- b64 type RegTensor storage structure
 
     The following figure shows the RegTensor storage status of b64 (uint64_t, int64_t) in the RegTraitNumOne and RegTraitNumTwo scenarios:
 
@@ -106,35 +93,42 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
     
     In the **RegTraitNumTwo** scenario, read 2*VL data volume from **UB** (**src0Addr**) in **DIST_DINTLV_B32** dual-load mode, transfer the b64 data in an interleaved manner, store the elements at even indexes (low bits) into **reg[0]**, and store the elements at odd indexes (high bits) into **reg[1]**, with the data type being b32. The two **RegTensor** objects store 512B of data volume, where **reg[0]** stores the first 32 bits (low bits) of the 64 b64 values, and **reg[1]** stores the last 32 bits (high bits) of the 64 b64 values.
 
-## Example<a name="section1398164912391"></a>
+## Examples<a name="section1398164912391"></a>
 
--   Example 1
+The following example uses the `__simd_vf__` modifier to define a VF function, which is called in the `__aicore__` function through [asc_vf_call](../vf_call/asc_vf_call.md). The header file `kernel_operator.h` must be included. The passed UB address must be 32-byte aligned, the input data must be ready before the call, and the output must be used after the VF execution completes.
+
+- Example 1: Add 1 to 64 uint32_t elements. Both src and dst must accommodate at least 256 bytes.
 
     ```cpp
-    AscendC::Reg::RegTensor<uint32_t> reg;
-    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<uint32_t>();
-    AscendC::Reg::LoadAlign(reg, src, 0);
-    AscendC::Reg::Adds(reg, reg, 1);
-    AscendC::Reg::StoreAlign(dst, reg, 0, mask);
+    __simd_vf__ inline void AddsVF(__ubuf__ uint32_t* dst, __ubuf__ uint32_t* src)
+    {
+        AscendC::Reg::RegTensor<uint32_t> reg;
+        AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<uint32_t>();
+        AscendC::Reg::LoadAlign(reg, src);
+        AscendC::Reg::Adds(reg, reg, static_cast<uint32_t>(1), mask);
+        AscendC::Reg::StoreAlign(dst, reg, mask);
+    }
     ```
 
--   Example 2
+<!-- npu="950" id13 -->
+- Example 2 (applicable only to Ascend 950PR&950DT products): Use RegTraitNumTwo to complete uint64_t addition. Each operation processes 64 elements; the input buffer capacity must be rounded up to a multiple of 64 elements, because LoadAlign reads the data of the complete register. dst must accommodate at least count elements, and the tail block is written through mask control.
 
     ```cpp
-    // For B64, pass RegTraitNumTwo.
-    template<typename T, const AscendC::Reg::RegTrait& Trait = AscendC::Reg::RegTraitNumOne>
-    __simd_vf__ inline void AddVF(__ubuf__ T* dstAddr, __ubuf__ T* src0Addr, __ubuf__ T* src1Addr, uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
+    __simd_vf__ inline void AddVF(__ubuf__ uint64_t* dstAddr, __ubuf__ uint64_t* src0Addr,
+                                 __ubuf__ uint64_t* src1Addr, uint32_t count)
     {
-        AscendC::Reg::RegTensor<T,Trait> srcReg0;
-        AscendC::Reg::RegTensor<T,Trait> srcReg1;
-        AscendC::Reg::RegTensor<T,Trait> dstReg;
-        AscendC::Reg::MaskReg mask;
-        for (uint16_t i = 0; i < repeatTimes; i++) {
-            mask = AscendC::Reg::UpdateMask<T,Trait>(count);
-            AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * oneRepeatSize);
-            AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * oneRepeatSize);
+        constexpr uint32_t elementsPerRepeat = 64; // Two 256-byte registers accommodate 64 uint64_t elements.
+        AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> srcReg0;
+        AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> srcReg1;
+        AscendC::Reg::RegTensor<uint64_t, AscendC::Reg::RegTraitNumTwo> dstReg;
+        const uint32_t repeatTimes = count / elementsPerRepeat + (count % elementsPerRepeat != 0);
+        for (uint32_t i = 0; i < repeatTimes; ++i) {
+            auto mask = AscendC::Reg::UpdateMask<uint64_t, AscendC::Reg::RegTraitNumTwo>(count);
+            AscendC::Reg::LoadAlign(srcReg0, src0Addr + i * elementsPerRepeat);
+            AscendC::Reg::LoadAlign(srcReg1, src1Addr + i * elementsPerRepeat);
             AscendC::Reg::Add(dstReg, srcReg0, srcReg1, mask);
-            AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+            AscendC::Reg::StoreAlign(dstAddr + i * elementsPerRepeat, dstReg, mask);
         }
     }
     ```
+<!-- end id13 -->

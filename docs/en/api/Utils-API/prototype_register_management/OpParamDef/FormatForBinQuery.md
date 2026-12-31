@@ -1,6 +1,6 @@
 # FormatForBinQuery<a name="ZH-CN_TOPIC_0000002084619088"></a>
 
-<!-- md-trans-meta sourceCommit=c9ba5e84f8f5d1c96c38636648c995a8c2814fbc translatedAt=2026-11-10T11:11:00.072Z pushedAt=2026-11-13T08:46:49.436Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T16:16:48.612Z pushedAt=2026-12-29T08:12:46.278Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001549188228_zh-cn_topic_0000001526275046_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -10,7 +10,7 @@ During operator compilation, multiple .o files are generated based on the data f
 
 For example, if the input of an operator supports multiple data formats (ge::FORMAT\_NC and ge::FORMAT\_ND), and the binary file of ge::FORMAT\_ND can be reused when ge::FORMAT\_NC is used as the input without affecting the final result, the following configuration can be adopted:
 
-```
+```cpp
 this->Input("x")
             .ParamType(REQUIRED)
             .DataType({ge::DT_INT16, ge::DT_INT16})
@@ -22,7 +22,7 @@ In this way, only one object file (.o) needs to be generated to support multiple
 
 ## Prototype<a name="zh-cn_topic_0000001549188228_zh-cn_topic_0000001526275046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpParamDef &FormatForBinQuery(std::vector<ge::Format> formats)
 ```
 
@@ -53,16 +53,16 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
 ## Constraints<a name="zh-cn_topic_0000001549188228_zh-cn_topic_0000001526275046_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
--   The number of parameters of FormatForBinQuery must be consistent with the number of parameters of Format or FormatList of the current operator parameter.
--   It cannot be used together with [Scalar](Scalar.md)/[ScalarList](ScalarList.md).
--   It cannot be used together with [ValueDepend](ValueDepend.md).
--   After FormatForBinQuery is set, the data format of the current Input/Output is replaced with the data format of FormatForBinQuery, and the system checks whether the new combination exists before the replacement. If it exists, the corresponding binary is used. If it does not exist, the parameter becomes invalid and the original data format is used for generation. For details, see [Example 1](#li26512368417).
+- The number of parameters of FormatForBinQuery must be consistent with the number of parameters of Format or FormatList of the current operator parameter.
+- It cannot be used together with [Scalar](Scalar.md)/[ScalarList](ScalarList.md).
+- It cannot be used together with [ValueDepend](ValueDepend.md).
+- After FormatForBinQuery is set, the data format of the current Input/Output is replaced with the data format of FormatForBinQuery, and the system checks whether the new combination exists before the replacement. If it exists, the corresponding binary is used. If it does not exist, the parameter becomes invalid and the original data format is used for generation. For details, see [Example 1](#li26512368417).
 
 ## Examples<a name="zh-cn_topic_0000001549188228_zh-cn_topic_0000001526275046_zh-cn_topic_0000001575944081_section320753512363"></a>
 
--   <a name="li26512368417"></a>Example 1
+- <a name="li26512368417"></a>Example 1
 
-    ```
+    ```cpp
             this->Input("x")
                 .ParamType(REQUIRED)
                 .DataType({ge::DT_FLOAT16, ge::DT_FLOAT16, ge::DT_FLOAT16, ge::DT_FLOAT16})
@@ -76,14 +76,14 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
     As shown in the following figure, before FormatForBinQuery is set, four binaries are generated. After FormatForBinQuery is set through the preceding code:
 
-    -   After replacement, column 4 uses the binary originally used by column 2, and columns 1 and 2 use the binary originally used by column 1. Column 3 still uses the binary of column 3.
-    -   After replacement, columns 1 and 2 are completely identical, achieving binary reuse. The total number of operator binaries is reduced from the original four (bin1, bin2, bin3, and bin4) to the current three (bin1, bin2, and bin3).
+  - After replacement, column 4 uses the binary originally used by column 2, and columns 1 and 2 use the binary originally used by column 1. Column 3 still uses the binary of column 3.
+  - After replacement, columns 1 and 2 are completely identical, achieving binary reuse. The total number of operator binaries is reduced from the original four (bin1, bin2, bin3, and bin4) to the current three (bin1, bin2, and bin3).
 
     ![](../../../figures/FormatForBinQuery.png)
 
--   Example 2
+- Example 2
 
-    ```
+    ```cpp
             // Simple use case: two pairs of reuse occur here, with columns 1 and 2 mapped to column 1, and columns 3 and 4 mapped to column 4. Two binaries, 1 and 4, are generated in total. All supported formats are passed to these two binaries for execution.
             this->Input("x")
                 .ParamType(REQUIRED)
@@ -97,10 +97,10 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
     
     ```
 
--   Example 3
+- Example 3
 
-    ```
-            // In a complex use case, multiple Input/Output pairs can use FormatBinQuery simultaneously, which also produces two pairs of reuse: columns 1 and 2 -> column 1, and columns 3 and 4 -> column 3. A total of two binaries, 1 and 3, are generated. All supported formats are passed to these two binaries for execution.
+    ```cpp
+            // Complex use case. Multiple Input/Output can use FormatForBinQuery simultaneously, at this point two pairs of reuse are also generated. Columns 1 and 2 -> column 1, columns 3 and 4 -> column 3. Generate a total of two binaries, 1 and 3. All supported Formats will be passed into these two binary runs.
             this->Input("x")
                 .ParamType(REQUIRED)
                 .DataType({ge::DT_FLOAT16, ge::DT_FLOAT16, ge::DT_FLOAT16, ge::DT_FLOAT16})
@@ -117,4 +117,3 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
                 .Format({ge::FORMAT_NC, ge::FORMAT_NCHW, ge::FORMAT_NHWC, ge::FORMAT_ND})
                 .FormatForBinQuery({ge::FORMAT_NC, ge::FORMAT_NC, ge::FORMAT_NHWC, ge::FORMAT_NHWC});
     ```
-

@@ -1,6 +1,6 @@
 # h2sqrt
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T06:38:33.010Z pushedAt=2026-10-26T11:03:37.176Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:03:49.274Z pushedAt=2026-12-28T11:35:01.092Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,7 +61,9 @@ Returns the square root of each element of the input data. This API is affected 
 
 ## Constraints
 
-Each element of the input data supported by this API must be greater than or equal to 0. Otherwise, the return value is nan in non-saturation mode and 0 in saturation mode.
+- The range of each element of input data supported by this API is x greater than or equal to 0. Otherwise, the return value is nan in non-saturation mode and 0 in saturation mode.
+
+- The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, and this API runs in non-saturation mode. To set the saturation mode, set it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

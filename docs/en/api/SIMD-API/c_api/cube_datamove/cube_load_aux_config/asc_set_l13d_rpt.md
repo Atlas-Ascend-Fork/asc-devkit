@@ -1,6 +1,6 @@
 # asc_set_l13d_rpt
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:42:37.059Z pushedAt=2026-11-18T08:15:34.342Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:34:05.505Z pushedAt=2026-12-28T11:33:30.591Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to configure the parameters required for moving the left cube in repeat mode under the 3D img2col handling mode. This configuration is used by the [asc_copy_l12l0a (3D cube handling)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) interface when the parameter `f_matrix_ctrl` is set to `false`.
+This API is used to configure the parameters required for moving the left cube in repeat mode under the 3D img2col move mode. This configuration is used by the [asc_copy_l12l0a (3D cube move)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) API whose `f_matrix_ctrl` parameter value is `false`.
 
-This interface is a cube load-in related configuration interface and takes effect only on the AIC.
+This API is a cube move-in related configuration API and takes effect only on AIC.
 
 ## Prototype
 
@@ -44,7 +44,7 @@ __aicore__ inline void asc_set_l13d_rpt(uint16_t repeat_stride,
                                         uint16_t dst_stride_k,
                                         uint16_t dst_start_pos_m)
 
-// Bit-field parameter form
+// Bit field parameter form
 __aicore__ inline void asc_set_l13d_rpt(asc_load3d_v2_config& config)
 ```
 
@@ -55,11 +55,11 @@ __aicore__ inline void asc_set_l13d_rpt(asc_load3d_v2_config& config)
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | repeat_stride | Input | Distance between the start positions of two adjacent iterations. Value range: [0, 65535]. When `repeat_direction` is `M_DIRECTION`, the unit is 16 elements; when it is `K_DIRECTION`, the unit is `32 / sizeof(data_type)` elements, where `data_type` is the data type of the source operand. |
-| repeat_times | Input | Number of iterations in the M or K direction. Value range: [0, 255]. `0` means no handling is performed, and the 3D handling interface is treated as NOP (no operation). |
+| repeat_times | Input | Number of iterations in the M or K direction. Value range: [0, 255]. `0` means no move is executed, and the 3D move API is treated as a NOP (no operation). |
 | repeat_direction | Input | Enumeration value of the [asc_l13d_repeat_direction](../../defs/enum/asc_l13d_repeat_direction.md) type, indicating the repeat direction.<br>&nbsp;&nbsp;&bull; `asc_l13d_repeat_direction::M_DIRECTION`: iterate along the height (M) direction;<br>&nbsp;&nbsp;&bull; `asc_l13d_repeat_direction::K_DIRECTION`: iterate along the width (K) direction. |
-| dst_stride_k | Input | Stride of the destination cube in the K direction. Value range: [0, 65535]. The unit is a 512-byte fractal. |
-| dst_start_pos_m | Input | Start position of the destination cube in the M direction. Value range: [0, 65535]. The unit is a 512-byte fractal. |
-| config | Input | Repeat configuration. It is used only by interfaces that pass in the config bit-field type parameter. For the bit-field structure configuration, see [asc_load3d_v2_config](../../defs/union/asc_load3d_v2_config.md). |
+| dst_stride_k | Input | Stride of the destination cube in the K direction. Value range: [0, 65535], in units of 512-byte fractals. |
+| dst_start_pos_m | Input | Start position of the destination cube in the M direction. Value range: [0, 65535], in units of 512-byte fractals. |
+| config | Input | Repeat configuration. Used only by APIs that accept the config bit field type parameter. For the bit field structure configuration, see [asc_load3d_v2_config](../../defs/union/asc_load3d_v2_config.md). |
 
 ## Return Value
 
@@ -71,17 +71,17 @@ PIPE_S
 
 ## Constraints
 
-- This interface takes effect only on the AIC. Calls from non-AIC return directly.
-- This interface must be called before the corresponding 3D handling interface. The configuration takes effect only when the parameter `f_matrix_ctrl` of the 3D handling interface is set to `false`.
-- After the call, the configuration remains in effect until it is overwritten by calling this interface again. When different 3D handling tasks use different configurations, the configuration must be set again before the corresponding handling interface is executed.
+- This API takes effect only on AIC. Calls from non-AIC return directly.
+- This API must be called before the corresponding 3D move API. The configuration takes effect only when the `f_matrix_ctrl` parameter of the 3D move API is `false`.
+- After the call, the configuration remains in effect until it is overwritten by calling this API again. When different 3D move tasks use different configurations, the configuration must be set again before the corresponding move API is executed.
 
 <!-- npu="950" id8 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

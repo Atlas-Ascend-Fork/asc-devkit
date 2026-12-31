@@ -1,17 +1,17 @@
 # SoftMax Tiling Usage Guidelines
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-10T06:16:37.607Z pushedAt=2026-11-18T11:07:26.420Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:25:40.815Z pushedAt=2026-12-28T11:34:26.980Z nl=2 -->
 
 Ascend C provides a set of SoftMax Tiling APIs to help you obtain the Tiling parameters required for SoftMax kernel-side API computation.
 
 Obtaining tiling parameters involves the following two steps:
 
-1.  Obtain the minimum and maximum temporary space sizes required for SoftMax API computation. Note that this step is optional and serves only as a reference for reasonably allocating computation space.
-2.  Obtain the Tiling parameters required by the input SoftMax kernel-side API. You need to  the input shape of the [AscendC::TensorShape](../../data_structures/TensorShape.md) type, the remaining space available for SoftMax API computation, and the size of the computation data type.
+1. Obtain the minimum and maximum temporary space sizes required for SoftMax API computation. Note that this step is optional and serves only as a reference for reasonably allocating computation space.
+2. Obtain the tiling parameters required by the API on the SoftMax kernel function side. You need to pass in the input shape of the [AscendC::TensorShape](../../data_structures/TensorShape.md) type, the remaining space size available for SoftMax API computation, and the data type size for computation.
 
     The SoftMax Tiling structure is defined as follows. You do not need to focus on the details of this Tiling structure; you only need to pass it to the kernel-side and then to the SoftMax high-order API for direct use.
 
-    ```
+    ```cpp
     struct SoftMaxTiling {
         uint32_t srcM = 0;
         uint32_t srcK = 0;
@@ -46,9 +46,9 @@ To determine whether SoftMaxTiling is basic block tiling, see [IsBasicBlockInSof
 
 The following example describes how to obtain Tiling parameters on the host side when using the SoftMax high-order API, and how these parameters are used on the kernel-side. In the example, the input tensor has a shape of \[320,64\] and a data type of half.
 
-1.  Add the SoftMaxTiling structure parameters to the TilingData structure as a field of the TilingData structure.
+1. Add the SoftMaxTiling structure parameters to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)               // Register a tiling class, using the tiling name as the input parameter.
       TILING_DATA_FIELD_DEF(uint32_t, totalLength); // Add a tiling field: total computation data size.
       TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // Add a tiling field: number of computation data blocks per core.
@@ -57,9 +57,9 @@ The following example describes how to obtain Tiling parameters on the host side
     END_TILING_DATA_DEF;
     ```
 
-2.  In the tiling implementation function, first call the **GetSoftMaxMaxTmpSize/GetSoftMaxMinTmpSize** API to obtain the maximum/minimum temporary space size required for the SoftMax API to complete the computation, and set an appropriate space size within this range based on the actual memory usage. Then, obtain the Tiling parameters required by the SoftMax kernel-side API based on the input shape, the remaining available space for computation, and other information.
+2. In the tiling implementation function, first call the **GetSoftMaxMaxTmpSize/GetSoftMaxMinTmpSize** API to obtain the maximum/minimum temporary space size required for the SoftMax API to complete the computation, and set an appropriate space size within this range based on the actual memory usage. Then, obtain the Tiling parameters required by the SoftMax kernel-side API based on the input shape, the remaining available space for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -87,9 +87,9 @@ The following example describes how to obtain Tiling parameters on the host side
     } // namespace optiling
     ```
 
-3.  On the kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain the TilingData, and then pass the SoftMax tiling information in the TilingData to the SoftMax API for computation. For the complete kernel-side example, see [Examples](SoftMax.md#examples).
+3. On the corresponding kernel function side, obtain TilingData by calling **GET\_TILING\_DATA** in the kernel function, and then pass the SoftMax Tiling information in TilingData to the SoftMax API for computation. For the complete kernel function side example, see [call example](SoftMax.md#examples).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);

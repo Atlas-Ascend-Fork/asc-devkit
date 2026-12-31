@@ -1,29 +1,29 @@
 # InitBufHandle<a name="ZH-CN_TOPIC_0000002087866029"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:34:24.500Z pushedAt=2026-11-18T01:25:31.072Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:23:25.632Z pushedAt=2026-12-29T08:12:46.036Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
-- Atlas A3 products: supported
+- Atlas A3 products: Supported
 <!-- end id2 -->
 <!-- npu="910b" id3 -->
-- Atlas A2 products: supported
+- Atlas A2 products: Supported
 <!-- end id3 -->
 <!-- npu="310b" id4 -->
-- Atlas 200I/500 A2 inference products: supported
+- Atlas 200I/500 A2 inference products: Supported
 <!-- end id4 -->
 <!-- npu="310p" id5 -->
-- Atlas inference products AI Core: supported
+- Atlas inference products AI Core: Supported
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas inference products Vector Core: not supported
+- Atlas inference products Vector Core: Not supported
 <!-- end id6 -->
 <!-- npu="910" id7 -->
-- Atlas training products: supported
+- Atlas training products: Supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQueBind/InitBufHandle_res.md#id1 -->
 
@@ -42,7 +42,7 @@ __aicore__ inline void InitBufHandle(T* bufPool, uint32_t index, TBufHandle bufh
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table1550165916920"></a>
 <table><thead align="left"><tr id="row115015591391"><th class="cellrowborder" valign="top" width="12.139999999999999%" id="mcps1.2.3.1.1"><p id="p12501159099"><a name="p12501159099"></a><a name="p12501159099"></a>Parameter</p>
@@ -81,28 +81,28 @@ __aicore__ inline void InitBufHandle(T* bufPool, uint32_t index, TBufHandle bufh
 </td>
 <td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p1285694392215"><a name="p1285694392215"></a><a name="p1285694392215"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p6856143142219"><a name="p6856143142219"></a><a name="p6856143142219"></a>Offset subscript value of the memory block that must be set. The first block is 0, the second block is 1, and so on.</p>
+<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p6856143142219"><a name="p6856143142219"></a><a name="p6856143142219"></a>Offset subscript value of the memory block to be set. The first block is 0, the second is 1, and so on.</p>
 </td>
 </tr>
 <tr id="row1283033172318"><td class="cellrowborder" valign="top" width="12.471247124712471%" headers="mcps1.2.4.1.1 "><p id="p828433352317"><a name="p828433352317"></a><a name="p828433352317"></a>bufhandle</p>
 </td>
 <td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p928433315235"><a name="p928433315235"></a><a name="p928433315235"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p1828443313236"><a name="p1828443313236"></a><a name="p1828443313236"></a>Pointer to the memory block that must be set. The type is TBufHandle (actually uint8_t*).</p>
+<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p1828443313236"><a name="p1828443313236"></a><a name="p1828443313236"></a>Pointer to the memory block to be set, of type TBufHandle (actually uint8_t*).</p>
 </td>
 </tr>
 <tr id="row942716115246"><td class="cellrowborder" valign="top" width="12.471247124712471%" headers="mcps1.2.4.1.1 "><p id="p34281216244"><a name="p34281216244"></a><a name="p34281216244"></a>curPoolAddr</p>
 </td>
 <td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p144283119247"><a name="p144283119247"></a><a name="p144283119247"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p2428171142416"><a name="p2428171142416"></a><a name="p2428171142416"></a>Address of the memory block that must be set.</p>
+<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p2428171142416"><a name="p2428171142416"></a><a name="p2428171142416"></a>Address of the memory block to be set.</p>
 </td>
 </tr>
 <tr id="row16611172462412"><td class="cellrowborder" valign="top" width="12.471247124712471%" headers="mcps1.2.4.1.1 "><p id="p1861242432412"><a name="p1861242432412"></a><a name="p1861242432412"></a>len</p>
 </td>
 <td class="cellrowborder" valign="top" width="12.591259125912593%" headers="mcps1.2.4.1.2 "><p id="p196121224152414"><a name="p196121224152414"></a><a name="p196121224152414"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p156121124132420"><a name="p156121124132420"></a><a name="p156121124132420"></a>Size of the memory block that must be set, in bytes.</p>
+<td class="cellrowborder" valign="top" width="74.93749374937492%" headers="mcps1.2.4.1.3 "><p id="p156121124132420"><a name="p156121124132420"></a><a name="p156121124132420"></a>Size of the memory block to be set, in bytes.</p>
 </td>
 </tr>
 </tbody>
@@ -110,46 +110,49 @@ __aicore__ inline void InitBufHandle(T* bufPool, uint32_t index, TBufHandle bufh
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   The **TQue** and **TBuf** classes inherit from the **TQueBind** class, so **TQue** and **TBuf** objects can also use this API.
--   Currently, this API is provided only for [custom TBufPool](../custom_TBufPool/custom_TBufPool.md) to initialize the memory block of **TQue** and **TBuf**.
+- The **TQue** and **TBuf** classes inherit from the **TQueBind** class, so **TQue** and **TBuf** objects can also use this API.
+- Currently, this API is provided only for [custom TBufPool](../custom_TBufPool/custom_TBufPool.md) to initialize the memory block of **TQue** and **TBuf**.
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For the complete example, see [Example](../custom_TBufPool/EXTERN_IMPL_BUFPOOL.md#section1234017553610).
 
 ```cpp
-// Assume that the custom tbufpool class is MyBufPool.
-// InitBuffer function for initializing TQue inside the custom tbufpool class:
+// Assume the custom tbufpool class is MyBufPool.
+// InitBuffer function for initializing TQue within the custom tbufpool class:
 template<class T> 
 __aicore__ inline bool MyBufPool::InitBuffer(T& que, uint8_t num, uint32_t len)
 {
    ...
    // Initialize the memory block of TQue.
-   uint32_t curPoolAddr  = 0;  // Starting address of the memory block.
-   auto bufhandle = xxx; // Specific memory block. This variable can be obtained from the custom tbufpool.
-   srcQue0.InitStartBufHandle(bufhandle , num, len);
+   uint32_t curPoolAddr  = 0;  // Start address of the memory block.
+   auto bufhandle = xxx; // Specific memory block. This variable can be obtained within the custom tbufpool.
+   que.InitStartBufHandle(bufhandle , num, len);
    for (uint8_t i = 0; i < num; i++) {
       que.InitBufHandle(this, i, bufhandle , curPoolAddr + i * len, len);
    }
    ...
 }
 
-// InitBuffer function for initializing TBuf inside the custom tbufpool class:
-template<class T> 
-__aicore__ inline bool MyBufPool::InitBuffer(TBuf<bufPos>& buf, uint32_t len)
+// InitBuffer function for initializing TBuf within the custom tbufpool class:
+template<AscendC::TPosition bufPos> 
+__aicore__ inline bool MyBufPool::InitBuffer(AscendC::TBuf<bufPos>& buf, uint32_t len)
 {
    ...
    // Initialize the memory block of TBuf.
    uint32_t curPoolAddr  = 0;  // Start address of the memory block.
-   auto bufhandle = xxx; // Specific memory block, which can be obtained from the custom tbufpool.
-   srcBuf1.InitStartBufHandle(bufhandle, 1, len);
-   srcBuf1.InitBufHandle(this, 0, bufhandle , curPoolAddr, len);
+   auto bufhandle = xxx; // Specific memory block. This variable can be obtained within the custom tbufpool.
+   buf.InitStartBufHandle(bufhandle, 1, len);
+   buf.InitBufHandle(this, 0, bufhandle , curPoolAddr, len);
    ...
 }
+```
+
+```cpp
 AscendC::TPipe pipe;
 AscendC::TQue<TPosition::VECIN, 1> srcQue0;
 AscendC::TBuf<TPosition::VECIN> srcBuf1;

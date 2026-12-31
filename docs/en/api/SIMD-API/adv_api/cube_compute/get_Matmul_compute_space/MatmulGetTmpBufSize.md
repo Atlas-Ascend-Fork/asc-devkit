@@ -8,7 +8,7 @@ This API is used to obtain the usage sizes of the L1 Buffer/Unified Buffer (UB)/
 
 ## Prototype
 
-```
+```cpp
 int32_t MatmulGetTmpBufSize(optiling::TCubeTiling& tiling, matmul_tiling::SysTilingTempBufSize& bufSize)
 ```
 
@@ -21,7 +21,7 @@ int32_t MatmulGetTmpBufSize(optiling::TCubeTiling& tiling, matmul_tiling::SysTil
 | tiling | Input | Structure of the Matmul single-core Tiling, that is, the **TCubeTiling** structure obtained from the **MatmulTiling** object. |
 | bufSize | Output | Usage sizes of the L1 Buffer/UB/L0C Buffer in the Tiling.<br><br>The **SysTilingTempBufSize** structure is defined as shown in the following code. |
 
-```
+```cpp
 struct SysTilingTempBufSize {
     int32_t ubSize = 0;  // UB size.
     int32_t l1Size = 0;  // L1 Buffer size.
@@ -39,7 +39,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 optiling::TCubeTiling tilingData;

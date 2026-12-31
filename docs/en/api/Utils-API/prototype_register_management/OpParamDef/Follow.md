@@ -8,15 +8,15 @@ Specifies that the datatype/format/shape information of the current input/output
 
 ## Prototype<a name="zh-cn_topic_0000002052867297_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
--   Keep all datatype/format/shape information consistent.
+- Keep all datatype/format/shape information consistent.
 
-    ```
+    ```text
     OpParamDef &Follow(const char *paramName)
     ```
 
--   Keep the specified datatype/format/shape information consistent.
+- Keep the specified datatype/format/shape information consistent.
 
-    ```
+    ```text
     OpParamDef &Follow(const char *paramName, FollowType ftype)
     ```
 
@@ -55,18 +55,18 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 
 ## Constraints<a name="zh-cn_topic_0000002052867297_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
--   The data source of all Follow operations can only be Input.
--   For shape inference, only output parameters can Follow input parameters. Input parameters cannot Follow another input parameter.
--   Chained Follow is supported, for example, C Follows B and B Follows A. However, the Follow mode cannot be changed midway (ftype must remain consistent).
--   The Follow API is usually simpler than the InferShape function. If the logic can be expressed with Follow, use the Follow API so that you do not need to register an InferShape function.
--   The InferShape inference function and the Follow API for following shapes cannot be used together. That is, the case where some outputs use InferShape inference and some outputs use Follow inference is not supported. If you use both the InferShape function and the Follow API, the InferShape function takes precedence, and you must ensure that all output shapes can be inferred in the InferShape function.
--   For datatype/format, the parameter types that support Follow are [DataTypeList](DataTypeList.md)/[FormatList](FormatList.md). After Follow is called, the datatype/format of the current input/output is consistent with the datatype/format combined by paramName.
+- The data source of all Follow operations can only be Input.
+- For shape inference, only output parameters can Follow input parameters. Input parameters cannot Follow another input parameter.
+- Chained Follow is supported, for example, C Follows B and B Follows A. However, the Follow mode cannot be changed midway (ftype must remain consistent).
+- The Follow API is usually simpler than the InferShape function. If the logic can be expressed with Follow, use the Follow API so that you do not need to register an InferShape function.
+- The InferShape inference function and the Follow API for following shapes cannot be used together. That is, the case where some outputs use InferShape inference and some outputs use Follow inference is not supported. If you use both the InferShape function and the Follow API, the InferShape function takes precedence, and you must ensure that all output shapes can be inferred in the InferShape function.
+- For datatype/format, the parameter types that support Follow are [DataTypeList](DataTypeList.md)/[FormatList](FormatList.md). After Follow is called, the datatype/format of the current input/output is consistent with the datatype/format combined by paramName.
 
 ## Examples<a name="zh-cn_topic_0000002052867297_zh-cn_topic_0000001526594958_zh-cn_topic_0000001575944081_section320753512363"></a>
 
--   In the scenario where output "y1" follows input "x1", the datatype, format, and shape of "y1" are consistent with those of "x1".
+- In the scenario where output "y1" follows input "x1", the datatype, format, and shape of "y1" are consistent with those of "x1".
 
-    ```
+    ```cpp
     this->Input("x1")
         .ParamType(REQUIRED)
         .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
@@ -80,9 +80,9 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
         .Follow("x1");
     ```
 
--   In the chained follow scenario, y1 -\> x2 -\> x1. In this case, the datatype, format, and shape of "y1" are consistent with those of "x1", and the datatype and format of "x2" are consistent with those of "x1".
+- In the chained follow scenario, y1 -\> x2 -\> x1. In this case, the datatype, format, and shape of "y1" are consistent with those of "x1", and the datatype and format of "x2" are consistent with those of "x1".
 
-    ```
+    ```cpp
     this->Input("x1")
         .ParamType(REQUIRED)
         .DataType({ge::DT_FLOAT, ge::DT_FLOAT})

@@ -29,25 +29,25 @@
 
 In C++, tuple is a powerful container that can store multiple elements of different types. Typical use cases are as follows:
 
--   When a function needs to return multiple values of different types, tuple is a good choice. It avoids creating a struct or class to encapsulate multiple return values, especially when there is no need to create a separate type for these return values.
--   When you need to store data of different types, you can use tuple to store heterogeneous elements. For example, storing query results that contain fields of different types.
--   In function calls, when you need to pass multiple parameters of different types but do not want to create a struct for them, you can use tuple to group these parameters.
--   In template metaprogramming, tuple can serve as a type list to store multiple type information.
--   When a program needs to store and pass multiple pieces of state information at different stages, you can use tuple to store these states in a unified manner for easier management.
--   In some generic algorithms, you can use tuple to store computation results or intermediate results.
--   In template metaprogramming, you can use tuple to store and expand parameter packs.
+- When a function needs to return multiple values of different types, tuple is a good choice. It avoids creating a struct or class to encapsulate multiple return values, especially when there is no need to create a separate type for these return values.
+- When you need to store data of different types, you can use tuple to store heterogeneous elements. For example, storing query results that contain fields of different types.
+- In function calls, when you need to pass multiple parameters of different types but do not want to create a struct for them, you can use tuple to group these parameters.
+- In template metaprogramming, tuple can serve as a type list to store multiple type information.
+- When a program needs to store and pass multiple pieces of state information at different stages, you can use tuple to store these states in a unified manner for easier management.
+- In some generic algorithms, you can use tuple to store computation results or intermediate results.
+- In template metaprogramming, you can use tuple to store and expand parameter packs.
 
 The following describes the constructors of tuple:
 
--   Default constructor: creates an empty tuple.
--   Initializer-list constructor: provides the element values directly when creating the object.
--   Copy constructor: copies an existing tuple.
+- Default constructor: creates an empty tuple.
+- Initializer-list constructor: provides the element values directly when creating the object.
+- Copy constructor: copies an existing tuple.
 
 In addition, Ascend C provides a helper function [make\_tuple](make_tuple.md) for creating tuples. It can automatically deduce the element types, making the code more concise. You can also use make\_tuple to construct the element list.
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp, typename ...Tps>
 class tuple<Tp, Tps...> : public tuple<Tps...>
 {
@@ -73,11 +73,11 @@ public:
 
 ## Constraints
 
--   The tuple instantiation depth is 64, meaning that it supports aggregation of data types with up to 64 elements.
--   When the constructor is an initializer list, the data in the list must be all lvalues or all rvalues; mixing is not allowed. The number and types of elements in the initializer list must strictly match the number and types of elements defined for the tuple.
--   Variable-length data types such as arrays are not supported.
--   Implicit conversion constructors are not supported.
--   Because tuple is currently implemented based on inheritance, a notation such as tuple<int, int> a = make_tuple(1, 2, 3) triggers implicit conversion. At the same time, due to the C++ object slicing feature, the excess data is discarded. Therefore, avoid using the notation above.
+- The tuple instantiation depth is 64, meaning that it supports aggregation of data types with up to 64 elements.
+- When the constructor is an initializer list, the data in the list must be all lvalues or all rvalues; mixing is not allowed. The number and types of elements in the initializer list must strictly match the number and types of elements defined for the tuple.
+- Variable-length data types such as arrays are not supported.
+- Implicit conversion constructors are not supported.
+- Because tuple is currently implemented based on inheritance, a notation such as tuple<int, int> a = make_tuple(1, 2, 3) triggers implicit conversion. At the same time, due to the C++ object slicing feature, the excess data is discarded. Therefore, avoid using the notation above.
 
 ## Return Value
 
@@ -85,7 +85,7 @@ None
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<T> src0Local = inQueueX.AllocTensor<T>();
 AscendC::LocalTensor<T> src1Local = inQueueX2.AllocTensor<T>();
 
@@ -276,7 +276,7 @@ AscendC::Std::tie(const_uint32_t, const_float, const_bool) = test9;
 AscendC::PRINTF("The value of the test element is: %d, %f, %d\n", const_uint32_t, const_float, const_bool);
 ```
 
-```
+```text
 // Execution result:
 (testMakeTensor) tuple size is --> 4
 (test3Tensor) tuple size is --> 4

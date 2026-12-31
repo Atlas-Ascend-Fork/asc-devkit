@@ -1,6 +1,6 @@
 # asc_get_rsvd_count
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.974057+00:00 pushedAt=2026-11-16T02:10:59.229Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:39:31.106Z pushedAt=2026-12-28T11:33:31.062Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_reduce.h"`.
 
-This API is used to obtain the number of remaining elements after the [asc_reduce](asc_reduce.md) operation is executed.
+This API is used to obtain the number of elements remaining after the [asc_reduce](asc_reduce.md) operation.
 
 ## Prototype
 
@@ -44,7 +44,7 @@ None
 
 ## Return Value
 
-Returns the number of remaining elements after the [asc_reduce](asc_reduce.md) operation is executed.
+Returns the number of elements remaining after the [asc_reduce](asc_reduce.md) operation.
 
 ## Pipeline Type
 
@@ -53,18 +53,18 @@ PIPE_S
 ## Constraints
 
 - It must be used together with the [asc_reduce](asc_reduce.md) operation.
-- Use a synchronization operation to ensure that [asc_reduce](asc_reduce.md) has completed before calling this API to obtain the result.
+- A synchronous operation is required to ensure that [asc_reduce](asc_reduce.md) has completed before this API is called to obtain the result.
 
 ## Examples
 
 ```cpp
-// Initialize dst, src0, src1, and total_length (the data length involved in the computation).
+// Initialize dst, src0, src1, and total_length (the length of data involved in the computation).
 int total_length = 256;
 __ubuf__ uint32_t src0[total_length];
 __ubuf__ uint32_t src1[total_length];
 __ubuf__ uint32_t dst[total_length];
 asc_reduce(dst, src0, src1, total_length);
-asc_sync_notify(PIPE_V, PIPE_S, 0); // Set wait and synchronization signals.
+asc_sync_notify(PIPE_V, PIPE_S, 0); // Set the wait and synchronization signals.
 asc_sync_wait(PIPE_V, PIPE_S, 0);
-int64_t result = asc_get_rsvd_count();  // Get the result.
+int64_t result = asc_get_rsvd_count();  // Obtain the result.
 ```

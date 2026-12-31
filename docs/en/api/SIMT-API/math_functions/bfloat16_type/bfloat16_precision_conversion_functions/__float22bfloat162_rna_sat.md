@@ -1,6 +1,6 @@
 # \_\_float22bfloat162\_rna\_sat
 
-<!-- md-trans-meta sourceCommit=7b786840f05dedef3280f2d5a265e24854520432 translatedAt=2026-10-23T14:14:58.080Z pushedAt=2026-10-26T06:23:22.863Z nl=2 -->
+<!-- md-trans-meta sourceCommit=fd9411aa6a86d5c0cc5842f288d30423f6db5ffa translatedAt=2026-12-09T02:51:41.117Z pushedAt=2026-12-28T11:35:01.068Z nl=2 -->
 
 ## Applicable Products
 
@@ -60,13 +60,13 @@ Returns bfloat16x2_t data converted from the two input components following the 
 
 ## Constraints
 
-Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Controlling Saturation Behavior](../../data_type_conversion/overview.md#section1194916101549).
+Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 In SIMT programming scenarios, the saturation mode of this API does not take effect because the CTRL register cannot be set.
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

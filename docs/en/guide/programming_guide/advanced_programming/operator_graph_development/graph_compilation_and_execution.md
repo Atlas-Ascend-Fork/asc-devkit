@@ -1,35 +1,37 @@
 # Graph Compilation and Execution<a name="ZH-CN_TOPIC_0000001920158120"></a>
 
-<!-- md-trans-meta sourceCommit=e2a2709368f65375f9b4d904990c7884199bd22e translatedAt=2026-11-09T10:54:49.066Z pushedAt=2026-11-19T06:32:19.905Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f0cd7d0161844aa7595c9afb4b13ff5f89f7a7e7 translatedAt=2026-12-07T05:09:19.631Z pushedAt=2026-12-28T11:32:46.875Z nl=2 -->
 
 This section uses a single-operator model execution example to introduce the graph compilation and graph execution process in graph mode. Single-operator model execution refers to executing operators based on the graph IR. First compile the operators (for example, use the ATC tool to compile the single-operator description file defined by Ascend IR into an operator OM model file), then call ACL APIs to load the operator model, and finally call ACL APIs to execute the operators.
 
 ## Environment Requirements<a name="zh-cn_topic_0000001541959061_section19582183344920"></a>
 
--   You have completed the installation of the CANN driver and software and configured the basic environment variables required by the CANN software by referring to [Environment Setup](../../../getting_started/environment_setup.md).
+- You have completed the installation of the CANN driver and software and configured the basic environment variables required by the CANN software by referring to [Environment Setup](../../../getting_started/environment_setup.md).
 
     After installing the CANN software, when you use the CANN running user to compile and run, log in to the environment as the CANN running user and run the `source ${INSTALL_DIR}/set_env.sh` command to set the environment variables. Replace `${INSTALL_DIR}` with the storage path of the CANN software after installation. For example, if the software is installed by the root user, the default storage path after installation is /usr/local/Ascend/cann.
 
--   You have completed the development and deployment of operators by referring to [Aclnn Operator Engineering Development](../aclnn_operator_development/overview.md).
+- You have completed the development and deployment of operators by referring to [Aclnn Operator Engineering Development](../aclnn_operator_development/overview.md).
 
 ## Preparing the Verification Code Project<a name="zh-cn_topic_0000001541959061_section2021523012501"></a>
 
 The directory structure of the code project is as follows. You can click [here](../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/01_acl_invocation/aclop_invocation) to obtain the complete sample of the sample project:
 
-```
+```text
 ├── aclop_invocation
 │   ├── add_custom.json                   // Operator description file, used to construct the single-operator model file
 │   ├── CMakeLists.txt
-│   └── main.cpp                          // Compile the single operator into an .om file and load the .om file for execution
+│   ├── main.cpp                          // Load and execute the single-operator om model, and validate the compute result.
+│   └── scripts
+│       └── gen_data.py                   // Generate the input data and the expected result required for precision validation.
 ```
 
 ## Generating a Single-Operator Offline Model File<a name="section17164152011141"></a>
 
-1.  Create a static-shape single-operator description file **add\_custom\_static\_shape.json** to describe the input, output, and attributes of the operator.
+1. Create a static-shape single-operator description file **add\_custom.json** to describe the input, output, and attributes of the operator.
 
     The following is an example of the description file of the AddCustom static-shape operator:
 
-    ```
+    ```json
     [
         {
             "op": "AddCustom",
@@ -62,19 +64,21 @@ The directory structure of the code project is as follows. You can click [here](
     ]
     ```
 
-2.  Use the ATC tool to compile the operator description file into a single-operator model file (\*.om file).
+2. Use the ATC tool to compile the operator description file into a single-operator model file (a `\*.om` file). Run the following command in the root directory of the sample project to enter the build directory, where data and .om files are generated so that they are located in the same directory as the subsequently compiled executable. `scripts/gen_data.py` depends on NumPy, so ensure that NumPy is installed in your Python environment before running it.
 
-    The following is an example of the ATC tool command:
+    ```bash
+    mkdir -p build && cd build
+    python3 ../scripts/gen_data.py
+    atc --singleop=../add_custom.json --output=. --soc_version=<soc_version>
+    ```
 
-    ```
-    atc --singleop=op_verify/run/out/test_data/config/add_custom_static_shape.json --output=. --soc_version=<soc_version>
-    ```
+    `gen_data.py` generates `input/input0.bin`, `input/input1.bin`, and `output/golden.bin` in the current build directory. The first two files are the operator inputs, and `golden.bin` is the expected addition result. The verification program reads these three files to perform the computation and accuracy comparison.
 
     Key parameters are described as follows:
 
-    -   --singleop: path of the single-operator description file (in JSON format).
-    -   --output: directory for storing the om model file.
-    -   --soc\_version: model of the AI processor. Replace it with the actual value based on your environment.
+   - --singleop: path of the single-operator description file (in JSON format).
+   - --output: directory for storing the om model file.
+   - --soc\_version: model of the AI processor. Replace it with the actual value based on your environment.
 
     After the preceding command is executed, an offline model file with the \*.om suffix is generated in the directory specified by the output parameter.
 
@@ -84,7 +88,7 @@ You can refer to the following sample to write the code logic for loading and ex
 
 The following sample codes show the key steps. They are for reference only and cannot be directly copied, compiled, and run. After calling an API, add branches for exception handling and record error logs and prompt logs. These are not listed one by one here.
 
-```
+```cpp
 // 1. Initialize
 CHECK_ACL(aclInit(nullptr));
 
@@ -135,41 +139,61 @@ aclRet = aclFinalize();
 
 ## Running and Verification<a name="zh-cn_topic_0000001541959061_section236513711532"></a>
 
-1.  On the development environment, set the environment variables to configure the paths of the header files and library files that the single-operator verification program depends on for compilation. The following is an example of setting the environment variables. Replace `${INSTALL_DIR}` with the storage path of the CANN software after installation. For example, if you install the software as the root user, the default storage path after installation is /usr/local/Ascend/cann. {arch-os} indicates the architecture and OS of the running environment, where arch indicates the OS architecture and os indicates the OS, for example, x86\_64-linux.
+1. On the development environment, set the environment variables to configure the paths of the header files and library files that the single-operator verification program depends on for compilation. The following is an example of setting the environment variables. Replace `${INSTALL_DIR}` with the storage path of the CANN software after installation. For example, if you install the software as the root user, the default storage path after installation is /usr/local/Ascend/cann. {arch-os} indicates the architecture and OS of the running environment, where arch indicates the OS architecture and os indicates the OS, for example, x86\_64-linux.
 
-    ```
+    ```bash
     export DDK_PATH=${INSTALL_DIR}
     export NPU_HOST_LIB=${INSTALL_DIR}/{arch-os}/devlib
     ```
 
-2.  Compile the sample project to generate the single-operator verification executable file.
-    1.  Switch to the root directory of the sample project, and then run the following command in the root directory to create a directory for storing compilation files, for example, create a directory named **build**.
+2. Compile the sample project to generate the single-operator verification executable file.
+   1. Switch to the root directory of the sample project, and then run the following command in the root directory to create a directory for storing compilation files, for example, create a directory named **build**.
 
-        **mkdir -p build**
+       **mkdir -p build**
 
-    2.  Enter the **build** directory and run the cmake compilation command to generate the compilation files.
+   2. Enter the **build** directory and run the cmake compilation command to generate the compilation files.
 
-        The following is an example of the command:
+       The following is an example of the command:
 
-        **cd build**
+       **cd build**
 
-        **cmake ../src -DCMAKE\_SKIP\_RPATH=TRUE**
+       **cmake ..**
 
-    3.  Run the following command to generate the executable file.
+   3. Run the following command to generate the executable file.
 
-        **make**
+       **make**
 
-        The executable file **execute\_add\_op** is generated in the output directory of the project directory.
+       The executable file **execute\_add\_op** is generated in the **build** directory.
 
-3.  Execute the single operator.
-    1.  As the running user (for example, HwHiAiUser), copy **execute\_add\_op** from the output directory of the sample project in the development environment to any directory in the running environment.
+3. Execute the single operator.
+   1. Copy the following files and directories from the build directory of the sample project in the development environment to the same directory in the runtime environment:
 
-        Note: If your development environment is also the operating environment, you can skip this copy operation.
+       ```text
+       ├── execute_add_op
+       ├── *.om
+       ├── input
+       │   ├── input0.bin
+       │   └── input1.bin
+       └── output
+           └── golden.bin
+       ```
 
-    2.  In the running environment, execute the **execute\_add\_op** file to verify the single-operator model file.
+       Note: If your development environment is also the operating environment, you can skip this copy operation.
 
-        **chmod +x execute\_add\_op**
+   2. Log in to the runtime environment as the running user and configure the environment variables for CANN and the custom operator package. The following uses the default CANN installation path and the `customize` operator package of the sample as an example. Modify `INSTALL_DIR` based on the runtime environment. If the operator package is installed in a custom path, change `OPP_INSTALL_DIR` to the directory specified by `--install-path` during installation.
 
-        **./execute\_add\_op**
+       ```bash
+       INSTALL_DIR=/usr/local/Ascend/cann
+       OPP_INSTALL_DIR=${INSTALL_DIR}/opp
+       source ${INSTALL_DIR}/set_env.sh
+       source ${OPP_INSTALL_DIR}/vendors/customize/bin/set_env.bash
+       ```
 
-        If "test pass" is displayed, the execution is successful.
+   3. Switch to the directory where the above files and directories are stored, and run the verification program. The program looks for the .om model, input data, and expected result files in the current working directory.
+
+       ```bash
+       chmod +x execute_add_op
+       ./execute_add_op
+       ```
+
+       If "test pass" is displayed, the execution is successful.

@@ -1,6 +1,6 @@
 # LoadData (BitMode 2D Matrix Transfer)<a id="ZH-CN_TOPIC_0000002517418694"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T03:16:46.834Z pushedAt=2026-11-18T01:25:06.706Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:13:09.636Z pushedAt=2026-12-28T11:34:27.254Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_BitMode_res.md#id1 -->
 
 ## Description<a id="section618mcpsimp"></a>
@@ -153,7 +147,7 @@ None
 - For Ascend 950PR & 950DT products, only the L1 Buffer -> L0A Buffer and L1 Buffer -> L0B Buffer data paths are supported.
 <!-- end id10 -->
 
-## Example<a id="section6461234123118"></a>
+## Examples<a id="section6461234123118"></a>
 
 For the complete load process, see [LoadData (2D matrix transfer V2) example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_2dv2_l12l0). For the usage of **LoadData** (BitMode 2D matrix transfer), refer to the following example. On L1, matrix A uses NZ data layout with shape [M,K]. The **LoadData** instruction is called to complete the Nz2Nz load from the L1 Buffer to the L0A Buffer.
 

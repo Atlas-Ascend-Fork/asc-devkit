@@ -112,7 +112,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -132,7 +132,7 @@ None
     }
     ```
 
--   SIMD and SIMT hybrid programming scenario:
+- SIMD and SIMT hybrid programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

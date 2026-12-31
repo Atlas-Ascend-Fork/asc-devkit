@@ -1,12 +1,12 @@
 # cast_sat_mode
 
-<!-- md-trans-meta sourceCommit=68a0a4d6fe3664306d9b3a74c585f91fd4411e41 translatedAt=2026-11-19T02:43:03.655Z pushedAt=2026-11-19T05:54:06.652Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6259b3363dcccaf0810ce22252d27cfe29c75ad translatedAt=2026-12-09T01:20:28.971Z pushedAt=2026-12-28T11:35:00.979Z nl=2 -->
 
-## Function Description
+## Description
 
-Header file path: `"tensor_api/experimental/utils/reg_enum.h"`.
+Header file path: `"tensor_api/experimental/arch/vector/defs/reg_enum.h"`.
 
-`cast_sat_mode` specifies whether to use saturation mode during [cast](../type_conversion/cast.md) conversion.
+`cast_sat_mode` specifies whether to use saturation mode during [cast](../register_convert/cast.md) conversion.
 
 ## Type Definition
 
@@ -26,4 +26,4 @@ enum class cast_sat_mode {
 | not_sat | Non-saturation mode. When the value is out of range, it is truncated to the destination format, or special values supported by the floating-point format are retained. |
 | sat | Saturation mode. When the value is out of range, the result is clamped to the boundary of the destination type. |
 
-For the specific behavior of different type conversions, see [Rounding Mode and Saturation Mode](../type_conversion/rounding_mode.md) and [Saturation and Non-saturation Modes of cast](../type_conversion/cast.md#saturation-and-non-saturation-modes).
+For the specific behavior of different type conversions, see [Rounding Mode and Saturation Mode](../register_convert/rounding_mode.md) and [Saturation and Non-saturation Modes of cast](../register_convert/cast.md#saturation-and-non-saturation-modes).

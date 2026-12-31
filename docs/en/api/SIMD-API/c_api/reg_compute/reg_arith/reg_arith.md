@@ -1,6 +1,6 @@
 # Basic Arithmetic
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.578124+00:00 pushedAt=2026-11-16T02:10:55.769Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:53:44.844Z pushedAt=2026-12-28T11:33:30.842Z nl=2 -->
 
 - **[Overview](overview.md)**
 - **[asc_abs](asc_abs.md)**

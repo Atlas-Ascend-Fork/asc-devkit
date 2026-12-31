@@ -34,13 +34,13 @@ A data synchronization barrier instruction that blocks the current thread from e
 
 ## Required Header Files<a name="section78885814919"></a>
 
-```
+```cpp
 #include "aicpu_api.h"
 ```
 
 ## Prototype<a name="section2067518173415"></a>
 
-```
+```text
 DataStoreBarrier(void)
 ```
 
@@ -54,13 +54,13 @@ None
 
 ## Constraints<a name="section43265506459"></a>
 
--   This API can only be invoked through <<<...\>\>\> and is used in heterogeneous compilation scenarios.
+- This API can only be invoked through <<<...\>\>\> and is used in heterogeneous compilation scenarios.
 
 ## Example<a name="section82241477610"></a>
 
 Call AscendC::DataStoreBarrier\(\) in the kernel function implementation of the AI CPU operator to ensure that the modifications to the Tiling data by the AI CPU operator are written to memory, so that the AI Core operator can correctly read the Tiling data:
 
-```
+```cpp
 namespace KernelInfo {
 struct TilingInfo {
     uint64_t lock; // Lock for synchronization between the AI CPU and AI Core.

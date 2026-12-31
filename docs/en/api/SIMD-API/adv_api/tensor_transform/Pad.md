@@ -1,6 +1,6 @@
 # Pad
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:57:47.295Z pushedAt=2026-11-18T04:59:24.351Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:57:01.138Z pushedAt=2026-12-28T11:34:27.221Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,11 +29,11 @@
 
 Pads a two-dimensional Tensor of height \* width to 32B alignment in the width direction. If the width of the Tensor is already 32B-aligned and all data is valid, calling this API for alignment is not supported. The specific functional scenarios of this API are as follows:
 
--   Scenario 1
+- Scenario 1
 
     The width of the Tensor is not 32B-aligned. Taking half as an example, for a 16\*15 tensor, pad one column on the right to make it 16\*16.
 
--   Scenario 2
+- Scenario 2
 
     The width of the Tensor is already 32B-aligned, but there is some redundant data. Taking half as an example, for a 16\*16 tensor (the last two columns are redundant data), after padding it remains 16\*16, but the last two columns of redundant data can be filled with the configured value.
 
@@ -43,18 +43,18 @@ Because the internal implementation of this API involves complex computation, ad
 
 Temporary space supports two methods: **allocated by the API framework** and **passing in by the developer through the sharedTmpBuffer input parameter**. Therefore, the Pad API has two prototypes:
 
--   Pass in the temporary space through the sharedTmpBuffer input parameter
+- Pass in the temporary space through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Pad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, PadParams& padParams, const LocalTensor<uint8_t>& sharedTmpBuffer, PadTiling& tiling)
     ```
 
     In this method, the developer needs to allocate and manage the temporary memory space, and reuse this part of memory after the API call is completed. The memory is not repeatedly allocated and released, which provides higher flexibility and higher memory utilization.
 
--   The API framework allocates the temporary space
+- The API framework allocates the temporary space
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Pad(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, PadParams& padParams, PadTiling& tiling)
     ```
@@ -79,7 +79,7 @@ Temporary space supports two methods: **allocated by the API framework** and **p
 | sharedTmpBuffer | Input | Shared buffer used to store temporary data generated during internal API computation. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call completes. The memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization. For how to obtain the shared buffer size, see [Pad Tiling](Pad-Tiling.md).<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT. |
 | tiling | Input | Tiling information required for computation. For how to obtain the tiling information, see [Pad Tiling](Pad-Tiling.md). |
 
-```
+```cpp
 struct PadParams {
     uint16_t leftPad = 0;
     uint16_t rightPad = 0;
@@ -93,18 +93,18 @@ None
 
 ## Constraints
 
--   For scenario 1, padding is supported on both the left and right sides simultaneously.
--   For scenario 2, padding is supported only on the right side.
--   The total width after padding does not exceed the width obtained by aligning the original width to the nearest 32B.
--   The data volume of the source operand must be 32B-aligned.
+- For scenario 1, padding is supported on both the left and right sides simultaneously.
+- For scenario 2, padding is supported only on the right side.
+- The total width after padding does not exceed the width obtained by aligning the original width to the nearest 32B.
+- The data volume of the source operand must be 32B-aligned.
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
 This sample demonstrates scenario 1: the Tensor width is not 32B-aligned. Taking half as an example, such as 16\*15, Pad is applied by adding 1 column on the right, resulting in 16\*16. The input data type is half.
 
-```
+```cpp
 // dstLocal: Output tensor.
 // srcLocal: Input tensor.
 // padParams: Parameters that control padding.
@@ -112,7 +112,7 @@ AscendC::PadParams padParams{0, 1, 321}; // Pad 0 columns on the left, 1 column 
 AscendC::Pad(dstLocal, srcLocal, padParams, tilingData.padTilingData);
 ```
 
-```
+```text
 Input data:
 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14
 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29

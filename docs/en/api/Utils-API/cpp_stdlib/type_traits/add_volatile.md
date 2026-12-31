@@ -31,7 +31,7 @@ At compile time, adds the volatile qualifier to a specified type, which can be u
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct add_volatile;
 ```
@@ -54,7 +54,7 @@ add\_volatile is a struct that provides a nested type named type, which represen
 
 ## Examples
 
-```
+```cpp
 // Test non-volatile type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_volatile<int>::type, volatile int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_volatile<double>::type, volatile double>));

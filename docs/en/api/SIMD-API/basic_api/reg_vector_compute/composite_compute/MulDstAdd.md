@@ -1,6 +1,6 @@
 # MulDstAdd<a name="ZH-CN_TOPIC_0000002093730614"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T02:48:26.753Z pushedAt=2026-11-18T01:25:30.854Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T14:15:08.840Z pushedAt=2026-12-29T08:12:46.022Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -46,34 +46,34 @@ __simd_callee__ inline void MulDstAdd(U& dstReg, U& srcReg0, U& srcReg1, MaskReg
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
 | T | Data type of the operand. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| U | `RegTensor` type of the destination operand and source operands, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the Destination Operand and Source Operand, for example, `RegTensor<half>`, automatically inferred by the compiler, which you do not need to specify. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type must be consistent with the destination operand. |
-| srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type must be consistent with the destination operand. |
+| dstReg | Output | Destination Operand.<br>Type: RegTensor. |
+| srcReg0 | Input | Source Operand.<br>Type: RegTensor.<br>The data type must be consistent with that of the Destination Operand. |
+| srcReg1 | Input | Source Operand.<br>Type: RegTensor.<br>The data type must be consistent with that of the Destination Operand. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 None
 
-## Data Types
+## Data Type
 
 **Table 3**  Data type combinations
 
 | srcReg0    | srcReg1    | dstReg     |
 | :--------- | :--------- | :--------- |
-| half       | half       | float      |
+| half       | half       | half       |
 | bfloat16_t | bfloat16_t | bfloat16_t |
 | float      | float      | float      |
 
@@ -87,7 +87,7 @@ None
 
 A single instruction completes the fused multiply-add computation at the hardware level, achieving higher precision than executing [Mul](../basic_arithmetic/Mul.md) and [Add](../basic_arithmetic/Add.md) separately.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

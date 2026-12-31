@@ -1,10 +1,12 @@
 # K Direction Alignment Constraints<a name="ZH-CN_TOPIC_0000002569070973"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T04:43:26.117Z pushedAt=2026-11-18T01:25:06.818Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:10:30.330Z pushedAt=2026-12-29T08:12:45.941Z nl=2 -->
 
 **Description:**
 
+<!-- npu="A3,910b" id2 -->
 The Mmad API supports this feature on Atlas A2 products/Atlas A3 products.
+<!-- end id2 -->
 
 <!-- npu="950" id1 -->
 On the Ascend 950PR&950DT products, the L0A Buffer uses NZ layout instead of ZZ layout. In the scenario where the A matrix is transposed and the float data type is non-aligned, the L0A Buffer is aligned to 8 in the K direction, so this feature does not need to be enabled to ensure computation correctness.

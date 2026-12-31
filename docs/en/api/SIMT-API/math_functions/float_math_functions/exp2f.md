@@ -51,10 +51,10 @@ inline float exp2f(float x)
 
 Returns 2 raised to the power of x.
 
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is 0.
--   When x is nan, the return value is nan.
--   When the result exceeds the maximum range of float, the return value is inf.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is 0.
+- When x is nan, the return value is nan.
+- When the result exceeds the maximum range of float, the return value is inf.
 
 ## API Mapping
 
@@ -103,7 +103,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 1.189207, 1.681793, 2.378414, 3.363586
 ```

@@ -8,7 +8,7 @@ Constructor of OpAICoreConfig.
 
 ## Prototype<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 OpAICoreConfig()
 OpAICoreConfig(const char *soc)
 OpAICoreConfig(const OpAICoreConfig &aicore_config)
@@ -91,7 +91,7 @@ The copy constructor copies the configured input, output, and configuration item
 
 ## Examples<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)

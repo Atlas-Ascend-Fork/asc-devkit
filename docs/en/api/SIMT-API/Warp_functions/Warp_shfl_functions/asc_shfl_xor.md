@@ -99,7 +99,7 @@ If the target thread is inactive, an uninitialized value in the register is obta
 
 The following examples cover two usage scenarios: Example 1 uses asc\_shfl\_xor to obtain the input value of the corresponding thread after XORing the current thread's Lane ID within the Warp group with lane\_mask; Example 2 uses asc\_shfl\_xor to perform a reduction sum within each Warp.
 
--   Example 1:
+- Example 1:
 
     SIMT programming scenario:
 
@@ -134,7 +134,7 @@ The following examples cover two usage scenarios: Example 1 uses asc\_shfl\_xor 
     }
     ```
 
--   Example 2:
+- Example 2:
 
     SIMT programming scenario:
 

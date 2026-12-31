@@ -1,8 +1,7 @@
 # ReduceSum APIs
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-09T11:24:37.728Z pushedAt=2026-11-18T08:54:29.823Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:51:34.378Z pushedAt=2026-12-28T11:34:27.209Z nl=2 -->
 
--   **[ReduceSum](ReduceSum.md)**
+- **[ReduceSum](ReduceSum.md)**
 
--   **[GetReduceSumMaxMinTmpSize](GetReduceSumMaxMinTmpSize.md)**
-
+- **[GetReduceSumMaxMinTmpSize](GetReduceSumMaxMinTmpSize.md)**

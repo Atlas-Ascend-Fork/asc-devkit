@@ -1,6 +1,6 @@
 # SetCheckSupport<a name="ZH-CN_TOPIC_0000002114097077"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T10:48:00.455Z pushedAt=2026-11-13T08:46:49.325Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a79ea201929c13308471eccbd5b0dbf3dcd54a90 translatedAt=2026-12-09T04:06:16.263Z pushedAt=2026-12-28T11:35:01.196Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001600467085_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -10,7 +10,7 @@ If the operator parameter validation function passes, the AI Core supports these
 
 ## Prototype<a name="zh-cn_topic_0000001600467085_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpAICoreDef &SetCheckSupport(optiling::OP_CHECK_FUNC func)
 ```
 
@@ -51,9 +51,9 @@ None
 
 The following shows an example of implementing and registering a parameter validation function for a custom Add operator.
 
--   The parameter validation function is implemented as follows: it validates the shape of the first input parameter. Only the case where the first dimension of input x is 8 is supported; otherwise, it is not supported.
+- The parameter validation function is implemented as follows: it validates the shape of the first input parameter. Only the case where the first dimension of input x is 8 is supported; otherwise, it is not supported.
 
-    ```
+    ```cpp
     static ge::graphStatus CheckSupported(const ge::Operator &op, ge::AscendString &result)
     {
         std::string resultJsonStr;
@@ -69,9 +69,9 @@ The following shows an example of implementing and registering a parameter valid
     }
     ```
 
--   An example of registering the parameter validation function is as follows:
+- An example of registering the parameter validation function is as follows:
 
-    ```
+    ```cpp
     class AddCustom : public OpDef {
     public:
         AddCustom(const char* name) : OpDef(name)
@@ -88,7 +88,7 @@ The following shows an example of implementing and registering a parameter valid
                 .SetTiling(optiling::TilingFunc)
                 .SetTilingParse(optiling::TilingPrepare)
                 .SetOpSelectFormat(optiling::OpSelectFormat)
-                .SetCheckSupport(optiling::CheckSupported);
+                .SetCheckSupport(CheckSupported);
     
             OpAICoreConfig aicConfig;
             aicConfig.DynamicCompileStaticFlag(true)
@@ -102,4 +102,3 @@ The following shows an example of implementing and registering a parameter valid
         }
     };
     ```
-

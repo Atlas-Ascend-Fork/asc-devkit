@@ -42,7 +42,7 @@ For Atlas A2 products, BatchWrite communication must be performed between differ
 
 ## Prototype
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle BatchWrite(GM_ADDR batchWriteInfo, uint32_t itemNum, uint16_t queueID = 0U)
 ```
@@ -64,7 +64,7 @@ __aicore__ inline HcclHandle BatchWrite(GM_ADDR batchWriteInfo, uint32_t itemNum
 | queueID | Input | Specifies the ID of the queue where the current communication resides. The default value is 0.<!-- npu="910b" id12 --><br><br>For Atlas A2 products, this parameter supports only the value 0.<!-- end id12 --> |
 
 <!-- npu="A3" id14 -->
-```
+```cpp
 // Atlas A3 products
 struct BatchWriteItem {
     uint64_t type;
@@ -80,7 +80,7 @@ struct BatchWriteItem {
 <!-- end id14 -->
 
 <!-- npu="910b" id15 -->
-```
+```cpp
 // Atlas A2 products
 struct BatchWriteItem {
     uint64_t localBuf;
@@ -98,23 +98,23 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
--   Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
+- Within a communicator, the total number of calls to all **Prepare** APIs and **InterHcclGroupSync** must not exceed 63.
 <!-- npu="910b" id13 -->
--   For Atlas A2 products, the current API supports only communication between different AI Servers, and the destination card ID specified in the communication task information cannot be the local card ID.
+- For Atlas A2 products, the current API supports only communication between different AI Servers, and the destination card ID specified in the communication task information cannot be the local card ID.
 <!-- end id13 -->
--   The descriptor area pointed to by batchWriteInfo must not overlap with the source data or destination data area of this communication. Otherwise, writing descriptor fields will overwrite the data to be sent. It is recommended that the descriptor be stored in an independently reserved area (for example, workspace) and that the descriptor area be 64-byte aligned.
--   After the communication task information is written to batchWriteInfo, you must call the [DataCacheCleanAndInvalid](../../../basic_api/cache_control/DataCacheCleanAndInvalid.md) API to ensure that the expected data is successfully flushed to Global Memory. In SINGLE_CACHE_LINE mode, only the cache line where the passed address resides is flushed each time, and it does not automatically expand with itemNum. Therefore, you need to flush each descriptor one by one to cover all descriptors.
+- The descriptor area pointed to by batchWriteInfo must not overlap with the source data or destination data area of this communication. Otherwise, writing descriptor fields will overwrite the data to be sent. It is recommended that the descriptor be stored in an independently reserved area (for example, workspace) and that the descriptor area be 64-byte aligned.
+- After the communication task information is written to batchWriteInfo, you must call the [DataCacheCleanAndInvalid](../../../basic_api/cache_control/DataCacheCleanAndInvalid.md) API to ensure that the expected data is successfully flushed to Global Memory. In SINGLE_CACHE_LINE mode, only the cache line where the passed address resides is flushed each time, and it does not automatically expand with itemNum. Therefore, you need to flush each descriptor one by one to cover all descriptors.
 
 ## Examples
 
 <!-- npu="910b" id16 -->
--   Point-to-point communication between different AI Servers
+- Point-to-point communication between different AI Servers
 
     On Atlas A2 products, assume that the local card needs to send different data to the specified locations of cards 2 and 3 on other AI Servers. Call **BatchWrite** once to implement batch point-to-point communication.
 
-    ```
+    ```cpp
     struct BatchWriteItem {
         uint64_t localBuf;     // Local window address for sending data
         uint64_t remoteBuf;    // Remote window address for receiving data
@@ -167,7 +167,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
     When the amount of communication data is large, you can call the **SetAicpuBlockDim** API in the Tiling process to set the number of AI CPU cores. The operator automatically selects the optimal core among multiple AI CPU cores for communication to achieve better performance. It is recommended to set the number of schedulable AI CPU cores to 5.
 
-    ```
+    ```cpp
     static ge::graphStatus BatchWriteTilingFunc(gert::TilingContext* context)
     {
         // Omit irrelevant code.
@@ -189,11 +189,11 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 <!-- end id16 -->
 
 <!-- npu="A3" id17 -->
--   <a name="batchwrite_multi_queue"></a>Point-to-point communication over multiple queues
+- <a name="batchwrite_multi_queue"></a>Point-to-point communication over multiple queues
 
     On Atlas A3 products, to copy a segment of data to two different Global Memory locations, you can dispatch the two communication tasks to different communication queues for parallel execution.
 
-    ```
+    ```cpp
     struct BatchWriteItem {
         uint64_t type;
         uint32_t res1[5];
@@ -265,7 +265,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
     In the following sample code, the number of cores participating in BatchWrite communication is 24, the number of communication queues is 2, and the total number of queues is 24\*2, that is, 48. Meanwhile, the number of AI CPU cores on the server side is 4, so each AI CPU core only needs to orchestrate tasks on 48/4, that is, 12 communication queues, which improves communication efficiency.
 
-    ```
+    ```cpp
     static ge::graphStatus BatchWriteTilingFunc(gert::TilingContext* context)
     {
         // Omit irrelevant code.

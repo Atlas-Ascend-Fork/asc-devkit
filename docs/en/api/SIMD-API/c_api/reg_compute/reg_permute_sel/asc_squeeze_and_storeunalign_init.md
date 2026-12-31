@@ -1,6 +1,6 @@
 # asc_squeeze_and_storeunalign_init
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.216087+00:00 pushedAt=2026-11-16T02:10:56.982Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:49:33.240Z pushedAt=2026-12-28T11:33:30.929Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Clears the AR special register. The AR register is used together with [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md) and [asc_squeeze_and_storeunalign_finalize](asc_squeeze_and_storeunalign_finalize.md): after calling asc_squeeze_and_storeunalign, the total number of bytes of valid elements is stored in the AR register for automatic address offset within the asc_squeeze_and_storeunalign API. Before calling asc_squeeze_and_storeunalign for the first time, call this API to clear the AR register.
+Clears the AR special register. The AR register is used together with [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md) and [asc_squeeze_and_storeunalign_finalize](asc_squeeze_and_storeunalign_finalize.md): after asc_squeeze_and_storeunalign is called, the total number of bytes of valid elements is stored in the AR register for automatic address offset within the asc_squeeze_and_storeunalign API. Before the first call to asc_squeeze_and_storeunalign, call this API to clear the AR register.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -50,17 +50,17 @@ None
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- Before each group of consecutive data movement operations starts, call this API once, and then call [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md). If this API is called again during a group of consecutive data movement operations, the byte offset recorded in the AR register is reset, and subsequent data may overwrite the results that have already been written.
-- Before starting a new group of operations, call [asc_squeeze_and_storeunalign_finalize](asc_squeeze_and_storeunalign_finalize.md) to complete the previous group of operations, to avoid losing the tail block data temporarily stored in the unaligned register from the previous group.
-- After this API is executed, the unaligned register used when calling `asc_squeeze_and_storeunalign` for the first time does not need to be initialized in advance.
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- Before each group of consecutive copy-out operations starts, call this API once and then call [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md). If this API is called again during a group of consecutive copy-out operations, the byte offset recorded in the AR register will be reset, and subsequent data may overwrite the results that have already been written.
+- Before starting a new group of operations, call [asc_squeeze_and_storeunalign_finalize](asc_squeeze_and_storeunalign_finalize.md) first to complete the previous group of operations, so as to avoid losing the tail block data temporarily stored in the unaligned register from the previous group.
+- After this API is executed, the unaligned register used in the first call to `asc_squeeze_and_storeunalign` does not need to be initialized in advance.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -82,7 +82,7 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t INPUT_COUNT = 139;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of a non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (INPUT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_INPUT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t SELECTED_PER_REGISTER = 22;
@@ -93,7 +93,7 @@ constexpr uint32_t PADDED_OUTPUT_COUNT = ((OUTPUT_COUNT + ELEMENTS_PER_REGISTER 
 constexpr uint32_t LAST_SELECTED_COUNT = ((INPUT_COUNT % ELEMENTS_PER_REGISTER) + 2) / 3;
 
 constexpr uint32_t DATA_BYTES = INPUT_COUNT * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = INPUT_COUNT;
 __simd_vf__ inline void pack_selected(
     __ubuf__ float* output, __ubuf__ float* register_output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -103,7 +103,7 @@ __simd_vf__ inline void pack_selected(
     vector_store_unalign unalign_reg;
     vector_bool pattern_mask = asc_create_mask_b32(PAT_M3);
     vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = INPUT_COUNT;
     vector_bool store_mask = asc_create_mask_b32(PAT_ALL);
 

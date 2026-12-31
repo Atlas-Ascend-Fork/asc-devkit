@@ -1,6 +1,6 @@
 # GetDataBlockSizeInBytes
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T05:41:33.762Z pushedAt=2026-11-18T01:25:31.212Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:54:45.866Z pushedAt=2026-12-28T11:34:27.515Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetDataBlockSizeInBytes_res.md#id1 -->
 
 ## Description
@@ -59,7 +53,7 @@ Returns the size of one **DataBlock** on the current chip version, in bytes.
 
 None
 
-## Example
+## Examples
 
 The following sample obtains the size of a DataBlock through `GetDataBlockSizeInBytes` and calculates the value of `repeatTime`:
 

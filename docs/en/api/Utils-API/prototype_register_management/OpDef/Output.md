@@ -8,7 +8,7 @@ Registers the operator output. After this API is called, an OpParamDef structure
 
 ## Prototype<a name="zh-cn_topic_0000001549347676_zh-cn_topic_0000001576870901_zh-cn_topic_0000001575944081_section13230182415108"></a>
 
-```
+```text
 OpParamDef &Output(const char *name)
 ```
 
@@ -40,4 +40,3 @@ Returns the operator parameter definition, an OpParamDef instance. For details, 
 ## Constraints<a name="zh-cn_topic_0000001549347676_zh-cn_topic_0000001576870901_zh-cn_topic_0000001575944081_section19165124931511"></a>
 
 The order in which parameters are registered must be consistent with the operator kernel (Kernel) entry function.
-

@@ -33,7 +33,7 @@ This API provides convolution computation capability within a single core. singl
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void IterateAll(const AscendC::GlobalTensor<OutputT>& output, bool enPartialSum = false)
 ```
 
@@ -50,9 +50,9 @@ None
 
 ## Constraints
 
--   The IterateAll API supports processing only single-batch data. In multi-batch computation scenarios, call the IterateAll API in a loop for each batch to complete the computation.
+- The IterateAll API supports processing only single-batch data. In multi-batch computation scenarios, call the IterateAll API in a loop for each batch to complete the computation.
 
-    ```
+    ```cpp
     for (uint64_t batchIter = 0; batchIter < singleCoreBatch; ++batchIter) {
         conv3dApi.SetInput(inputGm[batchIter * inputOneBatchSize]);
         conv3dApi.IterateAll(outputGm[batchIter * outputOneBatchSize]);
@@ -60,9 +60,9 @@ None
     }
     ```
 
--   The IterateAll API must be called after the initialization API and the input/output configuration APIs to complete Conv3D computation. The call sequence is as follows.
+- The IterateAll API must be called after the initialization API and the input/output configuration APIs to complete Conv3D computation. The call sequence is as follows.
 
-    ```
+    ```cpp
     Init(...);
     ... // Input/output configuration.
     IterateAll(...);
@@ -71,7 +71,7 @@ None
 
 ## Examples
 
-```
+```cpp
 TPipe pipe;
 conv3dApi.Init(&tiling);
 conv3dApi.SetWeight(weightGm);

@@ -1,6 +1,6 @@
 # SetOrgShape
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:46:51.770Z pushedAt=2026-11-18T04:53:39.329Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e3570f0b0fe112653358b5120eef1a983bd8304b translatedAt=2026-12-09T02:17:11.710Z pushedAt=2026-12-28T11:34:27.037Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetOrgShape_res.md#id1 -->
 
 ## Description
@@ -34,11 +31,11 @@ Sets the original complete shape M, N, and K for Matmul computation, in elements
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetOrgShape(int orgM, int orgN, int orgK)
 ```
 
-```
+```cpp
 __aicore__ inline void SetOrgShape(int orgM, int orgN, int orgKa, int orgKb, int orgKc = 0)
 ```
 
@@ -53,13 +50,14 @@ __aicore__ inline void SetOrgShape(int orgM, int orgN, int orgKa, int orgKb, int
 | orgK | Input | Sets the original complete shape K size, in elements. Can be set when the original complete shape Ka=Kb.<!-- npu="950" id11 --><br><br>For Ascend 950PR&950DT products, when using this API on a Matmul object created with the [MDL template](MatmulConfig.md), this parameter is used to set the complete shape K size on GM or L1, in elements. Can be set when the original complete shape Ka=Kb.<!-- end id11 --> |
 | orgKa | Input | Sets the original complete shape Ka size of cube A, in elements.<!-- npu="950" id12 --><br><br>For Ascend 950PR&950DT products, when using this API on a Matmul object created with the [MDL template](MatmulConfig.md), this parameter is used to set the complete shape Ka size on GM or L1, in elements.<!-- end id12 --> |
 | orgKb | Input | Sets the original complete shape Kb size of cube B, in elements.<!-- npu="950" id13 --><br><br>For Ascend 950PR&950DT products, when using this API on a Matmul object created with the [MDL template](MatmulConfig.md), this parameter is used to set the complete shape Kb size on GM or L1, in elements.<!-- end id13 --> |
-| orgKc | Input | Sets the N of the output C cube, in elements. Can be set when the N of the input B cube differs from the N of the output C cube. Defaults to 0 (that is, the N of the B cube is used without modification). |
+| orgKc | Input | Sets N of the output C cube, unit: element. This can be set when N of the input B cube differs from N of the output C cube. The default value is 0, which means N of the B cube is used without modification. |
 
 <!-- npu="950" id14 -->
-> [!CAUTION] Note
->-   For a Matmul object created with the [MDL template](MatmulConfig.md) on Ascend 950PR&950DT products, when the shape of the data in L1 is consistent with orgMIn/orgNIn/orgKIn/orgKaIn/orgKbIn in the Tiling-side API [SetOrgShape](../Matmul_Tiling/SetOrgShape.md), calling this API is not required.
->-   For a Matmul object created with the [MDL template](MatmulConfig.md) on Ascend 950PR&950DT products, when the shape of the data in L1 is inconsistent with orgMIn/orgNIn/orgKIn/orgKaIn/orgKbIn in the Tiling-side API [SetOrgShape](../Matmul_Tiling/SetOrgShape.md), you must call this API to specify orgM/orgN/orgK/orgKa/orgKb on GM/L1.
->    For example, when using the [MDL template](MatmulConfig.md), in a scenario where input cube A is in L1 and input cube B is in GM, when the shape size of A in L1 is inconsistent with the original orgMIn/orgKIn/orgKaIn on the Tiling side, call the SetOrgShape\(orgM, orgN, orgK\)/SetOrgShape\(orgM, orgN, orgKa, orgKb\) API to specify the A cube related parameters orgM/orgK/orgKa in L1.
+> [!CAUTION] Caution
+>
+>- For a Matmul object created using the [MDL template](MatmulConfig.md) on Ascend 950PR&950DT products, when the shape of the data on L1 is consistent with orgMIn/orgNIn/orgKIn/orgKaIn/orgKbIn in the Tiling-side API [SetOrgShape](../Matmul_Tiling/SetOrgShape.md), this API does not need to be called.
+>- For a Matmul object created using the [MDL template](MatmulConfig.md) on Ascend 950PR&950DT products, when the shape of the data on L1 is inconsistent with orgMIn/orgNIn/orgKIn/orgKaIn/orgKbIn in the Tiling-side API [SetOrgShape](../Matmul_Tiling/SetOrgShape.md), this API must be called to specify orgM/orgN/orgK/orgKa/orgKb on GM/L1.
+> For example, when using the [MDL template](MatmulConfig.md), in a scenario where input matrix A is on L1 and input matrix B is on GM, if the shape size of A on L1 is inconsistent with the original orgMIn/orgKIn/orgKaIn on the Tiling side, call the SetOrgShape\(orgM, orgN, orgK\)/SetOrgShape\(orgM, orgN, orgKa, orgKb\) API to specify the parameters orgM/orgK/orgKa related to matrix A on L1.
 <!-- end id14 -->
 
 ## Return Value
@@ -72,9 +70,9 @@ This API must be called before the SetTensorA API, SetTensorB API, SetBias API, 
 
 ## Examples
 
--   Set the original complete shape of the cube.
+- Set the original complete shape of the cube.
 
-    ```
+    ```cpp
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
     mm.SetTensorA(gm_a);
     mm.SetTensorB(gm_b);
@@ -89,9 +87,9 @@ This API must be called before the SetTensorA API, SetTensorB API, SetBias API, 
     ```
 
 <!-- npu="950" id9 -->
--   For a Matmul object using the [MDL template](MatmulConfig.md) on Ascend 950PR&950DT products, set the complete shape on GM or L1.
+- For a Matmul object using the [MDL template](MatmulConfig.md) on Ascend 950PR&950DT products, set the complete shape on GM or L1.
 
-    ```
+    ```cpp
     REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
     for (int m = 0; m < mIter_; m++) {
          for (int n = 0; n < nIter_; n++) {

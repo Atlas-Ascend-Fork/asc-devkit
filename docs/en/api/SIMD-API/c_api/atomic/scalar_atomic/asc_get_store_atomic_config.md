@@ -1,6 +1,6 @@
 # asc_get_store_atomic_config
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:43:15.656Z pushedAt=2026-11-18T08:15:34.186Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:49:10.208Z pushedAt=2026-12-28T11:33:30.518Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,12 +28,12 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/scalar_atomic.h"`.
+The header file path is `"c_api/atomic/scalar_atomic.h"`.
 
-Obtains the values of the atomic operation enable bit and atomic operation type. You can use this API to verify whether the atomic operation enable bit and atomic operation type set by [asc_set_store_atomic_config_v1](asc_set_store_atomic_config_v1.md) and [asc_set_store_atomic_config_v2 (deprecated)](../../deprecated_interface/asc_set_store_atomic_config_v2_deprecated.md) meet expectations.
+Obtains the value of the atomic operation enable bit and atomic operation type. It can be used to validate whether the atomic operation enable bit and atomic operation type set by [asc_set_store_atomic_config_v1](asc_set_store_atomic_config_v1.md) and [asc_set_store_atomic_config_v2 (deprecated)](../../deprecated_interface/asc_set_store_atomic_config_v2_deprecated.md) meet expectations.
 
 <!-- npu="950" id8 -->
-**This API is deprecated on Ascend 950PR&950DT products. Atomic add operations can be implemented directly using [asc_atomic_add](asc_atomic_add.md). You no longer need to configure and verify the atomic operation enable bit and atomic operation type.**
+**This API is deprecated on Ascend 950PR&950DT products. Atomic add operations can be implemented directly by using [asc_atomic_add](asc_atomic_add.md). It is no longer necessary to configure and validate the atomic operation enable bit and atomic operation type.**
 <!-- end id8 -->
 
 ## Prototype
@@ -46,9 +46,9 @@ __aicore__ inline void asc_get_store_atomic_config(asc_store_atomic_config& conf
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| config | Output | Obtains the values of the atomic operation enable bit and atomic operation type. For details, see [asc_store_atomic_config](../../defs/union/asc_store_atomic_config.md). |
+| config | Output | Used to obtain the value of the atomic operation enable bit and atomic operation type. For details, see [asc_store_atomic_config](../../defs/union/asc_store_atomic_config.md). |
 
 ## Return Value
 
@@ -64,10 +64,10 @@ None
 
 ## Examples
 
-Save the following code as `example.asc`, and then run the following compilation and execution command:
+Save the following code as `example.asc` and run the following compile and run command:
 
 <!-- npu="A3,910b" id9 -->
-Using [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the compilation and execution command is as follows:
+Taking [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-2201 && ./main
@@ -99,7 +99,7 @@ __global__ __vector__ void AscGetStoreAtomicConfigKernel(__gm__ int32_t* output,
     __gm__ uint64_t* raw_config)
 {
     asc_init();
-    // Enable the float atomic sum operation, then read the raw value of the atomic configuration register.
+    // Enable the float-type atomic sum operation, and then read the raw value of the atomic configuration register.
     asc_set_store_atomic_config_v1(1, 0);
     asc_store_atomic_config config;
     asc_get_store_atomic_config(config);

@@ -1,6 +1,6 @@
 # Operator Dynamic and Static Library Compilation
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-09T10:47:03.806Z pushedAt=2026-11-19T06:32:19.862Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-07T04:55:27.974Z pushedAt=2026-12-28T11:32:46.858Z nl=2 -->
 
 This document is an extension that describes how to compile a custom operator project into a dynamic library or a static library, and how to use these libraries in applications or graph mode scenarios. For regular deployment scenarios, preferentially refer to [Basic Compilation and Deployment Process](./basic_process.md) to generate the `custom_opp_*.run` operator package. Consider compiling a dynamic library or a static library only when the application needs to directly link the operator library, or when you want to integrate the operator library into other projects. Unlike the `.run` operator package, which is pre-installed in the OPP directory, the dynamic library or static library approach works as follows: after process startup, the runtime creates a temporary directory, restores the operator package structure to that temporary directory, and loads operator-related files from it. The temporary directory is deleted before the process exits.
 
@@ -32,7 +32,7 @@ Before you start, complete the following preparations:
 - The operator prototype definition, host-side tiling implementation, and kernel function implementation have been completed;
 - The project uses `find_package(ASC)` and `npu_op_package` to organize compilation;
 - The CANN environment variables have been configured, for example, by running `source ${install_path}/cann/set_env.sh`.
-- Parameters such as `vendor_name`, `ASCEND_COMPUTE_UNIT`, and `CMAKE_INSTALL_PREFIX` have been configured in `CMakePresets.json` or in the CMake command.
+- Parameters such as `vendor_name` and `ASCEND_SOC_SERIES` have been configured in **CMakeLists.txt** or in the CMake command.
 
 ## Compiling a Dynamic Library
 
@@ -50,8 +50,8 @@ npu_op_package(${package_name}
 Compile and install:
 
 ```bash
-cmake -S . -B build_out --preset=default
-cmake --build build_out --target binary install -j$(nproc)
+cmake -S . -B build
+cmake --build build --target binary install -j$(nproc)
 ```
 
 > [!NOTE] Note
@@ -88,8 +88,8 @@ npu_op_package(${package_name}
 Compile and install:
 
 ```bash
-cmake -S . -B build_out --preset=default
-cmake --build build_out --target binary install -j$(nproc)
+cmake -S . -B build
+cmake --build build --target binary install -j$(nproc)
 ```
 
 After successful compilation, the main artifacts are located in `${CMAKE_INSTALL_PREFIX}`:
@@ -136,7 +136,7 @@ target_link_libraries(op_runner PRIVATE # op_runner needs to be replaced with th
 )
 ```
 
-Here, **\$\{CUST_PKG_PATH}** is **\$\{CMAKE_INSTALL_PREFIX}/lib/cmake/\$\{vendor_name}**. The target name imported by `find_package(${vendor_name} ...)` is `${vendor_name}::${vendor_name}`, which points to `libcust_opapi.so` in `TYPE SHARED` mode.
+Here, **\$\{CUST_PKG_PATH}** is **\$\{CMAKE_INSTALL_PREFIX}/lib/cmake/\$\{vendor_name}**. The target name imported by find_package(${vendor_name} ...) is `${vendor_name}::${vendor_name}`, which points to `libcust_opapi.so` in `TYPE SHARED` mode.
 
 ### Static Library Integration
 
@@ -192,7 +192,7 @@ In the following example, **path1** and **path3** are the specified installation
 ASCEND_CUSTOM_OPP_PATH=<path1>/vendors/vendor_name1:<path2>/lib/:<path3>/vendors/vendor_name3:<path4>/lib/
 ```
 
-If developers perform graph development through Ascend Graph, in addition to configuring the environment variable, they can also directly link the dynamic library **libcust_opapi.so** in the compilation file of the application. For details about Ascend Graph development, see [Graph Development](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/README.md). The so loading priority of the dynamic library linking method is higher than that of the environment variable configuration method.
+If developers perform graph development through Ascend Graph, in addition to configuring the environment variable, they can also directly link the dynamic library **libcust_opapi.so** in the compilation file of the application. For details about Ascend Graph development, see [Graph Development](https://gitcode.com/cann/ge/blob/9.3.0/docs/en/user_guides/graph_dev/README.md). The so loading priority of the dynamic library linking method is higher than that of the environment variable configuration method.
 
 ## Handling Multiple Vendors and Same-Name Dynamic Libraries
 

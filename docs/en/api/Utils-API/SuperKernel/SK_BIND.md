@@ -1,6 +1,6 @@
 # SK\_BIND<a name="ZH-CN_TOPIC_0000002565043461"></a>
 
-<!-- md-trans-meta sourceCommit=8dd4bac8c8fac6ab089fd9bc7e54551a308539d5 translatedAt=2026-11-13T10:07:47.003Z pushedAt=2026-11-16T07:07:41.706Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:09:32.492Z pushedAt=2026-12-28T11:35:01.204Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,13 +25,6 @@
 <!-- npu="910" id9 -->
 - Atlas training products: Not supported
 <!-- end id9 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: not supported
-<!-- end id2 -->
-
 
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/SuperKernel/SK_BIND_res.md#id1 -->
 
@@ -60,8 +53,8 @@ None
 
 ## Constraints<a name="section43265506459"></a>
 
--   A kernel function can bind up to four SK subfunctions.
--   The kernel function direct call operator currently supports entering SuperKernel only on the npugraph_ex backend, and does not support GE graph mode.
+- A kernel function can bind up to four SK subfunctions.
+- The kernel function direct call operator currently supports entering SuperKernel only on the npugraph_ex backend, and does not support GE graph mode.
 
 ## Header Files to Include<a name="section10354115115916"></a>
 

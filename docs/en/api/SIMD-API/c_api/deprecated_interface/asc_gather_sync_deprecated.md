@@ -1,6 +1,6 @@
 # asc_gather_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:17:23.348Z pushedAt=2026-11-18T03:12:16.508Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:40:50.445Z pushedAt=2026-12-28T11:33:30.714Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_gather_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_gather/asc_gather.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_gather_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_gather/asc_gather.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Gathers elements from src into dst according to the offsets given by src_offset.
+Gathers elements from src into dst by element according to the offset specified by src_offset.
 
 ## Prototype
 
@@ -56,7 +56,7 @@ Gathers elements from src into dst according to the offsets given by src_offset.
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| src_offset | Input | Address offset corresponding to each element of the source operand. The offset is relative to the start base address of the source operand, in bytes. |
+| src_offset | Input | Address offset corresponding to each element of the source operand. The offset is relative to the start base address of the source operand, unit: Bytes. |
 | count | Input | Number of elements involved in the computation. |
 
 ## Return Value
@@ -69,8 +69,8 @@ PIPE_V
 
 ## Constraints
 
-- The offset values in src_offset must ensure that the element type bit width of src is aligned.
-- The address obtained by adding src_offset to src must not exceed the range of the Unified Buffer (UB) data size.
+- The offset values in src_offset must ensure the bit width alignment of the src element type.
+- The address obtained by adding the src_offset offset to src must not exceed the range of the Unified Buffer (UB) data.
 - The start addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
@@ -83,6 +83,6 @@ __ubuf__ uint32_t src_offset[total_length];
 __ubuf__ half dst[total_length];
 asc_gather_sync(dst, src, src_offset, total_length);
 // src [1, 2, 3, ..., 126, 127, 128], 128 half-type data elements.
-// src_offset [254, 252, 250, ..., 4, 2, 0], the offset of each element in src, based on the start base address of src, in bytes.
+// src_offset [254, 252, 250, ..., 4, 2, 0], corresponding to the offset of each element in src, based on the start base address of src, unit: Bytes.
 // dst [128, 127, 126, ..., 3, 2, 1]
 ```

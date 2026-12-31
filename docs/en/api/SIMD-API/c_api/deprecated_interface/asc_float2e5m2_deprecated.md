@@ -1,6 +1,6 @@
 # asc_float2e5m2 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:05:55.041Z pushedAt=2026-11-18T03:12:16.488Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:36:57.213Z pushedAt=2026-12-28T11:33:30.705Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,32 +28,32 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype without explicit positional parameters of this interface has been deprecated. Use the explicit positional parameter overload of [asc_float2e5m2](../reg_compute/reg_convert/asc_float2e5m2.md) instead.**
+**The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_float2e5m2](../reg_compute/reg_convert/asc_float2e5m2.md) instead.**
 
-Converts float type data to fp8_e5m2 type, supporting the RINT rounding mode and saturation/non-saturation modes.
+Converts float data to the fp8_e5m2 type, supporting the RINT rounding mode and saturation/non-saturation modes.
 
-For details about the rounding mode and saturation/non-saturation modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of the rounding mode and saturation/non-saturation modes, see [rounding mode](../reg_compute/reg_convert/rounding_mode.md).
 
 ## Prototype
 
 ```cpp
-// RINT rounding mode, non-saturation mode, write data to index 0
+// RINT rounding mode, non-saturation mode, data write index 0 position
 __simd_callee__ inline void asc_float2e5m2_rn(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, non-saturation mode, write data to index 1
+// RINT rounding mode, non-saturation mode, data write index 1 position
 __simd_callee__ inline void asc_float2e5m2_rn_v2(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, non-saturation mode, write data to index 2
+// RINT rounding mode, non-saturation mode, data write index 2 position
 __simd_callee__ inline void asc_float2e5m2_rn_v3(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, non-saturation mode, write data to index 3
+// RINT rounding mode, non-saturation mode, data write index 3 position
 __simd_callee__ inline void asc_float2e5m2_rn_v4(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, saturation mode, write data to index 0
+// RINT rounding mode, saturation mode, data write index 0 position
 __simd_callee__ inline void asc_float2e5m2_rn_sat(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, saturation mode, write the data to index 1.
+// RINT rounding mode, saturation mode, data write index 1 position
 __simd_callee__ inline void asc_float2e5m2_rn_sat_v2(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, saturation mode, write the data to index 2.
+// RINT rounding mode, saturation mode, data write index 2 position
 __simd_callee__ inline void asc_float2e5m2_rn_sat_v3(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
-// RINT rounding mode, saturation mode, write the data to index 3.
+// RINT rounding mode, saturation mode, data write index 3 position
 __simd_callee__ inline void asc_float2e5m2_rn_sat_v4(vector_fp8_e5m2_t& dst, vector_float src, vector_bool mask)
 ```
 
@@ -65,9 +65,9 @@ __simd_callee__ inline void asc_float2e5m2_rn_sat_v4(vector_fp8_e5m2_t& dst, vec
 |:------| :--- |:---------------------------------------------------------------------|
 | dst   | Output | Destination operand (vector data register).                                                      |
 | src   | Input | Source operand (vector data register).                                                            |
-| mask  | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, it participates in the computation; when it is 0, it does not. Elements not selected by mask are set to zero in the output. |
+| mask  | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. Elements at positions with a value of 1 participate in the computation, and those with a value of 0 do not. Elements not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of the vector data register and mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -79,7 +79,7 @@ PIPE_V
 
 ## Constraints
 
-- When enabling saturation mode and non-saturation mode, configure the ctrl register. For details about the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
+- When saturation mode or non-saturation mode is enabled, the ctrl register must be configured. For a detailed description of the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
 
 ## Examples
 
@@ -87,6 +87,6 @@ PIPE_V
 vector_fp8_e5m2_t dst;
 vector_float src;
 vector_bool mask = asc_create_mask_b32(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the Unified Buffer (UB) memory space address input from outside.
+asc_loadalign(src, src_addr); // src_addr is the address of the external input Unified Buffer (UB) memory space.
 asc_float2e5m2_rn(dst, src, mask);
 ```

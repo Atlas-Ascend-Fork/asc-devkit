@@ -1,11 +1,11 @@
 # MakeShape<a name="ZH-CN_TOPIC_0000002298158140"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:27:54.071Z pushedAt=2026-11-18T01:25:06.617Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:43:31.171Z pushedAt=2026-12-29T08:12:45.909Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: not supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3 products: supported
@@ -27,12 +27,11 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/MakeShape_res.md#id1 -->
 
-
 ## Description<a name="section530317554214"></a>
 
 Packs the incoming data into a **Shape** data structure.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 template <typename... Ts>
@@ -73,6 +72,6 @@ using Shape = Std::tuple<Shapes...>;
 
 Same as [Std::tuple](../../../../Utils-API/cpp_stdlib/container_functions/container_functions.md).
 
-## Example<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
 
 See [Example](MakeLayout.md#zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363).

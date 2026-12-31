@@ -1,6 +1,6 @@
 # Computational Performance Optimization Based on Global Mask Reuse
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T10:38:26.063Z pushedAt=2026-11-19T06:32:19.804Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:18:32.625Z pushedAt=2026-12-29T02:20:27.169Z nl=2 -->
 
 >[!NOTE] Note 
 >This performance optimization suggestion applies to the following product models:
@@ -22,4 +22,4 @@ In these scenarios, when the mask configuration remains unchanged, follow the co
 **Figure 1** Code optimization  
 ![](../../../figures/code_optimization.png)<a id="figure-1-code-optimization"></a>
 
-Theoretical analysis: The four APIs **SetMaskCount**, **SetMask**, **ResetMask**, and **SetMaskNorm** each take 1 cycle per call. When the **Adds** computation API is called 180 times consecutively, a total of 4 × 180 = 720 cycles are saved.
+Theoretical analysis: The four APIs **SetMaskCount**, **SetVectorMask**, **ResetMask**, and **SetMaskNorm** each take 1 cycle per call. When the **Adds** computation API is called 180 times consecutively, a total of 4 × 180 = 720 cycles are saved.

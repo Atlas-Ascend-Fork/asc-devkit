@@ -1,6 +1,6 @@
 # asc_uint322uint16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:17:42.241Z pushedAt=2026-11-18T03:12:16.696Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:15:11.577Z pushedAt=2026-12-29T08:12:46.151Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,24 +30,24 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface that control the destination operand write position through interface suffixes (including only the three parameters: source operand, destination operand, and mask register) are deprecated. Use the explicit position parameter overload of [asc_uint322uint16](../reg_compute/reg_convert/asc_uint322uint16.md) instead.**
+**The prototype of this API, which controls the destination operand write position through the API suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_uint322uint16](../reg_compute/reg_convert/asc_uint322uint16.md) instead.**
 
 Converts the uint32_t type to the uint16_t type, supporting saturation/non-saturation modes.
 
-For details about the rounding mode and saturation/non-saturation modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Modes](../reg_compute/reg_convert/rounding_mode.md).
 
-Because the bit-width ratio of the source operand to the destination operand is 2:1, when writing data, one VL-sized data block must be divided into two parts. Depending on the interface, data is written to positions with odd indices or positions with even indices.
+Because the bit-width ratio between the source operand and destination operand types is 2:1, data of one VL size is divided into two parts when written. Depending on the API, data is written to odd-indexed positions or even positions.
 
 ## Prototype
 
 ```cpp
-// Non-saturation mode, data is written to positions with even indices.
+// Non-saturation mode, data write to even-indexed positions.
 __simd_callee__ inline void asc_uint322uint16(vector_uint16_t& dst, vector_uint32_t src, vector_bool mask)
-// Saturation mode, data is written to positions with even indices.
+// Saturation mode, data write to even-indexed positions.
 __simd_callee__ inline void asc_uint322uint16_sat(vector_uint16_t& dst, vector_uint32_t src, vector_bool mask)
-// Non-saturation mode, data is written to positions with odd indices.
+// Non-saturation mode, data write to odd-indexed positions.
 __simd_callee__ inline void asc_uint322uint16_v2(vector_uint16_t& dst, vector_uint32_t src, vector_bool mask)
-// Saturation mode, data is written to positions with odd indices.
+// Saturation mode, data write to odd-indexed positions.
 __simd_callee__ inline void asc_uint322uint16_sat_v2(vector_uint16_t& dst, vector_uint32_t src, vector_bool mask)
 ```
 
@@ -59,9 +59,9 @@ __simd_callee__ inline void asc_uint322uint16_sat_v2(vector_uint16_t& dst, vecto
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the calculation. When the corresponding position is 1, it participates in the calculation; when it is 0, it does not participate. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements involved in calculation. Elements at positions corresponding to 1 are involved in calculation, and those corresponding to 0 are not. Elements of src that are not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -69,9 +69,9 @@ None
 
 ## Constraints
 
-- mask controls whether the source operand participates in the calculation. Elements of the source operand that do not participate in the calculation are set to zero at the corresponding positions in the output.
-- When data is written to positions with odd indexes in the destination operand, the values at even-indexed positions are set to zero. The reverse is also true.
-- When enabling saturation mode and non-saturation mode, the ctrl register must be configured. For details about the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
+- mask controls whether the source operand is involved in calculation. Elements of the source operand that are not involved in calculation are set to zero at the corresponding positions in the output.
+- When data is written to odd-indexed positions of the destination operand, the values at even-indexed positions are set to zero, and vice versa.
+- When saturation mode or non-saturation mode is enabled, the ctrl register must be configured. For a detailed description of the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
 
 ## Examples
 

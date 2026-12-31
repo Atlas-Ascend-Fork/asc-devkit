@@ -1,6 +1,6 @@
 # GetUBSizeInBytes
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:46:56.352Z pushedAt=2026-11-18T01:25:31.227Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:30:41.573Z pushedAt=2026-12-29T08:12:46.053Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ The header file path is `"basic_api/kernel_operator_sys_var_intf.h"`.
 
 Obtains the size of the Unified Buffer (UB) in bytes. Developers calculate parameter values such as the loop count based on the UB size.
 
-## Function Prototype
+## Prototype
 
 ```cpp
 __aicore__ inline constexpr uint32_t GetUBSizeInBytes()
@@ -55,9 +55,9 @@ Under the Ascend 950PR&950DT product architecture, returns the constant 248 KB, 
 
 None
 
-## Example
+## Examples
 
-This example uses the UB size obtained by **GetUBSizeInBytes** to calculate the value of **tileNum**. For the complete operator sample, see [Sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/09_utils/get_ub_size).
+This example uses the UB size obtained by GetUBSizeInBytes to calculate the value of tileNum. For the complete operator sample, see [get\_ub\_size Sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/09_utils/get_ub_size).
 
 ```cpp
 // totalLength is the total length of data to be processed (number of elements).
@@ -72,3 +72,9 @@ if (totalLength > AscendC::GetUBSizeInBytes() / sizeof(half) / 2) {
 // Number of fragments to iterate over.
 this->tileNum = this->totalLength / this->tileLength;
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [GetRuntimeUBSize](GetRuntimeUBSize.md) | Use **GetRuntimeUBSize** when the Unified Buffer (UB) capacity needs to be obtained at runtime. On some architectures, the Vector Core deducts the reserved space based on the runtime capacity. |

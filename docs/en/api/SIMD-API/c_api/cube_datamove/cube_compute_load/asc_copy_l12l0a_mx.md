@@ -1,6 +1,6 @@
 # asc_copy_l12l0a_mx
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:45:08.716Z pushedAt=2026-11-18T08:15:34.272Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:46:30.757Z pushedAt=2026-12-29T08:12:46.091Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,21 +28,21 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-It is responsible for copying the quantization coefficients corresponding to the left cube required during MX cube computation. The data path is L1 Buffer -> L0A_MX Buffer. The left quantization coefficient cube is copied in units of 32-byte data fractals (with a fixed data type of `fp8_e8m0_t` and a fractal size of 16×2).
+This API moves the quantization coefficients corresponding to the left cube required during MX cube computation. The data path is L1 Buffer -> L0A_MX Buffer. The left quantization coefficient cube is moved in units of 32-byte data fractals (with a fixed data type of `fp8_e8m0_t` and a fractal size of 16×2).
 
-The size of the L0A_MX Buffer is 4KB, and its address mapping relationship with the L0A Buffer address is as follows:
+The size of the L0A_MX Buffer is 4KB, and its mapping relationship with the L0A Buffer address is as follows:
 
 $$
 L0A\_MX\ Buffer\ Address = L0A\ Buffer\ Address / 16
 $$
 
-This interface is the quantization coefficient copy interface for MX cube computation and must be used together with the corresponding data copy interface [asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md).
+This API is the quantization coefficient movement API for MX cube computation and must be used together with the corresponding data movement API [asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md).
 
-This interface is valid only when executed on the AIC.
+This API is valid only when executed on the AIC.
 
-For the data layout before copying, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and copy granularity requirements, see [Cube Computation Input Copy Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this interface.
+For the data layout before movement, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and movement granularity requirements, see [Cube Computation Input Movement Constraints](cube_compute_input_move_constraint.md), and use them together with the parameters and constraint description of this API.
 
 For the fractal layout of the Scale cube, see [Auxiliary Cube Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/aux_cube_fractal_format_details.md). After preparing the data cube and the corresponding Scale cube, use [asc_mmad_mx](../../cube_compute/mmad_compute/asc_mmad_mx.md) to complete the computation.
 
@@ -69,22 +69,22 @@ __aicore__ inline void asc_copy_l12l0a_mx(uint64_t dst,
 | src | Input | Source operand, stored in the L1 Buffer, with a fixed data type of `fp8_e8m0_t`. The start address must be 32-byte aligned. |
 | x_start_pos | Input | Start fractal position of the source cube on the X axis, in units of 32 bytes, that is, 1 fractal. Value range: $[0, 2^{16}-1]$. |
 | y_start_pos | Input | Start fractal position of the source cube on the Y axis, in units of 32 bytes. Value range: $[0, 2^{16}-1]$. |
-| x_step | Input | Copy length of the source cube along the X axis, in units of 1 fractal, that is, 32 bytes. Value range: $[0, 255]$. |
-| y_step | Input | Copy length of the source cube along the Y axis, in units of 32 bytes. Value range: $[0, 255]$. |
+| x_step | Input | Movement length of the source cube along the X axis, in units of 1 fractal, that is, 32 bytes. Value range: $[0, 255]$. |
+| y_step | Input | Movement length of the source cube along the Y axis, in units of 32 bytes. Value range: $[0, 255]$. |
 | src_stride | Input | Interval between the start addresses of adjacent fractals of the source cube along the X axis, in units of 32 bytes. Value range: $[0, 2^{16}-1]$. |
 | dst_stride | Input | Interval between the start addresses of adjacent fractals of the destination cube along the X axis, in units of 32 bytes. Value range: $[0, 2^{16}-1]$. |
 
-Assume that the shape of the left cube A is $(M, K)$, then the shape of the ScaleA cube is $(M, K/32)$. The data type of ScaleA is `fp8_e8m0_t`, and its fractal layout in the L0A_MX Buffer is shown in [Figure 1](#l12l0a_mx_layout).
+Assume that the shape of the left cube A is $(M, K)$. Then the shape of the ScaleA cube is $(M, K/32)$, and the data type of ScaleA is `fp8_e8m0_t`. For its fractal layout in the L0A_MX Buffer, see [Figure 1](#l12l0a_mx_layout).
 
 **Figure 1**  Fractal layout of ScaleA in the L0A_MX Buffer<a id="l12l0a_mx_layout"></a>
 
 ![Fractal layout of ScaleA in the L0A_MX Buffer](../../../../figures/scalea_l0a_fractal.png "Fractal layout of ScaleA in the L0A_MX Buffer")
 
-[Figure 2](#fig_l12l0a_mx_params) shows the configuration parameters during the process of copying ScaleA from the L1 Buffer to the L0A_MX Buffer. Each row is 32 bytes, corresponding to one fractal in [Figure 1](#l12l0a_mx_layout). `x_step` is the number of fractals in the M dimension, which is $x\_step=M/16=3$ in the example; `y_step` is the number of 32-byte data blocks in the K dimension, which is $y\_step=K/32/2=21$ in the example; `src_stride` and `dst_stride` indicate the interval between the start addresses of adjacent data blocks in the K dimension, in units of 32 bytes.
+[Figure 2](#fig_l12l0a_mx_params) shows the configuration parameter schematic during the movement of ScaleA from the L1 Buffer to the L0A_MX Buffer. Each row is 32 bytes, corresponding to one fractal in [Figure 1](#l12l0a_mx_layout). `x_step` is the number of fractals in the M dimension, which is $x\_step=M/16=3$ in the example. `y_step` is the number of 32-byte data blocks in the K dimension, which is $y\_step=K/32/2=21$ in the example. `src_stride` and `dst_stride` indicate the interval between the start addresses of adjacent data blocks in the K dimension, in units of 32 bytes.
 
-**Figure 2**  Configuration parameters for copying ScaleA from the L1 Buffer to the L0A_MX Buffer<a id="fig_l12l0a_mx_params"></a>
+**Figure 2**  Configuration parameter schematic for moving ScaleA from the L1 Buffer to the L0A_MX Buffer<a id="fig_l12l0a_mx_params"></a>
 
-![Configuration parameters for copying ScaleA from the L1 Buffer to the L0A_MX Buffer](../../../../figures/LoadData_2D_MX_nd2nz.png "Configuration parameters for copying ScaleA from the L1 Buffer to the L0A_MX Buffer")
+![Configuration parameter schematic for moving ScaleA from the L1 Buffer to the L0A_MX Buffer](../../../../figures/LoadData_2D_MX_nd2nz.png "Configuration parameter schematic for moving ScaleA from the L1 Buffer to the L0A_MX Buffer")
 
 ## Return Value
 
@@ -98,25 +98,25 @@ PIPE_MTE1
 
 ### General Constraints
 
-- If this interface is not called by AIC, it returns directly.
-- The `dst` start address must be aligned to 32 bytes; otherwise, an address alignment exception is triggered.
-- The `src` start address must be aligned to 32 bytes (L1 Buffer alignment requirement); otherwise, an address alignment exception is triggered.
-- `src` is located in the L1 Buffer, and `dst` points to the L0A_MX Buffer. The two belong to different physical storage units, so there is no scenario where the source operand and destination operand addresses overlap.
-- If this instruction has data dependencies with other instructions, a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) must be inserted to ensure that multiple instructions are serialized and to prevent abnormal data.
-- L0A_MX Buffer capacity limit: The total capacity of the L0A_MX Buffer is 4KB. The sum of the `dst` offset and the copy size must not exceed the boundary; otherwise, an address overflow exception is triggered.
+- If this API is not called on the AIC, it returns directly.
+- The `dst` start address must be 32-byte aligned; otherwise, an address alignment exception is triggered.
+- The `src` start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, an address alignment exception is triggered.
+- `src` is located in the L1 Buffer, and `dst` points to the L0A_MX Buffer. They belong to different physical storage units, so there is no scenario where the source operand and the destination operand addresses overlap.
+- If this instruction has a data dependency on other instructions, a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) must be inserted to serialize multiple instructions and prevent abnormal data.
+- L0A_MX Buffer capacity limit: The total capacity of the L0A_MX Buffer is 4KB. The sum of the `dst` offset and the movement size must not exceed the boundary; otherwise, an address overflow exception is triggered.
 - L1 Buffer capacity limit: The total capacity of the L1 Buffer is 512KB. The sum of the `src` offset and the size occupied by the source cube must not exceed the boundary; otherwise, an address overflow exception is triggered.
 
-### Copy Constraints
+### Movement Constraints
 
-- This API must be used together with the corresponding data copy API [asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md), so that the quantization coefficients and the left cube data are written to the mutually mapped L0A_MX Buffer and L0A Buffer addresses.
+- This API must be used together with the corresponding data movement API [asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md), so that the quantization coefficient and the left cube data are written to the mutually mapped L0A_MX Buffer and L0A Buffer addresses.
 - When `x_step` or `y_step` is set to 0, this API is treated as a NOP (no operation). Avoid passing 0 unintentionally; otherwise, no valid data is produced and instruction scheduling overhead is increased.
-- The fractal of the quantization coefficient cube is fixed at $(16, 2)$, and the corresponding fractal of the L0A Buffer is $(16, 32)$, occupying $1/16$ of the L0A Buffer address space. The API uses a complete 32-byte fractal as the minimum copy granularity and does not support copying only part of the elements within a fractal. Invalid elements in the fractal must be filled before the call according to the subsequent cube computation requirements. `dst` and `dst_stride` must be set according to the address constraints; otherwise, a copy exception is triggered.
+- The fractal of the quantization coefficient cube is fixed to $(16, 2)$, corresponding to a fractal of $(16, 32)$ in the L0A Buffer, occupying $1/16$ of the L0A Buffer address space. The API uses a complete 32-byte fractal as the minimum movement granularity and does not support moving only part of the elements within a fractal. Invalid elements in the fractal must be filled before the call according to the subsequent cube computation requirements. `dst` and `dst_stride` must be set according to the address constraints; otherwise, a movement exception is triggered.
 
 ## Examples
 
-For the complete project sample in the repository, see the [mmad_mx sample](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/mmad_mx).
+For the complete project example in the repository, see [mmad_mx example](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/mmad_mx).
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping relationship between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
 The NPU architecture corresponding to the Ascend 950PR&950DT products is `dav-3510`. The compile and run command is as follows:
@@ -167,7 +167,7 @@ __global__ __cube__ void AscCopyL12l0aMxKernel(__gm__ uint8_t* a, __gm__ uint8_t
     asc_copy_gm2l1_dn2nz(reinterpret_cast<__cbuf__ half*>(scale_b_l1),
         reinterpret_cast<__gm__ half*>(scale_b), SCALE_K, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, SCALE_K / 2, N, 0,
         false);
-    // Wait until cube and scale transfers finish before PIPE_MTE1 reads L1 Buffer.
+    // Wait until matrix and scale transfers finish before PIPE_MTE1 reads L1 Buffer.
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
@@ -182,12 +182,12 @@ __global__ __cube__ void AscCopyL12l0aMxKernel(__gm__ uint8_t* a, __gm__ uint8_t
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
-    // Run the 128x128x128 MX cube multiplication after all L0A Buffer and L0B Buffer operands are ready.
+    // Run the 128x128x128 MX matrix multiplication after all L0A Buffer and L0B Buffer operands are ready.
     asc_mmad_mx(c_l0, a_l0, b_l0, M, K, N, asc_unit_flag_mode::DISABLE, true, false, true);
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
 
-    // Convert the Nz result in L0C to ND format and copy it back to GM.
+    // Convert the Nz result in L0C to ND format and move it back to GM.
     asc_set_l0c_copy_nz_para(1, 0, 0);
     asc_copy_l0c2gm(output, c_l0, N, M, N, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
         asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);

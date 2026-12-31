@@ -1,6 +1,6 @@
 # Or<a name="ZH-CN_TOPIC_0000001929668268"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:03:27.592Z pushedAt=2026-11-18T01:25:30.887Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:01:10.183Z pushedAt=2026-12-28T11:34:27.428Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,25 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 Processor Family Product Line: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 Processor Family Product Line: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 Processor Family Product Line: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 Processor Family Product Line: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/logical_compute/Or_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
-The header file paths are: `"basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h"` (for `RegTensor` operations) and `"basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h"` (for `MaskReg` operations).
+The header file paths are `"basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h"` (for [RegTensor](../register_data_types/RegTensor.md) operations) and `"basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h"` (for [MaskReg](../register_data_types/MaskReg.md) operations).
 
-This section describes two APIs, which are used to operate on [RegTensor](../register_data_types/RegTensor.md) and [MaskReg](../register_data_types/MaskReg.md) respectively:
+This section describes two APIs for performing operations on RegTensor and MaskReg, respectively:
 
 - For `RegTensor` operations:
 
@@ -85,8 +73,8 @@ This section describes two APIs, which are used to operate on [RegTensor](../reg
   | Parameter | Input/Output | Description |
   | :----- | :-------- | :--- |
   | dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-  | srcReg0 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type must be consistent with the destination operand. |
-  | srcReg1 | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type must be consistent with the destination operand. |
+  | srcReg0 | Input | Source operand.<br>Of type RegTensor.<br>The data type must be consistent with that of the destination operand. |
+  | srcReg1 | Input | Source operand.<br>Of type RegTensor.<br>The data type must be consistent with that of the destination operand. |
   | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 - For `MaskReg` operations
@@ -112,7 +100,7 @@ Supported data types: bool, int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - For `RegTensor` operations
 

@@ -1,6 +1,6 @@
 # DataCopy (L1ToBiasTable Buffer Data Copy)<a id="ZH-CN_TOPIC_0000002538071240"></a>
 
-<!-- md-trans-meta sourceCommit=83f18d6ba1a78b99bf9f08ab8d7a13a9a5f02060 translatedAt=2026-11-02T03:02:35.807Z pushedAt=2026-11-18T01:25:06.689Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:59:52.537Z pushedAt=2026-12-29T08:12:45.929Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002566886667_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_L1ToBiasTable_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002566886667_section106841136114319"></a>
@@ -73,13 +67,11 @@ For Ascend 950PR&950DT products, the total size of the BiasTable Buffer is 4 KB.
 
 **Table 1** Template parameters
 
-
 | Parameter | Input/Output | Meaning                                                                                                 |
 | -------- | --------- | ---------------------------------------------------------------------------------------------------- |
 | T, U     | Input      | Data type of the operand. For supported types, see [Data Type](#zh-cn_topic_0000002566886667_section4219135304818). |
 
 **Table 2** Parameters
-
 
 | Parameter       | Input/Output | Meaning                                                                                                                                                                                                                                        |
 | ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -89,7 +81,6 @@ For Ascend 950PR&950DT products, the total size of the BiasTable Buffer is 4 KB.
 | repeatParams | Input      | Copy parameters, of type **DataCopyParams**. This parameter configures the size, number, and gap of data blocks to be copied, and supports both non-continuous and continuous copy.<br>For the definition of the structure parameters, see `${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`. Replace `${INSTALL_DIR}` with the file storage path after CANN software installation. For parameter descriptions, see [Table 3](#zh-cn_topic_0000002566886667_table9182515919). |
 
 **Table 3** DataCopyParams structure parameter definition<a id="zh-cn_topic_0000002566886667_table9182515919"></a>
-
 
 | Parameter   | Meaning                                                                                                                                                                                                                                                                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -146,7 +137,7 @@ None
   <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_L1ToBiasTable_res.md#id4 -->
 
-## Example<a id="zh-cn_topic_0000002566886667_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002566886667_section088124295117"></a>
 
 Copy the Bias parameters from the L1 Buffer to the BiasTable Buffer.
 

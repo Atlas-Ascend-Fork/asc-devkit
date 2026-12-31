@@ -45,6 +45,7 @@ Use cases:
 - Writing to GM through the DCache may cause data inconsistency across cores (for details, see [Cache Write Policy and Cache Coherency Issues](../cache_control/system_cache_overview.md#zh-cn_topic_0000002583420201_section053731716357)). Using this API to write data directly to GM without going through the DCache avoids this problem.
 
 Because the **WriteGmBypassDCache** API writes data to GM without going through the DCache, developers need to consider the following scenarios:
+
 - When the address **addr** on GM is already cached in the DCache and its corresponding Cache Line is marked as "dirty" (indicating that the data has been modified but not yet written back to GM), developers should call [DataCacheCleanAndInvalid](../cache_control/DataCacheCleanAndInvalid.md) before the **WriteGmBypassDCache** API to immediately write the Cache Line corresponding to **addr** back to GM. Otherwise, the data written to **addr** by the **WriteGmBypassDCache** API may later be overwritten by the dirty data written back from the DCache.
 - The hardware cannot guarantee the execution order of the **DataCacheCleanAndInvalid** API and the **WriteGmBypassDCache** API when writing data to GM. Therefore, developers should call the [DataSyncBarrier](../sync_control/intra_core_sync/DataSyncBarrier_ISASI.md) API before the **WriteGmBypassDCache** API to synchronize these two APIs. Otherwise, the data written to addr by the **WriteGmBypassDCache** API may still be overwritten by the dirty data written back from the DCache.
 

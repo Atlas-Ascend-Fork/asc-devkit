@@ -35,7 +35,7 @@ In neural networks, Swish is an important activation function. Its formula is as
 
 ## Prototype
 
-```
+```cpp
 template <typename T, bool isReuseSource = false>
 __aicore__ inline void Swish(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, uint32_t dataSize, const T scalarValue)
 ```
@@ -64,19 +64,19 @@ None
 
 ## Constraints
 
--   For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Currently, only ND-format input is supported. Other formats are not supported.
+- For the operand address offset alignment requirements, see [General Description and Constraints](../../../general_description_and_constraints.md).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Currently, only ND-format input is supported. Other formats are not supported.
 
 <!-- npu="950" id8 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id8 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the Swish computation result.
 // srcLocal: Tensor that stores the input for the Swish computation.
 // scalarValue: β parameter in the activation function.
@@ -87,7 +87,7 @@ AscendC::Swish(dstLocal, srcLocal, 32, -1.702);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [-4.         -3.7419355  -3.483871   -3.2258065  -2.967742   -2.7096775  -2.451613   -2.1935484
  -1.9354838  -1.6774193  -1.4193548  -1.1612903  -0.9032258  -0.6451613  -0.38709676 -0.12903225

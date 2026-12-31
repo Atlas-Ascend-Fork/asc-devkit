@@ -1,6 +1,8 @@
 # Special-Purpose Register Access
 
-<!-- md-trans-meta sourceCommit=07ef6e0c7bdfbd5306aaa99a51609d428738a642 translatedAt=2026-11-05T04:58:16.621Z pushedAt=2026-11-18T01:25:31.133Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3b45f7c29d0a9e6e24b99c5efb8ba57b438eea6c translatedAt=2026-12-09T06:41:56.035Z pushedAt=2026-12-28T11:34:27.496Z nl=2 -->
+
+- **[GetSqueezeStatus](GetSqueezeStatus.md)**
 
 - **[GetSpr](GetSpr.md)**  
 

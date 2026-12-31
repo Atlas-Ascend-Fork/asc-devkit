@@ -1,6 +1,6 @@
 # EnableL1BankConflictOptimise
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T07:01:33.972Z pushedAt=2026-11-18T04:54:33.777Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:22:45.096Z pushedAt=2026-12-28T11:34:27.046Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Based on the Tiling parameters calculated by the [GetTiling](GetTiling.md) API, 
 
 ## Prototype
 
-```
+```cpp
 bool EnableL1BankConflictOptimise()
 ```
 
@@ -18,8 +18,8 @@ None
 
 ## Return Value
 
--   false: The kernel (Kernel) side cannot enable L1 Bank conflict optimization.
--   true: The kernel (Kernel) side can enable L1 Bank conflict optimization.
+- false: The kernel (Kernel) side cannot enable L1 Bank conflict optimization.
+- true: The kernel (Kernel) side can enable L1 Bank conflict optimization.
 
 ## Constraints
 
@@ -27,7 +27,7 @@ Call this API using the created Tiling object, and call it only after the Tiling
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
@@ -44,4 +44,3 @@ int ret = tiling.GetTiling(tilingData);
 // Whether L1 Bank conflict optimization can be enabled on the kernel side. It can be used together with the TilingKey mechanism.
 bool enableL1BankConflictOptimise = tiling.EnableL1BankConflictOptimise();
 ```
-

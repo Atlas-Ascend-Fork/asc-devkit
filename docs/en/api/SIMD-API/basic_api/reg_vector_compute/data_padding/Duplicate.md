@@ -1,6 +1,6 @@
 # Duplicate<a name="ZH-CN_TOPIC_0000001937477638"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T02:54:32.283Z pushedAt=2026-11-18T01:25:30.869Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:57:28.804Z pushedAt=2026-12-28T11:34:27.422Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_padding/Duplicate_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -45,8 +34,8 @@ Header file path: `"basic_api/reg_compute/kernel_reg_compute_vec_duplicate_intf.
 
 Supports both Scalar and Tensor modes:
 
--   Scalar mode: Broadcasts scalarValue to the register and stores it in dstReg (if a mask is present, stores it in the positions of dstReg selected by the mask).
--   Tensor mode: Broadcasts the lowest-bit element of srcReg to the register and stores it in the positions of dstReg selected by the mask.
+- Scalar mode: Broadcasts scalarValue to the register and stores it in dstReg (if a mask is present, stores it in the positions of dstReg selected by the mask).
+- Tensor mode: Broadcasts the lowest-bit element of srcReg to the register and stores it in the positions of dstReg selected by the mask.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -77,25 +66,24 @@ Supports both Scalar and Tensor modes:
 
 | Parameter | Description |
 | --- | --- |
-| T | Operand data type. For supported data types, see [Data Types](#data-types). |
-| U | Data type of scalar. For supported data types, see [Data Types](#data-types). |
+| T | Operand data type. For supported data types, see [Data Types](#data-type). |
+| U | Data type of scalar. For supported data types, see [Data Types](#data-type). |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type, which selects the MERGING mode or the ZEROING mode.<br>&bull; In the ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>&bull; In the MERGING mode, elements not filtered by the mask retain their original values in dstReg. |
 | pos | Defaults to LOWEST, indicating that the lowest element in srcReg is broadcast to dstReg (other values are not supported currently). |
-| S | RegTensor type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor&lt;half&gt;, which is automatically deduced by the compiler and does not need to be filled in by you. |
 
 **Table 2** Function parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
 | scalarValue | Input | Source operand.<br>The type is scalar. |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
-## Data Types
+## Data Type
 
 The data types of the destination operand and the source operand must be consistent. The supported data types are: bool, int8_t, uint8_t, fp4x2_e2m1_t, fp4x2_e1m2_t, hifloat8_t, fp8_e8m0_t, fp8_e5m2_t, fp8_e4m3fn_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, complex32, int64_t, uint64_t, and complex64.
-
 
 ## Return Value
 
@@ -103,9 +91,7 @@ None
 
 ## Constraints<a name="section177921451558"></a>
 
-None
-
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Example 1
 

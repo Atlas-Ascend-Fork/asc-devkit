@@ -1,6 +1,6 @@
 # Relu<a name="ZH-CN_TOPIC_0000001429563265"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:58:12.524Z pushedAt=2026-11-18T01:25:07.039Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:46:50.703Z pushedAt=2026-12-29T08:12:45.984Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Relu_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -55,19 +49,19 @@ $dst_i = \max(0, src_i)$
     ```
 
 - Tensor high-dimensional slicing computation
-    - **mask** bit-by-bit mode
+  - **mask** bit-by-bit mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Relu(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Relu(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
-    - **mask** continuous mode
+  - **mask** continuous mode
 
-        ```cpp
-        template <typename T, bool isSetMask = true>
-        __aicore__ inline void Relu(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-        ```
+      ```cpp
+      template <typename T, bool isSetMask = true>
+      __aicore__ inline void Relu(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+      ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
@@ -89,7 +83,7 @@ $dst_i = \max(0, src_i)$
 | repeatTime | Input | Number of repeated iterations. The vector compute unit reads 256 consecutive bytes of data for calculation each time. To process all input data, multiple iterations (repeat) are required to read and compute all data. repeatTime indicates the number of iterations.<br>For details about this parameter, see [High-Dimensional Split](../SIMD_compute/high_dim_split.md). |
 | repeatParams | Input | Parameter that controls the operand address stride. Type: [UnaryRepeatParams](../../aux_data_structures/UnaryRepeatParams.md). It contains parameters such as the address stride of the same DataBlock between adjacent iterations of the operand and the address stride of different DataBlocks within the same iteration of the operand.<br>For the address stride between adjacent iterations, see [repeatStride](../SIMD_compute/high_dim_split.md). For the address stride of DataBlocks within the same iteration, see [dataBlockStride](../SIMD_compute/high_dim_split.md). |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id10 -->
 - For Ascend 950PR&950DT products, the data types supported by T are half, int32_t, float, and int64_t. The int64_t data type is supported only by the API for computing the first n data of a tensor.
@@ -109,12 +103,6 @@ $dst_i = \max(0, src_i)$
 <!-- npu="910" id15 -->
 - For Atlas training products, the data type supported by T is half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- For Kirin X90 processor products, the supported data types of T are: half, int32_t, float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- For Kirin 9030 processor products, the supported data types of T are: half, int32_t, float.
-<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Relu_res.md#id2 -->
 
 ## Return Value<a name="section38228281712"></a>
@@ -148,7 +136,7 @@ None
 <!-- end id21 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Relu_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 - Tensor high-dimensional split calculation example - mask continuous mode
 

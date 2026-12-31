@@ -1,6 +1,6 @@
 # h2tanh
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T06:39:52.629Z pushedAt=2026-10-26T11:03:37.179Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:04:13.474Z pushedAt=2026-12-28T11:35:01.091Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_bf16.h"`.
 
-Obtains the hyperbolic tangent value for each input element.
+Obtains the hyperbolic tangent value of each element of the input data.
 
 ![](../../../../figures/formulaimage_0000002576421059.png)
 
@@ -61,11 +61,11 @@ Returns the hyperbolic tangent value of each element of the input data. This API
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -77,7 +77,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

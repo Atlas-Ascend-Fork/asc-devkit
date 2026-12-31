@@ -1,6 +1,6 @@
 # Inter-Core Communication Based on SSBuffer
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T10:29:00.712Z pushedAt=2026-11-19T06:32:19.729Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:46:40.183Z pushedAt=2026-12-28T11:32:46.799Z nl=2 -->
 
 This section describes the basics of SSBuffer, communication rules, and operator implementation methods used in CV fusion operators.
 
@@ -189,7 +189,7 @@ The sample uses `sequence & (QUEUE_DEPTH - 1)` to compute the position of a mess
 
 For example, both sequence number 0 and sequence number 8 use position 0. Before AIV sends sequence number 8, it first waits for an ACK. This ACK indicates that AIC has finished reading sequence number 0 and cleared the message header. In this way, the limited space of eight messages can carry 12 or more consecutive messages without overwriting content that has not yet been consumed.
 
-The number of messages that a producer has published but for which it has not yet received an ACK must not exceed the queue depth. This is the basic condition for a ring message queue to wraparound correctly.
+The number of messages that a producer has published but for which it has not yet received an ACK must not exceed the queue depth. This is the basic condition for a ring message queue to wrap around correctly.
 
 ## Operator Implementation
 

@@ -6,13 +6,13 @@
 
 **Layout** consists of two core components:
 
--   **Shape**: Defines the logical shape of the data, such as the number of rows and columns of a two-dimensional matrix or the size of each dimension of a multidimensional tensor.
--   **Stride**: Defines the stride of each dimension in memory, that is, the interval between adjacent elements of the same dimension in memory. The interval is measured in elements and corresponds one-to-one with the dimension information of **Shape**.
+- **Shape**: Defines the logical shape of the data, such as the number of rows and columns of a two-dimensional matrix or the size of each dimension of a multidimensional tensor.
+- **Stride**: Defines the stride of each dimension in memory, that is, the interval between adjacent elements of the same dimension in memory. The interval is measured in elements and corresponds one-to-one with the dimension information of **Shape**.
 
 For example, for a two-dimensional matrix whose **Shape** is \(4, 2\) and whose **Stride** is \(4, 1\), it means:
 
--   The matrix has 4 rows and 2 columns.
--   The stride in the column direction is 1, meaning that the interval between adjacent elements in each row is 1 element; the stride in the row direction is 4, meaning that the interval between the starting addresses of adjacent rows is 4 elements.
+- The matrix has 4 rows and 2 columns.
+- The stride in the column direction is 1, meaning that the interval between adjacent elements in each row is 1 element; the stride in the row direction is 4, meaning that the interval between the starting addresses of adjacent rows is 4 elements.
 
 [Table 1](#table12525201245615) shows the one-dimensional memory address space view, and [Table 2](#table17519406546) shows the logical view of this two-dimensional matrix.
 

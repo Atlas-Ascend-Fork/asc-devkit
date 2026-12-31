@@ -1,6 +1,6 @@
 # GetIBShareNormConfig
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:09:06.422Z pushedAt=2026-11-18T04:52:30.504Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:03:24.203Z pushedAt=2026-12-28T11:34:27.020Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,21 +23,15 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetIBShareNormConfig_res.md#id1 -->
 
 ## Description
 
-Used to set the parameters of the IBShare template to obtain a custom IBShare template. For details about the IBShare template, see [template features](MatmulConfig.md#template-features).
+Configures the parameters of the IBShare template to obtain a custom IBShare template. For details about the IBShare template, see [Template Features](MatmulConfig.md#template-features).
 
 ## Prototype
 
-```
+```cpp
 __aicore__ constexpr MatmulConfig GetIBShareNormConfig(const bool intrinsicsLimit = false, const bool batchLoop = false, const bool isVecND2NZ = false, const BatchMode bmmMode = BatchMode::BATCH_LESS_THAN_L1, const bool isDoubleCache = false, const bool enUnitFlag = true)
 ```
 
@@ -66,7 +60,7 @@ The IBShare template is currently applicable only to the MIX scenario and does n
 
 ## Examples
 
-```
+```cpp
 // Configure the parameters of the IBShare template to obtain a custom IBShare template.
 constexpr MatmulConfig MM_CFG = GetIBShareNormConfig(
     /* intrinsicsLimit      */ false,

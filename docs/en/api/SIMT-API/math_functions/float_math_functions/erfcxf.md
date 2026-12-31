@@ -1,6 +1,6 @@
 # erfcxf
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T07:45:32.324Z pushedAt=2026-10-26T11:03:37.309Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:06:52.099Z pushedAt=2026-12-28T11:35:01.098Z nl=2 -->
 
 ## Applicable Products
 
@@ -49,17 +49,18 @@ inline float erfcxf(float x)
 
 ## Return Value
 
--   When x is 0, the return value is 1.
--   When x is nan, the return value is nan.
--   When x is -inf, the return value is inf.
--   When x is inf, the return value is 0.
--   In fast computation mode (with [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), if the division result of the internal computation is Subnormal data, the API returns 0.
+- When x is 0, the return value is 1.
+- When x is nan, the return value is nan.
+- When x is -inf, the return value is inf.
+- When x is inf, the return value is 0.
+- In fast computation mode (with [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), if the division result of the internal computation is Subnormal data, the API returns 0.
 
 ## Constraints
 
 This API is affected by the compilation option `--cce-use-fast-math`.
--   --cce-use-fast-math=true: enables fast computation mode. The internal implementation of this API uses the division operator. Because the division operator does not support the Subnormal scenario in fast computation mode, this API does not support the scenario where the division result of the internal computation is Subnormal data.
--   --cce-use-fast-math=false: supports high-precision computation in the Subnormal scenario.
+
+- **--cce-use-fast-math=true**: enables fast computation mode. The internal implementation of this API uses the division operator. Because the division operator does not support the Subnormal scenario in fast computation mode, this API does not support the scenario where the division result of the internal computation is Subnormal data.
+- **--cce-use-fast-math=false**: supports high-precision computation in the Subnormal scenario.
 
 ## Examples
 
@@ -98,10 +99,9 @@ This API is affected by the compilation option `--cce-use-fast-math`.
     }
     ```
 
-
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.7703465, 0.5069377, 0.3678229, 0.2849723
 ```

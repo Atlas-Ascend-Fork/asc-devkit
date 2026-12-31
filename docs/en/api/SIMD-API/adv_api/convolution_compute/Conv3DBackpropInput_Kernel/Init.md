@@ -31,7 +31,7 @@ Init is used to initialize the Tiling data in the Conv3DBackpropInput object and
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void Init(const TConv3DBackpropInputTiling* __restrict tiling)
 ```
 
@@ -51,7 +51,7 @@ None
 
 The Init API must be called before the Iterate, GetTensorC, and End APIs, and it can be called only once. The calling sequence is as follows.
 
-```
+```cpp
 Init(...);
 ...
 Iterate(...);
@@ -61,7 +61,7 @@ End();
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropInputTilingData* tilingData;
 // After initializing tilingData, create a Conv3DBackpropInput object and call the init API.
 ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;

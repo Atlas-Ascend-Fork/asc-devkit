@@ -1,6 +1,6 @@
 # \_\_asc\_cvt\_float\_to\_fp8
 
-<!-- md-trans-meta sourceCommit=59c3a526dd351fa43a267dc7a2d150dfa30a63e6 translatedAt=2026-10-26T08:43:23.128Z pushedAt=2026-10-26T11:03:37.438Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:10:58.880Z pushedAt=2026-12-28T11:35:01.103Z nl=2 -->
 
 ## Applicable Products
 
@@ -44,8 +44,8 @@ inline __asc_fp8_storage_t __asc_cvt_float_to_fp8(const float x, const __asc_sat
 | Name | Input/Output | Description                                                                                                                 |
 | --- | --- |--------------------------------------------------------------------------------------------------------------------|
 | x | Input | Source operand.                                                                                                              |
-| saturation | Input | Controls the saturation behavior. Supported values: __ASC_NOSAT, __ASC_SATFINITE.<br><br>__ASC_NOSAT indicates the non-saturation mode, and __ASC_SATFINITE indicates the saturation mode.                    |
-| fp8_interpretation | Input | Specifies the conversion type. Supported values: __ASC_E4M3, __ASC_E5M2.<br><br>__ASC_E4M3 indicates conversion to a floating-point number in the `float8_e4m3_t` format, and __ASC_E5M2 indicates conversion to a floating-point number in the `float8_e5m2_t` format. |
+| saturation | Input | Controls the saturation behavior. Supported values: \_\_ASC_NOSAT, \_\_ASC_SATFINITE.<br><br>\_\_ASC_NOSAT indicates the non-saturation mode, and \_\_ASC_SATFINITE indicates the saturation mode.                    |
+| fp8_interpretation | Input | Specifies the conversion type. Supported values: \_\_ASC_E4M3, \_\_ASC_E5M2.<br><br>\_\_ASC_E4M3 indicates conversion to a floating-point number in the `float8_e4m3_t` format, and \_\_ASC_E5M2 indicates conversion to a floating-point number in the `float8_e5m2_t` format. |
 
 ## Return Value
 
@@ -61,7 +61,7 @@ The input follows the CAST\_RINT mode. According to the specified 8-bit floating
     | Positive value exceeding the float8_e4m3_t range | nan | 448 |
     | Negative value exceeding the float8_e4m3_t range | nan | -448 |
 
-- When the fp8_interpretation parameter is __ASC_E5M2:
+- When fp8_interpretation is __ASC_E5M2:
 
     | Input | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
     |---|---|---|
@@ -73,7 +73,7 @@ The input follows the CAST\_RINT mode. According to the specified 8-bit floating
 
 ## Constraints
 
-Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Controlling Saturation Behavior](../../data_type_conversion/overview.md#section1194916101549).
+Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturated mode does not take effect. For details about how to set it, see [Saturated Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 This API is not supported in SIMT programming scenarios.
 

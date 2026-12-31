@@ -1,6 +1,6 @@
 # asc_copy_l12l0c_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:30:10.161Z pushedAt=2026-11-18T03:12:16.441Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:24:39.363Z pushedAt=2026-12-28T11:33:30.681Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,12 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12l0c_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../cube_datamove/cube_compute_load/asc_copy_l12l0c.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12l0c_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_load/asc_copy_l12l0c.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Moves a matrix from L1 Buffer to L0C Buffer. The data types supported by this move are as follows:
+Moves a matrix from the L1 Buffer to the L0C Buffer. The move supports the following data types:
+
 - bfloat16_t->bfloat16_t
 - half->half
 - float->half
@@ -43,7 +44,7 @@ Moves a matrix from L1 Buffer to L0C Buffer. The data types supported by this mo
 
 ## Prototype
 
-- Synchronous copy
+- Synchronous move
 
     ```cpp
     __aicore__ inline void asc_copy_l12l0c_sync(__cc__ bfloat16_t* dst, __cbuf__ bfloat16_t* src, uint16_t n_burst, uint16_t len_burst, uint16_t src_gap, uint16_t dst_gap)
@@ -61,12 +62,12 @@ Moves a matrix from L1 Buffer to L0C Buffer. The data types supported by this mo
 
 | Parameter | Input/Output | Description                                                              |
 | :--- |:------|:----------------------------------------------------------------|
-| dst | Output    | Start address of the destination operand.|
-| src | Input    | Start address of the source operand.|
-| n_burst | Input    | Number of consecutive data blocks to be copied. Value range: [1, 4095]. |
-| len_burst | Input    | Length of each consecutive data block to be copied, in units of 32 bytes. Value range: [1, 65535]. |
-| src_gap | Input    | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the source operand. |
-| dst_gap | Input    | Gap between the end address of the first fractal of the previous iteration and the start address of the first fractal of the next iteration of the destination operand. |
+| dst | Output    | Start address of the destination operand. |
+| src | Input    | Start address of the source operand. |
+| n_burst | Input    | Number of contiguous transfer data blocks to be moved. Value range: [1, 4095]. |
+| len_burst | Input    | Length of each contiguous transfer data block to be moved, in units of 32 bytes. Value range: [1, 65535]. |
+| src_gap | Input    | Interval between the end address of the first fractal of the previous source operand iteration and the start address of the first fractal of the next iteration, between adjacent iterations. |
+| dst_gap | Input    | Interval between the end address of the first fractal of the previous destination operand iteration and the start address of the first fractal of the next iteration, between adjacent iterations. |
 
 ## Return Value
 
@@ -79,18 +80,18 @@ PIPE_MTE1
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- If multiple asc_copy_l12l0c instructions need to be executed and the destination addresses of the asc_copy_l12l0c instructions overlap, insert a synchronization instruction to ensure that the multiple asc_copy_l12l0c instructions are serialized and prevent abnormal data.
+- If multiple asc_copy_l12l0c instructions need to be executed and their destination addresses overlap, insert a synchronization instruction to serialize the multiple asc_copy_l12l0c instructions and prevent abnormal data.
 
 ## Examples
 
 ```cpp
-// Copy one consecutive data block.
+// The number of contiguous transfer data blocks to be moved is 1.
 constexpr uint16_t n_burst = 1;
-// The length of each consecutive data block to be copied is 32 bytes.
+// The length of each contiguous transfer data block to be moved is 32 bytes.
 constexpr uint16_t len_burst = 1;
-// The gap between the start addresses of the previous and next fractals of the source operand in adjacent iterations is 64 bytes.
+// The interval between the start addresses of the previous fractal and the next fractal of the source operand is 64 bytes between adjacent iterations.
 constexpr uint16_t src_gap = 1;
-// The gap between the start addresses of the previous and next fractals of the destination operand in adjacent iterations is 32 bytes.
+// The interval between the start addresses of the previous fractal and the next fractal of the destination operand is 32 bytes between adjacent iterations.
 constexpr uint16_t dst_gap = 0;
 __cbuf__ half src[256];
 __cc__ half dst[256];

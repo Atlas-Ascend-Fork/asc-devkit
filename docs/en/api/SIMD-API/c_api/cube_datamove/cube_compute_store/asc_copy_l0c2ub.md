@@ -1,6 +1,6 @@
 # asc_copy_l0c2ub
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:19:01.249Z pushedAt=2026-11-18T08:15:34.313Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T14:51:31.194Z pushedAt=2026-12-29T08:12:46.101Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,62 +28,62 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Moves the cube computation result from the L0C Buffer to the Unified Buffer (UB). During the move, it can simultaneously support combinations of capabilities such as in-path quantization, in-path activation, and in-path format conversion (Nz2ND/Nz2DN).
+Moves the cube computation result from the L0C Buffer to the Unified Buffer (UB). During the move, it can simultaneously support combinations of capabilities such as real-time quantization, real-time activation, and real-time format conversion (Nz2ND/Nz2DN).
 
-The following figure shows the valid combinations, intermediate data types, and data paths of in-path quantization, in-path ReLU, in-path format conversion, in-path channel splitting, and in-path channel merging. The connection line colors distinguish the supported scenario combinations. In the following figure, F32-\>F16 and F32-\>BF16 are Cast, and the rest are in-path scalar/tensor quantization modes.
+The following figure shows the valid combinations, intermediate data types, and data paths of real-time quantization, real-time ReLU, real-time format conversion, real-time channel split, and real-time channel merge. The supported scenario combinations are distinguished by the color of the connecting lines. In the figure, F32-\>F16 and F32-\>BF16 are Cast operations, and the rest are real-time scalar/tensor quantize modes.
 
-**Figure 1** asc_copy_l0c2ub in-path function combination
+**Figure 1** Real-time function combinations of asc_copy_l0c2ub
 
 ![](../../../../figures/C_API_L0C2UB_Function_Combination_950.png)
 
-This interface supports combinations of multiple in-path capabilities. You need to preconfigure registers such as quantization parameters, activation parameters, and channel parameters through the supporting interfaces, and then call this interface to complete the move.
+This API supports combinations of multiple real-time capabilities. You must preconfigure registers such as quantize parameters, activation parameters, and channel parameters through the companion APIs, and then call this API to complete the move.
 
-- In the Nz2ND format conversion scenario, you need to preconfigure the format conversion parameters through [asc_set_l0c_copy_nz_para](../cube_store_aux_config/asc_set_l0c_copy_nz_para.md), and use them together with the `enable_nz2nd` parameter of this interface;
-- In the Nz2DN format conversion scenario, you need to preconfigure the format conversion parameters through [asc_set_l0c_copy_nz_para](../cube_store_aux_config/asc_set_l0c_copy_nz_para.md) and [asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md), and use them together with the `enable_nz2dn` parameter of this interface;
-- In the in-path scalar quantization mode, you need to set the in-path scalar quantization parameters through [asc_set_l0c_copy_prequant](../cube_store_aux_config/asc_set_l0c_copy_prequant.md), and use them together with the `quant_pre_mode` parameter of this interface;
-- In in-path tensor quantization mode, use [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md) to set the start address of the tensor used for in-path tensor quantization, where each element of the quantization tensor represents a quantization parameter, and it must be used together with the `quant_pre_mode` parameter of this API;
-- In in-path activation mode, use [asc_set_l0c_copy_relu_alpha](../cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) and [asc_set_l0c_copy_lrelu_alpha](../cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md) to preconfigure the ReLU/Leaky ReLU activation parameters, and they must be used together with the `enable_clip_relu_pre` and `relu_pre_mode` parameters of this API;
+- In the Nz2ND format conversion scenario, you must preconfigure format conversion parameters through [asc_set_l0c_copy_nz_para](../cube_store_aux_config/asc_set_l0c_copy_nz_para.md), and must use them with the `enable_nz2nd` parameter of this API;
+- In the Nz2DN format conversion scenario, you must preconfigure format conversion parameters through [asc_set_l0c_copy_nz_para](../cube_store_aux_config/asc_set_l0c_copy_nz_para.md) and [asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md), and must use them with the `enable_nz2dn` parameter of this API;
+- In the real-time scalar quantize mode, you must set the real-time scalar quantize parameters through [asc_set_l0c_copy_prequant](../cube_store_aux_config/asc_set_l0c_copy_prequant.md), and must use them with the `quant_pre_mode` parameter of this API;
+- In the real-time tensor quantize mode, you must set the start address of the tensor used for real-time tensor quantization through [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md), where each element of the quantize tensor represents a quantize parameter, and must use them with the `quant_pre_mode` parameter of this API;
+- In the real-time activation mode, you must preconfigure the ReLU/Leaky ReLU activation parameters through [asc_set_l0c_copy_relu_alpha](../cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) and [asc_set_l0c_copy_lrelu_alpha](../cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md), and must use them with the `enable_clip_relu_pre` and `relu_pre_mode` parameters of this API;
 
-The enumeration values supported by the `quant_pre_mode` quantization mode parameter are as follows:
+The enumeration values supported by the `quant_pre_mode` quantize mode parameter are as follows:
 
-- NoQuant: Quantization is not enabled.
-- DEQF16: Quantize int32_t to half, scalar quantization.
-- VDEQF16: Quantize int32_t to half, tensor quantization.
-- REQ4: Quantize int32_t to int4b_t, scalar quantization.
-- VREQ4: Quantize int32_t to int4b_t, tensor quantization.
-- REQ8: Quantize int32_t to int8_t/uint8_t, scalar quantization.
-- VREQ8: Quantize int32_t to int8_t/uint8_t, tensor quantization.
-- QS322BF16_PRE: Quantize int32_t to bfloat16_t, scalar quantization.
-- VQS322BF16_PRE: Quantize int32_t to bfloat16_t, tensor quantization.
-- QF322F16_PRE: Quantize float to half, scalar quantization.
-- VQF322F16_PRE: Quantize float to half, tensor quantization.
-- QF322BF16_PRE: Quantize float to bfloat16_t, scalar quantization.
-- VQF322BF16_PRE: Quantize float to bfloat16_t, tensor quantization.
-- F322F16: Cast float to half, cast mode is CAST_RINT.
-- F322BF16: Cast float to bfloat16_t, cast mode is CAST_RINT.
-- QF322S4_PRE: Quantize float to int4b_t, scalar quantization.
-- VQF322S4_PRE: Quantize float to int4b_t, tensor quantization.
-- QF322B8_PRE: Quantize To int8_t/uint8_t, scalar quantization.
-- VQF322B8_PRE: Quantize To int8_t/uint8_t, tensor quantization.
-- QF322FP8_PRE: Quantize To fp8_e4m3fn_t, scalar quantization.
-- VQF322FP8_PRE: Quantize To fp8_e4m3fn_t, tensor quantization.
-- QF322HIF8_PRE: Quantize To hifloat8_t (Half to Away Round), scalar quantization.
-- VQF322HIF8_PRE: Quantize To hifloat8_t (Half to Away Round), tensor quantization.
-- QF322HIF8_PRE_HYBRID: Quantize To hifloat8_t (Hybrid Round), scalar quantization.
-- VQF322HIF8_PRE_HYBRID: Quantize To hifloat8_t (Hybrid Round), tensor quantization.
-- QF322F32_PRE: Quantize To float, scalar quantization. The precision can reach two thousandths but cannot reach two ten-thousandths.
-- VQF322F32_PRE: Quantize to float, tensor quantization. The precision can reach two thousandths but cannot reach two ten-thousandths.
+- NoQuant: Disables the quantize function.
+- DEQF16: Quantizes int32_t to half, scalar quantization.
+- VDEQF16: Quantizes int32_t to half, tensor quantization.
+- REQ4: Quantizes int32_t to int4b_t, scalar quantization.
+- VREQ4: Quantizes int32_t to int4b_t, tensor quantization.
+- REQ8: Quantizes int32_t to int8_t/uint8_t, scalar quantization.
+- VREQ8: Quantizes int32_t to int8_t/uint8_t, tensor quantization.
+- QS322BF16_PRE: Quantizes int32_t to bfloat16_t, scalar quantization.
+- VQS322BF16_PRE: Quantizes int32_t to bfloat16_t, tensor quantization.
+- QF322F16_PRE: Quantizes float to half, scalar quantization.
+- VQF322F16_PRE: Quantizes float to half, tensor quantization.
+- QF322BF16_PRE: Quantizes float to bfloat16_t, scalar quantization.
+- VQF322BF16_PRE: Quantizes float to bfloat16_t, tensor quantization.
+- F322F16: Casts float to half, with the cast mode set to CAST_RINT.
+- F322BF16: Casts float to bfloat16_t, with the cast mode set to CAST_RINT.
+- QF322S4_PRE: Quantizes float to int4b_t, scalar quantization.
+- VQF322S4_PRE: Quantizes float to int4b_t, tensor quantization.
+- QF322B8_PRE: Quantizes float to int8_t/uint8_t, scalar quantization.
+- VQF322B8_PRE: Quantizes float to int8_t/uint8_t, tensor quantization.
+- QF322FP8_PRE: Quantizes float to fp8_e4m3fn_t, scalar quantization.
+- VQF322FP8_PRE: Quantizes float to fp8_e4m3fn_t, tensor quantization.
+- QF322HIF8_PRE: Quantizes float to hifloat8_t (Half to Away Round), scalar quantization.
+- VQF322HIF8_PRE: Quantizes float to hifloat8_t (Half to Away Round), tensor quantization.
+- QF322HIF8_PRE_HYBRID: Quantizes float to hifloat8_t (Hybrid Round), scalar quantization.
+- VQF322HIF8_PRE_HYBRID: Quantizes float to hifloat8_t (Hybrid Round), tensor quantization.
+- QF322F32_PRE: Quantizes float to float, scalar quantization. The precision can reach 2/1000 but cannot reach 2/10000.
+- VQF322F32_PRE: Quantizes float to float, tensor quantization. The precision can reach 2/1000 but cannot reach 2/10000.
 
-This interface is valid only when executed on the AIC.
+This API is valid only when executed on the AIC.
 
-For mode selection, coefficient preparation, and restrictions of in-path processing, see [In-Path Quantization](../cube_store_key_features/accompanying_quantization.md), [In-Path ReLU](../cube_store_key_features/accompanying_relu.md), and [Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md). Whether features can be combined depends on the data types, modes, and constraints supported by this interface.
+For the mode selection, coefficient preparation, and restrictions of real-time processing, see [real-time quantization](../cube_store_key_features/accompanying_quantization.md), [real-time ReLU](../cube_store_key_features/accompanying_relu.md), and [scenario combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md). Whether features can be used in combination is subject to the data types, modes, and constraints supported by this API.
 
 ## Prototype
 
 ```cpp
-// Placeholder form
+// Placeholder form.
 __aicore__ inline void asc_copy_l0c2ub(__ubuf__ <dst_dtype>* dst,
                                        __cc__ <src_dtype>* src,
                                        uint16_t n_size,
@@ -101,17 +101,17 @@ __aicore__ inline void asc_copy_l0c2ub(__ubuf__ <dst_dtype>* dst,
                                        bool enable_clip_relu_pre)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types for dtype
 
 src dtype and dst dtype support the following combinations:
 
 - When `src_dtype` is `int32_t`, `dst_dtype` supports `int4b_t`, `int8_t`, `uint8_t`, `half`, `bfloat16_t`, and `int32_t`.
 - When `src_dtype` is `float`, `dst_dtype` supports `int4b_t`, `int8_t`, `uint8_t`, `hifloat8_t`, `fp8_e4m3fn_t`, `half`, `bfloat16_t`, and `float`.
 
-### Prototype Example
+### Typical Prototype Example
 
 ```cpp
-// Example: Convert float data to half and then copy it.
+// Example: Convert float data to half and then move it.
 __aicore__ inline void asc_copy_l0c2ub(__ubuf__ half* dst,
                                        __cc__ float* src,
                                        uint16_t n_size,
@@ -135,21 +135,21 @@ __aicore__ inline void asc_copy_l0c2ub(__ubuf__ half* dst,
 
 | Parameter | Input/Output | Meaning |
 |---|---|---|
-| dst | Output | Destination operand, stored in UB. The start address must be 32-byte aligned. |
-| src | Input | Source operand, stored in L0C Buffer. The start address must be 64-byte aligned. |
-| n_size | Input | Size of the source Nz cube in the N direction, with a value range of $[1, 2^{12}-1]$.<br>For the Nz output scenario:<br>&nbsp;&nbsp;&bull; If `enable_channel_split` is set to `true` to enable the Channel Split feature, `n_size` must be a multiple of 8.<br>&nbsp;&nbsp;&bull; If the Channel Split feature is not enabled, `n_size` must be a multiple of 16.<br>For the ND output scenario:<br>&nbsp;&nbsp;&bull; $n\_size\times\operatorname{sizeof}(dst\_dtype)$ must be a multiple of 32; if `dst_dtype` is set to `int4b_t`, `n_size` must be a multiple of 64.<br> |
+| dst | Output | Destination operand, stored in the UB. The start address must be aligned according to 32 bytes. |
+| src | Input | Source operand, stored in the L0C Buffer. The start address must be aligned according to 64 bytes. |
+| n_size | Input | Size of the source Nz cube in the N direction, with a value range of $[1, 2^{12}-1]$.<br>For the Nz output scenario:<br>&nbsp;&nbsp;&bull; If `enable_channel_split` is set to `true` to enable the Channel Split function, `n_size` must be a multiple of 8.<br>&nbsp;&nbsp;&bull; If the Channel Split function is disabled, `n_size` must be a multiple of 16.<br>For the ND output scenario:<br>&nbsp;&nbsp;&bull; $n\_size\times\operatorname{sizeof}(dst\_dtype)$ must be a multiple of 32; if `dst_dtype` is set to `int4b_t`, `n_size` must be a multiple of 64.<br> |
 | m_size | Input | Size of the source Nz cube in the M direction, with a value range of $[1, 2^{16}-1]$.<br>For the DN output scenario:<br>&nbsp;&nbsp;&bull; $m\_size\times\operatorname{sizeof}(dst\_dtype)$ must be a multiple of 32; if `dst_dtype` is set to `int4b_t`, `m_size` must be a multiple of 64.<br> |
-| dst_stride | Input | Destination cube stride, with a value range of $[1, 2^{32}-1]$. The corresponding byte length must be 32-byte aligned.<br>&nbsp;&nbsp;&bull; If the Nz2ND feature is not enabled, `dst_stride` indicates the start address offset between adjacent Z layouts in the destination Nz cube, in elements.<br>&nbsp;&nbsp;&bull; If the Nz2ND/Nz2DN feature is enabled, `dst_stride` indicates the number of elements in each row of the destination ND/DN cube, in elements. The alignment constraints for different `dst_dtype` values are as follows: `int4b_t` output must be a multiple of 64, 8-bit output must be a multiple of 32, 16-bit output must be a multiple of 16, and 32-bit output must be a multiple of 8.<br> |
+| dst_stride | Input | Destination cube stride, with a value range of $[1, 2^{32}-1]$. The corresponding byte length must be 32-byte aligned.<br>&nbsp;&nbsp;&bull; If the Nz2ND function is disabled, `dst_stride` indicates the start address offset between adjacent Z layouts in the destination Nz cube, in elements.<br>&nbsp;&nbsp;&bull; If the Nz2ND/Nz2DN function is enabled, `dst_stride` indicates the number of elements in each row of the destination ND/DN cube, in elements. The alignment constraints for different `dst_dtype` values are as follows: `int4b_t` output must be a multiple of 64, 8-bit output must be a multiple of 32, 16-bit output must be a multiple of 16, and 32-bit output must be a multiple of 8.<br> |
 | src_stride | Input | Start address offset between adjacent Z layouts in the source Nz cube, in units of 64 bytes, that is, $16\times\operatorname{sizeof}(src\_dtype)$. The value range is $[0, 2^{16}-1]$. |
 | sub_blockid | Input | Indicates the SUB BLOCK ID of the target UB when single-target mode is enabled. The value is 0 or 1. A value of 0 writes to SUB BLOCK0, and a value of 1 writes to SUB BLOCK1. |
-| dual_dst_ctrl | Input | Dual-target mode control parameter. When there is one Cube Core and two Vector Cores in the same AI Core, if dual-target mode control is enabled, the M×N cube in L0C Buffer is split into two halves and written simultaneously to the UB of each of the two Vector Cores, with the first half written to SUB BLOCK0 and the second half written to SUB BLOCK1. The parameter values are described as follows:<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_DISABLE`: Single-target mode, writes the entire cube to the target UB configured by the `sub_blockid` parameter.<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_SPLIT_M`: Dual-target mode, splits the cube into two cubes of shape $M/2\times N$ along the M dimension and writes them to the two UBs respectively. M must be a multiple of 2.<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_SPLIT_N`: Dual-target mode, splits the cube into two cubes of shape $M\times N/2$ along the N dimension and writes them to the two UBs respectively. N must be a multiple of 32.<br>This parameter supports only the normal copy mode (Nz2Nz) or the Nz2ND copy scenario, and does not support other in-path feature scenarios.<br>For the split direction and constraints, see [L0C Buffer to UB Dual-Target Mode](../cube_store_key_features/L0C_to_UB_dual_target_mode.md). |
-| unit_flag_mode | Input | UnitFlag is a fine-grained parallel feature for MMAD-type instructions and cube copy-out instructions. When this feature is enabled, the hardware copies out the computation result each time it finishes computing one fractal. The values are described as follows:<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::DISABLE`: UnitFlag is not enabled.<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::ENABLE_KEEP`: UnitFlag is enabled. After the hardware finishes executing the instruction, the unit flag bit is not reset.<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::ENABLE_UPDATE`: UnitFlag is enabled. After the hardware finishes executing the instruction, the unit flag bit is reset.<br>When this feature is enabled, the UnitFlag values of MMAD-type instructions and cube copy-out instructions must be set to `asc_unit_flag_mode::ENABLE_KEEP` or `asc_unit_flag_mode::ENABLE_UPDATE`.<br>For how to coordinate with compute instructions, see [UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md). |
-| quant_pre_mode | Input | Quantization mode in the preprocessing stage. For the values, see [Description](#description).<br>For the meaning of coefficients and configuration steps, see [In-Path Quantization](../cube_store_key_features/accompanying_quantization.md). |
-| relu_pre_mode | Input | ReLU mode control in the preprocessing stage. The values are as follows:<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NONE`: ReLU is not enabled.<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NORMAL`: Normal ReLU is enabled.<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::SCALAR`: Scalar ReLU is enabled.<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::VECTOR`: Vector ReLU is enabled.<br><br>For modes and configuration interfaces, see [In-Path ReLU](../cube_store_key_features/accompanying_relu.md). |
-| enable_channel_split | Input | Whether to enable the channel split feature. It can be enabled only when both `src_dtype` and `dst_dtype` are `float` and the output is in Nz format.<br>&nbsp;&nbsp;&bull; `false`: Not enabled.<br>&nbsp;&nbsp;&bull; `true`: Enabled.<br><br>For the feature and supported paths, see [F32 Channel Split](../cube_store_key_features/F32-Channel-Split.md). |
-| enable_nz2nd | Input | Nz2ND format conversion enable.<br>&nbsp;&nbsp;&bull; `false`: Nz2ND conversion is disabled.<br>&nbsp;&nbsp;&bull; `true`: Nz2ND conversion is enabled.<br><br>For the layout and stride examples, see [NZ2ND](../cube_store_key_features/NZ2ND.md); when format conversion is disabled, see [NZ2NZ](../cube_store_key_features/NZ2NZ.md). |
-| enable_nz2dn | Input | Nz2DN format conversion enable.<br>&nbsp;&nbsp;&bull; `false`: Nz2DN conversion is disabled.<br>&nbsp;&nbsp;&bull; `true`: Nz2DN conversion is enabled.<br><br>For the layout and configuration method, see [NZ2DN](../cube_store_key_features/NZ2DN.md). |
-| enable_clip_relu_pre | Input | Whether to enable Clip ReLU. It must be used together with Normal ReLU and requires the quantization feature to be enabled. The values are as follows:<br>&nbsp;&nbsp;&bull; `false`: Clip ReLU is not enabled.<br>&nbsp;&nbsp;&bull; `true`: Clip ReLU is enabled (scalar mode).<br> |
+| dual_dst_ctrl | Input | Dual-target mode control parameter. When there is one Cube Core and two Vector Cores in the same AI Core, if dual-target mode control is enabled, the M×N cube in the L0C Buffer is split into two halves and written simultaneously to the UB of each of the two Vector Cores, with the first half written to SUB BLOCK0 and the second half written to SUB BLOCK1. The parameter values are described as follows:<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_DISABLE`: Single-target mode, in which the entire cube is written to the target UB configured through the `sub_blockid` parameter.<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_SPLIT_M`: Dual-target mode, in which the cube is split along the M dimension into two cubes of shape $M/2\times N$, which are written to two UBs respectively. M must be a multiple of 2.<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_SPLIT_N`: Dual-target mode, in which the cube is split along the N dimension into two cubes of shape $M\times N/2$, which are written to two UBs respectively. N must be a multiple of 32.<br>This parameter only supports the normal move mode (Nz2Nz) or the Nz2ND move scenario, and other real-time function scenarios are not supported.<br>For the split direction and constraints, see [L0C Buffer to UB dual-target mode](../cube_store_key_features/L0C_to_UB_dual_target_mode.md). |
+| unit_flag_mode | Input | UnitFlag is a fine-grained parallel function for MMAD instructions and cube move-out instructions. When this function is enabled, the computation result is moved out as soon as the hardware finishes computing each fractal. The values are described as follows:<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::DISABLE`: Disables UnitFlag.<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::ENABLE_KEEP`: Enables UnitFlag. After the hardware finishes executing the instruction, the unit flag bit is not reset.<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::ENABLE_UPDATE`: Enables UnitFlag. After the hardware finishes executing the instruction, the unit flag bit is reset.<br>When this function is enabled, the UnitFlag value of the MMAD instructions and cube move-out instructions must be set to `asc_unit_flag_mode::ENABLE_KEEP` or `asc_unit_flag_mode::ENABLE_UPDATE`.<br>For how to use it with compute instructions, see [UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md). |
+| quant_pre_mode | Input | Quantize mode in the preprocessing stage. For the values, see [Description](#description).<br>For the coefficient meanings and configuration steps, see [real-time quantization](../cube_store_key_features/accompanying_quantization.md). |
+| relu_pre_mode | Input | ReLU mode control in the preprocessing stage. The values are as follows:<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NONE`: Disables ReLU.<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NORMAL`: Enables Normal ReLU.<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::SCALAR`: Enables Scalar ReLU.<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::VECTOR`: Enables Vector ReLU.<br><br>For the modes and configuration APIs, see [real-time ReLU](../cube_store_key_features/accompanying_relu.md). |
+| enable_channel_split | Input | Whether to enable the channel split function. It can be enabled only when both `src_dtype` and `dst_dtype` are `float` and the output is in Nz format.<br>&nbsp;&nbsp;&bull; `false`: Disables it.<br>&nbsp;&nbsp;&bull; `true`: Enables it.<br><br>For the feature and supported paths, see [F32 Channel Split](../cube_store_key_features/F32-Channel-Split.md). |
+| enable_nz2nd | Input | Nz2ND format conversion enable.<br>&nbsp;&nbsp;&bull; `false`: Disables Nz2ND conversion.<br>&nbsp;&nbsp;&bull; `true`: Enables Nz2ND conversion.<br><br>For the layout and stride examples, see [Nz2ND](../cube_store_key_features/NZ2ND.md); when format conversion is disabled, see [Nz2Nz](../cube_store_key_features/NZ2NZ.md). |
+| enable_nz2dn | Input | Nz2DN format conversion enable.<br>&nbsp;&nbsp;&bull; `false`: Disables Nz2DN conversion.<br>&nbsp;&nbsp;&bull; `true`: Enables Nz2DN conversion.<br><br>For the layout and configuration method, see [Nz2DN](../cube_store_key_features/NZ2DN.md). |
+| enable_clip_relu_pre | Input | Whether to enable Clip ReLU. It must be used with Normal ReLU, and the quantize function must be enabled. The values are as follows:<br>&nbsp;&nbsp;&bull; `false`: Disables Clip ReLU.<br>&nbsp;&nbsp;&bull; `true`: Enables Clip ReLU (scalar mode).<br> |
 
 ## Return Value
 
@@ -163,34 +163,34 @@ PIPE_FIX
 
 ### General Constraints
 
-- If this API is not called by AIC, it returns directly.
-- This API applies only to Mix operator scenarios, and supports only the configuration where the ratio of Cube cores to Vector cores is 1:2.
-- The `dst` start address must be aligned to 32 bytes; otherwise, an exception is triggered.
-- The `src` start address must be aligned to 64 bytes; otherwise, an exception is triggered.
-- If this instruction has data dependencies with other instructions, insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
-- UB capacity limit: The total UB capacity is 256KB. By default, 6KB is reserved for the SIMD VF stack and 2KB for Ascend C reserved space, leaving 248KB available. When SIMD and SIMT are mixed, an additional 32KB to 128KB is allocated as Data Cache, further reducing the available capacity. The sum of the dst offset and the copy size must not exceed the actual available capacity; otherwise, a write overflow exception is triggered.
-- L0C Buffer capacity limit: The total L0C Buffer capacity is 256KB. The sum of the src offset and the copy size must not exceed the L0C Buffer capacity; otherwise, a read overflow exception is triggered.
-- An Nz cube uses 16×16 elements as one basic fractal. In boundary fractals, data beyond the range specified by `n_size` or `m_size` does not belong to the valid copy result.
+- This API returns directly when it is not called on the AIC.
+- This API applies only to the Mix operator scenario and only supports a configuration where the ratio of Cube cores to Vector cores is 1:2.
+- The start address of `dst` must be aligned according to 32 bytes; otherwise, an exception is triggered.
+- The start address of `src` must be aligned according to 64 bytes; otherwise, an exception is triggered.
+- If this instruction has a data dependency with other instructions, you must insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that multiple instructions are serialized and to prevent abnormal data.
+- UB capacity limit: The total UB capacity is 256KB. After reserving 6KB for the SIMD VF stack and 2KB for Ascend C reserved space by default, 248KB is available. When SIMD and SIMT are mixed, 32KB to 128KB is further allocated as Data Cache, further reducing the available capacity. The sum of the dst offset and the move size must not exceed the actual available capacity; otherwise, a write overflow exception is triggered.
+- L0C Buffer capacity limit: The total L0C Buffer capacity is 256KB. The sum of the src offset and the move size must not exceed the L0C Buffer capacity; otherwise, a read overflow exception is triggered.
+- An Nz cube uses 16×16 elements as one basic fractal. In a boundary fractal, data that exceeds the range specified by `n_size` or `m_size` is not part of the valid move result.
 
-### In-Path Conversion Constraints
+### Real-time Conversion Constraints
 
-- `n_size`, `m_size`, and `dst_stride` must be determined according to the dtype and function mode for alignment constraints. For details, see the parameter description. Failure to meet the alignment constraints will cause the copy result to be inconsistent with expectations.
-- The src and dst dtype combination must match the `quant_pre_mode` quantization mode; otherwise, the copy result will be inconsistent with expectations.
-- `dual_dst_ctrl` is supported only in the normal copy mode (Nz2Nz) or the Nz2ND copy scenario, and is not supported in other in-path function scenarios.
+- The alignment constraints for `n_size`, `m_size`, and `dst_stride` must be determined based on the dtype and function mode. For details, see Parameters. Failure to meet the alignment constraints will cause the move result to be unexpected.
+- The src and dst dtype combination must match the `quant_pre_mode` quantize mode; otherwise, the move result will be unexpected.
+- `dual_dst_ctrl` can be used only in the normal move mode (Nz2Nz) or the Nz2ND move scenario, and other real-time function scenarios are not supported.
 - `enable_channel_split` can be set to true only when the output dtype is `float` and the output is in Nz format.
-- The quantization coefficients used in the quantization and activation modes must not be INF/NAN or denormalized numbers; otherwise, the quantization and activation results will be incorrect.
-- When Nz2DN conversion is enabled, the source cube stride must be preconfigured through [asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md), and the source cube stride must not be 0; otherwise, the copy will be abnormal.
-- When Nz2DN conversion is enabled, the UnitFlag function can be enabled simultaneously only when the source cube stride configured through [asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md) is 1.
-- When `enable_clip_relu_pre` is set to Clip ReLU (scalar mode), it must be used together with `relu_pre_mode` and the quantization function.
+- The quantize coefficients used in the quantize and activation modes must not be INF/NAN or denormalized numbers; otherwise, the quantize and activation results will be incorrect.
+- When Nz2DN conversion is enabled, you must preconfigure the source cube stride through [asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md), and the source cube stride must not be 0; otherwise, the move will be abnormal.
+- When Nz2DN conversion is enabled, the UnitFlag function can be enabled simultaneously only when the source cube stride is configured to 1 through [asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md).
+- When `enable_clip_relu_pre` is set to Clip ReLU (scalar mode), it must be used with `relu_pre_mode` and the quantize function.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-This example occupies 32KB L1 Buffer, 16KB L0A Buffer, 16KB L0B Buffer, 64KB L0C Buffer, and 64KB UB, and uses `EVENT_ID0` and the synchronization resource number `0x8` to complete pipeline and inter-core synchronization.
+This example occupies 32KB L1 Buffer, 16KB L0A Buffer, 16KB L0B Buffer, 64KB L0C Buffer, and 64KB UB, and uses `EVENT_ID0` and synchronization resource number `0x8` to complete the pipeline and inter-core synchronization.
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run commands are as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
@@ -231,18 +231,18 @@ __global__ __mix__(1, 2) void AscCopyL0c2ubKernel(__gm__ int8_t* a, __gm__ int8_
         asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
-        // Move cubes A and B from L1 Buffer to L0A Buffer and L0B Buffer.
+        // Move matrices A and B from the L1 Buffer to the L0A Buffer and L0B Buffer.
         asc_copy_l12l0a(a_l0, a_l1, 0, 0, M / CUBE_M, K / CUBE_K, M / CUBE_M, M / CUBE_M);
         asc_copy_l12l0b(b_l0, b_l1, 0, 0, N / CUBE_M, K / CUBE_K, N / CUBE_M, N / CUBE_M);
         asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
         asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
-        // Perform 128x128x128 cube multiplication and write the result to L0C Buffer.
+        // Execute the 128x128x128 cube multiplication and write the result to the L0C Buffer.
         asc_mmad(c_l0, a_l0, b_l0, M, K, N, asc_unit_flag_mode::DISABLE, true, false, true);
         asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
 
-        // Convert the Nz result in L0C Buffer to continuous ND format and move it out to the AIV-side UB.
+        // Convert the Nz result in the L0C Buffer to the continuous ND format and move it out to the UB on the AIV side.
         asc_set_l0c_copy_nz_para(1, 0, ELEMENTS);
         asc_copy_l0c2ub(output_ub, c_l0, N, M, N, M, 0, asc_dual_dst_mode::DUAL_DST_DISABLE,
             asc_unit_flag_mode::DISABLE, asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE,
@@ -253,7 +253,7 @@ __global__ __mix__(1, 2) void AscCopyL0c2ubKernel(__gm__ int8_t* a, __gm__ int8_
         if (asc_get_sub_block_id() != 0) {
             return;
         }
-        // Wait for AI Core to complete the L0C-to-UB transfer, then AIV0 moves the result out to GM.
+        // Wait for the AI Core to complete the L0C-to-UB move, and then have AIV0 move the result out to the GM.
         asc_sync_block_wait(PIPE_MTE3, 0x8);
         asc_copy_ub2gm(output, output_ub, M, N * sizeof(int32_t),
             N * sizeof(int32_t), N * sizeof(int32_t));
@@ -276,7 +276,7 @@ int main()
 {
     std::vector<int8_t> a(M * K), b(N * K);
     std::vector<int32_t> output(ELEMENTS), golden(ELEMENTS);
-    // Construct the asymmetric input and compute the Golden result on the Host side.
+    // Construct asymmetric inputs and compute the golden result on the Host side.
     for (uint32_t row = 0; row < M; ++row) {
         for (uint32_t k = 0; k < K; ++k) {
             a[row * K + k] = static_cast<int8_t>(static_cast<int32_t>((row + 2 * k) % 5) - 2);

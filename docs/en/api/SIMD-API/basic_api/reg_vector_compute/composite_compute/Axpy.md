@@ -1,6 +1,6 @@
 # Axpy<a name="ZH-CN_TOPIC_0000002159438184"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T02:46:04.420Z pushedAt=2026-11-18T01:25:30.849Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:53:47.328Z pushedAt=2026-12-28T11:34:27.415Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -53,14 +53,14 @@ __simd_callee__ inline void Axpy(S& dstReg, S& srcReg, const U scalarValue, Mask
 | T | Data type of the operand. |
 | U | Data type of the scalar source operand. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| S | `RegTensor` type of the destination operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, `RegTensor<half>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand and source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). The data type must be consistent with the source operand. |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type must be consistent with the destination operand. |
+| dstReg | Output | Destination operand and source operand.<br>Type: RegTensor. The data type must be consistent with that of the source operand. |
+| srcReg | Input | Source operand.<br>Type: RegTensor.<br>The data type must be consistent with that of the destination operand. |
 | scalarValue | Input | Source operand.<br>The type is scalar.<br>The data type must be consistent with the destination operand. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 

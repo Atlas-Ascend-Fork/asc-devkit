@@ -31,7 +31,7 @@ Sets the context (message area) address corresponding to each communicator of th
 
 ## Prototype
 
-```
+```cpp
 template <uint32_t index>
 __aicore__ inline void SetHcclContext(__gm__ uint8_t* context)
 ```
@@ -55,7 +55,7 @@ Currently, a maximum of two communicators are supported.
 
 ## Examples
 
-```
+```cpp
 // Set the message area address for GROUP_0.
 AscendC::SetHcclContext<0>(contextGM);
 ```

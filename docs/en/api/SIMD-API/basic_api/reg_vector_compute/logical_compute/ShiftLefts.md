@@ -1,6 +1,6 @@
 # ShiftLefts<a name="ZH-CN_TOPIC_0000001929668284"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T03:04:50.174Z pushedAt=2026-11-18T01:25:30.892Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:02:03.831Z pushedAt=2026-12-28T11:34:27.429Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -60,14 +60,14 @@ __simd_callee__ inline void ShiftLefts(S& dstReg, S& srcReg, U scalarValue, Mask
 | T | Data type of the vector destination operand and source operand. |
 | U | Data type of the scalar source operand. |
 | mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md) enumeration type. Selects the MERGING mode or the ZEROING mode.<br>• In ZEROING mode, elements not filtered by the mask are set to zero in dstReg.<br>• The MERGING mode is currently not supported. |
-| S | `RegTensor` type of the vector destination operand and source operand, for example, `RegTensor<uint32_t>`. It is automatically deduced by the compiler and does not need to be specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the vector destination operand and source operand, for example, `RegTensor<uint32_t>`, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md).<br>The data type must be consistent with the destination operand. |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor.<br>The data type must be consistent with that of the destination operand. |
 | scalarValue | Input | Number of bits to shift left.<br>The type is a scalar.<br>Setting it to a negative number is not supported, and the behavior is undefined in that case. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
@@ -96,7 +96,7 @@ None
 - For an arithmetic shift (signed data type), if the shift amount is greater than the data type bit width, the output is 0.
 - Setting **scalarValue** to a negative number is not supported, and the behavior for negative numbers is undefined.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T, typename U>

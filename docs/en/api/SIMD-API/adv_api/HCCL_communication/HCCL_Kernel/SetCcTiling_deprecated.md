@@ -34,7 +34,7 @@ Sets the Tiling address of the HCCL client communication algorithm.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline int32_t SetCcTiling(__gm__ void* ccOpTilingData)
 ```
 
@@ -48,12 +48,12 @@ __aicore__ inline int32_t SetCcTiling(__gm__ void* ccOpTilingData)
 
 ## Return Value
 
--   HCCL\_SUCCESS, indicating success.
--   HCCL\_FAILED, indicating failure.
+- HCCL\_SUCCESS, indicating success.
+- HCCL\_FAILED, indicating failure.
 
 ## Constraints
 
--   For the same communication algorithm with identical parameters, this API needs to be called only once before calling the **Prepare** API; otherwise, it needs to be called multiple times.
--   Only one ccOpTilingData address can be set for the same communication algorithm. For the same communication algorithm, calling this API repeatedly overwrites the ccOpTilingData address of that communication algorithm.
--   If this API is called, it must be used together with the [Init](Init_deprecated.md) API that passes the initTiling address, and the **Init** API must be called before this API.
--   If this API is called, the TilingData structure must be defined using standard C++ syntax.
+- For the same communication algorithm with identical parameters, this API needs to be called only once before calling the **Prepare** API; otherwise, it needs to be called multiple times.
+- Only one ccOpTilingData address can be set for the same communication algorithm. For the same communication algorithm, calling this API repeatedly overwrites the ccOpTilingData address of that communication algorithm.
+- If this API is called, it must be used together with the [Init](Init_deprecated.md) API that passes the initTiling address, and the **Init** API must be called before this API.
+- If this API is called, the TilingData structure must be defined using standard C++ syntax.

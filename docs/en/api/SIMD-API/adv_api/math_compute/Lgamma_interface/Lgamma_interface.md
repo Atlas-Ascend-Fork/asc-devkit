@@ -1,10 +1,9 @@
 # Lgamma APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:12:51.207Z pushedAt=2026-11-18T08:54:29.491Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:15:01.065Z pushedAt=2026-12-28T11:34:27.138Z nl=2 -->
 
--   **[Lgamma](Lgamma.md)**
+- **[Lgamma](Lgamma.md)**
 
--   **[GetLgammaMaxMinTmpSize](GetLgammaMaxMinTmpSize.md)**
+- **[GetLgammaMaxMinTmpSize](GetLgammaMaxMinTmpSize.md)**
 
--   **[GetLgammaTmpBufferFactorSize](GetLgammaTmpBufferFactorSize.md)**
-
+- **[GetLgammaTmpBufferFactorSize](GetLgammaTmpBufferFactorSize.md)**

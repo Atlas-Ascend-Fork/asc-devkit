@@ -1,11 +1,11 @@
 # MakeLayout<a name="ZH-CN_TOPIC_0000002332317301"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T02:27:51.250Z pushedAt=2026-11-18T01:25:06.615Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:42:29.809Z pushedAt=2026-12-29T08:12:45.908Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
 <!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: not supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id1 -->
 <!-- npu="A3" id2 -->
 - Atlas A3 products: supported
@@ -27,12 +27,11 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/MakeLayout_res.md#id1 -->
 
-
 ## Description<a name="section530317554214"></a>
 
 Packs the input **Shape** and **Stride** data into a **Layout** data structure.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 template <typename ShapeType, typename StrideType>
@@ -75,7 +74,7 @@ Returns the **Layout** object.
 
 The **Shape** and **Stride** structures passed when constructing a **Layout** object must be of the [Std::tuple](../../../../Utils-API/cpp_stdlib/container_functions/container_functions.md) structure type and must satisfy the usage constraints of the **Std::tuple** structure type.
 
-## Example<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
 
 ```cpp
 // Initialize the Layout data structure and obtain the corresponding values.

@@ -1,6 +1,6 @@
 # asc_int322float
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.825684+00:00 pushedAt=2026-11-16T02:10:58.671Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:30:36.062Z pushedAt=2026-12-28T11:33:31.035Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,64 +30,64 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
-Converts int32_t data to float data and supports multiple rounding modes:
+Converts int32_t data to float type, supporting multiple rounding modes:
 
-- RINT rounding mode: round to nearest, ties to even.
-- ROUND rounding mode: round half up.
+- RINT rounding mode: round half to even.
+- ROUND rounding mode: round half away from zero.
 - FLOOR rounding mode: round toward negative infinity.
 - CEIL rounding mode: round toward positive infinity.
 - TRUNC rounding mode: round toward zero.
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
   ```cpp
-  // When the conversion involves precision loss, it represents the RINT rounding mode; when no precision loss is involved, it represents no rounding.
+  // Indicates, when the conversion involves precision loss, the RINT rounding mode; indicates no rounding when no precision loss is involved.
   __aicore__ inline void asc_int322float(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // RINT rounding mode.
+  // RINT rounding mode
   __aicore__ inline void asc_int322float_rn(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // ROUND rounding mode.
+  // ROUND rounding mode
   __aicore__ inline void asc_int322float_rna(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // FLOOR rounding mode.
+  // FLOOR rounding mode
   __aicore__ inline void asc_int322float_rd(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // CEIL rounding mode.
+  // CEIL rounding mode
   __aicore__ inline void asc_int322float_ru(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // TRUNC rounding mode.
+  // TRUNC rounding mode
   __aicore__ inline void asc_int322float_rz(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
-  // When the conversion involves precision loss, it represents the RINT rounding mode; when no precision loss is involved, it represents no rounding.
+  // Indicates, when the conversion involves precision loss, the RINT rounding mode; indicates no rounding when no precision loss is involved.
   __aicore__ inline void asc_int322float(__ubuf__ float* dst, __ubuf__ int32_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // RINT rounding mode.
+  // RINT rounding mode
   __aicore__ inline void asc_int322float_rn(__ubuf__ float* dst, __ubuf__ int32_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // ROUND rounding mode.
+  // ROUND rounding mode
   __aicore__ inline void asc_int322float_rna(__ubuf__ float* dst, __ubuf__ int32_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // FLOOR rounding mode.
+  // FLOOR rounding mode
   __aicore__ inline void asc_int322float_rd(__ubuf__ float* dst, __ubuf__ int32_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // CEIL rounding mode.
+  // CEIL rounding mode
   __aicore__ inline void asc_int322float_ru(__ubuf__ float* dst, __ubuf__ int32_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-  // TRUNC rounding mode.
+  // TRUNC rounding mode
   __aicore__ inline void asc_int322float_rz(__ubuf__ float* dst, __ubuf__ int32_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
   ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----| :-----| :-----|
-| dst | Output | Start address of the destination operand (vector). |
-| src  | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
+| dst | Output | The start address of the destination operand (vector). |
+| src  | Input | The start address of the source operand (vector). |
+| count | Input | Number of elements participating in the calculation. |
 | repeat | Input | Number of iterations. |
-| dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride | Input | Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride | Input | Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the source operand. |
 
 ## Return Value
 
@@ -105,7 +105,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the length of data involved in the computation.
+// total_length indicates the data length participating in the calculation.
 constexpr uint32_t total_length = 32;
 __ubuf__ float dst[total_length];
 __ubuf__ int32_t src[total_length];

@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=1398d4baddf82d4b412922bb4a32a05abf2ada8a translatedAt=2026-11-18T07:40:48.309701+00:00 pushedAt=2026-11-18T07:42:30.257Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T15:33:29.554Z pushedAt=2026-12-29T08:12:46.184Z nl=2 -->
 
 ## API List
 
@@ -27,7 +27,7 @@
 | API Name | API Description | Finest-Grained Common Header File |
 | --- | --- | --- |
 | [asc_get_arch_ver](sys_var/asc_get_arch_ver.md) | Obtains the architecture version number of the current AI processor. | `c_api/utils/sys_var.h` |
-| [asc_get_core_id](sys_var/asc_get_core_id.md) | Obtains the ID of the current core. | `c_api/utils/sys_var.h` |
+| [asc_get_core_id](sys_var/asc_get_core_id.md) | Obtains the physical ID of the current calculation core. | `c_api/utils/sys_var.h` |
 | [asc_get_ffts_base_addr](sys_var/asc_get_ffts_base_addr.md) | Obtains the base address of the inter-core synchronization register. | `c_api/utils/sys_var.h` |
 | [asc_get_phy_buf_addr](sys_var/asc_get_phy_buf_addr.md) | Obtains the actual on-chip physical address based on the offset. | `c_api/utils/sys_var.h` |
 | [asc_get_phy_stack_base](sys_var/asc_get_phy_stack_base.md) | Obtains the base address of the physical stack. | `c_api/utils/sys_var.h` |
@@ -39,5 +39,5 @@
 | [asc_get_sys_virtual_base](sys_var/asc_get_sys_virtual_base.md) | Obtains the system virtual base address. | `c_api/utils/sys_var.h` |
 | [asc_get_system_cycle](sys_var/asc_get_system_cycle.md) | Obtains the current system cycle count. | `c_api/utils/sys_var.h` |
 | [asc_get_system_clock](sys_var/asc_get_system_clock.md) | Obtains the current system clock time value (in microseconds). | `c_api/utils/sys_var.h` |
-| [asc_get_vf_len](sys_var/asc_get_vf_len.md) | Obtains the Tensor bit width VL (Vector Length). | `c_api/utils/sys_var.h` |
+| [asc_get_vf_len](sys_var/asc_get_vf_len.md) | Obtains the size of the vector register length VL (Vector Length). | `c_api/utils/sys_var.h` |
 | [asc_set_ffts_base_addr](sys_var/asc_set_ffts_base_addr.md) | Used before [asc_sync_block_arrive](../sync/inter_core_sync/asc_sync_block_arrive.md) and [asc_sync_block_wait](../sync/inter_core_sync/asc_sync_block_wait.md) to set the base address of the inter-core synchronization register. | `c_api/utils/sys_var.h` |

@@ -1,6 +1,6 @@
 # asc_set_l0c2gm_nz2nd (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:51:55.291Z pushedAt=2026-11-18T03:12:16.663Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:16:32.650Z pushedAt=2026-12-28T11:33:30.780Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,9 +32,9 @@
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This API is used to configure the parameters required for format conversion when the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) enable the follow-up Nz-to-ND format conversion feature.
+This API configures the related parameters required for format conversion when the inline Nz-to-ND format function is enabled in the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md).
 
-This API is a matrix move-out related configuration API and takes effect only on the AIC.
+This API is a cube move-out related configuration API and takes effect only on the AIC.
 
 ## Prototype
 
@@ -50,9 +50,9 @@ __aicore__ inline void asc_set_l0c2gm_nz2nd(uint64_t nd_num,
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| nd_num | Input | Number of ND matrices. Value range: [1, 65535]. |
-| src_nd_stride | Input | Offset between adjacent source Nz matrices (the interval between the heads of adjacent Nz matrices). When nd_num is configured as 1, src_nd_stride does not take effect and can be configured as 0. Value range: [0, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
-| dst_nd_stride | Input | Offset between adjacent destination ND matrices (the interval between the heads of adjacent ND matrices). When nd_num is configured as 1, dst_nd_stride does not take effect and can be configured as 0. Value range: [0, 2^32-1], in units of elements. |
+| nd_num | Input | Number of ND cubes, ranging from [1, 65535]. |
+| src_nd_stride | Input | Offset between adjacent source Nz cubes (the interval between the heads of adjacent Nz cubes). When nd_num is set to 1, src_nd_stride does not take effect and can be set to 0. The value ranges from [0, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
+| dst_nd_stride | Input | Offset between adjacent destination ND cubes (the interval between the heads of adjacent ND cubes). When nd_num is set to 1, dst_nd_stride does not take effect and can be set to 0. The value ranges from [0, 2^32-1], in units of elements. |
 
 ## Return Value
 
@@ -64,15 +64,15 @@ PIPE_S
 
 ## Constraints
 
-- This API takes effect only on the AIC. Calling it on the AIV returns directly.
-- Before calling the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) and performing the follow-up Nz-to-ND format conversion, you must first call this API to configure the format conversion parameters.
+- This API takes effect only on the AIC. Calling it on the AIV returns immediately.
+- Before calling the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) with inline Nz-to-ND format conversion required, this API must be called first to configure the format conversion parameters.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

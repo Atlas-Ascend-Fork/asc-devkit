@@ -1,6 +1,6 @@
 # asc_gather_datablock
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.409281+00:00 pushedAt=2026-11-16T02:10:57.373Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:05:53.484Z pushedAt=2026-12-28T11:33:30.957Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,26 +30,26 @@
 
 The header file path is `"c_api/reg_compute/gather/ub_gather.h"`.
 
-Given the base address of the source operand in Unified Buffer (UB) and the index, collects the source operand into the destination operand by DataBlock based on the index position. Each DataBlock is 32B in length.
+Given the base address and index of the source operand in the Unified Buffer (UB), the source operand is collected into the destination operand by DataBlock according to the index position. Each DataBlock is 32B in length.
 
 ![](../../../../figures/asc_gather_datablock.png)
 
-Only the first 8 elements in index are valid, and each element corresponds to one DataBlock. For example, if the first element is 96 (3 * 32), DataBlock3 is selected and written to the corresponding position in dst.
+Only the first 8 elements of index are valid, and each element corresponds to one DataBlock. For example, if the first element is 96 (3 * 32), DataBlock3 is selected and written to the corresponding position in dst.
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
-### Mask Control Supported
+### Support Mask Control
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output results through reference parameters (placeholder form).
 __simd_callee__ inline void asc_gather_datablock(vector_<dst_dtype>& dst,
                                                  __ubuf__ <src_dtype>* src,
                                                  vector_uint32_t index,
                                                  vector_bool mask)
 
-// Return the result through the function return value (placeholder form).
+// Return results through function returns (placeholder form).
 __simd_callee__ inline vector_<dst_dtype> asc_gather_datablock(__ubuf__ <src_dtype>* src,
                                                                vector_uint32_t index,
                                                                vector_bool mask)
@@ -57,7 +57,7 @@ __simd_callee__ inline vector_<dst_dtype> asc_gather_datablock(__ubuf__ <src_dty
 
 **Table 1** Supported data type combinations
 
-| dst Data Type | src Data Type | Function Return Value Form |
+| dst type | src type | Function returns form |
 |---|---|---|
 | `vector_int4x2_t` | `int4b_t` | `vector_int4x2_t` |
 | `vector_int8_t` | `int8_t` | `vector_int8_t` |
@@ -78,16 +78,16 @@ __simd_callee__ inline vector_<dst_dtype> asc_gather_datablock(__ubuf__ <src_dty
 | `vector_int64_t` | `int64_t` | Not supported |
 | `vector_uint64_t` | `uint64_t` | Not supported |
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
-// Example of outputting the result through a reference parameter: int8_t type.
+// Example of outputting results through reference parameters: int8_t type.
 __simd_callee__ inline void asc_gather_datablock(vector_int8_t& dst,
                                                  __ubuf__ int8_t* src,
                                                  vector_uint32_t index,
                                                  vector_bool mask)
 
-// Example of returning the result through the function return value: int8_t type.
+// Example of returning results through function returns: int8_t type.
 __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src,
                                                           vector_uint32_t index,
                                                           vector_bool mask)
@@ -96,19 +96,19 @@ __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src,
 ### No Mask Control
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output results through reference parameters (placeholder form).
 __simd_callee__ inline void asc_gather_datablock(vector_<dst_dtype>& dst,
                                                  __ubuf__ <src_dtype>* src,
                                                  vector_uint32_t index)
 
-// Return the result through the function return value (placeholder form).
+// Return results through function returns (placeholder form).
 __simd_callee__ inline vector_<dst_dtype> asc_gather_datablock(__ubuf__ <src_dtype>* src,
                                                                vector_uint32_t index)
 ```
 
 **Table 2** Supported data type combinations
 
-| dst Data Type | src Data Type | Function Return Value Form |
+| dst type | src type | Function returns form |
 |---|---|---|
 | `vector_int4x2_t` | `int4b_t` | `vector_int4x2_t` |
 | `vector_int8_t` | `int8_t` | `vector_int8_t` |
@@ -129,65 +129,65 @@ __simd_callee__ inline vector_<dst_dtype> asc_gather_datablock(__ubuf__ <src_dty
 | `vector_int64_t` | `int64_t` | Not supported |
 | `vector_uint64_t` | `uint64_t` | Not supported |
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
-// Example of outputting the result through a reference parameter: int8_t type.
+// Example of outputting results through reference parameters: int8_t type.
 __simd_callee__ inline void asc_gather_datablock(vector_int8_t& dst,
                                                  __ubuf__ int8_t* src,
                                                  vector_uint32_t index)
 
-// Example of returning the result through the function return value: int8_t type.
+// Example of returning results through function returns: int8_t type.
 __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src,
                                                           vector_uint32_t index)
 ```
 
 ## Parameters
 
-### Mask Control Supported
+### Support Mask Control
 
 **Table 3** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs the result through a reference parameter. |
-| src | Input | Start address of the source operand (vector). |
-| index | Input | Source operand (vector data register), indicating the index position of each DataBlock in dst relative to src in UB. The index position must be greater than or equal to 0 and 32B-aligned. Index values may be identical. **Only the first 8 elements of index are valid, and the unit is bytes.** |
-| mask | Input | Source operand mask (mask register). **Valid indication for DataBlock movement, interpreted in b32 format. One DataBlock corresponds to 4 bits, and only the lowest bit of each 4-bit group is valid. Since only the first 8 elements of index are valid, mask uses only bits 0, 4, 8, 12, 16, 20, 24, and 28 corresponding to the first 8 b32 elements to control whether DataBlock0 through DataBlock7 in dst are updated. The remaining bits are invalid.** |
+| dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs results through reference parameters. |
+| src | Input | Starting address of the source operand (vector). |
+| index | Input | Source operand (vector data register), indicating the index position of each DataBlock in dst relative to src in the UB. The index position must be greater than or equal to 0 and 32B-aligned, and indices can have the same value. **Only the first 8 values of index are valid, and the unit is byte.** |
+| mask | Input | Source operand mask (mask register). **Valid indication for DataBlock movement, interpreted in b32 format. One DataBlock corresponds to 4 bits, and only the lowest bit of each 4 bits is valid. Since only the first 8 elements of index are valid, mask uses only bits 0, 4, 8, 12, 16, 20, 24, and 28 corresponding to the first 8 b32 elements, which control whether DataBlock0 through DataBlock7 in dst are updated, respectively. The remaining bits are invalid.** |
 
 ### No Mask Control
 
-**Table 4** Parameters
+**Table 4** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs the result through a reference parameter. |
-| src | Input | Start address of the source operand (vector). |
-| index | Input | Source operand (vector data register), indicating the index position of each DataBlock in dst relative to src in UB. The index position must be greater than or equal to 0 and 32B-aligned. Index values may be identical. **Only the first 8 elements of index are valid, and the unit is bytes.** |
+| dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs results through reference parameters. |
+| src | Input | Starting address of the source operand (vector). |
+| index | Input | Source operand (vector data register), indicating the index position of each DataBlock in dst relative to src in the UB. The index position must be greater than or equal to 0 and 32B-aligned, and indices can have the same value. **Only the first 8 values of index are valid, and the unit is byte.** |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the return value returns the gathered result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs results through reference parameters has no return value.
+- The function prototype that outputs results through function returns returns the collected result, and the return value type is the same as the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The b64 data type is implemented through compiler software emulation, and the function prototype that outputs results through the function return value is not supported.
-- The start address of the source operand in UB must be 32B-aligned.
-- The index position must be greater than or equal to 0 and 32B-aligned, meaning one index value corresponds to one DataBlock.
-- Index values may be identical, meaning the data of the same DataBlock in the source operand can be read multiple times.
-- The data corresponding to the index value must be within the valid address range of UB.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The b64 data type is implemented by compiler software emulation, and the function prototype that outputs results through function returns does not support it.
+- The starting address of the source operand in the UB must be 32B-aligned.
+- The index position must be greater than or equal to 0 and 32B-aligned, that is, one index value corresponds to one DataBlock.
+- Indices can have the same value, that is, the data of the same DataBlock in the source operand can be read multiple times.
+- The data corresponding to the index value must be within the valid address range of the UB.
 - Only the first 8 elements of index are valid.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -219,20 +219,20 @@ void PrintData(const char* label, const std::vector<T>& values)
 constexpr uint32_t DATA_BLOCK_SIZE = 32;
 constexpr uint32_t DATA_BLOCKS_PER_REGISTER = 8;
 constexpr uint32_t DATA_BLOCK_COUNT = 9;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (DATA_BLOCK_COUNT + DATA_BLOCKS_PER_REGISTER - 1) / DATA_BLOCKS_PER_REGISTER;
 constexpr uint32_t PADDED_DATA_BLOCK_COUNT = REPEAT_COUNT * DATA_BLOCKS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = DATA_BLOCK_SIZE * DATA_BLOCK_COUNT;
 constexpr uint32_t PADDED_BUFFER_BYTES = DATA_BLOCK_SIZE * PADDED_DATA_BLOCK_COUNT;
 constexpr uint32_t INDEX_WORDS = 64;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BLOCK_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * DATA_BLOCK_SIZE;
 __simd_vf__ inline void gather_datablock_vf(
     __ubuf__ uint8_t* output, __ubuf__ uint8_t* data, __ubuf__ uint32_t* index, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = BUFFER_BYTES;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t block_offset = i * one_repeat_size;

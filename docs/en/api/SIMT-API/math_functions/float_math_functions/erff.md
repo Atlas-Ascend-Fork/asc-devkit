@@ -49,10 +49,10 @@ inline float erff(float x)
 
 ## Return Value
 
--   When x is 0, the return value is 0.
--   When x is nan, the return value is nan.
--   When x is inf, the return value is 1.
--   When x is -inf, the return value is -1.
+- When x is 0, the return value is 0.
+- When x is nan, the return value is nan.
+- When x is inf, the return value is 1.
+- When x is -inf, the return value is -1.
 
 ## Constraints
 
@@ -97,7 +97,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.2763264, 0.7111557, 0.9229001, 0.9866717
 ```

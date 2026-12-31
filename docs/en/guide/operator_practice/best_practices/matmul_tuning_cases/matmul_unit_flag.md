@@ -6,14 +6,14 @@
 
 This case demonstrates the performance improvement achieved by enabling the UnitFlag feature when using the Matmul advanced API for cube multiplication in a cube multiplication operator scenario. The UnitFlag feature provides fine-grained memory-access-based synchronization between the MMAD computation instructions and FixPipe data movement instructions on the AIC core, enabling pipeline parallelism between computation and data movement. To enable the UnitFlag feature, set the **enUnitFlag** parameter in **MatmulConfig** to **true**. For details about the **enUnitFlag** parameter, see [MatmulConfig](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
 
--   Scenarios where enabling UnitFlag is applicable
+- Scenarios where enabling UnitFlag is applicable
 
     The MMAD pipeline and FixPipe pipeline of the operator are executed serially. FixPipe waits for the MMAD computation to complete before transferring out the result, and the time consumed by this instruction-level synchronization wait accounts for a high proportion of the overall execution time of the operator. In this scenario, you can enable the UnitFlag feature to obtain the performance gain of pipeline parallelism between MMAD and FixPipe. If the original MMAD and FixPipe pipelines of the operator can be masked by other pipelines (for example, MTE2 Bound), enabling the UnitFlag feature yields little overall benefit.
 
--   Constraints on enabling UnitFlag
-    -   The UnitFlag feature supports only the Norm, IBShare, and MDL templates.
-    -   When the UnitFlag feature is enabled, the operator cannot contain both the pipeline that copies out data from the L0C Buffer (CO1) to Global Memory and the pipeline that copies out data from the L1 Buffer (A1) to Global Memory.
-    -   When the UnitFlag feature is enabled, if the [L0C accumulation](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) feature is also enabled, multiple [Iterate](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) computations followed by a single [GetTensorC](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md) output are not supported.
+- Constraints on enabling UnitFlag
+  - The UnitFlag feature supports only the Norm, IBShare, and MDL templates.
+  - When the UnitFlag feature is enabled, the operator cannot contain both the pipeline that copies out data from the L0C Buffer (CO1) to Global Memory and the pipeline that copies out data from the L1 Buffer (A1) to Global Memory.
+  - When the UnitFlag feature is enabled, if the [L0C accumulation](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) feature is also enabled, multiple [Iterate](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Iterate.md) computations followed by a single [GetTensorC](../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md) output are not supported.
 
 The operator specifications in this case are as follows:
 
@@ -54,13 +54,13 @@ The AI processor used in this case has 20 cores in total, and each core contains
 
 The tiling parameters of the operator are as follows:
 
--   Original shape: M=128, N=30720, K=64.
--   Single-core shape: split across 20 AIC cores, with singleCoreM=128, singleCoreN=1536, and singleCoreK=64.
+- Original shape: M=128, N=30720, K=64.
+- Single-core shape: split across 20 AIC cores, with singleCoreM=128, singleCoreN=1536, and singleCoreK=64.
 
     For cube B, it is split along the N axis into 20 singleCoreN parts, and each core processes data of size K \* singleCoreN. For cube A, the M axis is not split, that is, singleCoreM=M, and each core processes data of size singleCoreM \* K. A total of 20 cores participate in the computation.
 
--   Base block shape: baseM=128, baseN=256, baseK=64.
--   L1-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
+- Base block shape: baseM=128, baseN=256, baseK=64.
+- L1-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4, depthA1=8, depthB1=8.
 
 ## Obtaining Performance Data<a name="section851404010469"></a>
 
@@ -68,11 +68,11 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section221431704714"></a>
 
--   The pipeline diagram before optimization is as follows. As shown in the red box in the following figure, each round of MMAD computation pipeline and FixPipe data copy-out pipeline are executed serially between pipelines. The FixPipe data copy-out starts only after the MMAD computation is complete. Consider implementing pipeline parallelism between MMAD and FixPipe to optimize operator performance.
+- The pipeline diagram before optimization is as follows. As shown in the red box in the following figure, each round of MMAD computation pipeline and FixPipe data copy-out pipeline are executed serially between pipelines. The FixPipe data copy-out starts only after the MMAD computation is complete. Consider implementing pipeline parallelism between MMAD and FixPipe to optimize operator performance.
 
     ![](../../../figures/image_0000002413944550.png)
 
--   The profiling data before optimization is as follows. As shown in the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 37.39 us.
+- The profiling data before optimization is as follows. As shown in the **aic\_time** data in column C, the maximum operator execution time among multiple cores is 37.39 us.
 
     ![](../../../figures/image_0000002414101622.png)
 
@@ -90,9 +90,9 @@ As shown in the following figure, when the UnitFlag feature is enabled, the MMAD
 
 For the complete sample of enabling the UnitFlag feature in the Matmul API, see the [Matmul sample with the UnitFlag feature and MDL template enabled](../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_unitflag). The main steps for enabling the UnitFlag feature are as follows:
 
-1.  Customize the MatmulConfig template parameters and set the **enUnitFlag** parameter to **true** to enable the UnitFlag feature.
+1. Customize the MatmulConfig template parameters and set the **enUnitFlag** parameter to **true** to enable the UnitFlag feature.
 
-    ```
+    ```cpp
     __aicore__ inline constexpr MatmulConfig GetCustomMDLCFG()
     {
         auto mmCfg = CFG_MDL;
@@ -102,9 +102,9 @@ For the complete sample of enabling the UnitFlag feature in the Matmul API, see 
     constexpr static MatmulConfig CUSTOM_CFG_MDL = GetCustomMDLCFG();
     ```
 
-2.  Create a Matmul object based on the customized MatmulConfig template parameters.
+2. Create a Matmul object based on the customized MatmulConfig template parameters.
 
-    ```
+    ```cpp
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, AType>;
     using B_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, BType>;
     using C_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, CType>;
@@ -114,11 +114,11 @@ For the complete sample of enabling the UnitFlag feature in the Matmul API, see 
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section19022397498"></a>
 
--   The optimized pipeline diagram is as follows. Pipeline parallelism is achieved between the MMAD computation pipeline and the FixPipe data copy-out pipeline.
+- The optimized pipeline diagram is as follows. Pipeline parallelism is achieved between the MMAD computation pipeline and the FixPipe data copy-out pipeline.
 
     ![](../../../figures/image_0000002413945226.png)
 
--   The optimized profiling data is as follows. As shown in the **aic\_time** data in column C, the maximum operator execution time across multiple cores is 34.66 us, which is a performance improvement of about 7.3% compared with the 37.39 us before optimization.
+- The optimized profiling data is as follows. As shown in the **aic\_time** data in column C, the maximum operator execution time across multiple cores is 34.66 us, which is a performance improvement of about 7.3% compared with the 37.39 us before optimization.
 
     ![](../../../figures/image_0000002447501485.png)
 

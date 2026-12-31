@@ -1,6 +1,6 @@
 # DataCopyPad (UB to GM unaligned data movement)<a name="ZH-CN_TOPIC_0000001894460401"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T08:12:31.050Z pushedAt=2026-11-18T01:25:07.118Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:54:42.444Z pushedAt=2026-12-29T08:12:45.994Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -63,11 +63,17 @@ This API copies data from the Unified Buffer (UB) to Global Memory in a non-alig
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - UB -> Global Memory
-    - VECIN -> GM
-    - VECOUT -> GM
+  - VECIN -> GM
+  - VECOUT -> GM
 
 - As shown in [Figure 1](#fig_datacopypad3), for the 32-byte aligned copy scenario, all data read from the UB is copied to Global Memory.
 - As shown in [Figure 2](#fig_datacopypad4), for the non-32-byte-aligned scenario, dummy data is filled in when reading UB data to align it to 32B, and the dummy data is discarded when copying to Global Memory, thereby implementing non-aligned copy from the UB to Global Memory.
+
+<!-- npu="950" id50 -->
+For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When accessing host memory through PCIe, the L2 Cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) will be ignored.
+
+When writing to host memory accessed through PCIe via the UB -> GM pathway, only normal writes are supported, and atomic writes are not supported. Therefore, this API cannot be used together with data movement inline atomic operation APIs (such as [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md), and [SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)).
+<!-- end id50 -->
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -92,14 +98,14 @@ The specific supported data paths are (represented by [logical position TPositio
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
 | T | Data type of the operand. For supported data types of each product, see [Data Types](#section4219135304818). |
 | mode | Configures the data copy mode. It is of the PaddingMode type, defined as follows:<br>enum class PaddingMode : uint8_t {<br>    Normal = 0,  // Default mode, consistent with the original data copy format. Each data copy is padded to 32-byte alignment.<br>    Compact,     // Compact mode, allowing a single copy to be unaligned, with padding uniformly applied to 32-byte alignment at the end of the entire data block.<br>}; |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameter | Input/Output | Description |
 | :--- | :---: | :--- |
@@ -253,7 +259,7 @@ None
   <!-- end id23 -->
 <!-- end id24 -->
 
-## Example<a name="section177231425115410"></a>
+## Examples<a name="section177231425115410"></a>
 
 ```cpp
 AscendC::DataCopyExtParams copyParams{1, dstTotalLength * sizeof(T), 0, 0, 0};
@@ -261,3 +267,10 @@ AscendC::DataCopyPad(dstGlobal, srcLocal, copyParams);
 ```
 
 For the complete example, see the [DataCopyPad sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_pad_gm2ub_ub2gm).
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [DataCopy (UBToGM inline NZ2ND conversion movement)](DataCopy_UBToGM_NZ2ND.md) | When moving data out to Global Memory, the NZ format needs to be converted to ND format. Use this DataCopy overload. |
+| [DataCopy (GM and UB consecutive data movement)](DataCopy_GMAndUB_continuous.md) | When the alignment conditions are satisfied and the data is consecutive, use DataCopy to move data out to Global Memory while keeping the format unchanged. |

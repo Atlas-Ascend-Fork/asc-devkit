@@ -1,6 +1,6 @@
 # asc_set_store_atomic_config_v1
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:45:33.213Z pushedAt=2026-11-18T08:15:34.188Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:49:27.410Z pushedAt=2026-12-28T11:33:30.519Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/scalar_atomic.h"`.
+The header file path is `"c_api/atomic/scalar_atomic.h"`.
 
-Set the value of the atomic operation enable bit and the atomic operation type.
+Sets the values of the atomic operation enable bit and the atomic operation type.
 
 ## Prototype
 
@@ -43,9 +43,9 @@ __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type,
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| type | Input | Atomic operation enable bit.<br>0: No atomic operation.<br>1: Enable the atomic operation, with the data type float.<br>2: Enable the atomic operation, with the data type half.<br>3: Enable the atomic operation, with the data type int16_t.<br>4: Enable the atomic operation, with the data type int32_t.<br>5: Enable the atomic operation, with the data type int8_t.<br>6: Enable the atomic operation, with the data type bfloat16_t. |
+| type | Input | Atomic operation enable bit.<br>0: No atomic operation.<br>1: Enable the atomic operation, with the data of the atomic operation of type float.<br>2: Enable the atomic operation, with the data of the atomic operation of type half.<br>3: Enable the atomic operation, with the data of the atomic operation of type int16_t.<br>4: Enable the atomic operation, with the data of the atomic operation of type int32_t.<br>5: Enable the atomic operation, with the data of the atomic operation of type int8_t.<br>6: Enable the atomic operation, with the data of the atomic operation of type bfloat16_t. |
 | op | Input | Atomic operation type.<br>0: Sum operation. |
 
 ## Return Value
@@ -58,15 +58,15 @@ PIPE_S
 
 ## Constraints
 
-- After use, call [asc_disable_dma_atomic](../datamove_atomic/asc_disable_dma_atomic.md) to clear the atomic operation state, so as not to affect the subsequent related instructions.
-- This instruction does not clear the GM data before execution. You need to manually add a clearing operation when required.
+- After use, it is recommended to clear the atomic operation state through [asc_disable_dma_atomic](../datamove_atomic/asc_disable_dma_atomic.md) to avoid affecting the function of subsequent related instructions.
+- This instruction does not clear the GM data before execution. You need to manually add a clearing operation when necessary.
 
 ## Examples
 
-Save the following code as `example.asc`, and then run the following compilation and execution command:
+Save the following code as `example.asc` and then run the following compile and run command:
 
 <!-- npu="A3,910b" id9 -->
-Using [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the compilation and execution command is as follows:
+Taking [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-2201 && ./main
@@ -98,7 +98,7 @@ __global__ __vector__ void AscSetStoreAtomicConfigV1Kernel(__gm__ int32_t* outpu
     __gm__ uint64_t* raw_config)
 {
     asc_init();
-    // Enable the float atomic sum operation, then read the original value of the atomic configuration register.
+    // Enable the atomic sum operation of type float, and then read the original value of the atomic configuration register.
     asc_set_store_atomic_config_v1(1, 0);
     asc_store_atomic_config config;
     asc_get_store_atomic_config(config);

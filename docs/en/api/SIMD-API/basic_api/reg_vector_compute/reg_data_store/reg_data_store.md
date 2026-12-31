@@ -1,18 +1,19 @@
 # Register Data Store<a name="ZH-CN_TOPIC_0000002000000001"></a>
 
-<!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-05T03:31:35.197Z pushedAt=2026-11-18T01:25:30.933Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3b45f7c29d0a9e6e24b99c5efb8ba57b438eea6c translatedAt=2026-12-09T06:12:48.934Z pushedAt=2026-12-28T11:34:27.443Z nl=2 -->
 
--   **[Continuous Aligned Store (StoreAlign)](StoreAlign_continuous.md)**  
+- **[Continuous Aligned Store (StoreAlign)](StoreAlign_continuous.md)**  
 
--   **[Non-continuous Aligned Store (StoreAlign)](StoreAlign_noncontinuous.md)**  
+- **[Non-continuous Aligned Store (StoreAlign)](StoreAlign_noncontinuous.md)**  
 
--   **[Continuous Unaligned Store (StoreUnAlign)](StoreUnAlign_continuous.md)**  
+- **[StoreAlignSqueezeStatus](StoreAlignSqueezeStatus.md)**
 
--   **[Mask Register Store (StoreAlign)](StoreAlign_MaskReg.md)**  
+- **[Continuous Unaligned Store (StoreUnalign)](StoreUnalign_continuous.md)**
 
--   **[Mask Register Unaligned Store (StoreUnAlign)](StoreUnAlign_MaskReg.md)**  
+- **[Mask Register Store (StoreAlign)](StoreAlign_MaskReg.md)**  
 
--   **[Scatter Store (Scatter)](Scatter_discrete.md)**  
+- **[MaskReg Unaligned Store (StoreUnalign)](StoreUnalign_MaskReg.md)**
 
--   **[Store](Store.md)**  
+- **[Scatter Store (Scatter)](Scatter_discrete.md)**  
 
+- **[Store](Store.md)**  

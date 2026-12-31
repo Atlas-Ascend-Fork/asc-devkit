@@ -1,6 +1,6 @@
 # asc_get_arch_ver
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.602564+00:00 pushedAt=2026-11-16T02:10:57.914Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:34:19.919Z pushedAt=2026-12-29T08:12:46.187Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Obtains the current AI processor architecture version number.
+Obtains the architecture version number of the current AI processor.
 
-Different server models have different architecture version values, as shown below:
+Different server models have different architecture version number values, as shown below:
 <!-- npu="950" id8 -->
 - Ascend 950PR&950DT products: 3510
 <!-- end id8 -->
@@ -51,11 +51,11 @@ __aicore__ inline void asc_get_arch_ver(uint32_t& core_version)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| core_version | Output | AI processor architecture version, of type uint32_t. Receives the core version field value of the current core. When the API returns, this parameter is overwritten with the core version field value in the ARCH_VER register. No initialization is required before the call. |
+| core_version | Output | AI processor architecture version, of the uint32_t data type. Receives the core version field value of the current core. When the API returns, this parameter is overwritten with the core version field value in the ARCH_VER register. No initialization is required before the call. |
 
 ## Return Value
 
@@ -67,16 +67,16 @@ PIPE_S
 
 ## Constraints
 
-Before calling asc_get_arch_ver, define core_version. After asc_get_arch_ver is called, core_version holds the corresponding architecture version number.
+Before calling asc_get_arch_ver, core_version must be defined. After asc_get_arch_ver is called, core_version becomes the value of the corresponding architecture version number.
 
 ## Examples
 
-This example simulates an operator deployment diagnosis scenario: the kernel function reads the architecture version and writes it to GM, and the host checks whether the return value belongs to an architecture supported by this API. The return value can be used to confirm the target architecture of the compiled artifact.
+This example simulates an operator deployment diagnosis scenario: the kernel function reads the architecture version and writes it to GM, and the host side checks whether the return value belongs to the architectures supported by this API. The return value can be used to confirm the target architecture of the compiled artifact.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must be specified with the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id14 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -96,10 +96,10 @@ constexpr uint32_t ELEMENTS = 16;
 constexpr uint32_t BYTES = ELEMENTS * sizeof(uint32_t);
 
 /*
- * This example shows:
+ * This example illustrates the following:
  * - The kernel function calls asc_get_arch_ver to obtain the current architecture version number.
- * - Write the version number to GM through Scalar and flush the corresponding cache line.
- * - The host reads and checks the version number to help confirm the target architecture of the operator binary.
+ * - The version number is written to GM through a Scalar, and the corresponding cache line is flushed.
+ * - The host side reads and checks the version number to help confirm the target architecture of the operator binary.
  */
 __global__ __vector__ void asc_get_arch_ver_kernel(__gm__ uint32_t* output)
 {

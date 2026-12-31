@@ -51,10 +51,10 @@ inline float normcdfinvf(float x)
 
 Returns the inverse of the standard normal cumulative distribution function of the input data x.
 
--   When `x` is 0, the return value is -inf.
--   When `x` is nan, the return value is nan.
--   When `x` is 1, the return value is inf.
--   When `x`∉[0,1], nan is returned.
+- When `x` is 0, the return value is -inf.
+- When `x` is nan, the return value is nan.
+- When `x` is 1, the return value is inf.
+- When `x`∉[0,1], nan is returned.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: -0.75, -0.25, 0.25, 0.75
 result: nan, nan, -0.6744897, 0.6744897
 ```

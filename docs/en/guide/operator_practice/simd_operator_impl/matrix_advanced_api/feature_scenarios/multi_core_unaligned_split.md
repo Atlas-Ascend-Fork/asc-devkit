@@ -22,7 +22,7 @@ The **SetTail** API used to process the tail block must be called before **Itera
 
 For the complete sample of the Matmul multi-core unaligned scenario, see the [Matmul multi-core unaligned split operator sample](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_multi_core_unaligned). The key sample code of this scenario is as follows.
 
-```
+```cpp
 // Process the tail block
 int tailM = tiling.M - mCoreIndex * tiling.singleCoreM;
 tailM = tailM < tiling.singleCoreM ? tailM : tiling.singleCoreM;

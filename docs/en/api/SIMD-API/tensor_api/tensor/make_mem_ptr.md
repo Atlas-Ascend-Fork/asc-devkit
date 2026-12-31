@@ -99,7 +99,7 @@ make_mem_ptr provides three invocation forms:
 Returns a pointer adapter object of the `hardware_mem_ptr<PtrPattern, Pointer>` type, where:
 
 - PtrPattern indicates the specified or deduced physical location.
-- Pointer indicates the pointer type in the corresponding address space, for example, __gm__ float* and \_\_cbuf_\_ half*.
+- Pointer indicates the pointer type in the corresponding address space, for example, __gm__ float\* and \_\_cbuf_\_ half*.
 
 ## Constraints
 

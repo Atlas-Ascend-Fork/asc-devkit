@@ -112,7 +112,7 @@ Returns a [dual return value structure](pair.md), and the return value is receiv
 
 ### General Constraints
 
-- For general constraints on Reg vector compute C APIs, see [General Constraints](../reg_compute/overview.md#general-constraints).
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../reg_compute/overview.md#constraints).
 - The source operands and destination operands are vector data registers or mask registers.
 
 ### Register Constraints

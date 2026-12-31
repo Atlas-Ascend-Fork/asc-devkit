@@ -1,6 +1,6 @@
 # SetTensorScaleA
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:53:07.864Z pushedAt=2026-11-18T04:54:14.680Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:21:36.870Z pushedAt=2026-12-28T11:34:27.042Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetTensorScaleA_res.md#id1 -->
 
 ## Description
@@ -37,11 +31,11 @@ In the MxMatmul scenario, sets the quantization coefficient cube scaleA of the l
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetTensorScaleA(const GlobalTensor<ScaleT>& gm, bool isTransposeScaleA = false);
 ```
 
-```
+```cpp
 __aicore__ inline void SetTensorScaleA(const LocalTensor<ScaleT>& leftMatrix, bool isTransposeScaleA = false);
 ```
 
@@ -61,12 +55,12 @@ None
 
 ## Constraints
 
--   The address space size of the passed-in **scaleA** must be no smaller than [singleCoreM](../Matmul_Tiling/TCubeTiling_struct.md)\*[singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md)/32.
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- The address space size of the passed-in **scaleA** must be no smaller than [singleCoreM](../Matmul_Tiling/TCubeTiling_struct.md)\*[singleCoreK](../Matmul_Tiling/TCubeTiling_struct.md)/32.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
 
 ## Examples
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 mm.SetTensorA(gm_a);
 mm.SetTensorB(gm_b);

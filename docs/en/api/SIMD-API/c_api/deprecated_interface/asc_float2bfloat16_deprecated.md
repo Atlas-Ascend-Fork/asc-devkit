@@ -1,6 +1,6 @@
 # asc_float2bfloat16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:01:34.459Z pushedAt=2026-11-18T03:12:16.485Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:35:45.513Z pushedAt=2026-12-28T11:33:30.702Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,12 +28,12 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface that control the destination operand write position through the interface suffix (including only the source operand, destination operand, and mask register parameters) are deprecated. Use the explicit position parameter overload of [asc_float2bfloat16](../reg_compute/reg_convert/asc_float2bfloat16.md) instead.**
+**The prototype of this API that controls the destination operand write position through the API suffix (including only the source operand, destination operand, and mask register parameters) is deprecated. Use the explicit position parameter overload of [asc_float2bfloat16](../reg_compute/reg_convert/asc_float2bfloat16.md) instead.**
 
 Converts each `float` type data in `src` to `bfloat16_t` type according to `mask`, supports multiple rounding modes and saturation modes, and writes the result to `dst`.
-Because the bit width ratio of the source operand to the destination operand type is 2:1, when writing data, one `VL`-sized data needs to be divided into two parts. Depending on the interface, the data is written to odd index positions or even index positions. The pseudocode is as follows:
+Because the type bit width ratio of the source operand to the destination operand is 2:1, data of one `VL` size is divided into two parts when writing data. Depending on the API, data is written to the odd index position or the even index position. The pseudocode is as follows:
 
 ```python
 def asc_float2bfloat16_rn(dst, src, mask):
@@ -54,9 +54,9 @@ def asc_float2bfloat16_rn_v2(dst, src, mask):
             dst[2 * i + 1] = 0
 ```
 
-For details about rounding modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of the rounding mode, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
 
-### Migration Notes
+### Migration
 
 **Table 1** Correspondence between old and new position parameters
 
@@ -78,14 +78,14 @@ __simd_callee__ inline void asc_float2bfloat16_<round_mode><sat_mode><position_m
 
 **The placeholders are described as follows:**
 
-- `<round_mode>` indicates the supported rounding mode, which supports `rd` (`FLOOR`), `rn` (`RINT`), `rna` (`ROUND`), `ru` (`CEIL`), and `rz` (`TRUNC`).
-- `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates the non-saturation mode; when set to `_sat`, it indicates the saturation mode.
-- `<position_mode>` indicates the position where `dst` is written. When empty, the result is written to the even index position of `dst`; when set to `_v2`, the result is written to the odd index position of `dst`.
+- `<round_mode>` indicates the supported rounding modes, including `rd` (`FLOOR`), `rn` (`RINT`), `rna` (`ROUND`), `ru` (`CEIL`), and `rz` (`TRUNC`).
+- `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates the non-saturation mode; when the value is `_sat`, it indicates the saturation mode.
+- `<position_mode>` indicates the write position of `dst`. When empty, the result is written to the even index position of `dst`; when the value is `_v2`, the result is written to the odd index position of `dst`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// RINT rounding mode, non-saturation mode, data written to even index positions
+// RINT rounding mode, non-saturation mode, data write index is the even position
 __simd_callee__ inline void asc_float2bfloat16_rn(vector_bfloat16_t& dst,
                                                   vector_float src,
                                                   vector_bool mask)
@@ -93,15 +93,15 @@ __simd_callee__ inline void asc_float2bfloat16_rn(vector_bfloat16_t& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
-| Parameter | Input/Output | Description                                                                                                        |
+| Parameter | Input/Output | Description                                                                                                               |
 | ------ | --------- | ------------------------------------------------------------------------------------------------------------------ |
-| dst  | Output      | Destination operand (vector data register).                                                                         |
-| src  | Input      | Source operand (vector data register).                                                                              |
+| dst  | Output      | Destination operand (vector data register).                                                                                     |
+| src  | Input      | Source operand (vector data register).                                                                                       |
 | mask | Input      | Mask register, used to control whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of the vector data register and mask register, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -111,8 +111,8 @@ None
 
 - The data types of `src` and `dst` must match the function prototype.
 - When the `mask` bit is 0, the corresponding element of `dst` is set to 0.
-- When the result is written to the odd index positions of `dst`, the even index positions are set to 0; when the result is written to the even index positions, the odd index positions are set to 0.
-- When using saturation or non-saturation mode, the `ctrl` register must be configured. For details, see [asc_set_ctrl](../spr/asc_set_ctrl.md).
+- When the result is written to the odd index position of `dst`, the even index position is set to 0; when the result is written to the even index position, the odd index position is set to 0.
+- When the saturation or non-saturation mode is used, the `ctrl` register must be configured. For details, see [asc_set_ctrl](../spr/asc_set_ctrl.md).
 
 ## Examples
 
@@ -121,8 +121,8 @@ vector_bfloat16_t dst;
 vector_float src;
 vector_bool mask;
 mask = asc_create_mask_b32(PAT_ALL);
-asc_float2bfloat16_rd(dst, src, mask);    // FLOOR rounding mode, non-saturation mode, converts src to vector_bfloat16_t type and writes it to the even index positions of dst
-asc_float2bfloat16_rd_sat(dst, src, mask);    // FLOOR rounding mode, saturation mode, converts src to vector_bfloat16_t type and writes it to the even index positions of dst
-asc_float2bfloat16_rd_v2(dst, src, mask);    // FLOOR rounding mode, non-saturation mode, converts src to vector_bfloat16_t type and writes it to the odd index positions of dst
+asc_float2bfloat16_rd(dst, src, mask);    // FLOOR rounding mode, unsaturated mode, convert src to vector_bfloat16_t type and write to the even index position of dst
+asc_float2bfloat16_rd_sat(dst, src, mask);    // FLOOR rounding mode, saturation mode, convert src to vector_bfloat16_t type and write to the even index position of dst
+asc_float2bfloat16_rd_v2(dst, src, mask);    // FLOOR rounding mode, unsaturated mode, convert src to vector_bfloat16_t type and write to the odd index position of dst
 asc_float2bfloat16_rd_sat_v2(dst, src, mask);    // FLOOR rounding mode, saturation mode, convert src to vector_bfloat16_t type and write to the odd index position of dst
 ```

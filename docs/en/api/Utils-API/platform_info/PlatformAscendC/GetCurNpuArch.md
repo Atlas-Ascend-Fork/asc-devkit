@@ -8,7 +8,7 @@ Obtains the chip architecture version number of the current hardware platform.
 
 ## Prototype<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```text
 NpuArch GetCurNpuArch(void) const
 ```
 

@@ -69,8 +69,8 @@ unsigned int __byte_perm(unsigned int x, unsigned int y, unsigned int s)
 
 Returns the uint32\_t type integer selected by the selector s.
 
--   When x is 0, y is 0, and s is 0, the return value is 0.
--   When x is 1, y is 1, and s is 1, the return value is 16843008.
+- When x is 0, y is 0, and s is 0, the return value is 0.
+- When x is 1, y is 1, and s is 1, the return value is 16843008.
 
 ## Constraints
 
@@ -78,7 +78,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -90,7 +90,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

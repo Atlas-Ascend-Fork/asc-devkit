@@ -39,13 +39,13 @@ This API obtains the maximum/minimum value and its index across all repeats when
 
 - Obtains the maximum/minimum value and its index across all repeats when [ReduceRepeat<MAX/MIN>](../reduction_compute/ReduceRepeat.md) is called, or obtains the maximum/minimum value produced by [ReduceMax](../reduction_compute/ReduceMax.md)/[ReduceMin](../reduction_compute/ReduceMin.md) (in this case, the obtained index is inaccurate). This function prototype is supported only on the following models:
 
-    <!-- npu="A3" id9 -->
-    - Atlas A3 products
-    <!-- end id9 -->
+  <!-- npu="A3" id9 -->
+  - Atlas A3 products
+  <!-- end id9 -->
 
-    <!-- npu="910b" id10 -->
-    - Atlas A2 products
-    <!-- end id10 -->
+  <!-- npu="910b" id10 -->
+  - Atlas A2 products
+  <!-- end id10 -->
 
     ```cpp
     template <typename T>
@@ -104,80 +104,80 @@ For details, see [ReduceRepeat series reduction instruction examples](../../../.
 
 1. After calling `ReduceRepeat<MAX>`, the maximum value and index within all repeats.
 
-    <!-- npu="A3,910b" id12 -->
+   <!-- npu="A3,910b" id12 -->
 
-    - For the following models:
-      <!-- npu="A3" id13 -->
-      - Atlas A3 products
-      <!-- end id13 -->
-      <!-- npu="910b" id14 -->
-      - Atlas A2 products
-      <!-- end id14 -->
+   - For the following models:
+     <!-- npu="A3" id13 -->
+     - Atlas A3 products
+     <!-- end id13 -->
+     <!-- npu="910b" id14 -->
+     - Atlas A2 products
+     <!-- end id14 -->
 
-      ```cpp
-      AscendC::LocalTensor<float> src;
-      AscendC::LocalTensor<float> dst;
-      int32_t mask = 64;
-      float val = 0;   // Maximum value.
-      float idx = 0;   // Index of the maximum value.
-      AscendC::ReduceRepeat<AscendC::ReduceType::MAX>(dst, src, mask, 1, 1, 1, 8);
-      AscendC::GetReduceRepeatMaxMinSpr<float>(val, idx); // Ensure the call order with ReduceRepeat and call them in pairs.
-      ```
+     ```cpp
+     AscendC::LocalTensor<float> src;
+     AscendC::LocalTensor<float> dst;
+     int32_t mask = 64;
+     float val = 0;   // Maximum value.
+     float idx = 0;   // Index of the maximum value.
+     AscendC::ReduceRepeat<AscendC::ReduceType::MAX>(dst, src, mask, 1, 1, 1, 8);
+     AscendC::GetReduceRepeatMaxMinSpr<float>(val, idx); // Ensure the call order with ReduceRepeat and call them in pairs.
+     ```
 
-    <!-- end id12 -->
+   <!-- end id12 -->
 
-    <!-- npu="310p" id15 -->
+   <!-- npu="310p" id15 -->
 
-    - For Atlas inference products AI Core:
+   - For Atlas inference products AI Core:
 
-        ```cpp
-        AscendC::LocalTensor<float> src;
-        AscendC::LocalTensor<float> dst;
-        int32_t mask = 64;
-        AscendC::ReduceRepeat<AscendC::ReduceType::MAX>(dst, src, mask, 1, 1, 1, 8);
-        float val = 0;   // Maximum value.
-        AscendC::GetReduceRepeatMaxMinSpr<float>(val); // Ensure the call order with ReduceRepeat and call them in pairs.
-        ```
+       ```cpp
+       AscendC::LocalTensor<float> src;
+       AscendC::LocalTensor<float> dst;
+       int32_t mask = 64;
+       AscendC::ReduceRepeat<AscendC::ReduceType::MAX>(dst, src, mask, 1, 1, 1, 8);
+       float val = 0;   // Maximum value.
+       AscendC::GetReduceRepeatMaxMinSpr<float>(val); // Ensure the call order with ReduceRepeat and call them in pairs.
+       ```
 
-    <!-- end id15 -->
+   <!-- end id15 -->
 
 2. After calling `ReduceMax`, obtain the maximum value.
 
-    <!-- npu="A3,910b" id16 -->
+   <!-- npu="A3,910b" id16 -->
 
-    - For the following models, `GetReduceRepeatMaxMinSpr` is used only to obtain the maximum value and cannot be used to obtain the accurate index corresponding to `ReduceMax`.
-      <!-- npu="A3" id17 -->
-      - Atlas A3 products
-      <!-- end id17 -->
-      <!-- npu="910b" id18 -->
-      - Atlas A2 products
-      <!-- end id18 -->
+   - For the following models, `GetReduceRepeatMaxMinSpr` is used only to obtain the maximum value and cannot be used to obtain the accurate index corresponding to `ReduceMax`.
+     <!-- npu="A3" id17 -->
+     - Atlas A3 products
+     <!-- end id17 -->
+     <!-- npu="910b" id18 -->
+     - Atlas A2 products
+     <!-- end id18 -->
 
-      ```cpp
-      AscendC::LocalTensor<float> src;
-      AscendC::LocalTensor<float> work;
-      AscendC::LocalTensor<float> dst;
-      int32_t mask = 64;
-      AscendC::ReduceMax(dst, src, work, mask, 1, 8, true); // Continuous scenario, srcRepStride = 8, and calIndex = true.
-      float val = 0;   // Maximum value.
-      float idx = 0;   // Not used to obtain the accurate index corresponding to ReduceMax.
-      AscendC::GetReduceRepeatMaxMinSpr<float>(val, idx); // Ensure the call order with ReduceMax and call them in pairs.
-      ```
+     ```cpp
+     AscendC::LocalTensor<float> src;
+     AscendC::LocalTensor<float> work;
+     AscendC::LocalTensor<float> dst;
+     int32_t mask = 64;
+     AscendC::ReduceMax(dst, src, work, mask, 1, 8, true); // Continuous scenario, srcRepStride = 8, and calIndex = true.
+     float val = 0;   // Maximum value.
+     float idx = 0;   // Not used to obtain the accurate index corresponding to ReduceMax.
+     AscendC::GetReduceRepeatMaxMinSpr<float>(val, idx); // Ensure the call order with ReduceMax and call them in pairs.
+     ```
 
-    <!-- end id16 -->
+   <!-- end id16 -->
 
-    <!-- npu="310p" id19 -->
+   <!-- npu="310p" id19 -->
 
-    - For the AI Core version of Atlas inference products, you can call `GetReduceRepeatMaxMinSpr` directly after calling `ReduceMax` to obtain the maximum value.
+   - For the AI Core version of Atlas inference products, you can call `GetReduceRepeatMaxMinSpr` directly after calling `ReduceMax` to obtain the maximum value.
 
-        ```cpp
-        AscendC::LocalTensor<float> src;
-        AscendC::LocalTensor<float> work;
-        AscendC::LocalTensor<float> dst;
-        int32_t mask = 64;
-        AscendC::ReduceMax(dst, src, work, mask, 1, 8, true);
-        float val = 0;   // Maximum value.
-        AscendC::GetReduceRepeatMaxMinSpr<float>(val); // Ensure the call order with ReduceMax and call them in pairs.
-        ```
+       ```cpp
+       AscendC::LocalTensor<float> src;
+       AscendC::LocalTensor<float> work;
+       AscendC::LocalTensor<float> dst;
+       int32_t mask = 64;
+       AscendC::ReduceMax(dst, src, work, mask, 1, 8, true);
+       float val = 0;   // Maximum value.
+       AscendC::GetReduceRepeatMaxMinSpr<float>(val); // Ensure the call order with ReduceMax and call them in pairs.
+       ```
 
-    <!-- end id19 -->
+   <!-- end id19 -->

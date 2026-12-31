@@ -8,7 +8,7 @@ Indicates whether the operator implementation supports static shape compilation 
 
 ## Prototype<a name="zh-cn_topic_0000001575931912_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpAICoreConfig &DynamicCompileStaticFlag(bool flag)
 ```
 
@@ -40,4 +40,3 @@ OpAICoreConfig class. For details, see [OpAICoreConfig](OpAICoreConfig.md).
 ## Constraints<a name="zh-cn_topic_0000001575931912_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

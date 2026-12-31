@@ -1,9 +1,7 @@
-# Vector Compute Load
+# Vector Compute Move-In
 
-<!-- md-trans-meta sourceCommit=9bfdf41ea5ec539a90d71bf0d1a3098d7cd16c53 translatedAt=2026-10-27T04:15:52.801Z pushedAt=2026-10-27T13:03:35.475Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6259b3363dcccaf0810ce22252d27cfe29c75ad translatedAt=2026-12-09T02:34:41.832Z pushedAt=2026-12-28T11:35:01.039Z nl=2 -->
 
-- **[copy (Global Memory to Unified Buffer Movement)](copy_gm_to_ub.md)**
-
-- **[copy (Unified Buffer to Unified Buffer Movement)](copy_ub_to_ub.md)**
-
-- **[copy (Unified Buffer to L1 Buffer Movement)](copy_ub_to_l1.md)**
+- **[copy (Movement from Global Memory to Unified Buffer)](copy_gm_to_ub.md)**
+- **[copy (Movement from Unified Buffer to Unified Buffer)](copy_ub_to_ub.md)**
+- **[copy (Movement from Unified Buffer to L1 Buffer)](copy_ub_to_l1.md)**

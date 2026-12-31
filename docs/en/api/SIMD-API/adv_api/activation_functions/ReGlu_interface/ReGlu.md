@@ -1,6 +1,6 @@
 # ReGlu
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:15:24.146Z pushedAt=2026-11-18T11:07:26.390Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T01:21:59.669Z pushedAt=2026-12-28T11:34:26.975Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id14 -->
 - Atlas training products: Not supported
 <!-- end id14 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/ReGlu_interface/ReGlu_res.md#id1 -->
 
 ## Description
@@ -43,24 +37,24 @@ The computation formula of the ReLU activation function is as follows:
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void ReGlu(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor0, const LocalTensor<T>& srcTensor1, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isReuseSource = false>
     __aicore__ inline void ReGlu(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor0, const LocalTensor<T>& srcTensor1, const uint32_t calCount)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When sharedTmpBuffer is , you need to allocate space for the tensor; when the API framework allocates it, you need to reserve temporary space. The temporary space size BufferSize is obtained as follows: use the API provided in [GetReGluMaxMinTmpSize](GetReGluMaxMinTmpSize.md) to obtain the size of the space range to be reserved.
 
@@ -89,11 +83,11 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   Currently, only ND-format input is supported. Other formats are not supported.
--   Supported data types<a id="li356910105419"></a>
+- For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- Currently, only ND-format input is supported. Other formats are not supported.
+- Supported data types<a id="li356910105419"></a>
 
     <!-- npu="950" id5 -->
     Ascend 950PR&950DT products: supported data types are half, bfloat16\_t, and float.
@@ -111,17 +105,9 @@ None
     Atlas inference products AI Core supports the following data types: half, float.
     <!-- end id8 -->
 
-    <!-- npu="x90" id3 -->
-    KirinX90 processor products support the following data types: half and float.
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    Kirin9030 processor products support the following data types: half and float.
-    <!-- end id4 -->
-
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the ReGlu computation result.
 // src0Local: Tensor that stores the ReGlu computation input.
 // src1Local: Tensor that stores the ReGlu computation input.
@@ -136,7 +122,7 @@ AscendC::ReGlu(dstLocal, src0Local, src1Local, sharedTmpBuffer, 30);
 
 The result is as follows:
 
-```
+```text
 Input data (src0Local):
 [2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2.
  2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2. 2.]

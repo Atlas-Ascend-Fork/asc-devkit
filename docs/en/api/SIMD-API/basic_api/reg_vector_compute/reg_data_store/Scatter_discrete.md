@@ -1,6 +1,6 @@
 # Scatter<a name="ZH-CN_TOPIC_0000001929080422"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:34:34.788Z pushedAt=2026-11-18T01:25:30.939Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:13:32.427Z pushedAt=2026-12-28T11:34:27.444Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/Scatter_discrete_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -64,7 +52,7 @@ __simd_callee__ inline void Scatter(__ubuf__ T* baseAddr, S& srcReg, V& index, M
 |-----|-----|
 | T | Data type of the destination operand. For supported data types, see [Data Type](#data-type). |
 | U | Data type of the index value **index**. For supported data types, see [Data Type](#data-type). |
-| S | **RegTensor** type of the source operand. For example RegTensor\<half>, which is automatically deduced by the compiler and does not need to be manually specified by the user. |
+| S | [RegTensor](../register_data_types/RegTensor.md) type of the source operand. For example RegTensor\<half>, it is automatically inferred by the compiler and is not required to be filled in by the user. |
 | V | RegTensor type of the index value, for example RegTensor\<uint16_t>, which is automatically inferred by the compiler and does not need to be specified by the user. |
 
 **Table 2** Parameter description
@@ -72,8 +60,8 @@ __simd_callee__ inline void Scatter(__ubuf__ T* baseAddr, S& srcReg, V& index, M
 | Parameter | Input/Output | Description |
 |-----|-----|-----|
 | baseAddr | Output | Destination operand, the base address in UB, which must be 32-byte aligned. |
-| srcReg | Input | Source operand, of type [RegTensor](../register_data_types/RegTensor.md). |
-| index | Input | Index value, the position of each element in **srcReg** relative to **baseAddr** in UB, in units of element count. The type is [RegTensor](../register_data_types/RegTensor.md). <br>Note: The values in **index** must be unique. If duplicate **index** values exist, the system retains only one of the corresponding data items and ignores the rest. It is impossible to determine which one is retained, so ensure that the **index** values are not duplicated. |
+| srcReg | Input | Source operand, of type RegTensor. |
+| index | Input | Index value, the position of each element in srcReg relative to baseAddr in UB, in units of element count. Type: RegTensor. <br>Note: the values in index must be unique. If there are duplicate index values, the system retains only one of the corresponding data entries, and the rest will be ignored. It is not possible to determine which one is retained; therefore, you must ensure that the index values are not duplicated. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -120,7 +108,7 @@ None
     | uint64_t | uint64_t | RegTensor<uint64_t, RegTraitNumOne> | RegTensor<uint64_t, RegTraitNumTwo> | The first 32 values of index are valid. |
     | uint64_t | uint64_t | RegTensor<uint64_t, RegTraitNumTwo> | RegTensor<uint64_t, RegTraitNumTwo> | - |
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T, typename U>
@@ -138,4 +126,3 @@ __simd_vf__ inline void ScatterVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, __ub
     }
 }
 ```
-

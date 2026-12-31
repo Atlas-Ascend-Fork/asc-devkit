@@ -1,6 +1,6 @@
 # asc_copy_gm2ub_align (NPU architecture version 3510)
 
-<!-- md-trans-meta sourceCommit=1398d4baddf82d4b412922bb4a32a05abf2ada8a translatedAt=2026-11-16T01:40:04.069455+00:00 pushedAt=2026-11-16T02:10:59.435Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:40:55.533Z pushedAt=2026-12-29T08:12:46.202Z nl=2 -->
 
 ## Applicable Products
 
@@ -42,19 +42,19 @@ This API supports the following two data movement modes:
 
     If the copied data length is not 32-byte aligned, the data is padded to 32-byte alignment. You can select Normal mode or Compact mode by configuring the `dst_stride` parameter. The following two padding methods are supported for non-32-byte-aligned scenarios:
 
-    - Manual padding: Call `asc_set_copy_pad_val` to set the padding value before the copy, and set `enable_constant_pad` to `true`.
-    - Automatic padding: Set `enable_constant_pad` to `false`, and the hardware automatically pads with dummy data. The value of the dummy data is the value of the first element of the data block.
+  - Manual padding: Call `asc_set_copy_pad_val` to set the padding value before the copy, and set `enable_constant_pad` to `true`.
+  - Automatic padding: Set `enable_constant_pad` to `false`, and the hardware automatically pads with dummy data. The value of the dummy data is the value of the first element of the data block.
 
     Data movement modes are described as follows:
 
-    - Compact mode: Set `dst_stride` to `burst_len` and set `left_padding_num` and `right_padding_num` to 0. Multiple data blocks are tightly arranged in the UB and treated as a whole for 32-byte padding. If the total length of all data blocks is not 32-byte aligned, padding to 32-byte alignment is performed only at the end of the entire copy using the manual or automatic padding method described above.
-    - Normal mode: Set `dst_stride` to a value that is not equal to `burst_len` and is 32-byte aligned. The address interval between adjacent destination data blocks is specified by `dst_stride`. Intervals can be reserved between data blocks, and the data blocks do not need to be tightly arranged.
-        - When both `left_padding_num` and `right_padding_num` are 0, each data block is padded to 32-byte alignment separately using the manual or automatic padding method described above.
-        - When `left_padding_num` or `right_padding_num` is non-zero, `enable_constant_pad` does not take effect, and `asc_set_copy_pad_val` must be called to configure the padding value before the copy. If the total number of bytes of the data block length and the left and right padding is not 32-byte aligned, the hardware continues to pad with dummy data on the right side to 32-byte alignment. The value of the dummy data is the value configured by `asc_set_copy_pad_val`.
+  - Compact mode: Set `dst_stride` to `burst_len` and set `left_padding_num` and `right_padding_num` to 0. Multiple data blocks are tightly arranged in the UB and treated as a whole for 32-byte padding. If the total length of all data blocks is not 32-byte aligned, padding to 32-byte alignment is performed only at the end of the entire copy using the manual or automatic padding method described above.
+  - Normal mode: Set `dst_stride` to a value that is not equal to `burst_len` and is 32-byte aligned. The address interval between adjacent destination data blocks is specified by `dst_stride`. Intervals can be reserved between data blocks, and the data blocks do not need to be tightly arranged.
+    - When both `left_padding_num` and `right_padding_num` are 0, each data block is padded to 32-byte alignment separately using the manual or automatic padding method described above.
+    - When `left_padding_num` or `right_padding_num` is non-zero, `enable_constant_pad` does not take effect, and `asc_set_copy_pad_val` must be called to configure the padding value before the copy. If the total number of bytes of the data block length and the left and right padding is not 32-byte aligned, the hardware continues to pad with dummy data on the right side to 32-byte alignment. The value of the dummy data is the value configured by `asc_set_copy_pad_val`.
 
     For example, when copying 3 data blocks of 48 bytes each without left or right padding:
-    - In Compact mode, set `dst_stride` to 48. The start offsets of the data blocks in the UB are 0, 48, and 96, and 16 bytes are padded only at the end of the 144 bytes of valid data, as shown in Figure 1.
-    - In Normal mode, set `dst_stride` to 64. The start offsets of the data blocks in the UB are 0, 64, and 128, and each data block is padded with 16 bytes separately, as shown in Figure 2.
+  - In Compact mode, set `dst_stride` to 48. The start offsets of the data blocks in the UB are 0, 48, and 96, and 16 bytes are padded only at the end of the 144 bytes of valid data, as shown in Figure 1.
+  - In Normal mode, set `dst_stride` to 64. The start offsets of the data blocks in the UB are 0, 64, and 128, and each data block is padded with 16 bytes separately, as shown in Figure 2.
 
     **Figure 1** 32-byte padding in Compact mode
 
@@ -94,7 +94,7 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ bfloat16_t* dst,
                                             uint32_t size)
 ```
 
-### High-Dimensional Slicing Data Movement
+### High-Dimensional Sharding Data Movement
 
 ```c
 // Placeholder form.
@@ -175,6 +175,10 @@ PIPE_MTE2
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
 - If there is a data dependency between this instruction and other instructions, you must insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that the instructions execute serially and prevent abnormal data from occurring.
 
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When PCIe through is enabled, the L2 Cache mode set by [asc_load_l2_cache_mode](../../defs/enum/asc_load_l2_cache_mode.md) is ignored.
+<!-- end id9 -->
+
 ### Contiguous Data Movement Constraints
 
 - If `size` is not 32-byte aligned, the copied data is padded to 32-byte alignment, and the destination UB must reserve space for the padded size. For this contiguous data movement prototype, the hardware always pads with dummy data, and the value of the dummy data is the value of the first element of the data block.
@@ -182,7 +186,7 @@ PIPE_MTE2
 
 ### High-Dimensional Slicing Data Movement Constraints
 
-- `len_burst` must meet the dtype byte alignment requirement: when dtype is b16, it must be a multiple of 2; when dtype is b32, it must be a multiple of 4.
+- `burst_len` must satisfy the dtype byte alignment: when dtype is b16, it must be a multiple of 2; when dtype is b32, it must be a multiple of 4.
 - When `left_padding_num` or `right_padding_num` is non-0, `enable_constant_pad` does not take effect, and `asc_set_copy_pad_val` must be called to configure the padding value before the copy. The padding data size corresponding to `left_padding_num` and `right_padding_num` must not exceed 32 bytes.
 - When `dst_stride` is not equal to `burst_len`, `dst_stride` requires 32-byte alignment.
 

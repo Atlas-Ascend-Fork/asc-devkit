@@ -8,7 +8,7 @@ Obtains the bit width of the Vector compute unit of the current hardware platfor
 
 ## Prototype<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section13230182415108"></a>
 
-```
+```cpp
 uint32_t GetVecRegLen(void) const
 ```
 
@@ -18,8 +18,8 @@ None
 
 ## Return Value<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section25791320141317"></a>
 
--   For the RegBase hardware platform chip architecture, returns the bit width of the Vector compute unit on the current hardware platform.
--   For the non-RegBase hardware platform chip architecture, return 0.
+- For the RegBase hardware platform chip architecture, returns the bit width of the Vector compute unit on the current hardware platform.
+- For the non-RegBase hardware platform chip architecture, return 0.
 
 ## Constraints<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section19165124931511"></a>
 

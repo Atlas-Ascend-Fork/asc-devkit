@@ -12,18 +12,18 @@ When the cube computation and vector computation code in an operator run indepen
 
 ## Constraints<a name="zh-cn_topic_0000002299608693_section14160134220363"></a>
 
--   This feature supports only the [Norm template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) and [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
--   The operator kernel is of the MIX type, and the ratio of AIC core count to AIV core count is 1:1.
--   The operator kernel is of the MIX type, the ratio of AIC core count to AIV core count is 1:2, and both cube A and cube B enable the [IBSHARE](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md) parameter.
--   The value of this parameter must be consistent across all Matmul objects in the same operator.
--   Cubes A, B, and Bias support input only from Global Memory.
--   To obtain the cube computation result, you can only call the [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) API to output it to [GlobalTensor](../../../../../api/SIMD-API/basic_api/data_structures/GlobalTensor/GlobalTensor.md), that is, the computation result is placed at an address in Global Memory. You cannot call APIs such as [GetTensorC](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md) to obtain the result.
+- This feature supports only the [Norm template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md) and [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
+- The operator kernel is of the MIX type, and the ratio of AIC core count to AIV core count is 1:1.
+- The operator kernel is of the MIX type, the ratio of AIC core count to AIV core count is 1:2, and both cube A and cube B enable the [IBSHARE](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md) parameter.
+- The value of this parameter must be consistent across all Matmul objects in the same operator.
+- Cubes A, B, and Bias support input only from Global Memory.
+- To obtain the cube computation result, you can only call the [IterateAll](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/IterateAll.md) API to output it to [GlobalTensor](../../../../../api/SIMD-API/basic_api/data_structures/GlobalTensor/GlobalTensor.md), that is, the computation result is placed at an address in Global Memory. You cannot call APIs such as [GetTensorC](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC.md) to obtain the result.
 
 ## Example<a name="zh-cn_topic_0000002299608693_section15486294368"></a>
 
 For the complete operator sample, see [Operator Sample with Dual-Master Mode Enabled](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/00_matmul/matmul_mixdualmaster).
 
-```
+```cpp
 // Set the template parameter enableMixDualMaster=true. The Norm template enables the dual-master mode, and the MDL template uses the GetMDLConfig API to obtain the template parameters.
 constexpr static MatmulConfig MM_CFG = GetNormalConfig(false, false, false, BatchMode::BATCH_LESS_THAN_L1, true, IterateOrder::ORDER_M, ScheduleType::OUTER_PRODUCT, false, true/*enableMixDualMaster*/);
 Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG> mm;

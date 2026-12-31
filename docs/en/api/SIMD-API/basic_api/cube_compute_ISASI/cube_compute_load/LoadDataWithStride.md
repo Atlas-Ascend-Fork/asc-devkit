@@ -1,6 +1,6 @@
 # LoadDataWithStride<a id="ZH-CN_TOPIC_0000002659754907"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T03:31:32.016Z pushedAt=2026-11-18T01:25:06.721Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:03:06.006Z pushedAt=2026-12-29T08:12:45.931Z nl=2 -->
 
 ## Applicable Products<a id="section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithStride_res.md#id1 -->
 
 ## Description<a id="section129811351452"></a>
@@ -54,7 +48,7 @@ __aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const Local
 
 | Parameter | Meaning |
 | -------- | ---- |
-| T | Data type of the source operand and the destination operand. For supported data types, see [Data Types](#section4219135304818). |
+| T | Data type of the source operands and destination operands. For supported data types, see [Data Type](#data-type). |
 | defaultConfig | Controls whether related attributes are set inside the API. Type is **IsResetLoad3dConfig**. The **IsResetLoad3dConfig** structure is defined as follows:<br>struct IsResetLoad3dConfig {<br>   bool isSetFMatrix = true;<br>   bool isSetPadding = true;<br>};<br>When **isSetFMatrix** is set to true, the Feature Map attribute description (including **l1H**, **l1W**, and **padList**; see [Table 3](#table193501032193419) for parameter introduction) is set inside the API. When set to false, the Feature Map attribute description passed to this API does not take effect, and developers need to set it through [SetFmatrix](../cube_load_aux_config/SetFmatrix.md).<br>When **isSetPadding** is set to true, the Pad attribute description (that is, the **padValue** parameter; see [Table 3](#table193501032193419) for parameter introduction) is set inside the API. When set to false, the Pad attribute passed to this API does not take effect, and developers need to set it through [SetLoadDataPaddingValue](../cube_load_aux_config/SetLoadDataPaddingValue.md).<br>The default value of this parameter is as follows:<br>constexpr IsResetLoad3dConfig IS_RESER_LOAD3D_DEFAULT_CONFIG = {true, true};<br>For feature details, see [Feature Map and Pad attribute description register settings](./LoadData_3D.md#zh-cn_topic_0000002512171652_section1881795134015). |
 | U | Data type of **padValue** in **LoadData3DParamsV2**.<br>When **dst** and **src** use basic data types, **U** must be consistent with the data type **T** of **dst** and **src**; otherwise, compilation fails.<br>The last template parameter is used only for the above data type check, and users do not need to pay attention to it. |
 
@@ -107,9 +101,9 @@ None
 - When the destination address is in the L0A Buffer/L0B Buffer, the address must be 512-byte aligned. When the source address is in the L1 Buffer, the address must be 32-byte aligned.
 - The auxiliary configuration API [SetLoadDataRepeatWithStride](../cube_load_aux_config/SetLoadDataRepeatWithStride.md) must be used to configure the **dstStride** parameter.
 
-## Example<a id="section14867162784812"></a>
+## Examples<a id="section14867162784812"></a>
 
-This API must be used together with the SetLoadDataRepeatWithStride API. The following shows a code snippet:
+This API must be used in conjunction with the SetLoadDataRepeatWithStride API. The following shows a code snippet:
 
 ```cpp
 // The LoadDataWithStride instruction completes the img2col process. After img2col, the height of matrix A is ho * wo. According to the formulas for ho and wo, substituting parameters such as the convolution kernel width, convolution kernel sliding stride, and convolution kernel dilation coefficient, the height of matrix A is CeilAlign(k, fractalShape[0]). After img2col, the width of matrix A is ci * kh * kw. Substituting kh=1 and kw=1, the width of matrix A is CeilAlign(m, fractalShape[1]). Finally, set loadDataParams.enTranspose = true to transpose the entire matrix A and transpose each fractal within it.

@@ -1,12 +1,12 @@
 # asc_store_atomic_config
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:19:34.800Z pushedAt=2026-11-18T08:15:34.420Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:00:41.782Z pushedAt=2026-12-29T08:12:46.120Z nl=2 -->
 
-The header file path is: `"c_api/defs/union.h"`.
+The header file path is `"c_api/defs/union.h"`.
 
-The asc_store_atomic_config parameter contains the atomic operation enable bit and the atomic operation type, and is used by the [asc_get_store_atomic_config](../../atomic/scalar_atomic/asc_get_store_atomic_config.md) interface.
+The **asc_store_atomic_config** parameter contains the atomic operation enable bit and the atomic operation type, and is used by the [asc_get_store_atomic_config](../../atomic/scalar_atomic/asc_get_store_atomic_config.md) API.
 
-## Struct Specific Definition
+## Structure Definition
 
 ```cpp
 constexpr uint64_t ASC_STORE_ATOMIC_DEFAULT_VALUE = 0x0000000000000000;
@@ -24,7 +24,7 @@ union asc_store_atomic_config {
 
 **Table 1** Field description
 
-|Field Name|Field Meaning|
+|Field|Field Description|
 |----------|----------|
 | atomic_type | Atomic operation enable bit. Default value: 0.<br>0: No atomic operation.<br>1: Enable the atomic operation, with the data type float.<br>2: Enable the atomic operation, with the data type half.<br>3: Enable the atomic operation, with the data type int16_t.<br>4: Enable the atomic operation, with the data type int32_t.<br>5: Enable the atomic operation, with the data type int8_t.<br>6: Enable the atomic operation, with the data type bfloat16_t.<br>Other values have no specific meaning.|
 | atomic_op | Atomic operation type. Default value: 0.<br>0: Sum operation.<br>Other values have no specific meaning. |

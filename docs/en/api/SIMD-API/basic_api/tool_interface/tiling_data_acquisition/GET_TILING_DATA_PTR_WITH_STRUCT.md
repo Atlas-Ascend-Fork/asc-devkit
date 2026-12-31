@@ -1,8 +1,8 @@
 # GET\_TILING\_DATA\_PTR\_WITH\_STRUCT<a name="ZH-CN_TOPIC_0000002448078405"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:04:41.237Z pushedAt=2026-11-19T05:58:49.122Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:32:08.175Z pushedAt=2026-12-29T08:12:46.057Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_PTR_WITH_STRUCT_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 When using this macro, developers can obtain the corresponding Tiling information by specifying a structure name and fill it into the corresponding Tiling structure. After the filling is complete, this macro returns a pointer to the Tiling structure and modifies the pointer with the \_\_tiling\_data\_ptr\_\_ modifier. This modification ensures code consistency and compatibility in both dynamic and static Shape scenarios.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```cpp
 GET_TILING_DATA_PTR_WITH_STRUCT(tiling_struct, dst_ptr, tiling_ptr)
 ```
 
@@ -75,13 +74,13 @@ GET_TILING_DATA_PTR_WITH_STRUCT(tiling_struct, dst_ptr, tiling_ptr)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   This macro must be used in the operator kernel function (Kernel) code, and the passed-in dst\_ptr parameter does not require a type declaration.
--   In the dynamic Shape scenario, the obtained dst\_ptr is a pointer to a Global Memory variable; in the static Shape scenario, the obtained dst\_ptr is a pointer to a local variable, and it must be ensured that it is used within a reasonable scope.
--   The kernel function (Kernel) direct invocation project is not supported.
+- This macro must be used in the operator kernel function code, and the passed-in dst\_ptr parameter does not require a type declaration.
+- In the dynamic Shape scenario, the obtained dst\_ptr is a pointer to a Global Memory variable; in the static Shape scenario, the obtained dst\_ptr is a pointer to a local variable, and it must be ensured that it is used within a reasonable scope.
+- The kernel function direct invocation project is not supported.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
     KernelAdd op;
@@ -96,7 +95,7 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
 
 The following is an example of an incorrect call:
 
-```
+```cpp
 __aicore__ __tiling_data_ptr__ AddCustomTilingData* foo(__gm__ uint8_t *tiling)
 {
     GET_TILING_DATA_PTR_WITH_STRUCT(AddCustomTilingData, tilingDataPtr, tiling);
@@ -113,4 +112,3 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
     op.Process();
 }
 ```
-

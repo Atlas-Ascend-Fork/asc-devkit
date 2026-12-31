@@ -1,6 +1,6 @@
 # asc_float2int16_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:11:33.820Z pushedAt=2026-11-18T03:12:16.499Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:38:50.525Z pushedAt=2026-12-28T11:33:30.709Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_float2int16_rn_sync`, `asc_float2int16_rna_sync`, `asc_float2int16_rd_sync`, `asc_float2int16_ru_sync`, and `asc_float2int16_rz_sync` APIs are deprecated. Use the [corresponding asynchronous APIs](../vector_compute/vector_convert/asc_float2int16.md) together with the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_float2int16_rn_sync`, `asc_float2int16_rna_sync`, `asc_float2int16_rd_sync`, `asc_float2int16_ru_sync`, and `asc_float2int16_rz_sync` APIs are deprecated. Use the [corresponding asynchronous APIs](../vector_compute/vector_convert/asc_float2int16.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts float data to int16_t, supporting multiple rounding modes:
+Converts float data to int16_t type, supporting multiple rounding modes:
 
 - RINT rounding mode: round half to even.
-- ROUND rounding mode: round half away from zero.
+- ROUND rounding mode: round half up.
 - FLOOR rounding mode: round toward negative infinity.
 - CEIL rounding mode: round toward positive infinity.
 - TRUNC rounding mode: round toward zero.
@@ -65,7 +65,7 @@ Converts float data to int16_t, supporting multiple rounding modes:
 | :----| :-----| :-----|
 | dst | Output | Start address of the destination operand (vector). |
 | src  | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -83,7 +83,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the data length involved in the computation
+// total_length indicates the data length participating in calculation.
 constexpr uint64_t total_length = 64;
 __ubuf__ float src[total_length];
 __ubuf__ int16_t dst[total_length];

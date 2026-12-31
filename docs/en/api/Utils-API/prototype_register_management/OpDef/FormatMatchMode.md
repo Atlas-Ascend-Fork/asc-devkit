@@ -1,6 +1,6 @@
 # FormatMatchMode<a name="ZH-CN_TOPIC_0000002128329073"></a>
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-11-10T10:57:13.338Z pushedAt=2026-11-13T08:46:49.376Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:15:50.500Z pushedAt=2026-12-29T08:12:46.273Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000002091517061_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -8,7 +8,7 @@ Sets the format matching mode for input and output tensors.
 
 ## Prototype<a name="zh-cn_topic_0000002091517061_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpDef &FormatMatchMode(FormatCheckOption option)
 ```
 
@@ -46,24 +46,23 @@ If this API is not called, inputs and outputs in the NCHW/NHWC/DHWCN/NCDHW/NCL f
 
 In the following example, input x of the AddCustom operator supports only the NCHW format, and input y supports only the NHWC format. Therefore, FormatMatchMode\(FormatCheckOption::STRICT\) must be configured. Otherwise, the aclnn framework converts the formats to ND before passing them to the operator tiling.
 
-```
+```cpp
 AddCustom(const char* name) : OpDef(name)
 {
-	this->Input("x")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT})
-		.FormatList({ge::FORMAT_NCHW});
-	this->Input("y")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT})
-		.FormatList({ge::FORMAT_NHWC});
-	this->Output("z")
-		.ParamType(REQUIRED)
-		.DataType({ge::DT_FLOAT})
-		.FormatList({ge::FORMAT_ND});
-	this->AICore().SetTiling(optiling::TilingFunc);
-	this->AICore().AddConfig("ascendxxx");
-        this->FormatMatchMode(FormatCheckOption::STRICT);
+    this->Input("x")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT})
+        .FormatList({ge::FORMAT_NCHW});
+    this->Input("y")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT})
+        .FormatList({ge::FORMAT_NHWC});
+    this->Output("z")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_FLOAT})
+        .FormatList({ge::FORMAT_ND});
+    this->AICore().SetTiling(optiling::TilingFunc);
+    this->AICore().AddConfig("ascendxxx");
+    this->FormatMatchMode(FormatCheckOption::STRICT);
 }
 ```
-

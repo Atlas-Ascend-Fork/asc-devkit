@@ -1,6 +1,6 @@
 # SoftmaxGradFront
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:20:35.288Z pushedAt=2026-11-18T11:07:26.467Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T01:32:36.764Z pushedAt=2026-12-28T11:34:26.985Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ When the input shape is in ND format, the internal reduce process is performed a
 
 For ease of understanding, the computation formula is expressed through a Python script implementation as follows, where dx and y are the source operands (inputs) and d is the destination operand (output).
 
-```
+```python
 def softmax_grad_front(dx, y, is_fp16=False):
     dx = dx.astype(np.float32)
     y = y.astype(np.float32)
@@ -55,31 +55,31 @@ Using a float-type input tensor in ND format with shape \[m, k\] as an example, 
 
 The computation process consists of the following steps, all performed on the Vector:
 
-1.  mul step: Multiply all data of inputs x and y. The computation result is saved to a temporary space temp.
-2.  reducesum step: Sum the data in each row of \(\[m, k\]\) in temp to obtain \[m, 1\]. The computation result is saved to the temporary space.
-3.  broadcast step: Fill \[m, 1\] in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output the result z.
+1. mul step: Multiply all data of inputs x and y. The computation result is saved to a temporary space temp.
+2. reducesum step: Sum the data in each row of \(\[m, k\]\) in temp to obtain \[m, 1\]. The computation result is saved to the temporary space.
+3. broadcast step: Fill \[m, 1\] in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output the result z.
 
 ## Prototype
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool isBasicBlock = false, bool isDataFormatNZ = false>
     __aicore__ inline void SoftmaxGradFront(const LocalTensor<T>& dstTensor, const LocalTensor<T>& gradTensor, const LocalTensor<T>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool isBasicBlock = false, bool isDataFormatNZ = false>
     __aicore__ inline void SoftmaxGradFront(const LocalTensor<T>& dstTensor, const LocalTensor<T>& gradTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
     ```
 
 Because the internal implementation of this API involves complex computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed via the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 For the method of allocation by the API framework, you need to reserve temporary space. For the case of passing through sharedTmpBuffer, you need to allocate space for the tensor. The temporary space size BufferSize is obtained as follows: obtain the required minimum and maximum temporary space sizes through the GetSoftMaxGradMaxTmpSize/GetSoftMaxGradMinTmpSize APIs provided in the [SoftmaxGrad Tiling API](SoftmaxGrad_Tiling_interface.md). The minimum space ensures functional correctness, and the maximum space is used to improve performance.
 
@@ -104,7 +104,7 @@ For the method of allocation by the API framework, you need to reserve temporary
 | tiling | Input | Tiling information required for softmaxgradfront computation. For how to obtain the Tiling information, see [SoftmaxGrad Tiling API](SoftmaxGrad_Tiling_interface.md). |
 | softmaxShapeInfo | Input | Shape information of srcTensor. It is of the SoftMaxShapeInfo type, defined in the following code, where the parameters mean:<br>srcM: Product of the non-last axis lengths.<br>srcK: Last axis length, which must be 32-byte aligned.<br>oriSrcM: Product of the original non-last axis lengths.<br>oriSrcK: Original last axis length.<br><br>Note that when the input and output data format is NZ, the last axis length is the reduce axis length, that is, W0\*W1 in [Figure 2](SoftMax.md#fig0172155842215), and the non-last axis is H0\*H1. |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -119,15 +119,15 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
 <!-- npu="A3,910b,310p" id9 -->
--   When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
+- When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
 <!-- end id9 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the SoftmaxGradFront computation result.
 // gradLocal: Tensor that stores the input of the SoftmaxGradFront computation.
 // srcLocal: Tensor that stores the input of the SoftmaxGradFront computation.
@@ -148,7 +148,7 @@ AscendC::SoftmaxGradFront<T>(dstLocal, gradLocal, srcLocal, softmaxTiling, softm
 
 The result is as follows:
 
-```
+```text
 Input data (gradLocal):
 [[-100.     -80.     -60.     -50.     -30.     -20.     -15.     -10.   ]
  [  -9.      -8.      -7.      -6.      -5.      -4.      -3.      -2.   ]

@@ -1,6 +1,6 @@
 # Built-in Data Types<a name="ZH-CN_TOPIC_0000002313437229"></a>
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-02T05:42:49.626Z pushedAt=2026-11-18T01:25:06.944Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:14:31.050Z pushedAt=2026-12-29T08:12:45.948Z nl=2 -->
 
 ## Data Type List<a name="section16395539499"></a>
 
@@ -120,10 +120,10 @@ Based on the bit patterns of the exponent bits and mantissa bits (all zero, all 
 - Normal Numbers: The exponent bits E are not all zero and not all ones. They represent floating-point numbers within the conventional range, accounting for the vast majority of valid values. The mantissa has an implicit leading 1, in the form of $1 + M_v$.
 - <a name="p7381131713310"></a>Subnormal Numbers: The exponent bits E are all zero, and the mantissa bits M are not all zero. They represent extremely small values close to zero. The mantissa has no leading 1, in the form of $M_v$.
 - Special values:
-    - Zeros: The exponent bits E are all zero, and the mantissa bits M are all zero.
-    - Infinities: The exponent bits E are all ones, and the mantissa bits M are all zero.
-    -   Quiet NaN \(qNaN\): The exponent bits are all ones, and the most significant bit of the mantissa is 1.
-    -   Signaling NaN \(sNaN\): The exponent bits are all ones, the most significant bit of the mantissa is 0, and the mantissa is not 0.
+  - Zeros: The exponent bits E are all zero, and the mantissa bits M are all zero.
+  - Infinities: The exponent bits E are all ones, and the mantissa bits M are all zeros.
+  - Quiet NaN \(qNaN\): The exponent bits are all ones, and the most significant bit of the mantissa is 1.
+  - Signaling NaN \(sNaN\): The exponent bits are all ones, the most significant bit of the mantissa is 0, and the mantissa is not 0.
 
 The calculation formula for floating-point numbers is as follows:
 
@@ -263,58 +263,58 @@ The value range of floating-point data types is shown in the following table.
 
     The calculation formulas for the hifloat8_t data type are as follows:
 
-    - **Sign bit $S_v$**
+  - **Sign bit $S_v$**
 
-        A value of 1 for s\_bit\_val indicates a negative number, and a value of 0 for s\_bit\_val indicates a non-negative number.
+      A value of 1 for s\_bit\_val indicates a negative number, and a value of 0 for s\_bit\_val indicates a non-negative number.
 
-        $S_v = (-1)^{s\_bit\_val}$
+      $S_v = (-1)^{s\_bit\_val}$
 
-    - **Exponent bits $E_v$**
+  - **Exponent bits $E_v$**
 
-        It consists of Es and Em.
+      It consists of Es and Em.
 
-        **Table 7** Different D values result in different **Es** and **Em** bit sizes.
+      **Table 7** Different D values result in different **Es** and **Em** bit sizes.
 
-        <a name="table15755618132"></a>
+      <a name="table15755618132"></a>
 
-        | D Value | Es Value Range | Em Value Range |
-        | ---- | --------- | --------- |
-        | 3b001 | 0-1 | - |
-        | 2b01 | 0-1 | 10~11 |
-        | 2b10 | 0-1 | 100~111 |
-        | 2b11 | 0-1 | 1000~1111 |
+      | D Value | Es Value Range | Em Value Range |
+      | ---- | --------- | --------- |
+      | 3b001 | 0-1 | - |
+      | 2b01 | 0-1 | 10~11 |
+      | 2b10 | 0-1 | 100~111 |
+      | 2b11 | 0-1 | 1000~1111 |
 
-        The es\_bit\_val value represents the most significant bit of E and is used to calculate the sign value of **Ev**. For example, if E is 0b1100, the es\_bit\_val value is the most significant bit 1; if E is 0b011, the es\_bit\_val value is the most significant bit 0.
+      The es\_bit\_val value represents the most significant bit of E and is used to calculate the sign value of **Ev**. For example, if E is 0b1100, the es\_bit\_val value is the most significant bit 1; if E is 0b011, the es\_bit\_val value is the most significant bit 0.
 
-        The **Es** calculation formula:
+      The **Es** calculation formula:
 
-        (1)$Es\_value = (-1)^{es\_bit\_val}$
+      (1)$Es\_value = (-1)^{es\_bit\_val}$
 
-        The em\_bit\_val value represents the remaining bits of E excluding the most significant bit, plus a leading 1, and is used to calculate the actual value of **Ev**. For example, if E is 0b1100, the em\_bit\_val value is the remaining bits 100, which becomes 1100 after adding a leading 1; if E is 0b011, the em\_bit\_val value is the remaining bits 11, which becomes 111 after adding a leading 1.
+      The em\_bit\_val value represents the remaining bits of E excluding the most significant bit, plus a leading 1, and is used to calculate the actual value of **Ev**. For example, if E is 0b1100, the em\_bit\_val value is the remaining bits 100, which becomes 1100 after adding a leading 1; if E is 0b011, the em\_bit\_val value is the remaining bits 11, which becomes 111 after adding a leading 1.
 
-        The **Em** calculation formula is as follows, where **Emi** represents the value of each bit of **Em** (0 or 1), and **D** represents the point domain value. See [Table 7](#table15755618132).
+      The **Em** calculation formula is as follows, where **Emi** represents the value of each bit of **Em** (0 or 1), and **D** represents the point domain value. See [Table 7](#table15755618132).
 
-        (2)$Em\_value = E|(1<<\textit{bit width of E})$
+      (2)$Em\_value = E|(1<<\textit{bit width of E})$
     
-        The **Ev** calculation formula:
+      The **Ev** calculation formula:
         
-        (3)$Ev\_value = Es\_value * Em\_value$
+      (3)$Ev\_value = Es\_value * Em\_value$
 
-        The **Mv** calculation formula is as follows, where **M** represents the bit value, and bitwidth of M represents the bit width of **M**. See [Table 7](#table15755618132).
+      The **Mv** calculation formula is as follows, where **M** represents the bit value, and bitwidth of M represents the bit width of **M**. See [Table 7](#table15755618132).
 
-        (4)$Mv\_value = M / 2^{\textit{bitwidth of M}}$
+      (4)$Mv\_value = M / 2^{\textit{bitwidth of M}}$
 
-    - In Normal and Subnormal modes, the value calculation formulas for floating-point numbers differ:
+  - In Normal and Subnormal modes, the value calculation formulas for floating-point numbers differ:
 
-        Normal mode: composed of Sv, Ev, and Mv.
+      Normal mode: composed of Sv, Ev, and Mv.
 
-        (1)$value = S_v * 2^{E_v} * (1 + M_v)$
+      (1)$value = S_v * 2^{E_v} * (1 + M_v)$
         
-        Subnormal mode, composed of Sv and Mv.
+      Subnormal mode, composed of Sv and Mv.
 
-        $Mv = M$
+      $Mv = M$
 
-        (2)$value = S_v * 2^{M_v - 23}$
+      (2)$value = S_v * 2^{M_v - 23}$
 
 - half
 

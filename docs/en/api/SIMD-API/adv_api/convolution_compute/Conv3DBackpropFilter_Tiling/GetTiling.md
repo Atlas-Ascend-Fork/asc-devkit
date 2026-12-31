@@ -8,11 +8,11 @@ Obtains the Tiling parameters.
 
 ## Prototype
 
-```
+```cpp
 int64_t GetTiling(optiling::Conv3DBackpropFilterTilingData& tiling)
 ```
 
-```
+```cpp
 int64_t GetTiling(AscendC::tiling::Conv3DBackpropFilterTilingData& tiling)
 ```
 
@@ -34,7 +34,7 @@ None
 
 ## Examples
 
-```
+```cpp
 #include "tiling/conv_backprop/conv3d_bp_filter_tiling.h"
 
 optiling::Conv3DBackpropFilterTilingData tilingData;

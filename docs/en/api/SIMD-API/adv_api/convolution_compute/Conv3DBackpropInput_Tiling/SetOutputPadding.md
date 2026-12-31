@@ -8,7 +8,7 @@ When constructing a Conv3DTranspose operator, this API sets the output padding s
 
 ## Prototype
 
-```
+```cpp
 bool SetOutputPadding(int64_t outputPadD, int64_t outputPadH, int64_t outputPadW)
 ```
 
@@ -32,7 +32,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
 ConvBackpropApi::Conv3DBpInputTiling conv3DBpDxTiling(*ascendcPlatform);
 conv3DBpDxTiling.SetOutputPadding(outputPadD, outputPadH, outputPadW);

@@ -6,41 +6,41 @@
 
 The Select API on the kernel-side requires you to allocate temporary space for computation. This API is used to obtain the maximum and minimum temporary space sizes to allocate on the host side. Based on this range, you can select an appropriate space size as a Tiling parameter to pass to the kernel-side.
 
--   To ensure correct functionality, the allocated temporary space size must not be smaller than the minimum temporary space size;
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can allocate space based on the actual memory usage.
+- To ensure correct functionality, the allocated temporary space size must not be smaller than the minimum temporary space size;
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can allocate space based on the actual memory usage.
 
 ## Prototype
 
 > [!NOTE] Note
 >The GetSelectWithBytesMaskMinTmpSize, GetSelectWithBytesMaskMaxTmpSize, and GetSelectWithBytesMaskMaxMinTmpSize APIs are deprecated and will be removed in a later version. Do not use these APIs. Use the GetSelectMinTmpSize, GetSelectMaxTmpSize, and GetSelectMaxMinTmpSize APIs instead.
 
--   Obtain the minimum temporary space size.
+- Obtain the minimum temporary space size.
 
-    ```
+    ```cpp
     uint32_t GetSelectMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSelectWithBytesMaskMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
--   Obtain the maximum temporary space size.
+- Obtain the maximum temporary space size.
 
-    ```
+    ```cpp
     uint32_t GetSelectMaxTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSelectWithBytesMaskMaxTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask)
     ```
 
--   Obtain the maximum and minimum temporary space sizes.
+- Obtain the maximum and minimum temporary space sizes.
 
-    ```
+    ```cpp
     void GetSelectMaxMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask, uint32_t& maxValue, uint32_t& minValue)
     ```
 
-    ```
+    ```cpp
     void GetSelectWithBytesMaskMaxMinTmpSize(const AscendC::TensorShape& src0Shape, const AscendC::TensorShape& src1Shape, const uint32_t srcTypeSize, const AscendC::TensorShape& maskShape, const uint32_t maskTypeSize, const bool isReuseMask, uint32_t& maxValue, uint32_t& minValue)
     ```
 
@@ -73,7 +73,7 @@ None
 
 ## Examples
 
-```
+```cpp
 std::vector<int64_t> shape0Vec = {64, 128};
 std::vector<int64_t> shape1Vec = {1};
 std::vector<int64_t> mask1Vec = {64, 128};

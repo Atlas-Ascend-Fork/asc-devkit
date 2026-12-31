@@ -1,6 +1,6 @@
 # asc_int4x22bfloat16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:53:48.826Z pushedAt=2026-11-18T03:12:16.563Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:56:08.433Z pushedAt=2026-12-28T11:33:30.738Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,22 +28,22 @@
 
 ## Description
 
-**The prototype of this interface without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_int4x22bfloat16](../reg_compute/reg_convert/asc_int4x22bfloat16.md) instead.**
+**The prototype of this API without an explicit position parameter is deprecated. Use the overload with an explicit position parameter of [asc_int4x22bfloat16](../reg_compute/reg_convert/asc_int4x22bfloat16.md) instead.**
 
-`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This interface converts the 4-bit signed integers that participate in the computation into the `bfloat16_t` type based on `mask`.
+`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This API converts the 4-bit signed integers that participate in calculation to the `bfloat16_t` type based on `mask`.
 
-Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing, the two 4-bit signed integers in the same `int4x2_t` storage unit jointly correspond to one mask bit in `mask`. When this mask bit is 1, the two 4-bit signed integers participate in the conversion at the same time, and the conversion result is two consecutively stored `bfloat16_t` type elements. When it is 0, the corresponding two `bfloat16_t` type elements are both set to 0.
+Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing, the two 4-bit signed integers in the same `int4x2_t` storage unit jointly correspond to one mask bit in `mask`. When this mask bit is 1, the two 4-bit signed integers participate in the conversion simultaneously, and the conversion result is two consecutively stored `bfloat16_t` elements. When it is 0, the corresponding two `bfloat16_t` elements are both set to 0.
 
 ## Prototype
 
 ```cpp
-// Position where the data read index is 0.
+// Position of data read index 0.
 __simd_callee__ inline void asc_int4x22bfloat16(vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask)
-// Position where the data read index is 1.
+// Position of data read index 1.
 __simd_callee__ inline void asc_int4x22bfloat16_v2(vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask)
-// Position where the data read index is 2.
+// Position of data read index 2.
 __simd_callee__ inline void asc_int4x22bfloat16_v3(vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask)
-// Position where the data read index is 3.
+// Position of data read index 3.
 __simd_callee__ inline void asc_int4x22bfloat16_v4(vector_bfloat16_t& dst, vector_int4x2_t src, vector_bool mask)
 ```
 
@@ -55,9 +55,9 @@ __simd_callee__ inline void asc_int4x22bfloat16_v4(vector_bfloat16_t& dst, vecto
 | :------ | :----- | :----------------- |
 | dst    | Output    | Destination operand (vector data register).            |
 | src    | Input    | Source operand (vector data register).             |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates which elements participate in calculation. When the corresponding position is 1, the element participates in calculation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -73,6 +73,6 @@ None
 vector_int4x2_t src;
 vector_bfloat16_t dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
+asc_loadalign(src, src_addr); // src_addr is the address of the external input Unified Buffer (UB) memory space.
 asc_int4x22bfloat16(dst, src, mask);
 ```

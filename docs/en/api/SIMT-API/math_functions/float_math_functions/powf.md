@@ -52,29 +52,29 @@ inline float powf(float x, float y)
 
 Returns the result of x raised to the power of y.
 
--   If x^y exceeds the maximum range of float, the return value is inf.
--   If x is ±0, y is less than 0, and y is an odd number, the return value is ±inf.
--   If x is ±0, y is less than 0, and y is not an odd number, the return value is inf.
--   If x is ±0, y is greater than 0, and y is an odd number, the return value is ±0.
--   If x is ±0 and y is greater than 0 and is not an odd integer, the return value is 0.
--   If x is -1 and y is ±inf, the return value is 1.
--   If x is 1 and y is any value (including nan), the return value is 1.
--   If y is ±0 and x is any value (including nan), the return value is 1.
--   If x is less than 0 and y is not an integer, the return value is nan.
--   If |x| < 1 and y is -inf, the return value is inf.
--   If |x|\>1 and y is -inf, the return value is 0.
--   If |x| < 1 and y is inf, the return value is 0.
--   If |x|\>1 and y is inf, the return value is inf.
--   If x is -inf and y is less than 0 and is an odd integer, the return value is -0.
--   If x is -inf, y is less than 0, and y is not an odd number, the return value is 0.
--   If x is -inf, y is greater than 0, and y is an odd number, the return value is -inf.
--   If x is -inf, y is greater than 0, and y is not an odd number, the return value is inf.
--   If x is inf and y is less than 0, the return value is 0.
--   If x is inf and y is greater than 0, the return value is inf.
--   In the following boundary scenarios, the return value is nan.
-    -   x is nan and y is not 0.
-    -   y is nan and x is not 1.
-    -   Both x and y are nan.
+- If x^y exceeds the maximum range of float, the return value is inf.
+- If x is ±0, y is less than 0, and y is an odd number, the return value is ±inf.
+- If x is ±0, y is less than 0, and y is not an odd number, the return value is inf.
+- If x is ±0, y is greater than 0, and y is an odd number, the return value is ±0.
+- If x is ±0 and y is greater than 0 and is not an odd integer, the return value is 0.
+- If x is -1 and y is ±inf, the return value is 1.
+- If x is 1 and y is any value (including nan), the return value is 1.
+- If y is ±0 and x is any value (including nan), the return value is 1.
+- If x is less than 0 and y is not an integer, the return value is nan.
+- If |x| < 1 and y is -inf, the return value is inf.
+- If |x|\>1 and y is -inf, the return value is 0.
+- If |x| < 1 and y is inf, the return value is 0.
+- If |x|\>1 and y is inf, the return value is inf.
+- If x is -inf and y is less than 0 and is an odd integer, the return value is -0.
+- If x is -inf, y is less than 0, and y is not an odd number, the return value is 0.
+- If x is -inf, y is greater than 0, and y is an odd number, the return value is -inf.
+- If x is -inf, y is greater than 0, and y is not an odd number, the return value is inf.
+- If x is inf and y is less than 0, the return value is 0.
+- If x is inf and y is greater than 0, the return value is inf.
+- In the following boundary scenarios, the return value is nan.
+  - x is nan and y is not 0.
+  - y is nan and x is not 1.
+  - Both x and y are nan.
 
 ## Constraints
 
@@ -119,7 +119,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.25, 2.25, 3.25, 4.25
 result: 0.176777, 0.523465, 2.065178, 10.787274

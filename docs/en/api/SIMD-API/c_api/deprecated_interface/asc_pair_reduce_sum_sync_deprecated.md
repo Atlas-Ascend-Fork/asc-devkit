@@ -1,6 +1,6 @@
 # asc_pair_reduce_sum_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:36:18.942Z pushedAt=2026-11-18T03:12:16.636Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:11:19.948Z pushedAt=2026-12-28T11:33:30.768Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,11 +32,11 @@ The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
 **The `asc_pair_reduce_sum_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_reduce/asc_pair_reduce_sum.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs a reduction operation on the input data to obtain the total sum. Adjacent two (odd-even) elements are summed, for example, (a1, a2, a3, a4, a5, a6...), the sum of adjacent two data elements is (a1+a2, a3+a4, a5+a6...).
+Performs a reduction operation on the input data to obtain the total sum. Adjacent (odd-even) elements are summed in pairs. For example, for (a1, a2, a3, a4, a5, a6...), the sum of each adjacent pair is (a1+a2, a3+a4, a5+a6...).
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous compute
 
     ```cpp
     __aicore__ inline void asc_pair_reduce_sum_sync(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
@@ -51,7 +51,7 @@ Performs a reduction operation on the input data to obtain the total sum. Adjace
 |------------|------------|-----------|
 | dst     | Output     | Start address of the destination operand (vector). |
 | src     | Input     | Start address of the source operand (vector). |
-| count   | Input     | Number of elements involved in continuous computation. |
+| count   | Input     | Number of elements that participate in continuous computation. |
 
 ## Return Value
 
@@ -69,19 +69,19 @@ PIPE_V
 ## Examples
 
 ```cpp
-// Example: compute the adjacent element sum of 256 half values, completed in 2 iterations, each iteration processes 128 elements and outputs 64 results.
+// Example: Compute the adjacent element sum of 256 half values in two iterations, processing 128 elements per iteration and outputting 64 results.
 constexpr uint32_t src_length = 256;
 constexpr uint32_t dst_length = 128;
 __ubuf__ half src[src_length];
 __ubuf__ half dst[dst_length];
 
-// The synchronous API uses count to specify the total number of elements involved in the computation, without manually setting the mask.
+// The synchronous API uses count to specify the total number of elements to be computed, so there is no need to set the mask manually.
 asc_pair_reduce_sum_sync(dst, src, src_length);
 ```
 
 Result example:
 
-```
+```text
 Input data src: [1 2 3 ... 16 17 ... 32 ... 225... 256]
 Output data dst: [3 7 ... 511]
 ```

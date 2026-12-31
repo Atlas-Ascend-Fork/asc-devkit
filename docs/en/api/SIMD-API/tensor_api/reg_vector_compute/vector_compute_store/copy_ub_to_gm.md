@@ -1,8 +1,8 @@
 # copy (Movement from Unified Buffer to Global Memory)
 
-<!-- md-trans-meta sourceCommit=c9b7d4a1649837fcf9936b094fdf2aa5b580d86a translatedAt=2026-10-27T04:18:58.102Z pushedAt=2026-10-27T13:03:35.479Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:58:49.164Z pushedAt=2026-12-29T08:12:46.238Z nl=2 -->
 
-> [!NOTE]Note
+> [!NOTE] Note
 > This is an experimental API. It may be adjusted or improved in later versions, and backward compatibility is not guaranteed. Developers are advised to keep track of updates in later versions.
 
 ## Applicable Products
@@ -37,7 +37,7 @@ This API copies data from the Unified Buffer (UB) to Global Memory. It automatic
 
 ND2ND, DN2DN, NZ2NZ, and ZN2ZN copies are currently supported. No data type conversion is performed during the movement, and the data format and valid content remain unchanged. The API supports moving an entire tensor and moving a local region specified by coordinates and shape. The API uses the [L2 Cache Hint](../../tensor/tensor.md#set_l2_cache_hint) set on the destination tensor in Global Memory to determine the L2 cache mode for this movement.
 
-## Function Prototype
+## Prototype
 
 ```cpp
 template <typename DstTensor, typename SrcTensor>
@@ -105,10 +105,16 @@ The data types of the source tensor and the destination tensor must be the same.
 - The source UB address must meet the 32-byte alignment requirement, and the destination Global Memory address supports 1-byte alignment.
 - The source and destination Layout Patterns must be the same. ND2ND, DN2DN, NZ2NZ, and ZN2ZN are currently supported.
 - The source and target data types must be the same, and the capacity of the destination Tensor or destination region must not be smaller than the movement region.
-- The number of blocks to move, single block length, and stride derived from the Layout must satisfy the field range and alignment requirements of the underlying `asc_copy_ub2gm_align` instruction. The valid number of blocks to move ranges from [1, 4095], the single block length ranges from [1, 2097151] bytes, and the single block length must be an integer multiple of the element bytes.
+- The number of blocks to move, single-block length, and stride derived from the Layout must satisfy the field range and alignment requirements of the underlying move instruction. The valid number of blocks to move ranges from 1 to 4095, the single-block length ranges from 1 to 2097151 bytes, and the single-block length must be an integer multiple of the element byte count.
 - The valid source stride must be equal to the single block length or a positive integer multiple of 32 bytes. The former indicates that the data blocks in the UB are compactly arranged, while the latter indicates that each data block is arranged on a 32-byte boundary.
 - Unlike the `DataCopyExtParams` API on some products, the Tensor API requires that the source/destination Layout and the regional movement Shape be valid, and cannot rely on a block count or single block length of 0 to represent a no-op.
 - For the b4 type, the block length and stride are adjusted at the b8 movement granularity.
+
+<!-- npu="950" id8 -->
+- For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When PCIe through is enabled, the L2 Cache mode set by [L2 Cache Hint](../../tensor/tensor.md#set_l2_cache_hint) is ignored.
+
+- For Ascend 950PR&950DT products, when writing to host memory accessed through PCIe via the UB->GM path, only normal write is supported and atomic write is not supported. Therefore, this API cannot be used together with data movement in-path atomic operation APIs (such as [`set_atomic_add`](../../atomic/set_atomic_add.md), [`set_atomic_max`](../../atomic/set_atomic_max.md), and [`set_atomic_min`](../../atomic/set_atomic_min.md)).
+<!-- end id8 -->
 
 ## Key Features
 
@@ -137,7 +143,7 @@ auto cache_mode = dst.get_cache_mode();
 asc::te::copy(dst, src);
 ```
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

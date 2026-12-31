@@ -2,33 +2,32 @@
 
 <!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-05T04:20:38.156Z pushedAt=2026-11-18T01:25:31.039Z nl=2 -->
 
--   **[TPipe Introduction](TPipe_intro.md)**  
+- **[TPipe Introduction](TPipe_intro.md)**  
 
--   **[TPipe Constructor](TPipe_constructor.md)**  
+- **[TPipe Constructor](TPipe_constructor.md)**  
 
--   **[Init](Init.md)**  
+- **[Init](Init.md)**  
 
--   **[Destroy](Destroy.md)**  
+- **[Destroy](Destroy.md)**  
 
--   **[DestroyWithoutPipeAll](DestroyWithoutPipeAll.md)**  
+- **[DestroyWithoutPipeAll](DestroyWithoutPipeAll.md)**  
 
--   **[InitBuffer](InitBuffer.md)**  
+- **[InitBuffer](InitBuffer.md)**  
 
--   **[Reset](Reset.md)**  
+- **[Reset](Reset.md)**  
 
--   **[AllocEventID](AllocEventID.md)**  
+- **[AllocEventID](AllocEventID.md)**  
 
--   **[ReleaseEventID](ReleaseEventID.md)**  
+- **[ReleaseEventID](ReleaseEventID.md)**  
 
--   **[FetchEventID](FetchEventID.md)**  
+- **[FetchEventID](FetchEventID.md)**  
 
--   **[GetBaseAddr](GetBaseAddr.md)**  
+- **[GetBaseAddr](GetBaseAddr.md)**  
 
--   **[InitBufPool](InitBufPool.md)**  
+- **[InitBufPool](InitBufPool.md)**  
 
--   **[InitSpmBuffer](InitSpmBuffer.md)**  
+- **[InitSpmBuffer](InitSpmBuffer.md)**  
 
--   **[WriteSpmBuffer](WriteSpmBuffer.md)**  
+- **[WriteSpmBuffer](WriteSpmBuffer.md)**  
 
--   **[ReadSpmBuffer](ReadSpmBuffer.md)**  
-
+- **[ReadSpmBuffer](ReadSpmBuffer.md)**  

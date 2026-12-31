@@ -8,15 +8,15 @@ Obtains the **NumBlocks** parameter used for multi-core tiling.
 
 ## Prototype
 
--   **MultiCoreMatmulTiling** class
+- **MultiCoreMatmulTiling** class
 
-    ```
+    ```cpp
     int32_t GetCoreNum(int32_t& dim, int32_t& mDim, int32_t& nDim)
     ```
 
--   **BatchMatmulTiling** class
+- **BatchMatmulTiling** class
 
-    ```
+    ```cpp
     int32_t GetCoreNum(int32_t& dim, int32_t& mDim, int32_t& nDim, int32_t& batchCoreM, int32_t& batchCoreN)
     ```
 
@@ -42,7 +42,7 @@ Call this API using the created **Tiling** object, and it must be called after t
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 tiling.SetDim(1);

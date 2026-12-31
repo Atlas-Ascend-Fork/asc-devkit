@@ -1,8 +1,8 @@
 # get_icache_preload_status
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T02:25:02.915Z pushedAt=2026-11-19T05:54:06.633Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:46:33.705Z pushedAt=2026-12-29T08:12:46.217Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -47,7 +47,7 @@ None
 
 ## Return Value
 
-Returns the ICache prefetch status value of the `int64_t` type. Only the valid bits take the following values:
+Returns the ICache prefetch status value of the `int64_t` type. The valid values are as follows:
 
 - Returns `0`: ICache prefetch idle, and the last prefetch completed.
 - Returns `1`: ICache prefetch in progress, and not yet completed.
@@ -60,7 +60,7 @@ PIPE_S
 
 This API is used only for status query in debug and performance analysis scenarios, and it does not affect the execution flow of the prefetch itself.
 
-## Example
+## Examples
 
 The following example gets the current program counter, prefetches instructions, and then queries the prefetch status.
 
@@ -78,4 +78,3 @@ __global__ __vector__ void preload_status_kernel(__gm__ int64_t* status)
     status[0] = get_icache_preload_status();
 }
 ```
-

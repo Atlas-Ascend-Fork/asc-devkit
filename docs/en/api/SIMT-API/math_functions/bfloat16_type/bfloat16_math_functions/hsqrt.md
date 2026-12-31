@@ -1,6 +1,6 @@
 # hsqrt
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-23T13:33:51.255Z pushedAt=2026-10-26T06:23:22.787Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:49:51.612Z pushedAt=2026-12-28T11:35:01.066Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,7 +61,9 @@ Square root of the input data. This API is affected by the global saturation mod
 
 ## Constraints
 
-This API supports input data where **x** is greater than or equal to 0. Otherwise, the return value is nan in non-saturation mode and 0 in saturation mode.
+- This API supports input data with x greater than or equal to 0. Otherwise, the return value is nan in non-saturation mode and 0 in saturation mode.
+
+- The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API runs in non-saturation mode. To set the saturation mode, set it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

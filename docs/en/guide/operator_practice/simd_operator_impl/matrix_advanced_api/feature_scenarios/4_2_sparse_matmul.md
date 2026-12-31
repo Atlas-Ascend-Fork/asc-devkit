@@ -1,6 +1,6 @@
 # 4:2 Sparse Cube Multiplication<a name="ZH-CN_TOPIC_0000002532388135"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:29:35.320Z pushedAt=2026-11-19T06:32:19.733Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:49:37.909Z pushedAt=2026-12-28T11:32:46.804Z nl=2 -->
 
 ## Function Overview<a name="zh-cn_topic_0000002298767897_section310824820358"></a>
 
@@ -8,20 +8,20 @@
 
 ## Implementation Process<a name="zh-cn_topic_0000002298767897_section6579933163517"></a>
 
-1.  Preprocess data.
+1. Preprocess data.
 
     In the data preparation phase before computation, you need to densify cube B, which is originally a sparse cube. For details about the densification process, see [Densification Algorithm Description](../../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadWithSparse.md). After densification, the 4:2 densified right cube B and the index cube are obtained. The densified right cube B and the index cube are used as the computation inputs of the Sparse Matmul scenario.
 
     **Figure 1**  Schematic diagram of the 4:2 densification process on the original sparse cube B<a name="zh-cn_topic_0000002298767897_fig107701022221"></a>  
-    ![](../../../../figures/sparse_dense.png "Schematic diagram of the 4-2 densification process on the original sparse cube B")
+    ![](../../../../figures/sparse_dense.png "Schematic diagram of the 4:2 densification process on the original sparse cube B")
 
     During densification, for every four elements of sparse cube B, two 2-bit indices are generated in the index cube, and each index points to the relative position of the corresponding non-zero element. For details about the rules, see [Densification Algorithm Description](../../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadWithSparse.md). The data type of the index cube generated during densification is int2. Before the index cube is loaded into Matmul, it must be assembled into the int8 data type. The index cube is arranged in reverse order in an int8 address. For example, the index cube 1 2 0 1 0 2 1 0 is arranged in the address as 1 0 2 1 0 1 2 0, where 1 0 2 1 (corresponding to the first four bits 1 2 0 1 of the index cube) forms one int8, and 0 1 2 0 (corresponding to the last four bits 0 2 1 0 of the index cube) forms another int8.
 
-2.  Set the sparse Matmul scenario.
+2. Set the sparse Matmul scenario.
 
     On the host side, before [obtaining Tiling](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/GetTiling.md), you need to set the sparse Matmul scenario via the [SetSparse](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetSparse.md) API.
 
-    ```
+    ```cpp
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MatmulApiTiling tiling(ascendcPlatform); 
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_INT8); 
@@ -35,11 +35,11 @@
     int ret = tiling.GetTiling(tilingData);
     ```
 
-3.  Create a Matmul object.
+3. Create a Matmul object.
 
     When creating a Matmul object on the kernel side, use [MatmulType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md) to define the parameter type information of A, C, and Bias, including the memory logic position, data format, and data type. Use the [SparseMatmulType](#zh-cn_topic_0000002298767897_table3658657131020) type to define the parameter type of cube B, including the memory logic position of cube B, the memory logic position of the index cube, data format, data type, and so on.
 
-    ```
+    ```cpp
     #include "lib/matmul_intf.h"
     
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, ATYPE, false>;
@@ -50,22 +50,22 @@
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_MDL> mm;
     ```
 
-4.  <a name="zh-cn_topic_0000002298767897_li52321325141410"></a>Set the index cube.
+4. <a name="zh-cn_topic_0000002298767897_li52321325141410"></a>Set the index cube.
 
     Pass the index cube generated during densification via the [SetSparseIndex](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetSparseIndex.md) API.
 
-    ```
+    ```cpp
     mm.SetTensorA(gm_a);    // Set left cube A.
     mm.SetTensorB(gm_b);    // Set right cube B.
     mm.SetSparseIndex(gm_index); // Pass in the index cube generated during densification.
     mm.SetBias(gm_bias);    // Set the bias.
     ```
 
-5.  Complete the cube multiplication.
+5. Complete the cube multiplication.
 
     On the kernel side, complete the cube multiplication based on the index cube loaded in [Step 4](#zh-cn_topic_0000002298767897_li52321325141410). The Matmul API internally densifies cube A, that is, it selects 2 elements at the corresponding positions from every 4 elements of cube A based on the index cube to participate in the computation.
 
-    ```
+    ```cpp
     // Call Iterate and GetTensorC or IterateAll to complete the cube multiplication.
     while (mm.Iterate()) {   
         mm.GetTensorC(gm_c); 
@@ -134,10 +134,10 @@ Matmul computation scenario where the left cube A is a sparse cube and the right
 
 ## Constraints<a name="zh-cn_topic_0000002298767897_section11339101810594"></a>
 
--   This scenario supports only the cube-only mode (cube computation only) under the [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
--   The index cube passed via the **SetSparseIndex** API supports only the int8 data type and the [NZ data layout](../../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md#li19960204116136).
--   In the original sparse cube B, at most two of every four elements should be non-zero (that is, at least two zero elements). If three or more non-zero elements exist, only the first two non-zero elements are used.
--   None of M, K, and N can be 0.
+- This scenario supports only the cube-only mode (cube computation only) under the [MDL template](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulConfig.md).
+- The index cube passed via the **SetSparseIndex** API supports only the int8 data type and the [NZ data layout](../../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md#li19960204116136).
+- In the original sparse cube B, at most two of every four elements should be non-zero (that is, at least two zero elements). If three or more non-zero elements exist, only the first two non-zero elements are used.
+- None of M, K, and N can be 0.
 
 ## Example<a name="zh-cn_topic_0000002298767897_section15486294368"></a>
 

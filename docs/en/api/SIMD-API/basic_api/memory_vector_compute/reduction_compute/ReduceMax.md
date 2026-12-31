@@ -1,6 +1,6 @@
 # ReduceMax
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:34:16.429Z pushedAt=2026-11-18T01:25:30.728Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:02:17.337Z pushedAt=2026-12-29T08:12:46.010Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMax_res.md#id1 -->
 
 ## Description
@@ -45,7 +39,7 @@ The `ReduceMax` computation process is as follows: first, the maximum value and 
 
 ![ReduceMax computation diagram](../../../../figures/ReduceMax_scale.png "ReduceMax computation diagram")
 
-## Function Prototype
+## Prototype
 
 - Computation of the first n data elements of the tensor:
 
@@ -55,23 +49,23 @@ The `ReduceMax` computation process is as follows: first, the maximum value and 
     ```
 
 - Tensor high-dimensional split computation:
-    - `mask` bit-by-bit mode:
+  - `mask` bit-by-bit mode:
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void ReduceMax(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void ReduceMax(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const uint64_t mask[], const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
+      ```
 
-    - `mask` continuous mode:
+  - `mask` continuous mode:
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void ReduceMax(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const int32_t mask, const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void ReduceMax(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<T>& sharedTmpBuffer, const int32_t mask, const int32_t repeatTime, const int32_t srcRepStride, bool calIndex = 0)
+      ```
 
 ## Parameters
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | --- | --- |
@@ -92,7 +86,7 @@ The `ReduceMax` computation process is as follows: first, the maximum value and 
 
 **Note: For the high-dimensional splitting related parameters `mask`, `repeatTime`, and `srcRepStride` above, see [High-Dimensional Splitting](../SIMD_compute/high_dim_split.md).**
 
-## Data Types
+## Data Type
 
 The supported data types are as follows:
 
@@ -114,12 +108,7 @@ The supported data types are as follows:
 <!-- npu="910" id15 -->
 - Atlas Training products support half.
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- Kirin X90 processor products support half and float.
-<!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin 9030 processor products support half and float.
-<!-- end id17 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMax_res.md#id2 -->
 
 ## Return Value
@@ -128,7 +117,7 @@ None
 
 ## Constraints
 
-- For the address alignment constraints of the source operand and `sharedTmpBuffer`, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912). The start address must be 32-byte aligned. For the start address alignment constraint of the destination operand, see [ReduceRepeat-Table 3](./ReduceRepeat.md#tab3).
+- For the address alignment constraints of the source operand and `sharedTmpBuffer`, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements). The start address requires 32-byte alignment. For the start address alignment constraint of the destination operand, see [ReduceRepeat-Table 3](./ReduceRepeat.md#tab3).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - When `sharedTmpBuffer` is required, address overlap between `dst` and `sharedTmpBuffer` is supported (typically `dst` requires less space than `sharedTmpBuffer`). In this case, `sharedTmpBuffer` must meet the required space. For details, see [Key Features](#key-features).
 
@@ -159,7 +148,7 @@ None
 - For Ascend 950PR&950DT products, because the internal algorithm implementation differs, `sharedTmpBuffer` is not required. You can directly pass `src` or a `sharedTmpBuffer` of any size.
 <!-- end id23 -->
 
-<!-- npu="A3,910b,910,310p,310b,x90,9030" id24 -->
+<!-- npu="A3,910b,910,310p,310b" id24 -->
 - For the following models, `sharedTmpBuffer` is required.
   <!-- npu="A3" id25 -->
   - Atlas A3 products
@@ -176,16 +165,8 @@ None
   <!-- npu="910" id29 -->
   - Atlas training products
   <!-- end id29 -->
-  <!-- npu="x90" id30 -->
-  - Kirin X90 processor products
-  <!-- end id30 -->
-  <!-- npu="9030" id31 -->
-  - Kirin 9030 processor products
-  <!-- end id31 -->
 <!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMax_res.md#id3 -->
-
-
 
 ## Key Features
 
@@ -195,33 +176,33 @@ None
 
     The `sharedTmpBuffer` space must be applied for and passed in by you. Depending on whether the index needs to be obtained, the `sharedTmpBuffer` space is calculated differently: when the index needs to be returned, the space required for each round of computation must be accumulated, and the space for each round must meet the 32-byte alignment requirement of the UB space; when the index does not need to be returned, only the space required for the first round of computation needs to be provided and meet the 32-byte alignment requirement, and subsequent rounds can directly reuse this space. In this case, the index derivation process is not needed, so the intermediate data of previous rounds can be directly overwritten. The algorithm for calculating the required space is as follows:
 
-    - When the maximum index does not need to be returned:
+  - When the maximum index does not need to be returned:
 
-        ```cpp
-        int firstMaxRepeat = repeatTime; // For the tensor high-dimensional split computation API, firstMaxRepeat is repeatTime; for the tensor first n data computation API, firstMaxRepeat is count/elementsPerRepeat.
-        int iter1OutputCount = firstMaxRepeat * 2; // Number of elements produced by the first round of operations. Regardless of whether you need the index returned, the underlying instruction always returns the index, so space must be reserved for the index here. The number of elements produced is repeat count * 2.
-        int iter1AlignEnd = DivCeil(iter1OutputCount, elementsPerBlock) * elementsPerBlock; // The number of elements produced by the first round is aligned upward by datablock (32 bytes).
-        int finalWorkLocalNeedSize = iter1AlignEnd; // After the first round of computation completes, multiple subsequent iterations may still be required, but the same space can be reused. Therefore, the space required for the first round of computation is the final space size required by sharedTmpBuffer.
-        ```
+      ```cpp
+      int firstMaxRepeat = repeatTime; // For the tensor high-dimensional split computation API, firstMaxRepeat is repeatTime; for the tensor first n data computation API, firstMaxRepeat is count/elementsPerRepeat.
+      int iter1OutputCount = firstMaxRepeat * 2; // Number of elements produced by the first round of operations. Regardless of whether you need the index returned, the underlying instruction always returns the index, so space must be reserved for the index here. The number of elements produced is repeat count * 2.
+      int iter1AlignEnd = DivCeil(iter1OutputCount, elementsPerBlock) * elementsPerBlock; // The number of elements produced by the first round is aligned upward by datablock (32 bytes).
+      int finalWorkLocalNeedSize = iter1AlignEnd; // After the first round of computation completes, multiple subsequent iterations may still be required, but the same space can be reused. Therefore, the space required for the first round of computation is the final space size required by sharedTmpBuffer.
+      ```
 
-    - When the maximum index needs to be returned:
+  - When the maximum index needs to be returned:
 
-        ```cpp
-        int firstMaxRepeat = repeatTime; 
-        // For the tensor high-dimensional split computation API, firstMaxRepeat is repeatTime; for the tensor first n data computation API, firstMaxRepeat is count/elementsPerRepeat.
-        int iter1OutputCount = firstMaxRepeat * 2;                                            // Number of elements produced by the first round of operations.
-        int iter2AlignStart = RoundUp(iter1OutputCount, elementsPerBlock) * elementsPerBlock; // Start offset of the second round of operations, that is, the result of aligning the number of elements produced by the first round upward to datablock (32 bytes).
-        // After the first round of computation completes, multiple subsequent iterations may still be required. In this case, the same space cannot be reused because the intermediate result index of the first round is still needed, so space for subsequent rounds must be prepared.
-        int iter2OutputCount = RoundUp(iter1OutputCount, elementsPerRepeat) * 2;              // Number of elements produced by the second round of operations.
-        int iter2AlignEnd = RoundUp(iter2OutputCount, elementsPerBlock) * elementsPerBlock;   // Result of aligning the number of elements produced by the second round upward to datablock (32 bytes).
-        int finalWorkLocalNeedSize = iter2AlignStart + iter2AlignEnd;                         // Final space size required by sharedTmpBuffer when the maximum value and index can be obtained after the second round.
-        if (iter2OutputCount > 2) {                                                           // When the number of elements produced by the second round of operations is greater than 2, a third round of operations is required.
-            int iter3AlignStart = iter2AlignEnd;                                              // Start offset of the third round of operations relative to the second round output space.
-            int iter3OutputCount = RoundUp(iter2OutputCount, elementsPerRepeat) * 2;          // Number of elements produced by the third round of operations.
-            int iter3AlignEnd = RoundUp(iter3OutputCount, elementsPerBlock) * elementsPerBlock; // Number of elements generated in the third round, rounded up to the datablock (32 bytes) alignment.
-            finalWorkLocalNeedSize = iter2AlignStart + iter3AlignStart + iter3AlignEnd;       // Final space required for sharedTmpBuffer.
-        }
-        ```
+      ```cpp
+      int firstMaxRepeat = repeatTime; 
+      // For the tensor high-dimensional split computation API, firstMaxRepeat is repeatTime; for the tensor first n data computation API, firstMaxRepeat is count/elementsPerRepeat.
+      int iter1OutputCount = firstMaxRepeat * 2;                                            // Number of elements produced by the first round of operations.
+      int iter2AlignStart = RoundUp(iter1OutputCount, elementsPerBlock) * elementsPerBlock; // Start offset of the second round of operations, that is, the result of aligning the number of elements produced by the first round upward to datablock (32 bytes).
+      // After the first round of computation completes, multiple subsequent iterations may still be required. In this case, the same space cannot be reused because the intermediate result index of the first round is still needed, so space for subsequent rounds must be prepared.
+      int iter2OutputCount = RoundUp(iter1OutputCount, elementsPerRepeat) * 2;              // Number of elements produced by the second round of operations.
+      int iter2AlignEnd = RoundUp(iter2OutputCount, elementsPerBlock) * elementsPerBlock;   // Result of aligning the number of elements produced by the second round upward to datablock (32 bytes).
+      int finalWorkLocalNeedSize = iter2AlignStart + iter2AlignEnd;                         // Final space size required by sharedTmpBuffer when the maximum value and index can be obtained after the second round.
+      if (iter2OutputCount > 2) {                                                           // When the number of elements produced by the second round of operations is greater than 2, a third round of operations is required.
+          int iter3AlignStart = iter2AlignEnd;                                              // Start offset of the third round of operations relative to the second round output space.
+          int iter3OutputCount = RoundUp(iter2OutputCount, elementsPerRepeat) * 2;          // Number of elements produced by the third round of operations.
+          int iter3AlignEnd = RoundUp(iter3OutputCount, elementsPerBlock) * elementsPerBlock; // Number of elements generated in the third round, rounded up to the datablock (32 bytes) alignment.
+          finalWorkLocalNeedSize = iter2AlignStart + iter3AlignStart + iter3AlignEnd;       // Final space required for sharedTmpBuffer.
+      }
+      ```
 
     The final space size calculated above is in units of element count. To convert it to bytes, use `finalWorkLocalNeedSize * typeSize` (bytes).
 

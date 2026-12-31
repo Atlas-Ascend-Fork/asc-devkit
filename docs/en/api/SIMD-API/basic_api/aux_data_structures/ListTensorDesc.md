@@ -1,6 +1,6 @@
 # ListTensorDesc<a name="ZH-CN_TOPIC_0000001714160421"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T02:41:33.645Z pushedAt=2026-11-18T01:25:06.654Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:35:25.860Z pushedAt=2026-12-29T08:12:45.903Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/ListTensorDesc_res.md#id1 -->
 
-
 ## Description<a name="section195171847105215"></a>
 
 **ListTensorDesc** is used to parse data that conforms to the following memory layout format, and to obtain the address and shape information of the corresponding stored data by index on the kernel side.
 
 ![](../../../figures/ListTensorDesc.png)
 
-## Header File to Include<a name="section12341115212912"></a>
+## Header Files to Include<a name="section12341115212912"></a>
 
 ```cpp
 #include "kernel_operator_list_tensor_intf.h"
@@ -55,7 +54,7 @@ class ListTensorDesc {
 
 ## Function Description<a name="section396516531098"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 |---|---|
@@ -72,7 +71,7 @@ class ListTensorDesc {
 | GetDataPtr | index: index value | Obtains the address of the corresponding stored data by index. |
 | GetSize | - | Obtains the number of data pointers contained in ListTensor. |
 
-## Example<a name="section1742652412511"></a>
+## Examples<a name="section1742652412511"></a>
 
 The memory layout of srcGm to be parsed in this example is shown in the following figure:
 

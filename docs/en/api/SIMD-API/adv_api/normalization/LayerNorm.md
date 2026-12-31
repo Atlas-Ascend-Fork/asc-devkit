@@ -1,6 +1,6 @@
 # LayerNorm
 
-<!-- md-trans-meta sourceCommit=ccc5627866516c69484f2a2e3a695b33387f0ef7 translatedAt=2026-11-10T06:32:58.652Z pushedAt=2026-11-18T11:07:26.814Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T03:34:54.098Z pushedAt=2026-12-28T11:34:27.185Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,22 +23,13 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="kirin1" id14 -->
-- KirinDev0001 processor products: Supported
-<!-- end id14 -->
-<!-- npu="kirin2" id15 -->
-- KirinDev0002 processor products: Supported
-<!-- end id15 -->
-<!-- npu="kirin3" id16 -->
-- KirinDev0003 processor products: Supported
-<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/LayerNorm_res.md#id1 -->
 
 ## Description
 
 Based on the different outputs, this section describes the following two LayerNorm APIs.
 
--   For input data with shape \[B, S, H\], output the normalization result, mean, and variance
+- For input data with shape \[B, S, H\], output the normalization result, mean, and variance
 
     During deep neural network training, updates to the training parameters of preceding layers cause changes in the input data distribution of subsequent layers, leading to unbalanced weight updates and slower learning efficiency. By adopting a normalization strategy to converge the input data of network layers to the range of \[0, 1\], the input and output data distribution of network layers can be standardized, accelerating the convergence of training parameters and making the improvement in learning efficiency more stable. **LayerNorm is one of many normalization methods.**
 
@@ -50,7 +41,7 @@ Based on the different outputs, this section describes the following two LayerNo
 
     ![](../../../figures/formulaimage_0000001729515829.png)
 
--   For input data with shape \[A, R\], output the normalization result, mean, and the reciprocal of the standard deviation or the variance
+- For input data with shape \[A, R\], output the normalization result, mean, and the reciprocal of the standard deviation or the variance
 
     This API implements LayerNorm normalization on input data with shape \[A, R\]. The computation formula is as follows, where γ is the scaling coefficient, β is the translation coefficient, and ε is the weight coefficient for preventing division by zero:
 
@@ -62,7 +53,7 @@ Based on the different outputs, this section describes the following two LayerNo
 
 ## Implementation Principles
 
--   For input data with shape \[B, S, H\], output the normalization result, mean, and variance
+- For input data with shape \[B, S, H\], output the normalization result, mean, and variance
 
     Taking the float type, ND format, with inputs inputX\[B, S, H\], gamma\[H\], and beta\[H\] as an example, the internal algorithm block diagram of the LayerNorm high-order API is described as follows.
 
@@ -71,12 +62,12 @@ Based on the different outputs, this section describes the following two LayerNo
 
     The computation process is divided into the following steps, all performed on the Vector (in the following, m refers to the length of the last axis H):
 
-    1.  Compute the mean: Muls computes the value of x\*1/m, then ReduceSum computes the accumulated value to obtain the mean outputMean.
-    2.  Compute the variance: Sub computes the difference between the input x and the mean, then Mul performs the square computation, and finally Muls multiplies by 1/m and computes the accumulated value to obtain the variance outputVariance.
-    3.  Process gamma and beta: Obtain gamma and beta of the BSH dimension through broadcast.
-    4.  Compute the output: The variance is broadcast (or duplicated) to obtain a tensor of the BSH dimension, which then passes through Adds\(outputVariance, eps\), Ln, Muls, Exp (or Sqrt) in sequence, and is finally multiplied by (x - mean). The result is multiplied by gamma and added to beta to obtain the output result.
+  1. Compute the mean: Muls computes the value of x\*1/m, then ReduceSum computes the accumulated value to obtain the mean outputMean.
+  2. Compute the variance: Sub computes the difference between the input x and the mean, then Mul performs the square computation, and finally Muls multiplies by 1/m and computes the accumulated value to obtain the variance outputVariance.
+  3. Process gamma and beta: Obtain gamma and beta of the BSH dimension through broadcast.
+  4. Compute the output: The variance is broadcast (or duplicated) to obtain a tensor of the BSH dimension, which then passes through Adds\(outputVariance, eps\), Ln, Muls, Exp (or Sqrt) in sequence, and is finally multiplied by (x - mean). The result is multiplied by gamma and added to beta to obtain the output result.
 
--   For input data with shape \[A, R\], output the normalization result, mean, and the reciprocal of the standard deviation or the variance
+- For input data with shape \[A, R\], output the normalization result, mean, and the reciprocal of the standard deviation or the variance
 
     Taking the float type, ND format, with inputs inputX\[A, R\], gamma\[R\], and beta\[R\] as an example, the internal algorithm framework of the LayerNorm high-order API is described as shown in the following figure.
 
@@ -84,11 +75,11 @@ Based on the different outputs, this section describes the following two LayerNo
 
     ![](../../../figures/layernorm.png)
 
-    The computation process is divided into the following steps, all performed on the Vector, with the A axis as the outermost loop for the overall computation:
+    The calculation process is divided into the following steps, all performed on Vector, with the A axis as the outermost loop for the overall calculation:
 
-    1.  Compute the mean: First, multiply each element of x by 1/\(2^k+m\) to prevent overflow in subsequent accumulation. Then, sum the data using a binary accumulation method: split the data into one full block and one tail block, where the full block contains 2^k elements and the tail block contains m elements, and overlay the tail block data onto the full block data. For ease of description, define Vnum as the number of elements participating in a single computation. In the full block, perform Vadd on the odd- and even-positioned data in units of Vnum length to obtain a result of Vnum length, then perform WholeReduceSum on this result to obtain the output mean;
-    2.  Compute rstd: Use Sub to compute the difference between the input x and the mean, then use Mul to compute the square of this difference. To prevent overflow, compute the variance of the squared result using the same binary accumulation method. Add the variance to the zero-division prevention coefficient ε, and compute the result through Rsqrt to obtain the output rstd;
-    3.  Compute the output: Use Sub to compute the difference between the input x and the mean, multiply it by rstd, then multiply the result by gamma and add beta to obtain the output result.
+  1. Compute the mean: First, multiply each element of x by 1/\(2^k+m\) to prevent overflow in subsequent accumulation. Then, sum the data using a binary accumulation method: split the data into one full block and one tail block, where the full block contains 2^k elements and the tail block contains m elements, and overlay the tail block data onto the full block data. For ease of description, define Vnum as the number of elements participating in a single computation. In the full block, perform Vadd on the odd- and even-positioned data in units of Vnum length to obtain a result of Vnum length, then perform WholeReduceSum on this result to obtain the output mean;
+  2. Compute rstd: Use Sub to compute the difference between the input x and the mean, then use Mul to compute the square of this difference. To prevent overflow, compute the variance of the squared result using the same binary accumulation method. Add the variance to the zero-division prevention coefficient ε, and compute the result through Rsqrt to obtain the output rstd;
+  3. Compute the output: Use Sub to compute the difference between the input x and the mean, multiply it by rstd, then multiply the result by gamma and add beta to obtain the output result.
 
 ## Prototype
 
@@ -96,47 +87,47 @@ Because the internal implementation of this API involves complex computation, ad
 
 Temporary space supports two modes: **allocation by the API framework** and **passing by you through the sharedTmpBuffer input parameter**. Therefore, the LayerNorm API has two function prototypes:
 
--   For input data with shape \[B, S, H\], output the normalization result, mean, and variance
-    -   Pass temporary space through the sharedTmpBuffer input parameter.
+- For input data with shape \[B, S, H\], output the normalization result, mean, and variance
+  - Pass temporary space through the sharedTmpBuffer input parameter.
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamma, const LocalTensor<T>& beta, const LocalTensor<uint8_t>& sharedTmpBuffer, const T epsilon, LayerNormTiling& tiling)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamma, const LocalTensor<T>& beta, const LocalTensor<uint8_t>& sharedTmpBuffer, const T epsilon, LayerNormTiling& tiling)
+      ```
 
-        In this mode, you need to allocate and manage the temporary memory space themselves, and reuse this part of the memory after the API call completes. The memory is not repeatedly allocated and released, providing high flexibility and high memory utilization.
+      In this mode, you need to allocate and manage the temporary memory space themselves, and reuse this part of the memory after the API call completes. The memory is not repeatedly allocated and released, providing high flexibility and high memory utilization.
 
-    -   The API framework allocates temporary space.
+  - The API framework allocates temporary space.
 
-        ```
-        template <typename T, bool isReuseSource = false>
-        __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamma, const LocalTensor<T>& beta, const T epsilon, LayerNormTiling& tiling)
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false>
+      __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<T>& outputMean, const LocalTensor<T>& outputVariance, const LocalTensor<T>& inputX, const LocalTensor<T>& gamma, const LocalTensor<T>& beta, const T epsilon, LayerNormTiling& tiling)
+      ```
 
-        In this mode, you do not need to allocate memory, but need to reserve the size of the temporary space.
+      In this mode, you do not need to allocate memory, but need to reserve the size of the temporary space.
 
--   For input data with shape \[A, R\], output the normalization result, mean, and the reciprocal of the standard deviation or the variance
-    -   Pass temporary space through the sharedTmpBuffer input parameter.
+- For input data with shape \[A, R\], output the normalization result, mean, and the reciprocal of the standard deviation or the variance
+  - Pass temporary space through the sharedTmpBuffer input parameter.
 
-        ```
-        template <typename U, typename T, bool isReuseSource = false, const LayerNormConfig& config = LNCFG_NORM>
-        __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<float>& outputMean, const LocalTensor<float>& outputRstd, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const float epsilon, const LocalTensor<uint8_t>& sharedTmpBuffer, const LayerNormPara& para, const LayerNormSeparateTiling& tiling)
-        ```
+      ```cpp
+      template <typename U, typename T, bool isReuseSource = false, const LayerNormConfig& config = LNCFG_NORM>
+      __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<float>& outputMean, const LocalTensor<float>& outputRstd, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const float epsilon, const LocalTensor<uint8_t>& sharedTmpBuffer, const LayerNormPara& para, const LayerNormSeparateTiling& tiling)
+      ```
 
-        In this mode, you need to allocate and manage the temporary memory space themselves, and reuse this part of the memory after the API call completes. The memory is not repeatedly allocated and released, providing high flexibility and high memory utilization.
+      In this mode, you need to allocate and manage the temporary memory space themselves, and reuse this part of the memory after the API call completes. The memory is not repeatedly allocated and released, providing high flexibility and high memory utilization.
 
-    -   The API framework allocates temporary space.
+  - The API framework allocates temporary space.
 
-        ```
-        template <typename U, typename T, bool isReuseSource = false, const LayerNormConfig& config = LNCFG_NORM>
-        __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<float>& outputMean, const LocalTensor<float>& outputRstd, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const float epsilon, const LayerNormPara& para, const LayerNormSeparateTiling& tiling)
-        ```
+      ```cpp
+      template <typename U, typename T, bool isReuseSource = false, const LayerNormConfig& config = LNCFG_NORM>
+      __aicore__ inline void LayerNorm(const LocalTensor<T>& output, const LocalTensor<float>& outputMean, const LocalTensor<float>& outputRstd, const LocalTensor<T>& inputX, const LocalTensor<U>& gamma, const LocalTensor<U>& beta, const float epsilon, const LayerNormPara& para, const LayerNormSeparateTiling& tiling)
+      ```
 
-        In this mode, you do not need to allocate memory, but need to reserve the size of the temporary space.
+      In this mode, you do not need to allocate memory, but need to reserve the size of the temporary space.
 
 ## Parameters
 
--   For input data with shape [B, S, H], the API outputs the normalization result, mean, and variance.
+- For input data with shape [B, S, H], the API outputs the normalization result, mean, and variance.
 
     **Table 1**  Template parameter description
 
@@ -159,7 +150,7 @@ Temporary space supports two modes: **allocation by the API framework** and **pa
     | epsilon | Input | Weight coefficient for preventing division by zero. |
     | tiling | Input | Tiling information required for LayerNorm computation. For how to obtain the Tiling information, see [LayerNorm Tiling](LayerNorm-Tiling.md). |
 
--   For input data with shape [A, R], this API outputs the normalization result, mean, and the reciprocal of the standard deviation or the variance.
+- For input data with shape [A, R], this API outputs the normalization result, mean, and the reciprocal of the standard deviation or the variance.
 
     **Table 3**  Template parameter description
 
@@ -170,7 +161,7 @@ Temporary space supports two modes: **allocation by the API framework** and **pa
     | isReuseSource | This parameter is reserved. Pass the default value false. |
     | config | Configures the input and output information of the LayerNorm API. The type is LayerNormConfig, defined in the following code.<br>    isNoBeta: Whether beta is used in the computation. false: default value, beta is used in the LayerNorm computation. true: beta is not used in the LayerNorm computation. In this case, the computation related to beta in the formula is omitted.<br>    isNoGamma: Whether the optional input gamma is used. false: default value, the optional input gamma is used in the LayerNorm computation. true: gamma is not used in the LayerNorm computation. In this case, the computation related to gamma in the formula is omitted.<br>    isOnlyOutput: Whether to output only y without outputting the mean and the reciprocal of the standard deviation rstd. Currently, this parameter supports only the value false, which means that y, mean, and rstd are all output.<!-- npu="950" id7 --><br>isOutputRstd: Selects whether to output the reciprocal of the standard deviation rstd or the variance. This parameter is supported only on Ascend 950PR&950DT products. true: default value, outputs the reciprocal of the standard deviation. false: outputs the variance.<!-- end id7 --> |
 
-    ```
+    ```cpp
     struct LayerNormConfig {
         bool isNoBeta = false;
         bool isNoGamma = false;
@@ -194,7 +185,7 @@ Temporary space supports two modes: **allocation by the API framework** and **pa
     | para | Input | Parameter information required for the LayerNorm computation. The type is LayerNormPara, defined in the following code.<br>    aLength: Specifies the A-axis length of the input inputX.<br>rLength: Specifies the data length that actually needs to be processed on the R axis of the input inputX.<br>rLengthWithPadding: Specifies the aligned length of the R axis of the input inputX. This value is 32B-aligned. |
     | tiling | Input | Tiling information required for the LayerNorm computation. For how to obtain the Tiling information, see [LayerNorm Tiling](LayerNorm-Tiling.md). |
 
-    ```
+    ```cpp
     struct LayerNormPara {
         uint32_t aLength;
         uint32_t rLength;
@@ -208,48 +199,47 @@ None
 
 ## Constraints
 
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   For input data with shape \[B, S, H\], the API that outputs the normalization result, mean, and variance:
-    -   The spaces of output and inputX can be reused. The spaces of other outputs and inputs cannot be reused.
-    -   When the last axis H of the input data does not meet the alignment requirement, you need to pad the data. The padded data should be set to 0 to prevent abnormal values from affecting the network computation.
-    -   Splitting the last axis H is not supported.
-    -   The H-axis lengths of inputX, output, gamma, and beta are the same.
-    -   The B-axis lengths and S-axis lengths of inputX, output, outputMean, and outputVariance are the same.
+- For the operand address alignment requirement, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- For input data with shape \[B, S, H\], the API that outputs the normalization result, mean, and variance:
+  - The spaces of output and inputX can be reused. The spaces of other outputs and inputs cannot be reused.
+  - When the last axis H of the input data does not meet the alignment requirement, you need to pad the data. The padded data should be set to 0 to prevent abnormal values from affecting the network computation.
+  - Splitting the last axis H is not supported.
+  - The H-axis lengths of inputX, output, gamma, and beta are the same.
+  - The B-axis lengths and S-axis lengths of inputX, output, outputMean, and outputVariance are the same.
 
--   For input data with the shape \[A, R\], the API outputs the normalization result, the mean, and the reciprocal of the standard deviation or the variance:
-    -   The data type precision of the gamma and beta parameters must not be lower than that of the source operand. For example, if the data type of inputX is bfloat16\_t, the data type of gamma and beta can be bfloat16\_t or float, whose precision is not lower than that of inputX.
-    -   The Tensor spaces of src and dst cannot be reused.
-    -   Splitting along the R axis is not supported.
-    -   Supported data types<a id="li171091334377"></a>
+- For input data with the shape \[A, R\], the API outputs the normalization result, the mean, and the reciprocal of the standard deviation or the variance:
+  - The data type precision of the gamma and beta parameters must not be lower than that of the source operand. For example, if the data type of inputX is bfloat16\_t, the data type of gamma and beta can be bfloat16\_t or float, whose precision is not lower than that of inputX.
+  - The Tensor spaces of src and dst cannot be reused.
+  - Splitting along the R axis is not supported.
+  - Supported data types<a id="li171091334377"></a>
 
-        <!-- npu="950" id9 -->
-        Ascend 950PR&950DT products: supported data types are half, bfloat16\_t, and float.
-        <!-- end id9 -->
+      <!-- npu="950" id9 -->
+      Ascend 950PR&950DT products: supported data types are half, bfloat16\_t, and float.
+      <!-- end id9 -->
 
-        <!-- npu="A3" id10 -->
-        For Atlas A3 products, the supported data types are: half, float.
-        <!-- end id10 -->
+      <!-- npu="A3" id10 -->
+      For Atlas A3 products, the supported data types are: half, float.
+      <!-- end id10 -->
 
-        <!-- npu="910b" id11 -->
-        For Atlas A2 products, the supported data types are: half, float.
-        <!-- end id11 -->
+      <!-- npu="910b" id11 -->
+      For Atlas A2 products, the supported data types are: half, float.
+      <!-- end id11 -->
 
-        <!-- npu="310p" id12 -->
-        For the AI Core of Atlas inference products, the supported data types are: half, float.
-        <!-- end id12 -->
-
+      <!-- npu="310p" id12 -->
+      For the AI Core of Atlas inference products, the supported data types are: half, float.
+      <!-- end id12 -->
 
 <!-- npu="950" id13 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id13 -->
 
 ## Examples
 
--   API call example for input data with the shape \[B, S, H\], which outputs the normalization result, the mean, and the variance
+- API call example for input data with the shape \[B, S, H\], which outputs the normalization result, the mean, and the variance
 
-    ```
+    ```cpp
     AscendC::LayerNorm<float, false>(
         output,         // [Output] Normalization result y, shape [B, S, H]
         mean,           // [Output] Mean of the H dimension at each (B, S) position, with shape [B, S].
@@ -264,7 +254,7 @@ None
 
     The example result is as follows:
 
-    ```
+    ```text
     Input data (inputX, shape: [1, 8, 8]):
     [  0.  1.  2.  3.  4.  5.  6.  7.
        8.  9. 10. 11. 12. 13. 14. 15.
@@ -293,9 +283,9 @@ None
     [ 5.25 5.25 5.25 5.25 5.25 5.25 5.25 5.25 ]
     ```
 
--   Example of calling the API when the input data shape is \[A, R\], and the output includes the normalization result, mean, and the reciprocal of the standard deviation or variance
+- Example of calling the API when the input data shape is \[A, R\], and the output includes the normalization result, mean, and the reciprocal of the standard deviation or variance
 
-    ```
+    ```cpp
     // config: compile-time constant that defines the behavior configuration of LayerNorm.
     constexpr auto config = AscendC::LayerNormConfig{false, false, false, true};
     // para: runtime parameter that describes the dimension information of the input tensor.

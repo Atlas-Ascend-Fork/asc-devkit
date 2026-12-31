@@ -1,6 +1,6 @@
 # Asynchronous Execution
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:59:55.339Z pushedAt=2026-11-19T06:32:19.937Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:53:51.082Z pushedAt=2026-12-29T02:20:27.214Z nl=2 -->
 
 After a developer finishes writing a kernel function, they need to submit it to a specified stream (compute stream) for execution using specific dispatch/start syntax. For example:
 
@@ -28,7 +28,7 @@ The main process of loading and running a kernel function consists of the follow
 
 In this process, we mentioned stream creation and destruction, memory allocation and copy, asynchronous calls, and synchronization waiting. In the rest of this section, we will explain these CANN Runtime elements and their corresponding APIs.
 
-##  Stream Management
+## Stream Management
 
 A stream (compute stream) is essentially an ordered task queue. It provides developers with an abstraction mechanism that represents "sequential execution". A program can submit various operations to the queue, such as memory copy and kernel function dispatch, and all tasks are executed in the order in which they are enqueued. Within a single compute stream, the task at the head of the queue is executed first and is automatically dequeued upon completion. Subsequent tasks in the queue move forward in turn and wait to be scheduled for execution. Tasks in the same compute stream are executed serially and strictly follow the order in which they are enqueued.
 
@@ -44,13 +44,14 @@ CANN Runtime provides a built-in default compute stream. All compute operations 
 - **Specifying a stream for asynchronous copy**: `aclrtMemcpyAsync(..., stream)`.
 - **Specifying a stream for synchronization**: `aclrtSynchronizeStream(stream)`.
 
-##  Memory Management
+## Memory Management
 
 In a heterogeneous compute architecture, the system consists of a host and a device. The host and the device each have independent memory. Host memory refers to the host memory (that is, CPU memory) of the server where the AI processor resides, while device memory refers to the device memory built into the AI processor.
 
 Two things must be done well in memory management:
+
 1. **Memory accessibility**: Runtime provides a set of memory management APIs, allowing developers to write memory management code in applications efficiently and conveniently. Since host memory and device memory are independent of each other, Runtime provides dedicated APIs to allocate and free host memory and device memory separately. For example, the APIs for allocating and freeing host memory are **aclrtMallocHost** and **aclrtFreeHost**, while the APIs for allocating and freeing device memory are **aclrtMalloc** and **aclrtFree**.
-2.  **Efficient memory access**: When an operator runs on the device, accessing device memory data on the device delivers higher performance. To this end, Runtime provides APIs for copying memory between the host and the device, supporting both synchronous and asynchronous modes, such as **aclrtMemcpy** and **aclrtMemcpyAsync**, so that developers can better plan data storage and access.
+2. **Efficient memory access**: When an operator runs on the device, accessing device memory data on the device delivers higher performance. To this end, Runtime provides APIs for copying memory between the host and the device, supporting both synchronous and asynchronous modes, such as **aclrtMemcpy** and **aclrtMemcpyAsync**, so that developers can better plan data storage and access.
 
 ## Asynchronous Call
 
@@ -59,15 +60,13 @@ To better utilize the hardware of the CPU and AI processor, CANN Runtime follows
 A typical <<<\>\>\> asynchronous call scenario is to overlap host and device computation operations, thereby improving the utilization of host-side and device-side compute resources.
 ![Kernel function asynchronous call](../../figures/asynchronous_execution.png)
 
-
 Similarly, replacing **aclrtMemcpy** with the **aclrtMemcpyAsync** API allows memory transfer between the host and device to overlap with computation operations, thereby reducing or even eliminating the performance overhead introduced by memory transfer.
 ![Concurrent asynchronous execution of memory transfer](../../figures/asynchronous_execution_async.png)
-
-
 
 ## Synchronous Wait
 
 The call of a kernel function is asynchronous. After the kernel function call ends, control is immediately returned to the host. The host needs to wait for the kernel function to finish execution. You can use the following APIs to force the host program to wait until the kernel function finishes execution:
+
 |Synchronous API|Description|
 |-|-|
 |`aclrtSynchronizeDevice()` | Blocks the current thread on the host until all operations on the device corresponding to the context bound to the current thread are complete.|
@@ -75,4 +74,4 @@ The call of a kernel function is asynchronous. After the kernel function call en
 
 ## More Advanced Runtime Features
 
-For more Runtime programming methods and APIs, see [Application Development](https://gitcode.com/cann/docs/blob/master/docs/zh/app-dev/README.md).
+For more Runtime programming methods and APIs, see [Application Development](https://gitcode.com/cann/docs/blob/9.3.0/docs/en/app-dev/README.md).

@@ -1,192 +1,193 @@
 # float Type Math Library Functions
 
-<!-- md-trans-meta sourceCommit=31e2c7659f543903e1055dafcb15a3a855bed5a7 translatedAt=2026-10-26T07:51:43.407Z pushedAt=2026-10-26T11:03:37.321Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:07:45.842Z pushedAt=2026-12-28T11:35:01.097Z nl=2 -->
 
--   **[tanf](tanf.md)**
+- **[tanf](tanf.md)**
 
--   **[tanhf](tanhf.md)**
+- **[tanhf](tanhf.md)**
 
--   **[tanpif](tanpif.md)**
+- **[tanpif](tanpif.md)**
 
--   **[atanf](atanf.md)**
+- **[atanf](atanf.md)**
 
--   **[atan2f](atan2f.md)**
+- **[atan2f](atan2f.md)**
 
--   **[atanhf](atanhf.md)**
+- **[atanhf](atanhf.md)**
 
--   **[expf](expf.md)**
+- **[expf](expf.md)**
 
--   **[exp2f](exp2f.md)**
+- **[exp2f](exp2f.md)**
 
--   **[exp10f](exp10f.md)**
+- **[exp10f](exp10f.md)**
 
--   **[expm1f](expm1f.md)**
+- **[expm1f](expm1f.md)**
 
--   **[logf](logf.md)**
+- **[logf](logf.md)**
 
--   **[log2f](log2f.md)**
+- **[log2f](log2f.md)**
 
--   **[log10f](log10f.md)**
+- **[log10f](log10f.md)**
 
--   **[log1pf](log1pf.md)**
+- **[log1pf](log1pf.md)**
 
--   **[logbf](logbf.md)**
+- **[logbf](logbf.md)**
 
--   **[ilogbf](ilogbf.md)**
+- **[ilogbf](ilogbf.md)**
 
--   **[cosf](cosf.md)**
+- **[cosf](cosf.md)**
 
--   **[coshf](coshf.md)**
+- **[coshf](coshf.md)**
 
--   **[cospif](cospif.md)**
+- **[cospif](cospif.md)**
 
--   **[acosf](acosf.md)**
+- **[acosf](acosf.md)**
 
--   **[acoshf](acoshf.md)**
+- **[acoshf](acoshf.md)**
 
--   **[sinf](sinf.md)**
+- **[sinf](sinf.md)**
 
--   **[sinhf](sinhf.md)**
+- **[sinhf](sinhf.md)**
 
--   **[sinpif](sinpif.md)**
+- **[sinpif](sinpif.md)**
 
--   **[asinf](asinf.md)**
+- **[asinf](asinf.md)**
 
--   **[asinhf](asinhf.md)**
+- **[asinhf](asinhf.md)**
 
--   **[sincosf](sincosf.md)**
+- **[sincosf](sincosf.md)**
 
--   **[sincospif](sincospif.md)**
+- **[sincospif](sincospif.md)**
 
--   **[frexpf](frexpf.md)**
+- **[frexpf](frexpf.md)**
 
--   **[ldexpf](ldexpf.md)**
+- **[ldexpf](ldexpf.md)**
 
--   **[sqrtf](sqrtf.md)**
+- **[sqrtf](sqrtf.md)**
 
--   **[rsqrtf](rsqrtf.md)**
+- **[rsqrtf](rsqrtf.md)**
 
--   **[hypotf](hypotf.md)**
+- **[hypotf](hypotf.md)**
 
--   **[rhypotf](rhypotf.md)**
+- **[rhypotf](rhypotf.md)**
 
--   **[powf](powf.md)**
+- **[powf](powf.md)**
 
--   **[norm3df](norm3df.md)**
+- **[norm3df](norm3df.md)**
 
--   **[rnorm3df](rnorm3df.md)**
+- **[rnorm3df](rnorm3df.md)**
 
--   **[norm4df](norm4df.md)**
+- **[norm4df](norm4df.md)**
 
--   **[rnorm4df](rnorm4df.md)**
+- **[rnorm4df](rnorm4df.md)**
 
--   **[normf](normf.md)**
+- **[normf](normf.md)**
 
--   **[rnormf](rnormf.md)**
+- **[rnormf](rnormf.md)**
 
--   **[cbrtf](cbrtf.md)**
+- **[cbrtf](cbrtf.md)**
 
--   **[rcbrtf](rcbrtf.md)**
+- **[rcbrtf](rcbrtf.md)**
 
--   **[erff](erff.md)**
+- **[erff](erff.md)**
 
--   **[erfcf](erfcf.md)**
+- **[erfcf](erfcf.md)**
 
--   **[erfinvf](erfinvf.md)**
+- **[erfinvf](erfinvf.md)**
 
--   **[erfcinvf](erfcinvf.md)**
+- **[erfcinvf](erfcinvf.md)**
 
--   **[erfcxf](erfcxf.md)**
+- **[erfcxf](erfcxf.md)**
 
--   **[tgammaf](tgammaf.md)**
+- **[tgammaf](tgammaf.md)**
 
--   **[lgammaf](lgammaf.md)**
+- **[lgammaf](lgammaf.md)**
 
--   **[cyl\_bessel\_i0f](cyl_bessel_i0f.md)**
+- **[cyl\_bessel\_i0f](cyl_bessel_i0f.md)**
 
--   **[cyl\_bessel\_i1f](cyl_bessel_i1f.md)**
+- **[cyl\_bessel\_i1f](cyl_bessel_i1f.md)**
 
--   **[normcdff](normcdff.md)**
+- **[normcdff](normcdff.md)**
 
--   **[normcdfinvf](normcdfinvf.md)**
+- **[normcdfinvf](normcdfinvf.md)**
 
--   **[j0f](j0f.md)**
+- **[j0f](j0f.md)**
 
--   **[j1f](j1f.md)**
+- **[j1f](j1f.md)**
 
--   **[jnf](jnf.md)**
+- **[jnf](jnf.md)**
 
--   **[y0f](y0f.md)**
+- **[y0f](y0f.md)**
 
--   **[y1f](y1f.md)**
+- **[y1f](y1f.md)**
 
--   **[ynf](ynf.md)**
+- **[ynf](ynf.md)**
 
--   **[fabsf](fabsf.md)**
+- **[fabsf](fabsf.md)**
 
--   **[abs](abs.md)**
+- **[abs](abs.md)**
 
--   **[fmaf](fmaf.md)**
+- **[\_\_fmaf\_ieee\_rn](__fmaf_ieee_rn.md)**
 
--   **[fmaxf](fmaxf.md)**
+- **[fmaf](fmaf.md)**
 
--   **[max](max.md)**
+- **[fmaxf](fmaxf.md)**
 
--   **[fminf](fminf.md)**
+- **[max](max.md)**
 
--   **[min](min.md)**
+- **[fminf](fminf.md)**
 
--   **[nanf](nanf.md)**
+- **[min](min.md)**
 
--   **[fdimf](fdimf.md)**
+- **[nanf](nanf.md)**
 
--   **[remquof](remquof.md)**
+- **[fdimf](fdimf.md)**
 
--   **[fmodf](fmodf.md)**
+- **[remquof](remquof.md)**
 
--   **[remainderf](remainderf.md)**
+- **[fmodf](fmodf.md)**
 
--   **[copysignf](copysignf.md)**
+- **[remainderf](remainderf.md)**
 
--   **[nearbyintf](nearbyintf.md)**
+- **[copysignf](copysignf.md)**
 
--   **[nextafterf](nextafterf.md)**
+- **[nearbyintf](nearbyintf.md)**
 
--   **[scalbnf](scalbnf.md)**
+- **[nextafterf](nextafterf.md)**
 
--   **[scalblnf](scalblnf.md)**
+- **[scalbnf](scalbnf.md)**
 
--   **[modff](modff.md)**
+- **[scalblnf](scalblnf.md)**
 
--   **[fdividef](fdividef.md)**
+- **[modff](modff.md)**
 
--   **[signbit](signbit.md)**
+- **[fdividef](fdividef.md)**
 
--   **[\_\_saturatef](__saturatef.md)**
+- **[signbit](signbit.md)**
 
--   **[\_\_fdividef](__fdividef.md)**
+- **[\_\_saturatef](__saturatef.md)**
 
--   **[rintf](rintf.md)**
+- **[\_\_fdividef](__fdividef.md)**
 
--   **[lrintf](lrintf.md)**
+- **[rintf](rintf.md)**
 
--   **[llrintf](llrintf.md)**
+- **[lrintf](lrintf.md)**
 
--   **[roundf](roundf.md)**
+- **[llrintf](llrintf.md)**
 
--   **[lroundf](lroundf.md)**
+- **[roundf](roundf.md)**
 
--   **[llroundf](llroundf.md)**
+- **[lroundf](lroundf.md)**
 
--   **[floorf](floorf.md)**
+- **[llroundf](llroundf.md)**
 
--   **[ceilf](ceilf.md)**
+- **[floorf](floorf.md)**
 
--   **[truncf](truncf.md)**
+- **[ceilf](ceilf.md)**
 
--   **[isfinite](isfinite.md)**
+- **[truncf](truncf.md)**
 
--   **[isnan](isnan.md)**
+- **[isfinite](isfinite.md)**
 
--   **[isinf](isinf.md)**
+- **[isnan](isnan.md)**
 
+- **[isinf](isinf.md)**

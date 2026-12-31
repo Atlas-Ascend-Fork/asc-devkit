@@ -1,6 +1,6 @@
 # Heterogeneous System<a name="ZH-CN_TOPIC_0000002394061301"></a>
 
-<!-- md-trans-meta sourceCommit=156fb880b1416a40ad5c7f5ad027b44c119051a5 translatedAt=2026-11-09T11:09:48.989Z pushedAt=2026-11-19T06:32:19.985Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:01:22.551Z pushedAt=2026-12-29T02:20:27.226Z nl=2 -->
 
 A heterogeneous system based on Ascend processors typically consists of a CPU and an Ascend NPU. The CPU and its memory are referred to as the host and host memory, while the NPU and its memory are referred to as the device and device memory.
 
@@ -10,10 +10,8 @@ To improve computing efficiency, an NPU usually has multiple computing cores exe
 
 The following figure illustrates the process in which the code running on the host CPU dispatches the kernel function to the AI Core by calling the CANN Runtime API. Because host memory and device memory have independent memory spaces, the Runtime API must be explicitly called for data transfer. The typical process is as follows: the host code first transfers the input data from host memory to device memory, then launches the kernel function on the device and waits for its execution to complete, and finally copies the computation results from device memory back to host memory.
 
-
 **Figure 1**  Kernel function scheduling diagram<a name="fig573916102285"></a><br>
 <img src="../../figures/kernel_sched_2.png" alt="Kernel function scheduling diagram" width="520px">
 
-
 > [!NOTE] Note
-> For details about Runtime management such as Task and Stream, see [Runtime API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md).
+> For details about Runtime management such as Task and Stream, see [Runtime APIs](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md).

@@ -1,6 +1,6 @@
 # SetOrgInputShape
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-10T06:23:22.788Z pushedAt=2026-11-18T11:07:26.549Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:38:55.462Z pushedAt=2026-12-28T11:34:26.992Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Sets the original shape of the feature matrix Input.
 
 ## Prototype
 
-```
+```cpp
 void SetOrgInputShape(int64_t orgCi, int64_t orgDi, int64_t orgHi, int64_t orgWi)
 ```
 
@@ -31,10 +31,9 @@ None
 
 ## Examples
 
-```
+```cpp
 // Instantiate the Conv3D API.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);
 conv3dApiTiling.SetOrgInputShape(orgCi, orgDi, orgHi, orgWi);
 ```
-

@@ -86,8 +86,8 @@ None
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   true - Indicates that the **Tensor** is successfully added to the **Queue**.
--   false - Indicates that the **Queue** is full and the enqueue operation fails.
+- true - Indicates that the **Tensor** is successfully added to the **Queue**.
+- false - Indicates that the **Queue** is full and the enqueue operation fails.
 
 ## Example<a name="section642mcpsimp"></a>
 

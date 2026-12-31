@@ -1,6 +1,6 @@
 # TQue<a name="ZH-CN_TOPIC_0000001617811650"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T04:29:14.617Z pushedAt=2026-11-18T01:25:31.060Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:22:58.485Z pushedAt=2026-12-29T08:12:46.035Z nl=2 -->
 
 Pipeline tasks communicate and synchronize with each other through queues. **TQue** is a data structure used to perform queue-related operations and manage related resources. **TQue** inherits from the **TQueBind** parent class. The inheritance relationship is as follows:
 
@@ -76,23 +76,38 @@ que.FreeTensor(a2);</pre>
 
 Because the Buffers allocated by TQue store synchronization event IDs, the number of TQue Buffers on the same TPosition is related to the hardware synchronization event IDs.
 
-For Atlas training products, the number of event IDs is 4.
+<!-- npu="950" id1 -->
+For Ascend 950PR&950DT products, the number of eventIDs is 8.
+<!-- end id1 -->
+<!-- npu="A3" id2 -->
+For Atlas A3 products, the number of eventIDs is 8.
+<!-- end id2 -->
+<!-- npu="910b" id3 -->
+For Atlas A2 products, the number of eventIDs is 8.
+<!-- end id3 -->
+<!-- npu="310b" id4 -->
+For Atlas 200I/500 A2 inference products, the number of eventIDs is 8.
+<!-- end id4 -->
+<!-- npu="310p" id5 -->
+For Atlas inference products AI Core, the number of eventIDs is 8.
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
+For Atlas inference products Vector Core, the number of eventIDs is 8.
+<!-- end id6 -->
+<!-- npu="910" id7 -->
+For Atlas training products, the number of eventIDs is 4.
+<!-- end id7 -->
 
-For the AI Core of Atlas Inference products, the number of event IDs is 8.
+On the same TPosition, the total number of Buffers that can be allocated to TQue is limited by the number of corresponding synchronization event resources. When using InitBuffer of TPipe to request TQue, the number of Buffers allocated to each queue is specified by the num parameter. Therefore, the number of queues that can be requested also depends on the number of Buffers allocated to each queue. The following quantity descriptions and examples assume that the corresponding event resources are not occupied by other operations.
 
-For the Vector Core of Atlas Inference products, the number of event IDs is 8.
+<!-- npu="910" id8 -->
+For Atlas training products, when double buffer is not enabled and 1 Buffer is allocated to each queue, up to 4 TQues can be requested; when double buffer is enabled and 2 Buffers are allocated to each queue, up to 2 TQues can be allocated.
+<!-- end id8 -->
 
-For Atlas A2 products, the number of event IDs is 8.
+If the TQue Buffers used simultaneously exceed the limit, no more TQue can be requested. To continue requesting TQue, call the FreeAllEvent API to release some TQue that are temporarily unused. After the corresponding TQue are used, call this API to release all events in the corresponding queues, after which TQue can be requested again. The example is as follows:
 
-For Atlas A3 products, the number of event IDs is 8.
-
-For Atlas 200I/500 A2 inference products, the number of event IDs is 8.
-
-The maximum number of QUE Buffers is 8 or 4, respectively, meaning that the number of synchronization events that can be inserted is 8 or 4. When applying for TQue using the InitBuffer of TPipe, the number of Buffers is limited, and the maximum number of TQue that can be applied for is 8 or 4, respectively.
-
-If the QUE Buffers used simultaneously exceed the limit, no more TQue can be requested. To continue requesting TQue, call the FreeAllEvent API to release some TQue that are temporarily unused. After the corresponding TQue are used, call this API to release all events in the corresponding queues, after which TQue can be requested again. The example is as follows:
-
--   Double buffer disabled
+<!-- npu="950,A3,910b,310b,310p" id9 -->
+- Double buffer disabled
 
     ```cpp
     // The maximum number of buffers that can be allocated on the VECIN position is 8. If this limit is exceeded, resource allocation may fail when AllocTensor/FreeTensor is used later. Therefore, when double buffer is disabled, a maximum of 8 TQues can be allocated.
@@ -117,7 +132,7 @@ If the QUE Buffers used simultaneously exceed the limit, no more TQue can be req
     pipe.InitBuffer(que7, 1, len);
     ```
 
--   Double buffer enabled
+- Double buffer enabled
 
     ```cpp
     // If double buffer is enabled, each TQue allocates 2 memory blocks, so a maximum of 4 TQues can be allocated.
@@ -133,8 +148,9 @@ If the QUE Buffers used simultaneously exceed the limit, no more TQue can be req
     pipe.InitBuffer(que2, 2, len);
     pipe.InitBuffer(que3, 2, len);
     ```
+<!-- end id9 -->
 
--   Allocating TQue multiple times
+- Allocating TQue multiple times
 
     ```cpp
     // If the number of TQues has reached the maximum, call the FreeAllEvent API to continue allocating TQues.
@@ -144,14 +160,14 @@ If the QUE Buffers used simultaneously exceed the limit, no more TQue can be req
     pipe.InitBuffer(que0, 1, len);
     AscendC::LocalTensor<half> tensor1 = que0.AllocTensor<half>();
     que0.EnQue(tensor1);
-    tensor1 = que0.DeQue<half>(); // Move the tensor out of the VECOUT queue.
+    tensor1 = que0.DeQue<half>(); // Move the tensor out of the VECIN queue.
     que0.FreeTensor<half>(tensor1);
     que0.FreeAllEvent(); // Release all synchronization events of que0. After that, TQues can continue to be allocated.
     AscendC::TQue<AscendC::TPosition::VECIN, 1> que1;
     pipe.InitBuffer(que1, 1, len);
     ```
 
-## Example<a name="section45805354920"></a>
+## Examples<a name="section45805354920"></a>
 
 The following example enables compile-time calculation of **bufferNumber** by passing in **TQueConfig**. The **vector** operator does not involve data format conversion, so **nd2nz** and **nz2nd** are false.
 

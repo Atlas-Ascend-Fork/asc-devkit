@@ -1,6 +1,6 @@
 # asc_set_gm2ub_pad (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:47:50.708Z pushedAt=2026-11-18T03:12:16.657Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:15:21.271Z pushedAt=2026-12-28T11:33:30.777Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/vector_datamove/vector_datamove.h"`.
+The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-**This API is deprecated. To set the padding data value when source data is moved from GM to Unified Buffer (UB) in a non-aligned manner, use [asc_set_copy_pad_val](../vector_datamove/asc_set_copy_pad_val.md).**
+**This API is deprecated. To set the padding data value when source data is non-aligned moved from GM to Unified Buffer (UB), use [asc_set_copy_pad_val](../vector_datamove/asc_set_copy_pad_val.md).**
 
-When moving data from Global Memory (GM) to UB in a non-aligned manner, call this API to set the padding data values required on the left and right sides of the contiguous data block being moved.
+When data is non-aligned moved from Global Memory (GM) to UB, call this API to set the data values to be padded on the left and right sides of the contiguous data block being moved.
 
 ## Prototype
 
@@ -46,7 +46,7 @@ __aicore__ inline void asc_set_gm2ub_pad(uint32_t pad_val)
 
 |Parameter|Input/Output|Description| 
 |------------|------------|-----------| 
-| pad_val    | Input       | Padding data value required on the left and right sides.|
+| pad_val    | Input       | Data values to be padded on the left and right sides.|
 
 ## Return Value
 
@@ -66,7 +66,7 @@ None
 asc_set_gm2ub_loop_size(2, 2); 
 asc_set_gm2ub_loop1_stride(96, 128); 
 asc_set_gm2ub_loop2_stride(192, 288); 
-// The source operand is non-aligned and requires padding data. 
+// The source operand is non-aligned and needs to be padded. 
 asc_set_gm2ub_pad(0); 
 asc_copy_gm2ub_align(dst, src, 2, 46 * sizeof(int8_t), 1, 1, true, asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, 48, 48); 
 asc_set_gm2ub_loop_size(1, 1); 

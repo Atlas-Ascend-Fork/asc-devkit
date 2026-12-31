@@ -1,6 +1,6 @@
 # Dequantize
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:36:38.940Z pushedAt=2026-11-18T11:07:26.876Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:40:07.495Z pushedAt=2026-12-28T11:34:27.189Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,48 +33,48 @@ Dequantize is similar in functionality to [AscendDequant](AscendDequant.md). Thi
 
 This API supports four dequantization strategies: PER\_TENSOR, PER\_CHANNEL, PER\_TOKEN, and PER\_GROUP. The dequantization coefficient scale is a scalar in the PER\_TENSOR scenario and a vector in the other scenarios. The specific computation formulas are as follows:
 
--   PER\_TENSOR scenario (per-tensor dequantization): The shape of scale and offset is \[1\].
+- PER\_TENSOR scenario (per-tensor dequantization): The shape of scale and offset is \[1\].
 
     ![](../../../figures/formulaimage_0000002295238441.png)
 
--   PER\_CHANNEL scenario (per-channel dequantization): When the shape of srcTensor is \[m, n\], each channel dimension corresponds to one quantization parameter, and the shape of scale and offset is \[1, n\].
+- PER\_CHANNEL scenario (per-channel dequantization): When the shape of srcTensor is \[m, n\], each channel dimension corresponds to one quantization parameter, and the shape of scale and offset is \[1, n\].
 
     ![](../../../figures/formulaimage_0000002260632216.png)
 
--   PER\_TOKEN scenario (per-token dequantization): The elements in each token group of srcTensor (token is the n direction, with m token groups in total) share one quantization parameter. When the shape of srcTensor is \[m, n\], the shape of scale and offset is \[m, 1\].
+- PER\_TOKEN scenario (per-token dequantization): The elements in each token group of srcTensor (token is the n direction, with m token groups in total) share one quantization parameter. When the shape of srcTensor is \[m, n\], the shape of scale and offset is \[m, 1\].
 
     ![](../../../figures/formulaimage_0000002260737926.png)
 
--   PER\_GROUP Scenario (per-group dequantization): The computation direction of a group is defined as the k direction. In srcTensor, every groupSize elements along the k direction share one set of scale and offset. When the shape of srcTensor is \[m, n\], if kDim=0, k is the m direction, and the shape of scale and offset is \[\(m + groupSize - 1\) / groupSize, n\]; if kDim=1, k is the n direction, and the shape of scale and offset is \[m, \(n + groupSize - 1\) / groupSize\].
-    -   k is the m direction, that is, the i axis in the formula is the computation direction of the group (kDim=0):
+- PER\_GROUP Scenario (per-group dequantization): The computation direction of a group is defined as the k direction. In srcTensor, every groupSize elements along the k direction share one set of scale and offset. When the shape of srcTensor is \[m, n\], if kDim=0, k is the m direction, and the shape of scale and offset is \[\(m + groupSize - 1\) / groupSize, n\]; if kDim=1, k is the n direction, and the shape of scale and offset is \[m, \(n + groupSize - 1\) / groupSize\].
+  - k is the m direction, that is, the i axis in the formula is the computation direction of the group (kDim=0):
 
-        ![](../../../figures/formulaimage_0000002295268473.png)
+      ![](../../../figures/formulaimage_0000002295268473.png)
 
-    -   k is the n direction, that is, the j axis in the formula is the computation direction of the group (kDim=1):
+  - k is the n direction, that is, the j axis in the formula is the computation direction of the group (kDim=1):
 
-        ![](../../../figures/formulaimage_0000002295155733.png)
+      ![](../../../figures/formulaimage_0000002295155733.png)
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <const DequantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void Dequantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const ScaleT& scale, const OffsetT& offset, const LocalTensor<uint8_t>& sharedTmpBuffer, const DequantizeParams& params)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <const DequantizeConfig& config, typename DstT, typename SrcT, typename ScaleT, typename OffsetT>
     __aicore__ inline void Dequantize(const LocalTensor<DstT>& dstTensor, const LocalTensor<SrcT>& srcTensor, const ScaleT& scale, const OffsetT& offset, const DequantizeParams& params)
     ```
 
     Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed by you through the sharedTmpBuffer input parameter**.
 
-    -   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+  - The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
-    -   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+  - Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
     When the temporary space is allocates by the API framework, you need to reserve the temporary space. When it is  through sharedTmpBuffer, you need to allocate space for sharedTmpBuffer. To obtain the temporary space size BufferSize, use the GetDequantizeMaxMinTmpSize API provided in [GetDequantizeMaxMinTmpSize](GetDequantizeMaxMinTmpSize.md) to obtain the size range of the space to be reserved.
 
@@ -90,7 +90,7 @@ This API supports four dequantization strategies: PER\_TENSOR, PER\_CHANNEL, PER
 | ScaleT | Data type of scale. The API automatically infers the data type based on the scale input parameter. You do not need to configure this parameter. ScaleT can be a scalar data type or a LocalTensor type.<br><br>Note:<br>In the PER_TENSOR scenario, scale is a scalar, and ScaleT can only be a scalar data type.<br>In the PER_CHANNEL, PER_TOKEN, and PER_GROUP scenarios, scale is a vector, and ScaleT can only be a LocalTensor type. |
 | OffsetT | Data type of offset. The API automatically infers the data type based on the offset input parameter. You do not need to configure this parameter. OffsetT can be a scalar data type or a LocalTensor type.<br><br>Note:<br>For the PER_TENSOR quantization strategy, offset is a scalar, and OffsetT can only be a scalar data type.<br>For the PER_CHANNEL, PER_TOKEN, and PER_GROUP quantization strategies, offset is a vector, and OffsetT can only be a LocalTensor type. |
 
-```
+```cpp
 struct DequantizeConfig {
     DequantizePolicy policy;
     bool hasOffset = false;
@@ -110,7 +110,7 @@ enum class DequantizePolicy : int32_t { PER_TENSOR, PER_CHANNEL, PER_TOKEN, PER_
 | sharedTmpBuffer | Input | Temporary buffer. The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition values are VECIN/VECCALC/VECOUT.<br><br>For how to obtain the temporary space size BufferSize, see [GetDequantizeMaxMinTmpSize](GetDequantizeMaxMinTmpSize.md). |
 | params | Input | Parameters of the dequantization API. The type is DequantizeParams, defined in the following code, where the parameters are described as follows.<br>m: Number of elements in the m direction.<br>n: Number of elements in the n direction. The data size corresponding to the n value must meet the 32-byte alignment requirement, that is, both the input and output whose last dimension is n must meet the 32-byte alignment requirement on this dimension.<br>groupSize: Valid in the PER_GROUP scenario. Indicates that groupSize rows/columns of data share one scale. The value of groupSize must be greater than 0 and an integer multiple of 32. |
 
-```
+```cpp
 struct DequantizeParams {
     uint32_t m;
     uint32_t n;
@@ -148,15 +148,15 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the address alignment requirements of operands, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   The data volume in the continuous computation direction (that is, the n direction) must be 32-byte aligned.
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- The data volume in the continuous computation direction (that is, the n direction) must be 32-byte aligned.
 
 ## Examples
 
--   PER\_CHANNEL, PER\_TOKEN, and PER\_GROUP modes
+- PER\_CHANNEL, PER\_TOKEN, and PER\_GROUP modes
 
-    ```
+    ```cpp
     constexpr static DequantizePolicy tokenPolicy = DequantizePolicy::PER_TOKEN;
     constexpr static DequantizePolicy channelPolicy = DequantizePolicy::PER_CHANNEL;
     constexpr static DequantizePolicy groupPolicy = DequantizePolicy::PER_GROUP;
@@ -171,9 +171,9 @@ None
     Dequantize<config>(dstLocal, srcLocal, scaleLocal, offsetLocal, params); // offsetLocal is a reserved parameter and can be configured as an empty tensor.
     ```
 
--   PER\_TENSOR mode
+- PER\_TENSOR mode
 
-    ```
+    ```cpp
     constexpr static DequantizePolicy tensorPolicy = DequantizePolicy::PER_TENSOR;
     // Disable offset.
     constexpr static DequantizeConfig config = {tensorPolicy, false, -1};
@@ -188,7 +188,7 @@ None
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [-4, 2, -2, -3, -1, -4, 1, 3, 4, 1, -2, 0, ... 1]
 Input data (scale vector):

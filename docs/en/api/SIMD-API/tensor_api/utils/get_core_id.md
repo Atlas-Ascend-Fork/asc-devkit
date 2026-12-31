@@ -1,8 +1,8 @@
 # get_core_id
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T03:25:46.700Z pushedAt=2026-11-19T05:54:06.702Z nl=2 -->
+<!-- md-trans-meta sourceCommit=280edcea0b4c23fd240a682173aac6a4de47863d translatedAt=2026-12-09T02:36:11.555Z pushedAt=2026-12-28T11:35:01.041Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,11 +26,11 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
-Obtains the ID of the current AI Core. An AI Core contains one AIC and several AIVs. This API obtains the index of an AI Core relative to the other AI Cores. It is commonly used to divide tasks by core ID so that different AI Cores process different data shards.
+Obtains the ID of the current AI Core. An AI Core contains one AIC and several AIVs. This API obtains the index of an AI Core relative to the other AI Cores.
 
 ## Prototype
 
@@ -54,7 +54,7 @@ PIPE_S
 
 - None
 
-## Example
+## Examples
 
 The following example calls the `get_core_id` API.
 
@@ -69,4 +69,3 @@ __global__ __vector__ void get_core_id_kernel(__gm__ int64_t* output)
     output[0] = get_core_id();
 }
 ```
-

@@ -1,6 +1,6 @@
 # AI Core SIMD Programming Model Overview
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-09T11:09:04.099Z pushedAt=2026-11-19T06:32:19.979Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:03:25.947Z pushedAt=2026-12-29T02:20:27.230Z nl=2 -->
 
 ## Introduction
 
@@ -26,10 +26,10 @@ The AI Core is the fundamental core compute unit of the Ascend NPU. It adopts a 
 
 - **Local Memory**: The on-chip high-speed storage system of the AI Core, used to cache intermediate computation data, avoid the performance loss of frequently accessing low-speed global memory, and reduce memory access latency. The Cube compute unit is paired with [L1 Buffer](../../advanced_programming/hardware_implementation/basic_architecture.md), [L0C Buffer](../../advanced_programming/hardware_implementation/basic_architecture.md), and so on; the Vector compute unit is paired with the unified cache [Unified Buffer (UB)](../../advanced_programming/hardware_implementation/basic_architecture.md).<!-- npu="950" id1 -->The Vector unit of the AI Core in Ascend 950PR&950DT products adds programmable vector registers (Register), with a single register size of 256B.<!-- end id1 -->
 
-
 ### Three Standard Operator Types Based on Hardware Units
 
 Based on the differences in how an operator's core computation logic depends on hardware units, AI Core operators can be divided into three standard types. Dedicated modifiers standardize hardware resource scheduling rules and unify the operator development specification across all domains:
+
 - **Vector operators**: The core computation logic is entirely carried by the Vector compute unit, with no cube-intensive operations. They focus on element-wise, logical, and data-reorganization computations, and are suitable for memory-access-intensive scenarios that require high flexibility. The kernel function is modified by [\_\_vector\_\_](../../language_extension/simd_builtin_keywords.md).
 - **Matrix operators**: The core computation logic is entirely carried by the Cube compute unit, focusing on regular compute-intensive operations such as large-dimension cube multiplication and tensor convolution to pursue ultimate hardware throughput. The kernel function is modified by [\_\_cube\_\_](../../language_extension/simd_builtin_keywords.md).
 - **Fusion operators**: The mainstream complex operator form in the industry. They can coordinate the Cube compute unit and the Vector compute unit for collaborative computation, combining high-density cube computing power with flexible vector logic processing. The kernel function is modified by [\_\_mix\_\_(cube, vec)](../../language_extension/simd_builtin_keywords.md), where \_\_mix\_\_(cube, vec) indicates the ratio of launched Cube cores to Vector cores. The supported ratios include (1, 0), (0, 1), (1, 1), and (1, 2).
@@ -45,6 +45,7 @@ In addition, unlike traditional CPU serial programming and [SIMT](../programming
 ### General Four-Step Method for Operator Kernel Function Development
 
 SIMD-based AI Core operator development consists of four main steps, which apply to most operator development scenarios:
+
 1. **Tiling design**: Evenly partition the global ultra-large tensor data, allocate balanced independent data tiles to each AI Core, precisely adapt to the SPMD multi-core parallel architecture, avoid single-core compute bottlenecks, and achieve full-domain load balancing.
 2. **Data transfer in**: Call the SIMD programming API to move the data to be computed from global memory in batches into high-speed on-chip local memory of the AI Core, such as L1 Buffer and UB.
 3. **Data computation**: Schedule the Cube compute unit or the Vector compute unit based on the operator type, and complete cube, vector, or mixed logic computation using the on-chip cached data. For the same computation task, subsequent sections will introduce multi-level differentiated programming APIs that can respectively adapt to different development requirements such as development efficiency, ultimate performance, and C/C\+\+ programming practice.
@@ -96,7 +97,7 @@ Ascend C provides three tiers of gradient programmable APIs. All tiers support c
 | API Tier | Language | Characteristics | Primary Use |
 |----------|------|------|----------|
 | **TPipe/TQue framework programming API** | **C++** | Based on **Tensor** programming, automatically manages memory movement and synchronization through **TPipe/TQue**, shielding underlying details. | Uses the framework to automatically orchestrate data movement and computation, improving programming ease of use and development efficiency. |
-| **Basic API** | **C++** | Based on **Tensor** programming, provides **complete C++ programming capabilities**, allocates Tensors through `LocalMemoryAllocator` and other mechanisms, with synchronization self-managed by the developer. | Self-manages synchronization and memory layout, adapts to C\+\+ Tensor development practices, exposes all underlying hardware capabilities, and supports fine-grained tuning and ultimate performance. |
+| **Basic API** | **C++** | **Tensor**-based programming that provides **complete C++ programming capabilities**. Tensors are allocated through `LocalMemAllocator` and similar mechanisms, while developers manage synchronization independently. | Independently manage synchronization and memory layouts, accommodate C\+\+ Tensor development practices, expose all low-level hardware capabilities, and support fine-grained tuning and ultimate performance. |
 | **Language extension layer SIMD API** | **C** | Based on **pointer** programming, provides **complete C programming capabilities**, manages local memory by declaring static arrays, with synchronization self-managed by the developer. | Self-manages synchronization and memory, adapts to C language development practices, exposes all underlying hardware capabilities, and supports fine-grained tuning and ultimate performance. |
 
 Developers can flexibly select the appropriate tier of APIs to complete operator development based on their own programming practices, project development efficiency requirements, and performance optimization scenarios.

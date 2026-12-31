@@ -1,6 +1,6 @@
 # GetTensorC
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:17:30.788Z pushedAt=2026-11-18T04:52:46.698Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:09:21.654Z pushedAt=2026-12-28T11:34:27.024Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetTensorC_res.md#id1 -->
 
 ## Description
@@ -39,62 +33,62 @@ This API is used together with the [Iterate](Iterate.md) API. After Iterate comp
 
 The process of iteratively obtaining C cube slices is divided into two modes: synchronous and asynchronous.
 
--   **Synchronous**: After each Iterate execution, GetTensorC is executed once, and it is necessary to synchronously wait for the C cube slice to be obtained.
+- **Synchronous**: After each Iterate execution, GetTensorC is executed once, and it is necessary to synchronously wait for the C cube slice to be obtained.
 <a id="li17508136205415"></a>
--   **Asynchronous**: After calling Iterate, there is no need to immediately call GetTensorC to wait synchronously. You can first execute other logic, and then call GetTensorC when the result is needed. The asynchronous mode reduces synchronous waiting and improves parallelism. Developers can choose this mode when they have high requirements for computation performance.
+- **Asynchronous**: After calling Iterate, there is no need to immediately call GetTensorC to wait synchronously. You can first execute other logic, and then call GetTensorC when the result is needed. The asynchronous mode reduces synchronous waiting and improves parallelism. Developers can choose this mode when they have high requirements for computation performance.
 
 ## Prototype
 
--   Get the C cube and output it to the UB (VECIN).
+- Get the C cube and output it to the UB (VECIN).
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline void GetTensorC(const LocalTensor<DstT>& co2Local, uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   Supports synchronous mode.
-    -   Supports asynchronous mode.
+  - Supports synchronous mode.
+  - Supports asynchronous mode.
 
--   Get the C cube and output it to the GM.
+- Get the C cube and output it to the GM.
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline void GetTensorC(const GlobalTensor<DstT>& gm, uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   Supports synchronous mode.
-    -   Supports asynchronous mode.
+  - Supports synchronous mode.
+  - Supports asynchronous mode.
 
--   Get the C cube and output it to both GM and UB (VECIN) simultaneously.
+- Get the C cube and output it to both GM and UB (VECIN) simultaneously.
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline void GetTensorC(const GlobalTensor<DstT>& gm, const LocalTensor<DstT>& co2Local, uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   Supports synchronous mode.
-    -   Supports asynchronous mode.
-    -   This API is not supported in pure Cube mode (cube computation only).
-        <!-- npu="310b" id26 -->
-    -   Atlas 200I/500 A2 inference products do not support outputting to both GM and UB (VECIN) simultaneously.
-        <!-- end id26 -->
+  - Supports synchronous mode.
+  - Supports asynchronous mode.
+  - This API is not supported yet in pure cube mode (cube computation only).
+  <!-- npu="310b" id26 -->
+  - Atlas 200I/500 A2 inference products do not support outputting to both GM and UB (VECIN) simultaneously.
+  <!-- end id26 -->
 
--   Get the C cube cached in the Workspace for asynchronous scenarios. The subsequent usage is controlled by the developer.
+- Get the C cube cached in the Workspace for asynchronous scenarios. The subsequent usage is controlled by the developer.
 
-    When the C cube is output to UB (VECIN), the size of the space allocated to UB (VECIN) affects the granularity of Matmul computation. If the space allocated to UB (VECIN) is too small, the hardware computing power cannot be fully utilized. This API returns the C cube cached in the Workspace, and the developer controls the subsequent usage.
+    When the C cube is output to UB (VECIN), the space size allocated to UB (VECIN) affects the granularity of Matmul computation. If the space allocated to UB (VECIN) is too small, the hardware compute capability cannot be fully utilized. This API returns the C cube cached in the Workspace, and the subsequent usage process is controlled by the developer.
 
     Note that during initialization, the logical position of the C cube should be set to **TPosition::VECIN**. After calling this API to get the cached C cube, copy it to UB yourself.
 
-    ```
+    ```cpp
     template <bool sync = true>
     __aicore__ inline GlobalTensor<DstT> GetTensorC(uint8_t enAtomic = 0, bool enSequentialWrite = false)
     ```
 
-    -   Supports asynchronous mode.
+  - Supports asynchronous mode.
 
 The **doPad**, **height**, **width**, **srcGap**, and **dstGap** parameters in the following APIs are to be deprecated. You do not need to pass them during use; keep the default values. The prototype for outputting to UB (VECIN) described above is actually the function prototype without the default values passed.
 
-```
+```cpp
 template <bool sync = true, bool doPad = false>
 __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic = 0, bool enSequentialWrite = false, uint32_t height = 0, uint32_t width = 0, uint32_t srcGap = 0, uint32_t dstGap = 0)
 ```
@@ -105,7 +99,7 @@ __aicore__ inline void GetTensorC(const LocalTensor<DstT>& c, uint8_t enAtomic =
 
 | Parameter | Description |
 | --- | --- |
-| sync | Set synchronous or asynchronous mode: in synchronous mode, set to true; in asynchronous mode, set to false.<!-- npu="950" id9 --><br><br>Ascend 950PR&950DT products support asynchronous mode.<!-- end id9 --><!-- npu="A3" id10 --><br><br>Atlas A3 products support asynchronous mode.<!-- end id10 --><!-- npu="910b" id11 --><br><br>Atlas A2 products support asynchronous mode.<!-- end id11 --><!-- npu="310p" id12 --><br><br>The AI Core of Atlas inference products does not support asynchronous mode.<!-- end id12 --><!-- npu="310b" id13 --><br><br>Atlas 200I/500 A2 inference products do not support asynchronous mode.<!-- end id13 --><!-- npu="x90" id29 --><br><br>Kirin X90 processor products support asynchronous mode.<!-- end id29 --> |
+| sync | Set synchronous or asynchronous mode: set to true for synchronous mode; set to false for asynchronous mode. <!-- npu="950" id9 --><br><br>Ascend 950PR&950DT products support asynchronous mode. <!-- end id9 --><!-- npu="A3" id10 --><br><br>Atlas A3 products support asynchronous mode. <!-- end id10 --><!-- npu="910b" id11 --><br><br>Atlas A2 products support asynchronous mode. <!-- end id11 --><!-- npu="310p" id12 --><br><br>Atlas inference products AI Core does not support asynchronous mode. <!-- end id12 --><!-- npu="310b" id13 --><br><br>Atlas 200I/500 A2 inference products do not support asynchronous mode. <!-- end id13 --> |
 
 **Table 2** API parameters
 
@@ -130,11 +124,11 @@ None
 
 ## Constraints
 
--   The address space size of the input C cube must be no smaller than baseM \* baseN.
--   In asynchronous scenarios, a temporary space is required to cache the Iterate computation results. When GetTensorC is called, the cube slice of C is obtained from this temporary space. The temporary space is set through the [SetWorkspace](SetWorkspace.md) API. The SetWorkspace API must be called before the Iterate API.
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
-<!-- npu="950,A3,910b,310p,310b,x90,9030" id28 -->
--   Supported data types<a id="li12616155731720"></a>
+- The address space size of the input C cube must be no smaller than baseM \* baseN.
+- In asynchronous scenarios, a temporary space is required to cache the Iterate computation results. When GetTensorC is called, the cube slice of C is obtained from this temporary space. The temporary space is set through the [SetWorkspace](SetWorkspace.md) API. The SetWorkspace API must be called before the Iterate API.
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+<!-- npu="950,A3,910b,310p,310b" id28 -->
+- Supported data types<a id="li12616155731720"></a>
 
     <!-- npu="950" id14 -->
     Ascend 950PR&950DT products, the supported data types are: half, float, bfloat16_t, int32_t, int8_t, fp8_e4m3fn_t, hifloat8_t.
@@ -156,15 +150,7 @@ None
     For Atlas 200I/500 A2 inference products, the supported data types are: half, float, bfloat16_t, int32_t.
     <!-- end id18 -->
 
-    <!-- npu="x90" id30 -->
-    Kirin X90 processor products support the following data types: half, int8_t, and int32_t.
-    <!-- end id30 -->
-
-    <!-- npu="9030" id31 -->
-    Kirin 9030 processor products support the following data type: half.
-    <!-- end id31 -->
-
--   Supported data format<a id="li12616155731721"></a>
+- Supported data format<a id="li12616155731721"></a>
 
     <!-- npu="950" id19 -->
     For Ascend 950PR&950DT products, supported data types are: ND, NZ.
@@ -191,9 +177,9 @@ None
 
 ## Examples
 
--   Get the C cube and output it to the UB (VECIN).
+- Get the C cube and output it to the UB (VECIN).
 
-    ```
+    ```cpp
     // Synchronous mode example.
     while (mm.Iterate()) {
         mm.GetTensorC(ubCmatrix);
@@ -208,25 +194,25 @@ None
     }
     ```
 
--   Get the C cube, output to GM, synchronous mode example.
+- Get the C cube, output to GM, synchronous mode example.
 
-    ```
+    ```cpp
     while (mm.Iterate()) {
         mm.GetTensorC(gm);
     }
     ```
 
--   Example of getting the C cube and outputting it to both GM and UB (VECIN) in synchronous mode.
+- Example of getting the C cube and outputting it to both GM and UB (VECIN) in synchronous mode.
 
-    ```
+    ```cpp
     while (mm.Iterate()) {
         mm.GetTensorC(gm, ubCmatrix);
     }
     ```
 
--   Example of getting the C cube on GM returned by the API and manually copying it to UB in asynchronous mode.
+- Example of getting the C cube on GM returned by the API and manually copying it to UB in asynchronous mode.
 
-    ```
+    ```cpp
     // BaseM * BaseN = 128 *256
     mm.SetTensorA(gmA);
     mm.SetTensorB(gmB);

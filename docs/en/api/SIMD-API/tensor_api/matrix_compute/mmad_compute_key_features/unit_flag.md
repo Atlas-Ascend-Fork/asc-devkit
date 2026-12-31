@@ -1,6 +1,6 @@
 # unit_flag
 
-<!-- md-trans-meta sourceCommit=31a38264724303fd61aceda1dcc05c8407b0c930 translatedAt=2026-10-27T03:14:24.074Z pushedAt=2026-10-27T13:03:35.357Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:55:51.979Z pushedAt=2026-12-29T08:12:46.231Z nl=2 -->
 
 ## Description
 
@@ -31,7 +31,7 @@ If the result of a single mmad operation needs to be moved out in multiple passe
 
 When the unit flag is enabled, mmad and Fixpipe perform read and write operations on the same tiled L0C Buffer. Therefore, keeping the read/write order of mmad computation and Fixpipe consistent helps achieve better performance.
 
-When calling the mmad API, set the computation direction of mmad through [asc_set_mmad_direction_m](../../../c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_m.md) or [asc_set_mmad_direction_n](../../../c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_n.md). When Fixpipe enables layout transformations such as NZ2ND or ChannelMerge, set the computation direction of mmad to N-direction first, that is, call `asc_set_mmad_direction_n`. Otherwise, if these features are not used, set the computation direction to M-direction first, that is, call `asc_set_mmad_direction_m`.
+When invoking the mmad API, use the [set_mmad_direction](../mmad_compute_config/set_mmad_direction.md) API to set the calculation direction of mmad. If Fixpipe enables layout transformations such as NZ2ND or ChannelMerge, set the mmad calculation direction to N-direction first, that is, `set_mmad_direction(mmad_direction::n)`. Otherwise, if these features are not used, set the calculation direction to M-direction first, that is, `set_mmad_direction(mmad_direction::m)`.
 
 **Figure 1** mmad and Fixpipe write/read along the M direction simultaneously
 
@@ -48,10 +48,9 @@ When calling the mmad API, set the computation direction of mmad through [asc_se
 - [mmad](../mmad_compute/mmad.md)
 - [copy (L0C to GM movement)](../cube_compute_store/copy_l0c_to_gm.md)
 - [copy (L0C to UB movement)](../cube_compute_store/copy_l0c_to_ub.md)
-- [asc_set_mmad_direction_m](../../../c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_m.md)
-- [asc_set_mmad_direction_n](../../../c_api/cube_compute/mmad_compute_aux_config/asc_set_mmad_direction_n.md)
+- [set_mmad_direction](../mmad_compute_config/set_mmad_direction.md)
 
-## Example Snippet of Iterative Loop Along the K Axis
+## Examples Snippet of Iterative Loop Along the K Axis
 
 The following example only shows how `unit_flag` is set in the iterative loop along the K axis, omitting tensor construction and parameter initialization.
 

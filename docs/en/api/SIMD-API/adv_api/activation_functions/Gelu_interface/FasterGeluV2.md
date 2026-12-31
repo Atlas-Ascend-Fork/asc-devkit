@@ -1,6 +1,6 @@
 # FasterGeluV2
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-10T06:14:09.283Z pushedAt=2026-11-18T11:07:26.352Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T01:19:44.505Z pushedAt=2026-12-28T11:34:26.972Z nl=2 -->
 
 ## Applicable Products
 
@@ -37,24 +37,24 @@ where, ![](../../../../figures/formulaimage_0000001980770629.png)
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, bool highPrecision = false, bool highPerformance = false>
     __aicore__ inline void FasterGeluV2(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t dataSize)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, bool highPrecision = false, bool highPerformance = false>
     __aicore__ inline void FasterGeluV2(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dataSize)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When sharedTmpBuffer is , you need to allocate space for the tensor; when the API framework allocates it, you need to reserve temporary space. The temporary space size BufferSize is obtained as follows: use the API provided in [FasterGeluV2 Tiling](GetGeluMaxMinTmpSize.md) to obtain the size of the space range to be reserved.
 
@@ -83,20 +83,20 @@ None
 
 ## Constraints
 
--   The tensor space of the source operands and destination operands can be reused.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   Currently, only ND-format input is supported. Other formats are not supported.
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- The tensor space of the source operands and destination operands can be reused.
+- For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- Currently, only ND-format input is supported. Other formats are not supported.
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
 
 <!-- npu="950" id9 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id9 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Output tensor.
 // srcLocal: Input tensor.
 // dataSize: Number of elements that actually participate in the computation.
@@ -111,7 +111,7 @@ AscendC::FasterGeluV2<srcType, false, true>(dstLocal, srcLocal, dataSize);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [-1.251   1.074  -6.137  -9.67   -5.066  -9.44   -3.588  -5.758  -7.484
  -5.35   -9.62   -4.33   -6.66   -3.732   0.0841 -8.59   -6.3    -4.62

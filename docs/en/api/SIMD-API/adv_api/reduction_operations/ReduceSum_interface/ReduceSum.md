@@ -1,6 +1,6 @@
 # ReduceSum
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:24:59.397Z pushedAt=2026-11-18T08:54:29.836Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:52:00.235Z pushedAt=2026-12-28T11:34:27.211Z nl=2 -->
 
 ## Applicable Products
 
@@ -39,24 +39,24 @@ The dimension on which the computation is specified (the Reduce axis) is defined
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <class T, class pattern, bool isReuseSource = false>
     __aicore__ inline void ReduceSum(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t srcShape[], bool srcInnerPad)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <class T, class pattern, bool isReuseSource = false>
     __aicore__ inline void ReduceSum(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const uint32_t srcShape[], bool srcInnerPad)
     ```
 
 Because the internal implementation of this API involves complex mathematical computation, additional temporary space is required to store intermediate variables during the computation. Temporary space supports two methods: **passing it through the sharedTmpBuffer input parameter** and **applying for it through the API framework**.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
 When temporary space is passed through sharedTmpBuffer, you need to allocate space for the tensor. When the API framework allocates temporary space, you need to reserve the temporary space. The size of the temporary space, BufferSize, is obtained as follows: use the API provided in [GetReduceSumMaxMinTmpSize](GetReduceSumMaxMinTmpSize.md) to obtain the size of the space range that needs to be reserved.
 
@@ -86,12 +86,12 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   The internal algorithm does not handle data overflow during accumulation. In overflow scenarios, the API precision is not guaranteed.
--   Supported data types<a id="li778844571310"></a>
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- The internal algorithm does not handle data overflow during accumulation. In overflow scenarios, the API precision is not guaranteed.
+- Supported data types<a id="li778844571310"></a>
 
     <!-- npu="950" id10 -->
     For Ascend 950PR&950DT products, the supported data types are: int32\_t, uint32\_t, float, int64\_t, and uint64\_t.
@@ -105,7 +105,7 @@ None
 
 ## Examples
 
-```
+```cpp
 uint32_t shape[] = {2, 8};
 constexpr bool isReuse = true;
 // tmp is the size of the passed temporary space, shape is the shape of the srcLocal input, and true indicates whether the address is 32B-aligned.
@@ -115,7 +115,7 @@ AscendC::ReduceSum<float, AscendC::Pattern::Reduce::AR, isReuse>(
 
 The result is as follows:
 
-```
+```text
 // The data type of the input and output is float.
 // Input data (src):
 [[ 0.0 4.0 2.0 0.0 -1.0 2.0 -1.0 7.0],

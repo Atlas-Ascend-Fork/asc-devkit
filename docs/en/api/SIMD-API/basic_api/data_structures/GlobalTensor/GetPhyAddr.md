@@ -1,6 +1,6 @@
 # GetPhyAddr<a name="ZH-CN_TOPIC_0000002167524401"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:15:43.779Z pushedAt=2026-11-18T01:25:06.885Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:15:03.641Z pushedAt=2026-12-29T08:12:45.948Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,20 +27,19 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/GetPhyAddr_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Obtains the address of the global data.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Obtains the address of the global data.
+- Obtains the address of the global data.
 
     ```cpp
     __aicore__ inline const __gm__ PrimType* GetPhyAddr() const
     ```
 
--   Obtains the address of the global data (with the offset of offset elements).
+- Obtains the address of the global data (with the offset of offset elements).
 
     ```cpp
     __aicore__ inline __gm__ PrimType* GetPhyAddr(const uint64_t offset) const
@@ -77,7 +76,7 @@ Address of the global data.
 
 None.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 template <typename T>

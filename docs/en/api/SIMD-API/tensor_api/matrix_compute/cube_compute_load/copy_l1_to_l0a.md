@@ -1,6 +1,6 @@
 # copy (L1 Buffer to L0A Buffer Movement)
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-10-27T02:41:58.911Z pushedAt=2026-10-27T13:03:35.328Z nl=2 -->
+<!-- md-trans-meta sourceCommit=08de85537137e181efee8ab36b52ee08fad5e4e9 translatedAt=2026-12-28T15:48:56.864Z pushedAt=2026-12-29T08:12:46.222Z nl=2 -->
 
 ## Applicable Products
 
@@ -59,7 +59,7 @@ In the Img2Col scenario, the convolution feature map is unfolded into a cube dur
 
 The API supports Batch mode. In Batch mode, the Layout of the source tensor and the destination tensor needs to add a Batch dimension at the front of the original fractal Layout, with a shape structure of `(b, single-cube shape)`, where `b` indicates the number of Batches. The number of Batches in the source tensor and the destination tensor must be consistent, and the Batch dimension Stride needs to be consistent with the physical space occupied by a single batch of data, that is, `Batch dimension Stride = single Batch Layout` [capacity()](../../layout/capacity.md). You can use `make_frame_layout<nz_layout_ptn, DataType>(b, m, k)` or `make_frame_layout<zn_layout_ptn, DataType>(b, m, k)` to construct a contiguous Batch Layout.
 
-## Function Prototype
+## Prototype
 
 - Performs movement from the L1 Buffer to the L0A Buffer.
 
@@ -114,7 +114,7 @@ For Img2Col movement, after binding `img2col_params` through `copy_atom::with`, 
 
 ## Parameters
 
-**Table 3** Template parameter description of the `copy` API
+**Table 3** Template parameters of the `copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -125,7 +125,7 @@ For Img2Col movement, after binding `img2col_params` through `copy_atom::with`, 
 | SrcCoord | Start coordinate type of the source tensor, which can also be `zero_coord`. |
 | CopyShape | Type of the movement region shape. |
 
-**Table 4** Template parameter description of the `make_copy` API
+**Table 4** Template parameters of the `make_copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -215,8 +215,8 @@ struct img2col_params {
 | m_start_pos | `0` | Copy start position along the M axis of the destination cube. The value range is [0, 32767]. |
 | k_start_pos | `0` | Start position of this instruction in the width dimension of the destination operand. For the b32 type, it must be a multiple of 8; for the b16 type, a multiple of 16; for the b8 type, a multiple of 32; and for the b4 type, a multiple of 64. The value range is [0, 65535]. |
 | pad_list | `{0, 0, 0, 0}` | Padding size, in the order of left, right, top, and bottom. The value range of each element is [0, 255]. |
-| stride_w | `1` | Sliding stride of the convolution kernel along the W axis of the source feature map. The value range is [0, 63]. |
-| stride_h | `1` | Sliding stride of the convolution kernel along the H axis of the source feature map. The value range is [0, 63]. |
+| stride_w | `1` | Sliding step of the convolution kernel along the W axis of the source feature map, with a range of [1, 63]. |
+| stride_h | `1` | Sliding step of the convolution kernel along the H axis of the source feature map, with a range of [1, 63]. |
 | filter_w | `1` | Width of the convolution kernel. The value range is [0, 255]. |
 | filter_h | `1` | Height of the convolution kernel. The value range is [0, 255]. |
 | dilation_filter_w | `1` | Dilation factor of the convolution kernel along the W axis. The value range is [0, 255]. |
@@ -226,7 +226,6 @@ struct img2col_params {
 | enable_transpose | `false` | Whether to transpose the expanded destination cube. |
 | enable_f_matrix_ctrl | `false` | FeatureMap attribute selection flag. Currently, only `false` is supported. |
 | pad_value | `0` | Fill value for the padding region. The template parameter PadType usually needs to be consistent with the element type of the destination tensor. When the destination tensor is of the `fp8_e4m3fn_t`, `fp8_e5m2_t`, or `hifloat8_t` type, the corresponding 8-bit floating-point type cannot be directly used as PadType. Instead, the fill value must first be converted to an integer encoding supported by the API before being passed in. |
-
 
 ## Data Type
 
@@ -251,6 +250,7 @@ The data types of the source tensor and the destination tensor must be consisten
   - The b4 data type requires the source cube shape to be 64-aligned in the M-axis direction.
 - Batch mode requires the source tensor and destination tensor to have the same Batch count, and the tensor data must be contiguously arranged in L1 Buffer and L0A Buffer.
 - Img2Col movement currently supports only `NC1HWC0` source tensors with N equal to 1, and the destination tensor must be in `NZ` format.
+- Img2Col movement does not support the `fp4x2_e2m1_t` and `fp4x2_e1m2_t` data types.
 - The PadType of `img2col_params<PadType>` usually needs to be consistent with the element type of the L0A Buffer destination tensor. When the destination tensor is of type `fp8_e4m3fn_t`, `fp8_e5m2_t`, or `hifloat8_t`, the corresponding 8-bit floating-point type cannot be used directly as PadType; instead, the fill value must first be converted to an integer encoding supported by the API before being passed in.
 
 ## Key Features
@@ -301,7 +301,7 @@ When both the source tensor and the destination tensor use a Layout with a Batch
 
 Img2Col movement unfolds an `NC1HWC0`-format feature map into an `NZ`-format cube according to the convolution kernel window. In the unfolded cube, the M axis corresponds to the spatial positions of the output feature map, and the K axis corresponds to the H, W, and input channels of the convolution kernel. You configure the unfolding range and convolution parameters through `img2col_params`, and then bind the parameters to the movement atomic object through `atom.with(params)`.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

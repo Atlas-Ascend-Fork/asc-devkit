@@ -1,6 +1,6 @@
 # MulAddDst<a name="ZH-CN_TOPIC_0000001788011396"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:39:03.566Z pushedAt=2026-11-18T01:25:07.085Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:53:16.353Z pushedAt=2026-12-29T08:12:45.991Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulAddDst_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -69,7 +63,7 @@ $$
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table**  Template parameter description
+**Table**  Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -159,29 +153,6 @@ For Ascend 950PR&950DT products, the int64_t and uint64_t data types are support
 
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-
-**Table**  Data type constraints supported by the Kirin X90 processor products
-
-| src0 data type | src1 data type | dst data type | PAR  |
-| :----------- | :----------- | :---------- | :--- |
-| half         | half         | half        | 128  |
-| float        | float        | float       | 64   |
-| half         | half         | float       | 64   |
-
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-
-**Table**  Data type constraints supported by the Kirin 9030 processor products
-
-| src0 data type | src1 data type | dst data type | PAR  |
-| :----------- | :----------- | :---------- | :--- |
-| half         | half         | half        | 128  |
-| float        | float        | float       | 64   |
-| half         | half         | float       | 64   |
-
-<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulAddDst_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -190,9 +161,22 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [Generic Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [Generic Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - When the source operand data type is half and the destination operand data type is float, address overlap is not supported.
+- For data type combinations not supported by this API, convert the source data type to a supported data type, call this API for computation, and then convert the result to the target data type. For example, to perform multiply-add computation on bfloat16_t data, convert the source operand to float through the [Cast](../type_conversion/Cast.md) API, call this API to complete the float multiply-add computation, and then convert the result to bfloat16_t as needed.
+<!-- npu="950" id25 -->
+- For Ascend 950PR&950DT products, when the data type is float, this API performs computation using the IEEE 754 fused multiply-add (single rounding) method, and the computation result is consistent with the `fma` function.
+<!-- end id25 -->
+<!-- npu="A3,910b" id26 -->
+- For the following models, when the data type is float, this API performs computation using the two-rounding method of multiplication followed by addition, which is not equivalent to the IEEE computation method, and the computation result may be inconsistent with the `fma` function. If binary consistency with IEEE FP32 FMA is required, do not use this API.
+  <!-- npu="A3" id27 -->
+  - Atlas A3 products
+  <!-- end id27 -->
+  <!-- npu="910b" id28 -->
+  - Atlas A2 products
+  <!-- end id28 -->
+<!-- end id26 -->
 <!-- npu="A3,910b,950" id17 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id18 -->
@@ -210,7 +194,7 @@ None
 <!-- end id17 -->
 - The actual use of the MulAddDst instruction is affected by [bank conflicts](../../../../../guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md).  
   In the non-overlapping address scenario, data at three different addresses (dst, src0, and src1) cannot be read in a single cycle, so only half of the theoretical parallelism can be achieved, and the theoretical parallelism is halved. In the overlapping address scenario, the original theoretical parallelism is maintained.
-- When using the tensor high-dimensional split computation API, if the data type of src and scalar is half and the data type of dst is float, a maximum of 64 input data elements are processed in one iteration.
+- When the tensor high-dimensional split computation API is used and the data type of src and scalar is half while the data type of dst is float, a maximum of 64 input data elements can be processed within one iteration.
 <!-- npu="950" id22 -->
 - Notes on Unified Buffer (UB) space usage. For Ascend 950PR&950DT products:
   - The tensor high-dimensional split computation API occupies 8 KB of temporary UB space.
@@ -218,7 +202,7 @@ None
 <!-- end id22 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulAddDst_res.md#id3 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 - High-dimensional split computation API example - mask continuous mode (the data type of the source operand is half and the data type of the destination operation is float)
 

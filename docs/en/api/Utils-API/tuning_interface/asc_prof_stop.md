@@ -31,7 +31,7 @@ In SIMD scenarios, this API sets the signal to stop performance data collection 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void asc_prof_stop()
 ```
 
@@ -49,6 +49,6 @@ None
 
 ## Examples
 
-```
+```cpp
 asc_prof_stop();
 ```

@@ -1,6 +1,6 @@
 # asc\_ldcg
 
-<!-- md-trans-meta sourceCommit=d9962e1457e1be51893dff32bf4e08924154b4c4 translatedAt=2026-11-13T08:52:34.362Z pushedAt=2026-11-16T07:07:41.575Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e917fc6dc1c1d9e5374908b55a507416835df06d translatedAt=2026-12-28T16:08:18.246Z pushedAt=2026-12-29T08:12:46.254Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file paths are: `"simt_api/device_functions.h"` (for APIs other than the half, half2, bfloat16_t, and bfloat16x2_t types), `"simt_api/asc_fp16.h"` (for the half and half2 type APIs), and `"simt_api/asc_bf16.h"` (for the bfloat16_t and bfloat16x2_t type APIs).
 
-Loads cached data from the **L2 Cache**. If a cache hit occurs, the data is returned directly. Data consistency between the **L2 Cache** and **Global Memory** is guaranteed by hardware. If a cache miss occurs, the data is preloaded from the **Global Memory** address into the **L2 Cache** and then returned.
+Loads cached data from the L2 Cache. If the cache is hit, the data is returned directly. Data consistency between the L2 Cache and Global Memory is guaranteed by hardware. If the cache is missed, the data is prefetched from the Global Memory address into the L2 Cache and then returned.
 
 ## Prototype
 
@@ -195,11 +195,14 @@ The cached data in the L2 Cache or the data at the input Global Memory address.
 
 ## Constraints
 
-None
+<!-- npu="950" id7 -->
+For Ascend 950PR&950DT products, this API supports accessing host memory through PCIe (Peripheral Component Interconnect Express). When host memory is accessed through PCIe, the L2 Cache policy is ignored.
+<!-- end id7 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMT-API/memory_access_functions/asc_ldcg_res.md#id2 -->
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -214,7 +217,7 @@ None
     }
     ```
 
--   SIMD and SIMT hybrid programming scenario:
+- SIMD and SIMT hybrid programming scenario:
 
     In the SIMD and SIMT hybrid programming scenario, address space qualifiers must be explicitly used to indicate the address space: `__gm__` indicates the Global Memory space.
 

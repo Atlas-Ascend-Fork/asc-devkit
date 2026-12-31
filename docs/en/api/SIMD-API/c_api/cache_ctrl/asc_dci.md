@@ -1,6 +1,6 @@
 # asc_dci
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:49:20.127Z pushedAt=2026-11-18T08:15:34.192Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:50:41.650Z pushedAt=2026-12-28T11:33:30.522Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/cache_ctrl/cache_ctrl.h"`.
+The header file path is `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-Data cache invalidation API that marks all cache lines of the entire DCache as invalid, removing them from the cache. This API does not check whether a cache line is dirty (dirty means the data has been modified but not yet written back to GM). If dirty data exists, it is discarded directly without writeback. After the call, the next access to these memory addresses reloads data from GM instead of using possibly stale cached data.
+A data cache invalidation API that marks all cache lines of the entire DCache as invalid, removing them from the cache. This API does not check whether a cache line is dirty (dirty means that the data has been modified but not yet written back to GM). If dirty data exists, it is discarded directly without being written back. After the call, the next access to these memory addresses reloads data from GM instead of using potentially stale cached data.
 
 This API takes no parameters. Calling it triggers a full invalidation of the entire DCache.
 
@@ -54,7 +54,7 @@ PIPE_S
 
 ## Constraints
 
-Before calling `asc_dci`, you must call [asc_sync_data_barrier](../sync/intra_core_sync/asc_sync_data_barrier.md) with the parameter set to `mem_dsb_t::DSB_ALL` to wait for previous memory access instructions to finish, and then invalidate the entire data cache. The call sequence is as follows:
+Before calling `asc_dci`, [asc_sync_data_barrier](../sync/intra_core_sync/asc_sync_data_barrier.md) must be called with the parameter set to `mem_dsb_t::DSB_ALL` to wait for the preceding memory access instructions to complete, and then the entire data cache is invalidated. The call sequence is as follows:
 
 ```cpp
 asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
@@ -63,10 +63,10 @@ asc_dci();
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -89,12 +89,12 @@ constexpr uint32_t DATA_COUNT = 16;
 __global__ __vector__ void AscDciKernel(__gm__ int32_t* data, __gm__ int32_t* output)
 {
     asc_init();
-    // This example verifies that asc_dci does not write dirty data in the DCache back to GM. Scalar first writes a dirty value to a GM address,
-    // and after invalidation, reads that address again through Scalar, which should reload the initial value from GM instead of returning the dirty value.
+    // This example verifies that asc_dci does not write dirty data in the DCache back to GM. Scalar first writes a dirty value to a GM address.
+    // After invalidation, reading the address again through Scalar reloads the initial value from GM instead of returning the dirty value.
     volatile __gm__ int32_t* data_gm = data;
     data_gm[0] = DIRTY_VALUE;
 
-    // After waiting for previous memory accesses to complete, invalidate the entire DCache and directly discard the dirty data in it.
+    // After the preceding memory accesses complete, invalidate the entire DCache and discard the dirty data in it directly.
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
     asc_dci();
 

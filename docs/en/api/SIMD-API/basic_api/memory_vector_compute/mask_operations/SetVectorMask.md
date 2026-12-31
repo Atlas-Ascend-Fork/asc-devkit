@@ -1,6 +1,6 @@
 # SetVectorMask<a name="ZH-CN_TOPIC_0000001839731333"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:32:48.406Z pushedAt=2026-11-18T01:25:30.721Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:29:19.656Z pushedAt=2026-12-28T11:34:27.378Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,12 +35,12 @@ This API is used to set the mask during vector computation.
 
 - When the template parameter isSetMask = false, this API is recommended. Before using it, call [SetMaskCount](SetMaskCount.md)/[SetMaskNorm](SetMaskNorm.md) to manually set the Mask mode, and then call this API to set the mask in Counter/Normal mode. In different modes, the mask has different meanings:
 
-    - In Normal mode, the mask parameter controls the number of elements that participate in calculation within a single iteration. In this mode, it can be further divided into the following two modes:
-        - Continuous mode: indicates how many consecutive elements at the front participate in calculation. The value range is related to the data type of the operand. Different data types have different maximum numbers of elements that can be processed in each iteration. When the operand is 16-bit, mask∈\[0, 128\]; when the operand is 32-bit, mask∈\[0, 64\]; when the operand is 64-bit, mask∈\[0, 32\].
+  - In Normal mode, the mask parameter controls the number of elements that participate in calculation within a single iteration. In this mode, it can be further divided into the following two modes:
+    - Continuous mode: indicates how many consecutive elements at the front participate in calculation. The value range is related to the data type of the operand. Different data types have different maximum numbers of elements that can be processed in each iteration. When the operand is 16-bit, mask∈\[0, 128\]; when the operand is 32-bit, mask∈\[0, 64\]; when the operand is 64-bit, mask∈\[0, 32\].
 
-        - Bitwise mode: can be bitwise control which elements participate in calculation. A bit value of 1 indicates participation in calculation, and 0 indicates no participation. It is divided into maskHigh (high mask) and maskLow (low mask). The parameter value range is related to the data type of the operand. Different data types have different maximum numbers of elements that can be processed in each iteration. When the operand is 16-bit, maskLow, maskHigh∈\[0, 2<sup>64</sup>-1\], and they are not 0 at the same time; when the operand is 32-bit, maskHigh is 0, maskLow∈\[0, 2<sup>64</sup>-1\]; when the operand is 64-bit, maskHigh is 0, maskLow∈\[0, 2<sup>32</sup>-1\].
+    - Bitwise mode: can be bitwise control which elements participate in calculation. A bit value of 1 indicates participation in calculation, and 0 indicates no participation. It is divided into maskHigh (high mask) and maskLow (low mask). The parameter value range is related to the data type of the operand. Different data types have different maximum numbers of elements that can be processed in each iteration. When the operand is 16-bit, maskLow, maskHigh∈\[0, 2<sup>64</sup>-1\], and they are not 0 at the same time; when the operand is 32-bit, maskHigh is 0, maskLow∈\[0, 2<sup>64</sup>-1\]; when the operand is 64-bit, maskHigh is 0, maskLow∈\[0, 2<sup>32</sup>-1\].
 
-    - In Counter mode, the mask parameter indicates the number of elements that participate in calculation in the entire vector calculation.
+  - In Counter mode, the mask parameter indicates the number of elements that participate in calculation in the entire vector calculation.
 
 - When the template parameter isSetMask = true, you do not need to call this API. See [Setting Mask in the API](../SIMD_compute/mask.md#setting-the-mask-inside-the-api).
 
@@ -96,7 +90,7 @@ None
 <!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask_res.md#id2 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 It can be used together with [SetMaskCount](SetMaskCount.md) and [SetMaskNorm](SetMaskNorm.md). Set the Mask mode first and then set the mask:
 

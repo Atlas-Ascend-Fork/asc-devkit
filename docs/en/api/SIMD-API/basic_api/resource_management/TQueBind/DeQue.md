@@ -1,6 +1,6 @@
 # DeQue<a name="ZH-CN_TOPIC_0000001857592865"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:29:12.851Z pushedAt=2026-11-18T01:25:31.059Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T06:34:42.632Z pushedAt=2026-12-28T11:34:27.481Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -35,14 +35,14 @@ Dequeues a tensor from the queue for subsequent processing.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   non-inplace interface: Dequeues the enqueued LocalTensor address from the queue, assigns it to a newly created Tensor, and returns it.
+- non-inplace API: Dequeues the enqueued [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) address from the queue, assigns it to a newly created tensor, and returns it.
 
     ```cpp
     template <typename T>
     __aicore__ inline LocalTensor<T> DeQue()
     ```
 
--   inplace interface: Returns the result through an output parameter, which reduces the overhead of repeatedly creating Tensors. For usage guidance, see [Tensor in-place operations](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
+- inplace API: Returns the result through an output parameter, which reduces the overhead of repeatedly creating Tensors. For usage guidance, see [Tensor in-place operations](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
 
     ```cpp
     template <typename T>
@@ -91,16 +91,16 @@ Dequeues a tensor from the queue for subsequent processing.
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   Calling DeQue on an empty queue is an abnormal behavior and reports an error during CPU debugging.
--   For the non-inplace API, set the depth template parameter of TQueBind to a non-zero value; for the inplace API, set the depth template parameter of TQueBind to 0.
+- Calling DeQue on an empty queue is an abnormal behavior and reports an error during CPU debugging.
+- For the non-inplace API, set the depth template parameter of TQueBind to a non-zero value; for the inplace API, set the depth template parameter of TQueBind to 0.
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 The non-inplace API returns the [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) taken from the queue; the inplace API has no return value.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
--   non-inplace API
+- non-inplace API
 
     ```cpp
     AscendC::TPipe pipe;
@@ -113,7 +113,7 @@ The non-inplace API returns the [LocalTensor](../../data_structures/LocalTensor/
     AscendC::LocalTensor<half> tensor2 = que.DeQue<half>(); // Move the Tensor out of the VECOUT queue
     ```
 
--   inplace interface
+- inplace API
 
     ```cpp
     AscendC::TPipe pipe;

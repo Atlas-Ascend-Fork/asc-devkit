@@ -4,8 +4,8 @@
 
 **Coordinate** is essentially a tuple used to represent the position information of a tensor in different dimensions, that is, the coordinate value. **Coordinate** and [Layout](../Layout/Layout.md), as well as **Index** (memory location index), are closely related:
 
--   Conversion from **Coordinate** to **Index**: **Layout** defines the shape of the tensor and the stride of each dimension. Based on this information and a given **Coordinate**, the memory location index of that coordinate can be calculated.
--   Conversion from **Index** to **Coordinate**: Based on the shape and stride information defined in **Layout**, for a known memory location index, the corresponding **Coordinate** can be obtained through the corresponding calculation.
+- Conversion from **Coordinate** to **Index**: **Layout** defines the shape of the tensor and the stride of each dimension. Based on this information and a given **Coordinate**, the memory location index of that coordinate can be calculated.
+- Conversion from **Index** to **Coordinate**: Based on the shape and stride information defined in **Layout**, for a known memory location index, the corresponding **Coordinate** can be obtained through the corresponding calculation.
 
 ## Prototype<a name="section10580930144614"></a>
 

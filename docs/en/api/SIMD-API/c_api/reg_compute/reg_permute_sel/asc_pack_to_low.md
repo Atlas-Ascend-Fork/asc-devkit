@@ -1,6 +1,6 @@
 # asc_pack_to_low
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.188057+00:00 pushedAt=2026-11-16T02:10:56.930Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:47:51.495Z pushedAt=2026-12-28T11:33:30.928Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,34 +30,41 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Selects the even bits (bool), low 8 bits (b16), or low 16 bits (b32) of each element in the source operand and writes them into the lower half of the destination operand.
-When the source operand is vector_bool, it is compressed bit by bit, and the lower bit of every 2 bits is stored into the lower half of the destination operand.
+Selects the even bits (bool), lower 8 bits (b16), or lower 16 bits (b32) of the elements in the source operand and writes them to the lower half of the destination operand.
+When the source operand is vector_bool, it is compressed bit by bit, and the lower bit of every 2 bits is stored to the lower half of the destination operand.
 
-![](../../../../figures/pack_low_draft.png)
+> [!NOTE] Note
+>
+> - When the source operand is a vector data register, the behavior of the upper half of the destination operand is undefined.
+> - When the source operand is a mask register, the upper half of the destination operand is set to 0.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+**Figure 1**  Functional diagram of asc_pack_to_low (source operand is a vector data register)
+
+![Functional diagram of asc_pack_to_low](../../../../figures/svg/asc_pack_to_low.drawio.svg)
+
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output results via reference parameters (placeholder form).
 __simd_callee__ inline void asc_pack_to_low(vector_<dtype_dst>& dst,
                                             vector_<dtype_src> src)
 
-// Return the result through the function return value (placeholder form).
+// Return results via function returns (placeholder form).
 __simd_callee__ inline vector_<dtype_dst> asc_pack_to_low(vector_<dtype_src> src)
 
-// Operand is a mask register.
+// The operand is a mask register.
 __simd_callee__ inline void asc_pack_to_low(vector_bool& dst,
                                             vector_bool src)
 
-// Operand is a mask register, and the result is returned through the function return value.
+// The operand is a mask register, and results are returned via function returns.
 __simd_callee__ inline vector_bool asc_pack_to_low(vector_bool src)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The supported data type pairs for dtype_src and dtype_dst are as follows:
+The supported data type pairs of dtype_src and dtype_dst are as follows:
 
 | dtype_src | dtype_dst |
 |---|---|
@@ -66,44 +73,44 @@ The supported data type pairs for dtype_src and dtype_dst are as follows:
 | uint32_t | uint16_t |
 | int32_t | uint16_t |
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: Compress a uint16_t vector data register into uint8_t.
+// Example: Compress a uint16_t vector data register to uint8_t.
 __simd_callee__ inline void asc_pack_to_low(vector_uint8_t& dst,
                                             vector_uint16_t src)
 
-// Example: Compress a uint16_t vector data register into uint8_t, and return the result through the function return value.
+// Example: Compress a uint16_t vector data register to uint8_t and return results via function returns.
 __simd_callee__ inline vector_uint8_t asc_pack_to_low(vector_uint16_t src)
 ```
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
 | dst | Output | Destination operand (vector data register/mask register). |
 | src | Input | Source operand (vector data register/mask register). |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The function prototype that outputs the result through a reference parameter has no return value, and the compressed result is written to `dst`.
-- The prototype with a return value returns the compressed result as a vector data register or mask register with the same data type as `dst`.
+- The function prototype that outputs results via reference parameters has no return value, and the compression result is written to `dst`.
+- The function prototype that returns results via function returns returns the compression result, whose type is a vector data register or mask register and is consistent with the data type of `dst`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The source and destination operands are vector data registers or mask registers.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- The source operand and destination operand are vector data registers or mask registers.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After the code is saved as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must be set to the NPU architecture corresponding to the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -141,26 +148,26 @@ bool CompareRangeData(const std::vector<T>& actual, const std::vector<T>& expect
     for (size_t i = begin; i < begin + count; ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t SRC_COUNT = 133;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of a non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (SRC_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_SRC_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t DST_ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DST_COUNT = REPEAT_COUNT * DST_ELEMENTS_PER_REGISTER;
 
 constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint16_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for computing the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
 __simd_vf__ inline void Pack(__ubuf__ uint8_t* low, __ubuf__ uint8_t* high, __ubuf__ uint16_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool dst_mask = asc_create_mask_b8(PAT_ALL);
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = SRC_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

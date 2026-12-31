@@ -1,6 +1,6 @@
 # Kernel Function<a name="ZH-CN_TOPIC_0000002554438935"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:09:09.184Z pushedAt=2026-11-19T06:32:19.980Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3863cdbe3f38e8d5b27ccdc21af38b67d8958f7f translatedAt=2026-12-07T05:29:54.264Z pushedAt=2026-12-28T11:32:46.899Z nl=2 -->
 
 As introduced in [Overview](./overview.md), a function that can be executed in parallel on the AI processor (NPU) and called by the host is called a kernel function. A kernel function is designed to be run concurrently by a large number of threads. Each thread has its own registers and stack, and they work together to complete massive data compute tasks.
 
@@ -20,17 +20,17 @@ __global__ void vec_add(float* x, float* y, float* z)
 
 The following rules must be followed when defining a kernel function:
 
--   Use the function type qualifier \_\_global\_\_ to identify it as a kernel function.
--   A kernel function must have a void return type.
--   The kernel function parameter list must comply with the [function parameter list restrictions](../../../technical_appendix/cpp_standard_support/cpp_language_restrictions/general_restrictions.md#section_kernel_func_param_restriction).
+- Use the function type qualifier \_\_global\_\_ to identify it as a kernel function.
+- A kernel function must have a void return type.
+- The kernel function parameter list must comply with the [function parameter list restrictions](../../../technical_appendix/cpp_standard_support/cpp_language_restrictions/general_restrictions.md#section_kernel_func_param_restriction).
 
 ## Kernel Function Call<a name="section33493239410"></a>
 
 Functions in an operator program fall into three categories: host-side execution functions, kernel functions (executed on the device side), and device-side execution functions (other than kernel functions). The following figure uses the kernel direct call operator development mode as an example to describe the call relationships among the three:
 
--   A host-side execution function can call other host-side execution functions, which is the function call in general C/C++ programming. It can also call a kernel function through <<<...\>\>\>.
--   A kernel function can call device-side execution functions other than kernel functions.
--   A device-side execution function (other than a kernel function) is identified by the type qualifier \_\_aicore\_\_ and can call other device-side execution functions of the same type.
+- A host-side execution function can call other host-side execution functions, which is the function call in general C/C++ programming. It can also call a kernel function through <<<...\>\>\>.
+- A kernel function can call device-side execution functions other than kernel functions.
+- A device-side execution function (other than a kernel function) is identified by the type qualifier \_\_aicore\_\_ and can call other device-side execution functions of the same type.
 
 **Figure 1**  Call relationships among the kernel function, host-side execution function, and device-side execution function<a name="fig14484835135913"></a><br>
 <img src="../../../figures/op_func_call.png" alt="Call relationships among the three types of functions in an operator program" width="300px" height="343px">
@@ -43,20 +43,21 @@ kernel_name<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(argum
 
 The parameters in `<<<...>>>` are the execution configuration of the kernel function, which is determined by four parameters. For details, see [Kernel Function Configuration](../../language_extension/simt_builtin_keywords.md#section97005415463):
 
--   blocks\_per\_grid: of the [dim3](../../language_extension/simt_builtin_keywords.md#built-in-structure) type, specifies the dimensions and size of the grid. blocks\_per\_grid.x \* blocks\_per\_grid.y \* blocks\_per\_grid.z equals the total number of thread blocks to be launched, which must not exceed 65535.
--   threads\_per\_block: of the [dim3](../../language_extension/simt_builtin_keywords.md#built-in-structure) type, specifies the dimensions and size of each thread block. threads\_per\_block.x \* threads\_per\_block.y \* threads\_per\_block.z equals the number of threads contained in each thread block, which must be less than or equal to the \_\_launch\_bounds\_\_ configuration.
--   <a name="li12421238101815"></a>dyn\_ubuf\_size: size_t type. This parameter specifies the number of bytes of shared memory dynamically allocated for each thread block in this call, in addition to the statically allocated memory. The unit is bytes, and the default value is 0. For details about how to use it, see the "dynamic allocation" method in [Shared Memory](./memory_hierarchy.md#section66329146410);
--   stream: aclrtStream type pointer. Specifies the associated stream, which is used to maintain the execution order of asynchronous operations.
+- **blocks\_per\_grid**: of the [dim3](../../language_extension/simt_builtin_keywords.md#built-in-structure) type, specifies the dimensions and size of the grid. blocks\_per\_grid.x \* blocks\_per\_grid.y \* blocks\_per\_grid.z equals the total number of thread blocks to be launched.
+- threads\_per\_block: of the [dim3](../../language_extension/simt_builtin_keywords.md#built-in-structure) type, specifies the dimensions and size of each thread block. threads\_per\_block.x \* threads\_per\_block.y \* threads\_per\_block.z equals the number of threads contained in each thread block, which must be less than or equal to the \_\_launch\_bounds\_\_ configuration.
+- <a name="li12421238101815"></a>dyn\_ubuf\_size: size_t type. This parameter specifies the number of bytes of shared memory dynamically allocated for each thread block in this call, in addition to the statically allocated memory. The unit is bytes, and the default value is 0. For details about how to use it, see the "dynamic allocation" method in [Shared Memory](./memory_hierarchy.md#section66329146410);
+- stream: aclrtStream type pointer. Specifies the associated stream, which is used to maintain the execution order of asynchronous operations.
 
 ## Grid and Thread Index Built-In Variables
 
 Inside the Kernel, Ascend C provides [built-in variables](../../language_extension/simt_builtin_keywords.md#built-in-variables) to obtain the parameters of the execution configuration and the index of a thread or thread block.
 
 The commonly used built-in index variables are described as follows:
--   threadIdx: obtains the index of the current thread within its thread block. threadIdx.x, threadIdx.y, and threadIdx.z indicate the indexes of the current thread in the three dimensions, respectively. The range of threadIdx.x is [0, blockDim.x), the range of threadIdx.y is [0, blockDim.y), and the range of threadIdx.z is [0, blockDim.z).
--   blockDim: obtains the three-dimensional hierarchy configured in the thread block, that is, the value of the dim3 structure instance configured when the Kernel is launched. blockDim.x, blockDim.y, and blockDim.z indicate the numbers of threads in the three dimensions of the thread block, respectively. These values are specified in the execution configuration when the Kernel is launched, corresponding to the threads_per_block parameter in the Kernel configuration.
--   blockIdx: obtains the index of the current thread block in its grid, indicating the position coordinates of the thread block where the current thread resides within the entire grid.
--   gridDim: indicates how many thread blocks constitute the entire compute task in each dimension. It is specified in the execution configuration when the Kernel is launched, corresponding to the blocks_per_grid parameter in the Kernel configuration. The thread block relationship in each dimension must satisfy gridDim.x * gridDim.y * gridDim.z <= 65535.
+
+- threadIdx: obtains the index of the current thread within its thread block. threadIdx.x, threadIdx.y, and threadIdx.z indicate the indexes of the current thread in the three dimensions, respectively. The range of threadIdx.x is [0, blockDim.x), the range of threadIdx.y is [0, blockDim.y), and the range of threadIdx.z is [0, blockDim.z).
+- blockDim: obtains the three-dimensional hierarchy configured in the thread block, that is, the value of the dim3 structure instance configured when the Kernel is launched. blockDim.x, blockDim.y, and blockDim.z indicate the numbers of threads in the three dimensions of the thread block, respectively. These values are specified in the execution configuration when the Kernel is launched, corresponding to the threads_per_block parameter in the Kernel configuration.
+- **blockIdx**: obtains the index of the current thread block in its grid, indicating the position coordinates of the thread block where the current thread resides within the entire grid.
+- **gridDim**: indicates how many thread blocks constitute the entire compute task in each dimension. It is specified in the execution configuration when the Kernel is launched, corresponding to the blocks_per_grid parameter in the Kernel configuration. The thread block relationship in each dimension must satisfy gridDim.x \* gridDim.y \* gridDim.z <= UINT64_MAX.
 
 Developers can combine the preceding variables to compute the globally unique data index (Global Index) of the current thread in the entire massive compute grid space. This enables thousands of threads executing the same code to precisely locate and process their own specific data slices.
 

@@ -1,6 +1,6 @@
 # Axpy
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:04:11.515Z pushedAt=2026-11-18T08:54:29.216Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T02:54:52.724Z pushedAt=2026-12-28T11:34:27.094Z nl=2 -->
 
 ## Applicable Products
 
@@ -37,7 +37,7 @@ This API provides the same functionality as the basic API Axpy, except that it c
 
 ## Prototype
 
-```
+```cpp
 template <typename T, typename U, bool isReuseSource = false>
 __aicore__ inline void Axpy(const LocalTensor<T>& dstTensor, const LocalTensor<U>& srcTensor, const U scalarValue, const LocalTensor<uint8_t>& sharedTmpBuffer, const uint32_t calCount)
 ```
@@ -68,17 +68,17 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   This API supports the following precision combinations:
-    -   half precision combination: srcLocal data type = half; scalar data type = half; dstLocal data type = half; PAR = 128
-    -   float precision combination: srcLocal data type = float; scalar data type = float; dstLocal data type = float; PAR = 64
-    -   mix precision combination: srcLocal data type = half; scalar data type = half; dstLocal data type = float; PAR = 64
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- This API supports the following precision combinations:
+  - half precision combination: srcLocal data type = half; scalar data type = half; dstLocal data type = half; PAR = 128
+  - float precision combination: srcLocal data type = float; scalar data type = float; dstLocal data type = float; PAR = 64
+  - mix precision combination: srcLocal data type = half; scalar data type = half; dstLocal data type = float; PAR = 64
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the Axpy computation result.
 // srcLocal: Tensor that stores the Axpy computation input.
 // sharedTmpBuffer: Tensor that stores the temporary buffer during the Axpy computation.
@@ -89,7 +89,7 @@ AscendC::Axpy(dstLocal, srcLocal, static_cast<half>(3.0), sharedTmpBuffer, 512);
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [1. 2. 3. 4. 5. 6. ... 512.]
 Input data (scalarValue): 3.0

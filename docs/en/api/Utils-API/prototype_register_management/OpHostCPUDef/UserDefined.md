@@ -1,14 +1,14 @@
 # UserDefined<a name="ZH-CN_TOPIC_0000002489252008"></a>
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-10T11:03:37.820Z pushedAt=2026-11-13T08:46:49.412Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T16:16:29.636Z pushedAt=2026-12-29T08:12:46.276Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
-Configures whether the operator is a user-defined operator. For a HostCPU user-defined operator, userDefined can only be set to "True". If you do not configure it, this parameter is set to "True" by default.
+Configures whether this operator is a user-defined operator. The userDefined parameter of the HostCPU custom operator only supports configuration as "True". If the developer does not configure it, this parameter is set to the default value "True".
 
 ## Prototype<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpHostCPUDef &UserDefined(bool flag)
 ```
 
@@ -27,7 +27,7 @@ OpHostCPUDef &UserDefined(bool flag)
 </td>
 <td class="cellrowborder" valign="top" width="15.340000000000002%" headers="mcps1.1.4.1.2 "><p id="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_zh-cn_topic_0000001575944081_p320343694214"><a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_zh-cn_topic_0000001575944081_p320343694214"></a><a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_zh-cn_topic_0000001575944081_p320343694214"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><p id="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_p12935163055011"><a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_p12935163055011"></a><a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_p12935163055011"></a><span>For a HostCPU custom operator, userDefined can only be set to "True".</span><span>If you do not configure it, this parameter defaults to "True".</span></p>
+<td class="cellrowborder" valign="top" width="67.44%" headers="mcps1.1.4.1.3 "><p id="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_p12935163055011"><a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_p12935163055011"></a><a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_p12935163055011"></a><span>The userDefined parameter of the HostCPU custom operator only supports configuration as "True".</span><span>If the developer does not configure it, this parameter is set to the default value "True".</span></p>
 </td>
 </tr>
 </tbody>
@@ -40,4 +40,3 @@ OpHostCPUDef operator definition. For details about OpHostCPUDef, see [OpHostCPU
 ## Constraints<a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

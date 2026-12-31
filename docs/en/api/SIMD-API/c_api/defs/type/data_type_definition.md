@@ -1,6 +1,6 @@
 # Register Type Definition
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:16:31.885Z pushedAt=2026-11-18T08:15:34.414Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:59:50.922Z pushedAt=2026-12-28T11:33:30.637Z nl=2 -->
 
 ## Applicable Products
 
@@ -26,13 +26,13 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Vector Data Register
+## Vector data register
 
-The vector data register is used to store vector data, and its length is `VL` (Vector Length). In the Ascend 950PR&950DT products, `VL` is 256 bytes, which can store `VL / sizeof(dtype)` elements of type `dtype`. For example, `vector_float` can store `256 / sizeof(float) = 64` elements of type `float`.
+Vector data registers are used to store vector data, and their length is `VL` (Vector Length). On Ascend 950PR&950DT products, `VL` is 256 bytes, which can store `VL / sizeof(dtype)` elements of the `dtype` type. For example, `vector_float` can store `256 / sizeof(float) = 64` elements of the `float` type.
 
-The vector data register types are classified by bit-width category as follows:
+Vector data register types are classified by bit-width category as follows:
 
-**Table 1** Bit-width category
+**Table 1** Bit-width categories
 
 | Bit-width category | Vector data register type |
 | --- | --- |
@@ -45,21 +45,21 @@ The vector data register types are classified by bit-width category as follows:
 
 - `vector_int4x2_t`, `vector_fp4x2_e2m1_t`, and `vector_fp4x2_e1m2_t` are all packed types. Two 4-bit elements share the storage space of one byte, so they are classified into the `b8` bit-width category.
 
-- The maximum number of vector data registers is 32. Register data exceeding the limit is written to the reserved 8KB Unified Buffer (UB) space, which may cause performance degradation. The compiler will automatically reuse registers and reserved space whose lifecycle has ended; if both are available, registers are reused first.
+- The upper limit of the number of vector data registers is 32. Register data exceeding the upper limit is written to the reserved 8KB Unified Buffer (UB) space, which may cause performance degradation. The compiler automatically reuses the lifetime of registers and reserved space that have ended; if both are available, registers are reused first.
 
-- The register's lifecycle is limited to within a single Vector Function (VF).
+- The lifetime of a register is limited to within a single Vector Function (VF).
 
-## Mask Register
+## Mask register
 
-The type of the mask register is `vector_bool`, which is used to filter the elements participating in the computation during vector computation. Its length is `VL / 8`, that is, 32 bytes (256 bit).
+The type of the mask register is `vector_bool`, which is used to select the elements involved in the calculation during vector computation. Its length is `VL / 8`, that is, 32 bytes (256 bits).
 
 As shown in Figure 1, when the operand type is `b8`, each element corresponds to 1 bit of mask; when the operand type is `b16`, each element corresponds to 2 bits of mask, and only the least significant bit (LSB) is valid; when the operand type is `b32`, each element corresponds to 4 bits of mask, and only the least significant bit is valid.
 
-**Figure 1**  Mask register
+**Figure 1** Mask register
 
 ![Mask register](../../../../figures/capi_mask.png)
 
-Each element of a `b64` operand corresponds to 8 bits of mask, and only the least significant bit is valid. Because the mask creation interface does not support the `b64` mode, you need to first create a `b32` mask through [asc_create_mask_b32](../../reg_compute/reg_mask/asc_create_mask.md), and then expand it into a `b64` mask through [asc_unpack_lower](../../reg_compute/reg_permute_sel/asc_unpack.md). For example, to create a mask in which all `b64` elements are valid:
+Each element of a `b64` operand corresponds to 8 bits of mask, and only the least significant bit is valid. Because the mask creation API does not support the `b64` mode, you need to first create a `b32` mask through [asc_create_mask_b32](../../reg_compute/reg_mask/asc_create_mask.md), and then expand it into a `b64` mask through [asc_unpack_lower](../../reg_compute/reg_permute_sel/asc_unpack.md). For example, to create a mask in which all `b64` elements are valid:
 
 ```cpp
 vector_bool mask_b32 = asc_create_mask_b32(PAT_ALL);
@@ -67,34 +67,34 @@ vector_bool mask_b64;
 asc_unpack_lower(mask_b64, mask_b32);
 ```
 
-The mask register supports the following setting methods, which can be selected based on the actual computation scenario:
+The mask register supports the following setting methods, which can be selected according to the actual calculation scenario:
 
 **Table 2** Mask register setting methods
 
-| Number | Setting Method | Involved Interface | Description |
+| No. | Setting method | Involved API | Description |
 | :-- | :------------ | :------------ | :------------ |
-| 1 | Set by calling an interface | [asc_create_mask](../../reg_compute/reg_mask/asc_create_mask.md) | Specify the mask mode through parameters, that is, specify the positions of the elements participating in the computation. |
-| 2 | Set by calling an interface | [asc_update_mask](../../reg_compute/reg_mask/asc_update_mask.md) | &bull; When called outside a loop, sets a fixed mask, indicating that the first `count` elements participate in the computation in each loop.<br>&bull; When called inside a loop, generates the mask for the current loop based on the remaining `count`, and automatically updates `count`. |
-| 3 | Load from UB | [asc_loadalign](../../reg_compute/load/asc_loadalign.md), [asc_loadalign_postupdate](../../reg_compute/load/asc_loadalign_postupdate.md), and other interfaces | Load the mask from UB into the mask register. |
-| 4 | Load from a vector data register | [asc_copy](../../reg_compute/reg_copy/asc_copy.md) | Copy from `vector_uint16_t` or `vector_uint32_t` to the mask register. |
+| 1 | Set by calling the API | [asc_create_mask](../../reg_compute/reg_mask/asc_create_mask.md) | Specifies the mask mode through parameters, that is, specifies the positions of the elements involved in the calculation. |
+| 2 | Set by calling the API | [asc_update_mask](../../reg_compute/reg_mask/asc_update_mask.md) | &bull; When called outside the loop, sets a fixed mask, indicating that the first `count` elements are involved in the calculation in each loop.<br>&bull; When called within the loop, generates the mask for the current loop according to the remaining `count`, and automatically updates `count`. |
+| 3 | Move in from UB | [asc_loadalign](../../reg_compute/load/asc_loadalign.md), [asc_loadalign_postupdate](../../reg_compute/load/asc_loadalign_postupdate.md), and other APIs | Moves the mask from UB into the mask register. |
+| 4 | Move in from a vector data register | [asc_copy](../../reg_compute/reg_copy/asc_copy.md) | Moves from `vector_uint16_t` or `vector_uint32_t` to the mask register. |
 
 **Note:**
 
-The count limit of mask registers is 8. Register data exceeding the limit is written to the reserved 8KB UB space, which may cause performance degradation. The compiler will automatically reuse registers whose lifecycle has ended and the reserved space; if both are available, registers are reused first.
+The upper limit of the number of mask registers is 8. Register data exceeding the upper limit is written to the reserved 8KB UB space, which may cause performance degradation. The compiler automatically reuses the lifetime of registers and reserved space that have ended; if both are available, registers are reused first.
 
-## Unaligned Registers
+## Unaligned Register
 
-Unaligned registers include `vector_load_unalign` and `vector_store_unalign`. These two register classes serve as buffers for continuously moving unaligned data between UB and vector data registers. In this section, "unaligned" means that the data start address is not aligned to 32 bytes. During the move, the interface caches the first or last block of data through the unaligned register, and then completes the continuous read or write of the data.
+Unaligned registers include `vector_load_unalign` and `vector_store_unalign`. These two types of registers serve as buffers for continuously moving unaligned data between UB and vector data registers. In this section, unaligned means that the start address of the data is not aligned to 32 bytes. During the movement, the API caches the first or last block of data through the unaligned register, and then completes the continuous reading or writing of the data.
 
-Before loading data from an unaligned address, first call [asc_loadunalign_pre](../../reg_compute/load/asc_loadunalign_pre.md) for initialization, and then call [asc_loadunalign](../../reg_compute/load/asc_loadunalign.md) or [asc_loadunalign_postupdate](../../reg_compute/load/asc_loadunalign_postupdate.md) to load the data. When storing data to an unaligned address, first call [asc_storeunalign](../../reg_compute/store/asc_storeunalign.md) or [asc_storeunalign_postupdate](../../reg_compute/store/asc_storeunalign_postupdate.md), and then call [asc_storeunalign_post](../../reg_compute/store/asc_storeunalign_post.md) or [asc_storeunalign_post_postupdate](../../reg_compute/store/asc_storeunalign_post_postupdate.md) that matches the store mode for post-processing.
+Before moving data in from an unaligned address, call [asc_loadunalign_pre](../../reg_compute/load/asc_loadunalign_pre.md) to initialize, and then call [asc_loadunalign](../../reg_compute/load/asc_loadunalign.md) or [asc_loadunalign_postupdate](../../reg_compute/load/asc_loadunalign_postupdate.md) to move the data in. When moving data out to an unaligned address, call [asc_storeunalign](../../reg_compute/store/asc_storeunalign.md) or [asc_storeunalign_postupdate](../../reg_compute/store/asc_storeunalign_postupdate.md) first, and then call [asc_storeunalign_post](../../reg_compute/store/asc_storeunalign_post.md) or [asc_storeunalign_post_postupdate](../../reg_compute/store/asc_storeunalign_post_postupdate.md) that matches the move-out mode for post-processing.
 
 **Note:**
 
-The number limit of both `vector_load_unalign` registers and `vector_store_unalign` registers is 4. Exceeding the number limit will cause an error.
+The upper limit of the number of `vector_load_unalign` registers and `vector_store_unalign` registers is 4 each. Exceeding the upper limit causes an error.
 
 ### Examples
 
-In the following example, each loop processes one complete `VL`.
+In the following example, each loop handles a complete `VL`.
 
 ```cpp
 __simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_addr,
@@ -117,17 +117,17 @@ __simd_vf__ inline void neg_vf(__ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src_a
 
 ## Address Register
 
-The type of the address register is `addr_reg`, which is used to store address offsets. After an address register is generated in a loop through [asc_update_addr_reg](../../reg_compute/reg_addr_reg/asc_update_addr_reg.md), the address register calculates the offset according to the stride set for each loop level.
+The type of the address register is `addr_reg`, which is used to store the address offset. After the address register is generated within the loop through [asc_update_addr_reg](../../reg_compute/reg_addr_reg/asc_update_addr_reg.md), the address register calculates the offset according to the stride set for each layer loop.
 
-The offset calculation formula for `addr_reg` is `offset = Σ(index_i × stride_i)`, where `index_i` is the iteration variable of the `i`-th loop level, and `stride_i` is the stride of the corresponding loop level. The offset in the address register is measured in number of elements. When calling `asc_update_addr_reg_b8`, `asc_update_addr_reg_b16`, and `asc_update_addr_reg_b32` to generate an address register, each element is calculated as 1 byte, 2 bytes, and 4 bytes respectively for the actual address offset.
+The offset calculation formula of `addr_reg` is `offset = Σ(index_i × stride_i)`, where `index_i` is the iteration variable of the `i`-th layer loop, and `stride_i` is the stride of the corresponding loop layer. The offset in the address register is measured in the number of elements. When `asc_update_addr_reg_b8`, `asc_update_addr_reg_b16`, and `asc_update_addr_reg_b32` are called to generate the address register, each element is calculated as 1 byte, 2 bytes, and 4 bytes respectively for the actual address offset.
 
 **Note:**
 
-- `addr_reg` is applicable only to some data movement interfaces. Confirm whether it is supported based on the function prototype of the specific interface. Besides using `addr_reg`, you can also directly accumulate the address, or use the Post Update mode to update the address. For the complete data movement methods, see [Reg aligned load](../../reg_compute/load/load.md#reg-aligned-load), [Reg unaligned load](../../reg_compute/load/load.md#reg-unaligned-load), [Reg aligned store](../../reg_compute/store/store.md#reg-aligned-store), and [Reg unaligned store](../../reg_compute/store/store.md#reg-unaligned-store).
+- `addr_reg` is applicable only to some data movement APIs. Confirm whether it is supported according to the function prototype of the specific API. In addition to using `addr_reg`, you can also directly accumulate the address, or use the Post Update mode to update the address. For the complete data movement methods, see [Reg Aligned Move-In](../../reg_compute/load/load.md#reg-aligned-move-in), [Reg Unaligned Move-In](../../reg_compute/load/load.md#reg-unaligned-move-in), [Reg Aligned Move-Out](../../reg_compute/store/store.md#reg-aligned-move-out), and [Reg Unaligned Move-Out](../../reg_compute/store/store.md#reg-unaligned-move-out).
 
-- When using `addr_reg` for address offset, the actual accessed address must satisfy the address alignment constraints of the corresponding data movement interface.
+- When using `addr_reg` for address offset, the actual access address must satisfy the address alignment constraints of the corresponding data movement API.
 
-- `asc_update_addr_reg` does not provide a `b64` mode. When moving `int64_t` or `uint64_t` data, use `asc_update_addr_reg_b32` to generate the address register. One `int64_t` or `uint64_t` element occupies two `b32` offset units, so the offset of each dimension passed to `asc_update_addr_reg_b32` must be set to twice the desired 64-bit element offset. For example:
+- `asc_update_addr_reg` does not provide the `b64` mode. When moving `int64_t` or `uint64_t` data, use `asc_update_addr_reg_b32` to generate the address register. One `int64_t` or `uint64_t` element occupies two `b32` offset units, so the inter-dimension offset passed to `asc_update_addr_reg_b32` must be set to twice the expected 64-bit element offset. For example:
 
     ```cpp
     __simd_vf__ inline void load_int64_vf(__ubuf__ int64_t* src_addr,
@@ -143,11 +143,11 @@ The offset calculation formula for `addr_reg` is `offset = Σ(index_i × stride_
     }
     ```
 
-- The maximum number of `addr_reg` registers is 8. Exceeding 8 may cause performance degradation. The compiler will automatically reuse `addr_reg` registers whose lifecycle has ended.
+- The upper limit of the number of `addr_reg` is 8. Exceeding 8 may cause performance degradation. The compiler automatically reuses the lifetime of `addr_reg` registers that have ended.
 
-- Limited by the hardware loop, `addr_reg` supports at most 4 loop levels.
+- Limited by the Hardware Loop, `addr_reg` supports at most 4 layer loops.
 
-### Call Example<a id="example4"></a>
+### Examples<a id="example4"></a>
 
 - Single-parameter version
 
@@ -172,16 +172,16 @@ The offset calculation formula for `addr_reg` is `offset = Σ(index_i × stride_
     }
     ```
 
-- Multi-parameter version (using four stride parameters as an example)
+- Multi-parameter version (using 4 stride parameters as an example)
 
     ```cpp
     __simd_vf__ inline void addr_reg_4d_vf(
         __ubuf__ float* dst_addr,
         __ubuf__ float* src_addr,
-        uint32_t n_stride,    // N-dimension offset (number of float elements)
-        uint32_t c_stride,    // C-dimension offset (number of float elements)
-        uint32_t h_stride,    // H-dimension offset (number of float elements)
-        uint32_t w_stride,    // W-dimension offset (number of float elements)
+        uint32_t n_stride,    // N-dimension inter-dimension offset (number of float type elements)
+        uint32_t c_stride,    // C-dimension inter-dimension offset (number of float type elements)
+        uint32_t h_stride,    // H-dimension inter-dimension offset (number of float type elements)
+        uint32_t w_stride,    // W-dimension inter-dimension offset (number of float type elements)
         uint16_t n_count, uint16_t c_count, uint16_t h_count, uint16_t w_count)
     {
         vector_float src_reg, dst_reg;

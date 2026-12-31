@@ -50,15 +50,15 @@ float __fdividef(float x, float y)
 
 Result of dividing two input data values. Special values are as follows:
 
--   When x is a positive number and y is 0.0, returns +inf.
--   When x is a negative number and y is 0.0, returns -inf.
--   When x is 0.0 and y is 0.0, returns nan.
--   When either x or y is nan, returns nan.
+- When x is a positive number and y is 0.0, returns +inf.
+- When x is a negative number and y is 0.0, returns -inf.
+- When x is 0.0 and y is 0.0, returns nan.
+- When either x or y is nan, returns nan.
 
 ## Constraints
 
--   This API does not support the Subnormal scenario: input and output values within the Subnormal range are flushed to zero with the sign preserved.
--   This API is not affected by the compilation option [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options).
+- This API does not support the Subnormal scenario: input and output values within the Subnormal range are flushed to zero with the sign preserved.
+- This API is not affected by the compilation option [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options).
 
 ## Examples
 
@@ -99,7 +99,7 @@ Result of dividing two input data values. Special values are as follows:
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 result: 0.1666667, 0.3, 0.3571429, 0.3888889

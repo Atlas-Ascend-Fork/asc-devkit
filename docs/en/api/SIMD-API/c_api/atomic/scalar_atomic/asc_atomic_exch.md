@@ -1,6 +1,6 @@
 # asc_atomic_exch
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:34:17.289Z pushedAt=2026-11-18T08:15:34.175Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T14:38:01.759Z pushedAt=2026-12-29T08:12:46.070Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/scalar_atomic.h"`.
+The header file path is `"c_api/atomic/scalar_atomic.h"`.
 
-Performs an atomic exchange operation on the single element pointed to by `address` in Global Memory. It reads the old value `old_value` of the element, writes `val` back to the address to replace the old value, and returns `old_value`. The entire read and write-back process is atomic.
+Performs an atomic exchange operation on a single element pointed to by `address` in Global Memory. It reads the old value `old_value` of the element, writes `val` back to the address to replace the old value, and returns `old_value`. The entire read and write-back process is an atomic operation.
 
 ## Prototype
 
@@ -39,14 +39,14 @@ __aicore__ inline <dtype> asc_atomic_exch(__gm__ <dtype>* address,
                                           <dtype> val)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` can be `int32_t`, `uint32_t`, `float`, `int64_t`, or `uint64_t`.
+`dtype` takes the following values: `int32_t`, `uint32_t`, `float`, `int64_t`, `uint64_t`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: int32_t atomic exchange.
+// Example: atomic exchange of the int32_t type.
 __aicore__ inline int32_t asc_atomic_exch(__gm__ int32_t* address,
                                           int32_t val)
 ```
@@ -62,7 +62,7 @@ __aicore__ inline int32_t asc_atomic_exch(__gm__ int32_t* address,
 
 ## Return Value
 
-Returns the original data in `address` before the computation.
+Returns the original data in the `address` before the calculation.
 
 ## Pipeline Type
 
@@ -70,15 +70,19 @@ PIPE_S
 
 ## Constraints
 
-- With the compiler's automatic synchronization feature enabled, the compiler can automatically insert synchronization between PIPE_MTE2/PIPE_MTE3 and PIPE_S. However, asc_atomic_exch is a scalar computation. When reading from or writing to GM, if there is a data dependency with the transfer units (MTE2/MTE3), the compiler cannot automatically insert synchronization, and you need to manually insert synchronization based on the actual situation.
+- When the compiler automatic synchronization feature is enabled, the compiler can automatically insert synchronization between PIPE_MTE2/PIPE_MTE3 and PIPE_S. However, asc_atomic_exch is a scalar computation. When reading from and writing to GM, if there is a data dependency with the data movement units (MTE2/MTE3), the compiler cannot automatically insert synchronization, and you need to manually insert synchronization based on actual conditions.
 - Scalar atomic operations bypass the DCache. You need to call the [asc_dcci](../../cache_ctrl/asc_dcci.md) API to ensure consistency between GM and the DCache.
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API does not support executing scalar atomic operations on host memory accessed through PCIe (Peripheral Component Interconnect Express).
+<!-- end id9 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -108,16 +112,16 @@ constexpr uint32_t ELEMENTS = 8;
 __global__ __vector__ void asc_atomic_exch_kernel(__gm__ uint32_t* output)
 {
     asc_init();
-    // Ensure that data in the target cache line has been written back before Atomic accesses GM.
+    // Ensure that the data in the target cache line has been written back before the atomic operation accesses GM.
     asc_dcci_single(output);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
     const uint32_t old_value = asc_atomic_exch(output, 5U);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
-    // Atomic bypasses DCache. Before a normal Scalar write, invalidate the old copy in the target cache line.
+    // Atomic operations bypass the DCache. Before a normal scalar write, invalidate the old copy in the target cache line.
     asc_dcci_single(output);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
     output[1] = old_value;
-    // Write back the dirty cache line generated by the normal Scalar write to GM.
+    // Write back the dirty cache line generated by the normal scalar write to GM.
     asc_dcci_single(output);
     asc_sync_data_barrier(mem_dsb_t::DSB_ALL);
 }

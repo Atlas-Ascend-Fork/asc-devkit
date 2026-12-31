@@ -1,6 +1,6 @@
 # asc_set_nthbit
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.438220+00:00 pushedAt=2026-11-16T02:10:57.439Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:07:28.470Z pushedAt=2026-12-28T11:33:30.963Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/scalar_compute/compute/scalar_bit.h"`.
 
-Sets the specified binary bit of `uint64_t` data to 1 and leaves the remaining bits unchanged. Returns the modified `uint64_t` integer.
+Sets the specified binary bit of a `uint64_t` data to 1, leaving the remaining bits unchanged. Returns the modified `uint64_t` integer.
 
 ## Prototype
 
@@ -41,27 +41,27 @@ __aicore__ inline uint64_t asc_set_nthbit(uint64_t bits,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| bits | Input | 64-bit unsigned integer whose bit is to be set. Value range: [0, 2^64-1]. The input data remains unchanged after this computation. |
+| bits | Input | 64-bit unsigned integer to be set, with a value range of [0, 2^64-1]. The input data remains unchanged after this calculation. |
 | idx | Input | Bit index, specifying the position of the binary bit to be set to 1. The actual bit index is calculated as `(idx % 64 + 64) % 64`, with an index range of [0, 63]. |
 
 ## Return Value
 
-Returns the result obtained from the computation. Data type: `uint64_t`.
+Returns the result obtained from the calculation, with the data type `uint64_t`.
 
 ## Constraints
 
-When the parameter satisfies `idx > 63` or `idx < 0`, the bit index is calculated as `(idx % 64 + 64) % 64`.
+When the parameter `idx > 63` or `idx < 0`, the bit index is calculated as `(idx % 64 + 64) % 64`.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -94,7 +94,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

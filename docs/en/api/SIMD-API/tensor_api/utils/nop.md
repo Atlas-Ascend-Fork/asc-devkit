@@ -69,4 +69,3 @@ __global__ __vector__ void nop_kernel()
     nop();
 }
 ```
-

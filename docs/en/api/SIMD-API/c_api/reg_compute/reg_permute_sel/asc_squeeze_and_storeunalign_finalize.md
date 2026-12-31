@@ -1,6 +1,6 @@
 # asc_squeeze_and_storeunalign_finalize
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.210582+00:00 pushedAt=2026-11-16T02:10:56.970Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:49:02.500Z pushedAt=2026-12-28T11:33:30.928Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Reg computation data movement API, used to end a group of consecutive [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md) store operations and write the tail block temporarily stored in the unaligned register to the Unified Buffer (UB).
+Reg compute data move API, used to end a group of [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md) continuous move-out operations and write the tail block temporarily stored in the unaligned register to the Unified Buffer (UB).
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -42,11 +42,11 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ <dtyp
                                                                   vector_store_unalign src)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
+`dtype` values: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ float* dst,
@@ -55,14 +55,14 @@ __simd_callee__ inline void asc_squeeze_and_storeunalign_finalize(__ubuf__ float
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand in the UB. The address does not need to be 32B-aligned, but must be aligned to `sizeof(dtype)` bytes; it must be consistent with `dst_addr` in the same group of `asc_squeeze_and_storeunalign` calls. |
-| src | Input | Unaligned register with a length of 32B, which stores the tail block to be written to the UB; it must use the same register as `src0` in the same group of `asc_squeeze_and_storeunalign` calls. |
+| dst | Output | Start address of the destination operand in the UB. The address does not need to be 32B-aligned, but must be aligned by `sizeof(dtype)` bytes; it must remain consistent with `dst_addr` in the same group of `asc_squeeze_and_storeunalign` calls. |
+| src | Input | Unaligned register, 32B in length, which saves the tail block to be written to the UB; it must use the same register as `src0` in the same group of `asc_squeeze_and_storeunalign` calls. |
 
-For details about unaligned registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the unaligned register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -76,21 +76,21 @@ PIPE_V
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The UB capacity upper limit is 256 KB, and the user-available capacity varies with compilation options and programming scenarios. The tail block address range of the destination operand must not exceed the actual available capacity; otherwise, a write out-of-bounds exception is triggered.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For general constraints on Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The UB capacity is capped at 256KB, and the available capacity varies with compile options and programming scenarios. The tail block address range of the destination operand must not exceed the actual available capacity; otherwise, a write out-of-bounds exception is triggered.
+- If this instruction has data dependencies on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Instruction Constraints
 
-- Before calling this API, call [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md) once or multiple times. For each group of consecutive data movement operations, call this API only once after the last main API call.
-- `dst` and `src` must be consistent with `dst_addr` and `src0` in the main API calls of the same group, respectively.
+- Before calling this API, call [asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md) once or multiple times; for each group of continuous move-out operations, this API is executed only once after the last main API call.
+- `dst` and `src` must remain consistent with `dst_addr` and `src0` in the same group of main API calls, respectively.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -112,7 +112,7 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t INPUT_COUNT = 139;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up by the single-round processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (INPUT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_INPUT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t SELECTED_PER_REGISTER = 22;
@@ -123,7 +123,7 @@ constexpr uint32_t PADDED_OUTPUT_COUNT = ((OUTPUT_COUNT + ELEMENTS_PER_REGISTER 
 constexpr uint32_t LAST_SELECTED_COUNT = ((INPUT_COUNT % ELEMENTS_PER_REGISTER) + 2) / 3;
 
 constexpr uint32_t DATA_BYTES = INPUT_COUNT * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly for calculating the iteration count and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = INPUT_COUNT;
 __simd_vf__ inline void pack_selected(
     __ubuf__ float* output, __ubuf__ float* register_output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -133,7 +133,7 @@ __simd_vf__ inline void pack_selected(
     vector_store_unalign unalign_reg;
     vector_bool pattern_mask = asc_create_mask_b32(PAT_M3);
     vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = INPUT_COUNT;
     vector_bool store_mask = asc_create_mask_b32(PAT_ALL);
 

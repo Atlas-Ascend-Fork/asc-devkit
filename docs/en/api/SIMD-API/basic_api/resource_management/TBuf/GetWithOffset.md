@@ -1,6 +1,6 @@
 # GetWithOffset<a name="ZH-CN_TOPIC_0000001810876828"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:06:38.708Z pushedAt=2026-11-18T01:25:31.005Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:27:39.442Z pushedAt=2026-12-28T11:34:27.463Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TBuf/GetWithOffset_res.md#id1 -->
 
 ## Description<a name="section954881431816"></a>
@@ -103,7 +97,7 @@ The value of **size** is the number of elements in the Tensor, and size\*sizeof\
 
 Returns the obtained [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md).
 
-## Example<a name="section5725818154718"></a>
+## Examples<a name="section5725818154718"></a>
 
 ```cpp
 // Allocate memory for TBuf initialization, with a length of 1024 bytes.
@@ -114,3 +108,9 @@ pipe.InitBuffer(calcBuf, byteLen);
 // Obtain a Tensor from calcBuf with a 64-byte offset. The Tensor has a memory size of 128 int32_t elements, that is, 512 bytes.
 AscendC::LocalTensor<int32_t> tempTensor1 = calcBuf.GetWithOffset<int32_t>(128, 64);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [Get](Get.md) | Use Get to obtain a tensor of a specified length or the entire tensor from the start position of TBuf. |

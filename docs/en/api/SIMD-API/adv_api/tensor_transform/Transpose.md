@@ -1,6 +1,6 @@
 # Transpose
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-02T05:01:33.920Z pushedAt=2026-11-18T04:59:35.210Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T03:57:45.937Z pushedAt=2026-12-28T11:34:27.222Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,18 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="9050" id7 -->
-- Kirin 9050 processor products: Supported
-<!-- end id7 -->
-<!-- npu="kirin1" id8 -->
-- KirinDev0001 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin2" id9 -->
-- KirinDev0002 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin3" id10 -->
-- KirinDev0003 processor products: Supported
-<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/tensor_transform/Transpose_res.md#id1 -->
 
 ## Description
@@ -141,8 +129,8 @@ The computation process is divided into the following steps:
 
 Process in a loop successively along the H/N direction, the N direction, and the B direction:
 
-1.  First TransDataTo5HD step: Transpose S/16 consecutive 16\*16 squares along the S direction into temp, where each square is stored contiguously with the next square in temp;
-2.  Second TransDataTo5HD step: Transpose the S/16 16\*16 squares in temp to dst. In dst, the data is in ND format. The address offset of two consecutive rows of data from the same square on the destination operand is \(H/N\)\*N elements, and the address offset of the same row of data from every two squares along the H direction on the destination operand is 16 elements.
+1. First TransDataTo5HD step: Transpose S/16 consecutive 16\*16 squares along the S direction into temp, where each square is stored contiguously with the next square in temp;
+2. Second TransDataTo5HD step: Transpose the S/16 16\*16 squares in temp to dst. In dst, the data is in ND format. The address offset of two consecutive rows of data from the same square on the destination operand is \(H/N\)\*N elements, and the address offset of the same row of data from every two squares along the H direction on the destination operand is 16 elements.
 
 **Figure 13**  Scenario 2: NZ2NZ, axis 1 and axis 2 swap  
 ![](../../../figures/scenario2_nz2nz_axis12_swap.png "Scenario 2 - NZ2NZ - axis 1 and axis 2 swap")
@@ -151,8 +139,8 @@ The computation process is divided into the following steps:
 
 Process in a loop successively along the H/N direction, the N direction, and the B direction:
 
-1.  First TransDataTo5HD step: Take S/16 consecutive 16\*16 squares along the S direction into temp, where each square is stored contiguously with the next in temp;
-2.  Second TransDataTo5HD step: Transpose the S/16 16\*16 squares in temp to dst, where the data is in NZ format. Two consecutive rows of data from the same square have an address offset of \(H/N\)\*N elements on the destination operand, and the same row of data from every two squares along the H direction has an address offset of N\*16 elements on the destination operand.
+1. First TransDataTo5HD step: Take S/16 consecutive 16\*16 squares along the S direction into temp, where each square is stored contiguously with the next in temp;
+2. Second TransDataTo5HD step: Transpose the S/16 16\*16 squares in temp to dst, where the data is in NZ format. Two consecutive rows of data from the same square have an address offset of \(H/N\)\*N elements on the destination operand, and the same row of data from every two squares along the H direction has an address offset of N\*16 elements on the destination operand.
 
 **Figure 14**  Scenario 3: NZ2NZ, tail-axis split  
 ![](../../../figures/scenario3_nz2nz_tail_split.png "Scenario 3-NZ2NZ-tail-axis split")
@@ -161,9 +149,9 @@ The computation process is divided into the following steps:
 
 Process along the H direction and then the B direction in a loop:
 
-1.  First TransDataTo5HD step: Transpose S/16 consecutive 16\*16 squares into temp1 each time;
-2.  DataCopy step: When H/N <= 16, move H/N\*S elements into temp2 each time; when H/N\ > 16, move 16\*S elements into temp2 for the first H/N/16 times, and move H/N%16\*S elements into temp2 for the last time;
-3.  Second TransDataTo5HD step: Transpose the 16\*S square in temp2 into dst, where the data is in NZ format. Two consecutive rows of data from the same square have an address offset of 16 elements on the destination operand, and the same row of data from each pair of squares along the H direction has an address offset of S\*16 elements on the destination operand.
+1. First TransDataTo5HD step: Transpose S/16 consecutive 16\*16 squares into temp1 each time;
+2. DataCopy step: When H/N <= 16, move H/N\*S elements into temp2 each time; when H/N\ > 16, move 16\*S elements into temp2 for the first H/N/16 times, and move H/N%16\*S elements into temp2 for the last time;
+3. Second TransDataTo5HD step: Transpose the 16\*S square in temp2 into dst, where the data is in NZ format. Two consecutive rows of data from the same square have an address offset of 16 elements on the destination operand, and the same row of data from each pair of squares along the H direction has an address offset of S\*16 elements on the destination operand.
 
 **Figure 15**  Scenario 4: NZ2ND, tail-axis split  
 ![](../../../figures/scenario4_nz2nd_tail_split.png "Scenario 4-NZ2ND-tail-axis split")
@@ -172,9 +160,9 @@ The computation process is divided into the following steps:
 
 Process along the H direction and then the B direction in a loop:
 
-1.  First TransDataTo5HD step: Transpose S/16 consecutive 16\*16 squares into temp1 each time;
-2.  DataCopy step: when H/N<=16, move H/N\*S elements to temp2 each time; when H/N\>16, move 16\*S elements to temp2 in each of the first H/N/16 times, and move H/N%16\*S elements to temp2 the last time;
-3.  Second TransDataTo5HD step: transpose the data in temp2 to dst, where the data is in ND format. The address offset of two consecutive rows of data from the same square on the destination operand is \(H/N+16-1\)/16\*16 elements, and the address offset of the same row of data from every two squares along the H direction on the destination operand is \(H/N+16-1\)/16\*16\*S elements.
+1. First TransDataTo5HD step: Transpose S/16 consecutive 16\*16 squares into temp1 each time;
+2. DataCopy step: When H/N<=16, each transfer moves H/N\*S elements to temp2; when H/N\>16, the first H/N/16 transfers move 16\*S elements to temp2, and the last transfer moves H/N%16\*S elements to temp2;
+3. Second TransDataTo5HD step: transpose the data in temp2 to dst, where the data is in ND format. The address offset of two consecutive rows of data from the same square on the destination operand is \(H/N+16-1\)/16\*16 elements, and the address offset of the same row of data from every two squares along the H direction on the destination operand is \(H/N+16-1\)/16\*16\*S elements.
 
 **Figure 16**  Scenario 5: NZ2ND, tail-axis merge  
 ![](../../../figures/scenario5_nz2nd_tail_merge.png "Scenario 5-NZ2ND-tail-axis merge")
@@ -183,9 +171,9 @@ The computation process is divided into the following steps:
 
 Process along the H direction and then the B direction in a loop:
 
-1.  First TransDataTo5HD step: transpose one S\*16 square to temp1 each time;
-2.  DataCopy step: when H/N<=16, move H/N\*S elements to temp2 each time; when H/N\>16, move 16\*S elements to temp2 in each of the first H/N/16 times, and move H/N%16\*S elements to temp2 in the last iteration;
-3.  Second TransDataTo5HD step: transpose the 16\*S square in temp2 to dst, where the data is in ND format. The address offset of two consecutive rows of data from the same square on the destination operand is \(H+16-1\)/16\*16 elements, and the address offset of the same row of data from every two squares along the H direction on the destination operand is H/N\*S elements.
+1. First TransDataTo5HD step: transpose one S\*16 square to temp1 each time;
+2. DataCopy step: When H/N<=16, each transfer moves H/N\*S elements to temp2; when H/N\>16, the first H/N/16 transfers move 16\*S elements to temp2, and the last transfer moves H/N%16\*S elements to temp2;
+3. Second TransDataTo5HD step: transpose the 16\*S square in temp2 to dst, where the data is in ND format. The address offset of two consecutive rows of data from the same square on the destination operand is \(H+16-1\)/16\*16 elements, and the address offset of the same row of data from every two squares along the H direction on the destination operand is H/N\*S elements.
 
 **Figure 17**  Scenario 6: NZ2NZ, tail-axis merge  
 ![](../../../figures/scenario6_nz2nz_tail_merge.png "Scenario 6-NZ2NZ-tail-axis merge")
@@ -194,23 +182,23 @@ The computation process is divided into the following steps:
 
 Process along the H direction and then the B direction in a loop:
 
-1.  First TransDataTo5HD step: transpose one S\*16 square to temp1 each time;
-2.  DataCopy step: when H/N<=16, move H/N\*S elements to temp2 each time; when H/N\>16, move 16\*S elements to temp2 in each of the first H/N/16 times, and move H/N%16\*S elements to temp2 the last time;
-3.  Second TransDataTo5HD step: Transpose the 16\*S squares in temp2 into dst, where the data is in NZ format. Two consecutive rows of data from the same square have an address offset of 16 elements on the destination operand, and the same row of data from every two squares along the H direction has an address offset of S\*16 elements on the destination operand.
+1. First TransDataTo5HD step: transpose one S\*16 square to temp1 each time;
+2. DataCopy step: When H/N<=16, each transfer moves H/N\*S elements to temp2; when H/N\>16, the first H/N/16 transfers move 16\*S elements to temp2, and the last transfer moves H/N%16\*S elements to temp2;
+3. Second TransDataTo5HD step: Transpose the 16\*S squares in temp2 into dst, where the data is in NZ format. Two consecutive rows of data from the same square have an address offset of 16 elements on the destination operand, and the same row of data from every two squares along the H direction has an address offset of S\*16 elements on the destination operand.
 
 **Figure 18**  Scenario 7: 2D transpose  
 ![](../../../figures/scenario7_2d_transpose.png "Scenario 7-2D transpose")
 
 The computation process is as follows:
 
-1.  Call TransDataTo5HD, and by setting different source operand address sequences and destination operand address sequences, transpose \[H, W\] into \[W, H\]. Both src and dst are in ND format.
+1. Call TransDataTo5HD, and by setting different source operand address sequences and destination operand address sequences, transpose \[H, W\] into \[W, H\]. Both src and dst are in ND format.
 
 **Figure 19**  Scenario 13: 2D transpose or transpose of the last two dimensions of a 3D tensor  
 ![](../../../figures/scenario13_2d_3d_transpose.png "Scenario 13-2D transpose or transpose of the last two dimensions of 3D")
 
 The computation process is as follows:
 
-1.  Invoke the internal computation logic to continuously write into the destination operand address by configuring different source operand address sequences, transposing \[H, W\] into \[W, H\], or transposing \[N, H, W\] into \[N, W, H\]. Both src and dst are in ND format.
+1. Invoke the internal computation logic to continuously write into the destination operand address by configuring different source operand address sequences, transposing \[H, W\] into \[W, H\], or transposing \[N, H, W\] into \[N, W, H\]. Both src and dst are in ND format.
 
 The conversion processes of scenarios 14 and 15 are basically the same as the 3D transpose conversion process in scenario 13 above, except that the dimensions specified for transposition are different.
 
@@ -219,7 +207,7 @@ The conversion processes of scenarios 14 and 15 are basically the same as the 3D
 
 The computation process is as follows:
 
-1.  Invoke the internal computation logic to continuously write into the destination operand addresses by configuring different source operand address sequences, transposing \[H, W\] from ND format into \[W1,H1,H0,W0\] NZ format, where H = H1 \* H0, W = W1 \* W0, H0 = 16, W0 = 2. src is in ND format and dst is in NZ format.
+1. Invoke the internal computation logic to continuously write into the destination operand addresses by configuring different source operand address sequences, transposing \[H, W\] from ND format into \[W1,H1,H0,W0\] NZ format, where H = H1 \* H0, W = W1 \* W0, H0 = 16, W0 = 2. src is in ND format and dst is in NZ format.
 
 ## Prototype
 
@@ -227,18 +215,18 @@ Because the internal implementation of this API involves complex computation, ad
 
 Temporary space supports two methods: **applied by the API framework** and **passed in by the developer through the sharedTmpBuffer input parameter**. Therefore, the Transpose API has two prototypes:
 
--   Pass in the temporary space through the sharedTmpBuffer input parameter
+- Pass in the temporary space through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Transpose(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<uint8_t>& sharedTmpBuffer, TransposeType transposeType, ConfusionTransposeTiling& tiling)
     ```
 
     In this method, the developer needs to allocate and manage the temporary memory space, and reuse this part of memory after the API call is completed. The memory is not repeatedly allocated and released, which provides higher flexibility and higher memory utilization.
 
--   The API framework allocates the temporary space
+- The API framework allocates the temporary space
 
-    ```
+    ```cpp
     template <typename T>
     __aicore__ inline void Transpose(const LocalTensor<T>& dst, const LocalTensor<T>& src, TransposeType transposeType, ConfusionTransposeTiling& tiling)
     ```
@@ -263,7 +251,7 @@ Temporary space supports two methods: **applied by the API framework** and **pas
 | transposeType | Input | Type of data layout and reshape. The type is the TransposeType enumeration class, whose definition is shown in the following code. |
 | tiling | Input | Tiling information required for computation. For how to obtain the tiling information, see [Transpose Tiling](Transpose-Tiling.md). |
 
-```
+```cpp
 enum class TransposeType : uint8_t {
     TRANSPOSE_TYPE_NONE,           // default value
     TRANSPOSE_NZ2ND_0213,          // Scenario 1: NZ2ND, swapping axes 1 and 2.
@@ -291,10 +279,10 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
 <!-- npu="950" id11 -->
--   Scenarios 13 to 16 are supported only on the Ascend 950PR&950DT products.
--   On the Ascend 950PR&950DT products, scenarios 13 to 16 do not support space reuse between dst and src.
+- Scenarios 13 to 16 are supported only on the Ascend 950PR&950DT products.
+- On the Ascend 950PR&950DT products, scenarios 13 to 16 do not support space reuse between dst and src.
 <!-- end id11 -->
 
 ## Examples
@@ -307,7 +295,7 @@ Output tensor \{ shape:\[B, S, N, H/N\], origin\_shape:\[B, S, N, H/N\], format:
 
 B=1, N=2, S=64, H/N=32, and the input data type is half. For more complete examples, see [Transpose Example](../../../../../../examples/01_simd_cpp_api/04_advanced_api/08_transpose/transpose).
 
-```
+```cpp
 // dst: Output tensor.
 // src: Input tensor.
 // NZ2ND, swapping axes 1 and 2.

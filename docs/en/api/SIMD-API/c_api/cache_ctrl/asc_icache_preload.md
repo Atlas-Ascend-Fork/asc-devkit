@@ -1,6 +1,6 @@
 # asc_icache_preload
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:53:00.435Z pushedAt=2026-11-18T08:15:34.199Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:51:58.487Z pushedAt=2026-12-28T11:33:30.526Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-You manually call this API to preload instructions from the Global Memory address where this API is called into the ICache (instruction cache), avoiding ICache misses during subsequent instruction fetch. The ICache is used to cache instructions recently or frequently used by the Scalar unit. After prefetching through this API, the Scalar unit reads GM instructions from the ICache first.
+You manually call this API to preload instructions from the Global Memory address where this API is called into the ICache (instruction cache) to avoid ICache misses during subsequent instruction fetch. The ICache caches instructions recently or frequently used by the Scalar unit. After prefetching through this API, the Scalar unit reads instructions from the ICache first when fetching GM instructions.
 
 The preload address is usually obtained through the [asc_get_program_counter](../utils/sys_var/asc_get_program_counter.md) API.
 
@@ -46,8 +46,8 @@ __aicore__ inline void asc_icache_preload(const void* addr, int64_t prefetch_len
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| addr | Input | Start address of the instructions to prefetch in Global Memory. |
-| prefetch_len | Input | Length of the instructions to preload. Unit: 2K Byte. |
+| addr | Input | Start address in Global Memory of the instructions to prefetch. |
+| prefetch_len | Input | Length of the instructions to preload, in units of 2K Byte. |
 
 ## Return Value
 
@@ -59,25 +59,25 @@ PIPE_S
 
 ## Constraints
 
-- For the `addr` prefetch address, the hardware aligns the address to 128B and takes the valid bits. Passing a non-128B-aligned address does not cause an error, but the actual prefetch start Cache Line is determined by the alignment result.
+- The hardware aligns the `addr` prefetch address to 128B and takes the valid bits. Passing a non-128B-aligned address does not cause an error, but the actual prefetch start cache line is determined by the alignment result.
 - The value range of `prefetch_len` is [0, 15] (AIC, corresponding to a 32KB ICache) or [0, 7] (AIV, corresponding to a 16KB ICache).
-- When calling this API, the preload address must be obtained by calling the [asc_get_program_counter](../utils/sys_var/asc_get_program_counter.md) API to get the current program counter (PC) value. After obtaining it, you must use the mask `0xFFFFFFFFFFFF` (all lower 48 bits set to 1) to clear the invalid high bits, so as to obtain the valid 48-bit address of the current instruction in GM. This is the fixed process for obtaining the preload address. The sample code is as follows:
+- When calling this API, the preload address must be obtained by calling the [asc_get_program_counter](../utils/sys_var/asc_get_program_counter.md) API to get the current program counter (PC) value. After obtaining it, you must clear the invalid high bits to zero through the mask `0xFFFFFFFFFFFF` (all lower 48 bits set to 1) to obtain the valid 48-bit address of the current instruction in GM. This is the fixed procedure for obtaining the preload address. The example code is as follows:
 
     ```cpp
     int64_t prefetch_length = 6;
     // Obtain the current program counter (PC) value through asc_get_program_counter.
-    // PC is a 64-bit return value, with valid address bits 0 to 47. Mask the invalid high bits to zero using the mask 0xFFFFFFFFFFFF (lower 48 bits all 1),
-    // to obtain the valid 48-bit address of the current instruction in GM, which serves as the start address for prefetching.
+    // PC is a 64-bit return value, with valid address bits 0 to 47. Clear the invalid high bits to zero through the mask 0xFFFFFFFFFFFF (all lower 48 bits set to 1),
+    // to obtain the valid 48-bit address of the current instruction in GM as the start address of the preload.
     int64_t pc = asc_get_program_counter() & 0xFFFFFFFFFFFF;
     asc_icache_preload(reinterpret_cast<void *>(pc), prefetch_length);
     ```
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Take the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -85,10 +85,10 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 <!-- end id8 -->
 
 ```cpp
-// This example is only used to demonstrate the function of the asc_icache_preload interface and does not represent an actual operator scenario.
-// This example shows a fused operator modified by `__mix__(1, 2)`, where the AIC completes cube multiplication and writes the float result to GM, and then two AIVs each read part of the result,
-// multiply the result by a constant, and write it to the output GM. When ICache miss affects performance in the AIV, 
-// prefetching instructions through the asc_icache_preload interface while the AIV waits for the AIC reduces ICache misses in the AIV and thereby improves performance.
+// This example only demonstrates the function of the asc_icache_preload API and does not represent an actual operator scenario.
+// This example shows a scenario in a fused operator modified by `__mix__(1, 2)`, where the AIC completes matrix multiplication and writes the float result to GM, and then two AIVs each read part of the result,
+// multiply the result by a constant, and write it to the output GM. When ICache misses in the AIV affect performance, call the asc_icache_preload API while the AIV waits for the AIC
+// to prefetch instructions, which reduces ICache misses in the AIV and improves performance.
 #include <cstdint>
 #include <iostream>
 #include <vector>
@@ -109,7 +109,7 @@ constexpr uint32_t DATA_BLOCK_BYTES = 32;
 constexpr int64_t OUTPUT_READY_FLAG_ID = 0;
 constexpr float OUTPUT_SCALE = 2.0F;
 
-// Select an appropriate prefetch length (unit: 2KB) based on multiple factors such as the total number of instructions in the AIV and the ICache capacity.
+// Select an appropriate preload length (unit is 2 KB) according to the total number of instructions in the AIV, the ICache capacity, and other factors.
 constexpr int64_t PREFETCH_LENGTH = 2;
 constexpr int64_t PC_ADDRESS_MASK = 0xFFFFFFFFFFFF;
 
@@ -137,7 +137,7 @@ __global__ __mix__(1, 2) void MatmulScaleKernel(
     __cc__ float matmul_result_l0[MATRIX_ELEMENTS];
 
     if ASC_IS_AIC {
-        // The AIC directly moves the two input cubes from GM into the L1 Buffer.
+        // The AIC directly moves the two input matrices from GM into the L1 Buffer.
         asc_copy_gm2l1(matrix_a_l1, input, 1, INPUT_BYTES / DATA_BLOCK_BYTES, asc_channel_pad_mode::NONE, 0, 0);
         asc_copy_gm2l1(matrix_b_l1, input, 1, INPUT_BYTES / DATA_BLOCK_BYTES, asc_channel_pad_mode::NONE, 0, 0);
         asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
@@ -158,13 +158,13 @@ __global__ __mix__(1, 2) void MatmulScaleKernel(
     }
 
     if ASC_IS_AIV {
-        // The AIV is about to wait for the AIC to write out the cube multiplication result. Before waiting, prefetch the instructions required for the subsequent scaling computation.
+        // The AIV is about to wait for the AIC to write out the matrix multiplication result. Before waiting, it prefetches the instructions required for the subsequent scaling computation.
         const int64_t pc = asc_get_program_counter() & PC_ADDRESS_MASK;
         asc_icache_preload(reinterpret_cast<void*>(pc), PREFETCH_LENGTH);
-        // The prefetch status is used only for debugging. A query result of 0 indicates completion, and 1 indicates still in progress.
+        // The prefetch status is for debugging only. A query result of 0 indicates completion, and 1 indicates that it is still in progress.
         asc_store_dev(preload_status + asc_get_sub_block_id(), asc_get_icache_preload_status());
 
-        // Wait for AIC to finish writing out the cube multiplication result.
+        // Wait for the AIC to complete writing out the matrix multiplication result.
         asc_sync_block_wait(PIPE_MTE2, OUTPUT_READY_FLAG_ID);
 
         const uint32_t aiv_index = asc_get_sub_block_id();

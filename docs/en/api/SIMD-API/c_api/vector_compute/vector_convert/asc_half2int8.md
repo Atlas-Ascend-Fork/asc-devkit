@@ -1,6 +1,6 @@
 # asc_half2int8
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.811898+00:00 pushedAt=2026-11-16T02:10:58.610Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:38:42.719Z pushedAt=2026-12-29T08:12:46.196Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,15 +32,15 @@ The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
 Converts the half type to the int8_t type and supports multiple rounding modes.
 
-- RINT rounding mode: round to nearest, ties to even.
-- ROUND rounding mode: round half up.
-- FLOOR rounding mode: round toward negative infinity.
-- CEIL rounding mode: round toward positive infinity.
-- TRUNC rounding mode: round toward zero.
+- RINT rounding mode: round half to even
+- ROUND rounding mode: round half up
+- FLOOR rounding mode: round toward negative infinity
+- CEIL rounding mode: round toward positive infinity
+- TRUNC rounding mode: round toward zero
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
   ```cpp
     // No rounding mode specified.
@@ -49,7 +49,7 @@ Converts the half type to the int8_t type and supports multiple rounding modes.
     __aicore__ inline void asc_half2int8_rn(__ubuf__ int8_t* dst, __ubuf__ half* src, uint32_t count)
     // ROUND rounding mode.
     __aicore__ inline void asc_half2int8_rna(__ubuf__ int8_t* dst, __ubuf__ half* src, uint32_t count)
-    //FLOOR rounding mode.
+    // FLOOR rounding mode.
     __aicore__ inline void asc_half2int8_rd(__ubuf__ int8_t* dst, __ubuf__ half* src, uint32_t count)
     // CEIL rounding mode.
     __aicore__ inline void asc_half2int8_ru(__ubuf__ int8_t* dst, __ubuf__ half* src, uint32_t count)
@@ -57,7 +57,7 @@ Converts the half type to the int8_t type and supports multiple rounding modes.
     __aicore__ inline void asc_half2int8_rz(__ubuf__ int8_t* dst, __ubuf__ half* src, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
     // No rounding mode specified.
@@ -66,7 +66,7 @@ Converts the half type to the int8_t type and supports multiple rounding modes.
     __aicore__ inline void asc_half2int8_rn(__ubuf__ int8_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
     // ROUND rounding mode.
     __aicore__ inline void asc_half2int8_rna(__ubuf__ int8_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
-    //FLOOR rounding mode.
+    // FLOOR rounding mode.
     __aicore__ inline void asc_half2int8_rd(__ubuf__ int8_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
     // CEIL rounding mode.
     __aicore__ inline void asc_half2int8_ru(__ubuf__ int8_t* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint16_t dst_repeat_stride, uint16_t src_repeat_stride)
@@ -76,18 +76,18 @@ Converts the half type to the int8_t type and supports multiple rounding modes.
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter    | Input/Output | Description                |
 | :------ | :----- | :----------------- |
 | dst    | Output    | Start address of the destination operand (vector).            |
 | src    | Input    | Start address of the source operand (vector).             |
-| count  | Input    | Number of contiguous elements involved in computation.      |
-| repeat |Input | Number of iterations. |
-| dst_block_stride |Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input | Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input | Address stride of the same DataBlock of the source operand between adjacent iterations. |
+| count  | Input    | Number of elements that participate in consecutive calculations.      |
+| repeat | Input | Number of iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
+| src_block_stride | Input | Address stride between different DataBlocks of the source operand within a single iteration. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
+| src_repeat_stride | Input | Address stride of the same DataBlock of the source operand between adjacent iterations. |
 
 ## Return Value
 
@@ -105,7 +105,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length refers to the total length of the data involved in the computation.
+// total_length indicates the total length of the data that participates in the calculation.
 constexpr uint32_t total_length = 256;
 __ubuf__ half src[total_length];
 __ubuf__ int8_t dst[total_length];

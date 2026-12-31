@@ -69,4 +69,3 @@ __global__ __vector__ void get_program_counter_kernel(__gm__ int64_t* output)
     output[0] = get_program_counter();
 }
 ```
-

@@ -1,6 +1,6 @@
 # Squeeze<a name="ZH-CN_TOPIC_0000002009320090"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-05T02:44:12.748Z pushedAt=2026-11-18T01:25:30.842Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3b45f7c29d0a9e6e24b99c5efb8ba57b438eea6c translatedAt=2026-12-09T05:51:49.373Z pushedAt=2026-12-28T11:34:27.413Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,13 +31,18 @@
 
 The header file path is: `"basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h"`.
 
+<!-- npu="950" id12 -->
+>[!NOTE] Note
+>On Ascend 950PR&950DT products, [SqueezeAndStoreUnalign](SqueezeAndStoreUnalign.md) can be used to complete the filtering in `GatherMaskMode::STORE_REG` mode and the consecutive move-out using the AR offset in a single call. Before each group's move-out starts, call [SqueezeAndStoreUnalignInit](SqueezeAndStoreUnalignInit.md) once to clear the AR register to zero. After the last move-out ends, call [SqueezeAndStoreUnalignFinalize](SqueezeAndStoreUnalignFinalize.md) once to write the remaining tail block to UB.
+<!-- end id12 -->
+
 Copies the valid elements selected by the mask in the input **srcReg** to **dstReg** in sequence. The valid elements are arranged contiguously from low to high in **dstReg**, and the remaining positions are set to 0, as shown in [Figure 1](#figure1).
 
 **Figure 1**  Squeeze computation diagram<a id="figure1"></a>
 
-![Squeeze computation diagram](../../../../figures/reg_squeeze.png)
+![Squeeze computation diagram](../../../../figures/svg/reg_squeeze.drawio.svg)
 
-In particular, when the template parameter **store** is set to `GatherMaskMode::STORE_REG`, `Squeeze` stores the total number of bytes of the valid elements into the [AR special-purpose register](../../special_register_access/GetSpr.md#table37531617424). In this case, when used together with scenario 3 of [continuous unaligned store](../reg_data_store/StoreUnAlign_continuous.md) (which does not require an explicit offset), `StoreUnAlign` automatically reads the number of valid bytes from the AR register as the address offset. See [Example](#example).
+In particular, when the template parameter store value is `GatherMaskMode::STORE_REG`, `Squeeze` stores the total byte count of the valid elements into the [AR special register](../../special_register_access/GetSpr.md#table37531617424). In this case, when used in conjunction with the scenario 3 API of [consecutive unaligned move-out](../reg_data_store/StoreUnalign_continuous.md) (no explicit offset needs to be passed in), `StoreUnalign` automatically reads the valid byte count from the AR register as the address offset. See [Examples](#examples).
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -54,14 +59,14 @@ __simd_callee__ inline void Squeeze(U& dstReg, U& srcReg, MaskReg& mask)
 | :----- | :--- |
 | T | Data type of the destination operand and source operand. |
 | store | **GatherMaskMode** selects whether to store the total number of bytes of valid elements into the AR register. For the AR register description, see [Table Template parameter description](../../special_register_access/GetSpr.md#table37531617424).<br>• **NO_STORE_REG**: The total number of bytes of valid elements is not stored into the AR register.<br>• **STORE_REG**: The total number of bytes of valid elements is stored into the AR register. |
-| U | `RegTensor` type of the destination operand and source operands, for example, `RegTensor<uint32_t>`. It is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand and source operand, for example, `RegTensor<uint32_t>`, which is automatically deduced by the compiler and does not need to be specified by you. |
 
 **Table 2** Function parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :-------- | :--- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type is RegTensor. |
+| srcReg | Input | Source operand.<br>Type is RegTensor. |
 | mask | Input | **mask** controls the elements that participate in the computation within each iteration. |
 
 ## Return Value
@@ -74,20 +79,20 @@ The supported data types are: int8\_t, uint8\_t, int16\_t, uint16\_t, half, int3
 
 ## Constraints<a name="section177921451558"></a>
 
-- When the template parameter **store** is set to `GatherMaskMode::STORE_REG`, due to hardware constraints, the `StoreUnAlign` instruction and the `Squeeze` instruction must be used alternately, for example:
+- When the value of the template parameter store is `GatherMaskMode::STORE_REG`, due to hardware constraints, the `StoreUnalign` instruction and the `Squeeze` instruction must be used alternately, for example:
 
   ```cpp
-  Squeeze(dstVreg, srcVreg, mask);
-  StoreUnAlign(dstAddr, dstVreg, ureg);
-  Squeeze(dstVreg, srcVreg, mask);
-  StoreUnAlign(dstAddr, dstVreg, ureg);
+  AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(dstVreg, srcVreg, mask);
+  AscendC::Reg::StoreUnalign(dstAddr, dstVreg, ureg);
+  AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(dstVreg, srcVreg, mask);
+  AscendC::Reg::StoreUnalign(dstAddr, dstVreg, ureg);
   ```
 
-- When **store** is set to `GatherMaskMode::NO_STORE_REG`, the AR register is not involved, and `Squeeze` and `StoreUnAlign` are not required to alternate.
+- When the value of `store` is `GatherMaskMode::NO_STORE_REG`, `Squeeze` does not update the AR register, and therefore cannot be used in conjunction with the three-parameter overload of `StoreUnalign`.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-The following example shows a typical way to use `Squeeze` together with `StoreUnAlign` (the `STORE_REG` mode of `Squeeze`, where `StoreUnAlign` uses the number of valid element bytes in the AR register as the offset):
+The following example shows a typical way of using `Squeeze` in conjunction with `StoreUnalign` (the STORE_REG mode of `Squeeze`, with `StoreUnalign` using the byte count of valid elements in the AR register as the offset). Before each group of consecutive move-out starts, `ClearSpr` is called once to clear the AR register to zero.
 
 ```cpp
 template<typename T>
@@ -97,11 +102,12 @@ __simd_vf__ inline void SqueezeVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint
     AscendC::Reg::RegTensor<T> srcReg1;
     AscendC::Reg::UnalignRegForStore ureg;
     AscendC::Reg::MaskReg sqzMask = AscendC::Reg::CreateMask<T, AscendC::Reg::MaskPattern::H>();
+    AscendC::Reg::ClearSpr<AscendC::SpecialPurposeReg::AR>();
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         AscendC::Reg::LoadAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(srcReg0, srcAddr, oneRepeatSize);
         AscendC::Reg::Squeeze<T, AscendC::Reg::GatherMaskMode::STORE_REG>(srcReg1, srcReg0, sqzMask);
-        AscendC::Reg::StoreUnAlign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(dstAddr, srcReg1, ureg);
-     }
-     AscendC::Reg::StoreUnAlignPost(dstAddr, ureg);
+        AscendC::Reg::StoreUnalign<T, AscendC::Reg::PostLiteral::POST_MODE_UPDATE>(dstAddr, srcReg1, ureg);
+    }
+    AscendC::Reg::StoreUnalignPost(dstAddr, ureg);
 }
 ```

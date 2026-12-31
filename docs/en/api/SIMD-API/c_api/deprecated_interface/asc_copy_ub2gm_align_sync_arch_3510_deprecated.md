@@ -1,6 +1,6 @@
 # asc_copy_ub2gm_align_sync (NPU Architecture Version 3510, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:35:50.097Z pushedAt=2026-11-18T03:12:16.446Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:26:16.430Z pushedAt=2026-12-28T11:33:30.685Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_ub2gm_align_sync` interface is deprecated. Use [asc_copy_ub2gm_align contiguous data movement](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md#contiguous-data-movement) and the synchronization interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_ub2gm_align_sync` API is deprecated. Use [asc_copy_ub2gm_align for continuous data copy](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md#contiguous-data-movement) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Provides the unaligned data move function, moving data from Unified Buffer (UB) to Global Memory (GM), and supports 8-bit/16-bit/32-bit data type moves.
+Provides non-aligned data copy, copying data from Unified Buffer (UB) to Global Memory (GM), and supports 8-bit/16-bit/32-bit data type copy.
 
-This interface is a synchronous move interface and does not support setting a fill value. If the moved data length is not 32-byte aligned, the hardware automatically pads dummy data when reading UB data to align the moved data to 32 bytes. The padded dummy data is discarded when writing to GM.
+This API is a synchronous copy API and does not support setting a fill value. If the copied data length is not 32-byte aligned, the hardware automatically pads dummy data when reading UB data, padding the copied data to 32-byte alignment. The supplemental dummy data is discarded when writing to GM.
 
 ## Prototype
 
@@ -61,7 +61,7 @@ __aicore__ inline void asc_copy_ub2gm_align_sync(__gm__ float* dst, __ubuf__ flo
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination GM. Requires 1-byte alignment. |
 | src | Input | Start address of the source UB. Requires 32-byte alignment. |
-| size | Input | Size of the moved data, in bytes. Value range: [0, 2097151]. |
+| size | Input | Size of the copied data, in bytes. Value range: [0, 2097151]. |
 
 ## Return Value
 
@@ -73,8 +73,8 @@ PIPE_MTE3
 
 ## Constraints
 
-- For the space size and alignment requirements of each storage unit, see [storage unit description](../general_description_and_constraints.md#storage-unit-description).
-- When the value of `size` is 0, this interface is treated as a NOP (no operation).
-- If this instruction overlaps with other instructions in UB addresses, you must insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to ensure that multiple instructions are serialized and prevent abnormal data.
+- For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
+- When the value of `size` is 0, this API is treated as a NOP (no operation).
+- If this instruction overlaps with other instructions in UB addresses, insert the synchronization APIs [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
 - Synchronous computation includes synchronous waiting.
-- `size` does not need to be 32-byte aligned. If `size` is not 32-byte aligned, the hardware automatically pads dummy data to 32-byte alignment. The value of the dummy data is the value of the first element of the data block. The padded dummy data is discarded when writing to GM.
+- `size` does not need to be 32-byte aligned. If `size` is not 32-byte aligned, the hardware automatically pads dummy data to 32-byte alignment. The value of the dummy data is the value of the first element of the data block. The supplemental dummy data is discarded when writing to GM.

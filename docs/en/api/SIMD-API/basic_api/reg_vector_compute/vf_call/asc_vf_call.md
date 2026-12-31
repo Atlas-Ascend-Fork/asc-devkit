@@ -59,8 +59,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   When asc\_vf\_call starts a SIMD VF subtask, the subtask function cannot be a member function of a class. Use a regular function or a class static function, and the entry function must use the \_\_simd\_vf\_\_ modifier macro.
--   When asc_vf_call starts a SIMD VF subtask, the input parameters support only Ascend C built-in data types (half, int32_t, uint32_t, float, etc.) and pointer, array, and structure types composed of them, and pointer types must point to Unified Buffer (UB) memory.
+- When asc\_vf\_call starts a SIMD VF subtask, the subtask function cannot be a member function of a class. Use a regular function or a class static function, and the entry function must use the \_\_simd\_vf\_\_ modifier macro.
+- When asc_vf_call starts a SIMD VF subtask, the input parameters support only Ascend C built-in data types (half, int32_t, uint32_t, float, etc.) and pointer, array, and structure types composed of them, and pointer types must point to Unified Buffer (UB) memory.
 
 ## Example<a name="section1316724610428"></a>
 

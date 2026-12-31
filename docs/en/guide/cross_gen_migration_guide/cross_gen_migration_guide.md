@@ -1,6 +1,6 @@
 # Cross-Generation Migration Compatibility Guide
 
-<!-- md-trans-meta sourceCommit=072af62184676a1bc22e7cb49c6f75e59f7fb63b translatedAt=2026-11-09T10:23:22.717Z pushedAt=2026-11-19T06:32:19.691Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:31:49.878Z pushedAt=2026-12-28T11:32:46.781Z nl=2 -->
 
 - [Overview](./overview.md)
 - [Ascend C API Compatibility Policy](./ascend_c_api_compatibility.md)

@@ -1,6 +1,6 @@
 # DataCopy (UBToGM inline conversion NZ2ND transfer)<a name="ZH-CN_TOPIC_0000002391805265"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T08:05:49.898Z pushedAt=2026-11-18T01:25:07.111Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T05:21:35.095Z pushedAt=2026-12-28T11:34:27.366Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -36,10 +36,16 @@ This API is a software simulation API designed for ease of use. It supports NZ-t
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id1 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id1 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id1 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id1 -->
+
+<!-- npu="950" id23 -->
+For Ascend 950PR&950DT products, this API supports accessing the host memory through PCIe (Peripheral Component Interconnect Express). When the host memory is accessed through PCIe, the L2 Cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) is ignored.
+
+When data is written to the host memory accessed through PCIe via the UB -> GM path, only normal write is supported and atomic write is not supported. Therefore, this API cannot be used together with data movement inline atomic operation APIs such as [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md), and [SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md).
+<!-- end id23 -->
 
 ## Prototype<a name="section1792117555586"></a>
 
@@ -158,3 +164,9 @@ Result example:
 Input data (srcLocal): [1 2 3 ... 1024]
 Output data (dstGlobal): [1 2 ... 15 16 513 514 ... 527 528 17 18 ... 31 32 529 530 ... 543 544 ...497 498 ...  511 512  1009 1010... 1023 1024]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [DataCopyPad (UB-to-GM unaligned data movement)](DataCopyPad_UBToGM.md) | If the input already uses the required format but the movement length of each block does not meet 32-byte alignment, use DataCopyPad. The source address on the Unified Buffer (UB) side must still be 32-byte aligned. |

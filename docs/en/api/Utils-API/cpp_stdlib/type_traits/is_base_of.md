@@ -31,7 +31,7 @@ is\_base\_of is a type trait utility defined in the <type\_traits\> header file.
 
 ## Prototype
 
-```
+```cpp
 template <typename Base, typename Derived>
 struct is_base_of;
 ```
@@ -53,12 +53,12 @@ None
 
 The static constant member value of is\_base\_of is used to obtain the returned Boolean value. The values of is\_base\_of<Base, Derived\>::value are as follows:
 
--   true: The Base type is a base class of the Derived type (including the case where the Base type and the Derived type are the same type).
--   false: The Base type is not a base class of the Derived type.
+- true: The Base type is a base class of the Derived type (including the case where the Base type and the Derived type are the same type).
+- false: The Base type is not a base class of the Derived type.
 
 ## Examples
 
-```
+```cpp
 class Base {};
 class Derived : public Base {};
 class Unrelated {};
@@ -102,7 +102,7 @@ AscendC::PRINTF("Is Base a base of VirtualDerived? %d\n" , AscendC::Std::is_base
 AscendC::PRINTF("Is Base a base of MultiDerived? %d\n" , AscendC::Std::is_base_of<Base, MultiDerived>::value);
 ```
 
-```
+```text
 // Execution result:
 Is Base a base of Derived? 1
 Is Derived a base of Base? 0

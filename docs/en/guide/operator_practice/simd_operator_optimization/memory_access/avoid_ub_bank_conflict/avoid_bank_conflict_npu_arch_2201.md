@@ -1,6 +1,6 @@
 # Avoiding Bank Conflicts (NPU Architecture Version 2201)<a name="ZH-CN_TOPIC_0000002499562140"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:35:29.037Z pushedAt=2026-11-19T06:32:19.770Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:19:28.920Z pushedAt=2026-12-29T02:20:27.172Z nl=2 -->
 
 [Priority] High
 
@@ -26,16 +26,16 @@ Specifically, the Vector compute unit can read or write one row of data from eac
 
 Bank conflicts can be classified into the following three scenarios:
 
--   **Read-write conflict**: A read operation and a write operation attempt to access the same bank at the same time.
--   **Write-write conflict**: Multiple write operations attempt to access the same bank group at the same time.
--   **Read-read conflict**: Multiple read operations attempt to access the same bank group at the same time.
+- **Read-write conflict**: A read operation and a write operation simultaneously attempt to access the same bank.
+- **Write-write conflict**: Multiple write operations simultaneously attempt to access the same bank group.
+- **Read-read conflict**: Multiple read operations attempt to access the same bank group at the same time.
 
 The following provides some specific examples. Assume that address 0x10000 is on bank16, 0x10020 is on bank17, and 0x20020 is on bank33, as shown in the following figure:
 
 **Figure 2**  Address allocation schematic diagram<a name="fig129245311375"></a>  
 <img src="../../../../figures/addr_alloc.png" alt="Address allocation schematic diagram" width="300px" height="507px">
 
--   Read-write conflict example
+- Read-write conflict example
 
     When the source operand **src** and destination operand **dst** of a vector instruction read from and write to the same bank at the same time, a read-write conflict occurs. The detailed analysis is as follows:
 
@@ -65,7 +65,7 @@ The following provides some specific examples. Assume that address 0x10000 is on
     </td>
     <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p7674042124711"><a name="p7674042124711"></a><a name="p7674042124711"></a><span>bank_group_id0 != bank_group_id1</span></p>
     </td>
-    <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p167515425479"><a name="p167515425479"></a><a name="p167515425479"></a>The src address and dst address belong to bank16 and bank17 respectively, so there is no conflict.</p>
+    <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p167515425479"><a name="p167515425479"></a><a name="p167515425479"></a>The src address and dst address belong to bank16 and bank17 respectively, so no conflict exists.</p>
     </td>
     </tr>
     <tr id="row3675154284710"><td class="cellrowborder" valign="top" width="5.9988002399520095%" headers="mcps1.2.7.1.1 "><p id="p967514254716"><a name="p967514254716"></a><a name="p967514254716"></a>Example 2</p>
@@ -78,21 +78,21 @@ The following provides some specific examples. Assume that address 0x10000 is on
     </td>
     <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p86756421472"><a name="p86756421472"></a><a name="p86756421472"></a><span>bank_group_id0 =</span><span>= </span><span>bank_group_id1</span></p>
     </td>
-    <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p1667544264720"><a name="p1667544264720"></a><a name="p1667544264720"></a>Both the src address and the dst address are in bank17, so a conflict exists.</p>
+    <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p1667544264720"><a name="p1667544264720"></a><a name="p1667544264720"></a>The src address and dst address are both in bank17, so a conflict exists.</p>
     </td>
     </tr>
     </tbody>
     </table>
 
--   Write-write conflict example
+- Write-write conflict example
 
     When the eight DataBlocks (block0-block7) corresponding to the **dst** operand of a vector instruction are written to the same bank group at the same time, a write-write conflict occurs. The detailed analysis is as follows:
 
     **Table 2**  Write-write conflict example<a name="table11121346153814"></a>
 
-    <table><thead align="left"><tr id="row212044623812"><th class="cellrowborder" valign="top" width="5.789726356216995%" id="mcps1.2.9.1.1"><p id="p13120184619386"><a name="p13120184619386"></a><a name="p13120184619386"></a>Sequence Number</p>
+    <table><thead align="left"><tr id="row212044623812"><th class="cellrowborder" valign="top" width="5.789726356216995%" id="mcps1.2.9.1.1"><p id="p13120184619386"><a name="p13120184619386"></a><a name="p13120184619386"></a>Sequence number</p>
     </th>
-    <th class="cellrowborder" valign="top" width="7.959673547767644%" id="mcps1.2.9.1.2"><p id="p2012004612384"><a name="p2012004612384"></a><a name="p2012004612384"></a>dst Address</p>
+    <th class="cellrowborder" valign="top" width="7.959673547767644%" id="mcps1.2.9.1.2"><p id="p2012004612384"><a name="p2012004612384"></a><a name="p2012004612384"></a>dst address</p>
     </th>
     <th class="cellrowborder" valign="top" width="9.505520883341337%" id="mcps1.2.9.1.3"><p id="p112014610383"><a name="p112014610383"></a><a name="p112014610383"></a>blk_stride</p>
     </th>
@@ -122,7 +122,7 @@ The following provides some specific examples. Assume that address 0x10000 is on
     </td>
     <td class="cellrowborder" valign="top" width="6.721075372059531%" headers="mcps1.2.9.1.7 "><p id="p127119427464"><a name="p127119427464"></a><a name="p127119427464"></a>...</p>
     </td>
-    <td class="cellrowborder" valign="top" width="43.61977916466635%" headers="mcps1.2.9.1.8 "><p id="p81217462386"><a name="p81217462386"></a><a name="p81217462386"></a>All eight DataBlocks are in the same bank group, so all of them conflict, and the write of one repeat takes 8 cycles.</p>
+    <td class="cellrowborder" valign="top" width="43.61977916466635%" headers="mcps1.2.9.1.8 "><p id="p81217462386"><a name="p81217462386"></a><a name="p81217462386"></a>All eight DataBlocks are in one bank group, therefore all conflicts exist, and eight beats complete the write of one Repeat.</p>
     </td>
     </tr>
     <tr id="row1112120465382"><td class="cellrowborder" valign="top" width="5.789726356216995%" headers="mcps1.2.9.1.1 "><p id="p1012184610384"><a name="p1012184610384"></a><a name="p1012184610384"></a>Example 2</p>
@@ -139,146 +139,146 @@ The following provides some specific examples. Assume that address 0x10000 is on
     </td>
     <td class="cellrowborder" valign="top" width="6.721075372059531%" headers="mcps1.2.9.1.7 "><p id="p20271174214619"><a name="p20271174214619"></a><a name="p20271174214619"></a>...</p>
     </td>
-    <td class="cellrowborder" valign="top" width="43.61977916466635%" headers="mcps1.2.9.1.8 "><p id="p1449153217134"><a name="p1449153217134"></a><a name="p1449153217134"></a>block0 and block2 are in the same bank group, causing a conflict. Writing one repeat takes 4 cycles.</p>
+    <td class="cellrowborder" valign="top" width="43.61977916466635%" headers="mcps1.2.9.1.8 "><p id="p1449153217134"><a name="p1449153217134"></a><a name="p1449153217134"></a>block0 and block2 are in the same bank group, so a conflict exists, and four beats complete the write of one Repeat.</p>
     </td>
     </tr>
     </tbody>
     </table>
 
--   Read-read conflict
-    -   A read-read conflict occurs when multiple source operands of a vector instruction read from the same bank group at the same time. The detailed analysis is as follows:
+- Read-read conflict
+  - A read-read conflict occurs when multiple source operands of a vector instruction read from the same bank group at the same time. The detailed analysis is as follows:
 
-        **Table 3** Read-read conflict example in the dual-src scenario<a name="table1318881512255"></a>
+      **Table 3** Read-read conflict example in the dual-src scenario<a name="table1318881512255"></a>
 
-        <table><thead align="left"><tr id="row8188715102517"><th class="cellrowborder" valign="top" width="6.5786842631473705%" id="mcps1.2.7.1.1"><p id="p111881154254"><a name="p111881154254"></a><a name="p111881154254"></a>Sequence Number</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="12.787442511497702%" id="mcps1.2.7.1.2"><p id="p14188915172513"><a name="p14188915172513"></a><a name="p14188915172513"></a>src0 Address</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="14.077184563087384%" id="mcps1.2.7.1.3"><p id="p4188181542510"><a name="p4188181542510"></a><a name="p4188181542510"></a>src1 Address</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="18.52629474105179%" id="mcps1.2.7.1.4"><p id="p1618871572514"><a name="p1618871572514"></a><a name="p1618871572514"></a>Bank</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="31.36372725454909%" id="mcps1.2.7.1.5"><p id="p31886156253"><a name="p31886156253"></a><a name="p31886156253"></a>Bank Group</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="16.666666666666664%" id="mcps1.2.7.1.6"><p id="p61881115112512"><a name="p61881115112512"></a><a name="p61881115112512"></a>Conclusion</p>
-        </th>
-        </tr>
-        </thead>
-        <tbody><tr id="row6188915102519"><td class="cellrowborder" valign="top" width="6.5786842631473705%" headers="mcps1.2.7.1.1 "><p id="p10159543259"><a name="p10159543259"></a><a name="p10159543259"></a>Example 1</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="12.787442511497702%" headers="mcps1.2.7.1.2 "><p id="p17188131518251"><a name="p17188131518251"></a><a name="p17188131518251"></a>0x10020</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="14.077184563087384%" headers="mcps1.2.7.1.3 "><p id="p1818811582515"><a name="p1818811582515"></a><a name="p1818811582515"></a>0x20020</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="18.52629474105179%" headers="mcps1.2.7.1.4 "><p id="p131881015122512"><a name="p131881015122512"></a><a name="p131881015122512"></a><span>bank_id0 != </span><span>bank_id</span><span>1</span></p>
-        </td>
-        <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p518881513257"><a name="p518881513257"></a><a name="p518881513257"></a><span>bank_group_id0 == bank_group_id1</span></p>
-        </td>
-        <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p3188215122513"><a name="p3188215122513"></a><a name="p3188215122513"></a>A conflict exists.</p>
-        </td>
-        </tr>
-        <tr id="row14188615142520"><td class="cellrowborder" valign="top" width="6.5786842631473705%" headers="mcps1.2.7.1.1 "><p id="p318815156259"><a name="p318815156259"></a><a name="p318815156259"></a>Example 2</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="12.787442511497702%" headers="mcps1.2.7.1.2 "><p id="p151881115192511"><a name="p151881115192511"></a><a name="p151881115192511"></a>0x10020</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="14.077184563087384%" headers="mcps1.2.7.1.3 "><p id="p12188201519257"><a name="p12188201519257"></a><a name="p12188201519257"></a>0x10000</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="18.52629474105179%" headers="mcps1.2.7.1.4 "><p id="p71881515182513"><a name="p71881515182513"></a><a name="p71881515182513"></a><span>bank_id0 </span><span>!= </span><span>bank_id1</span></p>
-        </td>
-        <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p1318817159254"><a name="p1318817159254"></a><a name="p1318817159254"></a><span>bank_group_id0 !</span><span>= </span><span>bank_group_id1</span></p>
-        </td>
-        <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p11881815182511"><a name="p11881815182511"></a><a name="p11881815182511"></a>No conflict.</p>
-        </td>
-        </tr>
-        </tbody>
-        </table>
+      <table><thead align="left"><tr id="row8188715102517"><th class="cellrowborder" valign="top" width="6.5786842631473705%" id="mcps1.2.7.1.1"><p id="p111881154254"><a name="p111881154254"></a><a name="p111881154254"></a>Sequence number</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="12.787442511497702%" id="mcps1.2.7.1.2"><p id="p14188915172513"><a name="p14188915172513"></a><a name="p14188915172513"></a>src0 address</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="14.077184563087384%" id="mcps1.2.7.1.3"><p id="p4188181542510"><a name="p4188181542510"></a><a name="p4188181542510"></a>src1 address</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="18.52629474105179%" id="mcps1.2.7.1.4"><p id="p1618871572514"><a name="p1618871572514"></a><a name="p1618871572514"></a>bank</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="31.36372725454909%" id="mcps1.2.7.1.5"><p id="p31886156253"><a name="p31886156253"></a><a name="p31886156253"></a>bank group</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="16.666666666666664%" id="mcps1.2.7.1.6"><p id="p61881115112512"><a name="p61881115112512"></a><a name="p61881115112512"></a>Conclusion</p>
+      </th>
+      </tr>
+      </thead>
+      <tbody><tr id="row6188915102519"><td class="cellrowborder" valign="top" width="6.5786842631473705%" headers="mcps1.2.7.1.1 "><p id="p10159543259"><a name="p10159543259"></a><a name="p10159543259"></a>Example 1</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="12.787442511497702%" headers="mcps1.2.7.1.2 "><p id="p17188131518251"><a name="p17188131518251"></a><a name="p17188131518251"></a>0x10020</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="14.077184563087384%" headers="mcps1.2.7.1.3 "><p id="p1818811582515"><a name="p1818811582515"></a><a name="p1818811582515"></a>0x20020</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="18.52629474105179%" headers="mcps1.2.7.1.4 "><p id="p131881015122512"><a name="p131881015122512"></a><a name="p131881015122512"></a><span>bank_id0 != </span><span>bank_id</span><span>1</span></p>
+      </td>
+      <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p518881513257"><a name="p518881513257"></a><a name="p518881513257"></a><span>bank_group_id0 == bank_group_id1</span></p>
+      </td>
+      <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p3188215122513"><a name="p3188215122513"></a><a name="p3188215122513"></a>A conflict exists.</p>
+      </td>
+      </tr>
+      <tr id="row14188615142520"><td class="cellrowborder" valign="top" width="6.5786842631473705%" headers="mcps1.2.7.1.1 "><p id="p318815156259"><a name="p318815156259"></a><a name="p318815156259"></a>Example 2</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="12.787442511497702%" headers="mcps1.2.7.1.2 "><p id="p151881115192511"><a name="p151881115192511"></a><a name="p151881115192511"></a>0x10020</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="14.077184563087384%" headers="mcps1.2.7.1.3 "><p id="p12188201519257"><a name="p12188201519257"></a><a name="p12188201519257"></a>0x10000</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="18.52629474105179%" headers="mcps1.2.7.1.4 "><p id="p71881515182513"><a name="p71881515182513"></a><a name="p71881515182513"></a><span>bank_id0 </span><span>!= </span><span>bank_id1</span></p>
+      </td>
+      <td class="cellrowborder" valign="top" width="31.36372725454909%" headers="mcps1.2.7.1.5 "><p id="p1318817159254"><a name="p1318817159254"></a><a name="p1318817159254"></a><span>bank_group_id0 !</span><span>= </span><span>bank_group_id1</span></p>
+      </td>
+      <td class="cellrowborder" valign="top" width="16.666666666666664%" headers="mcps1.2.7.1.6 "><p id="p11881815182511"><a name="p11881815182511"></a><a name="p11881815182511"></a>No conflict exists.</p>
+      </td>
+      </tr>
+      </tbody>
+      </table>
 
-    -   When the eight DataBlocks (block0-block7) corresponding to a source operand of a vector instruction are read into the same bank group, a read-read conflict occurs. The detailed analysis is as follows:
+  - When the eight DataBlocks (block0-block7) corresponding to a source operand of a vector instruction are read into the same bank group, a read-read conflict occurs. The detailed analysis is as follows:
 
-        **Table 4** Example of read-read conflict in single-src scenario<a name="table332972534717"></a>
+      **Table 4** Example of read-read conflict in single-src scenario<a name="table332972534717"></a>
 
-        <table><thead align="left"><tr id="row832822516476"><th class="cellrowborder" valign="top" width="6.117919521374119%" id="mcps1.2.9.1.1"><p id="p157111614175011"><a name="p157111614175011"></a><a name="p157111614175011"></a>Sequence Number</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="11.560358969410403%" id="mcps1.2.9.1.2"><p id="p33287255478"><a name="p33287255478"></a><a name="p33287255478"></a>src Address</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="9.910257647399403%" id="mcps1.2.9.1.3"><p id="p73282255477"><a name="p73282255477"></a><a name="p73282255477"></a>blk_stride</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="10.798031458071987%" id="mcps1.2.9.1.4"><p id="p1332819254473"><a name="p1332819254473"></a><a name="p1332819254473"></a><span>block0_addr </span></p>
-        </th>
-        <th class="cellrowborder" valign="top" width="10.633986297404228%" id="mcps1.2.9.1.5"><p id="p33281125164710"><a name="p33281125164710"></a><a name="p33281125164710"></a><span>block1_addr </span></p>
-        </th>
-        <th class="cellrowborder" valign="top" width="9.234777574061564%" id="mcps1.2.9.1.6"><p id="p632818253478"><a name="p632818253478"></a><a name="p632818253478"></a><span>block2_addr </span></p>
-        </th>
-        <th class="cellrowborder" valign="top" width="6.754800733378366%" id="mcps1.2.9.1.7"><p id="p20451145754719"><a name="p20451145754719"></a><a name="p20451145754719"></a>...</p>
-        </th>
-        <th class="cellrowborder" valign="top" width="34.98986779889993%" id="mcps1.2.9.1.8"><p id="p11328625144713"><a name="p11328625144713"></a><a name="p11328625144713"></a>Conclusion</p>
-        </th>
-        </tr>
-        </thead>
-        <tbody><tr id="row7329725144718"><td class="cellrowborder" valign="top" width="6.117919521374119%" headers="mcps1.2.9.1.1 "><p id="p33281425114710"><a name="p33281425114710"></a><a name="p33281425114710"></a>Example 1</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="11.560358969410403%" headers="mcps1.2.9.1.2 "><p id="p1932817255472"><a name="p1932817255472"></a><a name="p1932817255472"></a>0x1FE00</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="9.910257647399403%" headers="mcps1.2.9.1.3 "><p id="p113284254479"><a name="p113284254479"></a><a name="p113284254479"></a>16</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="10.798031458071987%" headers="mcps1.2.9.1.4 "><p id="p183285257479"><a name="p183285257479"></a><a name="p183285257479"></a>0x1FE00</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="10.633986297404228%" headers="mcps1.2.9.1.5 "><p id="p12329925194719"><a name="p12329925194719"></a><a name="p12329925194719"></a>0x20000</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="9.234777574061564%" headers="mcps1.2.9.1.6 "><p id="p45321853204715"><a name="p45321853204715"></a><a name="p45321853204715"></a>0x20200</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="6.754800733378366%" headers="mcps1.2.9.1.7 "><p id="p3451457164714"><a name="p3451457164714"></a><a name="p3451457164714"></a>...</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="34.98986779889993%" headers="mcps1.2.9.1.8 "><p id="p3329152520475"><a name="p3329152520475"></a><a name="p3329152520475"></a>All 8 <span>DataBlock</span>s are in the same bank group, so they all conflict, and 8 beats are required to complete the read operation of one repeat.</p>
-        </td>
-        </tr>
-        <tr id="row432932554719"><td class="cellrowborder" valign="top" width="6.117919521374119%" headers="mcps1.2.9.1.1 "><p id="p18329112524713"><a name="p18329112524713"></a><a name="p18329112524713"></a>Example 2</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="11.560358969410403%" headers="mcps1.2.9.1.2 "><p id="p163291925114715"><a name="p163291925114715"></a><a name="p163291925114715"></a>0x1FE00</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="9.910257647399403%" headers="mcps1.2.9.1.3 "><p id="p1032918252477"><a name="p1032918252477"></a><a name="p1032918252477"></a>8</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="10.798031458071987%" headers="mcps1.2.9.1.4 "><p id="p1732932594710"><a name="p1732932594710"></a><a name="p1732932594710"></a>0x1FE00</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="10.633986297404228%" headers="mcps1.2.9.1.5 "><p id="p103291125134710"><a name="p103291125134710"></a><a name="p103291125134710"></a>0x1FF00</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="9.234777574061564%" headers="mcps1.2.9.1.6 "><p id="p7329182515474"><a name="p7329182515474"></a><a name="p7329182515474"></a>0x20000</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="6.754800733378366%" headers="mcps1.2.9.1.7 "><p id="p1945115714477"><a name="p1945115714477"></a><a name="p1945115714477"></a>...</p>
-        </td>
-        <td class="cellrowborder" valign="top" width="34.98986779889993%" headers="mcps1.2.9.1.8 "><p id="p9329192544712"><a name="p9329192544712"></a><a name="p9329192544712"></a>block0 and block2 are in the same bank group, causing a conflict. One repeat takes 4 cycles to complete.</p>
-        </td>
-        </tr>
-        </tbody>
-        </table>
+      <table><thead align="left"><tr id="row832822516476"><th class="cellrowborder" valign="top" width="6.117919521374119%" id="mcps1.2.9.1.1"><p id="p157111614175011"><a name="p157111614175011"></a><a name="p157111614175011"></a>Sequence number</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="11.560358969410403%" id="mcps1.2.9.1.2"><p id="p33287255478"><a name="p33287255478"></a><a name="p33287255478"></a>src address</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="9.910257647399403%" id="mcps1.2.9.1.3"><p id="p73282255477"><a name="p73282255477"></a><a name="p73282255477"></a>blk_stride</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="10.798031458071987%" id="mcps1.2.9.1.4"><p id="p1332819254473"><a name="p1332819254473"></a><a name="p1332819254473"></a><span>block0_addr </span></p>
+      </th>
+      <th class="cellrowborder" valign="top" width="10.633986297404228%" id="mcps1.2.9.1.5"><p id="p33281125164710"><a name="p33281125164710"></a><a name="p33281125164710"></a><span>block1_addr </span></p>
+      </th>
+      <th class="cellrowborder" valign="top" width="9.234777574061564%" id="mcps1.2.9.1.6"><p id="p632818253478"><a name="p632818253478"></a><a name="p632818253478"></a><span>block2_addr </span></p>
+      </th>
+      <th class="cellrowborder" valign="top" width="6.754800733378366%" id="mcps1.2.9.1.7"><p id="p20451145754719"><a name="p20451145754719"></a><a name="p20451145754719"></a>...</p>
+      </th>
+      <th class="cellrowborder" valign="top" width="34.98986779889993%" id="mcps1.2.9.1.8"><p id="p11328625144713"><a name="p11328625144713"></a><a name="p11328625144713"></a>Conclusion</p>
+      </th>
+      </tr>
+      </thead>
+      <tbody><tr id="row7329725144718"><td class="cellrowborder" valign="top" width="6.117919521374119%" headers="mcps1.2.9.1.1 "><p id="p33281425114710"><a name="p33281425114710"></a><a name="p33281425114710"></a>Example 1</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="11.560358969410403%" headers="mcps1.2.9.1.2 "><p id="p1932817255472"><a name="p1932817255472"></a><a name="p1932817255472"></a>0x1FE00</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="9.910257647399403%" headers="mcps1.2.9.1.3 "><p id="p113284254479"><a name="p113284254479"></a><a name="p113284254479"></a>16</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="10.798031458071987%" headers="mcps1.2.9.1.4 "><p id="p183285257479"><a name="p183285257479"></a><a name="p183285257479"></a>0x1FE00</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="10.633986297404228%" headers="mcps1.2.9.1.5 "><p id="p12329925194719"><a name="p12329925194719"></a><a name="p12329925194719"></a>0x20000</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="9.234777574061564%" headers="mcps1.2.9.1.6 "><p id="p45321853204715"><a name="p45321853204715"></a><a name="p45321853204715"></a>0x20200</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="6.754800733378366%" headers="mcps1.2.9.1.7 "><p id="p3451457164714"><a name="p3451457164714"></a><a name="p3451457164714"></a>...</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="34.98986779889993%" headers="mcps1.2.9.1.8 "><p id="p3329152520475"><a name="p3329152520475"></a><a name="p3329152520475"></a>All eight <span>DataBlock</span>s are in one bank group, therefore all conflicts exist, and eight beats complete the read operation of one Repeat.</p>
+      </td>
+      </tr>
+      <tr id="row432932554719"><td class="cellrowborder" valign="top" width="6.117919521374119%" headers="mcps1.2.9.1.1 "><p id="p18329112524713"><a name="p18329112524713"></a><a name="p18329112524713"></a>Example 2</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="11.560358969410403%" headers="mcps1.2.9.1.2 "><p id="p163291925114715"><a name="p163291925114715"></a><a name="p163291925114715"></a>0x1FE00</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="9.910257647399403%" headers="mcps1.2.9.1.3 "><p id="p1032918252477"><a name="p1032918252477"></a><a name="p1032918252477"></a>8</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="10.798031458071987%" headers="mcps1.2.9.1.4 "><p id="p1732932594710"><a name="p1732932594710"></a><a name="p1732932594710"></a>0x1FE00</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="10.633986297404228%" headers="mcps1.2.9.1.5 "><p id="p103291125134710"><a name="p103291125134710"></a><a name="p103291125134710"></a>0x1FF00</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="9.234777574061564%" headers="mcps1.2.9.1.6 "><p id="p7329182515474"><a name="p7329182515474"></a><a name="p7329182515474"></a>0x20000</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="6.754800733378366%" headers="mcps1.2.9.1.7 "><p id="p1945115714477"><a name="p1945115714477"></a><a name="p1945115714477"></a>...</p>
+      </td>
+      <td class="cellrowborder" valign="top" width="34.98986779889993%" headers="mcps1.2.9.1.8 "><p id="p9329192544712"><a name="p9329192544712"></a><a name="p9329192544712"></a>block0 and block2 are in the same bank group, so a conflict exists, and four beats complete one Repeat.</p>
+      </td>
+      </tr>
+      </tbody>
+      </table>
 
 >[!NOTE] Note 
->You can use the msOpProf tool to collect performance data related to the resource conflict ratio.
->For details about how to use the tool and the description of the resource conflict ratio performance data file, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/master/docs/en/user_guide/msopprof_user_guide.md).
+>The msOpProf tool can be used to collect performance data related to the resource conflict ratio.
+>For details about how to use the tool and the description of the resource conflict ratio performance data file, see [msOpProf User Guide](https://gitcode.com/Ascend/msopprof/blob/26.3.0/docs/en/user_guide/msopprof_user_guide.md).
 
 ## How to Avoid Bank Conflicts<a name="section12501642143515"></a>
 
 There are two methods to avoid bank conflicts: **optimizing the computation logic** and **optimizing the address allocation**.
 
--   **Optimizing the computation logic**
+- **Optimizing the computation logic**
 
     Perform a transpose operation with \(1, 0, 2\) on an input whose shape is \(8, 16, 16\). The output shape is \(16, 8, 16\). By changing the computation logic from "skip read, continuous write" to "continuous read, skip write", the conflict can be avoided. The implementation schemes are compared as follows:<a name="table12921549195512"></a>
 
-    <table><thead align="left"><tr id="row1229364945511"><th class="cellrowborder" valign="top" width="6.813978389954251%" id="mcps1.1.4.1.1"><p id="p2081249145715"><a name="p2081249145715"></a><a name="p2081249145715"></a>Implementation Scheme</p>
+    <table><thead align="left"><tr id="row1229364945511"><th class="cellrowborder" valign="top" width="6.813978389954251%" id="mcps1.1.4.1.1"><p id="p2081249145715"><a name="p2081249145715"></a><a name="p2081249145715"></a>Implementation scheme</p>
     </th>
-    <th class="cellrowborder" valign="top" width="42.6652389759564%" id="mcps1.1.4.1.2"><p id="p2029374985519"><a name="p2029374985519"></a><a name="p2029374985519"></a>Original Implementation</p>
+    <th class="cellrowborder" valign="top" width="42.6652389759564%" id="mcps1.1.4.1.2"><p id="p2029374985519"><a name="p2029374985519"></a><a name="p2029374985519"></a>Original implementation</p>
     </th>
-    <th class="cellrowborder" valign="top" width="50.520782634089365%" id="mcps1.1.4.1.3"><p id="p152931149115516"><a name="p152931149115516"></a><a name="p152931149115516"></a>Optimized Implementation</p>
+    <th class="cellrowborder" valign="top" width="50.520782634089365%" id="mcps1.1.4.1.3"><p id="p152931149115516"><a name="p152931149115516"></a><a name="p152931149115516"></a>Optimized implementation</p>
     </th>
     </tr>
     </thead>
-    <tbody><tr id="row1629374995517"><td class="cellrowborder" valign="top" width="6.813978389954251%" headers="mcps1.1.4.1.1 "><p id="p108124995710"><a name="p108124995710"></a><a name="p108124995710"></a>Implementation Method</p>
+    <tbody><tr id="row1629374995517"><td class="cellrowborder" valign="top" width="6.813978389954251%" headers="mcps1.1.4.1.1 "><p id="p108124995710"><a name="p108124995710"></a><a name="p108124995710"></a>Implementation method</p>
     </td>
     <td class="cellrowborder" valign="top" width="42.6652389759564%" headers="mcps1.1.4.1.2 "><p id="p55722115019"><a name="p55722115019"></a><a name="p55722115019"></a>Skip read, continuous write</p>
-    <p id="p144638315712"><a name="p144638315712"></a><a name="p144638315712"></a>The 8 input DataBlocks in the same repeat are all in the same bank group, causing a read-read conflict.</p>
+    <p id="p144638315712"><a name="p144638315712"></a><a name="p144638315712"></a>The eight DataBlocks input within the same Repeat are all in the same bank group, causing a read-read conflict.</p>
     </td>
     <td class="cellrowborder" valign="top" width="50.520782634089365%" headers="mcps1.1.4.1.3 "><p id="p2293249135516"><a name="p2293249135516"></a><a name="p2293249135516"></a>Continuous read, skip write</p>
-    <p id="p6641340414"><a name="p6641340414"></a><a name="p6641340414"></a>The 8 input DataBlocks in the same repeat are not in the same bank group, avoiding the read-read conflict.</p>
+    <p id="p6641340414"><a name="p6641340414"></a><a name="p6641340414"></a>The eight DataBlocks input within the same Repeat are not in the same bank group, avoiding the read-read conflict.</p>
     </td>
     </tr>
     <tr id="row14922142214585"><td class="cellrowborder" valign="top" width="6.813978389954251%" headers="mcps1.1.4.1.1 "><p id="p6922182210587"><a name="p6922182210587"></a><a name="p6922182210587"></a>Schematic diagram</p>
@@ -310,50 +310,53 @@ There are two methods to avoid bank conflicts: **optimizing the computation logi
     </tbody>
     </table>
 
--   **Optimizing the address allocation**
+- **Optimizing the address allocation**
 
     To implement the conversion of an `8192 × 8192` half ND cube to the global compact NZ layout, after splitting, each tile block completes the conversion of `144 × 128` half data. By appropriately expanding the memory during memory allocation and adjusting the address stride of adjacent DataBlocks within a single copy operation, it is ensured that within the same copy operation, the write operations of different DataBlocks do not occur in the same bank group at the same time. For the complete example, see [bank conflict avoidance example](../../../../../../../examples/01_simd_cpp_api/05_best_practices/04_memory_access/bank_conflict_nd2nz).
     The implementation schemes are compared as follows:
 
-    - Original implementation: No address optimization or copy stride is applied. The copy stride is 144, and the addresses of each tensor are as follows:
-        - ND cube: start address 0x0, tensor length of 144 * 128 * sizeof(half) bytes
-        - NZ cube: start address 0x12000, tensor length of 144 * 128 * sizeof(half) bytes
-        - In each copy operation, eight Datablocks write to one bank group simultaneously, stretching a single copy from one beat to eight beats.
+  - Original implementation: No address optimization or copy stride is applied. The copy stride is 144, and the addresses of each tensor are as follows:
+    - ND cube: start address 0x0, tensor length of 144 \* 128 \* sizeof(half) bytes
+    - NZ cube: start address 0x12000, tensor length of 144 \* 128 \* sizeof(half) bytes
+    - In each copy operation, eight Datablocks write to one bank group simultaneously, stretching a single copy from one beat to eight beats.
 
     ![](../../../../figures/mat_pos_69.png)
 
-    - Optimized implementation: optimize the address and copy stride by allocating 256 extra bytes for the NZ cube (that is, one extra row of UB memory space), and set the copy stride to 145. The addresses of each tensor are as follows:
-        - ND cube: start address 0x0, tensor length of 144 * 128 * sizeof(half) bytes
-        - NZ cube: start address 0x12000, tensor length of 145 * 128 * sizeof(half) bytes
-        - The NZ cube allocates 256 extra bytes, and the copy stride is increased by 1 to prevent eight Datablocks from writing to one bank group simultaneously during copy, so that a single copy completes within one beat.
+  - Optimized implementation: optimize the address and copy stride by allocating 256 extra bytes for the NZ cube (that is, one extra row of UB memory space), and set the copy stride to 145. The addresses of each tensor are as follows:
+    - ND cube: start address 0x0, tensor length of 144 \* 128 \* sizeof(half) bytes
+    - NZ cube: start address 0x12000, tensor length of 145 \* 128 \* sizeof(half) bytes
+    - The NZ cube allocates 256 extra bytes, and the copy stride is increased by 1 to prevent eight Datablocks from writing to one bank group simultaneously during copy, so that a single copy completes within one beat.
 
     ![](../../../../figures/mat_pos_70.png)
 
-    - Example code of the original implementation:
-        ```cpp
-        AscendC::LocalTensor<half> nd(AscendC::TPosition::VECIN, 0, 144 * 128);
-        AscendC::LocalTensor<half> nz(AscendC::TPosition::VECOUT, 2 * 144 * 128 * sizeof(half), 144 * 128);
-        AscendC::CopyRepeatParams copyParams;
-        copyParams.dstStride = 144;
-        copyParams.srcStride = 1;
-        copyParams.dstRepeatSize = 1;
-        copyParams.srcRepeatSize = 128 / 16;
+  - Example code of the original implementation:
 
-        AscendC::Copy(nz[0], nd[0],
-            static_cast<uint64_t>(128), static_cast<uint8_t>(144), copyParams);
-        ```
-    - Optimized implementation example code:
-        ```cpp
-        AscendC::LocalTensor<half> nd(AscendC::TPosition::VECIN, 0, 144 * 128);
-        AscendC::LocalTensor<half> nz(AscendC::TPosition::VECOUT, 2 * 144 * 128 * sizeof(half), 145 * 128); // Allocate 256 more bytes.
-        AscendC::CopyRepeatParams copyParams;
-        copyParams.dstStride = 145;         // Increase the address stride by 1 during data transfer.
-        copyParams.srcStride = 1;
-        copyParams.dstRepeatSize = 1;
-        copyParams.srcRepeatSize = 128 / 16;
+      ```cpp
+      AscendC::LocalTensor<half> nd(AscendC::TPosition::VECIN, 0, 144 * 128);
+      AscendC::LocalTensor<half> nz(AscendC::TPosition::VECOUT, 2 * 144 * 128 * sizeof(half), 144 * 128);
+      AscendC::CopyRepeatParams copyParams;
+      copyParams.dstStride = 144;
+      copyParams.srcStride = 1;
+      copyParams.dstRepeatSize = 1;
+      copyParams.srcRepeatSize = 128 / 16;
 
-        AscendC::Copy(nz[0], nd[0],
-            static_cast<uint64_t>(128), static_cast<uint8_t>(144), copyParams);
-        ```
+      AscendC::Copy(nz[0], nd[0],
+          static_cast<uint64_t>(128), static_cast<uint8_t>(144), copyParams);
+      ```
+
+  - Optimized implementation example code:
+
+      ```cpp
+      AscendC::LocalTensor<half> nd(AscendC::TPosition::VECIN, 0, 144 * 128);
+      AscendC::LocalTensor<half> nz(AscendC::TPosition::VECOUT, 2 * 144 * 128 * sizeof(half), 145 * 128); // Apply for 256 more bytes.
+      AscendC::CopyRepeatParams copyParams;
+      copyParams.dstStride = 145;         // Increase the address stride by 1 during move.
+      copyParams.srcStride = 1;
+      copyParams.dstRepeatSize = 1;
+      copyParams.srcRepeatSize = 128 / 16;
+
+      AscendC::Copy(nz[0], nd[0],
+          static_cast<uint64_t>(128), static_cast<uint8_t>(144), copyParams);
+      ```
 
 For more UB bank conflict scenario analysis, see [bank conflict analysis example](../../../../../../../examples/01_simd_cpp_api/05_best_practices/04_memory_access/bank_conflict_ub).

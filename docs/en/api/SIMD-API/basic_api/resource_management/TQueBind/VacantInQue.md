@@ -1,6 +1,6 @@
 # VacantInQue<a name="ZH-CN_TOPIC_0000001811034068"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:37:21.249Z pushedAt=2026-11-18T01:25:31.079Z nl=2 -->
+<!-- md-trans-meta sourceCommit=276d821514c636612961a54674849428e40df4fb translatedAt=2026-12-09T06:36:53.111Z pushedAt=2026-12-28T11:34:27.486Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -49,10 +49,10 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   **true** - The queue is not full, and **EnQue** operations can continue.
--   **false** - The queue is full, and no more enqueue operations are allowed.
+- **true** - Indicates that the queue is not full and enqueue operations can continue.
+- **false** - The queue is full, and no more enqueue operations are allowed.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // Determine whether the current queue is full based on VacantInQue, and set the current queue depth to 4.
@@ -71,5 +71,5 @@ que.EnQue(tensor1);// Add tensor1 to the VECOUT queue.
 que.EnQue(tensor2);// Add tensor2 to the VECOUT queue.
 que.EnQue(tensor3);// Add tensor3 to the VECOUT queue.
 que.EnQue(tensor4);// Add tensor4 to the VECOUT queue.
-ret = que.VacantInQue(); // returns false; continuing to enqueue (EnQue) will report an error.
+ret = que.VacantInQue(); // Returns false. Continuing to enqueue (EnQue) will report an error.
 ```

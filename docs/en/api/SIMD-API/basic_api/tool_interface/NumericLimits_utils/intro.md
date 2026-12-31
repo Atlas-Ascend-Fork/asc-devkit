@@ -1,6 +1,6 @@
 # Introduction
 
-<!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-05T05:31:58.792Z pushedAt=2026-11-18T01:25:31.189Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0a0dba034148f8686f1da6e84546ead22677ad13 translatedAt=2026-12-09T06:52:37.562Z pushedAt=2026-12-28T11:34:27.511Z nl=2 -->
 
 **NumericLimits** is a utility class used to query properties such as the maximum and minimum values of a specified data type.
 

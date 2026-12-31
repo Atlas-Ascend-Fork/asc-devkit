@@ -10,7 +10,7 @@ To use this API, include the header file that defines the template parameters an
 
 ## Prototype<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 #define ASCENDC_TPL_SEL_PARAM(context, ...)           \
 do {                                                  \
     uint64_t key = GET_TPL_TILING_KEY(__VA_ARGS__); \
@@ -57,7 +57,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001867289945_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 #include "tiling_key_add_custom.h"
 static ge::graphStatus TilingFunc(gert::TilingContext *context)
 {
@@ -84,4 +84,3 @@ static ge::graphStatus TilingFunc(gert::TilingContext *context)
     return ge::GRAPH_SUCCESS;
 }
 ```
-

@@ -8,11 +8,11 @@ This API is used to obtain maxLiveNodeCount and extraBuf. Given a fixed space si
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the Ceil API. You reserve a space of currBuff size for it. By using the GetCeilTmpBufferFactorSize API to obtain the maxLiveNodeCount and extraBuf output values, the maximum number of elements that can be computed in a single computation can be derived as:
+- The operator implementation needs to call the Ceil API. You reserve a space of currBuff size for it. By using the GetCeilTmpBufferFactorSize API to obtain the maxLiveNodeCount and extraBuf output values, the maximum number of elements that can be computed in a single computation can be derived as:
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-order APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
+- The operator implementation needs to call two kernel-side APIs, KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLiveNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx represents the two high-order APIs to be called) and the currently available temporary space, derive the maximum number of elements that can be computed in a single pass, currentShapeSize, as follows:
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCount1 / typeSize**
 
@@ -24,7 +24,7 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetCeilTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -50,7 +50,7 @@ When the currentShapeSize  \* typeSize derived from maxLiveNodeCount and extraBu
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;
 AscendC::GetCeilTmpBufferFactorSize(typeSize, maxLiveNodeCount, extraBuf);

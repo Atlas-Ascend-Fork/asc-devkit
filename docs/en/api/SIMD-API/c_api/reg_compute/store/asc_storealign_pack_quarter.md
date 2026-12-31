@@ -1,6 +1,6 @@
 # asc_storealign_pack_quarter
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.340285+00:00 pushedAt=2026-11-16T02:10:57.241Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:58:20.126Z pushedAt=2026-12-28T11:33:30.946Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,19 +30,19 @@
 
 The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-Packs and stores data from a vector data register to the Unified Buffer (UB). `mask` indicates the elements that participate in the store. When the corresponding `mask` bit is 1, the low 8 bits of each valid 32-bit element in `src` are written to the corresponding packed destination position; when the corresponding `mask` bit is 0, the corresponding packed destination position retains its original value. The destination operand is a UB address.
+Stores the data in the vector data register to the Unified Buffer (UB) in a compressed manner. `mask` is used to indicate the elements that participate in the store. When the corresponding position of `mask` is 1, the lower 8 bits of each valid 32-bit element in `src` are written to the corresponding destination position after compression. When the corresponding position of `mask` is 0, the corresponding destination position retains its original value after compression. The destination operand is a UB address.
 
 This API provides three functional modes with different parameter lists:
 
-- **Aligned store mode**: The offset is fixed at 0. The packed data is stored to the UB start address, and the user updates the destination address.
-- **Immediate offset store mode**: An `int32_t offset` specifies the offset relative to the destination start address, in elements. The user can choose to update the offset or the destination address.
-- **Address register offset store mode**: Uses the address register `addr_reg offset` to specify the offset relative to the destination start address. It is commonly used in compressed store scenarios where the offset changes with the loop count inside a Hardware Loop. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
+- **Aligned store mode**: The offset is fixed at 0, and the compressed data is stored to the UB start address. The user updates the destination address.
+- **Immediate offset store mode**: The offset relative to the destination start address is specified by `int32_t offset`, and the unit is element. The user can choose to update the offset or the destination address.
+- **Address register offset store mode**: The offset relative to the destination start address is specified by the address register `addr_reg offset`. This mode is commonly used in compressed store scenarios where the offset changes with the loop count in a Hardware Loop. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
-### Aligned Store Mode
+### Aligned store mode
 
 ```c
 // Placeholder form.
@@ -51,11 +51,11 @@ __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ <dtype>* dst,
                                                         vector_bool mask)
 ```
 
-#### Data Types Supported by dtype
+#### dtype supported data type
 
-`dtype` can be `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`.
+The value of `dtype` is `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`.
 
-#### Typical Prototype Example
+#### Typical function prototype example
 
 ```c
 __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ int32_t* dst,
@@ -63,7 +63,7 @@ __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ int32_t* dst,
                                                         vector_bool mask)
 ```
 
-### Immediate Offset Store Mode
+### Immediate offset store mode
 
 ```c
 // Placeholder form.
@@ -73,11 +73,11 @@ __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ <dtype>* dst,
                                                         vector_bool mask)
 ```
 
-#### Data Types Supported by dtype
+#### dtype supported data type
 
-`dtype` can be `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`.
+The value of `dtype` is `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`.
 
-#### Typical Prototype Example
+#### Typical function prototype example
 
 ```c
 __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ int32_t* dst,
@@ -86,7 +86,7 @@ __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ int32_t* dst,
                                                         vector_bool mask)
 ```
 
-### Address Register Offset Store Mode
+### Address register offset store mode
 
 ```c
 // Placeholder form.
@@ -96,11 +96,11 @@ __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ <dtype>* dst,
                                                         vector_bool mask)
 ```
 
-#### Data Types Supported by dtype
+#### dtype supported data type
 
-`dtype` can be `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`.
+The value of `dtype` is `int32_t`, `uint32_t`, or `float`. The corresponding vector register type is `vector_<dtype>`.
 
-#### Typical Prototype Example
+#### Typical function prototype example
 
 ```c
 __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ int32_t* dst,
@@ -111,39 +111,39 @@ __simd_callee__ inline void asc_storealign_pack_quarter(__ubuf__ int32_t* dst,
 
 ## Parameters
 
-### Aligned Store Mode
+### Aligned store mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand. The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
-| src | Input | Source operand (vector data register). `dtype` must be the same as `dst`. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
+| src | Input | Source operand (vector data register). `dtype` must be consistent with `dst`. |
+| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the store. When the corresponding position is 1, the element participates in the store; when it is 0, the element does not participate in the store. |
 
-### Immediate Offset Store Mode
+### Immediate offset store mode
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand. The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
-| src | Input | Source operand (vector data register). `dtype` must be the same as `dst`. |
-| offset | Input | Offset relative to the start address of `dst`, of type `int32_t`, in elements. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
+| src | Input | Source operand (vector data register). `dtype` must be consistent with `dst`. |
+| offset | Input | Offset relative to the start address of `dst`. The type is `int32_t`, and the unit is element. |
+| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the store. When the corresponding position is 1, the element participates in the store; when it is 0, the element does not participate in the store. |
 
-### Address Register Offset Store Mode
+### Address register offset store mode
 
 **Table 3** Parameters
 
 | Parameter | Input/Output | Description |
 |---|---|---|
 | dst | Output | Start address of the destination operand. The type is `__ubuf__ <dtype>*`, and the start address must be 32-byte aligned. |
-| src | Input | Source operand (vector data register). `dtype` must be the same as `dst`. |
-| offset | Input | Address register offset, of type `addr_reg`, which must be constructed in advance through the corresponding address register construction API. |
-| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the data movement. A value of 1 at the corresponding position indicates participation, and 0 indicates non-participation. |
+| src | Input | Source operand (vector data register). `dtype` must be consistent with `dst`. |
+| offset | Input | Address register offset. The type is `addr_reg`, pre-constructed by the accompanying address register construction API. |
+| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the store. When the corresponding position is 1, the element participates in the store; when it is 0, the element does not participate in the store. |
 
-For details about vector data registers, mask registers, and address registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register, mask register, and address register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -153,29 +153,29 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The start address of `dst` must be 32-byte aligned; otherwise, an error is reported.
-- `mask` must be a `vector_bool` mask register. The content of an unassigned mask register is indeterminate, which may cause incorrect valid element positions.
-- The total UB capacity is 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The UB range corresponding to the `dst` offset and the write area must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The start address of `dst` must be 32-byte aligned; otherwise an error is reported.
+- `mask` must be a `vector_bool` mask register. The content of an unassigned mask register is undefined, which may cause incorrect valid element positions.
+- The total UB capacity is 256 KB. The capacity available to the user varies with the compile options and programming scenario (6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are reserved by default, leaving 248 KB available; in SIMD+SIMT mixed programming, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity). The UB range corresponding to the `dst` offset and the write-out area must not exceed the actual available capacity; otherwise an error is reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
-### int32_t Offset Packed Store Scenario
+### int32_t offset compressed store scenario
 
-- The unit of `offset` is elements. The actual access address after applying the `offset` parameter must fall within the UB address range and must still be 32-byte aligned; otherwise, an error is reported.
-- Source operand elements whose `mask` bit is 1 participate in the store; elements whose bit is 0 do not participate, and the corresponding packed destination positions retain their original values.
+- The unit of `offset` is element. The actual access address after the `offset` parameter offset must fall within the UB address range and must still be 32-byte aligned; otherwise an error is reported.
+- The source operand elements whose `mask` bits are 1 participate in the store, and the elements whose bits are 0 do not participate in the store. The corresponding destination position retains its original value after compression.
 
-### addr_reg Offset Packed Store Scenario
+### addr_reg offset compressed store scenario
 
-- `offset` must be constructed in advance by the corresponding address register construction API.
-- The actual access address after applying the `offset` parameter must fall within the UB address range and must still be 32-byte aligned; otherwise, an error is reported.
-- Source operand elements whose `mask` bit is 1 participate in the store; elements whose bit is 0 do not participate, and the corresponding packed destination positions retain their original values.
+- `offset` must be pre-constructed by the accompanying address register construction API.
+- The actual access address after the `offset` parameter offset must fall within the UB address range and must still be 32-byte aligned; otherwise an error is reported.
+- The source operand elements whose `mask` bits are 1 participate in the store, and the elements whose bits are 0 do not participate in the store. The corresponding destination position retains its original value after compression.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -197,7 +197,7 @@ constexpr uint8_t MUTEX_ID = 0;
 constexpr uint32_t ELEMENT_COUNT = 67;
 constexpr uint32_t PACKED_BYTES = 64;
 constexpr uint32_t REPEAT_TIMES = 2;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by full register blocks to avoid out-of-bounds access to the whole register in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_TIMES * PACKED_BYTES;
 constexpr uint32_t INPUT_BYTES = PADDED_ELEMENT_COUNT * sizeof(uint32_t);
 constexpr uint32_t STEP_BYTES = 128;
@@ -205,7 +205,7 @@ constexpr uint32_t SECTION_BYTES = REPEAT_TIMES * STEP_BYTES;
 constexpr uint32_t OUTPUT_BYTES = 3 * SECTION_BYTES;
 constexpr uint8_t SENTINEL = 0xa5;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
 __simd_vf__ inline void pack_quarter_vf(__ubuf__ uint8_t* output,
@@ -214,7 +214,7 @@ __simd_vf__ inline void pack_quarter_vf(__ubuf__ uint8_t* output,
     vector_int32_t src_i32;
     vector_uint32_t src_u32;
     vector_float src_f32;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to handle the tail block.
     uint32_t remaining_length = ELEMENT_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         asc_loadalign(src_i32, reinterpret_cast<__ubuf__ int32_t*>(input) + i * PACKED_BYTES);
@@ -260,7 +260,7 @@ int main()
     std::vector<uint8_t> output(OUTPUT_BYTES, SENTINEL);
     std::vector<uint8_t> expected(OUTPUT_BYTES, SENTINEL);
     for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) input[i] = 0x5a000000u | i;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to handle the tail block.
     uint32_t remaining_length = ELEMENT_COUNT;
     for (uint32_t repeat = 0; repeat < REPEAT_TIMES; ++repeat) {
         const uint32_t valid_count = remaining_length > PACKED_BYTES ? PACKED_BYTES : remaining_length;

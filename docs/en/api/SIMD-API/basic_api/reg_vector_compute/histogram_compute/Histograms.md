@@ -1,6 +1,6 @@
 # Histograms<a name="ZH-CN_TOPIC_0000002079418145"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T02:58:18.991Z pushedAt=2026-11-18T01:25:30.878Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:59:17.653Z pushedAt=2026-12-28T11:34:27.424Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -26,7 +26,6 @@
 - Atlas training products: not supported
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/histogram_compute/Histograms_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -63,15 +62,15 @@ __simd_callee__ inline void Histograms(V& dstReg, S& srcReg, MaskReg& mask)
 | U | Data type of the destination operand. |
 | mode | Enumeration of the **HistogramsBinType** type, used to select the low bin or high bin of **srcReg** for statistics. **Histograms** divides the [0, 255] value range of the **uint8_t** type **srcReg** into a low bin and a high bin. Each bin contains 128 values, corresponding to the 128 statistical results that the **uint16_t** type **dstReg** can hold within one VL (256 bytes). A single call counts only one bin and writes the statistical results of that bin to the passed-in **dstReg**. To obtain the complete statistical results over the [0, 255] range, call the API twice with **BIN0** and **BIN1** respectively and use two destination registers to hold the results, for example, **dst0** holds the low bin results and **dst1** holds the high bin results.<br>• **BIN0**: Counts the data in the [0, 127] range of **srcReg** and writes the results to the passed-in **dstReg**.<br>• **BIN1**: Counts the data in the [128, 255] range of **srcReg** and writes the results to the passed-in **dstReg**. |
 | type | Enumeration of the **HistogramsType** type, representing the statistics mode.<br>• **FREQUENCY**: Frequency statistics mode, which counts the number of occurrences of each value in the [0, 255] range of **srcReg**. Each dst has 128 elements. In low bin mode, each element of **dstReg** corresponds to the accumulated count of each element in the [0, 127] range of srcReg. In high bin mode, each element of **dstReg** corresponds to the accumulated count of each element in the [128, 255] range of src.<br>• **ACCUMULATE**: Cumulative statistics mode, which counts the cumulative total of each value in the [0, 255] range of **srcReg** and all values before it. Each dst has 128 elements. In low bin mode, each element of **dstReg** corresponds to the accumulated count for each element interval in the [0, 127] range of src. In high bin mode, each element of **dstReg** corresponds to the accumulated count for each element interval in the [128, 255] range of src. |
-| S | **RegTensor** type of the source operand, automatically deduced by the compiler. The user does not need to specify it. |
+| S | Source operand of the [RegTensor](../register_data_types/RegTensor.md) type, automatically deduced by the compiler and not required to be specified by the user. |
 | V | **RegTensor** type of the destination operand, automatically deduced by the compiler. The user does not need to specify it. |
 
 **Table 2**  Parameters
 
 | Parameter | Input/Output | Description |
 | ------ | ------ | ------ |
-| dstReg | Input/Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Input/Output | Destination operand.<br>Type is RegTensor. |
+| srcReg | Input | Source operand.<br>Type is RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -91,7 +90,7 @@ None
 - When the number of mask bits is 0, the value of the **src** source operand at the corresponding position is ignored, and the value at the corresponding position of **dst** is the value calculated after ignoring the **src** at that position.
 - The data type of **dst** is **uint16_t**, with a maximum value of 65535. Pay attention to accumulation overflow during use.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T, typename U, AscendC::Reg::HistogramsBinType mode, AscendC::Reg::HistogramsType type>

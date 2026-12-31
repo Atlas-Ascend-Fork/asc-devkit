@@ -1,6 +1,6 @@
 # asc_axpy_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:14:12.227Z pushedAt=2026-11-18T03:12:16.360Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:01:52.908Z pushedAt=2026-12-28T11:33:30.641Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_axpy_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_fused/asc_axpy.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_axpy_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_fused/asc_axpy.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Each element in the source operand src is multiplied by the scalar value, and the result is added to the corresponding element in the destination operand dst. The calculation formula is as follows:
+The formula for computing the product of each element in the source operand src and the scalar value, and then adding it to the corresponding element in the destination operand dst, is as follows:
 
 $$
 dst_i = src_i * value + dst_i
@@ -52,12 +52,12 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description               |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
-| dst       | Output    | Start address of the destination operand (vector).            |
-| src | Input    | Start address of the source operand (vector).            |
-| value | Input    | Source operand (scalar).       |
-| count     | Input    | Number of elements involved in continuous computation.      |
+| dst       | Output    | Start address of the destination operand (vector). |
+| src | Input    | Start address of the source operand (vector). |
+| value | Input    | Source operand (scalar). |
+| count     | Input    | Number of elements that participate in the continuous computation. |
 
 ## Return Value
 
@@ -69,13 +69,13 @@ PIPE_V
 
 ## Constraints
 
-- For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
+- For the operand address overlap constraint, see [General Address Overlap Constraint](../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the data length involved in the calculation.
+constexpr uint64_t total_length = 128;    // total_length is the data length that participates in the computation.
 half value = 10;
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];

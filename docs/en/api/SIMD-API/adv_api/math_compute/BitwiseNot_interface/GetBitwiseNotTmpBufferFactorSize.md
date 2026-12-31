@@ -8,11 +8,11 @@ This API is used to obtain maxLivedNodeCount and extraBuf. Given a fixed space s
 
 The derivation examples are as follows:
 
--   The operator implementation needs to call the BitwiseNot API. You reserve a space of currBuff size for it, and use the GetBitwiseNotTmpBufferFactorSize API to obtain the output values maxLivedNodeCount and extraBuf. The maximum number of elements that can be computed in a single pass is derived as follows:
+- The operator implementation needs to call the BitwiseNot API. You reserve a space of currBuff size for it, and use the GetBitwiseNotTmpBufferFactorSize API to obtain the output values maxLivedNodeCount and extraBuf. The maximum number of elements that can be computed in a single pass is derived as follows:
 
     **currentShapeSize = \(currBuff - extraBuf\) / maxLivedNodeCount / typeSize**
 
--   The operator implementation needs to call two kernel-side APIs KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLivedNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx is the two high-level APIs to be called) and the currently available temporary space, the maximum number of elements that can be computed in a single pass, currentShapeSize, is derived as:
+- The operator implementation needs to call two kernel-side APIs KernelIntf1 and KernelIntf2. Using the two sets of output values \(maxLivedNodeCount and extraBuf\) from the two GetXxxTmpBufferFactorSize APIs (where Xxx is the two high-level APIs to be called) and the currently available temporary space, the maximum number of elements that can be computed in a single pass, currentShapeSize, is derived as:
 
     **currentShapeSize1 = \(currBuff - extraBuf1\) / maxLivedNodeCount1 / typeSize**
 
@@ -24,7 +24,7 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 ## Prototype
 
-```
+```cpp
 void GetBitwiseNotTmpBufferFactorSize(const platform_ascendc::PlatformAscendC& ascendcPlatform,const uint32_t typeSize, uint32_t& maxLivedNodeCount, uint32_t& extraBuf)
 ```
 
@@ -51,7 +51,7 @@ When the currentShapeSize \* typeSize derived from maxLivedNodeCount and extraBu
 
 For the complete call example, see [More Examples](../more_examples.md).
 
-```
+```cpp
 uint32_t maxLivedNodeCount = 0;
 uint32_t extraBuf = 0;
 auto plat = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());

@@ -8,7 +8,7 @@ Sets the position, data format, data type, and transpose flag of cube B. These s
 
 ## Prototype
 
-```
+```cpp
 int32_t SetBType(TPosition pos, CubeFormat type, DataType dataType, bool isTrans = false)
 ```
 
@@ -35,7 +35,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 // Set cube B with the buffer at GM, data format ND, data type half, and no transpose by default.

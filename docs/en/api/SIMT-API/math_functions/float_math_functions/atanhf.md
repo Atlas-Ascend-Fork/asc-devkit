@@ -51,10 +51,10 @@ inline float atanhf(float x)
 
 Returns the inverse hyperbolic tangent of the input data.
 
--   When `x` is nan, the return value is nan.
--   When `x` is 1, the return value is inf.
--   When `x` is -1, the return value is -inf.
--   When `x` is greater than 1 or less than -1, the return value is nan.
+- When `x` is nan, the return value is nan.
+- When `x` is 1, the return value is inf.
+- When `x` is -1, the return value is -inf.
+- When `x` is greater than 1 or less than -1, the return value is nan.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: -0.75, -0.25, 0.25, 0.75
 result: -0.972955, -0.2554128, 0.2554128, 0.9729551
 ```

@@ -8,7 +8,7 @@ When implementing the Tiling function on the host side, you may need to obtain s
 
 To use this feature, include the "tiling/platform/platform\_ascendc.h" header file. The following is an example:
 
-```
+```cpp
 #include "tiling/platform/platform_ascendc.h"
 ```
 

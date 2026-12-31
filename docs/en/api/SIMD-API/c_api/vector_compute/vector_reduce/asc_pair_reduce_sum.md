@@ -1,6 +1,6 @@
 # asc_pair_reduce_sum
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.976065+00:00 pushedAt=2026-11-16T02:10:59.257Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:39:50.439Z pushedAt=2026-12-28T11:33:31.064Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_reduce.h"`.
 
-Performs a reduction operation on the input data to obtain the total sum. Every two adjacent (odd-even) elements are summed. For example, for (a1, a2, a3, a4, a5, a6...), the sum of each adjacent pair is (a1+a2, a3+a4, a5+a6...).
+Performs a reduction operation on the input data to obtain the total sum. Adjacent two (odd-even) elements are summed. For example, for (a1, a2, a3, a4, a5, a6...), the sum of each pair of adjacent elements is (a1+a2, a3+a4, a5+a6...).
 
 ## Prototype
 
-- Computes the first n contiguous data elements.
+- Continuous computation of the first n data items
 
     ```cpp
     __aicore__ inline void asc_pair_reduce_sum(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
     __aicore__ inline void asc_pair_reduce_sum(__ubuf__ float* dst, __ubuf__ float* src, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_pair_reduce_sum(__ubuf__ half* dst, __ubuf__ half* src, uint8_t repeat, uint16_t dst_repeat_stride, uint16_t src_block_stride, uint16_t src_repeat_stride)
@@ -50,17 +50,17 @@ Performs a reduction operation on the input data to obtain the total sum. Every 
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 |------------|------------|-----------|
 | dst     | Output     | Start address of the destination operand (vector). |
 | src     | Input     | Start address of the source operand (vector). |
-| count   | Input     | Number of contiguous elements involved in computation. |
+| count   | Input     | Number of elements that participate in continuous computation. |
 | repeat | Input | Number of iterations.|
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations.<br>Measured in units of the length after one repeat reduction. After PairReduce completes, the length of one repeat is halved.|
-| src_block_stride | Input | Address stride between different DataBlocks of the source operand within a single iteration.|
-| src_repeat_stride | Input | Address stride of the same DataBlock of the source operand between adjacent iterations.|
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand.<br>Measured in the length after one repeat reduction. After PairReduce completes, the length of one repeat is halved.|
+| src_block_stride | Input | Address stride between different DataBlocks within a single iteration of the source operand.|
+| src_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the source operand.|
 
 ## Return Value
 
@@ -78,23 +78,30 @@ PIPE_V
 ## Examples
 
 ```cpp
-// Example: Compute the sum of adjacent elements for 256 half values in 2 iterations, processing 128 elements per iteration and producing 64 results.
+// Compute the sum of adjacent elements of 256 half values, completed in 2 iterations, with 128 elements processed per iteration and 64 results output.
 constexpr uint32_t src_length = 256;
 constexpr uint32_t dst_length = 128;
 __ubuf__ half src[src_length];
 __ubuf__ half dst[dst_length];
 
-// When using the high-dimensional slicing computation API, set the mask.
+// Set the mask when using the high-dimensional split computation API.
 asc_set_mask_norm();
-asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements in each iteration to participate in the computation.
+asc_set_vector_mask(0xffffffffffffffff, 0xffffffffffffffff);    // Set all elements within each iteration to participate in the computation.
 
-// Repeat 256B each time, 2 repeats, no interval.
+// 256B per repeat, 2 repeats, no gap.
 asc_pair_reduce_sum(dst, src, 2, 1, 1, 8);
 ```
 
 Result example:
 
-```
+```text
 Input data src: [1 2 3 ... 16 17 ... 32 ... 225... 256]
 Output data dst: [3 7 ... 511]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_repeat_reduce_sum](asc_repeat_reduce_sum.md) | Use asc_repeat_reduce_sum when one sum value is required for each Repeat. asc_pair_reduce_sum outputs the sum of each pair of adjacent elements. |
+| [asc_datablock_reduce_sum](asc_datablock_reduce_sum.md) | Use asc_datablock_reduce_sum when one sum value is required for each DataBlock. |

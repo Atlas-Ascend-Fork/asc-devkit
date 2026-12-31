@@ -1,6 +1,6 @@
 # End
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:27:45.502Z pushedAt=2026-11-18T11:07:26.662Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:57:14.296Z pushedAt=2026-12-28T11:34:27.006Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ After the Conv3DBackpropInput convolution backward computation is complete, you 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void End()
 ```
 
@@ -49,11 +49,10 @@ The End API must be called after the Iterate and GetTensorC APIs.
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropInputTilingData* tilingData;
 // ...Initialize tilingData.
 ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;
 // ...Other calls.
 gradInput_.End();
 ```
-

@@ -6,18 +6,18 @@
 
 The GroupNorm Tiling API is used to obtain the tiling parameters required for GroupNorm kernel-side API computation. Obtaining the tiling parameters involves the following two steps:
 
-1.  Use **GetGroupNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for GroupNorm API computation.
+1. Use **GetGroupNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for GroupNorm API computation.
 
     The GroupNorm API computation on the kernel-side requires you to reserve/allocate temporary space. **GetGroupNormMaxMinTmpSize** is used to obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side. Based on this range, you can select an appropriate space size as a tiling parameter and pass it to the kernel-side.
 
-    -   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
-    -   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+   - To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+   - Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
-2.  Use **GetGroupNormNDTilingInfo** to obtain the tiling parameters required by the GroupNorm kernel-side API.
+2. Use **GetGroupNormNDTilingInfo** to obtain the tiling parameters required by the GroupNorm kernel-side API.
 
     The GroupNorm Tiling structure is defined as follows. You do not need to pay attention to the specific information of this tiling structure. You only need to pass it to the kernel-side and then to the GroupNorm high-level API for direct use.
 
-    ```
+    ```cpp
     struct GroupNormTiling {
         uint32_t n = 0;
         uint32_t c = 0;
@@ -54,15 +54,15 @@ The GroupNorm Tiling API is used to obtain the tiling parameters required for Gr
 
 ## Prototype
 
-```
+```cpp
 void GetGroupNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const uint32_t groupNum, uint32_t& maxValue, uint32_t& minValue)
 ```
 
-```
+```cpp
 void GetGroupNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const uint32_t groupNum, optiling::GroupNormTiling& tiling)
 ```
 
-```
+```cpp
 void GetGroupNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const uint32_t groupNum, AscendC::tiling::GroupNormTiling& tiling)
 ```
 
@@ -102,9 +102,9 @@ None
 
 The following sample describes how to obtain tiling parameters on the host side and how these parameters are used on the kernel-side. In the sample, the shape of the input tensor is \[2, 16, 8, 8\], and the input data type is half.
 
-1.  Add the GroupNormTiling structure parameters to the TilingData structure as a field of the TilingData structure.
+1. Add the GroupNormTiling structure parameters to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData) // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, n);
         TILING_DATA_FIELD_DEF(uint32_t, c);
@@ -118,9 +118,9 @@ The following sample describes how to obtain tiling parameters on the host side 
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the **GetGroupNormMaxMinTmpSize** API to obtain the maximum/minimum temporary space size required for the GroupNorm API to complete the computation. Set an appropriate space size based on this range and the actual memory usage, and then obtain the Tiling parameters required by the GroupNorm kernel-side API based on the input shape, the remaining space available for computation, and other information.
+2. In the Tiling implementation function, first call the **GetGroupNormMaxMinTmpSize** API to obtain the maximum/minimum temporary space size required for the GroupNorm API to complete the computation. Set an appropriate space size based on this range and the actual memory usage, and then obtain the Tiling parameters required by the GroupNorm kernel-side API based on the input shape, the remaining space available for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -150,9 +150,9 @@ The following sample describes how to obtain tiling parameters on the host side 
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel-side, obtain TilingData by calling GET\_TILING\_DATA in the kernel-side API, and then pass the GroupNorm Tiling information in TilingData to the GroupNorm API for computation.
+3. On the corresponding kernel-side, obtain TilingData by calling GET\_TILING\_DATA in the kernel-side API, and then pass the GroupNorm Tiling information in TilingData to the GroupNorm API for computation.
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void groupnorm_custom(
         GM_ADDR inputX_gm, GM_ADDR gamm_gm, GM_ADDR beta_gm, GM_ADDR output_gm, GM_ADDR outputMean_gm,
         GM_ADDR outputVariance_gm, GM_ADDR tiling)

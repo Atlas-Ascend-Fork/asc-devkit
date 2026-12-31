@@ -51,9 +51,9 @@ inline float logf(float x)
 
 Returns the natural logarithm (base e) of x.
 
--   When x is less than 0 or x is nan, the return value is nan.
--   When x is 0, the return value is -inf.
--   When x is inf, the return value is inf.
+- When x is less than 0 or x is nan, the return value is nan.
+- When x is 0, the return value is -inf.
+- When x is inf, the return value is inf.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 1, 2, 3, 4
 result: 0, 0.6931472, 1.098612, 1.386294
 ```

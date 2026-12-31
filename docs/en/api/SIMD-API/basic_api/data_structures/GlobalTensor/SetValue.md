@@ -1,6 +1,6 @@
 # SetValue<a name="ZH-CN_TOPIC_0000002167530617"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:27:48.144Z pushedAt=2026-11-18T01:25:06.907Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:21:09.597Z pushedAt=2026-12-29T08:12:45.957Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/SetValue_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Sets the value at the corresponding offset position of a GlobalTensor.
 
--   Due to differences in hardware implementation, this operation differs from a generic CPU scalar assignment. The SetValue assignment first modifies the DCache inside each AI Core, does not immediately write back to Global Memory, and the subsequent write-back is performed in units of Cache Line (64B). Before using this API, you must understand the DCache structure and the Cache coherence principle (see [DataCacheCleanAndInvalid](../../cache_control/DataCacheCleanAndInvalid.md)). Otherwise, misuse may occur. **Use it with caution.**
--   After SetValue is called, the DCache inside each AI Core is modified first. If you need to write back to Global Memory immediately, call [DataCacheCleanAndInvalid](../../cache_control/DataCacheCleanAndInvalid.md) after calling this API to ensure Cache coherence between the DCache and Global Memory.
--   When multiple cores operate on GM addresses, the addresses operated by different cores (the element offset set through the offset parameter, which can be converted to an address) must differ by at least the Cache Line size. Otherwise, data written by multiple cores may be randomly overwritten. Address alignment (64B) must also be considered. For details, see [Examples](../../cache_control/DataCacheCleanAndInvalid.md#section837496171220).
+- Due to differences in hardware implementation, this operation differs from a generic CPU scalar assignment. The SetValue assignment first modifies the DCache inside each AI Core, does not immediately write back to Global Memory, and the subsequent write-back is performed in units of Cache Line (64B). Before using this API, you must understand the DCache structure and the Cache coherence principle (see [DataCacheCleanAndInvalid](../../cache_control/DataCacheCleanAndInvalid.md)). Otherwise, misuse may occur. **Use it with caution.**
+- After SetValue is called, the DCache inside each AI Core is modified first. If you need to write back to Global Memory immediately, call [DataCacheCleanAndInvalid](../../cache_control/DataCacheCleanAndInvalid.md) after calling this API to ensure Cache coherence between the DCache and Global Memory.
+- When multiple cores operate on GM addresses, the addresses operated by different cores (the element offset set through the offset parameter, which can be converted to an address) must differ by at least the Cache Line size. Otherwise, data written by multiple cores may be randomly overwritten. Address alignment (64B) must also be considered. For details, see [Examples](../../cache_control/DataCacheCleanAndInvalid.md#section837496171220).
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -83,7 +82,7 @@ None.
 
 None.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 // aGlobal data [1, 1, 1, 1, 1]

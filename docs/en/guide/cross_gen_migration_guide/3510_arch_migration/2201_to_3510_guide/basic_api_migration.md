@@ -99,8 +99,8 @@ CopyL0CToGm(co1Local);  // L0C -> GM via Fixpipe
 
 **Compatibility solution:**
 
--   When the **boundaryValue** parameter of the API in [NPU architecture version 2201](../../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch) is set to **0**, it is equivalent to the 3510 architecture version.
--   If operands need to be read cyclically in the L1 Buffer, manually split the corresponding **LoadData** (convolution data movement) API into multiple instructions and manually wrap around.
+- When the **boundaryValue** parameter of the API in [NPU architecture version 2201](../../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch) is set to **0**, it is equivalent to the 3510 architecture version.
+- If operands need to be read cyclically in the L1 Buffer, manually split the corresponding **LoadData** (convolution data movement) API into multiple instructions and manually wrap around.
 
 **Figure 1**  Manually splitting LoadData to implement L1 Buffer address wrap-around
 
@@ -188,7 +188,7 @@ mm.IterateAll(gmC);
 
 **Description**: The involved APIs are **LoadData**, **Mmad**, and **LoadDataWithTranspose**.
 
--   In architecture version 2201, when participating in cube multiplication computation (A \* B = C), the data layout formats of the A, B, and C cubes are Zz, Zn, and Nz, respectively. The A, B, and C cubes are located in the L0A Buffer, L0B Buffer, and L0C Buffer, respectively.
+- In architecture version 2201, when participating in cube multiplication computation (A \* B = C), the data layout formats of the A, B, and C cubes are Zz, Zn, and Nz, respectively. The A, B, and C cubes are located in the L0A Buffer, L0B Buffer, and L0C Buffer, respectively.
 
     Cube A: Each fractal cube is row-major order internally, and the fractal cubes are row-major order between each other. The fractal shape is `16 x (32B / sizeof(AType))`, with a size of 512 bytes.
 
@@ -200,7 +200,7 @@ mm.IterateAll(gmC);
 
     ![](../../../figures/fig_2_zn.png)
 
--   In architecture version 3510, when participating in cube multiplication computation (A \* B = C), the data layout formats of the A, B, and C cubes are Nz, Zn, and Nz, respectively.
+- In architecture version 3510, when participating in cube multiplication computation (A \* B = C), the data layout formats of the A, B, and C cubes are Nz, Zn, and Nz, respectively.
 
     Cube A: Each fractal cube is row-major order internally, and the fractal cubes are column-major order between each other. Its shape is `16 x (32B / sizeof(AType))`, with a size of 512 bytes.
 
@@ -222,8 +222,8 @@ mm.IterateAll(gmC);
 
 In this scenario, the complete A cube is moved into the L0A Buffer at once, and the cube computation is completed through a single Mmad.
 
--   2201 architecture: The A cube in the L1 Buffer is in Nz fractal format, while the L0A Buffer requires the Zz fractal format. Therefore, **LoadData** (2D cube movement) is required to convert the Nz fractal to the Zz fractal.
--   3510 architecture: The A cubes in both the L1 Buffer and the L0A Buffer are in Nz fractal format, so no fractal conversion is required. The parameters of **LoadData** (2D cube movement) need to be adjusted according to the data layout of the Nz fractal.
+- 2201 architecture: The A cube in the L1 Buffer is in Nz fractal format, while the L0A Buffer requires the Zz fractal format. Therefore, **LoadData** (2D cube movement) is required to convert the Nz fractal to the Zz fractal.
+- 3510 architecture: The A cubes in both the L1 Buffer and the L0A Buffer are in Nz fractal format, so no fractal conversion is required. The parameters of **LoadData** (2D cube movement) need to be adjusted according to the data layout of the Nz fractal.
 
 **Figure 5**  Fractal adaptation in the L0A Buffer non-reuse scenario
 
@@ -272,8 +272,8 @@ AscendC::LoadData(a2, a1, loadDataParams);
 
 In this scenario, cube A is split into A1 and A2 along the M axis, and Mmad computation is performed with cube B respectively to obtain C1 and C2.
 
--   2201 architecture: Cube A in the L0A Buffer is in Zz fractal format. After splitting along the M axis, A1 and A2 remain contiguous in the L0A Buffer. The movement from the L1 Buffer to the L0A Buffer is the same as that in the non-reuse scenario. For the second Mmad computation, only the address offset of cube A needs to be adjusted.
--   3510 architecture: Cube A in the L0A Buffer is in Nz fractal format. After splitting along the M axis, A1 and A2 cannot be used separately as contiguous Nz subcubes. Two **LoadData** operations (2D cube movement) are required to move the upper and lower halves of cube A respectively, rearranging them into two contiguous Nz subcubes. The Mmad computation logic and pipeline scheduling do not need to be modified.
+- 2201 architecture: Cube A in the L0A Buffer is in Zz fractal format. After splitting along the M axis, A1 and A2 remain contiguous in the L0A Buffer. The movement from the L1 Buffer to the L0A Buffer is the same as that in the non-reuse scenario. For the second Mmad computation, only the address offset of cube A needs to be adjusted.
+- 3510 architecture: Cube A in the L0A Buffer is in Nz fractal format. After splitting along the M axis, A1 and A2 cannot be used separately as contiguous Nz subcubes. Two **LoadData** operations (2D cube movement) are required to move the upper and lower halves of cube A respectively, rearranging them into two contiguous Nz subcubes. The Mmad computation logic and pipeline scheduling do not need to be modified.
 
 **Figure 6**  Fractal adaptation in the L0A Buffer reuse scenario
 

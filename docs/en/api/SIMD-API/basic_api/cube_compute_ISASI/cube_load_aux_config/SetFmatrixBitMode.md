@@ -1,6 +1,6 @@
 # SetFmatrixBitMode<a name="ZH-CN_TOPIC_0000002517448448"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T04:08:58.945Z pushedAt=2026-11-18T01:25:06.762Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:30:32.442Z pushedAt=2026-12-28T11:34:27.276Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/SetFmatrixBitMode_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -96,9 +90,9 @@ None
 ## Constraints<a name="section633mcpsimp"></a>
 
 - This API must be used together with [LoadData (convolution data movement)](../cube_compute_load/LoadData_3D.md), and it must be called before [LoadData (convolution data movement)](../cube_compute_load/LoadData_3D.md).
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 AscendC::TPipe pipe;

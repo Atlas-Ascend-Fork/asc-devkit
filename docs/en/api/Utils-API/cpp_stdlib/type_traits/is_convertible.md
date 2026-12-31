@@ -31,7 +31,7 @@ is\_convertible is a type conversion checking utility defined in the <type\_trai
 
 ## Prototype
 
-```
+```cpp
 template <typename From, typename To>
 struct is_convertible;
 ```
@@ -53,12 +53,12 @@ Neither the source type nor the target type supports abstract classes or polymor
 
 The static constant member value of is\_convertible is used to obtain the returned Boolean value. The values of is\_convertible<From, To\>::value are as follows:
 
--   true: An object of type From can be implicitly converted to type To.
--   false: An object of type From cannot be implicitly converted to type To.
+- true: An object of type From can be implicitly converted to type To.
+- false: An object of type From cannot be implicitly converted to type To.
 
 ## Examples
 
-```
+```cpp
 class Base {};
 class Derived : public Base {};
 class Unrelated {};
@@ -77,7 +77,7 @@ AscendC::PRINTF("Is Base callable with Derived? %d\n", AscendC::Std::is_converti
 AscendC::PRINTF("Is Derived callable with Unrelated? %d\n", AscendC::Std::is_convertible<Derived, Unrelated>::value);
 ```
 
-```
+```text
 // Execution result:
 Is int convertible to double? 1
 Is double convertible to int? 1

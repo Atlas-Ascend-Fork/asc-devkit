@@ -1,6 +1,6 @@
 # DataCopy (Contiguous Data Movement Within UB)<a name="ZH-CN_TOPIC_0000002382908021"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-02T08:08:26.874Z pushedAt=2026-11-18T01:25:07.113Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:21:30.551Z pushedAt=2026-12-28T11:34:27.364Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,24 +25,6 @@
 <!-- npu="910" id22 -->
 - Atlas training products: supported
 <!-- end id22 -->
-<!-- npu="x90" id23 -->
-- Kirin X90 processor products: Not supported
-<!-- end id23 -->
-<!-- npu="9030" id24 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id24 -->
-<!-- npu="9050" id25 -->
-- Kirin 9050 processor products: Supported
-<!-- end id25 -->
-<!-- npu="kirin1" id26 -->
-- KirinDev0001 processor products: Supported
-<!-- end id26 -->
-<!-- npu="kirin2" id27 -->
-- KirinDev0002 processor products: Supported
-<!-- end id27 -->
-<!-- npu="kirin3" id28 -->
-- KirinDev0003 processor products: Supported
-<!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_continuous_res.md#id1 -->
 
 ## Description<a name="section474617392321"></a>
@@ -54,8 +36,8 @@ Supports contiguous data movement within the Unified Buffer (UB). The data remai
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECCALC -> VECOUT
+  - VECIN -> VECCALC
+  - VECCALC -> VECOUT
 
 ## Prototype<a name="section1954364615315"></a>
 
@@ -110,19 +92,6 @@ The source operand and destination operand support the same data types, as follo
 <!-- end id5 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_continuous_res.md#id2 -->
 
-<!-- npu="9050" id6 -->
-- For the Kirin 9050 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id6 -->
-<!-- npu="kirin1" id7 -->
-- KirinDev0001 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id7 -->
-<!-- npu="kirin2" id8 -->
-- KirinDev0002 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id8 -->
-<!-- npu="kirin3" id9 -->
-- KirinDev0003 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id9 -->
-
 ## Return Value<a name="section44801012174220"></a>
 
 None
@@ -131,13 +100,13 @@ None
 
 - The address in the UB must be 32-byte aligned.
 - When calling the continuous copy API, **count** \* sizeof\(T\) must be 32-byte aligned. If it is not aligned, the copy amount is rounded down to 32-byte alignment.
-<!-- npu="910b,A3" id29 -->
+<!-- npu="A3,910b" id11 -->
 - For the following product models:
-    - Atlas A2 products
-    - Atlas A3 products
+  - Atlas A2 products
+  - Atlas A3 products
 
     In the cross-card communication operator development scenario, the DataCopy class APIs support cross-card data copy only over the HCCS physical link, and do not support other paths. During development, pay attention to the physical path involved in inter-card communication. You can run the `npu-smi info -t topo` command to query the HCCS physical link.
-<!-- end id29 -->
+<!-- end id11 -->
 
 ## Examples<a name="section122101199486"></a>
 

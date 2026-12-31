@@ -1,19 +1,19 @@
-# Ascend C API List
+# Computation API List
 
-<!-- md-trans-meta sourceCommit=db723736615bf264561ad2b25178911df894c2f2 translatedAt=2026-11-13T08:54:40.891Z pushedAt=2026-11-16T07:07:41.584Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4dd1e456987ac53666bac433d35e4cc5580b3c1 translatedAt=2026-12-28T12:11:02.008Z pushedAt=2026-12-29T08:12:45.877Z nl=2 -->
 
-Ascend C provides a hierarchical API system that covers complete capabilities from low-level C extensions to high-level C++ class libraries. It enables developers to use standard C/C++ syntax as the basis to flexibly implement fine-grained memory management and efficient vector/cube computation under multiple programming models such as AI Core (SIMD/SIMT) and AI CPU.
+Ascend C provides a hierarchical API system that covers complete capabilities from low-level C extensions to advanced C++ class libraries. It enables developers to use standard C/C++ syntax as the basis to flexibly implement fine-grained memory management and efficient vector/cube computation under multiple programming models such as AI Core (SIMD/SIMT) and AI CPU.
 
 ## API Classification Overview
 
-The following table shows the overall classification of Ascend C APIs, helping developers quickly locate the required APIs based on the programming model and functional requirements.
+The table below shows the overall classification of Ascend C computation APIs, helping you quickly locate the required APIs according to the programming model and functional requirements.
 
-**Table 1**  Ascend C API Classification
+**Table 1**  Ascend C computation API classification
 
 | API Level-1 Classification | API Level-2 Classification | Classification Description |
 | --- | --- | --- |
 | [SIMD API](SIMD-API/basic_api/basic_api_list.md) | [Basic API](SIMD-API/basic_api/basic_api.md) | Implements the abstraction of hardware capabilities, exposes chip capabilities, and ensures completeness and compatibility. APIs marked as ISASI (Instruction Set Architecture Special Interface, APIs related to the hardware architecture) cannot guarantee compatibility across hardware versions. |
-| [SIMD API](SIMD-API/SIMD-API.md) | [Tensor API](SIMD-API/tensor_api/tensor_api_list.md) | Describes data through Tensor and its Layout, and provides the currently supported data movement and cube computation capabilities. Uncovered hardware capabilities can be used together with the C API. |
+| [SIMD API](SIMD-API/SIMD-API.md) | [Tensor API](SIMD-API/tensor_api/tensor_api_list.md) | Describes data through Tensor and its Layout, and provides the currently supported data movement, cube computation, and register vector computation capabilities. Uncovered hardware capabilities can be used with the C API. |
 | [SIMD API](SIMD-API/c_api/c_api.md) | [C API](SIMD-API/c_api/c_api.md) | Pure C API that exposes the complete chip programming capability, supports array-based memory allocation, is generally based on pointer programming, and provides a C language programming experience consistent with the industry. |
 | [SIMD API](SIMD-API/adv_api/adv_api_list.md) | [Advanced API](SIMD-API/adv_api/adv_api.md) | Implements some commonly used computation algorithms to improve programming and development efficiency, and usually calls multiple basic APIs for implementation. High-level APIs include the math library, Matmul, Softmax, and other APIs. High-level APIs can guarantee compatibility. |
 | [SIMT API](SIMT-API/overview.md) | - | Aligned with the industry, provides single instruction multiple thread APIs. Implements parallel computation in the form of a single instruction with multiple threads. SIMT programming is mainly used for vector computation and is especially suitable for scenarios such as discrete access and complex control logic. SIMT API supports two programming models: SIMT programming and SIMD-SIMT hybrid programming. For the specific supported APIs, see [SIMT Programming API List](SIMT-API/SIMT_programming_intro/api_list.md) and [SIMD-SIMT Hybrid Programming API List](SIMT-API/SIMD_SIMT_hybrid_programming_intro/api_list.md). |
@@ -48,5 +48,5 @@ You can include the dependent files according to the Ascend C APIs actually used
 
 | Header File | Description | Corresponding Library File |
 | --- | --- | --- |
-| adv_api/kernel_api.h | Provides the SIMD high-level API Device-side external API. It can be called only in the TPipe/TQue framework programming mode. | Not involved |
-| adv_api/tiling_api.h | Provides the SIMD high-level API Host-side external API. It can be called only in the TPipe/TQue framework programming mode. | libtiling_api.a |
+| adv_api/kernel_api.h | Provides the SIMD advanced API Device-side external API. It can be called only in the TPipe/TQue framework programming mode. | Not involved |
+| adv_api/tiling_api.h | Provides the SIMD advanced API Host-side external API. It can be called only in the TPipe/TQue framework programming mode. | libtiling_api.a |

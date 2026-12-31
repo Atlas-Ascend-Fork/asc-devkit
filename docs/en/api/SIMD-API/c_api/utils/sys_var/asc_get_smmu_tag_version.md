@@ -1,6 +1,6 @@
 # asc_get_smmu_tag_version
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.621620+00:00 pushedAt=2026-11-16T02:10:57.980Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:20:14.708Z pushedAt=2026-12-28T11:33:30.996Z nl=2 -->
 
 ## Applicable Products
 
@@ -67,12 +67,12 @@ None
 
 ## Examples
 
-This example simulates an operating environment compatibility diagnosis scenario: the kernel function (Kernel) reads the SMMU tag version and writes it to GM, and the host parses the year, month, day, and same-day sub-version fields according to the return value description. Some devices may return 0, so the example only checks whether the kernel function (Kernel) has completed the write-back and does not treat a non-zero value as a success condition.
+This example simulates an operating environment compatibility diagnosis scenario: the kernel function (Kernel) reads the SMMU tag version and writes it to GM, and the Host side parses the year, month, day, and same-day sub-version fields according to the returns description. Some devices may return 0, so this example only checks whether the kernel function (Kernel) completes the write-back and does not treat a non-zero value as a success condition.
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -94,10 +94,10 @@ constexpr uint32_t BYTES = ELEMENTS * sizeof(uint64_t);
 constexpr uint64_t UNSET_VALUE = ~0ULL;
 
 /*
- * This example shows:
+ * Description of this example:
  * - The kernel function (Kernel) calls asc_get_smmu_tag_version to read the SMMU tag version.
  * - The original version value is written to GM and the corresponding cache line is flushed.
- * - The host parses the version fields according to the API definition to record the operating environment information.
+ * - The Host side parses each version field according to the API definition to record the operating environment information.
  */
 __global__ __vector__ void asc_get_smmu_tag_version_kernel(__gm__ uint64_t* output)
 {

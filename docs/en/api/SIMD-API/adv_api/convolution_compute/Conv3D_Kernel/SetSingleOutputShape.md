@@ -36,7 +36,7 @@ The Conv3D high-level API currently supports output in M coaxial mode. In M coax
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetSingleOutputShape(uint64_t singleCo, uint64_t singleDo, uint64_t singleM)
 ```
 
@@ -58,6 +58,6 @@ This API currently supports setting only the C dimension, D dimension, and M dim
 
 ## Examples
 
-```
+```cpp
 conv3dApi.SetSingleOutputShape(singleCoreCout, singleCoreDout, singleCoreM);
 ```

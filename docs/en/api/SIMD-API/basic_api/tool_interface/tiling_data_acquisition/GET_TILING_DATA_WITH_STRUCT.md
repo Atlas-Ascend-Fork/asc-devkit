@@ -1,8 +1,8 @@
 # GET\_TILING\_DATA\_WITH\_STRUCT<a name="ZH-CN_TOPIC_0000001867523629"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:06:07.556Z pushedAt=2026-11-19T05:58:49.122Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:32:09.049Z pushedAt=2026-12-29T08:12:46.056Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/GET_TILING_DATA_WITH_STRUCT_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 This interface specifies a structure name to obtain the specified tiling information and fill it into the corresponding Tiling structure. This function is compiled through macro expansion. The difference from [GET\_TILING\_DATA](GET_TILING_DATA.md) is that [GET\_TILING\_DATA](GET_TILING_DATA.md) can only obtain the default registered structure, whereas this interface can obtain the corresponding structure based on the specified structure name. It is commonly used when different structures are registered for different TilingKey values.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```cpp
 GET_TILING_DATA_WITH_STRUCT(struct_name, tiling_data, tiling_arg)
 ```
 
@@ -75,21 +74,21 @@ GET_TILING_DATA_WITH_STRUCT(struct_name, tiling_data, tiling_arg)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   This function must be used in the operator kernel function code, and the passed-in tiling\_data parameter does not require a type declaration.
--   The kernel function direct-call project is not supported.
+- This function must be used in the operator kernel function code, and the passed-in tiling\_data parameter does not require a type declaration.
+- The kernel function direct-call project is not supported.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
     KernelAdd op;
     if (TILING_KEY_IS(1)) {
         GET_TILING_DATA_WITH_STRUCT(Add_Struct_Special, tilingData, tiling); // Use the structure registered by the operator.
-	op.Init(x, y, z, tilingData.totalLengthSpecial, tilingData.tileNumSpecial);
+        op.Init(x, y, z, tilingData.totalLengthSpecial, tilingData.tileNumSpecial);
     } else {
         GET_TILING_DATA(tilingData, tiling);   // Use the default structure registered by the operator.
-	op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
+        op.Init(x, y, z, tilingData.totalLength, tilingData.tileNum);
     }
     if (TILING_KEY_IS(1)) {
         op.Process();
@@ -100,4 +99,3 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
     }
 }
 ```
-

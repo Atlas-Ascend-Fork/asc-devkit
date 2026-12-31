@@ -1,6 +1,6 @@
 # \_\_hdivx2
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-23T15:18:04.574Z pushedAt=2026-10-26T06:23:22.979Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:55:51.003Z pushedAt=2026-12-28T11:35:01.079Z nl=2 -->
 
 ## Applicable Products
 
@@ -113,12 +113,14 @@ Returns the division result of each component of the input data. This API is aff
 ## Constraints
 
 <!-- npu="950" id7 -->
-For the Ascend 950PR&950DT products, this API does not support the Subnormal scenario: input and output values within the Subnormal range are flushed to zero with the sign preserved.
+- For Ascend 950PR&950DT products, this API does not support the Subnormal scenario: input and output values within the Subnormal range are flushed to zero with the sign preserved.
 <!-- end id7 -->
+
+- The saturation behavior of this API is determined by the global saturation mode. The SIMT programming scenario does not support setting the CTRL register, so this API is executed in non-saturation mode. To set the saturation mode, set it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -138,7 +140,7 @@ For the Ascend 950PR&950DT products, this API does not support the Subnormal sce
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

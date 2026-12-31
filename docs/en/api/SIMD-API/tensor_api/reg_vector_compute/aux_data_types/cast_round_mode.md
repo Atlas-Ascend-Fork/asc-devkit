@@ -1,12 +1,12 @@
 # cast_round_mode
 
-<!-- md-trans-meta sourceCommit=63c0b0eaa8a2923ff3c351fb2a0592ad269f94d6 translatedAt=2026-11-19T02:42:46.600Z pushedAt=2026-11-19T05:54:06.650Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f6259b3363dcccaf0810ce22252d27cfe29c75ad translatedAt=2026-12-09T01:20:03.096Z pushedAt=2026-12-28T11:35:00.978Z nl=2 -->
 
-## Function Description
+## Description
 
-Header file path: `"tensor_api/experimental/utils/reg_enum.h"`.
+Header file path: `"tensor_api/experimental/arch/vector/defs/reg_enum.h"`.
 
-`cast_round_mode` specifies the rounding mode for [cast](../type_conversion/cast.md) conversion.
+`cast_round_mode` specifies the rounding mode for [cast](../register_convert/cast.md) conversion.
 
 ## Type Definition
 
@@ -36,4 +36,4 @@ enum class cast_round_mode {
 | odd | Round to the nearest odd value. Currently supported only for `float` to `half` conversion. |
 | hybrid | Hybrid rounding. Currently used for `float` or `half` to `hifloat8_t` conversion. |
 
-For the specific behavior of rounding modes and the supported type combinations, see [Rounding Modes and Saturation Modes](../type_conversion/rounding_mode.md) and [Data Type Description of cast](../type_conversion/cast.md#data-type).
+For the specific behavior of rounding modes and the supported type combinations, see [Rounding Modes and Saturation Modes](../register_convert/rounding_mode.md) and [Data Type Description of cast](../register_convert/cast.md#data-type).

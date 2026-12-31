@@ -8,7 +8,7 @@ Sets the sizes of the L1 Buffer, L0C Buffer, Unified Buffer (UB), and BiasTable 
 
 ## Prototype
 
-```
+```cpp
 int32_t SetBufferSpace(int32_t l1Size = -1, int32_t l0CSize = -1, int32_t ubSize = -1, int32_t btSize = -1)
 ```
 
@@ -33,7 +33,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetBufferSpace(-1, -1, -1, -1); // Set the L1/L0C/UB/BT space sizes available for computation.

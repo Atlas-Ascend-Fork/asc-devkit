@@ -1,6 +1,6 @@
 # asc_shiftleft
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.124365+00:00 pushedAt=2026-11-16T02:10:56.801Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:42:13.597Z pushedAt=2026-12-28T11:33:30.919Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,35 +30,35 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_logic.h"`.
 
-Performs a left shift on the elements in the source operand vector data register based on the mask. The shift amount for each element is specified by the corresponding element in the vector data register `shift`, and the result is returned through the function return value or written to the destination operand. Elements with a corresponding mask bit of 1 participate in the computation, and elements with 0 are set to zero in the output result. The calculation formula is as follows:
+Performs a left shift on the elements in the source operand vector data register according to the mask. The number of bits to shift is specified by the corresponding element in the vector data register `shift`, and the result is returned via function returns or written to the destination operand. Elements whose corresponding mask position is 1 participate in calculation, and elements whose corresponding mask position is 0 are set to zero in the output result. The calculation formula is as follows:
 
 $$
 dst_i = src_i \ll shift_i
 $$
 
-Depending on the data type of the source operand, the left shift operation is classified into the following two cases:
+According to the data type of the source operand, the left shift operation is divided into the following two cases:
 
-- **Unsigned integer: A logical left shift is performed.** A logical left shift moves the entire binary number to the left by the specified number of bits, discards the most significant bit, and fills the least significant bit with 0. For example, after the binary number 1010101010101010 (`uint16_t` type) is logically shifted left by 1 bit, the result is 0101010101010100.
-- **Signed integer: An arithmetic left shift is performed.** An arithmetic left shift moves the entire binary number to the left by the specified number of bits, discards the most significant bit (the sign bit is discarded), and fills the least significant bit with 0. For example, after the binary number 1010101010101010 (`int16_t` type) is arithmetically shifted left by 1 bit, the result is 0101010101010100; after it is arithmetically shifted left by 3 bits, the result is 0101010101010000.
+- **Unsigned integer: execution logic left shift.** A logical left shift moves the binary number to the left by the specified number of bits as a whole. The highest bit is discarded, and the lowest bit uses 0 to fill. For example, after the binary number 1010101010101010 (of the `uint16_t` type) is logically shifted left by 1 bit, the result is 0101010101010100.
+- **Signed integer: execute arithmetic left shift.** An arithmetic left shift moves the binary number to the left by the specified number of bits as a whole. The highest bit is discarded (the sign bit is discarded), and the lowest bit uses 0 to fill. For example, after the binary number 1010101010101010 (of the `int16_t` type) is arithmetically shifted left by 1 bit, the result is 0101010101010100; after it is arithmetically shifted left by 3 bits, the result is 0101010101010000.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return the result via function returns (placeholder form).
 __simd_callee__ inline vector_<dtype0> asc_shiftleft(vector_<dtype0> src,
                                                      vector_<dtype1> shift,
                                                      vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_shiftleft(vector_<dtype0>& dst,
                                           vector_<dtype0> src,
                                           vector_<dtype1> shift,
                                           vector_bool mask)
 ```
 
-### Supported Data Types for dtype0 and dtype1
+### Supported Data Types of dtype0 and dtype1
 
 | `dtype0` | `dtype1` |
 |---|---|
@@ -69,15 +69,15 @@ __simd_callee__ inline void asc_shiftleft(vector_<dtype0>& dst,
 | `int32_t` | `int32_t` |
 | `uint32_t` | `int32_t` |
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Return the result through the function return value.
+// Return the result via function returns.
 __simd_callee__ inline vector_uint16_t asc_shiftleft(vector_uint16_t src,
                                                      vector_int16_t shift,
                                                      vector_bool mask)
 
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_shiftleft(vector_uint16_t& dst,
                                           vector_uint16_t src,
                                           vector_int16_t shift,
@@ -86,46 +86,46 @@ __simd_callee__ inline void asc_shiftleft(vector_uint16_t& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination operand (vector data register). Only the void-returning API contains this parameter, and the data type must be the same as `src`. |
+| dst | Output | Destination operand (vector data register). Only the API without a return value type includes this parameter, and its data type must be consistent with `src`. |
 | src | Input | Source operand (vector data register). |
-| shift | Input | Shift amount (vector data register). The data type must have the same bit width as `src` and be a signed integer type. |
-| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not, with the corresponding element in the output result set to zero. |
+| shift | Input | Shift amount (vector data register). Its data type must be consistent with the bit width of `src` and be a signed integer type. |
+| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in calculation. When the corresponding position is 1, the element participates in calculation; when it is 0, the element does not participate in calculation and the corresponding element in the output result is set to zero. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register that stores the left shift result is returned, and its data type is consistent with `src`.
+For the API with a return value type, it returns the vector data register that saves the left shift result, and its data type is consistent with `src`.
 
 ## Constraints
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- Element positions with a mask bit of 0 do not participate in the left shift operation, and the corresponding positions in the output result are written with 0.
+- For general constraints of Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- Element positions whose mask bit is 0 do not participate in the left shift operation, and 0 is written to the corresponding position in the output result.
 
 ### Shift Constraints
 
 <!-- npu="950" id8 -->
-- For Ascend 950PR&950DT products, when `shift value` is set to a negative number, a right shift is performed on the source operand. The right shift rule depends on the data type of the source operand:
-    - Source operand is an unsigned integer: logical right shift is performed, and the high bits are filled with `0`.
-    - Source operand is a signed integer: arithmetic right shift is performed, and the high bits are filled with the sign bit.
-- For Ascend 950PR&950DT products, when the `shift value` is negative and its absolute value is greater than the data type bit width of `src`, the output result depends on the data type of the source operand:
-    - Source operand is an unsigned integer: The result is `0`.
-    - Source operand is a signed integer: The result converges to the sign bit. If the source operand is positive or `0`, the result is `0`; if it is negative, the result is `-1`.
+- For Ascend 950PR&950DT products, when the `shift value` is set to a negative number, a right shift operation is performed on the source operand. The right shift rule depends on the data type of the source operand:
+  - The source operand is unsigned integer: execution logic right shift, and the high bit is filled with `0`.
+  - The source operand is signed integer: execute arithmetic right shift, and the high bit is filled with the sign bit.
+- For Ascend 950PR&950DT products, when the `shift value` is negative and its absolute value is greater than the bit width of the data type of `src`, the output result depends on the data type of the source operand:
+  - The source operand is unsigned integer: the result is `0`;
+  - The source operand is signed integer: the result converges to the sign bit. If the source operand is positive or `0`, the result is `0`; if it is negative, the result is `-1`.
 <!-- end id8 -->
-- When the `shift value` is positive and greater than the data type bit width of `src`, the valid elements in the output result are set to `0`.
+- When the `shift value` is positive and its value is greater than the bit width of the data type of `src`, the valid elements in the output result are set to `0`.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id9 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -145,12 +145,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t DATA_BYTES = 257 * sizeof(uint16_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint16_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the per-round processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to integer registers in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 
@@ -160,7 +160,7 @@ __simd_vf__ inline void shiftleft_vf(__ubuf__ uint16_t* output,
 {
     vector_uint16_t src;
     vector_int16_t shift_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Save the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

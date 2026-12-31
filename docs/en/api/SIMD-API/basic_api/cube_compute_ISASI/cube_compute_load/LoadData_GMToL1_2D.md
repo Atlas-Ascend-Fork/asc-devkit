@@ -1,6 +1,6 @@
 # LoadData (GMToL1-2D Matrix Move)<a id="ZH-CN_TOPIC_0000002538231138"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:26:38.723Z pushedAt=2026-11-18T01:25:06.714Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:14:27.022Z pushedAt=2026-12-28T11:34:27.258Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002567745223_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_GMToL1_2D_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002567745223_section106841136114319"></a>
@@ -94,21 +88,13 @@ For Atlas inference products AI Core, the supported data types are: uint8_t, int
 For Atlas training products, the supported data types are: uint8_t, int8_t, uint16_t, int16_t, and half.
 <!-- end id15 -->
 
-<!-- npu="x90" id16 -->
-For Kirin X90 processor products, the supported data types are int8_t and half.
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-For Kirin 9030 processor products, the supported data type is half.
-<!-- end id17 -->
-
 ## Return Value
 
 None
 
 ## Constraints<a id="zh-cn_topic_0000002567745223_section2045914466492"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - Transposition is not supported during the move process on this path.
 - The destination address must be 32-byte aligned. The source address must be 1-byte aligned, and the pipeline occupied by instruction execution is **PIPE_MTE2**.
 - When **srcStride** is 0, the same data fractal in the source operand is read between consecutive repeats.
@@ -116,7 +102,7 @@ None
 - The **dstGap** parameter is not supported for Atlas training products.
 <!-- end id18 -->
 
-## Example<a id="zh-cn_topic_0000002567745223_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002567745223_section088124295117"></a>
 
 In the following example, with the data type set to half, the **LoadData** API is called to perform Nz2Nz data movement from GM to L1 Buffer.
 

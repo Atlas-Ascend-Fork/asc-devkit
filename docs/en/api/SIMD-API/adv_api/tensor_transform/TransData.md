@@ -1,6 +1,6 @@
 # TransData
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-02T04:59:03.200Z pushedAt=2026-11-18T04:59:30.583Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T03:57:33.413Z pushedAt=2026-12-28T11:34:27.221Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,28 +35,28 @@ The data format conversion scenarios supported by this API include the following
 
 ![](../../../figures/formulaimage_0000002356028741.png)
 
--   Scenario 1: NCDHW -\> NDC1HWC0
+- Scenario 1: NCDHW -\> NDC1HWC0
 
     Input Tensor \{shape:\[N, C, D, H, W\]\}, output Tensor \{shape:\[N, D, C/16, H, W, 16\]\}. Note that C0 is actually equal to 16; for ease of display, C0 is set to 2 in the figure below.
 
     **Figure 1**  Diagram of converting NCDHW format to NDC1HWC0 format
     ![](../../../figures/ncdhw_to_ndc1hwc0.png "NCDHW format converted to NDC1HWC0 format diagram")
 
--   Scenario 2: NDC1HWC0 -\> NCDHW
+- Scenario 2: NDC1HWC0 -\> NCDHW
 
     Input Tensor \{shape:\[N, D, C/16, H, W, 16\]\}, output Tensor \{shape:\[N, C, D, H, W\]\}. Note that C0 is actually equal to 16; for ease of display, C0 is set to 2 in the figure below.
 
     **Figure 2**  Diagram of converting NDC1HWC0 format to NCDHW format
     ![](../../../figures/ndc1hwc0_to_ncdhw.png "NDC1HWC0 format converted to NCDHW format diagram")
 
--   Scenario 3: NCDHW -\> FRACTAL\_Z\_3D
+- Scenario 3: NCDHW -\> FRACTAL\_Z\_3D
 
     Input Tensor \{shape:\[N, C, D, H, W\]\}, output Tensor \{shape:\[D, C/16, H, W, N/16, 16, 16\]\}. Note that C0 and N0 are actually equal to 16; for ease of display, C0 and N0 are set to 2 in the figure below.
 
     **Figure 3**  Diagram of converting NCDHW format to FRACTAL\_Z\_3D format
     ![](../../../figures/ncdhw_to_fractal_z_3d.png "NCDHW format converted to FRACTAL_Z_3D format diagram")
 
--   Scenario 4: FRACTAL\_Z\_3D -\> NCDHW
+- Scenario 4: FRACTAL\_Z\_3D -\> NCDHW
 
     The input Tensor \{shape:\[D, C/16, H, W, N/16, 16, 16\]\}, and the output Tensor \{shape:\[N, C, D, H, W\]\}. Note that C0 and N0 are actually equal to 16; for ease of display, C0 and N0 are set to 2 in the figure below.
 
@@ -65,24 +65,24 @@ The data format conversion scenarios supported by this API include the following
 
 ## Prototype
 
--   Pass in the temporary space through the sharedTmpBuffer input parameter
+- Pass in the temporary space through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     template <const TransDataConfig& config, typename T, typename U, typename S>
     __aicore__ inline void TransData(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const TransDataParams<U, S>& params)
     ```
 
--   The API framework allocates the temporary space
+- The API framework allocates the temporary space
 
-    ```
+    ```cpp
     template <const TransDataConfig& config, typename T, typename U, typename S>
     __aicore__ inline void TransData(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const TransDataParams<U, S>& params)
     ```
 
 Because the internal implementation of this API requires additional temporary space to store intermediate variables during computation, temporary space supports two methods: **passing via the sharedTmpBuffer input parameter** and **allocation by the API framework**.
 
--   Passing via the sharedTmpBuffer input parameter uses this tensor as temporary space for processing, and the API framework no longer allocates it. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so developers do not need to allocate it, but they need to reserve the size of the temporary space.
+- Passing via the sharedTmpBuffer input parameter uses this tensor as temporary space for processing, and the API framework no longer allocates it. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so developers do not need to allocate it, but they need to reserve the size of the temporary space.
 
 When passing via sharedTmpBuffer, developers need to allocate space for the tensor; when the API framework allocates it, developers need to reserve temporary space. The temporary space size BufferSize is obtained as follows: obtain the size range of the space to be reserved via the API provided in [GetTransDataMaxMinTmpSize](GetTransDataMaxMinTmpSize.md).
 
@@ -97,7 +97,7 @@ When passing via sharedTmpBuffer, developers need to allocate space for the tens
 | U | Shape information of the source operand, of the [Layout](../../basic_api/aux_data_structures/Layout/Layout.md) type.<br>AscendC::Layout ncdhwLayout = AscendC::MakeLayout(AscendC::MakeShape(n, c, d, h, w), AscendC::MakeStride()); |
 | S | Shape information of the destination operand, of the [Layout](../../basic_api/aux_data_structures/Layout/Layout.md) type.<br>AscendC::Layout fractalzLayout = AscendC::MakeLayout(AscendC::MakeShape(d, c1, h, w, n1, n0, c0), AscendC::MakeStride()); |
 
-```
+```cpp
 struct TransDataConfig {
     DataFormat srcFormat;
     DataFormat dstFormat;
@@ -124,7 +124,7 @@ enum class DataFormat : uint8_t {
 | sharedTmpBuffer | Input | Temporary buffer.<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT.<br><br>Used to store intermediate variables during complex computation inside TransData, and provided by the developer.<br><br>For how to obtain the temporary space size BufferSize, see [GetTransDataMaxMinTmpSize](GetTransDataMaxMinTmpSize.md). |
 | params | Input | Shape information of the source operand and the destination operand. This parameter is of the **TransDataParams** data type, whose definition and configuration example are as follows, where the template parameters T and U must be of the [Layout](../../basic_api/aux_data_structures/Layout/Layout.md) type. The Shape dimensions specified by this parameter must be consistent with the dimensions corresponding to the Format in config.|
 
-```
+```cpp
 template <typename T, typename U>
 struct TransDataParams {
     T srcLayout;
@@ -145,17 +145,17 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   Overlapping of the source operand and destination operand addresses is not supported.
--   Overlapping of sharedTmpBuffer with the source operand and destination operand addresses is not supported.
--   For NCDHW-format input, if the axis obtained by merging the H axis and W axis is not 32-byte aligned, the user needs to pad data on the merged axis before calling this API to make it 32-byte aligned. When calling this API, the original Shape, that is, the Shape before axis merging, should be passed in the parameter that specifies the Shape information. For example, if the original input Shape is \[1, 16, 2, 3, 5\], the user needs to pad the input data to the Shape \[1, 16, 2, 16\], and the padded data is invalid data.
--   For NCDHW-format output, the API implementation merges the H axis and W axis and pads data on the merged axis to achieve 32-byte alignment. When calling this API, the original Shape, that is, the Shape before axis merging, should be passed in the parameter that specifies the Shape information. For example, if the target Shape of the original NCDHW format is \[1, 16, 2, 3, 5\], the actual output is data of the Shape \[1, 16, 2, 16\], where the data padded by the API is invalid data.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- Overlapping of the source operand and destination operand addresses is not supported.
+- Overlapping of sharedTmpBuffer with the source operand and destination operand addresses is not supported.
+- For NCDHW-format input, if the axis obtained by merging the H axis and W axis is not 32-byte aligned, the user needs to pad data on the merged axis before calling this API to make it 32-byte aligned. When calling this API, the original Shape, that is, the Shape before axis merging, should be passed in the parameter that specifies the Shape information. For example, if the original input Shape is \[1, 16, 2, 3, 5\], the user needs to pad the input data to the Shape \[1, 16, 2, 16\], and the padded data is invalid data.
+- For NCDHW-format output, the API implementation merges the H axis and W axis and pads data on the merged axis to achieve 32-byte alignment. When calling this API, the original Shape, that is, the Shape before axis merging, should be passed in the parameter that specifies the Shape information. For example, if the target Shape of the original NCDHW format is \[1, 16, 2, 3, 5\], the actual output is data of the Shape \[1, 16, 2, 16\], where the data padded by the API is invalid data.
 
 ## Examples
 
 For more examples, see [TransData examples](../../../../../../examples/01_simd_cpp_api/04_advanced_api/08_transpose/transdata).
 
-```
+```cpp
 // dstLocal: Output tensor.
 // srcLocal: Input tensor.
 // tmp: Temporary space.
@@ -170,7 +170,7 @@ AscendC::TransData<config>(dstLocal, srcLocal, tmp, params);
 
 The result example is as follows:
 
-```
+```text
 The data type of the input and output is half.
 Input data (src):
 [[[[[  0   1   2   3   4   5   6   7]

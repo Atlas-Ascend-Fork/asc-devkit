@@ -1,6 +1,6 @@
 # layout and hierarchical notation
 
-<!-- md-trans-meta sourceCommit=46a50d69bd092786e44495d519df57743eefbfc6 translatedAt=2026-10-27T02:28:10.411Z pushedAt=2026-10-27T13:03:35.304Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:47:17.168Z pushedAt=2026-12-29T08:12:46.220Z nl=2 -->
 
 ## layout
 
@@ -23,7 +23,7 @@ The number in each cell of the figure indicates the subscript of the element at 
 
 ## Hierarchical Representation
 
-Usually, an element in shape or stride is a single integer. However, for some complex memory layout scenarios, a plain two-dimensional representation may fail to express them accurately. Therefore, the [hierarchical representation](https://mgarland.org/papers/2023/graphene/) is adopted here. In this approach, an element can also be a tuple. The first element of the tuple describes the number of cube rows in different row hierarchies, and the second element describes the number of cube columns in different hierarchies.
+Usually, an element in shape or stride is a single integer. However, for some complex memory arrangements, the ordinary two-dimensional expression may not describe them accurately. Therefore, the [hierarchical representation](https://mgarland.org/papers/2023/graphene/) is adopted here. In this mode, an element can also be a tuple. The first element of the tuple describes the number of rows of the cube in different layers, and the second element describes the number of columns of the cube in different layers.
 
 For example, in the following figure, the shape and stride of the layout are as follows:
 
@@ -38,11 +38,11 @@ The figure shows two layers of cubes: the inner layer cube is the cube enclosed 
 
 The first element of shape describes the shape in the row direction, where (2, 3) indicates that the inner layer cube and the outer layer cube have 2 and 3 rows, respectively. The second element of shape describes the shape in the column direction, where (2, 4) indicates that the inner layer cube and the outer layer cube have 2 and 4 columns, respectively.
 
-Each element in stride corresponds to an element in shape, indicating the interval between the first addresses of adjacent elements in memory in that corresponding dimension. The figure uses arrows to indicate the first-address interval of adjacent elements in each dimension.
+Each element in stride corresponds to an element in shape, indicating the interval between the first addresses of adjacent elements in memory along the corresponding dimension. The figure uses arrows to indicate the first-address interval of adjacent elements along each dimension.
 
 ## Common layout fractals
 
-In cube programming scenarios based on Ascend C, the following common layouts are used. These formats are all expressed using the hierarchical representation described above, which requires two levels of cubes: an inner layer and an outer layer. The specific expression is as follows, where _x is the abbreviated form of `Std::Int<x>`. For example, _16 represents the type `Std::Int<16>`, with the value 16 stored in the type:
+In cube programming scenarios based on Ascend C, the following common layouts are used. These formats are all expressed using the hierarchical representation described above, which requires two levels of cubes: an inner layer and an outer layer. The specific expression is as follows, where \_x is the abbreviated form of `Std::Int<x>`. For example, \_16 represents the type `Std::Int<16>`, with the value 16 stored in the type:
 
 ```cpp
 layout = ((shape): (stride))

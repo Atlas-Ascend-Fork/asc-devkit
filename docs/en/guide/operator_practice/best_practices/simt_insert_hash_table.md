@@ -1,6 +1,6 @@
 # SIMT Implementation Case of the InsertHashTable Operator<a name="ZH-CN_TOPIC_0000002530604958"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:27:26.682Z pushedAt=2026-11-19T06:32:19.719Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:38:43.688Z pushedAt=2026-12-28T11:32:46.792Z nl=2 -->
 
 ## Case Introduction<a name="section1618932742516"></a>
 
@@ -16,9 +16,9 @@ Bucket array: an array in which each element (called a "bucket") is used to stor
 
 The basic process of inserting a key-value pair into a hash table is as follows:
 
--   Compute the hash value of the key using the hash function.
--   Map the hash value to the index of the bucket array (usually by taking the remainder of the hash table capacity).
--   Store the key-value pair at the bucket\[index\] position of the array.
+- Compute the hash value of the key using the hash function.
+- Map the hash value to the index of the bucket array (usually by taking the remainder of the hash table capacity).
+- Store the key-value pair at the bucket\[index\] position of the array.
 
 **Figure 1**  Inserting an element into a hash table<a name="fig7419123381911"></a>  
 <img src="../../figures/hash_insert.png" alt="Inserting an element into a hash table" width="600px" height="233px">
@@ -38,7 +38,7 @@ Because the storage location of each key-value pair is determined by the compute
 
 SIMT can efficiently process large volumes of data through the concurrent execution of a large number of threads, but it also introduces two problems: multithreading write conflicts and inter-core data synchronization.
 
--   Multithreading write conflict
+- Multithreading write conflict
 
     When multiple threads operate on the same memory block, resource conflicts are inevitable. When the keys inserted by two threads cause a hash conflict, multiple threads attempt to write data to the same position in the bucket array. Therefore, a mechanism is required to ensure that only one thread can obtain the write permission of the bucket. On a CPU, a mutex lock is usually used to solve this problem. However, locks cannot be used in the SIMT architecture, so lock-free programming must be implemented through atomic operations.
 
@@ -57,7 +57,7 @@ SIMT can efficiently process large volumes of data through the concurrent execut
 
     In the implementation, a flag bit "flag" is added to the bucket structure to identify the write permission of the bucket. The values of flag include **DEFAULT\_FLAG**, **HOLD\_FLAG**, and **WRITE\_FLAG**, which indicate that the bucket is empty, the bucket contains data, and the bucket is being written, respectively. The **asc\_atomic\_cas** API is used to modify flag. When the **compare** parameter is **DEFAULT\_FLAG** and the **val** parameter is **WRITE\_FLAG**, it indicates an attempt to obtain the write permission of an empty bucket; when the **compare** parameter is **HOLD\_FLAG** and the **val** parameter is **WRITE\_FLAG**, it indicates an attempt to obtain the write permission of a non-empty bucket. Whether the write permission is successfully obtained is determined based on the return value of the API.
 
--   Inter-core data synchronization
+- Inter-core data synchronization
 
     When a hash conflict occurs, a thread needs to determine whether the key stored in the current bucket is the same as the key to be inserted. This requires the current thread to be able to read data written by other threads and to ensure data integrity. SIMT is implemented based on the weak memory model, in which the order of a thread's memory operations is not deterministic to other threads, and consistency between the Data Cache and Global Memory is not guaranteed. This means that data written by a thread in one core to Global Memory may not be immediately readable by another core. Therefore, when multiple cores operate on the same Global Memory, a mechanism is required to ensure data synchronization between cores.
 

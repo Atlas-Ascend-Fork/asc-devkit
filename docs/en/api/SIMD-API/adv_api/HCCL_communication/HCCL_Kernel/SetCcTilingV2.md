@@ -1,6 +1,6 @@
 # SetCcTilingV2
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:38:57.096Z pushedAt=2026-11-18T04:57:08.213Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0ffc057ad627498f6aa03ffbef67a6f87b4bf58b translatedAt=2026-12-09T02:40:31.029Z pushedAt=2026-12-28T11:34:27.066Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Used to set the TilingData address of a communication algorithm configuration in
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
 ```
 
@@ -41,25 +41,28 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| offset | Input | Offset of the communication algorithm configuration [Mc2CcTiling](../HCCL_Tiling/TilingData_struct.md#table678914014562) parameter address relative to the start address of [Mc2InitTiling](../HCCL_Tiling/TilingData_struct.md#table4835205712588). [Mc2CcTiling](../HCCL_Tiling/TilingData_struct.md#table678914014562) is computed on the Host side. For details, see [Table 2 Mc2CcTiling parameter description](../HCCL_Tiling/TilingData_struct.md#table678914014562). It is passed by the framework to the kernel function (Kernel) for use. |
+| offset | Input | Offset of the communication algorithm configuration [Mc2CcTiling](../HCCL_Tiling/TilingData_struct.md#table678914014562) parameter address relative to the start address of [Mc2InitTiling](../HCCL_Tiling/TilingData_struct.md#table4835205712588). [Mc2CcTiling](../HCCL_Tiling/TilingData_struct.md#table678914014562) is computed on the Host side. For details, see [Table 2 Mc2CcTiling parameter description](../HCCL_Tiling/TilingData_struct.md#table678914014562). It is passed by the framework to the kernel function for use. |
 
 ## Return Value
 
--   HCCL\_SUCCESS, indicating success.
--   HCCL\_FAILED, indicating failure.
+- HCCL\_SUCCESS, indicating success.
+- HCCL\_FAILED, indicating failure.
 
 ## Constraints
 
--   If this API is called, ensure that [InitV2](InitV2.md) is called before this API.
--   For the same communication algorithm with identical Tiling parameters, this API needs to be called only once before the Prepare API is called. For details, see the example: [Communication with different types and different Tiling parameters](#li71505119260).
--   For the same communication algorithm, if the Tiling parameters differ, calling this API repeatedly overwrites the previous Tiling parameter address. Therefore, call this API again after the Prepare API to set the new Tiling parameters. For details, see the example: [Communication with the same type and different Tiling parameters](#li1163031215116).
--   If this API is called, the TilingData structure must be defined using standard C++ syntax.
+- If this API is called, ensure that [InitV2](InitV2.md) is called before this API.
+- For the same communication algorithm with identical Tiling parameters, this API needs to be called only once before the Prepare API is called. For details, see the example: [Communication with different types and different Tiling parameters](#li71505119260).
+- For the same communication algorithm, if the Tiling parameters differ, calling this API repeatedly overwrites the previous Tiling parameter address. Therefore, call this API again after the Prepare API to set the new Tiling parameters. For details, see the example: [Communication with the same type and different Tiling parameters](#li1163031215116).
+- If this API is called, the TilingData structure must be defined using standard C++ syntax.
+<!-- npu="950" id7 -->
+- For Ascend 950PR&950DT products: When the CCU communication engine is used, if multiple calls to this API are made to configure multiple groups of Tiling parameters, configuring multi-domain communication algorithms is not allowed. Currently, only algorithms in the sole orchestration mode are supported.
+<!-- end id7 -->
 
 ## Examples
 
--   User-defined TilingData structure:
+- User-defined TilingData structure:
 
-    ```
+    ```cpp
     class UserCustomTilingData {
         AscendC::tiling::Mc2InitTiling initTiling;
         AscendC::tiling::Mc2CcTiling allGatherTiling;
@@ -69,9 +72,9 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
     };
     ```
 
--   <a name="li71505119260"></a>Communication with different types and different Tiling parameters
+- <a name="li71505119260"></a>Communication with different types and different Tiling parameters
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void userKernel(GM_ADDR aGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         REGISTER_TILING_DEFAULT(UserCustomTilingData);
@@ -97,9 +100,9 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
     }
     ```
 
--   <a name="li1163031215116"></a>Communication with the same type and different Tiling parameters
+- <a name="li1163031215116"></a>Communication with the same type and different Tiling parameters
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void userKernel(GM_ADDR aGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         REGISTER_TILING_DEFAULT(UserCustomTilingData);

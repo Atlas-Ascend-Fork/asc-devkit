@@ -1,6 +1,6 @@
 # NZ2NZ<a name="ZH-CN_TOPIC_0000002538231204"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:26:49.120Z pushedAt=2026-11-18T01:25:06.797Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:09:34.045Z pushedAt=2026-12-29T08:12:45.940Z nl=2 -->
 
 ## Description
 
@@ -14,7 +14,7 @@ Atlas A3 products
 <!-- npu="910b" id3 -->
 Atlas A2 products
 <!-- end id3 -->
-The NZ2NZ conversion process can be referenced by the following pseudocode:
+The NZ2NZ conversion process can refer to the following pseudocode:
 
 ```cpp
 for (j = 0; j < mSize; j++) {
@@ -43,7 +43,7 @@ The following parameters are user-configurable parameters of NZ2NZ. For their me
 <!-- end id1 -->
 
 <!-- npu="950" id4 -->
-Taking the Ascend 950PR&950DT products as examples, refer to the following pseudocode for the NZ2NZ conversion process:
+Taking the Ascend 950PR&950DT products as an example, the NZ2NZ conversion process can refer to the following pseudocode:
 
 ```cpp
 for (j = 0; j < mSize; j++) {
@@ -78,7 +78,7 @@ The following parameters are user-configurable parameters of NZ2NZ. For their me
 - For B4 data type NZ output, Channel Merge is enabled by default, and the small fractal dimension moved out to GM/L1 Buffer is 16\*64, ensuring the small z fractal size is 512B.
 - The destination operand addresses must not overlap.
 
-## Example
+## Examples
 
 As shown in the figure below, there is an NZ-format matrix in the L0C Buffer. The matrix has a dimension of 48 in the N direction and 24 in the M direction. After NZ2NZ conversion, the data format becomes the arrangement shown in the right part.
 

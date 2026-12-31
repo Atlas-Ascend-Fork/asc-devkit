@@ -1,8 +1,8 @@
 # ffz
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T03:10:18.784Z pushedAt=2026-11-19T05:54:06.686Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:00:21.061Z pushedAt=2026-12-29T08:12:46.240Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -59,7 +59,7 @@ PIPE_S
 - The return value is in the range [0, 63] or is -1. After receiving the return value, the caller must first check whether it is -1 before using it as a bit index.
 - This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by the instruction execution order, requiring no additional synchronization.
 
-## Example
+## Examples
 
 The following example calls the `ffz` API.
 
@@ -76,5 +76,3 @@ __global__ __vector__ void ffz_kernel(__gm__ int64_t* output)
     // output[0] is 3.
 }
 ```
-
-

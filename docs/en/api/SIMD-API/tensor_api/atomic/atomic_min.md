@@ -1,8 +1,8 @@
 # atomic_min
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T02:14:13.682Z pushedAt=2026-11-19T05:54:06.622Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:44:12.710Z pushedAt=2026-12-29T08:12:46.211Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -74,7 +74,11 @@ PIPE_S
 
 - This API is a scalar atomic operation. It is not affected by the data movement in-flight atomic settings such as [DMA atomic mode configuration](atomic.md), and it does not affect subsequent movement instructions.
 
-## Example
+<!-- npu="950" id8 -->
+- For Ascend 950PR&950DT products, this API does not support executing scalar atomic operations on host memory accessed through PCIe (Peripheral Component Interconnect Express).
+<!-- end id8 -->
+
+## Examples
 
 The following example performs the `atomic_min` operation on data with an initial value of 10 in Global Memory. After the operation, the result is 5, and the old value before the operation is 10.
 
@@ -98,4 +102,3 @@ __global__ __vector__ void atomic_min_kernel(__gm__ uint32_t* data)
     sync_data_barrier(mem_dsb_t::DSB_ALL);
 }
 ```
-

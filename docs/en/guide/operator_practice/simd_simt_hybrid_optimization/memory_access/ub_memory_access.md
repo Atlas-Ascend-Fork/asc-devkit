@@ -1,11 +1,11 @@
 # Using Unified Buffer to Improve Memory Access Efficiency<a name="ZH-CN_TOPIC_0000002511242528"></a>
 
-<!-- md-trans-meta sourceCommit=ec0c6870febceb33e42f97e338b73feb5fb3a588 translatedAt=2026-11-09T10:40:12.291Z pushedAt=2026-11-19T06:32:19.816Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T04:33:45.383Z pushedAt=2026-12-28T11:32:46.846Z nl=2 -->
 
 >[!NOTE] Note 
 >This performance optimization suggestion applies to the following models:
      <!-- npu="950" id1 -->
->-   Ascend 950PR&950DT products
+>- Ascend 950PR&950DT products
      <!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/guide/operator_practice/simd_simt_hybrid_optimization/memory_access/ub_memory_access_res.md#id1 -->
 
@@ -53,8 +53,8 @@
 
 The SIMT thread hierarchy is as follows:
 
--   Core count started by the kernel function: 64
--   Number of threads per SIMT VF call: 1024
+- Core count started by the kernel function: 64
+- Number of threads per SIMT VF call: 1024
 
 [Negative example]
 

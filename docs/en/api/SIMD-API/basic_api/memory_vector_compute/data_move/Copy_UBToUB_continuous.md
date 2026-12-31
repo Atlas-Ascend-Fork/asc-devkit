@@ -1,6 +1,6 @@
 # Copy (UBToUB Continuous Data Movement)<a name="ZH-CN_TOPIC_0000002575088175"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T07:51:22.747Z pushedAt=2026-11-18T01:25:07.098Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:18:05.865Z pushedAt=2026-12-28T11:34:27.358Z nl=2 -->
 
 ## Applicable Products<a name="zh-cn_topic_0000002567699435_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id17 -->
 - Atlas training products: not supported
 <!-- end id17 -->
-<!-- npu="x90" id18 -->
-- Kirin X90 processor products: not supported
-<!-- end id18 -->
-<!-- npu="9030" id19 -->
-- Kirin 9030 processor products: not supported
-<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_continuous_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000002567699435_section106841136114319"></a>
@@ -42,12 +36,12 @@ Supports continuous data transfer within the Unified Buffer (UB), with the forma
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECIN -> VECOUT
-    - VECCALC -> VECIN
-    - VECCALC -> VECOUT
-    - VECOUT -> VECIN
-    - VECOUT -> VECCALC
+  - VECIN -> VECCALC
+  - VECIN -> VECOUT
+  - VECCALC -> VECIN
+  - VECCALC -> VECOUT
+  - VECOUT -> VECIN
+  - VECOUT -> VECCALC
 
 ## Prototype<a name="zh-cn_topic_0000002567699435_section82039854412"></a>
 
@@ -95,3 +89,10 @@ None
 ```cpp
 AscendC::Copy(dstLocal, srcLocal, 512);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [DataCopy (UBToUB continuous data movement)](DataCopy_UBToUB_continuous.md) | For continuous movement, this overload can be used instead, subject to the types and alignment constraints supported by DataCopy. The count of Copy is specified by the number of elements. |
+| [DataCopy (UBToUB high-dimensional split data movement)](DataCopy_UBToUB_highdim_split.md) | Use this DataCopy overload when block-wise movement is required and the source and destination block intervals need to be specified separately. |

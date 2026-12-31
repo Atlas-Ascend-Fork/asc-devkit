@@ -8,7 +8,7 @@ After the multi-core Matmul Tiling calls the [GetTiling](../Matmul_Tiling/GetTil
 
 ## Prototype
 
-```
+```cpp
 int32_t MultiCoreMatmulGetTmpBufSize(optiling::TCubeTiling& tiling, matmul_tiling::SysTilingTempBufSize& bufSize)
 ```
 
@@ -21,7 +21,7 @@ int32_t MultiCoreMatmulGetTmpBufSize(optiling::TCubeTiling& tiling, matmul_tilin
 | tiling | Input | Matmul multi-core Tiling structure, that is, the TCubeTiling structure obtained from the MultiCoreMatmulTiling object. |
 | bufSize | Output | Usage sizes of the L1 Buffer/UB/L0C Buffer based on the TCubeTiling structure information. The SysTilingTempBufSize structure is defined as shown in the following code. |
 
-```
+```cpp
 struct SysTilingTempBufSize {
     int32_t ubSize = 0;  // UB size.
     int32_t l1Size = 0;  // L1 Buffer size.
@@ -39,7 +39,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 optiling::TCubeTiling tilingData;

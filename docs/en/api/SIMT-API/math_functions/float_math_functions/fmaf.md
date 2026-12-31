@@ -53,13 +53,13 @@ inline float fmaf(float x, float y, float z)
 
 Returns the value of x \* y + z.
 
--   When x is ±inf and y is ±0, nan is returned.
--   When x is ±0 and y is ±inf, nan is returned.
--   When x\*y is inf and z is -inf, nan is returned.
--   When x\*y is -inf and z is inf, nan is returned.
--   When x\*y+z exceeds the maximum value of the corresponding type range, inf is returned.
--   When x\*y+z is less than the minimum value of the corresponding type range, -inf is returned.
--   If any one of x, y, and z is nan, nan is returned.
+- When x is ±inf and y is ±0, nan is returned.
+- When x is ±0 and y is ±inf, nan is returned.
+- When x\*y is inf and z is -inf, nan is returned.
+- When x\*y is -inf and z is inf, nan is returned.
+- When x\*y+z exceeds the maximum value of the corresponding type range, inf is returned.
+- When x\*y+z is less than the minimum value of the corresponding type range, -inf is returned.
+- If any one of x, y, and z is nan, nan is returned.
 
 ## Constraints
 
@@ -104,7 +104,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 z: -0.5, 0.5, 1.5, 2.5

@@ -1,6 +1,6 @@
 # asc_set_l0c_copy_params
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:51:28.322Z pushedAt=2026-11-18T08:15:34.355Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:55:04.197Z pushedAt=2026-12-29T08:12:46.107Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,12 +28,12 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-When DataCopy performs on-the-fly format conversion (NZ format to ND format) during the copy from L0C Buffer to Global Memory or L1 Buffer, call this API to set the configuration related to format conversion.
+When DataCopy moves data from the L0C Buffer to Global Memory or the L1 Buffer and performs on-the-fly format conversion (from NZ format to ND format), this API is called to set the configuration related to the format conversion.
 
 <!-- npu="A3,910b" id8 -->
-This API is used for [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_2201.md) and [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_2201.md) corresponding to Atlas A3 products and Atlas A2 products. For the illustration of the cube count and intervals, see [NZ2ND](../cube_store_key_features/NZ2ND.md).
+This API is used for [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_2201.md) and [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_2201.md) on Atlas A3 products and Atlas A2 products. For the illustration of the cube quantity and stride, see [NZ2ND](../cube_store_key_features/NZ2ND.md).
 <!-- end id8 -->
 <!-- npu="950" id9 -->
 Ascend 950PR&950DT products use [asc_set_l0c_copy_nz_para](asc_set_l0c_copy_nz_para.md), and the parameter units are subject to the description of that API.
@@ -49,11 +49,11 @@ __aicore__ inline void asc_set_l0c_copy_params(uint16_t nd_num, uint16_t src_nd_
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description               |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ---------------- |
-| nd_num       | Input    | 	Number of ND cubes. Value range: nd_num∈[1, 65535].            |
-| src_nd_stride | Input    | Source stride in units of fractal size, which is the offset between the start addresses of adjacent source nz cubes.<br> src_nd_stride∈[1, 512], unit: fractal_size 1024B.|
-| dst_nd_stride | Input    | 	Offset between the start addresses of adjacent destination ND cubes. The unit is element. <br> dst_nd_stride∈[1, 65535].      |
+| nd_num | Input | Quantity of ND cubes. Value range: nd_num∈[1, 65535]. |
+| src_nd_stride | Input | Source stride in units of fractal size, which is the offset between the start addresses of adjacent source NZ cubes.<br> src_nd_stride∈[1, 512], unit: fractal_size 1024B. |
+| dst_nd_stride | Input | Offset between the start addresses of adjacent destination ND cubes, in units of elements. <br> dst_nd_stride∈[1, 65535]. |
 
 ## Return Value
 

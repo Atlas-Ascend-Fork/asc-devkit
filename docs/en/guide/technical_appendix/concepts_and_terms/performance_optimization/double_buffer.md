@@ -24,7 +24,7 @@ In general, Double Buffer is based on the independence and parallel executabilit
 
 In most cases, Double Buffer can effectively improve the time utilization of the Vector and reduce the operator execution time. However, the fact that the Double Buffer mechanism alleviates the Vector idle problem does not mean that it always brings overall performance improvement. For example:
 
--   When the data movement time is short while the Vector computation time is significantly long, the performance gain brought by the Double Buffer mechanism is relatively small because data movement accounts for a low proportion of the entire computation process.
--   In another case, when the original data is small and the Vector can complete all computations at once, forcibly using Double Buffer reduces the utilization of Vector computing resources, and the final effect may be counterproductive.
+- When the data movement time is short while the Vector computation time is significantly long, the performance gain brought by the Double Buffer mechanism is relatively small because data movement accounts for a low proportion of the entire computation process.
+- In another case, when the original data is small and the Vector can complete all computations at once, forcibly using Double Buffer reduces the utilization of Vector computing resources, and the final effect may be counterproductive.
 
 Therefore, the performance gain of Double Buffer must be evaluated by comprehensively considering multiple factors such as Vector computing power, data size, and the proportion of movement time to computation time.

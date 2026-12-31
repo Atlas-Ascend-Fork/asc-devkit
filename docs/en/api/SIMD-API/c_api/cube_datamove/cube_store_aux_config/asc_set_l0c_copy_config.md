@@ -1,6 +1,6 @@
 # asc_set_l0c_copy_config
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:48:33.292Z pushedAt=2026-11-18T08:15:34.351Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:35:59.687Z pushedAt=2026-12-28T11:33:30.597Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,19 +28,19 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to set the configurations related to real-time tensor quantization, real-time tensor activation, and the UnitFlag function in the L0C Buffer move-out scenario. The specific functions are described as follows:
+This API is used to set the related configuration of real-time tensor quantization, real-time tensor activation, and the UnitFlag function in the L0C Buffer move-out scenario. The specific functions are described as follows:
 
-- Function 1: Set the starting address index of the real-time tensor quantization parameter. When the L0C Buffer move-out interface enables the tensor quantization mode, the hardware reads the N-dimensional quantization parameter from the Fixpipe Buffer according to the starting address index set by this interface, where N represents the number of columns of the cube to be moved out.
-- Function 2: Set the starting address index of the real-time tensor activation parameter. When the L0C Buffer move-out interface enables the tensor activation mode, the hardware reads the N-dimensional activation parameter from the Fixpipe Buffer according to the starting address index set by this interface, where N represents the number of columns of the cube to be moved out.
-- Function 3: Initialize the global state of UnitFlag. When the UnitFlag function of the L0C Buffer move-out interface needs to be disabled, or when the data size of cube multiply-accumulate computation differs from that of the move-out, this interface can set the global state of the UnitFlag function to disabled.
+- Function 1: Set the start address index of the real-time tensor quantization parameter. When the L0C Buffer move-out API enables tensor quantization mode, the hardware will read the N-dimensional quantization parameter from the Fixpipe Buffer according to the start address index set by this API, where N represents the number of columns of the moved-out cube.
+- Function 2: Set the start address index of the real-time tensor activation parameter. When the L0C Buffer move-out API enables tensor activation mode, the hardware will read the N-dimensional activation parameter from the Fixpipe Buffer according to the start address index set by this API, where N represents the number of columns of the moved-out cube.
+- Function 3: Initialize the UnitFlag global state. When the UnitFlag function of the L0C Buffer move-out API needs to be disabled, or when the data volume of the cube multiply-accumulate computation differs from that of the move-out, this API can set the global state of the UnitFlag function to disabled.
 
-This interface is a cube move-out related configuration interface and takes effect only on the AIC.
+This API is a cube move-out related configuration API and takes effect only on the AIC.
 
-For the quantization mode, parameter encoding, and preparation process, see [real-time quantization](../cube_store_key_features/accompanying_quantization.md). For the coordination of quantization and activation parameters, see [real-time quantization and real-time ReLU scenario combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
+For quantization mode, parameter encoding, and the preparation process, see [real-time quantization](../cube_store_key_features/accompanying_quantization.md). For the combination of quantization and activation parameters, see [real-time quantization and real-time ReLU scenario combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md).
 
-Vector parameters must first be moved into the Fixpipe Buffer through [asc_copy_l12fb](../cube_compute_load/asc_copy_l12fb.md). For the unit of the address index, capacity limit, and the behavior when the three configurations take effect simultaneously, see the parameter and constraint description on this page. For the initialization and read/write coordination of UnitFlag, see [UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md).
+The Vector parameter must first be moved into the Fixpipe Buffer through [asc_copy_l12fb](../cube_compute_load/asc_copy_l12fb.md). For the unit, capacity limit, and the behavior when the three configurations simultaneously cover the address index, see the parameter and constraint descriptions on this page. For the initialization and read/write coordination of UnitFlag, see [UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md).
 
 ## Prototype
 
@@ -56,8 +56,8 @@ __aicore__ inline void asc_set_l0c_copy_config(uint64_t relu_pre_addr,
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| relu_pre_addr | Input | Starting address index of the tensor activation parameter in the Fixpipe Buffer. The address index is calculated as: `starting address of the tensor activation parameter in the Fixpipe Buffer / 64`, in units of 64 bytes. The starting address of the tensor activation parameter in the Fixpipe Buffer must be 64-byte aligned. This parameter takes effect only when the subsequent L0C Buffer move-out interface enables the tensor activation mode. |
-| quant_pre_addr | Input | Starting address index of the tensor quantization parameter in the Fixpipe Buffer. The address index is calculated as: `starting address of the tensor quantization parameter in the Fixpipe Buffer / 128`, in units of 128 bytes. The starting address of the tensor quantization parameter in the Fixpipe Buffer must be 128-byte aligned. This parameter takes effect only when the subsequent L0C Buffer move-out interface enables the tensor quantization mode. |
+| relu_pre_addr | Input | Start address index of the tensor activation parameter in the Fixpipe Buffer. The address index is computed as `start address of the tensor activation parameter in the Fixpipe Buffer / 64`, in units of 64 bytes. The start address of the tensor activation parameter in the Fixpipe Buffer must be 64-byte aligned. This parameter takes effect only when the subsequent L0C Buffer move-out API enables tensor activation mode. |
+| quant_pre_addr | Input | Start address index of the tensor quantization parameter in the Fixpipe Buffer. The address index is computed as `start address of the tensor quantization parameter in the Fixpipe Buffer / 128`, in units of 128 bytes. The start address of the tensor quantization parameter in the Fixpipe Buffer must be 128-byte aligned. This parameter takes effect only when the subsequent L0C Buffer move-out API enables tensor quantization mode. |
 | is_clean_unit_flag | Input | Whether to initialize the UnitFlag flag bits of all storage blocks in the L0C Buffer.<br>&nbsp;&nbsp;&bull; `false`: Do not initialize.<br>&nbsp;&nbsp;&bull; `true`: Initialize. |
 
 ## Return Value
@@ -70,10 +70,10 @@ PIPE_S
 
 ## Constraints
 
-- Quantization parameters cannot be inf/nan or denormalized numbers.
-- This interface takes effect only on AIC. Calling it on AIV returns directly.
+- The quantization parameters cannot be inf/nan or denormalized numbers.
+- This API takes effect only on the AIC. Calling it on the AIV returns directly.
 <!-- npu="950" id8 -->
-- For Ascend 950PR&950DT products, the Fixpipe Buffer used to store tensor quantization parameters is 4KB in size, and the Fixpipe Buffer used to store tensor activation parameters is 2KB in size. The two storage spaces are independent of each other, and both addresses start from 0. The starting address and occupied space of tensor quantization parameters and tensor activation parameters cannot exceed the range of the corresponding Buffer.
+- For Ascend 950PR&950DT products, the Fixpipe Buffer used to store the tensor quantization parameter is 4 KB in size, and the Fixpipe Buffer used to store the tensor activation parameter is 2 KB in size. The two storage spaces are independent of each other, and the addresses are all from 0. The start address and occupied space of the tensor quantization parameter and the tensor activation parameter cannot exceed the range of the corresponding Buffer.
 <!-- end id8 -->
 <!-- npu="A3,910b" id9 -->
 - For the following product models:
@@ -85,24 +85,24 @@ PIPE_S
   Atlas A2 products
   <!-- end id11 -->
 
-  The Fixpipe Buffer used to store tensor quantization parameters is 2KB in size, and the Fixpipe Buffer used to store tensor activation parameters is 1KB in size. The two storage spaces are independent of each other, and both addresses start from 0. The starting address and occupied space of tensor quantization parameters and tensor activation parameters cannot exceed the range of the corresponding Buffer.
+  The Fixpipe Buffer used to store the tensor quantization parameter is 2 KB in size, and the Fixpipe Buffer used to store the tensor activation parameter is 1 KB in size. The two storage spaces are independent of each other, and the addresses are all from 0. The start address and occupied space of the tensor quantization parameter and the tensor activation parameter cannot exceed the range of the corresponding Buffer.
 <!-- end id9 -->
-- If the L0C Buffer move-out interfaces [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) need to enable real-time quantization or real-time activation, this interface must be called before the move-out interface.
-- The configuration of this interface remains in effect until this interface is called again to overwrite it. When different move-out tasks use different configurations, the configuration must be reconfigured before the corresponding move-out interface is executed. Each call overwrites all three parameters simultaneously.
+- If the L0C Buffer move-out APIs [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), and [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) need to enable real-time quantization or real-time activation, this API must be called before the move-out API.
+- The configuration of this API remains in effect until this API is called again to overwrite it. When different move-out tasks use different configurations, the configuration must be set again before the corresponding move-out API is executed. Each call simultaneously overwrites all three parameters.
 
 <!-- npu="950" id12 -->
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 
-The following call example code is supported only by the Ascend 950PR&950DT products.
+The following call example code is supported only by Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

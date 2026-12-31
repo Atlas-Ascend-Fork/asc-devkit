@@ -1,11 +1,10 @@
 # Atomic Operation Instruction Optimization
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:41:39.618Z pushedAt=2026-11-19T06:32:19.827Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T04:34:38.712Z pushedAt=2026-12-28T11:32:46.848Z nl=2 -->
 
 [Priority] High
 
 [Description] In SIMT programming mode, when multiple threads update the same memory address, the [atomic operation API](../../../../api/SIMT-API/atomic_operations/atomic_operations_intro.md) must be used to ensure correct update results. Atomic operations are high-cost instructions, and their execution time is determined by two factors: first, atomic operations on the same address can only be queued and executed sequentially; second, the processing overhead of a single atomic instruction.
-
 
 An atomic operation must complete three steps: read the old value, compute the new value, and write back the new value. If multiple threads update the same address simultaneously without protection, multiple threads may read the same old value, and the result written back later may overwrite the result written back earlier, causing some updates to be lost. To avoid such loss, atomic operations ensure that the three steps are completed as an indivisible whole. Therefore, multiple atomic operations on the same address cannot be executed in parallel and can only be queued and executed sequentially. The more atomic operations queued on the same address, the higher the total execution time.
 
@@ -17,7 +16,7 @@ Therefore, atomic operation optimization focuses on two aspects: reducing the nu
 
 [Sample introduction] This section uses two samples to illustrate the above optimization directions:
 
-- [asc_atomic_add API performance comparison sample](../../../../../../examples/03_simt_api/02_features/01_api_features/02_atomic_operation/atomic_add_perf/README.md): Contains 16 scenarios grouped into 5 controlled experiments, quantifying the impact of memory hierarchy, atomic accumulation organization, whether the return value is used, the degree of contention on the same address, and the Sector distribution of destination addresses on atomic add performance. Each controlled group changes only one attribute while keeping other configurations consistent.
+- [asc_atomic_add API performance comparison sample](../../../../../../examples/03_simt_api/02_features/01_api_features/02_atomic_operation/atomic_add_perf/README_en.md): Contains 16 scenarios grouped into 5 controlled experiments, quantifying the impact of memory hierarchy, atomic accumulation organization, whether the return value is used, the degree of contention on the same address, and the Sector distribution of destination addresses on atomic add performance. Each controlled group changes only one attribute while keeping other configurations consistent.
 - [Histogram atomic operation performance tuning sample](../../../../../../examples/03_simt_api/03_best_practices/03_instruction_optimizations/atomic_histogram/README.md): Performs histogram statistics on a uint8_t byte stream of shape [262144] and outputs uint32_t count results for 256 buckets. The sample launches 64 thread blocks, each with 2048 threads, and compares two implementations—"all threads directly updating the GM histogram" versus "first performing statistics on the UB of each thread block and then aggregating to GM"—to illustrate the optimization effect of hierarchical reduction.
 
 <!-- npu="950" id1 -->

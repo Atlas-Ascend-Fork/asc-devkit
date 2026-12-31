@@ -1,6 +1,6 @@
 # \_\_hbequx2
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T13:47:30.968Z pushedAt=2026-10-27T02:14:54.156Z nl=2 -->
+<!-- md-trans-meta sourceCommit=ca1181a4843188917da8758fb7e1fb417e41eb40 translatedAt=2026-12-09T03:32:39.493Z pushedAt=2026-12-28T11:35:01.147Z nl=2 -->
 
 ## Applicable Products
 
@@ -48,7 +48,7 @@ bool __hbequx2(half2 x, half2 y)
 
 ## Return Value
 
-Returns the result of whether all components of the input data are equal. Returns false when any input is NaN.
+The result of comparing whether the components of the input data are all equal. If the component of any input is nan, the comparison result of this component is true. When the comparison results of both components are true, the API returns true.
 
 ## Constraints
 
@@ -56,7 +56,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -75,7 +75,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -100,7 +100,7 @@ None
 The input and output examples are as follows:
 
 ```text
-x: (-1, 0), (1, -1), (inf, -inf), (nan, 0.5)
-y: (1, 0), (1, -2), (inf, inf), (0.5, nan)
-result: false, false, false, true
+x: (-1, 0), (1, -1), (inf, -inf), (nan, 0.5), (nan, 1)
+y: (1, 0), (1, -2), (inf, inf), (0.5, nan), (1, 2)
+result: false, false, false, true, false
 ```

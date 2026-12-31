@@ -1,6 +1,6 @@
 # asc_load_image_to_cbuf
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:27:17.712Z pushedAt=2026-11-18T08:15:34.320Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:29:54.742Z pushedAt=2026-12-28T11:33:30.581Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Moves image data from Global Memory to L1 Buffer.
+Copies image data from Global Memory to the L1 Buffer.
 
-For the position of image loading in the convolution computation flow, see [Cube Computation Flow](../../cube_compute/overview.md#conv2d-forward-propagation-flow).
+For the position of image loading in the convolution computation flow, see [Matrix Computation Flow](../../cube_compute/overview.md#conv2d-forward-propagation-flow).
 <!-- npu="A3,910b" id8 -->
-For the subsequent 3D move from L1 to L0, see [asc_copy_l12l0a (Atlas A3 products and Atlas A2 products)](../cube_compute_load/asc_copy_l12l0a_arch_2201.md) and [asc_copy_l12l0b (Atlas A3 products and Atlas A2 products)](../cube_compute_load/asc_copy_l12l0b_arch_2201.md).
+For the subsequent 3D copy from L1 to L0, see [asc_copy_l12l0a (Atlas A3 products and Atlas A2 products)](../cube_compute_load/asc_copy_l12l0a_arch_2201.md) and [asc_copy_l12l0b (Atlas A3 products and Atlas A2 products)](../cube_compute_load/asc_copy_l12l0b_arch_2201.md).
 <!-- end id8 -->
 
 ## Prototype
 
-- Regular move
+- Regular copy
 
     ```cpp
     __aicore__ inline void asc_load_image_to_cbuf(__cbuf__ int8_t* dst, uint16_t hor_size, uint16_t ver_size, uint16_t hor_start_pos, uint16_t ver_start_pos, uint16_t src_hor_size, uint8_t top_pad_size, uint8_t bot_pad_size, uint16_t left_pad_size, uint16_t right_pad_size)
@@ -57,7 +57,7 @@ For the subsequent 3D move from L1 to L0, see [asc_copy_l12l0a (Atlas A3 product
 | ver_size | Input | Vertical height of the image loaded from the source image, in pixels. Value range: [2, 4094]. |
 | hor_start_pos | Input | Horizontal start address of the loaded image on the source image, in pixels. Value range: [0, 4095]. |
 | ver_start_pos | Input | Vertical start address of the loaded image on the source image, in pixels. Value range: [0, 4095]. |
-| src_hor_size | Input | Horizontal width of the source image, in pixels. Value range: [2, 4094]. |
+| src_hor_size | Input | Source image horizontal width, in pixels. Value range: [2, 4094]. |
 | top_pad_size | Input | Number of pixels padded at the top of the destination image. Value range: [0, 32]. |
 | bot_pad_size | Input | Number of pixels padded at the bottom of the destination image. Value range: [0, 32]. |
 | left_pad_size | Input | Number of pixels padded on the left of the destination image. Value range: [0, 32]. |
@@ -79,8 +79,8 @@ PIPE_MTE2
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the total length of data involved in the transfer.
+constexpr uint64_t total_length = 128;    // total_length indicates the total length of the data to be copied.
 __cbuf__ half dst[total_length];
-// When loading the image, both the height and width are 1, the start address is (0,0), the horizontal width of the source image is 1, and no padding is performed.
+// The height and width of the loaded image are both 1, the start address is (0,0), the source image horizontal width is 1, and no padding is applied.
 asc_load_image_to_cbuf(dst, 1, 1, 0, 0, 1, 0, 0, 0, 0);
 ```

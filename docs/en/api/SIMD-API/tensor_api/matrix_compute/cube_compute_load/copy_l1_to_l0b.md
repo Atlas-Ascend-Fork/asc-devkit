@@ -1,6 +1,6 @@
 # copy (Movement from L1 Buffer to L0B Buffer)
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-10-27T02:44:28.440Z pushedAt=2026-10-27T13:03:35.326Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:48:46.976Z pushedAt=2026-12-29T08:12:46.225Z nl=2 -->
 
 ## Applicable Products
 
@@ -49,14 +49,14 @@ The API supports non-transpose movement and transpose movement. The layouts of t
 
 **Table 2**  Copy mode and format combination
 
-| Copy mode | Source layout -> Destination layout |
+| Copy Mode | Source Layout -> Destination Layout |
 | :--- | :--- |
 | Non-transpose movement | `Zn -> Zn` |
 | Transpose movement | `Nz -> Zn` |
 
 The API supports Batch mode. In Batch mode, the layouts of the source tensor and the destination tensor must add a Batch dimension before the original fractal layout, with a shape structure of `(b, single-cube shape)`, where `b` indicates the batch count. The batch counts of the source tensor and the destination tensor must be consistent. The Batch dimension stride must be consistent with the physical space occupied by a single batch of data, that is, `Batch dimension stride = [capacity()](../../layout/capacity.md) of the single-batch layout`. When calculated in bytes, `Batch dimension stride * sizeof(element type) = physical bytes occupied by a single batch of data`. You can use `make_frame_layout<zn_layout_ptn, DataType>(b, k, n)` or `make_frame_layout<nz_layout_ptn, DataType>(b, k, n)` to construct a contiguous Batch layout.
 
-## Function Prototype
+## Prototype
 
 - Performs movement from L1 Buffer to L0B Buffer.
 
@@ -109,7 +109,7 @@ The API supports Batch mode. In Batch mode, the layouts of the source tensor and
 
 ## Parameters
 
-**Table 3** Template parameter description of the `copy` API
+**Table 3** Template parameters of the `copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -120,7 +120,7 @@ The API supports Batch mode. In Batch mode, the layouts of the source tensor and
 | SrcCoord | Start coordinate type of the source tensor, which can also be `zero_coord`. |
 | CopyShape | Type of the movement region shape. |
 
-**Table 4** Template parameter description of the `make_copy` API
+**Table 4** Template parameters of the `make_copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -175,7 +175,6 @@ struct l1_to_l0b_trait_default {
 };
 ```
 
-
 ## Data Type
 
 The supported data types include:
@@ -201,7 +200,7 @@ The data types of the source tensor and the destination tensor must be consisten
 
 ## Key Features
 
-### Non-transpose movement
+### Non-Transpose Movement
 
 When both the source tensor and destination tensor use the `ZN` data format, the API copies data from the L1 Buffer to the L0B Buffer in a non-transpose manner.
 
@@ -209,9 +208,11 @@ When both the source tensor and destination tensor use the `ZN` data format, the
 
 ![Non-transpose movement schematic diagram](../../../../figures/load2dv2_start_addr_demo.png)
 
-### Transpose movement
+### Transpose Movement
 
 When the source tensor data format is `NZ` and the destination tensor data format is `ZN`, the API performs movement in transpose mode. Transpose movement transposes each fractal cube of the source tensor.
+
+For the definitions and conversion formulas of the NZ and ZN formats, see [Key Fractal Format Details](../../../basic_api/cube_compute_ISASI/cube_compute_fractal_intro/key_fractal_format_details.md).
 
 The transpose movement schematic diagrams for different data bit widths are as follows.
 
@@ -221,7 +222,7 @@ The transpose movement schematic diagrams for different data bit widths are as f
 
 ![b4 transpose movement schematic diagram](../../../../figures/load2dv2_l12l0_trans_b4.png)
 
-#### b8 transpose movement
+#### b8 Transpose Movement
 
 **Figure 3**  b8 transpose movement schematic diagram
 
@@ -233,17 +234,17 @@ The transpose movement schematic diagrams for different data bit widths are as f
 
 ![b16 transpose movement schematic diagram](../../../../figures/load2dv2_l12l0_trans_b16.png)
 
-#### b32 transpose movement
+#### b32 Transpose Movement
 
 **Figure 5**  b32 transpose movement schematic diagram
 
 ![b32 transpose movement schematic diagram](../../../../figures/load2dv2_l12l0_trans_b32.png)
 
-### Batch Copy
+### Batch Movement
 
 When both the source tensor and the destination tensor use a Layout with a Batch dimension, the `copy` API completes the movement from the L1 Buffer to the L0B Buffer according to the data range described by the Batch dimension. For non-transpose movement, both the source tensor and the destination tensor use the `ZN` format; for transpose movement, the source tensor uses the `NZ` format and the destination tensor uses the `ZN` format. The Batch dimension is the outermost dimension, the Batch counts of the source and destination must be identical, and the Batch Stride of each Batch must equal the physical space occupied by the corresponding single-Batch Layout.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

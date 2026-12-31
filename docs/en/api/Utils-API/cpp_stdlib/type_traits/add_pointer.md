@@ -31,7 +31,7 @@ Adds a pointer qualifier to a specified type at compile time, which can be used 
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct add_pointer;
 ```
@@ -54,7 +54,7 @@ add\_pointer is a struct that provides a nested type named type, which represent
 
 ## Examples
 
-```
+```cpp
 // Test basic type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_pointer<int>::type, int*>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::add_pointer<float>::type, float*>));

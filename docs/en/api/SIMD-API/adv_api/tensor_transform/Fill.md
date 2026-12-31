@@ -1,6 +1,6 @@
 # Fill
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T04:55:40.637Z pushedAt=2026-11-18T04:59:12.254Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T12:30:36.540Z pushedAt=2026-12-29T08:12:45.898Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Initializes the data in Global Memory to a specified value. This API can be used
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline void Fill(GlobalTensor<T>& gmWorkspaceAddr, const uint64_t size, const T value)
 ```
@@ -58,11 +58,11 @@ None
 
 ## Constraints
 
--   When this API is called on a single core, if subsequent operations involve the use of the Unified Buffer (UB), set the synchronization for the MTE2 pipeline to wait for the MTE3 pipeline ([MTE3\_MTE2](../../basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md#section622mcpsimp)) after calling this API.
--   When this API is called multiple times consecutively on a single core with inconsistent initialization values, set the synchronization for the V pipeline to wait for the MTE3 pipeline ([MTE3\_V](../../basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md#section622mcpsimp)) between the calls. Because this API uses the same UB block internally as the transfer space for value initialization, if pipeline synchronization is not performed between consecutive calls, a later write operation may overwrite data that has not been fully written by a previous operation, causing the result of the previous Global Memory initialization to be unexpected.
--   When multiple cores call this API to initialize Global Memory, the initialization of Global Memory by all cores may not finish at the same time, and data dependency issues such as read-after-write, write-after-read, and write-after-write may exist between cores. In this scenario, call [SyncAll](../../basic_api/sync_control/inter_core_sync/SyncAll.md) after this API to ensure correct inter-core synchronization.
--   This API can only be used before the program memory allocation [InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md) API.
--   Supported data types<a id="li194619420173"></a>
+- When this API is called on a single core, if subsequent operations involve the use of the Unified Buffer (UB), set the synchronization for the MTE2 pipeline to wait for the MTE3 pipeline ([MTE3\_MTE2](../../basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md#section622mcpsimp)) after calling this API.
+- When this API is called multiple times consecutively on a single core with inconsistent initialization values, set the synchronization for the V pipeline to wait for the MTE3 pipeline ([MTE3\_V](../../basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md#section622mcpsimp)) between the calls. Because this API uses the same UB block internally as the transfer space for value initialization, if pipeline synchronization is not performed between consecutive calls, a later write operation may overwrite data that has not been fully written by a previous operation, causing the result of the previous Global Memory initialization to be unexpected.
+- When multiple cores call this API to initialize Global Memory, the initialization of Global Memory by all cores may not finish at the same time, and data dependency issues such as read-after-write, write-after-read, and write-after-write may exist between cores. In this scenario, call [SyncAll](../../basic_api/sync_control/inter_core_sync/SyncAll.md) after this API to ensure correct inter-core synchronization.
+- This API can only be used before the program memory allocation [InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md) API.
+- Supported data types<a id="li194619420173"></a>
 
     <!-- npu="950" id7 -->
     For Ascend 950PR&950DT products, the supported data types are: uint8\_t, int8\_t, uint16\_t, int16\_t, bfloat16\_t, half, uint32\_t, int32\_t, float, uint64\_t, int64\_t.
@@ -77,11 +77,15 @@ None
     For the AI Core of Atlas inference products, the supported data types are: uint16\_t, int16\_t, half, uint32\_t, int32\_t, float.
     <!-- end id10 -->
 
+<!-- npu="950" id60 -->
+- For Ascend 950PR&950DT products, this API uses DataCopyPad to move data from UB to GM. When PCIe is used to access Host memory, this API is subject to the PCIe constraints of the DataCopyPad API. For details, see [DataCopyPad (UBToGM unaligned data movement) description](../../basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md#description).
+<!-- end id60 -->
+
 ## Examples
 
 This example uses 8 cores, and each core initializes 65536 elements on zGm with the value of the current blockIdx.
 
-```
+```cpp
 // Number of elements to be initialized.
 constexpr int32_t INIT_SIZE = 65536;
 
@@ -93,7 +97,7 @@ AscendC::Fill(zGm, INIT_SIZE, (float)(AscendC::GetBlockIdx()));
 
 The result example is as follows:
 
-```
+```text
 zGm data after initialization:
 [0. 0. 0. ... 0. 0. 0.
  1. 1. 1. ... 1. 1. 1.

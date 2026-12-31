@@ -59,7 +59,7 @@ None
 
 The following example compares two sets of input data, and Lane 0 writes out whether the data handled by the current warp are all equal.
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -81,7 +81,7 @@ The following example compares two sets of input data, and Lane 0 writes out whe
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

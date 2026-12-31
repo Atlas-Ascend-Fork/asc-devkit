@@ -6,7 +6,7 @@
 
 [Description] GlobalTensor and LocalTensor store shape information through a member variable of the ShapeInfo type. **SetShapeInfo**/**GetShapeInfo** can set or obtain **ShapeInfo**, which is used to store and pass shape information inside operator implementations. By default, the maximum supported dimension is 8. If the **ShapeInfo** feature is not used, this information is not needed, and you can set it to 0 through the **K\_MAX\_SHAPE\_DIM** macro. Tests show that reducing the **K\_MAX\_SHAPE\_DIM** value can reduce stack space, decrease scalar instructions and cache miss probability, and improve operator performance.
 
-```
+```cpp
 ...
 #ifndef K_MAX_SHAPE_DIM
 #define K_MAX_SHAPE_DIM 8
@@ -36,7 +36,7 @@ private:
 
 The operator does not need to use **ShapeInfo**, but the **ShapeInfo** size is not limited (the default value **8** is used), wasting K\_MAX\_SHAPE\_DIM \* sizeof\(uint32\_t\) \* 2 \* 4 bytes of stack space. **2** indicates that there are two arrays, shape and originalShape, and **4** indicates that four tensors, GlobalTensor and LocalTensor, are used in this example.
 
-```
+```cpp
 ...
 #include "kernel_operator.h" ...
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z, __gm__ uint8_t* workspace, __gm__ uint8_t* tiling)
@@ -55,7 +55,7 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t* x, __gm__ uint8
 
 The operator does not need to use **ShapeInfo**. Setting **\#define K\_MAX\_SHAPE\_DIM 0** effectively reduces the stack space of K\_MAX\_SHAPE\_DIM \* sizeof\(uint32\_t\) \* 2 \* 4.
 
-```
+```cpp
 #define K_MAX_SHAPE_DIM 0
 ...
 #include "kernel_operator.h" // Note that the K_MAX_SHAPE_DIM macro must be defined before including Ascend C-related header files.

@@ -1,6 +1,6 @@
 # InitBuffer<a name="ZH-CN_TOPIC_0000001375937722"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:14:57.607Z pushedAt=2026-11-18T01:25:31.028Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:31:26.321Z pushedAt=2026-12-28T11:34:27.472Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,23 +25,17 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/InitBuffer_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
 The header file path is: `"basic_api/kernel_tpipe.h"`.
 
-Used to allocate memory for queues such as **TQue** and for **TBuf**.
+Used to allocate memory for queues such as [TQue](../TQue/TQue.md) and [TBuf](../TBuf/TBuf.md).
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Allocates memory for queues such as **TQue**.
+- Allocates memory for queues such as **TQue**.
 
     ```cpp
     template <class T>
@@ -52,7 +46,7 @@ Used to allocate memory for queues such as **TQue** and for **TBuf**.
     __aicore__ inline bool InitBuffer(T& que, const Std::tuple<U, V>& addr0, const Addrs&... addrs)
     ```
 
--   Allocates memory for **TBuf**.
+- Allocates memory for **TBuf**.
 
     ```cpp
     template <TPosition bufPos>
@@ -64,9 +58,9 @@ Used to allocate memory for queues such as **TQue** and for **TBuf**.
 **Table 1**  Template parameter description of the function prototype for allocating memory to queues such as TQue
 
 <a name="table634418773417"></a>
-<table><thead align="left"><tr id="row1934537133415"><th class="cellrowborder" valign="top" width="12.13%" id="mcps1.2.3.1.1"><p id="p1934597103419"><a name="p1934597103419"></a><a name="p1934597103419"></a>Parameter Name</p>
+<table><thead align="left"><tr id="row1934537133415"><th class="cellrowborder" valign="top" width="12.13%" id="mcps1.2.3.1.1"><p id="p1934597103419"><a name="p1934597103419"></a><a name="p1934597103419"></a>Parameter</p>
 </th>
-<th class="cellrowborder" valign="top" width="87.87%" id="mcps1.2.3.1.2"><p id="p1034519793416"><a name="p1034519793416"></a><a name="p1034519793416"></a>Meaning</p>
+<th class="cellrowborder" valign="top" width="87.87%" id="mcps1.2.3.1.2"><p id="p1034519793416"><a name="p1034519793416"></a><a name="p1034519793416"></a>Description</p>
 </th>
 </tr>
 </thead>
@@ -227,10 +221,10 @@ Used to allocate memory for queues such as **TQue** and for **TBuf**.
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   The memory allocated by InitBuffer is automatically released by the destructor when the TPipe object is destroyed, so manual release is not required.
--   If you need to reallocate the memory allocated by InitBuffer, call [Reset](Reset.md) and then call the InitBuffer API.
--   The total number of Buffers used in a kernel cannot exceed 64.
--   It is not recommended to mix the custom-address InitBuffer allocation method with the method that does not specify an address, as this may cause memory conflicts.
+- The memory allocated by InitBuffer is automatically released by the destructor when the TPipe object is destroyed, so manual release is not required.
+- If you need to reallocate the memory allocated by InitBuffer, call [Reset](Reset.md) and then call the InitBuffer API.
+- The total number of Buffers used in a kernel cannot exceed 64.
+- It is not recommended to mix the custom-address InitBuffer allocation method with the method that does not specify an address, as this may cause memory conflicts.
 <!-- npu="950" id10 -->
 - For the Ascend 950PR&950DT products, memory allocation for the Unified Buffer (UB) is performed on top of static memory, that is, the dynamic memory starts from the initial position. For details, see [Memory Hierarchy](../../../../../guide/programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/memory_hierarchy.md).
 <!-- end id10 -->
@@ -240,7 +234,7 @@ Used to allocate memory for queues such as **TQue** and for **TBuf**.
 
 Returns the result of Buffer initialization.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // Allocate memory for TQue, with 2 memory blocks of 128 bytes each.

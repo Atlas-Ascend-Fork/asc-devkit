@@ -31,7 +31,7 @@ Blocks the AI Core. When [fine-grained communication](Iterate.md) is not used, i
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline int32_t Wait(HcclHandle handleId)
 ```
 
@@ -45,19 +45,19 @@ __aicore__ inline int32_t Wait(HcclHandle handleId)
 
 ## Return Value
 
--   0: Success.
--   -1: Failure.
+- 0: Success.
+- -1: Failure.
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
--   When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
--   For non-[fine-grained communication](Iterate.md), the number of calls to this API must match the repeat count of Prepare. For [fine-grained communication](Iterate.md), the number of calls to this API must match (total number of steps of the communication task / step size) × the repeat count of Prepare. The order of the handleId values passed when calling the Wait API must be the same as that used for the Prepare API.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
+- When this API is called on the AIC core or AIV core, the calling core must be consistent with that of the corresponding Prepare API.
+- For non-[fine-grained communication](Iterate.md), the number of calls to this API must match the repeat count of Prepare. For [fine-grained communication](Iterate.md), the number of calls to this API must match (total number of steps of the communication task / step size) × the repeat count of Prepare. The order of the handleId values passed when calling the Wait API must be the same as that used for the Prepare API.
 
 ## Examples
 
-```
+```cpp
 REGISTER_TILING_DEFAULT(ReduceScatterCustomTilingData); // ReduceScatterCustomTilingData is the struct defined in the corresponding operator header file.
 GET_TILING_DATA_WITH_STRUCT(ReduceScatterCustomTilingData, tilingData, tilingGM);
 Hccl hccl;

@@ -1,6 +1,6 @@
 # DataCopyL1ToUB (L1 to UB Data Copy)
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T03:53:27.510Z pushedAt=2026-11-18T01:25:06.738Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:20:50.494Z pushedAt=2026-12-28T11:34:27.266Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB_res.md#id1 -->
 
 ## Description
@@ -78,10 +72,7 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
 
 ## Data Types
 
-The supported data types are b8, b16, b32, and b64.
-
-<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB_res.md#id1 -->
-
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB_res.md#id2 -->
 ## Return Value
 
 None
@@ -92,7 +83,7 @@ None
 
 - If multiple DataCopyL1ToUB instructions need to be executed and their destination addresses overlap, call [PipeBarrier\(ISASI\)](../../sync_control/intra_core_sync/PipeBarrier_ISASI.md) to insert a synchronization instruction to ensure that multiple DataCopyL1ToUB instructions are serialized and to prevent abnormal data.
 
-## Example
+## Examples
 
 ```cpp
 // srcLocal and dstLocal are LocalTensors of the half type.

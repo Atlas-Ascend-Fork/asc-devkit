@@ -1,12 +1,13 @@
 # Type Conversion
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.999553+00:00 pushedAt=2026-11-16T02:10:56.547Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8fc4a709d0c5d7287e4f81c9d12163ce1ba1fb26 translatedAt=2026-12-08T10:30:54.664Z pushedAt=2026-12-28T11:33:30.900Z nl=2 -->
 
 - **[asc_bfloat162e1m2x2](asc_bfloat162e1m2x2.md)**
 - **[asc_bfloat162e2m1x2](asc_bfloat162e2m1x2.md)**
 - **[asc_bfloat162float](asc_bfloat162float.md)**
 - **[asc_bfloat162half](asc_bfloat162half.md)**
 - **[asc_bfloat162int32](asc_bfloat162int32.md)**
+- **[asc_cast](asc_cast.md)**
 - **[asc_ceil](asc_ceil.md)**
 - **[asc_e1m2x22bfloat16](asc_e1m2x22bfloat16.md)**
 - **[asc_e2m1x22bfloat16](asc_e2m1x22bfloat16.md)**
@@ -60,4 +61,4 @@
 - **[asc_uint82half](asc_uint82half.md)**
 - **[asc_uint82uint16](asc_uint82uint16.md)**
 - **[asc_uint82uint32](asc_uint82uint32.md)**
-- **[Rounding Modes and Saturation Modes](rounding_mode.md)**
+- **[Rounding Mode and Saturation Mode](rounding_mode.md)**

@@ -419,7 +419,7 @@ AscendC::Cast(zLocal, tmpTensor0, AscendC::RoundMode::CAST_RINT, totalLength);
 outQueueZ.EnQue<bfloat16_t>(zLocal);
 inQueueX.FreeTensor(xLocal);
 inQueueY.FreeTensor(yLocal);
-```
+````text
 ````
 
 ## 3 Readability
@@ -598,7 +598,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     AscendC::DataCopy(zGlobal, zLocal, 48);
     AscendC::Mutex::Unlock<PIPE_MTE3>(mutex_id);
 }
-```
+````text
 
 By combining the Memory vector data transfer and computation capabilities described above, developers can implement complete Memory vector computation operators using the C++ Tensor programming interface. For the specific development process and code example, see the [cpp_api_add example](../../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README.md), which fully demonstrates the development, compilation, and verification process for a vector addition operator.
 ````
@@ -611,7 +611,7 @@ AscendC::Mutex::Lock<PIPE_MTE2>(mutex_id);
 AscendC::DataCopy(xLocal, xGlobal, 48);
 AscendC::DataCopy(yLocal, yGlobal, 48);
 AscendC::Mutex::Unlock<PIPE_MTE2>(mutex_id);
-```
+````text
 ````
 
 ### DOC-READ-04 Explicitly Establish Prerequisites
@@ -800,7 +800,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
     asc_copy_ub2gm_align(z_gm, z_local, 1, 48 * sizeof(int8_t), asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, 0, 0);
     asc_unlock(PIPE_MTE3, mutex_id);
 }
-```
+````text
 For a complete project example, see the [c_api_add example](../../../../../../../examples/02_simd_c_api/00_introduction/01_add/c_api_delicacy_async_add).
 ````
 
@@ -821,7 +821,7 @@ int32_t main(int32_t argc, char* argv[])
     // ...
 
 }
-```
+````text
 ````
 
 ### DOC-COMP-02 Complete Cross-Generation Migration Coverage
@@ -879,7 +879,7 @@ Specifically, the main changes in the 3510 architecture are shown in the followi
         {
             AscendC::Fill(a1Local, {1, static_cast<uint16_t>(M * K * sizeof(T) / 32), 0, 1});
         }
-        ```
+        ```text
 
     2.  Call the LoadData interface to transfer the data in L1 Buffer to L0A Buffer.
 
@@ -890,7 +890,7 @@ Specifically, the main changes in the 3510 architecture are shown in the followi
             ...
             AscendC::LoadData(a2Local, a1Local, loadDataParams);
         }
-        ```
+````text
 ````
 
 **Compilation option changes**:
@@ -905,7 +905,7 @@ Specifically, the main changes in the 3510 architecture are shown in the followi
         // Replace dav-xxxx with the corresponding NPU architecture version number
         $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=dav-xxxx>
     )
-    ```
+````text
 ````
 
 ### DOC-COMP-03 Version Constraint Annotation Specifications

@@ -53,11 +53,11 @@ inline float asinf(float x)
 
 Returns the arcsine value of the input data.
 
--   When x is inf, the return value is nan.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
--   When x is 0, the return value is 0.
--   When x\>1 or x<-1, the return value is nan.
+- When x is inf, the return value is nan.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
+- When x is 0, the return value is 0.
+- When x\>1 or x<-1, the return value is nan.
 
 ## Constraints
 
@@ -102,7 +102,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: -0.75, -0.25, 0.25, 0.75
 result: -0.8480784, -0.2526802, 0.2526802, 0.8480784
 ```

@@ -1,6 +1,6 @@
 # asc_loadalign_datablock_strided
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.340034+00:00 pushedAt=2026-11-16T02:10:55.479Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:33:56.349Z pushedAt=2026-12-28T11:33:30.812Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/reg_compute/load/loadalign.h"`.
 
-Loads 8 `DataBlock`s non-contiguously from the Unified Buffer (UB) at a 32-byte-aligned start address and returns the vector data register that stores the loaded result through the function return value. Each `DataBlock` has a data size of 32 bytes. You can configure the address stride between adjacent data blocks and the start read position of this load.
+Loads eight `DataBlock` objects non-contiguously from a 32-byte-aligned start address in the Unified Buffer (UB), and returns the vector data register that saves the load result via function returns. Each `DataBlock` contains 32 bytes of data. The API supports configuring the address stride between adjacent data blocks and the start read position of this load.
 
-This API provides the same functionality as the non-contiguous aligned load mode of [asc_loadalign](asc_loadalign.md), except that this API returns the result through the function return value.
+This API provides the same function as the non-contiguous aligned load mode of [asc_loadalign](asc_loadalign.md), except that this API returns the result via function returns.
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -45,11 +45,11 @@ __simd_callee__ inline vector_<dtype> asc_loadalign_datablock_strided(__ubuf__ <
                                                                       vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype supported data types
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`. When `dtype` is `int4b_t`, the actual type of the return value is `vector_int4x2_t`.
+The value of `dtype` can be: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`. When `dtype` is `int4b_t`, the actual type of the return value is `vector_int4x2_t`.
 
-### Typical Prototype Example
+### Typical function prototype example
 
 ```c
 // Example: uint8_t type.
@@ -61,34 +61,34 @@ __simd_callee__ inline vector_uint8_t asc_loadalign_datablock_strided(__ubuf__ u
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| src | Input | Source UB address. The actual read address must be aligned to 32 bytes. |
-| block_stride | Input | Stride between the start addresses of adjacent `DataBlock` units in the source operand, in 32-byte units. |
-| repeat_stride | Input | Offset of the start read address for this load relative to `src`, in 32-byte units. The actual start read address is `src` offset by `repeat_stride × 32` bytes. |
-| mask | Input | Mask register that indicates which elements participate in the computation. This API uses `DataBlock` as the data movement unit.<br>&bull; When any element in a `DataBlock` is selected as valid by `mask`, all data in that `DataBlock` is loaded into the vector data register.<br>&bull; When all elements in a `DataBlock` are selected as invalid by `mask`, the data in that `DataBlock` is not loaded into the vector data register, and the elements at the corresponding positions are set to 0. No error is reported even if the UB access is out of bounds. |
+| src | Input | Source UB address. The actual read address must be aligned by 32 bytes. |
+| block_stride | Input | Stride of the start address between adjacent `DataBlock` objects in the source operand, in units of 32 bytes. |
+| repeat_stride | Input | Offset of the start read address of this load relative to `src`, in units of 32 bytes. The actual start read address is `src` offset by `repeat_stride × 32` bytes. |
+| mask | Input | Mask register that indicates which elements participate in the calculation. This API uses `DataBlock` as the data move unit.<br>&bull; When any element in a `DataBlock` is filtered by `mask` into a valid element, all data in that `DataBlock` is loaded into the vector data register.<br>&bull; When all elements in a `DataBlock` are filtered by `mask` into invalid elements, the data in that `DataBlock` is not loaded into the vector data register, the elements at the corresponding positions are set to 0, and out-of-bounds will not report an error even if the UB is out of bounds. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [Reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-Returns the vector data register that stores the non-contiguous aligned load result, with the data type consistent with `src`.
+Returns the vector data register that saves the result of the non-contiguous aligned load. The data type is consistent with `src`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The actual read address must be 32-byte aligned, and the read range of valid `DataBlock`s must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- When all elements in a `DataBlock` are set to invalid by `mask`, no error is reported even if the `DataBlock` is out of bounds.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- The actual read address must be aligned by 32 bytes, and the read range of valid `DataBlock` objects must be within the UB address space without going out of bounds; otherwise, an error will be reported.
+- When all elements in a `DataBlock` are set to invalid by `mask`, out-of-bounds will not report an error even if the `DataBlock` is out of bounds.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it via the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -111,7 +111,7 @@ constexpr uint32_t DATABLOCK_COUNT = 11;
 constexpr uint16_t BLOCK_STRIDE = 2;
 constexpr uint16_t REPEAT_STRIDE = 0;
 constexpr uint32_t START_BLOCK = 1;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up by the single-round processing capability to ensure that tail blocks of non-integral register length are also handled.
 constexpr uint32_t REPEAT_COUNT =
     (DATABLOCK_COUNT + DATABLOCKS_PER_REGISTER - 1) / DATABLOCKS_PER_REGISTER;
 constexpr uint32_t INPUT_BYTES_PER_REPEAT = 16 * DATABLOCK_BYTES;
@@ -119,7 +119,7 @@ constexpr uint32_t OUTPUT_BYTES_PER_REPEAT = DATABLOCKS_PER_REGISTER * DATABLOCK
 constexpr uint32_t INPUT_BYTES = INPUT_BYTES_PER_REPEAT * REPEAT_COUNT;
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_BYTES_PER_REPEAT * REPEAT_COUNT;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATABLOCK_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * DATABLOCK_BYTES;
 constexpr uint8_t MUTEX_ID = 0;
@@ -127,13 +127,13 @@ constexpr uint8_t MUTEX_ID = 0;
 __simd_vf__ inline void asc_loadalign_datablock_strided_vf(
     __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to handle the tail block.
     uint32_t remaining_length = DATABLOCK_COUNT * DATABLOCK_BYTES;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         vector_bool mask = asc_update_mask_b8(remaining_length);
         const uint32_t input_offset = i * INPUT_BYTES_PER_REPEAT;
         const uint32_t output_offset = i * OUTPUT_BYTES_PER_REPEAT;
-        // Specify the starting block offset through the pointer; repeat_stride is not the starting offset of this read.
+        // The start block offset is specified via the pointer; repeat_stride is not the start offset of this read.
         vector_uint8_t dst = asc_loadalign_datablock_strided(input + input_offset + START_BLOCK * DATABLOCK_BYTES, BLOCK_STRIDE, REPEAT_STRIDE, mask);
         asc_storealign(output + output_offset, dst, mask);
     }

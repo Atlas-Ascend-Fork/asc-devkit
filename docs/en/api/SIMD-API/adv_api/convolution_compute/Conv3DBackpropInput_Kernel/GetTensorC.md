@@ -31,7 +31,7 @@ Call this API after the Iterate operation to obtain the result matrix block and 
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline void GetTensorC(const AscendC::GlobalTensor<DstT>& output, uint8_t enAtomic = 0, bool enSequentialWrite = false)
 ```
@@ -60,7 +60,7 @@ None
 
 The GetTensorC API must be called after Iterate to implement the convolution backward computation. The call sequence is as follows.
 
-```
+```cpp
 while (Iterate()) {
     GetTensorC();
 }
@@ -68,7 +68,7 @@ while (Iterate()) {
 
 ## Examples
 
-```
+```cpp
 while (gradInput_.Iterate()) {
     gradInput_.GetTensorC(gradInputGm_[offsetC_]);
 }

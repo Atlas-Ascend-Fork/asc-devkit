@@ -50,8 +50,8 @@ bool __hgeu(bfloat16_t x, bfloat16_t y)
 
 Returns the result of comparing whether the first input number is greater than or equal to the second input number.
 
--   **true**: The first value is greater than or equal to the second value, or either input is **nan**.
--   **false**: The first number is less than the second number.
+- **true**: The first value is greater than or equal to the second value, or either input is **nan**.
+- **false**: The first number is less than the second number.
 
 ## Constraints
 
@@ -59,7 +59,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -71,7 +71,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

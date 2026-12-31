@@ -1,6 +1,6 @@
 # asc_float2int32
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.453260+00:00 pushedAt=2026-11-16T02:10:57.496Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:31:22.726Z pushedAt=2026-12-29T08:12:46.180Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,20 +30,20 @@
 
 The header file path is `"c_api/scalar_compute/compute/scalar_convert.h"`.
 
-Converts a `float` scalar to `int32_t` and returns the result.
+Converts a `float` scalar to the `int32_t` type and returns the result.
 
-For details about rounding modes and saturation/non-saturation modes, see [Rounding Modes](../../reg_compute/reg_convert/rounding_mode.md).
+For details about rounding modes and saturation/non-saturation modes, see [rounding mode](../../reg_compute/reg_convert/rounding_mode.md).
 
 ## Prototype
 
 ```c
-// Placeholder form.
+// Placeholder form
 __aicore__ inline int32_t asc_float2int32_<round_mode>(float value)
 ```
 
 `<round_mode>` supports `rd` (FLOOR), `rn` (RINT), `rna` (ROUND), and `ru` (CEIL).
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 __aicore__ inline int32_t asc_float2int32_rn(float value)
@@ -51,29 +51,29 @@ __aicore__ inline int32_t asc_float2int32_rn(float value)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :------ | :----- | :----------------- |
-| value | Input | Source operand (scalar), with data type `float`. |
+| value | Input | Source operand (scalar) of the `float` data type. |
 
 ## Return Value
 
-Returns the result of converting the precision of `value` to `int32_t`.
+Returns the result of converting `value` to `int32_t`.
 
 ## Constraints
 
-- When saturation or non-saturation mode is used, the `ctrl` register must be configured. For details, see [asc_set_ctrl](../../spr/asc_set_ctrl.md).
-- When the input value exceeds the representable range of `int32_t` [−2^31, 2^31-1], in saturation mode, the result is clamped to the maximum or minimum value of `int32_t`; in non-saturation mode, the result is truncated to the lower 32 bits.
-- When the input is nan, all modes return 0; when the input is +inf, all modes return `INT32_MAX` (2147483647); when the input is -inf, all modes return `INT32_MIN` (-2147483648). This behavior applies to the four rounding modes `rd`, `rn`, `rna`, and `ru`.
-- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by instruction execution order, and no additional synchronization is required.
+- When using saturation or non-saturation mode, the `ctrl` register must be configured. For details, see [asc_set_ctrl](../../spr/asc_set_ctrl.md).
+- When the input value exceeds the representable range of `int32_t`, [−2^31, 2^31-1], in saturation mode, the result is clamped to the maximum or minimum value of `int32_t`; in non-saturation mode, the result is truncated to the lower 32 bits.
+- When the input is nan, 0 is returned; when the input is +inf, `INT32_MAX` (2147483647) is returned; when the input is -inf, `INT32_MIN` (-2147483648) is returned. This behavior applies to all four rounding modes: `rd`, `rn`, `rna`, and `ru`.
+- This API runs on the scalar pipeline (`PIPE_S`). Data dependencies within the same pipeline are guaranteed by the instruction execution order, and no additional synchronization is required.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must be set to the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the `dav-3510` NPU architecture) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -106,7 +106,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }

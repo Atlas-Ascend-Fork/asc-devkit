@@ -1,6 +1,6 @@
 # Gatherb\(ISASI\)<a name="ZH-CN_TOPIC_0000001493030392"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T01:52:06.214Z pushedAt=2026-11-18T01:25:30.742Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:06:51.925Z pushedAt=2026-12-29T08:12:46.013Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,8 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gatherb_ISASI_res.md#id1 -->
 
 ## Description<a name="section17600329101418"></a>
@@ -66,7 +64,7 @@ __aicore__ inline void Gatherb(const LocalTensor<T>& dst, const LocalTensor<T>& 
 
 ## Parameters<a name="section1619484392111"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
@@ -96,7 +94,7 @@ __aicore__ inline void Gatherb(const LocalTensor<T>& dst, const LocalTensor<T>& 
 | repeatStrideMode | **Note**: Reserved Extension Parameter. Due to subsequent architecture upgrades, this parameter is deprecated and no longer processed. |
 | strideSizeMode | **Note**: Reserved Extension Parameter. Due to subsequent architecture upgrades, this parameter is deprecated and no longer processed. |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id9 -->
 For the Ascend 950PR&950DT products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.
@@ -115,9 +113,11 @@ For the Atlas 200I/500 A2 inference product, the supported data types are: int8_
 <!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gatherb_ISASI_res.md#id2 -->
 
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gatherb_ISASI_res.md#id2 -->
+
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [Unified Buffer Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [Unified Buffer address alignment constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - The source operand and the destination operand cannot use the same memory address.
 - For operand address overlap constraints, see [General Address Constraints](../../../general_description_and_constraints.md)
 - The value requirements for offset are as follows:

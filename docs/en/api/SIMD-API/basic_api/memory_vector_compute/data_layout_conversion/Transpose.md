@@ -1,6 +1,6 @@
 # Transpose<a name="ZH-CN_TOPIC_0000001498796777"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:51:00.646Z pushedAt=2026-11-18T01:25:07.095Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:17:20.154Z pushedAt=2026-12-28T11:34:27.359Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,24 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
-<!-- npu="9050" id10 -->
-- Kirin 9050 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin1" id11 -->
-- KirinDev0001 processor products: Supported
-<!-- end id11 -->
-<!-- npu="kirin2" id12 -->
-- KirinDev0002 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin3" id13 -->
-- KirinDev0003 processor products: Supported
-<!-- end id13 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -175,30 +158,6 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-
-**Table**  Memory required by sharedTmpBuffer for Kirin X90 processor products<a id="table4"></a>
-
-| transposeType | Size required by sharedTmpBuffer |
-| :-- | :-- |
-| TRANSPOSE_ND2ND_B16 | No temporary buffer is required. |
-| TRANSPOSE_NCHW2NHWC | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
-| TRANSPOSE_NHWC2NCHW | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
-
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-
-**Table**  Memory required by sharedTmpBuffer for Kirin 9030 processor products<a id="table4"></a>
-
-| transposeType | Size required by sharedTmpBuffer |
-| :-- | :-- |
-| TRANSPOSE_ND2ND_B16 | No temporary buffer is required. |
-| TRANSPOSE_NCHW2NHWC | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
-| TRANSPOSE_NHWC2NCHW | The size of the temporary buffer is calculated according to the following calculation rule (pseudocode).<br>auto h0 = 16; // When the bit width of the data type is 8, h0 = 32; otherwise, h0 = 16.<br/>auto w0 = 32 / sizeof(type);  // type represents the data type.<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
-
-<!-- end id16 -->
-
 ## Data Types
 
 - Normal transpose:
@@ -226,30 +185,6 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
   <!-- npu="910" id22 -->
   Atlas training products support the following operand data types: int16_t, uint16_t, half.
   <!-- end id22 -->
-
-  <!-- npu="x90" id23 -->
-  For the Kirin X90 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id23 -->
-
-  <!-- npu="9030" id24 -->
-  For the Kirin 9030 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id24 -->
-
-  <!-- npu="9050" id36 -->
-  For the Kirin 9050 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id36 -->
-
-  <!-- npu="kirin1" id37 -->
-  For the KirinDev0001 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id37 -->
-
-  <!-- npu="kirin2" id38 -->
-  For the KirinDev0002 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id38 -->
-
-  <!-- npu="kirin3" id39 -->
-  For the KirinDev0003 processor products, the supported data types of the operand are: int16_t, uint16_t, half.
-  <!-- end id39 -->
 
 - Enhanced transpose:
   - transposeType is TRANSPOSE\_ND2ND\_B16:
@@ -292,29 +227,6 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
     For the Atlas inference products AI Core, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
     <!-- end id33 -->
 
-    <!-- npu="x90" id34 -->
-    For the Kirin X90 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id34 -->
-
-    <!-- npu="9030" id35 -->
-    For the Kirin 9030 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id35 -->
-
-    <!-- npu="9050" id40 -->
-    For the Kirin 9050 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id40 -->
-
-    <!-- npu="kirin1" id41 -->
-    For the KirinDev0001 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id41 -->
-
-    <!-- npu="kirin2" id42 -->
-    For the KirinDev0002 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id42 -->
-
-    <!-- npu="kirin3" id43 -->
-    For the KirinDev0003 processor products, the supported data types of the operand are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-    <!-- end id43 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id2 -->
 
 ## Return Value
@@ -323,7 +235,7 @@ None.
 
 ## Constraints
 
-- For operand address alignment requirements, see [Unified Buffer Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [Unified Buffer Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - The normal transpose API supports src and dst reuse.
 - For the enhanced transpose API, src and dst reuse is supported when transposeType is TRANSPOSE\_ND2ND\_B16, and is not supported when transposeType is TRANSPOSE\_NCHW2NHWC or TRANSPOSE\_NHWC2NCHW.
 - When transposing a two-dimensional matrix data block, nSize and cSize do not need to be passed, and the passed values are invalid; hSize and wSize are fixed at 16.
@@ -332,7 +244,7 @@ None.
 - In the enhanced transpose API, the size of the sharedTmpBuffer input parameter must not be smaller than the minimum threshold required for computation.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id3 -->
 
-## Example
+## Examples
 
 - For a snippet of the normal API example, see [Transpose class example](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/transpose) scenario 1 for the complete snippet. This example transposes a half-type matrix of \[16,16\].
 
@@ -423,3 +335,9 @@ None.
   transposeParams.transposeType = transposeType; 
   AscendC::Transpose(dstLocal, srcLocal, stackBuffer, transposeParams);
   ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [TransDataTo5HD](TransDataTo5HD.md) | TransDataTo5HD can be used when the transpose shape needs to change with the data type, or when multiple Repeat processes are needed. A single Repeat process handles 512 bytes. |

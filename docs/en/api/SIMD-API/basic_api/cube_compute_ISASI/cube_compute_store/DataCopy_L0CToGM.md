@@ -1,6 +1,6 @@
 # DataCopy (L0C to GM Data Movement)<a id="ZH-CN_TOPIC_0000002569070977"></a>
 
-<!-- md-trans-meta sourceCommit=4c69e532383a1f7cc3ed035990d20d08668f50f8 translatedAt=2026-11-02T03:39:10.600Z pushedAt=2026-11-18T01:25:06.726Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T04:17:53.509Z pushedAt=2026-12-28T11:34:27.267Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002542828493_section796754519912"></a>
 
@@ -31,10 +31,14 @@
 
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
-The result of matrix computation is stored in the L0C Buffer. The DataCopy API is used to move the result to Global Memory (GM), and supports on-the-fly format conversion and other operations during the movement process.
+The result of cube computation is stored in the L0C Buffer. The DataCopy API is used to move the result to Global Memory (GM), and supports on-the-fly format conversion and other operations during the movement process.
+
+<!-- npu="950" id26 -->
+For Ascend 950PR&950DT products, the L0C Buffer -> GM path does not support PCIe (Peripheral Component Interconnect Express) access to host memory.
+<!-- end id26 -->
 
 <!-- npu="950,A3,910b" id8 -->
-The following figure shows the valid combinations, intermediate data types, and data paths of on-the-fly quantization, in-line ReLU, in-line format conversion, in-line channel split, and in-line channel merge. In the figure, F32-\>F16 and F32-\>BF16 are non-quantization modes that perform only Cast, while the rest are in-line scalar/tensor quantization modes.
+The following figure shows the valid combinations, intermediate data types, and data paths of [accompanying quantization](../cube_store_key_features/accompanying_quantization.md), [accompanying ReLU](../cube_store_key_features/accompanying_relu.md), real-time format conversion, real-time channel split, and real-time channel merge. In the following figure, F32-\>F16 and F32-\>BF16 are in non-quantization mode and only perform Cast, while the rest are in real-time scalar/tensor quantization mode.
 
 **Figure 1** L0C2GM flow diagram<a id="zh-cn_topic_0000002542828493_fig542810249417"></a>  
 
@@ -43,7 +47,7 @@ The following figure shows the valid combinations, intermediate data types, and 
 
 ## Prototype<a id="zh-cn_topic_0000002542828493_section82039854412"></a>
 
-The **DataCopy** matrix move-out API supports combinations of multiple in-line capabilities. Different registers need to be set, and different data movement capabilities are enabled in conjunction with data movement instructions. The corresponding APIs are as follows:
+The **DataCopy** cube move-out API supports combinations of multiple in-line capabilities. Different registers need to be set, and different data movement capabilities are enabled in conjunction with data movement instructions. The corresponding APIs are as follows:
 
 - Data movement API, path L0C Buffer (CO1)-\>GM, which works with register settings to implement quantization and ReLU activation, as well as NZ-to-ND format conversion. The prototype is:
 
@@ -52,11 +56,11 @@ The **DataCopy** matrix move-out API supports combinations of multiple in-line c
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
     ```
 
-- [SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md): Register setting API. Call this API to set Vector inline quantization, where each element of the tensor represents a quantization parameter. This must be set when tensor quantization is enabled.
+- [SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md): Register setting API. Set the Vector accompanying quantization by calling this API, where each element of the tensor represents a quantization parameter. This needs to be set when [tensor quantization](../cube_store_key_features/accompanying_quantization.md) is enabled.
 
-- [SetFixpipePreQuantFlag](../cube_store_aux_config/SetFixpipePreQuantFlag.md): Register setting API. Call this API to set the Scalar inline quantization parameter, which represents the quantization parameter used by the entire output matrix. This must be set when Scalar quantization is enabled.
+- [SetFixpipePreQuantFlag](../cube_store_aux_config/SetFixpipePreQuantFlag.md): Register setting API. Call this API to set the Scalar inline quantization parameter, which represents the quantization parameter used by the entire output cube. This must be set when Scalar quantization is enabled.
 
-- [SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md): Register setting API. Call this API to set the in-line NZ2ND format conversion configuration. This must be set when in-line NZ2ND is used.
+- [SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md): Register setting API. Set the real-time [NZ2ND](../cube_store_key_features/NZ2ND.md) format conversion configuration by calling this API. This needs to be set when real-time NZ2ND is used.
 
 <!-- npu="310b" id12 -->
 For the Atlas 200I/500 A2 inference products, the following two APIs are also supported:
@@ -88,10 +92,10 @@ For the Atlas 200I/500 A2 inference products, the following two APIs are also su
 | Parameter | Meaning |
 | ---------- | ---------- |
 | sid | This parameter does not require user attention. Set it to 0. |
-| nSize | Size of the source NZ matrix in the N direction. Value range: nSize∈[0, 4095]. nSize must be a multiple of 16.<br>&nbsp;&nbsp;&bull;For NZ output of the destination matrix: when the output type is float, if the [channelSplit feature](../cube_store_key_features/F32-Channel-Split.md) is enabled, nSize must be a multiple of 8.<br>**Note: nSize=0 means no data movement is performed, and the API is treated as a NOP (no operation).** |
-| mSize | Size of the source NZ matrix in the M direction.<br>&nbsp;&nbsp;&bull;When the inline NZ2ND feature is not enabled ([NZ2NZ movement](../cube_store_key_features/NZ2NZ.md)): value range is mSize∈[0, 65535].<br>&nbsp;&nbsp;&bull;When the inline [NZ2ND](../cube_store_key_features/NZ2ND.md) feature is enabled: value range is mSize∈[0, 8192].<br>**Note: mSize=0 means no data movement is performed, and the API is treated as a NOP (no operation).** |
-| dstStride | &bull;When the NZ2ND feature is not enabled ([NZ2NZ movement](../cube_store_key_features/NZ2NZ.md)): start address offset between adjacent Z layouts in the destination NZ matrix. The value must not be 0, and the unit is datablock (32 bytes).<br>&bull;When the inline [NZ2ND](../cube_store_key_features/NZ2ND.md) feature is enabled: number of elements in each row of the destination ND matrix. The value must not be 0, and the unit is element. |
-| srcStride | Start address offset of adjacent Z layouts in the source NZ matrix, with a value range of srcStride∈[0, 65535], in the unit of C0_Size (16*sizeof(T)), where T is the data type of src. Its value should be set to mSize rounded up to a multiple of 16. |
+| nSize | Size of the source NZ cube in the N direction. Value range: nSize∈[0, 4095]. nSize must be a multiple of 16.<br>&nbsp;&nbsp;&bull;For NZ output of the destination cube: when the output type is float, if the [channelSplit feature](../cube_store_key_features/F32-Channel-Split.md) is enabled, nSize must be a multiple of 8.<br>**Note: nSize=0 means no data movement is performed, and the API is treated as a NOP (no operation).** |
+| mSize | Size of the source NZ cube in the M dimension.<br>&nbsp;&nbsp;&bull;When the real-time NZ2ND function is not enabled ([NZ2NZ movement](../cube_store_key_features/NZ2NZ.md)): the value range is mSize∈[0, 65535].<br>&nbsp;&nbsp;&bull;When the real-time NZ2ND function is enabled: the value range is mSize∈[0, 8192].<br>**Note: mSize=0 indicates that no movement is executed, and this API is treated as a NOP (no operation).** |
+| dstStride | &bull;When the NZ2ND function is not enabled: offset of the start address of adjacent Z layouts in the destination NZ cube. The value is not equal to 0, in datablock (32 bytes).<br>&bull;When the real-time [NZ2ND](../cube_store_key_features/NZ2ND.md) function is enabled: number of elements in each row of the destination ND cube. The value is not equal to 0, in elements. |
+| srcStride | Start address offset of adjacent Z layouts in the source NZ cube, with a value range of srcStride∈[0, 65535], in the unit of C0_Size (16*sizeof(T)), where T is the data type of src. Its value should be set to mSize rounded up to a multiple of 16. |
 | unitFlag | **unitFlag** enables fine-grained parallelism between **Mmad** and **Fixpipe** instructions. When this function is enabled, the hardware moves out the computation result each time it finishes computing one fractal. The values are described as follows:<br>&nbsp;&nbsp;&bull; **0** (2'b00): Disable unitFlag.<br>&nbsp;&nbsp;&bull; **2** (2'b10): Enable unitFlag. After the hardware finishes executing the instruction, it does not reset the unit flag bit.<br>&nbsp;&nbsp;&bull; **3** (2'b11): Enable unitFlag. After the hardware finishes executing the instruction, it resets the unit flag bit.<br>When enabling this function, set the unitFlag value of both the **Mmad** and **Fixpipe** instructions to 2 or 3.<br>For parameter configuration schemes and feature details, see the [UnitFlag](../mmad_compute_key_features/UnitFlag.md) section in the key feature description of Mmad computation. |
 | clipReluPre | <!-- npu="950,A3,910b" id13 -->This parameter is supported only on the Atlas 200I/500 A2 inference product.<br><!-- end id13 --><!-- npu="310b" id14 -->Used to configure whether to enable the ClipReLU operation. The parameter type is uint8_t, and the values are as follows: 0, ClipReLU is not enabled; 1, ClipReLU is enabled, in which case you need to call [SetFixPipeClipRelu](../cube_store_aux_config/SetFixPipeClipRelu.md) to set the maximum value of ClipReLU.<br>&nbsp;&nbsp;&bull; This operation is performed after inline quantization and can be used only after quantPre is configured. The currently supported quantization modes are F322F16/DEQF16/VDEQF16/QF322B8_PRE/VQF322B8_PRE/REQ8/VREQ8.<br><!-- end id14 --> |
 | eltWiseOp | <!-- npu="950,A3,910b" id15 -->This parameter is supported only on the Atlas 200I/500 A2 inference product.<br><!-- end id15 --><!-- npu="310b" id16 -->Configures whether to enable the Elementwise operation and its operation mode. The Elementwise operation adds or subtracts a **LocalTensor** element by element after on-the-fly quantization. Its size is mSize * nSize. The parameters related to the **LocalTensor** address must be set by calling [SetFixPipeAddr](../cube_store_aux_config/SetFixPipeAddr.md).<br>The **eltWiseOp** parameter type is uint8_t. The values are as follows:<br>&nbsp;&nbsp;&bull; **0**: Disable Elementwise.<br>&nbsp;&nbsp;&bull; **1**: Elementwise Addition.<br>&nbsp;&nbsp;&bull; **2**: Elementwise Subtraction.<br><!-- end id16 --> |
@@ -102,9 +106,9 @@ For the Atlas 200I/500 A2 inference products, the following two APIs are also su
 
 ## Data Type<a id="zh-cn_topic_0000002542828493_section4219135304818"></a>
 
-**Supported Data Type Combinations for the Source Matrix and Destination Matrix**
+**Supported Data Type Combinations for the Source Cube and Destination Cube**
 
-| source matrix (L0C Buffer) | Destination Matrix (GM) |
+| Source Cube (L0C Buffer) | Destination Cube (GM) |
 | ---------- | ---------- |
 | float | int8_t, uint8_t, half, bfloat16_t, float. |
 | int32_t | int8_t, uint8_t, half, int32_t. |
@@ -116,9 +120,9 @@ None
 ## Constraints<a id="zh-cn_topic_0000002542828493_section2045914466492"></a>
 
 - The description of the quantization input with the **float32** data type is as follows:
-    - The standard IEEE 754 **float32** format is: 1-bit sign bit, 8-bit exponent bits, and 23-bit mantissa bits. The **float32** format supported by the current AI processor is: 1-bit sign bit, 8-bit exponent bits, and 10-bit mantissa bits.
-    - If the user provides standard IEEE 754 **float32** input, the API internally processes it into the **float32** format supported by the processor for computation. In this case, if standard IEEE 754 **float32** data is used during golden data generation, a precision mismatch may be introduced. The golden data generation needs to be corrected by clearing the lower 13 bits of the 23-bit mantissa of the quantization parameter before it participates in quantization computation.
-- The source matrix NZ format address requires 64-byte alignment, the destination matrix ND format address requires 1-byte alignment, and the NZ format address requires 32-byte alignment.
+  - The standard IEEE 754 **float32** format is: 1-bit sign bit, 8-bit exponent bits, and 23-bit mantissa bits. The **float32** format supported by the current AI processor is: 1-bit sign bit, 8-bit exponent bits, and 10-bit mantissa bits.
+  - If the user provides standard IEEE 754 **float32** input, the API internally processes it into the **float32** format supported by the processor for computation. In this case, if standard IEEE 754 **float32** data is used during golden data generation, a precision mismatch may be introduced. The golden data generation needs to be corrected by clearing the lower 13 bits of the 23-bit mantissa of the quantization parameter before it participates in quantization computation.
+- The source cube NZ format address requires 64-byte alignment, the destination cube ND format address requires 1-byte alignment, and the NZ format address requires 32-byte alignment.
 - When either **mSize** or **nSize** to be moved out is 0, the instruction is not executed.
 - The quantization and **ReLU** parameters cannot be inf/nan or denormalized numbers.
 - The destination data must not overlap. If overlapping writes occur to the destination address, the hardware reports no warning or error, and the write order of the overlapping data is not guaranteed.
@@ -133,13 +137,13 @@ None
     <!-- end id19 -->
     For floating-point inf/nan input and output, the CTRL\[48\] bit of the CTRL register (control register) can be set to control the saturation mode when floating-point values are quantized and moved out:
 
-    - Non-saturation mode: Set CTRL\[48\] to 1'b1, and inf/nan are output as-is.
-    - Saturation mode: Set CTRL\[48\] to 1'b0, and inf output is saturated to ±MAX, while nan output is saturated to 0.
+  - Non-saturation mode: Set CTRL\[48\] to 1'b1, and inf/nan are output as-is.
+  - Saturation mode: Set CTRL\[48\] to 1'b0, and inf output is saturated to ±MAX, while nan output is saturated to 0.
 
-        ```cpp
-        // Set CTRL[48] to 0 to enable the floating-point saturation mode.
-        AscendC::SetCtrlSpr<48, 48>(0);
-        ```
+      ```cpp
+      // Set CTRL[48] to 0 to enable the floating-point saturation mode.
+      AscendC::SetCtrlSpr<48, 48>(0);
+      ```
 
     For integer types, only the saturation mode is available.
 <!-- end id17 -->
@@ -150,21 +154,21 @@ None
 
     For the fp8\_e4m3fn\_t type, the CTRL\[48\] bit of the CTRL register (control register) can be used for finer-grained settings.
 
-    - Non-saturation mode: When CTRL\[48\] is set to 1'b1, inf/nan are output as-is. For the fp8\_e4m3fn\_t type, if the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the output result is nan.
-    - Saturation mode: When CTRL\[48\] is set to 1'b0, inf output is saturated to ±MAX, and nan output is saturated to 0. For the fp8\_e4m3fn\_t type, when CTRL\[50\] is set to 1'b0, nan is converted to zero; when CTRL\[50\] is set to 1'b1, nan remains unchanged. If the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the result is the maximum normalized value.
+  - Non-saturation mode: When CTRL\[48\] is set to 1'b1, inf/nan are output as-is. For the fp8\_e4m3fn\_t type, if the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the output result is nan.
+  - Saturation mode: When CTRL\[48\] is set to 1'b0, inf output is saturated to ±MAX, and nan output is saturated to 0. For the fp8\_e4m3fn\_t type, when CTRL\[50\] is set to 1'b0, nan is converted to zero; when CTRL\[50\] is set to 1'b1, nan remains unchanged. If the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the result is the maximum normalized value.
 
-        ```cpp
-        // This mode is directly determined by CTRL[48] and is not limited by CTRL[60].
-        AscendC::SetCtrlSpr<48, 48>(0);
-        ```
+      ```cpp
+      // This mode is directly determined by CTRL[48] and is not limited by CTRL[60].
+      AscendC::SetCtrlSpr<48, 48>(0);
+      ```
 
     For integer types, only the saturation mode is available.
 <!-- end id20 -->
 
-## Example<a id="zh-cn_topic_0000002542828493_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002542828493_section088124295117"></a>
 
 <!-- npu="950,A3,910b" id21 -->
-- Example 1: **Mmad** contains a matrix multiply bias. The data types of the left matrix and right matrix are int8\_t, and the data type of the result matrix is int32\_t. The quantization mode is DEQF16, and the Scalar quantization parameter is 2.0. The result computed by **Mmad** is quantized from int32\_t to half and moved out. For the complete **DataCopy** sample, see [data_copy_l0c2gm](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_l0c2gm).
+- Example 1: **Mmad** contains a cube multiply bias. The data types of the left cube and right cube are int8\_t, and the data type of the result cube is int32\_t. The quantization mode is DEQF16, and the Scalar quantization parameter is 2.0. The result computed by **Mmad** is quantized from int32\_t to half and moved out. For the complete **DataCopy** sample, see [data_copy_l0c2gm](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_l0c2gm).
 
     ```cpp
     // Scalar quantization, with the quantization parameter being 2.0.
@@ -185,7 +189,7 @@ None
     AscendC::DataCopy(cGM, cLocal, intriParams);
     ```
 
-- Example 2: **Mmad** contains a matrix multiply bias. The data types of the left matrix and right matrix are int8\_t, and the data type of the result matrix is int32\_t. The quantization mode is VDEQF16, and Tensor quantization is used. The result computed by **Mmad** is quantized from int32\_t to half and moved out. For the complete **DataCopy** sample, see [data_copy_l0c2gm](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_l0c2gm).
+- Example 2: **Mmad** contains a cube multiply bias. The data types of the left cube and right cube are int8\_t, and the data type of the result cube is int32\_t. The quantization mode is VDEQF16, and Tensor quantization is used. The result computed by **Mmad** is quantized from int32\_t to half and moved out. For the complete **DataCopy** sample, see [data_copy_l0c2gm](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_l0c2gm).
 
     ```cpp
     // CeilAlign is defined as follows:
@@ -219,7 +223,7 @@ None
     ```
 <!-- end id21 -->
 <!-- npu="310b" id22 -->
-- Example 3: Mmad contains a matrix multiply bias. The data types of the left matrix and the right matrix are int8\_t, and the data type of the result matrix is int32\_t. The quantization mode is DEQF16, and the scalar quantization parameter is 0.5. The result computed by Mmad is quantized from int32\_t to half and moved out. (This example applies only to the Atlas 200I/500 A2 inference product.)
+- Example 3: Mmad contains a cube multiply bias. The data types of the left cube and the right cube are int8\_t, and the data type of the result cube is int32\_t. The quantization mode is DEQF16, and the scalar quantization parameter is 0.5. The result computed by Mmad is quantized from int32\_t to half and moved out. (This example applies only to the Atlas 200I/500 A2 inference product.)
 
     ```cpp
     #ifdef ASCENDC_CPU_DEBUG
@@ -317,7 +321,7 @@ None
             AscendC::LocalTensor<dstCO1_T> dstCO1 = outQueueCO1.AllocTensor<dstCO1_T>();
             AscendC::LocalTensor<dstCO1_T> biasA1 = inQueueBiasA1.DeQue<dstCO1_T>();
             // C = A * B + bias
-            // m: Height of the left matrix, k: Width of the left matrix, n: Width of the right matrix.
+            // m: Height of the left cube, k: Width of the left cube, n: Width of the right cube.
             AscendC::Mmad(dstCO1, featureMapA2, weightB2, biasA1, { m, n, k, true, 0, false, false, false });
             outQueueCO1.EnQue<dstCO1_T>(dstCO1);
             inQueueFmA2.FreeTensor(featureMapA2);
@@ -343,7 +347,7 @@ None
                 AscendC::SetFixpipeNz2ndFlag(1, 1, 1);
                 // When nz2nd is enabled, nSize does not need to be a multiple of 16 and stays consistent with the n of Mmad.
                 nSize = n;
-                // When nz2nd is enabled, dstStride indicates the interval between adjacent consecutive rows of the same nd matrix and stays consistent with n.
+                // When nz2nd is enabled, dstStride indicates the interval between adjacent consecutive rows of the same nd cube and stays consistent with n.
                 dstStride = nSize;
             };
             // Do not enable ReLU and channelSplit.

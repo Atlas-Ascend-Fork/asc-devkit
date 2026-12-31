@@ -1,6 +1,6 @@
 # Continuous Alignment Store (StoreAlign)<a name="ZH-CN_TOPIC_0000001929071462"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:34:54.373Z pushedAt=2026-11-18T01:25:30.942Z nl=2 -->
+<!-- md-trans-meta sourceCommit=104eed8fe2fa42ea56a2349f10f8d6580f82d5c5 translatedAt=2026-12-09T06:14:35.035Z pushedAt=2026-12-28T11:34:27.446Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlign_continuous_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -140,7 +128,7 @@ For the calling methods of the three types of continuous alignment transfer-in/t
 | DIST_PACK_B32 | Compression mode, with data type **b32**. Based on **mask**, writes the lower half of the bit data of the valid elements in **src** to the corresponding compressed positions in **dst**. See [Figure 1 Data Transfer Out Distribution Mode](#fig-storealign-dist). | min(32, VL/2) |
 | DIST_PACK_B64 | Compression mode, with data type **b64**. Based on **mask**, writes the lower half of the bit data of the valid elements in **src** to the corresponding compressed positions in **dst**. | min(32, VL/2) |
 | DIST_PACK4_B32 | Compression mode, with data type **b32**. Based on **mask**, writes the lower 8 bits (one quarter) of the valid elements in **src** to the corresponding compressed positions in **dst**. | min(32, VL/4) |
-| DIST_NORM | Normal mode. Transfers VL data, supporting data types **b8**/**b16**/**b32**. The system automatically selects **DIST_NORM_B8**, **DIST_NORM_B16**, or **DIST_NORM_B32** based on the template parameter **T**. See [Figure 1 Data Transfer Out Distribution Mode](#fig-storealign-dist). | 32 |
+| DIST_NORM | Normal mode, moves VL data and supports data types b8/b16/b32/b64. The system automatically selects the move mode according to template parameter T: b8 corresponds to DIST_NORM_B8, b16 corresponds to DIST_NORM_B16, and b32 and b64 correspond to DIST_NORM_B32. See [Figure 1 Data move-out distribution mode diagram](#fig-storealign-dist). | 32 |
 
 **Table 4**  Template Parameter Description (Dual-Out Mode)
 
@@ -172,6 +160,7 @@ For the calling methods of the three types of continuous alignment transfer-in/t
 ## Data Type
 
 The data types of the destination operand and the source operand must be consistent.
+
 - When the **RegTensor** template parameter **regTrait** is **RegTraitNumOne**, the supported data types are: b8, b16, b32, b64.
 - When the **RegTensor** template parameter **regTrait** is **RegTraitNumTwo**, the supported data types are: complex32, b64.
 
@@ -205,7 +194,7 @@ Figure 2 shows the calling methods of the three movement modes for continuous al
 
 ![](../../../../figures/reg_loadstorealign.png)
 
-## Example<a name="section5497339111410"></a>
+## Examples<a name="section5497339111410"></a>
 
 - Single-In/Single-Out Mode: **Normal Transfer** API.
 
@@ -289,4 +278,3 @@ Figure 2 shows the calling methods of the three movement modes for continuous al
         }
     }
     ```
-

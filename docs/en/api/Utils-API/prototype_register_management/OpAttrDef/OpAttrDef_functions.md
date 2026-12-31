@@ -8,7 +8,7 @@ Defines an operator attribute.
 
 ## Prototype<a name="zh-cn_topic_0000001656780128_section3992421457"></a>
 
-```
+```cpp
 class OpAttrDef {
 public:
   explicit OpAttrDef(const char *name);

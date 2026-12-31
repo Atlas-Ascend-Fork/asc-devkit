@@ -50,8 +50,8 @@ bool __heq(bfloat16_t x, bfloat16_t y)
 
 Returns the result of whether the input data are equal.
 
--   **true**: The input data are equal.
--   false: The input data are not equal, or either input is nan.
+- **true**: The input data are equal.
+- false: The input data are not equal, or either input is nan.
 
 ## Constraints
 
@@ -59,7 +59,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -71,7 +71,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

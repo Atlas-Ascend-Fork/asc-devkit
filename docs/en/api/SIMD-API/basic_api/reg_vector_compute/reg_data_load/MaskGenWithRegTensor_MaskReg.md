@@ -1,6 +1,6 @@
 # MaskReg Move-In (MaskGenWithRegTensor)
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T03:27:14.502Z pushedAt=2026-11-18T01:25:30.927Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:09:24.867Z pushedAt=2026-12-28T11:34:27.440Z nl=2 -->
 
 ## Applicable Products
 
@@ -89,7 +89,7 @@ MaskGenWithRegTensor supports b16 and b32. The transfer principle is shown in [F
 
 - When the data type is **b16**, **offset** ∈ [0, 15]; when the data type is **b32**, **offset** ∈ [0, 31].
 
-## Example
+## Examples
 
 ```cpp
 template <typename T, int16_t offset>
@@ -102,4 +102,3 @@ __simd_vf__ inline void MaskGenWithRegTensorVF(__ubuf__ T* dstAddr, __ubuf__ T* 
     AscendC::Reg::StoreAlign(dstAddr, mask);
 }
 ```
-

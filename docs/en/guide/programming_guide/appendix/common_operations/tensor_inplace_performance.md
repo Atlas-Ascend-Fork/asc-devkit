@@ -9,15 +9,15 @@ Tensor in-place operation (in-place API) is an optimization technique that globa
 
 ## Advantages of Tensor In-place Operations<a name="section2372753133511"></a>
 
--   **Fewer stack transformations**: Compared with constructing a new tensor, the in-place API reduces stack transformations of LocalTensor and allows the tensor to be reused.
--   **Fewer enqueue/dequeue operations**: When **EnQue** and **DeQue** are called, the **TQue** object does not store the buffer address corresponding to the tensor, so no actual enqueue or dequeue occurs. This reduces the scalar instructions for repeated enqueue and dequeue operations.
+- **Fewer stack transformations**: Compared with constructing a new tensor, the in-place API reduces stack transformations of LocalTensor and allows the tensor to be reused.
+- **Fewer enqueue/dequeue operations**: When **EnQue** and **DeQue** are called, the **TQue** object does not store the buffer address corresponding to the tensor, so no actual enqueue or dequeue occurs. This reduces the scalar instructions for repeated enqueue and dequeue operations.
 
 ## Reasons for Retaining EnQue and DeQue<a name="section478518577365"></a>
 
 Since the tensor in-place operation does not perform actual enqueue and dequeue operations, why do the **EnQue** and **DeQue** APIs still need to be retained?
 
--   **Programming compatibility**: To keep the programming API consistent, the in-place API still needs to call **EnQue** and **DeQue**, ensuring the uniformity and maintainability of the code structure.
--   **Memory synchronization**: The **EnQue** and **DeQue** operations implement memory read/write synchronization to ensure data consistency and correctness. Even without actual queue operations, these synchronization mechanisms still need to be retained.
+- **Programming compatibility**: To keep the programming API consistent, the in-place API still needs to call **EnQue** and **DeQue**, ensuring the uniformity and maintainability of the code structure.
+- **Memory synchronization**: The **EnQue** and **DeQue** operations implement memory read/write synchronization to ensure data consistency and correctness. Even without actual queue operations, these synchronization mechanisms still need to be retained.
 
 ## Scenarios<a name="section25468123914"></a>
 
@@ -27,12 +27,12 @@ Since the tensor in-place operation does not perform actual enqueue and dequeue 
 
 - **Configure the TQue object**: When creating a **TQue** object, set the depth to 0 to enable the in-place operation mode.
 - **Call the in-place operation APIs**: Use the in-place APIs to directly operate the LocalTensor.
-    - [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) and [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) distinguish between non-inplace and inplace APIs. For details, see [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) and [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md).
-    - **FreeTensor** and **EnQue** do not distinguish between non-in-place and in-place APIs.
+  - [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) and [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) distinguish between non-inplace and inplace APIs. For details, see [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) and [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md).
+  - **FreeTensor** and **EnQue** do not distinguish between non-in-place and in-place APIs.
 
 ## Sample Code<a name="section729517189461"></a>
 
-```
+```cpp
 // ...
 namespace AscendC {
 class MyKernel {

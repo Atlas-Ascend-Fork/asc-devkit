@@ -1,6 +1,6 @@
 # FlashAttention Operator Performance Tuning Case<a name="ZH-CN_TOPIC_0000001846878568"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-09T10:27:05.218Z pushedAt=2026-11-19T06:32:19.717Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:37:55.563Z pushedAt=2026-12-28T11:32:46.790Z nl=2 -->
 
 ## Case Introduction<a name="section144912211504"></a>
 
@@ -35,27 +35,27 @@ The computation flow is as follows:
 
 Based on the implementation of the FlashAttention backward computation flow, the overall computation flow is briefly described as follows. Users who are interested in the algorithm of this operator can simply understand it without paying special attention.
 
-1.  Recompute p. This step recomputes the softmax result p in the FlashAttention process, and the computation result is stored in the Unified Buffer (UB).
+1. Recompute p. This step recomputes the softmax result p in the FlashAttention process, and the computation result is stored in the Unified Buffer (UB).
 
     ![](../../figures/formulaimage_0000002098517589.png)
 
-2.  Compute dp. This computation includes a Matmul computation and a dropout computation. In the Matmul computation, the left cube is dy, and the right cube is the transposed value.
+2. Compute dp. This computation includes a Matmul computation and a dropout computation. In the Matmul computation, the left cube is dy, and the right cube is the transposed value.
 
     ![](../../figures/formulaimage_0000002062439026.png)
 
-3.  Compute ds. In this computation, the inputs of FlashSoftmaxGrad are dy and the forward output **attention\_in**. The result is subtracted from dp, and the final result is multiplied by p to obtain ds.
+3. Compute ds. In this computation, the inputs of FlashSoftmaxGrad are dy and the forward output **attention\_in**. The result is subtracted from dp, and the final result is multiplied by p to obtain ds.
 
     ![](../../figures/formulaimage_0000002098517777.png)
 
-4.  Compute dq. In this computation, the ds result is multiplied with key through Matmul, and the result is multiplied by scale to obtain dq.
+4. Compute dq. In this computation, the ds result is multiplied with key through Matmul, and the result is multiplied by scale to obtain dq.
 
     ![](../../figures/formulaimage_0000002062439086.png)
 
-5.  Compute dk. In this computation, the transposed ds result is multiplied with query through matmul, and the result is multiplied by scale to obtain dk.
+5. Compute dk. In this computation, the transposed ds result is multiplied with query through matmul, and the result is multiplied by scale to obtain dk.
 
     ![](../../figures/formulaimage_0000002098517781.png)
 
-6.  Compute dv. In this computation, the p result is processed through drop, transposed, and then multiplied with dy through Matmul.
+6. Compute dv. In this computation, the p result is processed through drop, transposed, and then multiplied with dy through Matmul.
 
     ![](../../figures/formulaimage_0000002062439090.png)
 
@@ -72,9 +72,9 @@ The pipeline optimization analysis tools include CAModel and Profiling, which an
 
 Determine the performance bottlenecks by observing and analyzing the pipeline diagram and profiling data, combined with optimization experience. Different bottlenecks may appear at different stages of the optimization process, and continuous optimization is required to achieve the best performance.
 
--   Based on optimization experience, there may be some unnecessary performance overhead between loops, and the more loops there are, the worse the performance may be. When the maximum space limit of the UB is met, the larger the base block into which the UB is divided, the fewer the loops. In the operator, the UB buffer size is allocated through the **InitBuffer** API.
+- Based on optimization experience, there may be some unnecessary performance overhead between loops, and the more loops there are, the worse the performance may be. When the maximum space limit of the UB is met, the larger the base block into which the UB is divided, the fewer the loops. In the operator, the UB buffer size is allocated through the **InitBuffer** API.
 
-    ```
+    ```cpp
     pipe->InitBuffer(ubBuffer, 120 * 1024);  
     pipe->InitBuffer(tmpBuffer, 30 * 1024);  
     pipe->InitBuffer(vecClc3, 8 * 1024);
@@ -82,29 +82,29 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
 
     As shown in the preceding code, the second parameter of the **InitBuffer** API indicates the size occupied by the buffer, and the sum of all buffer sizes is the total space occupied. Here, 120 \* 1024 + 30 \* 1024 + 8 \* 1024 = 158KB < UB Size, which means the UB space is not fully utilized.
 
--   Observe the following pipeline diagram. Green indicates the pipeline on the vector side, and orange indicates the pipeline on the cube side. It can be seen that there are large gaps in the pipelines on both sides, and the CV pipelines are largely not parallel. Therefore, CV pipeline optimization needs to be considered.
+- Observe the following pipeline diagram. Green indicates the pipeline on the vector side, and orange indicates the pipeline on the cube side. It can be seen that there are large gaps in the pipelines on both sides, and the CV pipelines are largely not parallel. Therefore, CV pipeline optimization needs to be considered.
 
     **Figure 3**  Operator pipeline before optimization<a name="fig101953515215"></a>  
     ![](../../figures/op_pipe_before.png "Operator pipeline before optimization")
 
--   For scenario 1 above, in the causal scenario, the cores may be unevenly distributed. As shown in the following figure, after **atten\_mask** masking, the red part is the part that the operator needs to compute, and the green part does not need to be computed. If the cores are not divided by the number of base blocks but by the size of the first axis, 8 (rows), and it is assumed that they are evenly divided among 9 cores, with each core processing ceil\(8 / 9\) = 1 row, then the first core only needs to process 1 base block, but the eighth core needs to process 8 base blocks, resulting in obvious load imbalance. Therefore, it is necessary to consider evenly distributing the red blocks to multiple cores for computation.
+- For scenario 1 above, in the causal scenario, the cores may be unevenly distributed. As shown in the following figure, after **atten\_mask** masking, the red part is the part that the operator needs to compute, and the green part does not need to be computed. If the cores are not divided by the number of base blocks but by the size of the first axis, 8 (rows), and it is assumed that they are evenly divided among 9 cores, with each core processing ceil\(8 / 9\) = 1 row, then the first core only needs to process 1 base block, but the eighth core needs to process 8 base blocks, resulting in obvious load imbalance. Therefore, it is necessary to consider evenly distributing the red blocks to multiple cores for computation.
 
     **Figure 4**  Shape of atten\_mask in the causal scenario<a name="fig13819650657"></a>  
     ![](../../figures/causal_mask_82.png "atten_mask shape -82 in the causal scenario")
 
--   The profiling data of scenario 1 is as follows. The proportion of **aic\_fixpipe\_ratio** is extremely high, and there may be a FixPipe bound.
+- The profiling data of scenario 1 is as follows. The proportion of **aic\_fixpipe\_ratio** is extremely high, and there may be a FixPipe bound.
 
     **Figure 5**  Profiling data of scenario 1<a name="fig8767623113216"></a>  
     ![](../../figures/scene1_prof.png "Profiling data of scenario 1")
 
--   The profiling data of scenario 2 is as follows. **mte2\_ratio** accounts for a high proportion, and the operator may be MTE2 bound.
+- The profiling data of scenario 2 is as follows. **mte2\_ratio** accounts for a high proportion, and the operator may be MTE2 bound.
 
     **Figure 6**  Profiling data of scenario 2<a name="fig588917411851"></a>  
     ![](../../figures/scene2_prof.png "Profiling data of scenario 2")
 
 ## Designing an Optimization Solution<a name="section7611135813517"></a>
 
--   Optimization point 1: Adjust the tiling base block
+- Optimization point 1: Adjust the tiling base block
 
     On the premise of meeting the UB space size limit, the tiling base block should be split as large as possible. As shown in the following figure, before optimization, the computation is split by \(64, 128\), requiring a total of 32 loop computations.
 
@@ -116,11 +116,11 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
     **Figure 8** Computation base block and number of iterations after optimization<a name="fig1872271218713"></a>  
     ![](../../figures/bb_after.png "Computation base block and number of iterations after optimization")
 
--   Optimization point 2: CV pipeline parallelism
+- Optimization point 2: CV pipeline parallelism
 
     In the FAG operator, cube computation is faster than vector computation and there is a dependency between them. To reduce the number of communications between CVs, a caching mechanism is used to make Matmul compute multiple blocks in advance. The caching mechanism here refers to computing multiple base blocks of mm at a time and caching them to GM. In the following code, the **singleCoreM** and **singleCoreN** sizes set by **SetTail** are multiples of **BaseM** and **BaseN** respectively, that is, Matmul initiates the computation of multiple base blocks at a time to cache the Matmul results, and the vector side retrieves the matmul results in multiple passes.
 
-    ```
+    ```cpp
     mm3.SetTail(s2CvExtend, -1, preS1Extend);  
     mm3.SetTensorA(mulWorkSpaceGm[pingpongIdx * coreNum * cubeBaseMN + cBlockIdx * cubeBaseMN], true); 
     mm3.SetTensorB(queryGm[mm2aTensorOffsetCv]);  
@@ -137,7 +137,7 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
 
     Based on the optimization of caching mm1/mm2/mm3, in the interval where the current round of vector computation waits for the cube pipeline, the vector computation of the next loop iteration is inserted, as shown in the preceding figure. This increases the parallelism between the vector pipeline and the cube pipeline, which is reflected in the pipeline diagram as denser vector computation. The pseudocode of the original computation process and the pseudocode of inserting the next round of vector computation into the CV interval are shown in the following two blocks, respectively.
 
-    ```
+    ```cpp
     // Pseudocode of the original computation process 
     // mm1 computation;
     dropout();
@@ -148,7 +148,7 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
     ...
     ```
 
-    ```
+    ```cpp
     // Insert the vector computation pseudocode of the next loop into the intervals of the Cube pipeline such as Vector 
     // mm1 computation;
     dropout();
@@ -161,7 +161,7 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
     ...
     ```
 
--   Optimization point 3: load balancing across cores
+- Optimization point 3: load balancing across cores
 
     **Figure 11** Computation amount of each core before causal scenario optimization<a name="fig093211251714"></a>  
     ![](../../figures/causal_before.png "Computation amount of each core before causal scenario optimization")
@@ -171,7 +171,7 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
 
     Try to make the computation amount of each core uniform to achieve load balancing. The core partitioning and the computation amount of each core before optimization are shown in [Figure 11 Computation amount of each core before causal scenario optimization](#fig093211251714). Cores are partitioned by the size 8 (rows) of the first axis and evenly distributed to nine cores. Each core computes ceil\(8/9\)=1 rows. The first core computes only one base block, while the eighth core computes eight base blocks. After optimization, as shown in [Figure 12 Computation amount of each core after causal scenario optimization](#fig7236118193316), the 36 base blocks marked in red are evenly distributed to each core, so that each core computes four base blocks, doubling the performance.
 
--   Optimization point 4: FixPipe optimization
+- Optimization point 4: FixPipe optimization
 
     According to the collected profiling data, the Cube FixPipe ratio is as high as 81%, indicating a severe bound (reaching the upper limit). The CAModel tool reports many abnormal 128B transfers. After checking the code, it is found that the workspace address is not 512B-aligned.
 
@@ -180,7 +180,7 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
 
     In the code implementation, the **SetGlobalBuffer** API is used to set the start address of the workspace. If the start address is not 512B-aligned, the transfer efficiency is very low. You can enforce [GM address 512-byte alignment](../simd_operator_optimization/memory_access/gm_address_512b_alignment.md) to avoid this. In the following code, **ADDR\_ALIGN\_SIZE** is **512**.
 
-    ```
+    ```cpp
     // init workspace address  
     syncGlobal.SetGlobalBuffer((__gm__ int32_t*)workspace);  
     uint64_t workspaceOffsets = SYNC_GLOBAL_WORKSPACE_SIZE;  
@@ -203,7 +203,7 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
     **Figure 14** Profiling data after optimization in scenario 1<a name="fig17483105414106"></a>  
     ![](../../figures/scene1_aft.png "Profiling data after optimization in scenario 1")
 
--   Optimization point 5: MTE2 optimization
+- Optimization point 5: MTE2 optimization
 
     Based on the following profiling data and pipeline diagram, it can be seen that the operator is MTE2 bound, and the transfer time of some MTE2 operations is abnormal.
 
@@ -217,11 +217,11 @@ Determine the performance bottlenecks by observing and analyzing the pipeline di
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section8934151165215"></a>
 
--   Adjusting the tiling base block: The theoretical evaluation shows that the larger the vector block, the fewer the computation and data transfer loops, and the more fully the transfer bandwidth and vector computing power are utilized. After the base block size is increased from \(64, 128\) to \(128, 128\), the performance is doubled, which is consistent with the theoretical analysis.
--   CV pipeline parallelism: The time hidden by the CV pipeline is exactly the performance improvement, which meets the expected gains.
--   Inter-core load balancing: The factor by which the computation amount of the most heavily loaded core is reduced after optimization is the expected performance improvement. In this case, the computation amount of the most heavily loaded core before optimization is 8 blocks, and 4 blocks after optimization. The actual performance is doubled, which meets the expected gains.
--   FixPipe optimization: The profiling data shows that the FixPipe ratio is 0.8 before optimization and 0.55 after optimization. The measured operator performance is improved by 45%, which is consistent with the theoretical analysis.
--   MTE2 optimization: The profiling data shows that the MTE2 ratio is 0.52 before optimization and is reduced by half after optimization. The measured operator performance is improved by 30%, which is consistent with the theoretical analysis.
+- Adjusting the tiling base block: The theoretical evaluation shows that the larger the vector block, the fewer the computation and data transfer loops, and the more fully the transfer bandwidth and vector computing power are utilized. After the base block size is increased from \(64, 128\) to \(128, 128\), the performance is doubled, which is consistent with the theoretical analysis.
+- CV pipeline parallelism: The time hidden by the CV pipeline is exactly the performance improvement, which meets the expected gains.
+- Inter-core load balancing: The factor by which the computation amount of the most heavily loaded core is reduced after optimization is the expected performance improvement. In this case, the computation amount of the most heavily loaded core before optimization is 8 blocks, and 4 blocks after optimization. The actual performance is doubled, which meets the expected gains.
+- FixPipe optimization: The profiling data shows that the FixPipe ratio is 0.8 before optimization and 0.55 after optimization. The measured operator performance is improved by 45%, which is consistent with the theoretical analysis.
+- MTE2 optimization: The profiling data shows that the MTE2 ratio is 0.52 before optimization and is reduced by half after optimization. The measured operator performance is improved by 30%, which is consistent with the theoretical analysis.
 
 ## Summary<a name="section15200958526"></a>
 

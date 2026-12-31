@@ -1,6 +1,6 @@
 # asc_float2int32_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:13:06.641Z pushedAt=2026-11-18T03:12:16.501Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:39:09.599Z pushedAt=2026-12-28T11:33:30.710Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,32 +30,32 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_float2int32_rn_sync`, `asc_float2int32_rna_sync`, `asc_float2int32_rd_sync`, `asc_float2int32_ru_sync`, and `asc_float2int32_rz_sync` APIs are deprecated. Use the [corresponding non-synchronous APIs](../vector_compute/vector_convert/asc_float2int32.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_float2int32_rn_sync`, `asc_float2int32_rna_sync`, `asc_float2int32_rd_sync`, `asc_float2int32_ru_sync`, and `asc_float2int32_rz_sync` APIs are deprecated. Use the corresponding [non-synchronous API](../vector_compute/vector_convert/asc_float2int32.md) together with the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts the float type to the int32_t type and supports multiple rounding modes:
 
 * RINT rounding mode: round half to even
 * ROUND rounding mode: round half away from zero
-* FLOOR rounding mode: round toward negative infinity
-* CEIL rounding mode: round toward positive infinity
-* TRUNC rounding mode: round toward zero
+* FLOOR rounding mode: round to negative infinity
+* CEIL rounding mode: round to positive infinity
+* TRUNC rounding mode: round to zero
 
 ## Prototype
 
-* Computes the first n data elements
+* Computes the first n elements
 
 - Synchronous computation
 
   ```cpp
   // RINT rounding mode
   __aicore__ inline void asc_float2int32_rn_sync(__ubuf__ int32_t* dst, __ubuf__ float* src, uint32_t count)
-  // ROUND rounding mode.
+  // ROUND rounding mode
   __aicore__ inline void asc_float2int32_rna_sync(__ubuf__ int32_t* dst, __ubuf__ float* src, uint32_t count)
-  // FLOOR rounding mode.
+  // FLOOR rounding mode
   __aicore__ inline void asc_float2int32_rd_sync(__ubuf__ int32_t* dst, __ubuf__ float* src, uint32_t count)
-  // CEIL rounding mode.
+  // CEIL rounding mode
   __aicore__ inline void asc_float2int32_ru_sync(__ubuf__ int32_t* dst, __ubuf__ float* src, uint32_t count)
-  // TRUNC rounding mode.
+  // TRUNC rounding mode
   __aicore__ inline void asc_float2int32_rz_sync(__ubuf__ int32_t* dst, __ubuf__ float* src, uint32_t count)
   ```
 
@@ -63,11 +63,11 @@ Converts the float type to the int32_t type and supports multiple rounding modes
 
 **Table 1** Parameter description
 
-| Parameter    | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | ------ | ----- | ----------------- |
-| dst    | Output    | Start address of the destination operand (vector). |
-| src    | Input    | Start address of the source operand (vector).   |
-| count  | Input    | Number of elements involved in continuous computation.      |
+| dst    | Output    | Starting address of the destination operand (vector). |
+| src    | Input    | Starting address of the source operand (vector).   |
+| count  | Input    | Number of elements involved in the continuous computation.      |
 
 ## Return Value
 
@@ -80,7 +80,7 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 

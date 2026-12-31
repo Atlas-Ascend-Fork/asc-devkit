@@ -8,7 +8,7 @@ Adds a set of key-value pair extension configurations to a HostCPU custom operat
 
 ## Prototype<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpHostCPUDef &ExtendCfgInfo(const char *key, const char *value)
 ```
 

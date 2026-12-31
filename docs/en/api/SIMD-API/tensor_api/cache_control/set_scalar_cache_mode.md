@@ -112,4 +112,3 @@ __global__ __vector__ void set_cache_mode_kernel(__gm__ int32_t* data)
     store_dev<int32_t>(data, value);
 }
 ```
-

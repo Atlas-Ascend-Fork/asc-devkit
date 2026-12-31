@@ -1,6 +1,6 @@
 # SetFixPipeClipRelu<a name="ZH-CN_TOPIC_0000002054401800"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T04:17:42.194Z pushedAt=2026-11-18T01:25:06.772Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:33:12.612Z pushedAt=2026-12-28T11:34:27.281Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,17 +25,11 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixPipeClipRelu_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
-After in-path quantization is performed during DataCopy data transfer ([L0C Buffer->GM](../cube_compute_store/Fixpipe_L0CToGM.md)), call this API to set the maximum value of the ClipReLU operation.
+After [accompanying quantization](../cube_store_key_features/accompanying_quantization.md) is performed during DataCopy data movement ([L0C Buffer->GM](../cube_compute_store/Fixpipe_L0CToGM.md)), call this API to set the maximum value for the ClipReLU operation.
 
 The ClipReLU calculation formula is `min(clipReluMaxVal, srcData)`, where **clipReluMaxVal** is the maximum value set through this API and **srcData** is the source data.
 
@@ -65,13 +59,13 @@ None
 
 When ReLU is enabled, the ReLU operation is performed first, followed by ClipReLU.
 
-## Example<a name="section6461234123118"></a>
+## Examples<a name="section6461234123118"></a>
 
 ```cpp
 uint64_t clipReluMaxVal = 0x3c00;
 SetFixPipeClipRelu(clipReluMaxVal); // When ReLU is enabled, the ReLU operation is performed first, followed by ClipReLU. clipReluMaxVal is the maximum value set through this API.
 ```
-
+<!-- npu="310b" id12 -->
 - For Atlas 200I/500 A2 inference products, the complete example is as follows. Data transfer with on-the-fly format conversion, path: L0C Buffer-\>GM.
 
     Example: Mmad contains a matrix multiplication bias. The data types of the left matrix and the right matrix are int8\_t, and the data type of the result matrix is int32\_t. In DEQF16 quantization mode, the scalar quantization parameter is 0.5. The result computed by Mmad is quantized from int32\_t to half and copied out.
@@ -293,3 +287,4 @@ SetFixPipeClipRelu(clipReluMaxVal); // When ReLU is enabled, the ReLU operation 
         }
     KERNEL_CUBE_DATACOPY(half, int8_t, int8_t, int32_t, 128, 1, 1, QuantMode_t::DEQF16);
     ```
+<!-- end id12 -->    

@@ -1,6 +1,6 @@
 # asc_loadunalign_pre
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-18T07:42:30.365557+00:00 pushedAt=2026-11-18T07:42:30.365557+00:00 nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:42:41.549Z pushedAt=2026-12-28T11:33:30.826Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is `"c_api/reg_compute/load/loadunalign.h"`.
 
-This API initializes the [unaligned registers](../../defs/type/data_type_definition.md#unaligned-registers) based on the dtype-aligned start address in the Unified Buffer (UB) to buffer the preceding data needed for subsequent unaligned loads. This stage only completes the initialization of the unaligned register and does not load data into the vector data register.
+This API initializes the [unaligned register](../../defs/type/data_type_definition.md#unaligned-register) based on the dtype-aligned start address in the Unified Buffer (UB), serving as a prerequisite cache for subsequent unaligned loads. This stage only completes the unaligned register initialization and does not load data into the vector data register.
 
-Assume the effective starting byte address for this initialization is `src_start_addr`. Align `src_start_addr` downward to a 32-byte boundary to obtain `aligned_src_start_addr`. This API loads the 32-byte data in the UB byte address range `[aligned_src_start_addr, aligned_src_start_addr + 32)` into the unaligned register.
+Let the effective start byte address corresponding to this initialization be `src_start_addr`. Align `src_start_addr` down to a lower address at the 32-byte boundary to obtain `aligned_src_start_addr`. This API loads the 32 bytes of data in the byte address range `[aligned_src_start_addr, aligned_src_start_addr + 32)` of the UB into the unaligned register.
 
 The unaligned register output by this API serves as the input unaligned register for [asc_loadunalign](asc_loadunalign.md) or [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md).
 
-This API provides two functional modes:
+This API provides two function modes:
 
-- **Source address preprocessing mode**: Uses the UB source address as the start address to buffer the preceding data for the contiguous unaligned load mode of [asc_loadunalign](asc_loadunalign.md) or [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md).
-- **Address register offset preprocessing mode**: Determines the start address using the UB source address and the element offset recorded in the address register, and buffers the preceding data for the address register offset load mode of `asc_loadunalign_postupdate`. Must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
+- **Source address preprocessing mode**: Uses the UB source address as the start address to prepare the prerequisite data cache for the continuous unaligned load mode of [asc_loadunalign](asc_loadunalign.md) or [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md).
+- **Address register offset preprocessing mode**: Determines the start address jointly from the UB source address and the element offset recorded in the address register, and prepares the prerequisite data cache for the address register offset load mode of `asc_loadunalign_postupdate`. It must be used together with [asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md).
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -52,11 +52,11 @@ __simd_callee__ inline void asc_loadunalign_pre(vector_load_unalign& dst,
                                                 __ubuf__ <dtype>* src)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, or `int64_t`.
+`dtype` takes the following values: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `int64_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 // Example: float type.
@@ -72,11 +72,11 @@ __simd_callee__ inline void asc_loadunalign_pre(vector_load_unalign& dst,
                                                 addr_reg offset)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
-`dtype` can be `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, or `int64_t`.
+`dtype` takes the following values: `int4b_t`, `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e8m0_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `int64_t`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
 // Example: float type.
@@ -89,12 +89,12 @@ __simd_callee__ inline void asc_loadunalign_pre(vector_load_unalign& dst,
 
 ### Source Address Preprocessing Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination unaligned register. Serves as a buffer for preceding data needed for subsequent unaligned loads. |
-| src | Input | Source UB address, which must be aligned to dtype. |
+| dst | Output | Destination unaligned register. Serves as the prerequisite data cache for subsequent unaligned loads. |
+| src | Input | Source UB address, which must be dtype-aligned. |
 
 ### Address Register Offset Preprocessing Mode
 
@@ -102,9 +102,9 @@ __simd_callee__ inline void asc_loadunalign_pre(vector_load_unalign& dst,
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination unaligned register. Serves as a buffer for preceding data needed for subsequent unaligned loads. |
-| src | Input | Source UB address. The actual access address determined by `src` and `offset` must be aligned to dtype. |
-| offset | Input | Address register of type `addr_reg`. This register records the offset relative to the start address of `src`, in elements. The `b8`, `b16`, and `b32` modes indicate that each element occupies 1 byte, 2 bytes, and 4 bytes, respectively. |
+| dst | Output | Destination unaligned register. Serves as the prerequisite data cache for subsequent unaligned loads. |
+| src | Input | Source UB address. The actual access address jointly determined by `src` and `offset` must be dtype-aligned. |
+| offset | Input | Address register of type `addr_reg`. This register records the offset relative to the start address of `src`, in units of elements. The `b8`, `b16`, and `b32` modes indicate that each element occupies 1 byte, 2 bytes, and 4 bytes, respectively. |
 
 ## Return Value
 
@@ -114,23 +114,23 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The actual access address is aligned downward to a 32-byte boundary inside the API before data is read. The passed `src` or the address determined by `src` and `offset` must be aligned to dtype, and the aligned 32-byte read range must be within the UB address space; otherwise, an error is reported.
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The UB address after applying the offset must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- The actual access address is aligned down to a lower address at the 32-byte boundary within the API before data is read. The address determined by the passed-in `src` or by `src` and `offset` must be dtype-aligned, and the 32-byte read range after alignment must be within the UB address space; otherwise, an error is reported.
+- The UB capacity upper limit is 256 KB. The available capacity varies with compilation options and programming scenarios (by default, 6 KB SIMD VF stack + 2 KB Ascend C reserved, leaving 248 KB available; in SIMD+SIMT mixed programming, 32 KB to 128 KB is further allocated as Data Cache, further reducing the available capacity). After the UB address offset, the address must not exceed the actual available capacity; otherwise, an error is reported.
+- If this instruction has data dependencies with other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ### Source Address Preprocessing Mode
 
 - This API and the immediately following load must use the same `src` address.
-- When used with [asc_loadunalign](asc_loadunalign.md), this API must be called again to reinitialize before each load.
-- When used with the contiguous unaligned load mode of [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md), it can be reused only when continuing to use the automatically updated `src` from the previous call. If `src` is modified separately, reinitialization is required.
+- When used together with [asc_loadunalign](asc_loadunalign.md), this API must be called for reinitialization before each load.
+- When used together with the continuous unaligned load mode of [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md), the cache can be reused only when the `src` automatically updated by the previous call continues to be used; if `src` is modified separately, reinitialization is required.
 
 ### Address Register Offset Preprocessing Mode
 
-- In each loop iteration, `asc_update_addr_reg` must be called first to generate the starting offset for that iteration, and then this API must be called to initialize the unaligned register.
+- In each loop iteration, `asc_update_addr_reg` must be called first to generate the start offset for that iteration, and then this API is called to initialize the unaligned register.
 - This API and the immediately following first load must use the same `src` and `offset`.
-- Within the same loop iteration, when subsequent loads continue to use the `offset` updated by `inc` through [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md), the updated `src0` can be reused. If `src` or `offset` is modified separately, `src0` must be reinitialized according to the modified actual read address.
-- When dtype is `int64_t`, because the address register update API does not support b64 mode, [asc_update_addr_reg_b32](../reg_addr_reg/asc_update_addr_reg.md) must be used to generate the address register. One b64 element occupies two b32 addressing units, so the per-dimension offsets passed to `asc_update_addr_reg_b32` must be set to 2 times the desired b64 element offset.
+- Within the same loop iteration, when subsequent loads continue to use the `offset` updated by `inc` in [asc_loadunalign_postupdate](asc_loadunalign_postupdate.md), the updated `src0` can be reused; if `src` or `offset` is modified separately, `src0` must be reinitialized based on the modified actual read address.
+- When dtype is `int64_t`, because the address register update API does not support the b64 mode, [asc_update_addr_reg_b32](../reg_addr_reg/asc_update_addr_reg.md) must be used to generate the address register. One b64 element occupies two b32 addressing units, so the offset of each dimension passed to `asc_update_addr_reg_b32` must be set to twice the expected b64 element offset.
 
     ```c
     vector_int64_t src_reg;
@@ -141,7 +141,7 @@ None
     addr_reg store_offset;
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         load_offset = asc_update_addr_reg_b32(elements_vl * 2);
-        // After the data is stored to UB, the data type is B32, so the offset does not need to be multiplied by 2.
+        // After loading out to the UB, the data type is B32, so the offset does not need to be multiplied by 2.
         store_offset = asc_update_addr_reg_b32(elements_vl);
         asc_loadalign(src_reg, input, load_offset);
         asc_storealign_pack(output, src_reg, store_offset, mask_b64);
@@ -150,10 +150,10 @@ None
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -178,7 +178,7 @@ constexpr uint32_t PADDED_DATA_ELEMENTS =
 constexpr uint32_t BUFFER_ELEMENTS = PADDED_DATA_ELEMENTS + 32;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(uint8_t);
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadunalign_pre_vf(__ubuf__ uint8_t* dst,

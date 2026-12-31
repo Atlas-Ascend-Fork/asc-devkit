@@ -1,6 +1,6 @@
 # asc_copy_ub2l1_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:39:19.728Z pushedAt=2026-11-18T03:12:16.451Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:27:16.430Z pushedAt=2026-12-28T11:33:30.686Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_ub2l1_sync` interface is deprecated. Use [asc_copy_ub2l1](../vector_datamove/asc_copy_ub2l1.md) and the synchronization interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_ub2l1_sync` API is deprecated. Use [asc_copy_ub2l1](../vector_datamove/asc_copy_ub2l1.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Copies a contiguous block of data from the Unified Buffer (UB) to the L1 Buffer, and performs synchronization after the copy is complete.
+Copies a contiguous block of data from the Unified Buffer (UB) to the L1 Buffer and performs synchronization after the copy is complete.
 
-This interface takes effect only on the AIV.
+This API takes effect only on the AIV.
 
 ## Prototype
 
@@ -62,9 +62,9 @@ PIPE_MTE3
 
 ## Constraints
 
-- When this interface is called on a non-AIV, it returns directly.
+- When called on a non-AIV, this API returns directly.
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- Synchronous computation includes synchronization waiting.
+- Synchronous computation includes synchronous waiting.
 
 ## Examples
 

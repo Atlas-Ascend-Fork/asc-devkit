@@ -1,6 +1,6 @@
 # WelfordUpdate
 
-<!-- md-trans-meta sourceCommit=ccc5627866516c69484f2a2e3a695b33387f0ef7 translatedAt=2026-11-10T06:38:02.708Z pushedAt=2026-11-18T11:07:26.908Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T03:37:57.355Z pushedAt=2026-12-28T11:34:27.186Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,15 +23,6 @@
 <!-- npu="910" id6 -->
 - Atlas training products: Not supported
 <!-- end id6 -->
-<!-- npu="kirin1" id12 -->
-- KirinDev0001 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin2" id13 -->
-- KirinDev0002 processor products: Supported
-<!-- end id13 -->
-<!-- npu="kirin3" id14 -->
-- KirinDev0003 processor products: Supported
-<!-- end id14 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/WelfordUpdate_res.md#id1 -->
 
 ## Description
@@ -60,25 +51,25 @@ The computation process of Meant<sub>n</sub> is illustrated in the following fig
 
 ## Prototype
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
+- Pass temporary space through the sharedTmpBuffer input parameter.
 
-    ```
+    ```cpp
     template <typename T, typename U,bool isReuseSource = false, const WelfordUpdateConfig& config = WFUPDATE_DEFAULT_CFG>
     __aicore__ inline void WelfordUpdate(const LocalTensor<U>& outputMean, const LocalTensor<U>& outputVariance, const LocalTensor<U>& inputMean, const LocalTensor<U>& inputVariance, const LocalTensor<T>& inputX, const LocalTensor<uint8_t>& sharedTmpBuffer, const WelfordUpdateParam& para)
     ```
 
--   The API framework allocates temporary space.
+- The API framework allocates temporary space.
 
-    ```
+    ```cpp
     template <typename T, typename U,bool isReuseSource = false, const WelfordUpdateConfig& config = WFUPDATE_DEFAULT_CFG>
     __aicore__ inline void WelfordUpdate(const LocalTensor<U>& outputMean, const LocalTensor<U>& outputVariance, const LocalTensor<U>& inputMean, const LocalTensor<U>& inputVariance, const LocalTensor<T>& inputX, const WelfordUpdateParam& para)
     ```
 
 Because the internal implementation of this API involves complex computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed via the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 When the temporary space is allocated by the API framework, you need to reserve the temporary space. When it is passed through sharedTmpBuffer, you need to allocate space for the tensor. The temporary space size BufferSize is obtained as follows: call the GetWelfordUpdateMaxMinTmpSize API provided in [WelfordUpdate Tiling](WelfordUpdate-Tiling.md) to obtain the required maximum and minimum temporary space sizes. The minimum space guarantees functional correctness, and the maximum space is used to improve performance.
 
@@ -93,7 +84,7 @@ When the temporary space is allocated by the API framework, you need to reserve 
 | isReuseSource | Whether to allow modification of the source operand. The default value is false. If you allow the source operand to be overwritten, set this parameter to true to enable it, which saves some memory space.<br><br>If set to true, this API reuses the memory space of inputX during internal computation, saving memory space. If set to false, this API does not reuse the memory space of inputX during internal computation.<!-- npu="310p" id7 --><br><br>On the AI Core of Atlas inference products, this parameter is reserved. Pass the default value false.<!-- end id7 --><br><br>For an example of using isReuseSource, see [More Examples](../math_compute/more_examples.md#section639165323915). |
 | config | Configures the reuse relationship between destination operands and source operands outside the specified computation range. It is of the WelfordUpdateConfig type, defined as shown in the following code. The meanings of the parameters are as follows.<br>isInplace: The abComputeLength parameter in the API parameter para specifies the computation length of the inner axis of the input data. This parameter determines the specific values of the output data outside the specified computation length. This parameter indicates whether the destination operand reuses the source operand outside the specified computation length. If reused, for the output outside the specified computation length, the source operand at the corresponding position is directly used instead of the destination operand. If not reused, this API does not output the destination operand outside the computation range.<br>false: Default value. Indicates that the destination operand does not reuse the source operand.<br>true: Indicates that the destination operand reuses the source operand. outputMean reuses inputMean, and outputVariance reuses inputVariance.<br><br>This parameter is generally used with the API for tiling computation on the kernel side. |
 
-```
+```cpp
 struct WelfordUpdateConfig {
     bool isInplace = false; // Whether the destination operand reuses the source operand.
 };
@@ -101,7 +92,7 @@ struct WelfordUpdateConfig {
 
 The configuration example is as follows:
 
-```
+```cpp
 constexpr WelfordUpdateConfig WFUPDATE_DEFAULT_CFG = {false};
 ```
 
@@ -117,7 +108,7 @@ constexpr WelfordUpdateConfig WFUPDATE_DEFAULT_CFG = {false};
 | sharedTmpBuffer | Input | Temporary space.<br><br>Type: [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md). Supported TPosition values: VECIN/VECCALC/VECOUT.<br><br>Used to store intermediate variables during complex computation inside the API. It is provided by you.<br><br>For how to obtain the temporary space size BufferSize, see [WelfordUpdate Tiling](WelfordUpdate-Tiling.md). |
 | para | Input | Parameter information required for computation. It is of the WelfordUpdateParam type, defined in the following code, where the parameters are described as follows.<br>rnLength: Reserved parameter, fixed to 1.<br>abLength: Size of the reduce axis split.<br>abComputeLength: Actual computation length of the reduce axis starting from the input start address.<br>nRec: Value of 1/i, where i is the cumulative number of times this API has been called. The value range of i is [1, n], where n is the number of blocks into which the reduce axis of the input data inputX is split.<br><br>The shape of each destination operand and source operand is [rnLength, abLength]. |
 
-```
+```cpp
 struct WelfordUpdateParam {
     uint32_t rnLength;
     uint32_t abLength;
@@ -132,12 +123,12 @@ None
 
 ## Constraints
 
--   The API parameter para.rnLength currently supports only the value 1.
--   The value of the API parameter para.abLength must be an integer multiple of 32/sizeof\(T\).
--   The value of the API parameter para.abComputeLength must be greater than 0.
--   Address overlap between the source operands and the destination operand is not supported.
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
--   Supported data types<a id="li1773114612461"></a>
+- The API parameter para.rnLength currently supports only the value 1.
+- The value of the API parameter para.abLength must be an integer multiple of 32/sizeof\(T\).
+- The value of the API parameter para.abComputeLength must be greater than 0.
+- Address overlap between the source operands and the destination operand is not supported.
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- Supported data types<a id="li1773114612461"></a>
 
     <!-- npu="950" id8 -->
     Ascend 950PR&950DT products: supported data types are half, bfloat16\_t, and float.
@@ -152,12 +143,12 @@ None
     <!-- end id10 -->
 
     <!-- npu="310p" id11 -->
-   The AI Core of Atlas inference products supports the following data types: half, float.
+    The AI Core of Atlas inference products supports the following data types: half, float.
     <!-- end id11 -->
 
 ## Examples
 
-```
+```cpp
 // outputMean: Output the updated mean Meant, with shape [1, abLength]
 // outputVariance: Output the updated intermediate variance result Mi, with shape [1, abLength]
 // inputMean: Mean Meant-1 at the previous time step, used as input.
@@ -167,7 +158,7 @@ None
 // para: Parameter structure containing the Reduce axis block information and normalization coefficients.
 
 // Use the WelfordUpdate API to perform the Welford online algorithm update.
-struct AscendC::WelfordUpdateParam para = {nLength, rLength, abComputeLength, 0.3};
+struct AscendC::WelfordUpdateParam para = {rnLength, abLength, abComputeLength, 0.3};
 AscendC::WelfordUpdate<T, U, false, WELFORD_UPDATE_ENABLE_INPLACE_CFG>(
     outputMean,      // Output: updated mean.
     outputVariance,  // Output: updated intermediate variance result.
@@ -181,7 +172,7 @@ AscendC::WelfordUpdate<T, U, false, WELFORD_UPDATE_ENABLE_INPLACE_CFG>(
 
 The example result is as follows:
 
-```
+```text
 Input data (inputX, shape:[1, 64]):
 [1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.
  1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.

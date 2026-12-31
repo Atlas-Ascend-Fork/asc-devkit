@@ -1,6 +1,6 @@
-# asc_copy_ub2gm_align_sync (NPU architecture version 2201, deprecated)
+# asc_copy_ub2gm_align_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:35:34.967Z pushedAt=2026-11-18T03:12:16.445Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:26:10.881Z pushedAt=2026-12-28T11:33:30.684Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,23 +30,23 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_ub2gm_align_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_ub2gm_align_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Copies data from Unified Buffer (UB) to Global Memory (GM), supporting 8-bit/16-bit/32-bit block copy operations.
+Moves data from the Unified Buffer (UB) to Global Memory (GM), supporting 8-bit/16-bit/32-bit block copy operations.
 
-This API supports the following two data copy modes, neither of which supports setting a fill value:
+This API supports the following two data movement methods, neither of which supports setting a fill value:
 
-- First n data copy
+- Movement of the first n data items
 
-    If the data length to be copied is not 32-byte aligned, dummy data is automatically padded when reading UB data during the copy-out, padding the copied data to 32-byte alignment. The value of the dummy data is the value of the first element of the data block. The padded dummy data is discarded when writing to GM.
+    If the length of the data to be moved is not 32-byte aligned, dummy fake data is automatically supplemented when reading UB data during the move-out, padding the data to 32-byte alignment. The value of the fake data is the value of the first element of the data block. The supplementary dummy fake data is discarded when writing to GM.
 
-- High-dimensional split copy
+- High-dimensional split movement
 
-    High-dimensional split copy uses Normal mode. If the length of a single data block specified by `burst_len` is not 32-byte aligned, each data block specified by `burst_count` is padded with dummy data to 32-byte alignment when reading UB data. The value of the dummy data is the value of the first element of the data block. The padded dummy data is discarded when writing to GM.
+    High-dimensional split movement uses Normal mode. If the length of a single data block specified by `burst_len` is not 32-byte aligned, each data block specified by `burst_count` is supplemented with dummy fake data to 32-byte alignment when reading UB data. The value of the fake data is the value of the first element of the data block. The supplementary dummy fake data is discarded when writing to GM.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronization computation
 
     ```cpp
     __aicore__ inline void asc_copy_ub2gm_align_sync(__gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t size)
@@ -69,9 +69,9 @@ This API supports the following two data copy modes, neither of which supports s
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination GM. Requires 1-byte alignment. |
-| src | Input | Start address of the source UB. Requires 32-byte alignment. |
-| size | Input | Size of the data to be copied, in bytes. Value range: [0, 2097151]. |
+| dst | Output | Start address of the destination GM. 1-byte alignment is required. |
+| src | Input | Start address of the source UB. 32-byte alignment is required. |
+| size | Input | Size of the data to be moved, in bytes. Value range: [0, 2097151]. |
 
 ## Return Value
 
@@ -84,14 +84,14 @@ PIPE_MTE3
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- When either `burst_count` or `burst_len` is 0, this API is treated as a NOP (no operation).
-- When `size` is 0, this API is treated as a NOP (no operation).
-- If this instruction overlaps with other instructions in UB addresses, you must insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
+- When either `burst_count` or `burst_len` is 0, this API is considered a NOP (no-op).
+- When `size` is 0, this API is considered a NOP (no-op).
+- If this instruction overlaps with other instructions in UB addresses, the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) must be inserted to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
 ```cpp
-// total_length refers to the total length of the data involved in the copy. dst is the externally input GM memory of the uint8_t type.
+// total_length indicates the total length of the data involved in the movement. dst is the externally input uint8_t GM memory.
 constexpr uint64_t total_length = 128;
 __ubuf__ uint8_t src[total_length];
 asc_copy_ub2gm_align_sync(dst, src, total_length * sizeof(uint8_t));

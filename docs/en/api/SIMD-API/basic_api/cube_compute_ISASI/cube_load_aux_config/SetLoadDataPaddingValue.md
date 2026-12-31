@@ -1,6 +1,6 @@
 # SetLoadDataPaddingValue<a name="ZH-CN_TOPIC_0000001834740625"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T04:12:40.640Z pushedAt=2026-11-18T01:25:06.764Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:04:44.750Z pushedAt=2026-12-29T08:12:45.934Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/SetLoadDataPaddingValue_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -52,17 +46,16 @@ __aicore__ inline void SetLoadDataPaddingValue(const T padValue)
 
 | Parameter | Input/Output | Meaning |
 | ------ | ------ | ------ |
-| padValue | Input | The padding value. |
+| padValue | Input | Pad padding value. |
 
-## Data Types
+## Data Type
 
-<!-- npu="950" id10 -->Ascend 950PR&950DT products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id10 --><br>
-<!-- npu="310p" id11 -->Atlas inference products AI Core support the following data types: int8_t, uint8_t, int16_t, uint16_t, half.<!-- end id11 --><br>
-<!-- npu="910b" id12 -->Atlas A2 products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id12 --><br>
-<!-- npu="A3" id13 -->Atlas A3 products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id13 --><br>
-<!-- npu="310b" id14 -->Atlas 200I/500 A2 inference products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.<!-- end id14 --><br>
-<!-- npu="x90" id15 -->Kirin X90 processor products support the following data types: int8_t, half.<!-- end id15 --><br>
-<!-- npu="9030" id16 -->Kirin 9030 processor products support the following data type: half.<!-- end id16 -->
+<!-- npu="950" id10 -->Ascend 950PR&950DT products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, and float.<!-- end id10 --><br>
+<!-- npu="310p" id11 -->Atlas inference products (AI Core) support the following data types: int8_t, uint8_t, int16_t, uint16_t, and half.<!-- end id11 --><br>
+<!-- npu="910b" id12 -->Atlas A2 products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, and float.<!-- end id12 --><br>
+<!-- npu="A3" id13 -->Atlas A3 products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, and float.<!-- end id13 --><br>
+<!-- npu="310b" id14 -->Atlas 200I/500 A2 inference products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, and float.<!-- end id14 --><br>
+<br>
 
 ## Return Value
 
@@ -72,7 +65,7 @@ None
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 See [Example](SetFmatrix.md#section642mcpsimp)
 
@@ -84,7 +77,7 @@ The following code snippet is provided as an example:
 AscendC::LoadData3DParamsV2<T> loadDataParams;
 // Set the loadDataParams parameters.
 ...
-// Do not set the related attributes inside the LoadData (convolution data transfer) API. Explicitly call an external API to set them.
+// Do not set related attributes inside the LoadData (convolution data movement) API; set them through an explicit call to an external API.
 static constexpr AscendC::IsResetLoad3dConfig LOAD3D_CONFIG = {false, false};
 
 // Use the SetLoadDataPaddingValue API to set the padValue parameter of the LoadData (convolution data transfer) API.

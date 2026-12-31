@@ -1,6 +1,6 @@
 # asc_squeeze_with_status (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:00:23.975Z pushedAt=2026-11-18T03:12:16.676Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:19:18.989Z pushedAt=2026-12-28T11:33:30.787Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/compute/reg_permute_sel.h"`.
+The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-**This API is deprecated. Use [asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md) to filter and continuously move out valid elements.**
+**This API is deprecated. Use [asc_squeeze_and_storeunalign](../reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md) to filter and contiguously move out valid elements.**
 
 Copies the valid elements selected by mask from src to dst in sequence. The valid elements are arranged contiguously in dst. The remaining positions in dst are set to 0.
 
@@ -60,9 +60,9 @@ __simd_callee__ inline void asc_squeeze_with_status(vector_float& dst, vector_fl
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
-| dst       | Output | Destination operand (vector data register). |
-| src       | Input  | Source operand (vector data register). |
-| mask      | Input  | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
+| dst | Output | Destination operand (vector data register). |
+| src | Input | Source operand (vector data register). |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position indicates participation in the computation, and 0 indicates no participation. Elements not filtered by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -83,7 +83,7 @@ None
 ```cpp
 vector_int8_t src;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
+asc_loadalign(src, src_addr); // src_addr is the address of the external input Unified Buffer (UB) memory space.
 vector_int8_t dst;
 asc_squeeze_with_status(dst, src, mask);
 ```

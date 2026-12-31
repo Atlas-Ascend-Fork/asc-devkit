@@ -1,6 +1,6 @@
 # asc_copy_l0c2gm_sync (NPU Architecture Version 2201, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:52:33.996Z pushedAt=2026-11-18T03:12:16.408Z nl=2 -->
+<!-- md-trans-meta sourceCommit=9dad46279782cde44aabe54574f93f905bb8b646 translatedAt=2026-12-28T15:03:50.532Z pushedAt=2026-12-29T08:12:46.128Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,25 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l0c2gm_sync` interface is deprecated. Use the [corresponding asynchronous interface](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l0c2gm_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-After matrix computation is complete, the result is quantized, and then the processed result is copied to GM. There are 9 quantization modes in total:
-- NoQuant: Quantization is disabled.
-- F322F16: Quantize float to half. The quantization result does not support the INF_NAN mode.
-- F322BF16: Quantize float to bfloat16_t. The quantization result does not support the INF_NAN mode.
-- DEQF16: Quantize int32_t to half. The quantization result does not support the INF_NAN mode.
-- VDEQF16: Quantize int32_t to half. The quantization result does not support the INF_NAN mode.
-- QF322B8_PRE: Quantize float to uint8_t/int8_t. Scalar quantization.
-- VQF322B8_PRE: Quantize float to uint8_t/int8_t. Vector quantization.
-- REQ8: Quantize int32_t to uint8_t/int8_t. Scalar quantization.
-- VREQ8: Quantize int32_t to uint8_t/int8_t. Vector quantization.
+After cube computation is complete, the result is quantized, and then the processed result is moved to GM. There are nine quantization modes in total:
+
+- NoQuant: The quantization function is not enabled.
+- F322F16: float is quantized into half. The quantization result does not support the INF_NAN mode.
+- F322BF16: float is quantized into bfloat16_t. The quantization result does not support the INF_NAN mode.
+- DEQF16: int32_t is quantized into half. The quantization result does not support the INF_NAN mode.
+- VDEQF16: int32_t is quantized into half. The quantization result does not support the INF_NAN mode.
+- QF322B8_PRE: float is quantized into uint8_t/int8_t. Scalar quantization.
+- VQF322B8_PRE: float is quantized into uint8_t/int8_t. Vector quantization.
+- REQ8: int32_t is quantized into uint8_t/int8_t. Scalar quantization.
+- VREQ8: int32_t is quantized into uint8_t/int8_t. Vector quantization.
 
 ## Prototype
 
-- Synchronous copy
+- Synchronous move
 
     ```cpp
     __aicore__ inline void asc_copy_l0c2gm_sync(__gm__ half* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride_dst_d, uint16_t src_stride, uint8_t unit_flag_mode, uint64_t quant_pre, uint8_t relu_pre, bool channel_split, bool nz2nd_en)
@@ -67,15 +68,15 @@ After matrix computation is complete, the result is quantized, and then the proc
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| n_size | Input | Size of the source NZ matrix in the N direction.<br> - NZ2ND disabled: If the channel_split function is enabled, n_size must be a multiple of 8, with a value range of [1, 4095]. If the channel_split function is disabled, n_size must be a multiple of 16, with a value range of [1, 4095].<br>- NZ2ND enabled: The value range of n_size is [1, 4095]. |
-| m_size | Input | Size of the source NZ matrix in the M direction.<br> - NZ2ND disabled: The value range is [1, 65535].<br> - NZ2ND enabled: The value range of m_size is [1, 8192]. |
-| dst_stride_dst_d | Input | <br> - NZ2ND disabled: Offset between the start addresses of adjacent Z layouts in the destination NZ matrix. The value cannot be 0. Unit: element.<br> - NZ2ND/NZ2DN enabled: Number of elements in each row of the destination ND matrix. The value cannot be 0. Unit: element.|
-| src_stride | Input | Offset between the start addresses of adjacent Z layouts in the source NZ matrix. Value range: [0, 65535]. Unit: C0_Size(16*sizeof(T), where T is the data type of src). |
-| unit_flag_mode | Input | Related to the unit_flag parameter. Values are as follows:<br>0: Reserved value;<br>2: Enable unit_flag. After the hardware finishes executing the instruction, the register is not set;<br>3: Enable unit_flag. After the hardware finishes executing the instruction, unit_flag is disabled. |
-| quant_pre |Input|Quantization parameter. For values, see [Function Description](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md#description).|
-| relu_pre | Input | Enable relu. |
-| channel_split | Input | Whether to enable the channel split function. The default value is false, which means the function is disabled. Channel split can be enabled only when both src and dst are float, and channel_split and NZ2ND cannot be enabled at the same time. |
-| nz2nd_en | Input |Enable the nz2nd switch. false: Disabled; true: Enabled. |
+| n_size | Input | Size of the source NZ cube in the N direction.<br> - When the NZ2ND function is not enabled: If the channel_split function is enabled, n_size must be a multiple of 8, with a value range of [1, 4095]. If the channel_split function is not enabled, n_size must be a multiple of 16, with a value range of [1, 4095].<br>- When the NZ2ND function is enabled: The value range of n_size is [1, 4095]. |
+| m_size | Input | Size of the source NZ cube in the M direction.<br> - When the NZ2ND function is not enabled: The value range is [1, 65535].<br> - When the NZ2ND function is enabled, the value range of m_size is [1, 8192]. |
+| dst_stride_dst_d | Input | <br> - When the NZ2ND function is not enabled, the start address offset between adjacent Z layouts in the destination NZ cube. The value is not 0. Unit: element.<br> - When the NZ2ND function is enabled, the number of elements in each row of the destination ND cube. The value is not 0. Unit: element. |
+| src_stride | Input | Start address offset between adjacent Z layouts in the source NZ cube. Value range: [0, 65535]. Unit: C0_Size (16*sizeof(T), where T is the data type of src). |
+| unit_flag_mode | Input | Related to the unit_flag parameter. Values are as follows:<br>0: Reserved value;<br>2: unit_flag is enabled. After the hardware finishes executing the instruction, the register is not set;<br>3: unit_flag is enabled. After the hardware finishes executing the instruction, unit_flag is disabled. |
+| quant_pre |Input|Quantization parameter. For values, see [Description](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md#description).|
+| relu_pre | Input | Enables relu. |
+| channel_split | Input | Whether to enable the channel split function. The default value is false, which means the function is not enabled. Channel split can be enabled only when both src and dst are float, and channel_split and the NZ2ND function cannot be enabled at the same time. |
+| nz2nd_en | Input |Enables the nz2nd switch. false: not enabled; true: enabled. |
 
 ## Return Value
 
@@ -93,11 +94,11 @@ PIPE_MTE1
 ## Examples
 
 ```cpp
-// total_length refers to the total length of the data to be copied.
+// total_length indicates the total length of the data to be moved.
 constexpr uint64_t total_length = 128;
-// dst and src correspond to the output address of the destination operand and the input address of the source operand respectively. dst is an externally input GM address of the int32_t type.
+// dst and src correspond to the output address of the destination operand and the input address of the source operand, respectively. dst is an externally input GM address of the int32_t type.
 __cc__ int32_t src[total_length];
-// The remaining input parameters are passed in with default values.
+// The remaining input parameters are passed with default values.
 uint16_t n_size = 16;
 uint16_t m_size = 16;
 uint32_t dst_stride_dst_d = 0;
@@ -107,6 +108,6 @@ uint64_t quant_pre = QuantMode_t::NoQuant;
 uint8_t relu_pre = 0;
 bool channel_split = false;
 bool nz2nd_en = false;
-// Function call.
+// Call the function.
 asc_copy_l0c2gm_sync(dst, src, n_size, m_size, dst_stride_dst_d, src_stride, unit_flag_mode, quant_pre, relu_pre, channel_split, nz2nd_en);
 ```

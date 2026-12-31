@@ -53,11 +53,11 @@ inline float norm3df(float a, float b, float c)
 
 Returns the square root of a^2 + b^2 + c^2.
 
--   When the square root of a^2 + b^2 + c^2 exceeds the maximum float range, the return value is inf.
+- When the square root of a^2 + b^2 + c^2 exceeds the maximum float range, the return value is inf.
 
--   If any one or more of a, b, and c is ±inf, the return value is inf.
+- If any one or more of a, b, and c is ±inf, the return value is inf.
 
--   If any one or more of a, b, and c is nan and none is ±inf, the return value is nan.
+- If any one or more of a, b, and c is nan and none is ±inf, the return value is nan.
 
 ## Constraints
 
@@ -102,7 +102,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 z: -0.5, 0.5, 1.5, 2.5

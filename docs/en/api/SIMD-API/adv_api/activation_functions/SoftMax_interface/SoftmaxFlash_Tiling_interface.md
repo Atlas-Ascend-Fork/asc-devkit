@@ -10,28 +10,28 @@ Used to obtain SoftmaxFlash Tiling parameters.
 
 ## Prototype
 
--   API for obtaining the minimum/maximum temporary space required for the kernel-side API computation
+- API for obtaining the minimum/maximum temporary space required for the kernel-side API computation
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxFlashMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isUpdate, const bool isReuseSource)
     ```
 
-    ```
+    ```cpp
     uint32_t GetSoftMaxFlashMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const bool isUpdate, const bool isReuseSource)
     ```
 
--   Tiling computation API
-    -   Computation API in the AscendC::optiling namespace
+- Tiling computation API
+  - Computation API in the AscendC::optiling namespace
 
-        ```
-        void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
-        ```
+      ```cpp
+      void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, optiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
+      ```
 
-    -   Computation API in the AscendC namespace
+  - Computation API in the AscendC namespace
 
-        ```
-        void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
-        ```
+      ```cpp
+      void SoftMaxFlashTilingFunc(const AscendC::TensorShape& srcShape, const uint32_t dataTypeSize, const uint32_t localWorkSpaceSize, AscendC::tiling::SoftMaxTiling& softmaxFlashTiling, const bool isUpdate = false)
+      ```
 
 ## Parameters
 

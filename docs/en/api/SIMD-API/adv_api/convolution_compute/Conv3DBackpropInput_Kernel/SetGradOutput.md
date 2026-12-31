@@ -31,7 +31,7 @@ Sets the input matrix GradOutput for the backward convolution computation.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetGradOutput(const AscendC::GlobalTensor<SrcT>& gradOutput)
 ```
 
@@ -53,7 +53,7 @@ None
 
 ## Examples
 
-```
+```cpp
 ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;
 // Set the address of the GlobalTensor in GradOutput.
 GlobalTensor<gradOutputType> gradOutputGm_;

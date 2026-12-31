@@ -1,7 +1,7 @@
 # asc_copy_gm2l1_nd2nz
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:36:01.309Z pushedAt=2026-11-18T08:15:34.256Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:05:17.677Z pushedAt=2026-12-28T11:33:30.551Z nl=2 -->
 
-- **[asc_copy_gm2l1_nd2nz (NPU Architecture Version 2201)](asc_copy_gm2l1_nd2nz_arch_2201.md)**
+- **[asc_copy_gm2l1_nd2nz (NPU architecture version 2201)](asc_copy_gm2l1_nd2nz_arch_2201.md)**
 
-- **[asc_copy_gm2l1_nd2nz (NPU Architecture Version 3510)](asc_copy_gm2l1_nd2nz_arch_3510.md)**
+- **[asc_copy_gm2l1_nd2nz (NPU architecture version 3510)](asc_copy_gm2l1_nd2nz_arch_3510.md)**

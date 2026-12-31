@@ -1,6 +1,6 @@
 # asc_sqrt_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:58:32.567Z pushedAt=2026-11-18T03:12:16.673Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:18:52.861Z pushedAt=2026-12-28T11:33:30.785Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is `"c_api/composite/vector_compute_composite.h"`.
+The header file path is: `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_sqrt_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_arith/asc_sqrt.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_sqrt_sync` API is deprecated. Use [the corresponding non-synchronous API](../vector_compute/vector_arith/asc_sqrt.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Computes the square root element-wise. The calculation formula is as follows:
+Computes the square root of each element. The calculation formula is as follows:
 $$
 dst_i = \sqrt{src_i}
 $$
@@ -54,7 +54,7 @@ $$
 | ------------ | ------------ | ------------ |
 |dst|Output|Start address of the destination operand (vector).|
 |src|Input|Start address of the source operand (vector).|
-|count|Input|Number of elements involved in the computation.|
+|count|Input|Number of elements participating in calculation.|
 
 ## Return Value
 
@@ -66,14 +66,14 @@ PIPE_V
 
 ## Constraints
 
-- src only supports positive numbers.
+- src supports only positive values.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length refers to the data length involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length indicates the length of data participating in calculation.
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];
 asc_sqrt_sync(dst, src, total_length);

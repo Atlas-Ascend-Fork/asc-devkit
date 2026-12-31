@@ -1,6 +1,6 @@
 # Utility APIs
 
-<!-- md-trans-meta sourceCommit=7b36bb07889b61179ceefa6904303c10d9dd5ef4 translatedAt=2026-11-19T03:34:09.405Z pushedAt=2026-11-19T05:54:06.711Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f14f70433c4c87a77d4f3df78c47ee1d4265c094 translatedAt=2026-12-09T02:37:40.423Z pushedAt=2026-12-28T11:35:01.042Z nl=2 -->
 
 This directory provides compile-time utilities used when constructing Layout and writing generic code with the Tensor API.
 
@@ -14,7 +14,7 @@ This directory provides compile-time utilities used when constructing Layout and
 - **[get_sub_block_num](get_sub_block_num.md)**
 - **[get_vf_len](get_vf_len.md)**
 - **[get_phy_buf_addr](get_phy_buf_addr.md)**
-- **[get_arch_ver](get_arch_ver.md)**
+- **[get_arch_version](get_arch_version.md)**
 - **[get_core_id](get_core_id.md)**
 - **[get_phy_stack_base](get_phy_stack_base.md)**
 - **[get_program_counter](get_program_counter.md)**

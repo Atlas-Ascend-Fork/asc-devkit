@@ -8,7 +8,7 @@ Sets the shapes **singleMIn**, **singleNIn**, and **singleKIn** for single-core 
 
 ## Prototype
 
-```
+```cpp
 int32_t SetSingleShape(int32_t singleMIn = -1, int32_t singleNIn = -1, int32_t singleKIn = -1)
 ```
 
@@ -29,14 +29,14 @@ int32_t SetSingleShape(int32_t singleMIn = -1, int32_t singleNIn = -1, int32_t s
 ## Constraints
 
 <!-- npu="950" id1 -->
--   In the MxMatmul scenario, if the positions of cubes A and B are both GM, there is no special restriction on **singleKIn**. In this case, if the K-direction sizes of **scaleA** and **scaleB** (that is, Ceil\(singleKIn, 32\)) are odd, you need to pad zeros in the K direction of **scaleA** and **scaleB** to make them even. For example, when **singleKIn** is 30, Ceil\(singleKIn, 32\) is 1, and you need to pad zeros in the K direction of **scaleA** and **scaleB** to make the K direction even. For other combinations of the logical positions of cubes A and B, that is, when the positions of cubes A and B are not both GM, the value of **singleKIn** aligned upward to 32 elements must be an even multiple of 32.
--   In the MxMatmul scenario, when the input data type is fp4x2\_e2m1\_t or fp4x2\_e1m2\_t, the inner axis must be even.
+- In the MxMatmul scenario, if the positions of cubes A and B are both GM, there is no special restriction on **singleKIn**. In this case, if the K-direction sizes of **scaleA** and **scaleB** (that is, Ceil\(singleKIn, 32\)) are odd, you need to pad zeros in the K direction of **scaleA** and **scaleB** to make them even. For example, when **singleKIn** is 30, Ceil\(singleKIn, 32\) is 1, and you need to pad zeros in the K direction of **scaleA** and **scaleB** to make the K direction even. For other combinations of the logical positions of cubes A and B, that is, when the positions of cubes A and B are not both GM, the value of **singleKIn** aligned upward to 32 elements must be an even multiple of 32.
+- In the MxMatmul scenario, when the input data type is fp4x2\_e2m1\_t or fp4x2\_e1m2\_t, the inner axis must be even.
 <!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetSingleShape_res.md#id1 -->
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 

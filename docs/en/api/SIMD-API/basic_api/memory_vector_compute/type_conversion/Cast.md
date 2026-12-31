@@ -1,6 +1,6 @@
 # Cast<a name="ZH-CN_TOPIC_0000001554785181"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T02:10:31.263Z pushedAt=2026-11-18T01:25:30.778Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:39:35.309Z pushedAt=2026-12-28T11:34:27.390Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,19 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
 The header file path is `"basic_api/kernel_operator_vec_vconv_intf.h"`.
 
-Performs precision conversion based on the data types of the source operand and destination operand tensors.
+Performs [precision conversion](../../data_structures/precision_conversion.md) according to the data types of the source operand and destination operand tensors.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -323,33 +317,6 @@ Different data type conversions support different rounding modes. For details, s
 
 <!-- end id15 -->
 
-<!-- npu="x90" id16 -->
-
-**Table**  Supported data type combinations for Kirin X90 processor products
-
-| src data type | dst data type | supported roundMode |
-| :---------- | :---------- | :-------------- |
-| half | uint8_t | CAST_CEIL |
-| half | int32_t | CAST_FLOOR |
-| int32_t | float | CAST_CEIL |
-| float | bfloat16_t | CAST_ROUND |
-| bfloat16_t | float | CAST_NONE |
-
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-
-**Table**  Supported data type combinations for Kirin 9030 processor products
-
-| src data type | dst data type | supported roundMode |
-| :---------- | :---------- | :-------------- |
-| half | uint8_t | CAST_CEIL |
-| half | int32_t | CAST_FLOOR |
-| int32_t | float | CAST_CEIL |
-| float | bfloat16_t | CAST_ROUND |
-| bfloat16_t | float | CAST_NONE |
-
-<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id2 -->
 
 ## Return Value
@@ -358,8 +325,8 @@ None.
 
 ## Constraints
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100). In particular, when converting a data type of a smaller length to a data type of a larger length, address overlap may cause incorrect results.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, refer to [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints). In particular, when a data type with a smaller length is converted to a data type with a larger length, address overlap may cause incorrect results.
 
 - When the source operand and destination operand have different bit widths, the input parameter is calculated based on the data type with the larger byte size. For example, when the source operand is of the half type and the destination operand is of the int32\_t type, each iteration operates on at most 64 elements. To ensure that the output and input are continuous, dstRepStride should be set to 8 and srcRepStride should be set to 4.
 - When dst or src is int4b\_t, because one int4b\_t occupies only half a byte, when applying for Tensor space, you only need to apply for half of the space of the same number of int8\_t data. The host side currently does not support int4b\_t. Therefore, when applying for a tensor of the int4b\_t type, first apply for a tensor of the int8\_t type, then use the Reinterpretcast API to convert it to a tensor of the int4b\_t type, and then call the Cast API.
@@ -370,22 +337,22 @@ None.
 <!-- end id18 -->
 <!-- npu="A3,910b,950" id23 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
-    <!-- npu="A3,910b" id21 -->
-    - For the following models, when the count or repeatTime parameter is set to 0, no computation is performed and no data is written to the destination operand. This API is treated as a NOP (no operation).
-       <!-- npu="A3" id19 -->
-       - Atlas A3 products
-       <!-- end id19 -->
-       <!-- npu="910b" id20 -->
-       - Atlas A2 products
-       <!-- end id20 -->
-    <!-- end id21 -->
-    <!-- npu="950" id22 -->
-    - For Ascend 950PR&950DT products, this API is implemented for compatibility by calling the [Reg vector computation](../../reg_vector_compute/reg_vector_compute.md) API through VF. When the count or repeatTime parameter is set to 0, it is not guaranteed that this API is treated as a NOP (no operation).
-    <!-- end id22 -->
+  <!-- npu="A3,910b" id21 -->
+  - For the following models, when the count or repeatTime parameter is set to 0, no computation is performed and no data is written to the destination operand. This API is treated as a NOP (no operation).
+    <!-- npu="A3" id19 -->
+    - Atlas A3 products
+    <!-- end id19 -->
+    <!-- npu="910b" id20 -->
+    - Atlas A2 products
+    <!-- end id20 -->
+  <!-- end id21 -->
+  <!-- npu="950" id22 -->
+  - For Ascend 950PR&950DT products, this API is implemented for compatibility by calling the [Reg vector computation](../../reg_vector_compute/reg_vector_compute.md) API through VF. When the count or repeatTime parameter is set to 0, it is not guaranteed that this API is treated as a NOP (no operation).
+  <!-- end id22 -->
 <!-- end id23 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 This sample shows only part of the key code. In this sample, srcLocal is of the half type, dstLocal is of the int32\_t type, and the mask is computed based on int32\_t.
 

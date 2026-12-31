@@ -1,6 +1,6 @@
 # asc_copy_l0c2gm (NPU Architecture Version 2201)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:08:59.718Z pushedAt=2026-11-18T08:15:34.296Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:49:52.486Z pushedAt=2026-12-29T08:12:46.096Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,26 +28,27 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-After cube computation is complete, quantization is performed on the result, and then the processed result is stored to GM. There are 9 quantization modes in total:
-- NoQuant: Quantization is not enabled.
-- F322F16: float is quantized to half. The quantization result does not support the INF_NAN mode.
-- F322BF16: float is quantized to bfloat16_t. The quantization result does not support the INF_NAN mode.
-- DEQF16: int32_t is quantized to half. The quantization result does not support the INF_NAN mode.
-- VDEQF16: int32_t is quantized to half. The quantization result does not support the INF_NAN mode.
-- QF322B8_PRE: float is quantized to uint8_t/int8_t. Scalar quantization.
-- VQF322B8_PRE: float is quantized to uint8_t/int8_t. Vector quantization.
-- REQ8: Quantizes int32_t to uint8_t/int8_t. Scalar quantization.
-- VREQ8: Quantizes int32_t to uint8_t/int8_t. Vector quantization.
+After cube computation is complete, the result is quantized, and then the processed result is moved to GM. There are nine quantization modes in total:
 
-For mode selection, coefficient preparation, and restrictions of associated processing, see [Associated Quantization](../cube_store_key_features/accompanying_quantization.md), [Associated ReLU](../cube_store_key_features/accompanying_relu.md), and [Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md). Whether features can be combined depends on the data types, modes, and constraints supported by this API.
+- NoQuant: The quantization function is not enabled.
+- F322F16: float is quantized into half. The quantization result does not support the INF_NAN mode.
+- F322BF16: float is quantized into bfloat16_t. The quantization result does not support the INF_NAN mode.
+- DEQF16: int32_t is quantized into half. The quantization result does not support the INF_NAN mode.
+- VDEQF16: int32_t is quantized into half. The quantization result does not support the INF_NAN mode.
+- QF322B8_PRE: float is quantized into uint8_t/int8_t. Scalar quantization.
+- VQF322B8_PRE: float is quantized into uint8_t/int8_t. Vector quantization.
+- REQ8: int32_t is quantized into uint8_t/int8_t. Scalar quantization.
+- VREQ8: int32_t is quantized into uint8_t/int8_t. Vector quantization.
 
-Scalar quantization parameters are set through [asc_set_l0c_copy_prequant(uint64_t config)](../cube_store_aux_config/asc_set_l0c_copy_prequant.md). Vector quantization parameters are loaded through [asc_copy_l12fb (Atlas A3 products and Atlas A2 products)](../cube_compute_load/asc_copy_l12fb_arch_2201.md), and the start address index is configured through [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md). The number of cubes and cube interval for NZ2ND are configured through [asc_set_l0c_copy_params](../cube_store_aux_config/asc_set_l0c_copy_params.md).
+For mode selection, coefficient preparation, and restrictions of real-time processing, see [Real-time Quantization](../cube_store_key_features/accompanying_quantization.md), [Real-time ReLU](../cube_store_key_features/accompanying_relu.md), and [Scenario Combination](../cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md). Whether the features can be used in combination is subject to the data types, modes, and constraints supported by this API.
+
+Scalar quantization parameters are set through [asc_set_l0c_copy_prequant(uint64_t config)](../cube_store_aux_config/asc_set_l0c_copy_prequant.md). Vector quantization parameters are moved in through [asc_copy_l12fb (Atlas A3 products and Atlas A2 products)](../cube_compute_load/asc_copy_l12fb_arch_2201.md), and the start address index is configured through [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md). The number of cubes and the cube interval of NZ2ND are configured through [asc_set_l0c_copy_params](../cube_store_aux_config/asc_set_l0c_copy_params.md).
 
 ## Prototype
 
-- Regular transfer
+- Regular move
 
     ```cpp
     __aicore__ inline void asc_copy_l0c2gm(__gm__ half* dst, __cc__ float* src, uint16_t n_size, uint16_t m_size, uint32_t dst_stride_dst_d, uint16_t src_stride, uint8_t unit_flag_mode, uint64_t quant_pre, uint8_t relu_pre, bool channel_split, bool nz2nd_en)
@@ -69,15 +70,16 @@ Scalar quantization parameters are set through [asc_set_l0c_copy_prequant(uint64
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| n_size | Input | Size of the source NZ cube in the N direction.<br> - When NZ2ND is disabled: if channel_split is enabled, n_size must be a multiple of 8, with a value range of [1, 4095]. If channel_split is disabled, n_size must be a multiple of 16, with a value range of [1, 4095].<br>- When NZ2ND is enabled: the value range of n_size is [1, 4095]. |
-| m_size | Input | Size of the source NZ cube in the M direction.<br> - When NZ2ND is disabled: the value range is [1, 65535].<br> - When NZ2ND is enabled: the value range of m_size is [1, 8192]. |
-| dst_stride_dst_d | Input | <br> - When NZ2ND is disabled: the start address offset between adjacent Z layouts in the destination NZ cube. The value must not be 0. Unit: 32 bytes.<br> - When NZ2ND is enabled: the number of elements in each row of the destination ND cube. The value must not be 0. Unit: element.|
+| n_size | Input | Size of the source NZ cube in the N direction.<br> - When NZ2ND is not enabled: if channel_split is enabled, n_size must be a multiple of 8, with a value range of [1, 4095]. If channel_split is not enabled, n_size must be a multiple of 16, with a value range of [1, 4095].<br>- When NZ2ND is enabled: the value range of n_size is [1, 4095]. |
+| m_size | Input | Size of the source NZ cube in the M direction.<br> - When NZ2ND is not enabled: the value range is [1, 65535].<br> - When NZ2ND is enabled: the value range of m_size is [1, 8192]. |
+| dst_stride_dst_d | Input | <br> - When NZ2ND is not enabled: start address offset between adjacent Z layouts in the destination NZ cube. The value cannot be 0. Unit: 32 bytes.<br> - When NZ2ND is enabled: number of elements in each row of the destination ND cube. The value cannot be 0. Unit: element.|
 | src_stride | Input | Start address offset between adjacent Z layouts in the source NZ cube. Value range: [0, 65535]. Unit: C0_Size (16*sizeof(T), where T is the data type of src). |
-| unit_flag_mode | Input | Related to the unit_flag parameter. Values are as follows:<br>0: reserved value;<br>2: enables unit_flag. After the hardware finishes executing the instruction, the register is not set;<br>3: enables unit_flag. After the hardware finishes executing the instruction, unit_flag is disabled.<br>For how to use it with compute instructions, see [UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md). |
-| quant_pre |Input|Quantization parameter. For values, see [Function Description](asc_copy_l0c2gm_arch_2201.md#description).<br>For coefficient meanings and configuration steps, see [Associated Quantization](../cube_store_key_features/accompanying_quantization.md). |
-| relu_pre | Input | Enables ReLU.<br>For modes and configuration APIs, see [Associated ReLU](../cube_store_key_features/accompanying_relu.md). |
-| channel_split | Input | Whether to enable channel split. The default value is false, meaning the feature is disabled. Channel split can be enabled only when both src and dst are float, and channel_split and NZ2ND cannot be enabled at the same time.<br>For features and supported paths, see [F32 Channel Split](../cube_store_key_features/F32-Channel-Split.md). |
-| nz2nd_en | Input |Enables the NZ2ND switch. false: disabled; true: enabled.<br>For layout and stride examples, see [NZ2ND](../cube_store_key_features/NZ2ND.md); when format conversion is disabled, see [NZ2NZ](../cube_store_key_features/NZ2NZ.md). |
+| unit_flag_mode | Input | Related to the unit_flag parameter. Values are as follows:<br>0: reserved value;<br>2: unit_flag is enabled. After the hardware finishes executing the instruction, the register is not set;<br>3: unit_flag is enabled. After the hardware finishes executing the instruction, unit_flag is disabled.<br>For how it works with compute instructions, see [UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md). |
+| quant_pre |Input|Quantization parameter. For values, see [Description](asc_copy_l0c2gm_arch_2201.md#description).<br>For coefficient meanings and configuration steps, see [Real-time Quantization](../cube_store_key_features/accompanying_quantization.md). |
+| relu_pre | Input | Enables ReLU.<br>For modes and configuration APIs, see [Real-time ReLU](../cube_store_key_features/accompanying_relu.md). |
+| channel_split | Input | Whether to enable channel splitting. The default value is false, which means the function is not enabled. Channel splitting can be enabled only when both src and dst are float, and channel_split and NZ2ND cannot be enabled at the same time.<br>For features and supported paths, see [F32 Channel Split](../cube_store_key_features/F32-Channel-Split.md). |
+| nz2nd_en | Input |Enables the NZ2ND switch. false: not enabled; true: enabled.<br>For layout and stride examples, see [NZ2ND](../cube_store_key_features/NZ2ND.md); when format conversion is disabled, see [NZ2NZ](../cube_store_key_features/NZ2NZ.md). |
+
 ## Return Value
 
 None
@@ -88,19 +90,19 @@ PIPE_FIX
 
 ## Constraints
 
-- Quantization parameters cannot be inf/nan or denormalized numbers.
+- The quantization parameters cannot be inf/nan or denormalized numbers.
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The quantization coefficients used in quantization and activation modes must not be INF/NAN or denormal numbers; otherwise, the quantization activation result will be incorrect.
+- The quantization coefficients used in quantization and activation modes cannot be INF/NAN or denormalized numbers. Otherwise, the quantization and activation result will be incorrect.
 
 ## Examples
 
 ```cpp
-// total_length indicates the total length of data involved in the transfer.
+// total_length indicates the total length of the data to be moved.
 constexpr uint64_t total_length = 128;
-// dst and src correspond to the output address of the destination operand and the input address of the source operand, respectively. dst is an externally input int32_t GM address.
+// dst and src correspond to the output address of the destination operand and the input address of the source operand respectively. dst is an externally input int32_t GM address.
 __cc__ int32_t src[total_length];
-// Pass the remaining input parameters with their default values.
+// Pass all other input parameters with their default values.
 uint16_t n_size = 16;
 uint16_t m_size = 16;
 uint32_t dst_stride_dst_d = 32;

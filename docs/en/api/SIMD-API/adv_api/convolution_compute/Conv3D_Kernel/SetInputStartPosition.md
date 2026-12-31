@@ -1,6 +1,6 @@
 # SetInputStartPosition
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:21:56.490Z pushedAt=2026-11-18T11:07:26.513Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:48:07.196Z pushedAt=2026-12-28T11:34:27.000Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Sets the start position for loading the feature matrix Input data on a single co
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetInputStartPosition(int64_t diStartPos, int64_t mStartPos)
 ```
 
@@ -52,7 +52,6 @@ None
 
 ## Examples
 
-```
+```cpp
 conv3dApi.SetInputStartPosition(diIdxStart, mIdxStart);
 ```
-

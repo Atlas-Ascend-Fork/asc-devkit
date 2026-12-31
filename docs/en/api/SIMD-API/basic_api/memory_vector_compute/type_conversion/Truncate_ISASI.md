@@ -1,6 +1,6 @@
 # Truncate\(ISASI\)<a name="ZH-CN_TOPIC_0000002158484952"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T02:08:42.269Z pushedAt=2026-11-18T01:25:30.774Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:11:25.380Z pushedAt=2026-12-29T08:12:46.020Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -35,20 +35,19 @@ Truncates the floating-point elements of the source operand to integer bits, whi
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 template <typename T, RoundMode roundMode>
 __aicore__ inline void Truncate(const LocalTensor<T> &dst, const LocalTensor<T> &src, const uint32_t count)
 ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :----- | :--- |
 | T | Operand data type. |
 | roundMode | Rounding mode. The value can be as follows.<br>**RoundMode::CAST_RINT**: Returns the nearest integer, and if two integers are equally close, the even one is selected.<br>**RoundMode::CAST_ROUND**: Rounds to the nearest integer.<br>**RoundMode::CAST_FLOOR**: Rounds down.<br>**RoundMode::CAST_CEIL**: Rounds up.<br>**RoundMode::CAST_TRUNC**: Truncates the decimal part. |
-
 
 **Table 2**  Parameters
 
@@ -58,11 +57,13 @@ __aicore__ inline void Truncate(const LocalTensor<T> &dst, const LocalTensor<T> 
 | src | Input | Source operand.<br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br>The start address of LocalTensor must be 32-byte aligned.<br>The data type of the source operand must be the same as that of the destination operand. |
 | count | Input | Number of elements involved in the computation. |
 
-## Data Types
+## Data Type
 
 <!-- npu="950" id8 -->
 - For the Ascend 950PR&950DT products, the data types supported by T are: half, float, bfloat16_t.
 <!-- end id8 -->
+<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Truncate_ISASI_res.md#id2 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Truncate_ISASI_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -71,21 +72,27 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 <!-- npu="950" id9 -->
--   For the Ascend 950PR&950DT products, this API achieves compatibility by calling the [Reg vector compute](../../reg_vector_compute/reg_vector_compute.md) API through VF. When the count parameter is 0, this API is not guaranteed to be treated as a NOP (no operation).
+- For the Ascend 950PR&950DT products, this API achieves compatibility by calling the [Reg vector compute](../../reg_vector_compute/reg_vector_compute.md) API through VF. When the count parameter is 0, this API is not guaranteed to be treated as a NOP (no operation).
 <!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Truncate_ISASI_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-```
+```cpp
 AscendC::Truncate<T, RoundMode::CAST_FLOOR>(dstLocal, srcLocal, 512);
 ```
 
 The result is as follows:
 
-```
+```text
 Input data srcLocal: [-37.063736    64.17277    -33.448692 ... ]
 Output data dstLocal: [-38  64 -34 ... ]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [Cast](Cast.md) | When the target data type also needs to be changed, Cast can be used to select an applicable rounding mode. Truncate keeps the floating-point data type unchanged. |

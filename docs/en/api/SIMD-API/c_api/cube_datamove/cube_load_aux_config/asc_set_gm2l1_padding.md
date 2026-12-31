@@ -1,6 +1,6 @@
 # asc_set_gm2l1_padding
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:32:55.732Z pushedAt=2026-11-18T08:15:34.332Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:31:51.924Z pushedAt=2026-12-28T11:33:30.585Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Used to set the padding value for the padding mode used by the [asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional tiling data movement)](../cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) interface during data movement.
+Sets the padding value used by the padding mode in the move process of the [asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional split data move)](../cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) API.
 
-This interface takes effect only on AIC.
+This API takes effect only on the AIC.
 
 ## Prototype
 
@@ -41,14 +41,14 @@ __aicore__ inline void asc_set_gm2l1_padding(<dtype> padding_value)
 __aicore__ inline void asc_set_gm2l1_padding(uint64_t config)
 ```
 
-### Data Types Supported by dtype
+### Supported Data Types of dtype
 
-The value range of `dtype` is: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+The value of `dtype` is one of `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example: configure the padding value of the half type.
+// Example: Configure the padding value of the half type.
 __aicore__ inline void asc_set_gm2l1_padding(half padding_value)
 ```
 
@@ -58,8 +58,8 @@ __aicore__ inline void asc_set_gm2l1_padding(half padding_value)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| padding_value | Input | The padding value used during data movement. |
-| config | Input | The padding value configuration register used during data movement.<br>&nbsp;&nbsp;&bull; If the padding value type is b32, the value represented by `[0:31]` is used as the padding value; if the padding value type is b16, the value represented by `[0:15]` is used as the padding value; if the padding value type is b8, `[15:8]` and `[7:0]` must have the same value, and the value represented by `[7:0]` is used as the padding value; if the padding value type is b4, `[15:12]`, `[11:8]`, `[7:4]`, and `[3:0]` must have the same value, and the value represented by `[3:0]` is used as the padding value;<br>&nbsp;&nbsp;&bull; Set the unused bits `[32:63]` to `0`. |
+| padding_value | Input | Padding value used in the move process. |
+| config | Input | Padding value configuration register used in the move process.<br>&nbsp;&nbsp;&bull; If the padding value type is b32, the value represented by `[0:31]` is used as the padding value. If the padding value type is b16, the value represented by `[0:15]` is used as the padding value. If the padding value type is b8, `[15:8]` and `[7:0]` must have the same value, and the value represented by `[7:0]` is used as the padding value. If the padding value type is b4, `[15:12]`, `[11:8]`, `[7:4]`, and `[3:0]` must have the same value, and the value represented by `[3:0]` is used as the padding value.<br>&nbsp;&nbsp;&bull; Set the unused bits `[32:63]` to `0`. |
 
 ## Return Value
 
@@ -71,22 +71,22 @@ PIPE_S
 
 ## Constraints
 
-- If this interface is not called on AIC, it returns directly.
-- The register used by the current interface at the underlying layer is the same register as that of [asc_set_l12l0a_3d_padding](asc_set_l12l0a_3d_padding.md). Therefore, the value set here is also the padding value used by [asc_copy_l12l0a (NPU architecture version 3510, 3D cube movement)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) during data movement.
+- If this API is not called on the AIC, it returns directly.
+- The register used by this API at the underlying layer is the same register as that used by [asc_set_l12l0a_3d_padding](asc_set_l12l0a_3d_padding.md). Therefore, the value set here is also the padding value used during the move of [asc_copy_l12l0a (NPU architecture version 3510, 3D matrix move)](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md).
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following example moves 16B of input data to the L1 Buffer with `pad_func_mode=5`. It calls `asc_set_gm2l1_padding` to set the padding value to `0xA5`, then reads back the complete 32B L1 data block through L1→UB→GM, and verifies byte by byte on the host side that the first 16B are the input and the last 16B are the padding value.
+The following example moves 16B of input data to the L1 Buffer with `pad_func_mode=5`. It calls `asc_set_gm2l1_padding` to set the padding value to `0xA5`, then reads back the complete 32B L1 data block via L1→UB→GM, and verifies byte by byte on the host side that the first 16B is the input and the last 16B is the padding value.
 
 ```cpp
 #include <cstdint>
@@ -105,7 +105,7 @@ constexpr int64_t CROSS_CORE_FLAG_ID = 0x8;
 constexpr uint64_t AIV_TO_AIC_SYNC_ID = 0x1;
 constexpr uint64_t AIC_TO_AIV_SYNC_ID = 0x2;
 
-__global__ __mix__(1, 2) void asc_set_gm2l1_padding_kernel(  // __mix__: AIC configures and reads back L1, AIV writes back to GM.
+__global__ __mix__(1, 2) void asc_set_gm2l1_padding_kernel(  // __mix__: The AIC configures and reads back L1, and the AIV writes back to GM.
     __gm__ uint8_t* output, __gm__ uint8_t* input)
 {
     asc_init();
@@ -116,7 +116,7 @@ __global__ __mix__(1, 2) void asc_set_gm2l1_padding_kernel(  // __mix__: AIC con
     if ASC_IS_AIV {
         const bool is_output_core = asc_get_sub_block_id() == 0;
         if (is_output_core) {
-            // Initialize the AIV-side physical UB before AIC returns the L1 result.
+            // Initialize the physical UB on the AIV side before the AIC returns the L1 result.
             asc_copy_gm2ub(staging_ub, input, INPUT_BYTES);
             asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
             asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);

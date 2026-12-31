@@ -1,6 +1,6 @@
 # asc_gt_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:23:19.799Z pushedAt=2026-11-18T03:12:16.519Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:44:08.671Z pushedAt=2026-12-28T11:33:30.721Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_gt_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_compare/asc_gt.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_gt_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_compare/asc_gt.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Compares the magnitude relationship of two vectors element by element. If the comparison result is true, the corresponding bit of the output result is 1; otherwise, it is 0. The calculation formula is as follows:
 
@@ -76,12 +76,12 @@ $$
 | src0 | Input | Start address of the source operand (vector). |
 | src1 | Input | Start address of the source operand (vector). |
 | repeat | Input | Number of iterations. |
-| dst_block_stride | Input | Address step between different DataBlocks within a single iteration of the destination operand. |
-| src0_block_stride | Input | Address step between different DataBlocks within a single iteration of source operand 0. |
-| src1_block_stride | Input | Address step between different DataBlocks within a single iteration of source operand 1. |
-| dst_repeat_stride | Input | Address step of the same DataBlock between adjacent iterations of the destination operand. |
-| src0_repeat_stride | Input | Address step of the same DataBlock between adjacent iterations of source operand 0. |
-| src1_repeat_stride | Input | Address step of the same DataBlock between adjacent iterations of source operand 1. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src0_block_stride | Input | Address stride between different DataBlocks within a single iteration of source operand 0. |
+| src1_block_stride | Input | Address stride between different DataBlocks within a single iteration of source operand 1. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src0_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of source operand 0. |
+| src1_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of source operand 1. |
 
 ## Return Value
 
@@ -95,11 +95,11 @@ PIPE_V
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst, src0, and src1 must be 32-byte aligned.
-- dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- dst is arranged in little-endian order into a binary result, corresponding to the comparison result of the data at the corresponding position in src.
 - When the result is output to the destination address, the mask parameter does not take effect.
-- When using the register-form interface, you need to use [asc_get_cmp_mask](../vector_compute/vector_compare/asc_get_cmp_mask.md) to obtain the comparison result.
-- When the result is output to a register, 256B of data is processed in a fixed manner, and the repeat field does not take effect.
-- When the result is output to a register, if a bit of mask is 0 and the value of the corresponding bit of the output register does not change, the final result may contain residue from the previous calculation. To initialize the register, you can call the [asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md) interface.
+- When using the register-form API, use [asc_get_cmp_mask](../vector_compute/vector_compare/asc_get_cmp_mask.md) to obtain the comparison result.
+- When the result is output to the register, 256B of data is processed in a fixed manner, and the repeat field does not take effect.
+- When the result is output to the register, if a bit of mask is 0, the value of the corresponding bit of the output register does not change, and the final result may contain residue from the previous calculation. To initialize the register, call the [asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md) API.
 
 ## Examples
 
@@ -116,13 +116,13 @@ uint8_t src1_block_stride = 1;
 uint8_t dst_repeat_stride = 8;
 uint8_t src0_repeat_stride = 8;
 uint8_t src1_repeat_stride = 8;
-…… // Data movement and sync operations
+…… // Data transfer and synchronization operation.
 
-// Store the result in a register and obtain the comparison result through the register.
+// Store the result in the register and obtain the comparison result through the register.
 asc_gt_sync(src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
-…… // Sync operations
+…… // Synchronization operation.
 asc_get_cmp_mask(dst); // Read the result.
 
-// Output the result to the destination address.
+// Output the result to the target address.
 asc_gt_sync(dst, src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 ```

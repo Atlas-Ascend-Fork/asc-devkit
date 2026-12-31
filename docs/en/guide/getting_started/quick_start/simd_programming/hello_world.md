@@ -1,6 +1,6 @@
 # Hello World <a name="ZH-CN_TOPIC_0000002523206878"></a>
 
-<!-- md-trans-meta sourceCommit=2b484c5881d1dac6bdf3605d81a9eed1e5b244d9 translatedAt=2026-11-09T10:24:11.094Z pushedAt=2026-11-19T06:32:19.696Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T11:52:15.998Z pushedAt=2026-12-29T02:20:27.141Z nl=2 -->
 
 This getting-started example implements a Hello World operator based on Ascend C SIMD to help you get started quickly. It covers the complete process of implementing the device-side kernel, calling it from the host side, and compiling and running it, helping developers build an overall understanding.
 
@@ -44,6 +44,7 @@ Before you start, install the required CANN software package by referring to [En
 - **Operator compilation and execution**:  
 
     The complete code of this sample (**hello_world.asc**) is as follows:
+
     ```cpp
     #include "utils/debug/asc_printf.h"
     #include "acl/acl.h"
@@ -61,7 +62,9 @@ Before you start, install the required CANN software package by referring to [En
         return 0;
     }
     ```
+
     Run the following command to compile and run the sample:
+
     ```bash
     bisheng hello_world.asc --npu-arch=dav-2201 -o demo
     ./demo
@@ -80,6 +83,7 @@ Before you start, install the required CANN software package by referring to [En
     >    <!-- npu="910b" id3 -->
     >    - Atlas A2 products
     >    <!-- end id3 -->
-    > - The `--npu-arch` compilation option specifies the NPU architecture version. The value after `dav-` is the architecture version number. Replace it with the version you actually use. For the architecture version corresponding to each AI processor model, see [the mapping between AI processor models and \_\_NPU\_ARCH\_\_](../../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+    >
+    >- The compile option `--npu-arch` specifies the NPU architecture version. The value after `dav-` is the architecture version number, which must be replaced with the version actually used. For the architecture version number corresponding to each AI processor model, see [Correspondence Between AI Processor Models and \_\_NPU\_ARCH\_\_](../../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 For more information about the SIMD and SIMT programming models of Ascend C, see [Ascend C Programming Model Overview](../../../programming_guide/programming_model/programming_model_overview.md).

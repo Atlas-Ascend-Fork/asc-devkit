@@ -1,6 +1,6 @@
 # crd2idx
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-10-27T02:25:18.780Z pushedAt=2026-10-27T13:03:35.299Z nl=2 -->
+<!-- md-trans-meta sourceCommit=738572a8c12f54eac11ea37d9fe7c272a8821ebf translatedAt=2026-12-09T01:12:53.953Z pushedAt=2026-12-28T11:35:00.969Z nl=2 -->
 
 ## Applicable Products
 
@@ -56,7 +56,7 @@ __aicore__ inline constexpr auto crd2idx(
 | :--- | :---: | :--- |
 | coord | Input | Coordinate to be converted. |
 | shape | Input | Shape that describes the size of each dimension. |
-| stride | Input | Stride that describes the step of each dimension. |
+| stride | Input | Describes the stride of each dimension, with the stride unit being the number of elements. |
 
 ## Return Value
 
@@ -66,9 +66,9 @@ Returns the one-dimensional linear index corresponding to coord. The return type
 
 - When coord, shape, and stride are tuples, the number of top-level elements must be consistent, and the nested structures must correspond level by level.
 - The coordinate of each dimension in coord must fall within the valid range described by shape.
-- The unit of stride must be consistent with the unit used for target address computation.
+- The unit of stride is consistent with the unit used for target address calculation, and is the number of elements.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

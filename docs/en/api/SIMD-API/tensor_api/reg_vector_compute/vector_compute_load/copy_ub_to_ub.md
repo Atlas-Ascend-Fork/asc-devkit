@@ -1,6 +1,6 @@
 # copy (Movement from Unified Buffer to Unified Buffer)
 
-<!-- md-trans-meta sourceCommit=c9b7d4a1649837fcf9936b094fdf2aa5b580d86a translatedAt=2026-10-27T04:16:02.888Z pushedAt=2026-10-27T13:03:35.477Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f14f70433c4c87a77d4f3df78c47ee1d4265c094 translatedAt=2026-12-09T02:33:54.536Z pushedAt=2026-12-28T11:35:01.038Z nl=2 -->
 
 > [!NOTE]Note
 > This is an experimental API. It may be adjusted or improved in later versions, and backward compatibility is not guaranteed. Developers are advised to keep track of updates in later versions.
@@ -76,7 +76,7 @@ The UB-to-UB path uses `copy_ub_to_ub{}` as the movement operation object, with 
 
 ### Parameter Derivation
 
-`copy` automatically derives the movement parameters required for [asc_copy_ub2ub high-dimensional splitting movement](../../../c_api/vector_datamove/asc_copy_ub2ub.md#parameters) based on the source and destination tensor layouts, so you do not need to pass them manually. For whole-tensor movement, the derivation rules for each layout mode are as follows.
+`copy` automatically derives the movement parameters required for high-dimensional split data movement based on the Layout of the source and destination tensors, with no need to pass them in manually. For whole-tensor movement, the derivation rules for each Layout mode are as follows.
 
 | Layout Mode | Number of Data Blocks | Single Block Length (Bytes) | Source/Destination Inter-Block Interval (Bytes) |
 | :--- | :--- | :--- | :--- |
@@ -85,7 +85,7 @@ The UB-to-UB path uses `copy_ub_to_ub{}` as the movement operation object, with 
 | NZ | Outer column count of the fractal format | Total number of rows × inner column count × element bytes | Outer column stride of the corresponding tensor × element bytes - single block length |
 | ZN | Outer row count of the fractal format | Total column count × inner row count × element bytes | Outer row stride of the corresponding tensor × element bytes - single block length |
 
-The correspondence between the derived results and the `asc_copy_ub2ub` high-dimensional splitting movement parameters is as follows:
+The correspondence between the derived results and the high-dimensional split data movement parameters is as follows:
 
 | Derivation Result | Corresponding Parameter | Conversion Relationship |
 | :--- | :--- | :--- |
@@ -147,7 +147,7 @@ The ZN Layout splits a logical two-dimensional Shape into `((C0, ceil_div(M, C0)
 
 Both the source Tensor and the destination Tensor must use the ZN Layout. The API copies only between identical fractal formats and does not change the fractal layout.
 
-## Example
+## Examples
 
 The following example performs movement within the UB: the source and destination tensors are located in the same UB address space, and the movement parameters (blockCount, blockLen, srcGap, dstGap) are automatically derived from the shape and stride of the layout, requiring no explicit configuration. The complete tensor movement form is as follows:
 

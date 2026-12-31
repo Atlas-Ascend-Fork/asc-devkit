@@ -31,7 +31,7 @@ At compile time, removes the pointer qualifier from a given type, which can be u
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct remove_pointer;
 ```
@@ -54,7 +54,7 @@ remove\_pointer is a struct that provides a nested type `type`, which represents
 
 ## Examples
 
-```
+```cpp
 // Test non-pointer type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_pointer<int>::type, int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_pointer<double>::type, double>));

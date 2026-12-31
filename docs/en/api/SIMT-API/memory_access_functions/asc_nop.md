@@ -1,6 +1,6 @@
 # asc\_nop
 
-<!-- md-trans-meta sourceCommit=90ead4546752e22e3ebcd5433909f1c9f5e26e49 translatedAt=2026-10-27T03:32:00.023Z pushedAt=2026-10-27T09:21:55.697Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:53:33.199Z pushedAt=2026-12-28T11:35:01.170Z nl=2 -->
 
 ## Applicable Products
 
@@ -53,7 +53,7 @@ None
 
 In a producer-consumer synchronization scenario, the consumer polls a flag bit to determine whether the producer has finished writing data. The `asc_nop` API can be used to reduce the frequency of polling GM, thereby reducing bandwidth pressure.
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -69,7 +69,7 @@ In a producer-consumer synchronization scenario, the consumer polls a flag bit t
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

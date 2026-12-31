@@ -1,6 +1,6 @@
 # Coupled Mode<a name="ZH-CN_TOPIC_0000002500468248"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:32:31.619Z pushedAt=2026-11-19T06:32:19.753Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:09:19.857Z pushedAt=2026-12-29T02:20:27.153Z nl=2 -->
 
 >[!NOTE] Note 
 >This section provides programming guidance for implementing cube multiplication using basic APIs in [Coupled Mode](../../../programming_guide/advanced_programming/hardware_implementation/basic_architecture.md#section1574769433).
@@ -14,28 +14,28 @@ The cube programming paradigm divides the operator implementation process into f
 
 The interaction process and flowchart between specific tasks are as follows.
 
-1.  Stage 1: CopyIn task.
-    1.  Use [DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to copy data from GlobalTensor to LocalTensor.
-    2.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the LocalTensor into the queue of the L1 Buffer (A1/B1).
+1. Stage 1: CopyIn task.
+   1. Use [DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to copy data from GlobalTensor to LocalTensor.
+   2. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the LocalTensor into the queue of the L1 Buffer (A1/B1).
 
-2.  Stage 2: Split task.
-    1.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to fetch the LocalTensor from the L1 Buffer (A1/B1).
-    2.  Use [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to move the LocalTensor from the L1 Buffer (A1/B1) to the L0A/L0B Buffer (A2/B2).
-    3.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to put the computation result LocalTensor into the queue of the L0A/L0B Buffer (A2/B2).
+2. Stage 2: Split task.
+   1. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to fetch the LocalTensor from the L1 Buffer (A1/B1).
+   2. Use [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to move the LocalTensor from the L1 Buffer (A1/B1) to the L0A/L0B Buffer (A2/B2).
+   3. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to put the computation result LocalTensor into the queue of the L0A/L0B Buffer (A2/B2).
 
-3.  Stage3: Compute task.
-    1.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take the LocalTensor from the L0A/L0B Buffer (A2/B2).
-    2.  Use [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md) to complete the cube computation.
-    3.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to put the computation result LocalTensor into the queue of the L0C Buffer (CO1).
+3. Stage3: Compute task.
+   1. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take the LocalTensor from the L0A/L0B Buffer (A2/B2).
+   2. Use [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md) to complete the cube computation.
+   3. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to put the computation result LocalTensor into the queue of the L0C Buffer (CO1).
 
-4.  Stage4: Aggregate task.
-    1.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take the LocalTensor from the L0C Buffer (CO1).
-    2.  Use the Ascend C API to copy the result cube to the logical position CO2. The physical storage mapping of CO2 is related to the product model. For details, see [Mapping Between Logical Positions and Physical Storage](../../../../api/SIMD-API/general_description_and_constraints.md#section1359919519819).
-    3.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to put the computation result LocalTensor into the Queue corresponding to CO2.
+4. Stage4: Aggregate task.
+   1. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take the LocalTensor from the L0C Buffer (CO1).
+   2. Use the Ascend C API to copy the result cube to the logical position CO2. The physical storage mapping of CO2 is related to the product model. For details, see [Mapping Between Logical Positions and Physical Storage](../../../../api/SIMD-API/general_description_and_constraints.md#tposition_memory_mapping).
+   3. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to put the computation result LocalTensor into the Queue corresponding to CO2.
 
-5.  Stage5: CopyOut task.
-    1.  Use the [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) API to obtain a LocalTensor from the Queue corresponding to CO2.
-    2.  Use the [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md) API to copy the LocalTensor to the GlobalTensor.
+5. Stage5: CopyOut task.
+   1. Use the [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) API to obtain a LocalTensor from the Queue corresponding to CO2.
+   2. Use the [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md) API to copy the LocalTensor to the GlobalTensor.
 
 **Figure 2**  Cube programming queue<a name="zh-cn_topic_0000002135641293_fig1561614192617"></a>  
 <img src="../../../figures/mat_queue.png" alt="Matrix programming Queue" width="920px" height="510px">
@@ -47,13 +47,13 @@ The following figure shows the process of implementing a cube operator based on 
 **Figure 3**  Cube operator implementation process<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001463907248_fig11771195614212"></a>  
 <img src="../../../figures/mat_op_impl.png" alt="Matrix operator implementation process" width="600px" height="328px">
 
--   Operator analysis: Analyze the mathematical expression, input, output, and computation logic of the operator, and identify the Ascend C APIs to be called.
--   Kernel function definition: Define the entry function of the Ascend C operator.
--   Implement the operator class based on the cube programming paradigm: Complete the internal implementation of the kernel function, and call the private member functions CopyIn, SplitA, SplitB, Compute, Aggregate, and CopyOut to perform the five-stage pipeline operations of the cube operator.
+- Operator analysis: Analyze the mathematical expression, input, output, and computation logic of the operator, and identify the Ascend C APIs to be called.
+- Kernel function definition: Define the entry function of the Ascend C operator.
+- Implement the operator class based on the cube programming paradigm: Complete the internal implementation of the kernel function, and call the private member functions CopyIn, SplitA, SplitB, Compute, Aggregate, and CopyOut to perform the five-stage pipeline operations of the cube operator.
 
 The following uses the Matmul operator as an example to describe the preceding steps in detail. The code framework of the Matmul operator is as follows.
 
-```
+```cpp
 #include "kernel_operator.h"
 
 // Implement the operator class based on the programming paradigm.
@@ -124,11 +124,11 @@ extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ ui
 
 Before developing the operator code, analyze the mathematical expression, input, output, and computation logic of the operator, and identify the Ascend C APIs to be called.
 
-1.  Clarify the mathematical expression and computation logic of the operator.
+1. Clarify the mathematical expression and computation logic of the operator.
 
     The Matmul operator performs cube multiplication. Its mathematical expression is as follows: cube a of shape \[m, k\] is multiplied by cube b of shape \[k, n\] to obtain cube c of shape \[m, n\]. For simplicity, set m = k = n = 32.
 
-    ```
+    ```text
     c = a * b
     ```
 
@@ -136,36 +136,36 @@ Before developing the operator code, analyze the mathematical expression, input,
 
     The computation logic is as follows:
 
-    1.  Transfer input data cubes a and b to the L1 Buffer (A1) and L1 Buffer (B1), respectively.
-    2.  Transfer cube a from the L1 Buffer (A1) to the L0A Buffer (A2). To achieve partial parallelism, split cube b into part1 and part2, both of shape \[k, n / 2\], and then transfer them to the L0B Buffer (B2) in blocks.
-    3.  Perform cube multiplication on cube a with part1 and part2 of cube b, respectively, to obtain part1 and part2 of cube c, both of shape \[m, n / 2\]. The computation results are stored in the L0C Buffer (CO1).
-    4.  Copy part1 and part2 of cube c to the logical position CO2 for merging.
-    5.  Move the merged output data out of logical position CO2.
+   1. Transfer input data cubes a and b to the L1 Buffer (A1) and L1 Buffer (B1), respectively.
+   2. Transfer cube a from the L1 Buffer (A1) to the L0A Buffer (A2). To achieve partial parallelism, split cube b into part1 and part2, both of shape \[k, n / 2\], and then transfer them to the L0B Buffer (B2) in blocks.
+   3. Perform cube multiplication on cube a with part1 and part2 of cube b, respectively, to obtain part1 and part2 of cube c, both of shape \[m, n / 2\]. The computation results are stored in the L0C Buffer (CO1).
+   4. Copy part1 and part2 of cube c to the logical position CO2 for merging.
+   5. Move the merged output data out of logical position CO2.
 
-2.  Clarify the inputs and output.
-    -   The Matmul operator has two inputs, a and b, and one output, c.
-    -   In this sample, the operator input supports the half (float16) data type, and the operator output uses the float32 data type.
-    -   The shapes of cubes a, b, and c are all \[32, 32\].
-    -   The data format supported by the operator input and output is ND.
+2. Clarify the inputs and output.
+   - The Matmul operator has two inputs, a and b, and one output, c.
+   - In this sample, the operator input supports the half (float16) data type, and the operator output uses the float32 data type.
+   - The shapes of cubes a, b, and c are all \[32, 32\].
+   - The data format supported by the operator input and output is ND.
 
-3.  Determine the name and parameters of the kernel function.
-    -   You can customize the kernel function name. In this sample, the kernel function is named **matmul\_custom**.
-    -   Based on the analysis of the operator input and output, the kernel function has three parameters: **a**, **b**, and **c**. **a** and **b** are the memory addresses of the inputs in Global Memory, and **c** is the memory address of the output in Global Memory.
+3. Determine the name and parameters of the kernel function.
+   - You can customize the kernel function name. In this sample, the kernel function is named **matmul\_custom**.
+   - Based on the analysis of the operator input and output, the kernel function has three parameters: **a**, **b**, and **c**. **a** and **b** are the memory addresses of the inputs in Global Memory, and **c** is the memory address of the output in Global Memory.
 
-4.  Analyze constraints.
+4. Analyze constraints.
 
     Because the hardware architecture imposes format constraints on the input and output of cube computation, a format conversion process needs to be added to the operator implementation.
 
-    -   When cubes a and b are moved to L1 Buffer (A1) and L1 Buffer (B1) respectively, convert cubes a and b from the ND format to the NZ format.
-    -   When cube a is moved from L1 Buffer (A1) to L0A Buffer (A2), convert cube a from the NZ format to the ZZ format; when cube b is moved from L1 Buffer (B1) to L0B Buffer (B2), convert cube b from the NZ format to the ZN format.
-    -   When the computation result is moved out from the logical position CO2, convert cube c from the NZ format to the ND format.
-    -   For details about the data layout formats, see [Data Layout](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md).
+   - When cubes a and b are moved to L1 Buffer (A1) and L1 Buffer (B1) respectively, convert cubes a and b from the ND format to the NZ format.
+   - When cube a is moved from L1 Buffer (A1) to L0A Buffer (A2), convert cube a from the NZ format to the ZZ format; when cube b is moved from L1 Buffer (B1) to L0B Buffer (B2), convert cube b from the NZ format to the ZN format.
+   - When the computation result is moved out from the logical position CO2, convert cube c from the NZ format to the ND format.
+   - For details about the data layout formats, see [Data Layout](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md).
 
-5.  Determine the APIs required for operator implementation.
-    -   To implement data movement between external storage and internal storage, see the data movement APIs in the Ascend C API Reference. For details, see [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md).
-    -   To implement cube data format conversion, see the data conversion APIs in the Ascend C API Reference. For details, see [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md).
-    -   The cube computation process involves cube multiplication. See the cube computation APIs in the Ascend C API Reference. For details, see [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md).
-    -   The tensor data structures used in computation are managed by queues, which use APIs such as [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) and [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md).
+5. Determine the APIs required for operator implementation.
+   - To implement data movement between external storage and internal storage, see the data movement APIs in the Ascend C API Reference. For details, see [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/overview/data_move_concept.md).
+   - To implement cube data format conversion, see the data conversion APIs in the Ascend C API Reference. For details, see [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md).
+   - The cube computation process involves cube multiplication. See the cube computation APIs in the Ascend C API Reference. For details, see [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md).
+   - The tensor data structures used in computation are managed by queues, which use APIs such as [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) and [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md).
 
 Based on the preceding analysis, the computation flow diagram and design specifications of the Ascend C Matmul operator are as follows:
 
@@ -245,21 +245,21 @@ Based on the preceding analysis, the computation flow diagram and design specifi
 
 Define the kernel function according to the rules described in [Kernel Function](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md).
 
-1.  Define the function prototype.
+1. Define the function prototype.
 
     In this sample, the function name is **matmul\_custom** (the kernel function name can be customized). Based on the analysis of the operator input and output in [Operator Analysis](#zh-cn_topic_0000002135641293_section11569817102912), three parameters **a**, **b**, and **c** are determined, where **a** and **b** are input memory and **c** is output memory. According to the kernel function rules in [Kernel Function](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md), the function prototype is defined as follows: the **\_\_global\_\_** function type qualifier is used to identify it as a kernel function that can be called by <<<\>\>\>, and the **\_\_aicore\_\_** function type qualifier is used to identify that the kernel function executes on the device-side AI Core.
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
     {
     }
     ```
 
-2.  Call the **Init** and **Process** functions of the operator class.
+2. Call the **Init** and **Process** functions of the operator class.
 
     The **Init** function of the operator class performs memory initialization, and the **Process** function implements the core logic of the operator. For details, see [Operator Class Implementation](#zh-cn_topic_0000002135641293_section1882915463510).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void matmul_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
     {
         KernelMatmul op;
@@ -268,9 +268,9 @@ Define the kernel function according to the rules described in [Kernel Function]
     }
     ```
 
-3.  Encapsulate the kernel function into the **matmul\_custom\_do** function for the main program to call. **\#ifndef ASCENDC\_CPU\_DEBUG** indicates that this wrapper function is used only when compiling and running the operator on the NPU side. When compiling and running the operator on the CPU side, you can directly call the **matmul\_custom** function. According to [Kernel Function Definition and Call](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220), when calling the kernel function, in addition to parameters **a**, **b**, and **c**, you also need to pass **numBlocks** (the number of cores on which the kernel function runs), the dynamic Unified Buffer (UB) size (set to 0 when no dynamic UB is required), and stream (the stream that maintains the execution order of asynchronous operations in the application) to specify the execution configuration of the kernel function.
+3. Encapsulate the kernel function into the **matmul\_custom\_do** function for the main program to call. **\#ifndef ASCENDC\_CPU\_DEBUG** indicates that this wrapper function is used only when compiling and running the operator on the NPU side. When compiling and running the operator on the CPU side, you can directly call the **matmul\_custom** function. According to [Kernel Function Definition and Call](../../../programming_guide/programming_model/ai_core_simd_programming/kernel_function.md#zh-cn_topic_0000001447989210_section1915102519220), when calling the kernel function, in addition to parameters **a**, **b**, and **c**, you also need to pass **numBlocks** (the number of cores on which the kernel function runs), the dynamic Unified Buffer (UB) size (set to 0 when no dynamic UB is required), and stream (the stream that maintains the execution order of asynchronous operations in the application) to specify the execution configuration of the kernel function.
 
-    ```
+    ```cpp
     #ifndef ASCENDC_CPU_DEBUG
     // call of kernel function
     void matmul_custom_do(uint32_t numBlocks, uint32_t dynUBufSize, void* stream, uint8_t* a, uint8_t* b, uint8_t* c)
@@ -286,7 +286,7 @@ As described in the previous section, the kernel function calls the **Init** and
 
 The operator class mainly contains the public **Init** function, the core **Process** function, and some private members used in the implementation. The **KernelMatmul** operator class is defined as follows:
 
-```
+```cpp
 class KernelMatmul {
 public:
     __aicore__ inline KernelMatmul(){}
@@ -334,7 +334,7 @@ private:
 
 The constructor initializes the private member variables. The specific code is as follows:
 
-```
+```cpp
 __aicore__ inline KernelMatmul()
 {
     aSize = m * k;
@@ -352,9 +352,9 @@ aSize, bSize, and cSize are the numbers of elements in cubes a, b, and c, respec
 
 mBlocks, nBlocks, and kBlocks are the numbers of fractals occupied by m, n, and k. For the half type, the shape of one fractal is 16 \* 16. The formula for calculating blocks is as follows:
 
--   mBlocks = m / 16
--   nBlocks = n / 16
--   kBlocks = k / 16
+- mBlocks = m / 16
+- nBlocks = n / 16
+- kBlocks = k / 16
 
 For details about fractals, see [Data Layout Format](../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md).
 
@@ -362,21 +362,21 @@ For details about fractals, see [Data Layout Format](../../../technical_appendix
 
 The **Init** function mainly completes the following:
 
--   Set the Global Memory addresses of the input and output Global Tensors.
+- Set the Global Memory addresses of the input and output Global Tensors.
 
     Take setting the memory offset address of input a in Global Memory as an example:
 
-    ```
+    ```cpp
     aGM.SetGlobalBuffer((__gm__ half*)a);
     ```
 
     Note that because the input parameters of the **Init** function in this sample are uniformly set to uint8\_t\*, they need to be cast to the specific data type \(\_\_gm\_\_ half\*\) before performing the offset.
 
--   Allocate memory for the input and output queues through the pipe memory management object.
+- Allocate memory for the input and output queues through the pipe memory management object.
 
     For example, allocating memory for the input data queue inQueueB2 can be implemented through the following code segment:
 
-    ```
+    ```cpp
     pipe.InitBuffer(inQueueB2, 2, bSize * sizeof(half) / 2);
     ```
 
@@ -384,7 +384,7 @@ The **Init** function mainly completes the following:
 
 The specific initialization function code is as follows:
 
-```
+```cpp
 __aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c)
 {
     aGM.SetGlobalBuffer((__gm__ half*)a);
@@ -403,7 +403,7 @@ __aicore__ inline void Init(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t
 
 Based on the cube programming paradigm, the implementation of the kernel function is divided into five basic stages: CopyIn, Split, Compute, Aggregate, and CopyOut. The Split, Compute, and Aggregate stages need to distinguish between cubes a and b. In the **Process** function, these functions are called in the following manner.
 
-```
+```cpp
 __aicore__ inline void Process()
 {
     CopyIn();
@@ -434,31 +434,31 @@ Splitting the b cube enables partial parallelism. The pipeline parallelism schem
 **Figure 6** Parallelism schematic diagram<a name="zh-cn_topic_0000002135641293_fig1620145114425"></a>  
 <img src="../../../figures/parallel.png" alt="Parallelism schematic diagram" width="920px" height="220px">
 
-1.  Stage 1: Implement the CopyIn function.
+1. Stage 1: Implement the CopyIn function.
 
-    1.  Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to allocate a1Local and b1Local from the queues of L1 Buffer (A1) and L1 Buffer (B1), respectively.
-    2.  Use the [DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) API to move cubes a and b to Local Memory, and convert their data format from ND to NZ at the same time.
+   1. Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to allocate a1Local and b1Local from the queues of L1 Buffer (A1) and L1 Buffer (B1), respectively.
+   2. Use the [DataCopy](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) API to move cubes a and b to Local Memory, and convert their data format from ND to NZ at the same time.
 
-        A single **DataCopy** instruction moves height\*16 elements, and the loop is executed width/16 times. The parameters of **DataCopy** are set as follows:
+       A single **DataCopy** instruction moves height\*16 elements, and the loop is executed width/16 times. The parameters of **DataCopy** are set as follows:
 
-        -   Set **blockCount** to *height*, moving *height* times in total.
-        -   Set **blockLen** to **1**, moving 16 half-type numbers at a time.
-        -   Set **srcStride** to width/16 - 1. The source cube skips one row for each block transferred.
-        -   Set **dstStride** to **0**. Each block of the destination cube is stored contiguously in memory.
-        -   In each loop iteration, the start address of the source cube moves by 16 elements, and the start address of the destination cube moves by 16\*height elements.
+      - Set **blockCount** to *height*, moving *height* times in total.
+      - Set **blockLen** to **1**, moving 16 half-type numbers at a time.
+      - Set **srcStride** to width/16 - 1. The source cube skips one row for each block transferred.
+      - Set **dstStride** to **0**. Each block of the destination cube is stored contiguously in memory.
+      - In each loop iteration, the start address of the source cube moves by 16 elements, and the start address of the destination cube moves by 16\*height elements.
 
-        The format conversion schematic diagram is as follows. The first loop transfers the blue part, and the second loop transfers the green part. In the figure, width is 32, occupying two fractals, and height is 32, occupying two fractals, for a total of 4 16\*16 fractals transferred.
+       The format conversion schematic diagram is as follows. The first loop transfers the blue part, and the second loop transfers the green part. In the figure, width is 32, occupying two fractals, and height is 32, occupying two fractals, for a total of 4 16\*16 fractals transferred.
 
-        **Figure 7**  ND-to-NZ conversion schematic diagram<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig155702534417"></a>  
-        ![](../../../figures/nd_to_nz.png "ND-to-NZ conversion schematic diagram")
+       **Figure 7**  ND-to-NZ conversion schematic diagram<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig155702534417"></a>  
+       ![](../../../figures/nd_to_nz.png "ND-to-NZ conversion schematic diagram")
 
-        Note: The ND-to-NZ format conversion described above is only an example. Developers can choose an appropriate conversion method based on actual conditions.
+       Note: The ND-to-NZ format conversion described above is only an example. Developers can choose an appropriate conversion method based on actual conditions.
 
-    3.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place a1Local and b1Local into the queues of L1 Buffer (A1) and L1 Buffer (B1), respectively.
+   3. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place a1Local and b1Local into the queues of L1 Buffer (A1) and L1 Buffer (B1), respectively.
 
     The specific code is as follows:
 
-    ```
+    ```cpp
     __aicore__ inline void CopyND2NZ(const LocalTensor<half>& dst, const GlobalTensor<half>& src, const uint16_t height, const uint16_t width)
     {
         for (int i = 0; i < width / 16; ++i) {
@@ -478,78 +478,78 @@ Splitting the b cube enables partial parallelism. The pipeline parallelism schem
     }
     ```
 
-2.  Stage2: SplitA function implementation.
-    1.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take a1Local out of the queue of L1 Buffer (A1).
-    2.  Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to allocate a2Local from the queue of the L0A Buffer (A2).
-    3.  Use [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to move cube a to the L0A Buffer (A2), and convert cube a from the NZ format to the ZZ format.
+2. Stage2: SplitA function implementation.
+   1. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take a1Local out of the queue of L1 Buffer (A1).
+   2. Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to allocate a2Local from the queue of the L0A Buffer (A2).
+   3. Use [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to move cube a to the L0A Buffer (A2), and convert cube a from the NZ format to the ZZ format.
 
-        The following figure shows the data movement and format conversion. In the figure, k is 32, occupying kBlocks (k/16 = 2) fractals, and m is 32, occupying mBlocks (m/16 = 2) fractals. A total of four 16\*16 fractals are moved. In this example, one **LoadData** API call moves two 16\*16 fractals, and **LoadData** is called twice in a loop. The first loop moves the two fractals in the blue part, and the second loop moves the two fractals in the green part.
+       The following figure shows the data movement and format conversion. In the figure, k is 32, occupying kBlocks (k/16 = 2) fractals, and m is 32, occupying mBlocks (m/16 = 2) fractals. A total of four 16\*16 fractals are moved. In this example, one **LoadData** API call moves two 16\*16 fractals, and **LoadData** is called twice in a loop. The first loop moves the two fractals in the blue part, and the second loop moves the two fractals in the green part.
 
-        The parameters of **LoadData** in a single loop (in this example, two fractals, the blue part or the green part, are moved) are set as follows:
+       The parameters of **LoadData** in a single loop (in this example, two fractals, the blue part or the green part, are moved) are set as follows:
 
-        -   **repeatTimes** indicates the number of iterations for data processing. Because each **LoadData** iteration processes one fractal, it can also be understood as the number of fractals to be moved. In this example, it is the number of fractals along the k axis, which is set to **kBlocks**, indicating that **kBlocks** fractals are moved.
-        -   **srcStride** indicates the interval between the start addresses of the source operand fractals in adjacent iterations. Take moving the fractals in the blue part as an example: in the source operand cube on the left of the following figure, the interval between the start addresses of the first blue fractal and the second blue fractal is **mBlocks** fractals, so it is set to **mBlocks** here.
-        -   **dstGap** uses the default value, and the two fractals of the destination cube are stored contiguously.
-        -   **ifTranspose** is set to **false**. Each fractal is in the Z format before and after the movement, and the transpose function is not enabled.
-        -   In each loop iteration, the start address of the source cube is offset by 16\*16, and the start address of the destination cube is offset by 16\*k.
+      - **repeatTimes** indicates the number of iterations for data processing. Because each **LoadData** iteration processes one fractal, it can also be understood as the number of fractals to be moved. In this example, it is the number of fractals along the k axis, which is set to **kBlocks**, indicating that **kBlocks** fractals are moved.
+      - **srcStride** indicates the interval between the start addresses of the source operand fractals in adjacent iterations. Take moving the fractals in the blue part as an example: in the source operand cube on the left of the following figure, the interval between the start addresses of the first blue fractal and the second blue fractal is **mBlocks** fractals, so it is set to **mBlocks** here.
+      - **dstGap** uses the default value, and the two fractals of the destination cube are stored contiguously.
+      - **ifTranspose** is set to **false**. Each fractal is in the Z format before and after the movement, and the transpose function is not enabled.
+      - In each loop iteration, the start address of the source cube is offset by 16\*16, and the start address of the destination cube is offset by 16\*k.
 
-        **Figure 8**  NZ-to-ZZ format conversion<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig1046153194220"></a>  
-        ![](../../../figures/nz_to_zz.png "NZ-to-ZZ format conversion")
+       **Figure 8**  NZ-to-ZZ format conversion<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig1046153194220"></a>  
+       ![](../../../figures/nz_to_zz.png "NZ-to-ZZ format conversion")
 
-    4.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the computation result a2Local into the queue of the L0A Buffer (A2).
+   4. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the computation result a2Local into the queue of the L0A Buffer (A2).
 
-        The specific code is as follows:
+       The specific code is as follows:
 
-        ```
-            __aicore__ inline void SplitA()
-            {
-                int srcOffset = 0;
-                int dstOffset = 0;
-                AscendC::LocalTensor<half> a1Local = inQueueA1.DeQue<half>();
-                AscendC::LocalTensor<half> a2Local = inQueueA2.AllocTensor<half>();
+       ```cpp
+           __aicore__ inline void SplitA()
+           {
+               int srcOffset = 0;
+               int dstOffset = 0;
+               AscendC::LocalTensor<half> a1Local = inQueueA1.DeQue<half>();
+               AscendC::LocalTensor<half> a2Local = inQueueA2.AllocTensor<half>();
         
-                // transform nz to zz
-                for (int i = 0; i < mBlocks; ++i) {
-                    AscendC::LoadData2DParams loadDataParams;
-                    loadDataParams.repeatTimes = kBlocks;
-                    loadDataParams.srcStride = mBlocks;
-                    loadDataParams.ifTranspose = false;
+               // transform nz to zz
+               for (int i = 0; i < mBlocks; ++i) {
+                   AscendC::LoadData2DParams loadDataParams;
+                   loadDataParams.repeatTimes = kBlocks;
+                   loadDataParams.srcStride = mBlocks;
+                   loadDataParams.ifTranspose = false;
         
-                    AscendC::LoadData(a2Local[dstOffset], a1Local[srcOffset], loadDataParams);
+                   AscendC::LoadData(a2Local[dstOffset], a1Local[srcOffset], loadDataParams);
         
-                    srcOffset += 16 * 16;
-                    dstOffset += k * 16;
-                }
+                   srcOffset += 16 * 16;
+                   dstOffset += k * 16;
+               }
         
-                inQueueA2.EnQue<half>(a2Local);
-                inQueueA1.FreeTensor(a1Local);
-            }
-        ```
+               inQueueA2.EnQue<half>(a2Local);
+               inQueueA1.FreeTensor(a1Local);
+           }
+       ```
 
-3.  Stage2: SplitB function implementation.
+3. Stage2: SplitB function implementation.
 
-    1.  SplitB requires two parameters: **b1Local**, which is taken from the queue of the L1 Buffer (B1) using [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md), and the loop iteration variable **index**.
-    2.  Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to request b2Local from the queue of the L0B Buffer (B2).
-    3.  Use [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to move the b cube to the L0B Buffer (B2), and convert it from the NZ format to the ZN format at the same time.
+   1. SplitB requires two parameters: **b1Local**, which is taken from the queue of the L1 Buffer (B1) using [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md), and the loop iteration variable **index**.
+   2. Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to request b2Local from the queue of the L0B Buffer (B2).
+   3. Use [LoadData](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_load.md) to move the b cube to the L0B Buffer (B2), and convert it from the NZ format to the ZN format at the same time.
 
-        The schematic diagram of the data movement and format conversion is as follows: in the figure, k is 32, occupying kBlocks (k/16=2) fractals, and n is 32, occupying nBlocks (n/16=2) fractals, for a total of 4 16\*16 fractals to be moved. In this example, one **LoadData** API call moves two 16\*16 fractals, and **LoadData** is called twice in a loop. The first loop moves the two blue fractals, and the second loop moves the two green fractals.
+       The schematic diagram of the data movement and format conversion is as follows: in the figure, k is 32, occupying kBlocks (k/16=2) fractals, and n is 32, occupying nBlocks (n/16=2) fractals, for a total of 4 16\*16 fractals to be moved. In this example, one **LoadData** API call moves two 16\*16 fractals, and **LoadData** is called twice in a loop. The first loop moves the two blue fractals, and the second loop moves the two green fractals.
 
-        The parameters of **LoadData** in a single loop (in this example, two fractals, the blue part or the green part, are moved) are set as follows:
+       The parameters of **LoadData** in a single loop (in this example, two fractals, the blue part or the green part, are moved) are set as follows:
 
-        -   **repeatTimes** indicates the number of iterations for data processing. Because each **LoadData** iteration processes one fractal, it can also be understood as the number of fractals to be moved. In this example, it is the number of fractals along the k axis, which is set to **kBlocks**, indicating that **kBlocks** fractals are moved.
-        -   **srcStride** is the interval between the start addresses of the source operand fractals in adjacent iterations. Take moving the blue fractals as an example: in the source operand cube on the left of the following figure, the interval between the start addresses of the first blue fractal and the second blue fractal is one fractal, so it is set to 1 here, and the two fractals of the source cube are stored contiguously.
-        -   **dstGap** uses the default value **0**, and the two fractals of the destination cube are stored contiguously.
-        -   **ifTranspose** is set to **true**. Each fractal is in Z format before being moved and needs to be in N format after being moved, so the transpose function must be enabled.
-        -   In each loop iteration, the source cube start address needs to be offset by k\*n/2.
+      - **repeatTimes** indicates the number of iterations for data processing. Because each **LoadData** iteration processes one fractal, it can also be understood as the number of fractals to be moved. In this example, it is the number of fractals along the k axis, which is set to **kBlocks**, indicating that **kBlocks** fractals are moved.
+      - **srcStride** is the interval between the start addresses of the source operand fractals in adjacent iterations. Take moving the blue fractals as an example: in the source operand cube on the left of the following figure, the interval between the start addresses of the first blue fractal and the second blue fractal is one fractal, so it is set to 1 here, and the two fractals of the source cube are stored contiguously.
+      - **dstGap** uses the default value **0**, and the two fractals of the destination cube are stored contiguously.
+      - **ifTranspose** is set to **true**. Each fractal is in Z format before being moved and needs to be in N format after being moved, so the transpose function must be enabled.
+      - In each loop iteration, the source cube start address needs to be offset by k\*n/2.
 
-        **Figure 9**  NZ-to-ZN format conversion schematic diagram<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig5456545436"></a>  
-        ![](../../../figures/nz_to_zn.png "NZ-to-ZN format conversion schematic diagram")
+       **Figure 9**  NZ-to-ZN format conversion schematic diagram<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig5456545436"></a>  
+       ![](../../../figures/nz_to_zn.png "NZ-to-ZN format conversion schematic diagram")
 
-    4.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the computation result b2Local into the queue of the L0B Buffer (B2).
+   4. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the computation result b2Local into the queue of the L0B Buffer (B2).
 
     The specific code is as follows:
 
-    ```
+    ```cpp
         __aicore__ inline void SplitB(const AscendC::LocalTensor<half>& b1Local, const int bSplitIdx)
         {
             AscendC::LocalTensor<half> b2Local = inQueueB2.AllocTensor<half>();
@@ -566,17 +566,17 @@ Splitting the b cube enables partial parallelism. The pipeline parallelism schem
         }
     ```
 
-4.  Stage3: Compute function implementation, which completes the core cube computation.
+4. Stage3: Compute function implementation, which completes the core cube computation.
 
-    1.  The Compute function needs to pass in the parameter **a2Local**, which is taken from the queue of the L0A Buffer (A2) using [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md).
-    2.  Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to allocate c1Local from the queue of the L0C Buffer (CO1).
-    3.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take b2Local from the L0B Buffer (B2).
-    4.  Use [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md) to complete the cube computation.
-    5.  Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the computation result c1Local into the queue of the L0C Buffer (CO1).
+   1. The Compute function needs to pass in the parameter **a2Local**, which is taken from the queue of the L0A Buffer (A2) using [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md).
+   2. Use [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md) to allocate c1Local from the queue of the L0C Buffer (CO1).
+   3. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take b2Local from the L0B Buffer (B2).
+   4. Use [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md) to complete the cube computation.
+   5. Use [EnQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/EnQue.md) to place the computation result c1Local into the queue of the L0C Buffer (CO1).
 
     The specific code is as follows:
 
-    ```
+    ```cpp
         __aicore__ inline void Compute(const AscendC::LocalTensor<half>& a2Local)
         {
             AscendC::LocalTensor<half> b2Local = inQueueB2.DeQue<half>();
@@ -593,21 +593,21 @@ Splitting the b cube enables partial parallelism. The pipeline parallelism schem
         }
     ```
 
-5.  Stage4: Aggregate function implementation, which completes the data aggregation operation.
+5. Stage4: Aggregate function implementation, which completes the data aggregation operation.
 
-    1.  Aggregate requires two parameters: **c2Local**, which is allocated from the queue corresponding to CO2 using [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md), and the loop iteration variable **index**.
-    2.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take c1Local out of the L0C Buffer (CO1).
-    3.  Use [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md) to move the result cube from the L0C Buffer (CO1) to the logical position CO2.
+   1. Aggregate requires two parameters: **c2Local**, which is allocated from the queue corresponding to CO2 using [AllocTensor](../../../../api/SIMD-API/basic_api/resource_management/TQue/AllocTensor.md), and the loop iteration variable **index**.
+   2. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take c1Local out of the L0C Buffer (CO1).
+   3. Use [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md) to move the result cube from the L0C Buffer (CO1) to the logical position CO2.
 
-        The DataCopy parameters are set as follows:
+       The DataCopy parameters are set as follows:
 
-        -   Set **blockCount** to **1** and **blockLen** to **2** to move two fractals consecutively without format conversion.
-        -   Set **blockMode** to **BlockMode::BLOCK\_MODE\_MATRIX**, indicating that the data needs to be moved by fractal.
-        -   The offset of the c2Local first address is set to index \* cSize / 2.
+      - Set **blockCount** to **1** and **blockLen** to **2** to move two fractals consecutively without format conversion.
+      - Set **blockMode** to **BlockMode::BLOCK\_MODE\_MATRIX**, indicating that the data needs to be moved by fractal.
+      - The offset of the c2Local first address is set to index \* cSize / 2.
 
     The specific code is as follows:
 
-    ```
+    ```cpp
         __aicore__ inline void Aggregate(const AscendC::LocalTensor<float>& c2Local, const int bSplitIdx)
         {
             AscendC::LocalTensor<float> c1Local = outQueueCO1.DeQue<float>();
@@ -623,27 +623,27 @@ Splitting the b cube enables partial parallelism. The pipeline parallelism schem
         }
     ```
 
-6.  Stage5: CopyOut function implementation.
+6. Stage5: CopyOut function implementation.
 
-    1.  Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take c2Local out of CO2.
-    2.  Use [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md) to move the result cube from the logical position CO2 to Global Memory, and convert the format from NZ to ND.
+   1. Use [DeQue](../../../../api/SIMD-API/basic_api/resource_management/TQue/DeQue.md) to take c2Local out of CO2.
+   2. Use [DataCopy](../../../../api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md) to move the result cube from the logical position CO2 to Global Memory, and convert the format from NZ to ND.
 
-        One fractal is moved in each loop iteration, and m\*16 elements are moved. The DataCopy parameters are described as follows:
+       One fractal is moved in each loop iteration, and m\*16 elements are moved. The DataCopy parameters are described as follows:
 
-        -   **blockCount** is set to **m**, and the movement is performed m times in total.
-        -   **blockLen** is set to **2**, and one **DataCopy** instruction moves two 32-byte data blocks, that is, 16 elements in total.
-        -   **srcStride** is set to **0**, and there is no gap between two movements.
-        -   **dstStride** is set to \(nBlocks - 1\) \* 2, and there is an interval of 2 blocks between two movements.
-        -   In each loop iteration, the destination cube is offset by 16, and the source cube is offset by m\*16.
+      - **blockCount** is set to **m**, and the movement is performed m times in total.
+      - **blockLen** is set to **2**, and one **DataCopy** instruction moves two 32-byte data blocks, that is, 16 elements in total.
+      - **srcStride** is set to **0**, and there is no gap between two movements.
+      - **dstStride** is set to \(nBlocks - 1\) \* 2, and there is an interval of 2 blocks between two movements.
+      - In each loop iteration, the destination cube is offset by 16, and the source cube is offset by m\*16.
 
-        The format conversion schematic diagram is as follows. The first loop moves the blue data, and the second loop moves the green data.
+       The format conversion schematic diagram is as follows. The first loop moves the blue data, and the second loop moves the green data.
 
-        **Figure 10**  NZ to ND format conversion schematic diagram<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig58491033114314"></a>  
-        ![](../../../figures/nz_to_nd.png "NZ-to-ND format conversion schematic diagram")
+       **Figure 10**  NZ to ND format conversion schematic diagram<a name="zh-cn_topic_0000002135641293_zh-cn_topic_0000001464069644_fig58491033114314"></a>  
+       ![](../../../figures/nz_to_nd.png "NZ-to-ND format conversion schematic diagram")
 
     The specific code is as follows:
 
-    ```
+    ```cpp
         __aicore__ inline void CopyOut()
         {
             AscendC::LocalTensor<float> c2Local = outQueueCO2.DeQue<float>();

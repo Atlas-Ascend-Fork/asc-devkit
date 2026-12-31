@@ -31,7 +31,7 @@ At compile time, this template detects whether a type is a reference type, which
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct is_reference;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_reference is used to obtain the returned Boolean value. The values of is\_reference<Tp\>::value are as follows:
 
--   true: Tp is a reference type.
--   false: Tp is not a reference type.
+- true: Tp is a reference type.
+- false: Tp is not a reference type.
 
 ## Examples
 
-```
+```cpp
 // Custom test type.
 struct MyStruct{int val;};
 // Function type.
@@ -85,7 +85,7 @@ AscendC::printf("AscendC::Std::is_reference::value:%d\n", AscendC::Std::is_refer
 AscendC::printf("AscendC::Std::is_reference::value:%d\n", AscendC::Std::is_reference<void>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_reference::value:1
 AscendC::Std::is_reference::value:1

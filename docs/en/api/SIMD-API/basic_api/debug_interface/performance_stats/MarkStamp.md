@@ -1,6 +1,6 @@
 # MarkStamp<a name="ZH-CN_TOPIC_0000002491669476"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T06:01:44.306Z pushedAt=2026-11-18T01:25:06.965Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:34:23.799Z pushedAt=2026-12-29T08:12:45.974Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ The user calls this API to mark a specific position during operator execution, f
 
 ## Prototype<a name="section054795512320"></a>
 
-```
+```cpp
 template<pipe_t pipe, uint16_t index>
 __aicore__ inline void MarkStamp()
 
@@ -71,13 +71,13 @@ None
 
 ## Constraints<a name="section654818551936"></a>
 
--   The chip reserves 12 bits for the index, and the available value range is \[0,256\). To easily locate the corresponding code in the marking graph, avoid reusing the same index.
--   If a MarkStamp instruction is added in a loop, a marking is output each time the instruction is executed, and the index is the same.
--   If the developer places marks in two adjacent VFs, the compiler may fuse VF A and VF B, causing MarkStamp1 and MarkStamp2 to be optimized out, and no marks will be output.
+- The chip reserves 12 bits for the index, and the available value range is \[0,256\). To easily locate the corresponding code in the marking graph, avoid reusing the same index.
+- If a MarkStamp instruction is added in a loop, a marking is output each time the instruction is executed, and the index is the same.
+- If the developer places marks in two adjacent VFs, the compiler may fuse VF A and VF B, causing MarkStamp1 and MarkStamp2 to be optimized out, and no marks will be output.
 
-## Example<a name="section354885515310"></a>
+## Examples<a name="section354885515310"></a>
 
-```
+```cpp
 mte2_opt();
 // Place a mark at the start of operator execution.
 MarkStamp<PIPE_V, 0>();

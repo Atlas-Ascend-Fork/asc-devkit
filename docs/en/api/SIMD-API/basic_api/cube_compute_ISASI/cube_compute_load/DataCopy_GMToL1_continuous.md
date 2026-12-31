@@ -1,6 +1,6 @@
 # DataCopy (GMToL1 Continuous Copy)<a id="ZH-CN_TOPIC_0000002569070903"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T02:54:33.298Z pushedAt=2026-11-18T01:25:06.683Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T12:58:08.309Z pushedAt=2026-12-29T08:12:45.927Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002535739034_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002535739034_section106841136114319"></a>
@@ -38,6 +32,10 @@
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
 This API moves the matrix from Global Memory to L1 Buffer continuously (TPosition is A1/B1), and the format and content remain unchanged during data movement.
+
+<!-- npu="950" id24 -->
+For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id24 -->
 
 ## Prototype<a id="zh-cn_topic_0000002535739034_section82039854412"></a>
 
@@ -92,14 +90,6 @@ For the AI Core of Atlas inference products, the supported data types are: int8_
 For Atlas training products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-For Kirin X90 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
-<!-- end id15 -->
-
-<!-- npu="9030" id16 -->
-For Kirin 9030 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t, half, float, double.
-<!-- end id16 -->
-
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous_res.md#id2 -->
 
 ## Return Value
@@ -131,13 +121,13 @@ None
 - On NPU architecture version 3510, the internal implementation of this API occupies the inter-core synchronization flagId. If it is used together with CrossCoreSetFlag/CrossCoreWaitFlag, avoid flagId conflicts. For details, see [Inter-Core Synchronization flagId Usage](../../sync_control/inter_core_sync/key_features.md#inter_core_sync_flagid_usage).
 <!-- end id20 -->
 
-## Example<a id="zh-cn_topic_0000002535739034_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002535739034_section088124295117"></a>
 
 Take the scenario shown in [Figure 1 Continuous copy diagram](#zh-cn_topic_0000002535739034_fig79455329161) as an example:
 
 ```cpp
 constexpr uint32_t copyCount = 128;
-// Source operand: 128 half-type data elements stored contiguously in GM.
+// Source operand: 128 half values stored continuously in GM.
 AscendC::GlobalTensor<half> srcGm;
 srcGm.SetGlobalBuffer((__gm__ half *)src, copyCount);
 // Destination operand: L1 Buffer.

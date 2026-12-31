@@ -1,6 +1,6 @@
 # AlltoAll
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:21:35.667Z pushedAt=2026-11-18T04:56:15.474Z nl=2 -->
+<!-- md-trans-meta sourceCommit=45c74101677ba2f17d8fd114b063cc7d2dfc219d translatedAt=2026-12-28T12:25:32.374Z pushedAt=2026-12-29T08:12:45.892Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ This is the task dispatch API of the collective communication **AlltoAll**, whic
 
 ## Prototype
 
-```
+```cpp
 template <bool commit = false>
 __aicore__ inline HcclHandle AlltoAll(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t dataCount, HcclDataType dataType, uint64_t strideCount = 0, uint8_t repeat = 1)
 ```
@@ -46,7 +46,7 @@ __aicore__ inline HcclHandle AlltoAll(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t
 | --- | --- | --- |
 | commit | Input | bool type. The parameter values are as follows:<br>**true**: When the **Prepare** API is called, Commit synchronously notifies the server that it can execute the communication task.<br>**false**: When the **Prepare** API is called, the server is not notified to execute the communication task. |
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ __aicore__ inline HcclHandle AlltoAll(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_t
 | dataCount | Input | Amount of data sent and received by this card to and from each other card within the communicator, in units of sizeof(dataType).<br><br>For example, if there are 4 cards in the communicator and each card has 4 fp16 data elements in its sendBuf, then dataCount=1. |
 | dataType | Input | Data type of the AlltoAll operation. Currently, all data types included in HcclDataType are supported. For details about HcclDataType, see [Table 1](HCCL_usage.md#table116710585514). |
 | strideCount | Input | In the multi-round split scenario, the interval between data blocks that participate in communication within each card in a single AlltoAll task. The default value is 0, indicating that the data blocks are contiguous in memory.<br>When strideCount=0, the data blocks that participate in communication within each card are contiguous in memory. Card rank_j receives the j-th block of data from the sendBuf of card rank_i, with an offset data amount of j\*dataCount between data blocks, and stores this data at the i-th block position in its own recvBuf, with an offset data amount of i\*dataCount.<br>When strideCount>0, the offset data amount between the start addresses of adjacent data blocks that participate in communication within each card is strideCount. Card rank_j receives the j-th block of data from the sendBuf of card rank_i, with an offset data amount of j\*strideCount between data blocks, and stores this data at the i-th block position in its own recvBuf, with an offset data amount of i\*strideCount.<br><br>Note: The offset data amount mentioned above is the number of data elements, in units of sizeof(dataType). |
-| repeat | Input | Number of AlltoAll communication tasks delivered at a time. The value of repeat is ≥1, and the default value is 1. When repeat>1, the sendBuf and recvBuf addresses of each round of AlltoAll tasks are updated by the server. The update formula for each round of task i is as follows:<br><br>sendBuf[i] = sendBuf + dataCount * sizeof(datatype) * i, i∈[0, repeat)<br><br>recvBuf[i] = recvBuf + dataCount * sizeof(datatype) * i, i∈[0, repeat)<br><br>Note: When repeat>1 is set, it must be used together with the strideCount parameter to plan the communication data addresses. |
+| repeat | Input | Number of AlltoAll communication tasks delivered at a time. The value of repeat is ≥1, and the default value is 1. When repeat>1, the sendBuf and recvBuf addresses of each round of AlltoAll tasks are updated by the server. The update formula for task i in each round is as follows:<br><br>sendBuf[i] = sendBuf + dataCount \* sizeof(datatype) \* i, i∈[0, repeat)<br><br>recvBuf[i] = recvBuf + dataCount \* sizeof(datatype) \* i, i∈[0, repeat)<br><br>Note: When repeat>1 is set, it must be used together with the strideCount parameter to plan the communication data addresses. |
 
 ## Return Value
 
@@ -63,30 +63,33 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- Within the same communicator, all ranks participating in the same round of AlltoAll must use the same dataCount and dataType.
+- This API does not support in-place operation (inplace). The starting addresses of `sendBuf` and `recvBuf` must be different, and the memory address ranges occupied by the source data read and the destination data written in this communication must not overlap.
+- If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object does not specify the core for delivering the communication task, this API can be called only on either the AIC core or the AIV core. If the [config template parameter](HCCL_template_params.md#hccl-template-params) of the HCCL object specifies the core for delivering the communication task, this API can be called on both the AIC core and the AIV core simultaneously. Internally, the API delivers the communication task only on either the AIC core or the AIV core based on the type of the specified core.
 <!-- npu="950" id7 -->
--   For Ascend 950PR&950DT products, when the communication server is the CCU, only the FullMesh algorithm is supported by default, and the maximum communication data volume per operation cannot exceed 256M.
--   For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
+- For Ascend 950PR&950DT products, when the communication server is CCU and the default algorithm configuration is used, a single-layer one-dimensional Mesh (MESH_1D) network supports up to 16 cards, and a single-layer pure CLOS network supports up to 64 cards. The communication scale and network topology must also meet the requirements of the selected communication algorithm. For algorithm configuration, see [SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md).
+- For Ascend 950PR&950DT products, in the scenario where the communication server is CCU, the maximum communication data between any two cards in a single communication task must not exceed 256M.
+- For Ascend 950PR&950DT products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
 <!-- end id7 -->
 <!-- npu="910b" id9 -->
--   For Atlas A2 products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
+- For Atlas A2 products, within a communicator, the total call count of all Prepare APIs must not exceed 63.
 <!-- end id9 -->
 <!-- npu="A3" id10 -->
--   For Atlas A3 products, within a communicator, the total call count of all Prepare APIs and InterHcclGroupSync APIs must not exceed 63.
--   For Atlas A3 products, a communicator supports communication among a maximum of 128 cards.
+- For Atlas A3 products, within a communicator, the total call count of all Prepare APIs and InterHcclGroupSync APIs must not exceed 63.
+- For Atlas A3 products, a communicator supports communication among a maximum of 128 cards.
 <!-- end id10 -->
 
 ## Examples
 
--   Non-multi-round split scenario
+- Non-multi-round split scenario
 
     Four cards execute the AlltoAll communication task. In the non-multi-round split scenario, the data blocks and data volume on each card are identical, such as the A\\B\\C\\D data blocks on each card in the following figure, with the data volume being dataCount.
 
     **Figure 1**  AlltoAll communication across 4 cards in the non-multi-round split scenario  
     ![](../../../../figures/alltoall_4rank_no_multisplit.png "AlltoAll communication across 4 cards in the non-multi-round split scenario")
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void alltoall_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint64_t dataCount = 128U;               // Data volume.
@@ -112,7 +115,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
     }
     ```
 
--   Multi-round split scenario
+- Multi-round split scenario
 
     Enable multi-round split to equivalently process the communication in the non-multi-round split example above. On the basis that the data on each card is evenly divided into 4 blocks (A\\B\\C\\D), each block is further split into several blocks. In this example, each block is further split into 3 blocks, as shown in the following figure. The 3 blocks obtained from the further split include 2 data blocks with a data size of tileLen and 1 tail block with a data size of tailLen. After the split, the AlltoAll communication task needs to be performed in 3 rounds, which is equivalent to the communication result of the non-multi-round split described above.
 
@@ -124,7 +127,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
     **Figure 3**  Schematic diagram of the first round of AlltoAll among 4 cards  
     ![](../../../../figures/first_round_4rank_alltoall.png "Schematic diagram of the first round of AlltoAll among 4 cards")
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void alltoall_custom(GM_ADDR xGM, GM_ADDR yGM, GM_ADDR workspaceGM, GM_ADDR tilingGM)
     {
         constexpr uint32_t tileNum = 2U;                   // Number of head blocks.
@@ -137,7 +140,7 @@ Returns the identifier **handleId** of the task, where **handleId** is greater t
         GET_TILING_DATA_WITH_STRUCT(AllToAllCustomTilingData, tilingData, tilingGM);
 
         Hccl hccl;
-        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In the AscendC custom operator kernel function (Kernel), obtain the HCCL context in this way.
+        GM_ADDR contextGM = AscendC::GetHcclContext<0>(); // In the AscendC custom operator kernel function, obtain the HCCL context in this way.
 
         if (AscendC::g_coreType == AIV) { // Specify AIV core communication.
             hccl.InitV2(contextGM, &tilingData);

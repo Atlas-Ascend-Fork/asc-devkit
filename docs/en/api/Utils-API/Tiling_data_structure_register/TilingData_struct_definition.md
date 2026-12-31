@@ -6,42 +6,42 @@
 
 Defines a TilingData class and adds the required member variables (TilingData fields) to store the required TilingData parameters. After the TilingData class is defined, it provides the following APIs by inheriting the TilingDef class (the base class used to store and process the member variables of user-defined Tiling structures):
 
--   set\_\{field\_name\} API: sets the field value of the TilingData class, where field\_name is the field name added when defining the TilingData class.
--   get\_\{field\_name\} API: obtains the value of the field named field\_name.
--   SaveToBuffer API: serializes and saves the TilingData.
--   GetDataSize API: obtains the length of the TilingData.
--   CheckAlignAndGenPlaceHolder: an internal API used by the framework to check whether the member variables in the Tiling structure meet the byte alignment requirements and to pad the unaligned variables. You do not need to pay attention to this API.
--   SetDataPtr API: a reserved API. You do not need to pay attention to it.
+- set\_\{field\_name\} API: sets the field value of the TilingData class, where field\_name is the field name added when defining the TilingData class.
+- get\_\{field\_name\} API: obtains the value of the field named field\_name.
+- SaveToBuffer API: serializes and saves the TilingData.
+- GetDataSize API: obtains the length of the TilingData.
+- CheckAlignAndGenPlaceHolder: an internal API used by the framework to check whether the member variables in the Tiling structure meet the byte alignment requirements and to pad the unaligned variables. You do not need to pay attention to this API.
+- SetDataPtr API: a reserved API. You do not need to pay attention to it.
 
 ## Prototype<a name="zh-cn_topic_0000001576606633_section129451113125413"></a>
 
--   Define a TilingData class.
+- Define a TilingData class.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(class_name)
     ```
 
--   Add a TilingData field of a generic data type.
+- Add a TilingData field of a generic data type.
 
-    ```
+    ```text
     TILING_DATA_FIELD_DEF(data_type, field_name)
     ```
 
--   Add a TilingData field of an array type, where the element data type of the array is a generic data type.
+- Add a TilingData field of an array type, where the element data type of the array is a generic data type.
 
-    ```
+    ```text
     TILING_DATA_FIELD_DEF_ARR(arr_type, arr_size, field_name)
     ```
 
--   Add a TilingData field of a struct type.
+- Add a TilingData field of a struct type.
 
-    ```
+    ```text
     TILING_DATA_FIELD_DEF_STRUCT(struct_type, field_name)
     ```
 
--   End the definition.
+- End the definition.
 
-    ```
+    ```text
     END_TILING_DATA_DEF
     ```
 
@@ -161,18 +161,18 @@ Defines a TilingData class and adds the required member variables (TilingData fi
 
 ## Constraints<a name="zh-cn_topic_0000001576606633_section65498832"></a>
 
--   You need to include the header file register/tilingdata\_base.h when using it.
--   The variables defined in TILING\_DATA\_FIELD\_DEF and TILING\_DATA\_FIELD\_DEF\_ARR support only the int8\_t, uint8\_t, int16\_t, uint16\_t, int32\_t, uint32\_t, int64\_t, uint64\_t, and float data types.
--   In TILING\_DATA\_FIELD\_DEF\_STRUCT, struct\_type supports only tiling structures defined by BEGIN\_TILING\_DATA\_DEF and does not support structure types defined directly using C++ syntax.
--   To set parameter values and use tiling data on the host side, you need to use the set\_xxx and get\_xxx APIs (replace xxx with the field name). For details, see Examples.
--   Tiling data members must meet the byte alignment requirement, that is, the offset of the current data member dataVar in the structure satisfies offset % sizeof\(dataVar\) == 0.
--   The tiling structure is a global attribute. Note that the structure name should be used as a globally unique identifier. If different operators register tiling structures with the same name but different structures, undefined behavior occurs.
--   When registering an intermediate structure, if the intermediate structure name is struct\_name, the first parameter is fixed to struct\_name\#Op.
--   When setting the field value defined by TILING\_DATA\_FIELD\_DEF\_ARR, note that set\_\{field\_name\} only passes the array pointer and assigns values according to the array length defined in the macro. Therefore, you must ensure that the length of the array pointed to by the passed array pointer is not less than the array length defined in the macro to avoid out-of-bounds access.
+- You need to include the header file register/tilingdata\_base.h when using it.
+- The variables defined in TILING\_DATA\_FIELD\_DEF and TILING\_DATA\_FIELD\_DEF\_ARR support only the int8\_t, uint8\_t, int16\_t, uint16\_t, int32\_t, uint32\_t, int64\_t, uint64\_t, and float data types.
+- In TILING\_DATA\_FIELD\_DEF\_STRUCT, struct\_type supports only tiling structures defined by BEGIN\_TILING\_DATA\_DEF and does not support structure types defined directly using C++ syntax.
+- To set parameter values and use tiling data on the host side, you need to use the set\_xxx and get\_xxx APIs (replace xxx with the field name). For details, see Examples.
+- Tiling data members must meet the byte alignment requirement, that is, the offset of the current data member dataVar in the structure satisfies offset % sizeof\(dataVar\) == 0.
+- The tiling structure is a global attribute. Note that the structure name should be used as a globally unique identifier. If different operators register tiling structures with the same name but different structures, undefined behavior occurs.
+- When registering an intermediate structure, if the intermediate structure name is struct\_name, the first parameter is fixed to struct\_name\#Op.
+- When setting the field value defined by TILING\_DATA\_FIELD\_DEF\_ARR, note that set\_\{field\_name\} only passes the array pointer and assigns values according to the array length defined in the macro. Therefore, you must ensure that the length of the array pointed to by the passed array pointer is not less than the array length defined in the macro to avoid out-of-bounds access.
 
 ## Examples<a name="zh-cn_topic_0000001576606633_section97001499599"></a>
 
-```
+```cpp
 #include "register/tilingdata_base.h"
 
 // Define the tilingdata class.

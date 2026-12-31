@@ -1,6 +1,6 @@
 # \_\_e4m3x22float2
 
-<!-- md-trans-meta sourceCommit=59c3a526dd351fa43a267dc7a2d150dfa30a63e6 translatedAt=2026-10-26T08:44:23.662Z pushedAt=2026-10-26T11:03:37.440Z nl=2 -->
+<!-- md-trans-meta sourceCommit=469aed2f5d74d6ccb4caa70ba692072826672661 translatedAt=2026-12-09T03:12:11.777Z pushedAt=2026-12-28T11:35:01.104Z nl=2 -->
 
 ## Applicable Products
 
@@ -62,7 +62,7 @@ This API is not supported in SIMT programming scenarios.
 
 ## Examples
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp8.h"
@@ -71,7 +71,7 @@ This API is not supported in SIMT programming scenarios.
     __simt_vf__ __launch_bounds__(1024) inline void simt_e4m3x22float2(__gm__ float8_e4m3x2_t* input, __gm__ float2* output, uint32_t input_total_length)
     {
         uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
-        // Each thread processes one float8_e4m3x2_t type data item, that is, two fp8_e4m3fn_t type data items. Therefore, threads with idx >= input_total_length / 2 do not process data.
+        // Each thread processes one float8_e4m3x2_t value, that is, two float8_e4m3_t values. Therefore, threads with idx >= input_total_length / 2 do not process data.
         if (idx >= input_total_length / 2) {
             return;
         }

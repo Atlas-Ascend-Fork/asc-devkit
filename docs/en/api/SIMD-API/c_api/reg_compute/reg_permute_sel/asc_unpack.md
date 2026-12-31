@@ -1,6 +1,6 @@
 # asc_unpack
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.221096+00:00 pushedAt=2026-11-16T02:10:56.993Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:51:15.203Z pushedAt=2026-12-28T11:33:30.933Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,50 +30,50 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_permute_sel.h"`.
 
-Writes the elements in the lower half or upper half of src to dst with expanded bit width, or returns them through the function return value. The following operations are supported:
+Writes the elements in the low half or high half of src to dst by expanding their bit width, or returns them via function returns. The following operations are supported:
 
-- asc_unpack_lower: Takes the lower half of src (LOWER), fills the high bits of each element with 0 to expand the bit width, and writes the result to dst or returns it through the function return value.
-- asc_unpack_upper: Takes the upper half of src (HIGHER), fills the high bits of each element with 0 to expand the bit width, and writes the result to dst or returns it through the function return value.
+- asc_unpack_lower: Takes the low half (LOWER) of src, fills the high bits of each element with 0 to expand the bit width, and then writes the result to dst or returns it via function returns.
+- asc_unpack_upper: Takes the high half (HIGHER) of src, fills the high bits of each element with 0 to expand the bit width, and then writes the result to dst or returns it via function returns.
 
 Expansion methods for different data types:
 
-- Unsigned integer: Expands by filling the high bits with 0. For example, from vector_uint8_t to vector_uint16_t, each uint8_t element in src is expanded to uint16_t by padding the high bits with 0.
-- Signed integer: Expands while preserving the sign bit. For example, from vector_int8_t to vector_int16_t, each int8_t element in src is expanded to int16_t according to the sign bit.
-- bool type (mask register): Expands each bit to 2 bits, with the high bit filled with 0.
+- Unsigned integer: Fill the high bits with 0 to expand. For example, from vector_uint8_t to vector_uint16_t, each uint8_t element in src is extended to uint16_t by padding the high bits with 0.
+- Signed integer: Keep the sign bit to expand. For example, from vector_int8_t to vector_int16_t, each int8_t element in src is extended to int16_t according to the sign bit.
+- bool type (mask register): Expand each bit to 2 bits, filling the high bit with 0.
 
-The unpack process of a vector data register is shown in Figure 1:
+The vector data register unpack flow is shown in Figure 1:
 
-**Figure 1** Vector data register unpack process
+**Figure 1** Vector data register unpack flow
 
-![Vector data register unpack process](../../../../figures/capi_unpack_reg.png)
+![Vector data register unpack flow](../../../../figures/capi_unpack_reg.png)
 
-The unpack process of a mask data register is shown in Figure 2:
+The mask data register unpack flow is shown in Figure 2:
 
-**Figure 2** Mask data register unpack process
+**Figure 2** Mask data register unpack flow
 
-![Mask data register unpack process](../../../../figures/capi_unpack_mask.png)
+![Mask data register unpack flow](../../../../figures/capi_unpack_mask.png)
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
-### Vector Data Register Unpack
+### Vector Data Register Decompression
 
 ```c
-// Unpack the lower half and return the result through the function return value (placeholder form).
+// Decompress the low bits and return the result via function returns (placeholder form).
 __simd_callee__ inline vector_<dtype_dst> asc_unpack_lower(vector_<dtype_src> src)
-// Unpack the upper half and return the result through the function return value (placeholder form).
+// Decompress the high bits and return the result via function returns (placeholder form).
 __simd_callee__ inline vector_<dtype_dst> asc_unpack_upper(vector_<dtype_src> src)
 
-// Unpack the lower half and output the result through a reference parameter (placeholder form).
+// Decompress the low bits and output the result via reference parameters (placeholder form).
 __simd_callee__ inline void asc_unpack_lower(vector_<dtype_dst>& dst,
                                              vector_<dtype_src> src)
-// Unpack the upper half and output the result through a reference parameter (placeholder form).
+// Decompress the high bits and output the result via reference parameters (placeholder form).
 __simd_callee__ inline void asc_unpack_upper(vector_<dtype_dst>& dst,
                                              vector_<dtype_src> src)
 ```
 
-#### Data Types Supported by dtype
+#### Supported Data Types for dtype
 
 The supported data type pairs for dtype_src and dtype_dst are as follows:
 
@@ -84,67 +84,67 @@ The supported data type pairs for dtype_src and dtype_dst are as follows:
 | uint16_t | uint32_t |
 | int16_t | int32_t |
 
-#### Typical Prototype Example
+#### Typical Function Prototype Example
 
 ```c
-// Example: Unpack a uint16_t vector data register into uint32_t and return the result through the function return value.
+// Example: Decompress a uint16_t vector data register to uint32_t and return the result via function returns.
 __simd_callee__ inline vector_uint32_t asc_unpack_lower(vector_uint16_t src)
 
-// Example: Unpack a uint16_t vector data register into uint32_t.
+// Example: Decompress a uint16_t vector data register to uint32_t.
 __simd_callee__ inline void asc_unpack_lower(vector_uint32_t& dst,
                                              vector_uint16_t src)
 ```
 
-### Mask Register Unpack
+### Mask Register Decompression
 
 ```c
-// Unpack the lower half and return the result through the function return value.
+// Decompress the low bits and return the result via function returns.
 __simd_callee__ inline vector_bool asc_unpack_lower(vector_bool src)
-// Unpack the upper half and return the result through the function return value.
+// Decompress the high bits and return the result via function returns.
 __simd_callee__ inline vector_bool asc_unpack_upper(vector_bool src)
 
-// Unpack the lower half and output the result through a reference parameter.
+// Decompress the low bits and output the result via reference parameters.
 __simd_callee__ inline void asc_unpack_lower(vector_bool& dst,
                                              vector_bool src)
-// Unpack the upper half and output the result through a reference parameter.
+// Decompress the high bits and output the result via reference parameters.
 __simd_callee__ inline void asc_unpack_upper(vector_bool& dst,
                                              vector_bool src)
 ```
 
 ## Parameters
 
-**Table 1** Parameter description (operands are vector data registers)
+**Table 1** Parameter description (operand is a vector data register)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination vector data register. This parameter is included only in the no-return-value API. Reads the low-half or high-half elements of src, expands the bit width, and writes them to all valid positions of dst. All valid positions of dst are overwritten. |
-| src | Input | Source vector data register. Takes the low-half or high-half elements of src, expands the bit width, and writes them to dst. |
+| dst | Output | Destination vector data register. Only APIs without return type include this parameter. Reads the elements in the low half or high half of src, expands their bit width, and writes the result to all valid positions of dst. All valid positions of dst are overwritten. |
+| src | Input | Source vector data register. Takes the elements in the low half or high half of src, expands their bit width, and writes the result to dst. |
 
-**Table 2** Parameter description (operands are mask registers)
+**Table 2** Parameter description (operand is a mask register)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination mask register. This parameter is included only in the no-return-value API. Reads the low-half or high-half elements of src, expands the bit width, and writes them to all valid positions of dst. All valid positions of dst are overwritten. |
-| src | Input | Source mask register. Takes the low-half or high-half elements of src, expands the bit width, and writes them to dst. |
+| dst | Output | Destination mask register. Only APIs without return type include this parameter. Reads the elements in the low half or high half of src, expands their bit width, and writes the result to all valid positions of dst. All valid positions of dst are overwritten. |
+| src | Input | Source mask register. Takes the elements in the low half or high half of src, expands their bit width, and writes the result to dst. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register or mask register that stores the unpacking result is returned, and its data type is consistent with `dst`.
+For APIs with return type, returns the vector data register or mask register that stores the decompression result, with the data type consistent with `dst`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- Both dst and src are vector data registers or mask registers.
-- Unpacking the lower half and unpacking the upper half can be used together to unpack the first half and the second half of the source register respectively. Two calls can expand all narrow-type data in the entire source register to wide type and write them to two destination registers.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- dst and src are both vector data registers or mask registers.
+- Low-half unpack and high-half unpack can be used together to unpack the first half and second half of the source register respectively. Two calls expand all narrow-type data in the entire source register to wide type and write them into two destination registers.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510&& ./main
@@ -181,7 +181,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
@@ -194,7 +194,7 @@ bool compare_range_data(const std::vector<T>& actual, const std::vector<T>& expe
     for (size_t i = begin; i < begin + remaining_length; ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
@@ -202,16 +202,16 @@ bool compare_range_data(const std::vector<T>& actual, const std::vector<T>& expe
 constexpr uint32_t SRC_ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DST_ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t SRC_COUNT = 269;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (SRC_COUNT + SRC_ELEMENTS_PER_REGISTER - 1) / SRC_ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_SRC_COUNT = REPEAT_COUNT * SRC_ELEMENTS_PER_REGISTER;
 constexpr uint32_t DST_COUNT = REPEAT_COUNT * DST_ELEMENTS_PER_REGISTER;
 constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint8_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
 __simd_vf__ inline void unpack(__ubuf__ uint16_t* lower, __ubuf__ uint16_t* upper, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Keep the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = DST_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

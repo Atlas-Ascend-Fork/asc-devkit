@@ -4,17 +4,17 @@
 
 The internal implementation of kernel function-side APIs generally involves complex mathematical computation and requires additional temporary space to store intermediate variables during computation. Except for cube computation, HCCL communication, and convolution computation, for temporary space handling in most advanced APIs, developers can pass pre-allocated temporary space through the sharedTmpBuffer input parameter of the kernel function-side API, or allocate temporary space through the API framework.
 
--   Pass temporary space through the sharedTmpBuffer input parameter. The kernel function-side API uses the passed tensor as the temporary space. In this mode, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering high flexibility and high memory utilization.
--   Allocate temporary space through the API framework. Developers do not need to allocate temporary space on the kernel function side, but they need to reserve the size of the temporary space. That is, when allocating memory space, the size of the temporary space to be reserved should be subtracted from the available space size.
+- Pass temporary space through the sharedTmpBuffer input parameter. The kernel function-side API uses the passed tensor as the temporary space. In this mode, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering high flexibility and high memory utilization.
+- Allocate temporary space through the API framework. Developers do not need to allocate temporary space on the kernel function side, but they need to reserve the size of the temporary space. That is, when allocating memory space, the size of the temporary space to be reserved should be subtracted from the available space size.
 
 Regardless of which of the above methods developers use, when allocating tensor space or reserving temporary space, they need to obtain the temporary space size BufferSize required by the kernel function-side API in advance. To this end, the corresponding API category provides the GetxxxMaxMinTmpSize API, which is used to obtain the size range of the space to be reserved, where xxx is the corresponding kernel function-side API. Developers call the GetxxxMaxMinTmpSize API on the host side to obtain the maximum and minimum temporary space sizes in bytes to be reserved/allocated, and select an appropriate space size within this range as a Tiling parameter to pass to the kernel function side for use.
 
--   To ensure functional correctness, the reserved/allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum temporary space size to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel function-side API is optimized to a certain extent. To achieve better performance, developers can reserve/allocate space based on the actual memory usage.
+- To ensure functional correctness, the reserved/allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum temporary space size to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel function-side API is optimized to a certain extent. To achieve better performance, developers can reserve/allocate space based on the actual memory usage.
 
 The following uses the **Asin** API as an example to demonstrate how to use [AscendC::TensorShape](../../../../../api/SIMD-API/adv_api/data_structures/TensorShape.md) to describe the tensor shape of the input data:
 
-```
+```cpp
 // The input data type T of the operator is half, and isReuseSource uses the default value false.
 auto shape_input = context->GetInputTensor(0)->GetOriginShape();    
 std::vector<int64_t> srcDims = {shape_input.GetDim(0), shape_input.GetDim(1)};
@@ -42,11 +42,11 @@ In addition, most advanced APIs provide the **GetxxxTmpBufferFactorSize** API, w
 
 The following is an example of the inference:
 
--   The operator implementation needs to call the **Mean** API. The developer reserves a space of currBuff size (that is, the total available space) for it, and uses the **GetMeanTmpBufferFactorSize** API to obtain the output values **maxLiveNodeCnt** and **extraBuf**. The maximum number of elements that the operator can compute at a time can be inferred as follows:
+- The operator implementation needs to call the **Mean** API. The developer reserves a space of currBuff size (that is, the total available space) for it, and uses the **GetMeanTmpBufferFactorSize** API to obtain the output values **maxLiveNodeCnt** and **extraBuf**. The maximum number of elements that the operator can compute at a time can be inferred as follows:
 
     currentShapeSize = \(currBuff - extraBuf\) / maxLiveNodeCnt / typeSize
 
--   The operator implementation needs to call two kernel function-side APIs **KernelIntf1** and **KernelIntf2**. Using the two sets of output values \(maxLiveNodeCnt and extraBuf\) from the two **GetXxxTmpBufferFactorSize** APIs (where Xxx is the two advanced APIs to be called) and the current temporary space currBuff, the maximum number of elements **currentShapeSize** that can be computed at a time is inferred as follows:
+- The operator implementation needs to call two kernel function-side APIs **KernelIntf1** and **KernelIntf2**. Using the two sets of output values \(maxLiveNodeCnt and extraBuf\) from the two **GetXxxTmpBufferFactorSize** APIs (where Xxx is the two advanced APIs to be called) and the current temporary space currBuff, the maximum number of elements **currentShapeSize** that can be computed at a time is inferred as follows:
 
     currentShapeSize1 = \(currBuff - extraBuf1\) / maxLiveNodeCnt1 / typeSize
 
@@ -58,7 +58,7 @@ Note that currBuff in the preceding text indicates the space available for API c
 
 Take an operator that needs to call both the **Asin** and **Acos** APIs as an example:
 
-```
+```cpp
 // The input data type T of the operator is half.
 auto shape_input = context->GetInputTensor(0)->GetOriginShape();
 std::vector<int64_t> srcDims = { shape_input.GetDim(0), shape_input.GetDim(1) };

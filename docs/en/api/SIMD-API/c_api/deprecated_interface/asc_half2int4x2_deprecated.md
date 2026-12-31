@@ -1,6 +1,6 @@
 # asc_half2int4x2 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:32:04.919Z pushedAt=2026-11-18T03:12:16.530Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:46:10.853Z pushedAt=2026-12-28T11:33:30.724Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,94 +28,94 @@
 
 ## Description
 
-**The prototype of this interface without explicit position parameters is deprecated. Use the overload with explicit position parameters of [asc_half2int4x2](../reg_compute/reg_convert/asc_half2int4x2.md) instead.**
+**The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_half2int4x2](../reg_compute/reg_convert/asc_half2int4x2.md) instead.**
 
-Converts half type data to int4x2 type, and supports multiple rounding modes and saturation/non-saturation modes.
+Converts half data to int4x2 data, supporting multiple rounding modes and saturation/non-saturation modes.
 
-For details about rounding modes and saturation/non-saturation modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
 
 ## Prototype
 
 ```cpp
-// FLOOR rounding mode, non-saturation mode, select the position at index 0.
+// FLOOR rounding mode, non-saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rd(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, non-saturation mode, select the position at index 1.
+// FLOOR rounding mode, non-saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rd_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, saturation mode, select the position at index 0.
+// FLOOR rounding mode, saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rd_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, saturation mode, select the position at index 1.
+// FLOOR rounding mode, saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rd_sat_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, non-saturation mode, select the position at index 2.
+// FLOOR rounding mode, non-saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rd_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, saturation mode, select the position at index 2.
+// FLOOR rounding mode, saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rd_sat_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, non-saturating mode, select the position of index 3.
+// FLOOR rounding mode, non-saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rd_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// FLOOR rounding mode, saturating mode, select the position of index 3.
+// FLOOR rounding mode, saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rd_sat_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, non-saturating mode, select the position of index 0.
+// RINT rounding mode, non-saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rn(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, non-saturating mode, select the position of index 1.
+// RINT rounding mode, non-saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rn_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, saturating mode, select the position of index 0.
+// RINT rounding mode, saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rn_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, saturating mode, select the position of index 1.
+// RINT rounding mode, saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rn_sat_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, non-saturating mode, select the position of index 2.
+// RINT rounding mode, non-saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rn_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, saturating mode, select the position of index 2.
+// RINT rounding mode, saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rn_sat_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, non-saturating mode, select the position of index 3.
+// RINT rounding mode, non-saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rn_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// RINT rounding mode, saturating mode, select the position of index 3.
+// RINT rounding mode, saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rn_sat_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, non-saturating mode, select the position with index 0.
+// ROUND rounding mode, non-saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rna(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, non-saturating mode, select the position with index 1.
+// ROUND rounding mode, non-saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rna_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, saturating mode, select the position with index 0.
+// ROUND rounding mode, saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rna_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, saturating mode, select the position with index 1.
+// ROUND rounding mode, saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rna_sat_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, non-saturating mode, select the position with index 2.
+// ROUND rounding mode, non-saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rna_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, saturating mode, select the position with index 2.
+// ROUND rounding mode, saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rna_sat_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, non-saturating mode, select the position with index 3.
+// ROUND rounding mode, non-saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rna_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// ROUND rounding mode, saturating mode, select the position with index 3.
+// ROUND rounding mode, saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rna_sat_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, non-saturating mode, select the position with index 0.
+// CEIL rounding mode, non-saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_ru(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, non-saturating mode, select the position with index 1.
+// CEIL rounding mode, non-saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_ru_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, saturation mode, select the position of index 0
+// CEIL rounding mode, saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_ru_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, saturation mode, select the position of index 1
+// CEIL rounding mode, saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_ru_sat_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, non-saturation mode, select the position of index 2
+// CEIL rounding mode, non-saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_ru_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, saturation mode, select the position of index 2
+// CEIL rounding mode, saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_ru_sat_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, non-saturation mode, select the position of index 3
+// CEIL rounding mode, non-saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_ru_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// CEIL rounding mode, saturation mode, select the position of index 3  
+// CEIL rounding mode, saturation mode, selected index 3 position.  
 __simd_callee__ inline void asc_half2int4x2_ru_sat_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, non-saturation mode, select the position of index 0
+// TRUNC rounding mode, non-saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rz(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, non-saturation mode, select the position of index 1
+// TRUNC rounding mode, non-saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rz_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, saturation mode, select the position of index 0
+// TRUNC rounding mode, saturation mode, selected index 0 position.
 __simd_callee__ inline void asc_half2int4x2_rz_sat(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, saturation mode, select the position of index 1
+// TRUNC rounding mode, saturation mode, selected index 1 position.
 __simd_callee__ inline void asc_half2int4x2_rz_sat_v2(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, non-saturating mode, select the position with index 2
+// TRUNC rounding mode, non-saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rz_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, saturating mode, select the position with index 2
+// TRUNC rounding mode, saturation mode, selected index 2 position.
 __simd_callee__ inline void asc_half2int4x2_rz_sat_v3(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, non-saturating mode, select the position with index 3
+// TRUNC rounding mode, non-saturation mode, selected index 3 position.
 __simd_callee__ inline void asc_half2int4x2_rz_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
-// TRUNC rounding mode, saturating mode, select the position with index 3 
+// TRUNC rounding mode, saturation mode, selected index 3 position. 
 __simd_callee__ inline void asc_half2int4x2_rz_sat_v4(vector_int4x2_t& dst, vector_half src, vector_bool mask)
 ```
 
@@ -123,13 +123,13 @@ __simd_callee__ inline void asc_half2int4x2_rz_sat_v4(vector_int4x2_t& dst, vect
 
 **Table 1** Parameter description
 
-|Parameter|Input/Output|Description|
+| Parameter | Input/Output | Description |
 | ------------ | ------------ | ------------ |
-|dst|Output|Destination operand (vector data register).|
-|src|Input|Source operand (vector data register).|
-|mask|Input|Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output.|
+| dst | Output | Destination operand (vector data register). |
+| src | Input | Source operand (vector data register). |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position indicates participation in the computation, and a value of 0 indicates no participation. Elements not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -137,7 +137,7 @@ None
 
 ## Constraints
 
-- When enabling the saturating mode and non-saturating mode, you need to configure the ctrl register. For details about the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
+- When saturation mode and non-saturation mode are enabled, the ctrl register must be configured. For a detailed description of the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
 
 ## Examples
 
@@ -145,6 +145,6 @@ None
 vector_half src;
 vector_int4x2_t dst;
 vector_bool mask = asc_create_mask_b16(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_half2int4x2_rna(dst, src, mask);
 ```

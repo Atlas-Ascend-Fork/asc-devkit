@@ -1,6 +1,6 @@
 # SetHF32
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:43:10.851Z pushedAt=2026-11-16T11:28:09.948Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:16:27.894Z pushedAt=2026-12-28T11:34:27.034Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetHF32_res.md#id1 -->
 
 ## Description
@@ -37,7 +31,7 @@ In pure Cube mode (cube computation only), sets whether to enable the HF32 mode 
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetHF32(bool enableHF32 = false, int32_t transMode = 0)
 ```
 
@@ -58,7 +52,7 @@ This API can be called only in pure Cube mode.
 
 ## Examples
 
-```
+```cpp
 // Pure Cube mode.
 #define ASCENDC_CUBE_ONLY
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);    //  A/B/C/BIAS are of the float type.

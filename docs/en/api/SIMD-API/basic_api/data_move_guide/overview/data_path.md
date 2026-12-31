@@ -1,6 +1,6 @@
 # Data Path<a name="ZH-CN_TOPIC_0000002535040662"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:03:27.441Z pushedAt=2026-11-18T01:25:06.867Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:11:39.420Z pushedAt=2026-12-29T08:12:45.944Z nl=2 -->
 
 ## AI Core Hardware Architecture and Storage Units
 
@@ -29,9 +29,10 @@ Taking [NPU architecture version 3510](../../../../../guide/programming_guide/la
 ![](../../../../figures/npu_3510_hw_arch_sync.png)
 <!-- end id2 -->
 
-  > [!NOTE]Note
-  > - The same physical memory may correspond to multiple different [TPosition](../../../basic_api/aux_data_structures/TPosition.md) values. For example, UB is simultaneously mapped to the three logical positions VECIN, VECCALC, and VECOUT, which represent the input, intermediate computation, and output stages of vector computation, respectively. L1 Buffer is simultaneously mapped to A1, B1, C1, and TSCM, whose specific meanings depend on the computation flow currently being served (left/right matrix staging for matrix multiplication or shared communication). This design allows the same physical memory to be assigned different logical semantics at different computation stages, and developers can select an appropriate TPosition based on the stage requirements of the programming model.
-  > - The same logical position may correspond to different physical memory in different product models. For example, the logical position CO2 is mapped to Global Memory in Atlas A2 products, but to UB in Atlas training and inference products. For details, see [Mapping Between Logical Positions and Physical Storage](../../../general_description_and_constraints.md#section1359919519819).
+  > [!NOTE] Note
+  >
+  > - The same physical memory may correspond to multiple different [TPosition](../../../basic_api/aux_data_structures/TPosition.md) values. For example, UB is mapped to three logical positions, VECIN, VECCALC, and VECOUT, which respectively represent the input, intermediate computation, and output stages of vector computation. L1 Buffer is mapped to A1, B1, C1, and TSCM, whose specific meanings depend on the compute flow currently being served (left/right cube staging or shared communication). This design allows the same physical memory to be assigned different logical semantics in different compute stages, so you can select an appropriate TPosition based on the stage requirements of the programming model.
+  > - The same logical position may correspond to different physical memory in different product models. For example, the logical position CO2 is mapped to Global Memory in Atlas A2 products, but to UB in Atlas training and inference products. For details, see [Mapping Between Logical Positions and Physical Storage](../../../general_description_and_constraints.md#tposition_memory_mapping).
 
 ## Data Path and Transfer Pipeline
 

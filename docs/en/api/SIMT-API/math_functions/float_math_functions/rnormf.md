@@ -52,17 +52,17 @@ inline float rnormf(int n, float* a)
 
 Returns the reciprocal of the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]^2.
 
--   If the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]^2 exceeds the maximum float range, the return value is 0.
--   If the reciprocal of the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]^2 exceeds the maximum float range, the return value is inf.
--   If a\[0\], a\[1\] , ... , a\[n-1\] are all 0, the return value is inf.
--   If any one or more of a\[0\], a\[1\] , ... , a\[n-1\] are ±inf, the return value is 0.
--   If any one or more of a[0], a[1], ..., a[n-1] are nan and are not ±inf, the return value is nan.
--   If n is less than 1, the return value is the reciprocal of the absolute value of a\[0\]. If a\[0\] is 0, the return value is inf.
+- If the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]^2 exceeds the maximum float range, the return value is 0.
+- If the reciprocal of the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]^2 exceeds the maximum float range, the return value is inf.
+- If a\[0\], a\[1\] , ... , a\[n-1\] are all 0, the return value is inf.
+- If any one or more of a\[0\], a\[1\] , ... , a\[n-1\] are ±inf, the return value is 0.
+- If any one or more of a[0], a[1], ..., a[n-1] are nan and are not ±inf, the return value is nan.
+- If n is less than 1, the return value is the reciprocal of the absolute value of a\[0\]. If a\[0\] is 0, the return value is inf.
 
 ## Constraints
 
--   The length of the input data a must be greater than or equal to the parameter n.
--   If n is too large, the API performance cannot be guaranteed.
+- The length of the input data a must be greater than or equal to the parameter n.
+- If n is too large, the API performance cannot be guaranteed.
 
 ## Examples
 
@@ -103,7 +103,7 @@ Returns the reciprocal of the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]
 
 The input and output examples are as follows:
 
-```
+```text
 n: 1, 2, 3, 1
 vector_data: [[1, 2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 6], [4, 5, 6, 7]]
 result: 1, 0.2773501, 0.1414214, 0.25

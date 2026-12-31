@@ -1,6 +1,6 @@
 # asc_enable_fp8 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:51:43.456Z pushedAt=2026-11-18T03:12:16.470Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:32:31.456Z pushedAt=2026-12-28T11:33:30.695Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-**The `asc_enable_fp8` API is deprecated. Use [asc_disable_hif8](../cube_compute/mmad_compute_aux_config/asc_disable_hif8.md) instead.**
+**The `asc_enable_fp8` API is deprecated. Use the [asc_disable_hif8](../cube_compute/mmad_compute_aux_config/asc_disable_hif8.md) API instead.**
 
 The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-Used to enable FP8 mode for Mmad computation. This API disables HiF8 mode (the opposite of [asc_enable_hif8](../cube_compute/mmad_compute_aux_config/asc_enable_hif8.md)). After this mode is enabled, FP8 data in the L0A Buffer/L0B Buffer is no longer converted to hifloat8_t type data before participating in Mmad computation.
+Used to enable FP8 mode for Mmad computation. This API disables HiF8 mode (conversely to [asc_enable_hif8](../cube_compute/mmad_compute_aux_config/asc_enable_hif8.md)). After this mode is enabled, the FP8 data in L0A Buffer/L0B Buffer is not converted to hifloat8_t type data before being involved in Mmad computation.
 
 ## Prototype
 
@@ -50,8 +50,8 @@ PIPE_S
 
 ## Constraints
 
-- The opposite of [asc_enable_hif8](../cube_compute/mmad_compute_aux_config/asc_enable_hif8.md); the two do not take effect at the same time.
-- Must be called before [asc_mmad](../cube_compute/mmad_compute/asc_mmad.md) is executed.
+- Conversely to [asc_enable_hif8](../cube_compute/mmad_compute_aux_config/asc_enable_hif8.md), the two do not take effect at the same time.
+- This API must be called before [asc_mmad](../cube_compute/mmad_compute/asc_mmad.md) is executed.
 
 ## Examples
 
@@ -65,7 +65,7 @@ uint16_t left_height = 16;  // M
 uint16_t n_dim = 16;        // K
 uint16_t right_width = 16;  // N
 
-// Call before asc_mmad: participate in matrix computation in FP8 format (non-HiF8 conversion path)
+// Call before asc_mmad: participate in matrix computation in FP8 format (non-HiF8 conversion path).
 asc_enable_fp8();
 
 asc_unit_flag_mode unit_flag_mode = asc_unit_flag_mode::DISABLE;

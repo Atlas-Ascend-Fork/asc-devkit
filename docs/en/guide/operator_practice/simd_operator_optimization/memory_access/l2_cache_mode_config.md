@@ -1,20 +1,22 @@
-# Setting a Reasonable L2 CacheMode<a name="ZH-CN_TOPIC_0000002356424662"></a>
+# Setting a Proper L2 CacheMode
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:36:01.650Z pushedAt=2026-11-19T06:32:19.774Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:15:42.035Z pushedAt=2026-12-29T02:20:27.164Z nl=2 -->
 
 [Priority] High
 
->[!NOTE] Note 
->This performance optimization guide applies to the following product models:
-><!-- npu="950" id1 -->
->- Ascend 950PR&950DT products
-><!-- end id1 -->
-><!-- npu="A3" id2 -->
->- Atlas A3 products
-><!-- end id2 -->
-><!-- npu="910b" id3 -->
->- Atlas A2 products
-><!-- end id3 -->
+> [!NOTE] Note
+> This performance optimization guide applies to the following product models:
+> <!-- npu="950" id1 -->
+> - Ascend 950PR&950DT products
+> <!-- end id1 -->
+> <!-- npu="A3" id2 -->
+> - Atlas A3 products
+> <!-- end id2 -->
+> <!-- npu="910b" id3 -->
+> - Atlas A2 products
+> <!-- end id3 -->
+
+## Optimization Principle
 
 [Description] L2 Cache is commonly used to cache frequently accessed data. Its physical location is shown in the following figure:
 
@@ -22,7 +24,7 @@
 
 The bandwidth of L2 Cache is several times higher than that of GM. Therefore, when data hits L2 Cache, the data transfer time is optimized by several times. Generally, the higher the L2 Cache hit rate, the better the operator performance. In actual access, you need to set a reasonable L2 CacheMode to ensure that repeatedly read data is cached in L2 Cache as much as possible.
 
-## L2 Cache Access Principles and CacheMode<a name="section75591806575"></a>
+### L2 Cache Access Principle and CacheMode Introduction
 
 When data is moved in through the MTE2 unit, the typical L2 Cache access process is as follows:
 
@@ -36,51 +38,89 @@ As shown in the preceding processes, when the total amount of accessed data exce
 
 Developers can set the **CacheMode** for the data to be accessed. For Global Memory data that is accessed only once, set its access state to not enter the L2 Cache. This allows the L2 Cache to be used more efficiently for caching data that needs to be read repeatedly, preventing one-time accessed data from replacing valid data.
 
-## Setting the L2 CacheMode<a name="section058817270210"></a>
+## Implementation Under Different APIs
+
+<!-- npu="950" id20 -->
+
+> [!NOTE] Note
+> The C API implementation applies only to the Ascend 950PR&950DT products.
+
+### C API
+
+The following retains the scenario where the shapes of input x, input y, and output z are all (8192, 8192), and 48 cores perform row-wise partition into 6 parts and column-wise partition into 8 parts. The code shows the transfer block configuration of the current core, while the computation and inter-core partition follow the original process. When the input is accessed only once, the L2 cache of the input is disabled, and the output remains Normal.
+
+Set the policy of each transfer instruction through the l2_cache_mode parameter of [asc_copy_gm2ub_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md).
+
+```cpp
+#include "c_api/asc_simd.h"
+__aicore__ inline void CopyInputC(__ubuf__ half* local, __gm__ half* input, bool disable)
+{
+    auto mode = disable ? asc_load_l2_cache_mode::NOTALLOC_KEEP :
+        asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM;
+    asc_copy_gm2ub_align(local, input, 1, 2048, 0, 0, false, mode, 2048, 2048);
+}
+```
+
+[Negative example]
+
+```cpp
+CopyInputC(xUb, xGm, false);
+CopyInputC(yUb, yGm, false);
+```
+
+[Positive example]
+
+```cpp
+CopyInputC(xUb, xGm, true);
+CopyInputC(yUb, yGm, true);
+```
+
+<!-- end id20 -->
+
+### Basic API
+
+#### Setting the L2 CacheMode
 
 Ascend C provides the **SetL2CacheHint** API based on GlobalTensor, allowing you to specify the **CacheMode** as needed.
 
-Consider the following scenario: construct the addition of two tensors, where the shapes of inputs x and y and output z are all \(8192, 8192\). For the complete sample, see the [sample for setting a reasonable L2 CacheMode](../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance).<a name="table12921549195512"></a>
+Consider the following scenario: construct the addition of two tensors, where the shapes of inputs x and y and output z are all \(8192, 8192\). For the complete sample, see the [sample for setting a reasonable L2 CacheMode](../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance).
 
-<table><thead align="left"><tr id="row1229364945511"><th class="cellrowborder" valign="top" width="6.813978389954251%" id="mcps1.1.4.1.1"><p id="p2081249145715"><a name="p2081249145715"></a><a name="p2081249145715"></a>Implementation Scheme</p>
-</th>
-<th class="cellrowborder" valign="top" width="42.67497323079919%" id="mcps1.1.4.1.2"><p id="p2029374985519"><a name="p2029374985519"></a><a name="p2029374985519"></a>Original Implementation</p>
-</th>
-<th class="cellrowborder" valign="top" width="50.51104837924658%" id="mcps1.1.4.1.3"><p id="p152931149115516"><a name="p152931149115516"></a><a name="p152931149115516"></a>Optimized Implementation</p>
-</th>
-</tr>
-</thead>
-<tbody><tr id="row1629374995517"><td class="cellrowborder" valign="top" width="6.813978389954251%" headers="mcps1.1.4.1.1 "><p id="p108124995710"><a name="p108124995710"></a><a name="p108124995710"></a>Implementation Method</p>
-</td>
-<td class="cellrowborder" valign="top" width="42.67497323079919%" headers="mcps1.1.4.1.2 "><p id="p1764591574211"><a name="p1764591574211"></a><a name="p1764591574211"></a>The total data volume is 384 MB, where x: 128 MB; y: 128 MB; z: 128 MB.</p>
-<p id="p13628115612406"><a name="p13628115612406"></a><a name="p13628115612406"></a>48 cores are used for computation, with the data split into 6 parts along the row direction and 8 parts along the column direction.</p>
-<p id="p5900191641514"><a name="p5900191641514"></a><a name="p5900191641514"></a>The CacheMode of the GlobalTensors corresponding to x, y, and z is set to CACHE_MODE_NORMAL, which requires passing through the L2 Cache. The total data volume that needs to enter the L2 Cache is 384 MB.</p>
-</td>
-<td class="cellrowborder" valign="top" width="50.51104837924658%" headers="mcps1.1.4.1.3 "><p id="p2198131313619"><a name="p2198131313619"></a><a name="p2198131313619"></a>The total data volume is 384 MB, where x: 128 MB; y: 128 MB; z: 128 MB.</p>
-<p id="p3198111373618"><a name="p3198111373618"></a><a name="p3198111373618"></a>48 cores are used for computation, with the data split into 6 parts along the row direction and 8 parts along the column direction.</p>
-<p id="p1545392118509"><a name="p1545392118509"></a><a name="p1545392118509"></a>The CacheMode of the GlobalTensor corresponding to z is set to CACHE_MODE_NORMAL; the CacheMode of the GlobalTensors corresponding to x and y is set to CACHE_MODE_DISABLE. Only z is set to pass through the L2 Cache. The total data volume that needs to enter the L2 Cache is 128 MB.</p>
-</td>
-</tr>
-<tr id="row3293124918559"><td class="cellrowborder" valign="top" width="6.813978389954251%" headers="mcps1.1.4.1.1 "><p id="p12812993573"><a name="p12812993573"></a><a name="p12812993573"></a>Example code</p>
-</td>
-<td class="cellrowborder" valign="top" width="42.67497323079919%" headers="mcps1.1.4.1.2 "><a name="screen924835613570"></a><a name="screen924835613570"></a><pre class="screen" codetype="Cpp" id="screen924835613570">xGm.SetGlobalBuffer((__gm__ half *)x + startM * totalN + startN, bufferSize);
+[Negative example]
+
+The total data size is 384 MB, where x: 128 MB; y: 128 MB; z: 128 MB.
+
+48 cores are used for the computation, with row-direction partitioning into 6 parts and column-direction partitioning into 8 parts.
+
+The CacheMode of the GlobalTensors corresponding to x, y, and z is all set to CACHE_MODE_NORMAL, which requires passing through the L2 cache. The total data size that needs to enter the L2 cache is 384 MB.
+
+```cpp
+xGm.SetGlobalBuffer((__gm__ half *)x + startM * totalN + startN, bufferSize);
 yGm.SetGlobalBuffer((__gm__ half *)y + startM * totalN + startN, bufferSize);
-zGm.SetGlobalBuffer((__gm__ half *)z + startM * totalN + startN, bufferSize);</pre>
-</td>
-<td class="cellrowborder" valign="top" width="50.51104837924658%" headers="mcps1.1.4.1.3 "><a name="screen271414925813"></a><a name="screen271414925813"></a><pre class="screen" codetype="Cpp" id="screen271414925813">xGm.SetGlobalBuffer((__gm__ half *)x + startM * totalN + startN, bufferSize);
+zGm.SetGlobalBuffer((__gm__ half *)z + startM * totalN + startN, bufferSize);
+```
+
+[Positive example]
+
+The total data size is 384 MB, where x: 128 MB; y: 128 MB; z: 128 MB.
+
+48 cores are used for the computation, with row-direction partitioning into 6 parts and column-direction partitioning into 8 parts.
+
+The CacheMode of the GlobalTensor corresponding to z is set to CACHE_MODE_NORMAL, and the CacheMode of the GlobalTensors corresponding to x and y is set to CACHE_MODE_DISABLE. Only z is set to require passing through the L2 cache. The total data size that needs to enter the L2 cache is 128 MB.
+
+```cpp
+xGm.SetGlobalBuffer((__gm__ half *)x + startM * totalN + startN, bufferSize);
 yGm.SetGlobalBuffer((__gm__ half *)y + startM * totalN + startN, bufferSize);
 zGm.SetGlobalBuffer((__gm__ half *)z + startM * totalN + startN, bufferSize);
 // disable the L2 Cache mode of x and y
 xGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
-yGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);</pre>
-</td>
-</tr>
-</tbody>
-</table>
+yGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
+```
 
->[!NOTE] Note 
->You can run the following command to obtain the performance data of the preceding example through the msOpProf tool and compare the results.
->```
->msopprof --launch-count=2 --output=./prof ./execute_add_op
->```
->Focus on the write bandwidth rates of aiv\_gm\_to\_ub\_bw\(GB/s\) and aiv\_main\_mem\_write\_bw\(GB/s\) in **Memory.csv**.
+> [!NOTE] Note
+> You can run the following command to obtain the performance data of the preceding example through the msOpProf tool and compare the results.
+>
+> ```bash
+> msopprof --launch-count=2 --output=./prof ./execute_add_op
+> ```
+>
+> Focus on the write bandwidth rates of aiv\_gm\_to\_ub\_bw\(GB/s\) and aiv\_main\_mem\_write\_bw\(GB/s\) in **Memory.csv**.

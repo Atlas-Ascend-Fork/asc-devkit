@@ -1,6 +1,6 @@
 # Reg Vector Computation API Precision Standard Summary<a name="reg-vector-precision-summary"></a>
 
-<!-- md-trans-meta sourceCommit=a3aa0757c3651219388a144a90057970e743089e translatedAt=2026-11-17T03:39:41.509Z pushedAt=2026-11-17T09:52:41.768Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3a21d6f39e5834bdb658f91239319418748a1bbe translatedAt=2026-12-28T12:16:25.221Z pushedAt=2026-12-29T08:12:45.884Z nl=2 -->
 
 This section summarizes the precision standards for the Reg vector compute APIs of Basic API and C API. The content in this section applies only to the following models:
 
@@ -23,9 +23,9 @@ Ascend 950PR & 950DT products
 | Basic Arithmetic | `Muls` | half/float: 0ulp, support denormalized numbers | - |
 | compound instruction | `AbsSub` | precision equivalent to subtracting first and then taking the absolute value, AbsSub(x) = Abs(Sub(x)) | - |
 | compound instruction | `ExpSub` | - half input, float output:<br>ExpSub(x, y) = Exp(Sub(cast_to_f32(x), cast_to_f32(y)))<br>- float input, float output:<br>ExpSub(x, y) = Exp(Sub(x, y)) | - |
-| compound instruction | `Axpy` | Result is equivalent to: multiply-accumulate uses high-precision computation, equivalent to Fma(x, y, z) | - |
-| compound instruction | `MulDstAdd` | Result is equivalent to: multiply-accumulate uses high-precision computation, equivalent to Fma(x, y, z) | - |
-| compound instruction | `MulAddDst` | Result is equivalent to: multiply-accumulate uses high-precision computation, equivalent to Fma(x, y, z) | - |
+| compound instruction | `Axpy` | floating-point multiply-accumulate uses high-precision computation, result is equivalent to the corresponding fused multiply-add operation `Fma(x, y, z)` | - |
+| compound instruction | `MulDstAdd` | floating-point multiply-accumulate uses high-precision computation, result is equivalent to the corresponding fused multiply-add operation `Fma(x, y, z)` | - |
+| compound instruction | `MulAddDst` | floating-point multiply-accumulate uses high-precision computation, result is equivalent to the corresponding fused multiply-add operation `Fma(x, y, z)` | - |
 | compound instruction | `MulsCast` | MulsCast(x, y) = cast_to_f16&lt;roundingmode&gt;(x * y) | - |
 | Reduction Computation | `Reduce` | half/float: 0ulp, uses a pairwise accumulation strategy based on a binary tree structure | - |
 | Reduction Computation | `ReduceDataBlock` | half/float: 0ulp, uses a pairwise accumulation strategy based on a binary tree structure | - |
@@ -61,10 +61,10 @@ Ascend 950PR & 950DT products
 | Basic Arithmetic | `asc_mul_scalar` | half/float: 0ulp, support denormalized numbers | - |
 | compound instruction | `asc_abs_sub` | precision equivalent to subtracting first and then taking the absolute value, AbsSub(x) = Abs(Sub(x)) | - |
 | compound instruction | `asc_exp_sub`/`asc_exp_sub_half2float` | - half input, float output:<br>ExpSub(x, y) = Exp(Sub(cast_to_f32(x), cast_to_f32(y)))<br>- float input, float output:<br>ExpSub(x, y) = Exp(Sub(x, y)) | - |
-| compound instruction | `asc_axpy` | Result is equivalent to: multiply-accumulate uses high-precision computation, equivalent to Fma(x, y, z) | - |
-| compound instruction | `asc_madd` | Result is equivalent to: multiply-accumulate uses high-precision computation, equivalent to Fma(x, y, z) | - |
-| compound instruction | `asc_mula` | Result is equivalent to: multiply-accumulate uses high-precision computation, equivalent to Fma(x, y, z) | - |
-| compound instruction | `asc_mul_scalar_float2half_rn` | float×float to half, fixed RN rounding; the result is `cast_to_f16_rn(x * y)` | - |
+| compound instruction | `asc_axpy` | Floating-point multiply-accumulate uses high-precision computation, and the result is equivalent to the corresponding fused multiply-add operation `Fma(x, y, z)` | - |
+| compound instruction | `asc_madd` | Floating-point multiply-accumulate uses high-precision computation, and the result is equivalent to the corresponding fused multiply-add operation `Fma(x, y, z)` | - |
+| compound instruction | `asc_mula` | Floating-point multiply-accumulate uses high-precision computation, and the result is equivalent to the corresponding fused multiply-add operation `Fma(x, y, z)` | - |
+| Compound instruction | `asc_mul_scalar_float2half_rna` | Converts float×float to half, fixed to ROUND rounding; the result is `cast_to_f16_rna(x * y)` | - |
 | Reduction Computation | `asc_reduce_sum` | half/float: 0ulp, uses a pairwise accumulation strategy based on a binary tree structure | - |
 | Reduction Computation | `asc_reduce_sum_datablock` | half/float: 0ulp, uses a pairwise accumulation strategy based on a binary tree structure | - |
 | Reduction Computation | `asc_pair_reduce_sum` | half/float: 0ulp | - |

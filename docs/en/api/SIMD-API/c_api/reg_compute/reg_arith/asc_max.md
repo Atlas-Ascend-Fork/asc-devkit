@@ -1,6 +1,6 @@
 # asc_max
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.518941+00:00 pushedAt=2026-11-16T02:10:55.696Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:49:12.651Z pushedAt=2026-12-28T11:33:30.836Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_arith.h"`.
 
-This API performs an element-wise maximum operation on the source operands src0 and src1 based on mask, and writes the result to the destination operand dst.
+This API performs an element-wise maximum operation on the source operands src0 and src1 according to the mask and writes the result to the destination operand dst.
 
 The calculation formula is as follows:
 
@@ -38,37 +38,37 @@ $$
 dst_i = max(src0_i, src1_i)
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output results through reference parameters (placeholder form).
 __simd_callee__ inline void asc_max(vector_<dtype>& dst,
                                     vector_<dtype> src0,
                                     vector_<dtype> src1,
                                     vector_bool mask)
 
-// Return the result through the function return value (placeholder form).
+// Return results through function returns (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_max(vector_<dtype> src0,
                                               vector_<dtype> src1,
                                               vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+`dtype` takes the following values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, and `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Example of outputting the result through a reference parameter: float type.
+// Example of outputting results through reference parameters: float type.
 __simd_callee__ inline void asc_max(vector_float& dst,
                                     vector_float src0,
                                     vector_float src1,
                                     vector_bool mask)
 
-// Example of returning the result through the function return value: float type.
+// Example of returning results through function returns: float type.
 __simd_callee__ inline vector_float asc_max(vector_float src0,
                                             vector_float src1,
                                             vector_bool mask)
@@ -76,33 +76,33 @@ __simd_callee__ inline vector_float asc_max(vector_float src0,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs the result through a reference parameter. |
+| dst | Output | Destination operand (vector data register), applicable only to the function prototype that outputs results through reference parameters. |
 | src0 | Input | Source operand (vector data register). |
 | src1 | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), which indicates which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by the mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. Elements at positions with a value of 1 participate in the computation, and elements at positions with a value of 0 do not. Elements not selected by the mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The prototype that returns the result through the function return value returns the element-wise maximum computation result, with the return value type consistent with the source operand type.
+- The function prototype that outputs results through reference parameters has no return value.
+- The function prototype that returns results through function returns returns the element-wise maximum value computation result, and the return value type is the same as the source operand type.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - max(-0, +0) = +0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must be set to the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -140,22 +140,22 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
-// Reserve UB space based on the 256-byte register width. Each register holds 256 / sizeof(int32_t) = 64 elements.
+// Reserve UB space based on a register width of 256 bytes. Each register can hold 256 / sizeof(int32_t) = 64 elements.
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
-// Use 137 valid elements to cover two full registers and a tail block with only 9 valid elements.
+// Select 137 valid elements, covering two full registers and one tail block containing only 9 valid elements.
 constexpr uint32_t DATA_BYTES = 137 * sizeof(int32_t);
-// Convert the byte count to an element count for calculating the iteration count and valid-element mask.
+// Convert the byte count to the number of elements for use in loop count and valid element mask computation.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(int32_t);
-// Round up to obtain 3 register blocks; integer division yields only 2 and would leave the tail block unprocessed.
+// Round up to obtain 3 register blocks. Direct integer division yields only 2, which would miss the tail block.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to 3 * 64 = 192 elements so that full-register loads in the final iteration stay within the allocated space.
-// The extra space is only for safe loads; the mask and TOTAL_LENGTH still control the valid range for computation and writeback.
+// Expand the UB capacity to 3 * 64 = 192 elements to ensure that the tail iteration does not exceed the allocated space during full register load.
+// The extra space is used only for safe loading. The valid range for computation and write-back is still controlled by the mask and TOTAL_LENGTH.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void max_vf(__ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -163,11 +163,11 @@ __simd_vf__ inline void max_vf(__ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __
     vector_int32_t dst_reg;
     vector_int32_t src0_reg;
     vector_int32_t src1_reg;
-    // Record the number of valid elements remaining, which asc_update_mask_b32 decrements on each iteration.
+    // Record the number of unprocessed valid elements, which is decremented by asc_update_mask_b32 in each iteration.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
-        // Process 64, 64, and 9 elements in the three iterations, respectively; only the first 9 valid elements are computed and stored in the final iteration.
+        // The three iterations process 64, 64, and 9 elements respectively. The tail iteration computes and stores only the first 9 valid elements.
         vector_bool mask = asc_update_mask_b32(remaining_length);
         asc_loadalign(src0_reg, src0 + offset);
         asc_loadalign(src1_reg, src1 + offset);
@@ -194,7 +194,7 @@ __global__ __vector__ void asc_max_kernel(__gm__ int32_t* dst, __gm__ int32_t* s
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
-    // Store only 137 valid elements; do not write the extra UB space reserved for full-register loads to GM.
+    // Copy out only 137 valid elements, without writing the padding space reserved in UB for full register load to GM.
     asc_copy_ub2gm_align(dst, dst_local, TOTAL_LENGTH * sizeof(int32_t));
     asc_unlock(PIPE_MTE3, MUTEX_ID);
     asc_sync();

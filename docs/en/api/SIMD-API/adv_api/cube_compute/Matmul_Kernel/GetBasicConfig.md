@@ -1,6 +1,6 @@
 # GetBasicConfig
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:07:13.552Z pushedAt=2026-11-18T04:52:22.098Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:03:12.380Z pushedAt=2026-12-28T11:34:27.018Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetBasicConfig_res.md#id1 -->
 
 ## Description
@@ -39,7 +33,7 @@ When using this API, consider using template constantization first. Compared wit
 
 ## Prototype
 
-```
+```cpp
 __aicore__ constexpr MatmulConfig GetBasicConfig(const uint32_t basicM, const uint32_t basicN, const uint32_t basicK, const bool intrinsicsLimit = false, const bool batchLoop = false, const BatchMode bmmMode = BatchMode::BATCH_LESS_THAN_L1)
 ```
 
@@ -64,12 +58,12 @@ All parameters of this API are used to set the parameters in the [MatmulConfig s
 
 ## Constraints
 
--   When using this API, the basic block sizes **baseM** and **baseN** must satisfy the following: **singleCoreM** must be divisible by **baseM**, and **singleCoreN** must be divisible by **baseN**.
--   The parameters **basicM**, **basicN**, and **basicK** of this API must be consistent with the **baseM**, **baseN**, and **baseK** settings in [TCubeTiling structure](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566).
+- When using this API, the basic block sizes **baseM** and **baseN** must satisfy the following: **singleCoreM** must be divisible by **baseM**, and **singleCoreN** must be divisible by **baseN**.
+- The parameters **basicM**, **basicN**, and **basicK** of this API must be consistent with the **baseM**, **baseN**, and **baseK** settings in [TCubeTiling structure](../Matmul_Tiling/TCubeTiling_struct.md#p17899165811566).
 
 ## Examples
 
-```
+```cpp
 // Configure the parameters of the BasicBlock template to obtain a custom BasicBlock template.
 constexpr MatmulConfig MM_CFG = GetBasicConfig(
     /* basicM              */ 128,

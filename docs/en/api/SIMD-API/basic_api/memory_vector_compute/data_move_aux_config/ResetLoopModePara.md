@@ -36,11 +36,11 @@ Resets the loop mode parameters. It is used together with [SetLoopModePara](SetL
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
+  - VECOUT -> GM
 - Global Memory -> L1 Buffer
-    - GM -> A1/B1
+  - GM -> A1/B1
 
 ## Prototype<a name="section620mcpsimp"></a>
 

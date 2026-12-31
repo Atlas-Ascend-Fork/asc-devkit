@@ -1,10 +1,9 @@
 # BitwiseXor APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:05:34.717Z pushedAt=2026-11-18T08:54:29.261Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:57:35.159Z pushedAt=2026-12-28T11:34:27.100Z nl=2 -->
 
--   **[BitwiseXor](BitwiseXor.md)**
+- **[BitwiseXor](BitwiseXor.md)**
 
--   **[GetBitwiseXorMaxMinTmpSize](GetBitwiseXorMaxMinTmpSize.md)**
+- **[GetBitwiseXorMaxMinTmpSize](GetBitwiseXorMaxMinTmpSize.md)**
 
--   **[GetBitwiseXorTmpBufferFactorSize](GetBitwiseXorTmpBufferFactorSize.md)**
-
+- **[GetBitwiseXorTmpBufferFactorSize](GetBitwiseXorTmpBufferFactorSize.md)**

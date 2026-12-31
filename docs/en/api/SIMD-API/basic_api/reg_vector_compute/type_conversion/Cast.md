@@ -1,6 +1,6 @@
 # Cast<a name="ZH-CN_TOPIC_0000001956827113"></a>
 
-<!-- md-trans-meta sourceCommit=bca6c1424f07e7236ea79f6afa0b44e2c7c5eaa2 translatedAt=2026-11-05T03:55:53.588Z pushedAt=2026-11-18T01:25:30.985Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:24:47.733Z pushedAt=2026-12-28T11:34:27.455Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -44,13 +32,14 @@
 Header file path: `"basic_api/reg_compute/kernel_reg_compute_vec_vconv_intf.h"`.
 
 Cast is used for data type precision conversion, converting the source operand data type into the destination operand data type. It supports [float-to-integer conversion](#table-6-float-to-integer-conversion), [float-to-float conversion](#table-7-float-to-float-conversion), [integer-to-float conversion](#table-8-integer-to-float-conversion), and [integer-to-integer conversion](#table-9-integer-to-integer-conversion). During the conversion process, due to bit width and precision changes, the following parameters can be configured to implement the functionality:
+
 - [RegLayout](../aux_data_types/RegLayout.md): When the source operand and destination operand have different bit widths, the computation amount of a single instruction is based on the data type with the larger bit width. RegLayout controls the arrangement of elements with smaller bit width in the register.
 - [SatMode](../aux_data_types/SatMode.md): Used to set the saturation and non-saturation modes.
 - [MaskMergeMode](../aux_data_types/MaskMergeMode.md): Used to specify the register data write mode. Elements not selected by the mask are set to zero in dst or retain the original dst value.
 - [RoundMode](../aux_data_types/RoundMode.md): Used to set the rounding mode.
 
-The mask bit width corresponding to an element varies with the data type. During type conversion by Cast, MaskReg filters valid elements based on the input source operand.
-Figure [b16-to-b32 type conversion process](#fig1) and Figure [b32-to-b16 type conversion process](#fig2) show the b16 and b32 type conversion process when MaskReg and RegLayout take effect together.
+The mask bit width corresponding to an element varies with the data type. During type conversion performed by Cast, [MaskReg](../register_data_types/MaskReg.md) filters effective elements based on the input source operand.
+Figure [b16-to-b32 type conversion process](#fig1) and Figure [b32-to-b16 type conversion process](#fig2) show the type conversion process of b16 and b32 when MaskReg and RegLayout act simultaneously.
 
 **Figure 1** b16-to-b32 type conversion process<a id="fig1"></a>  
 
@@ -77,14 +66,14 @@ __simd_callee__ inline void Cast(S& dstReg, V& srcReg, MaskReg& mask);
 | U | Data type of the source operand. For supported data types, see [Data Type](#data-type). |
 | trait | CastTrait type, a type conversion mode structure. It includes [RegLayout](../aux_data_types/RegLayout.md), [SatMode](../aux_data_types/SatMode.md), [MaskMergeMode](../aux_data_types/MaskMergeMode.md), and [RoundMode](../aux_data_types/RoundMode.md).<br><code>struct CastTrait {<br>    RegLayout layoutMode = RegLayout::UNKNOWN;<br>    SatMode satMode = SatMode::UNKNOWN;<br>    MaskMergeMode mrgMode = MaskMergeMode::UNKNOWN;<br>    RoundMode roundMode = RoundMode::UNKNOWN;<br>};</code><br>To make SatMode take effect, use it together with SetCtrlSpr. For the specific configuration of non-saturation mode and saturation mode, see [Table 5 Saturation mode global or single instruction take effect configuration table](#table-5-saturation-mode-global-or-single-effective-instruction-configuration-table).<br>Note: SetCtrlSpr must be called outside SIMD_VF. |
 | S | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor&lt;float&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
-| V | [RegTensor](../register_data_types/RegTensor.md) type of the source operand, for example, RegTensor&lt;int32_t&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
+| V | RegTensor type of the source operand, for example, RegTensor&lt;int32_t&gt;, which is automatically deduced by the compiler and does not need to be specified by the user. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dstReg | Output | Destination operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand.<br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand.<br>Type: RegTensor. |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indication of the source operand element operation. For details, see [MaskReg](../register_data_types/MaskReg.md).<br>Note: mask filters elements based on the input. |
 
 ## Data Type
@@ -122,12 +111,11 @@ None
 - The rounding mode takes effect only in conversions that may cause precision loss and support the rounding mode. For details, see [Key Features](#key-features).
 - The descriptions of non-saturation and saturation modes differ for different type conversions, and the global or single instruction configuration methods also differ. For details, see [Table 4 Non-saturation and Saturation Modes in Different Type Conversion Scenarios](#table-4-non-saturation-mode-and-saturation-mode-in-different-type-conversion-scenarios) and [Table 5 Saturation Mode Global or Single Instruction Configuration Table](#table-5-saturation-mode-global-or-single-effective-instruction-configuration-table).
 - float-to-float conversion:
-    - When the output type is float32, only non-saturation mode is supported.
-    - Non-saturation mode: When the output type is fp8_e4m3fn_t, because fp8_e4m3fn_t has no inf representation format, the output is nan.
-    - Saturation mode: When the output type is fp8_e5m2_t/fp8_e4m3fn_t and the input is nan, the default output is 0. If CTRL\[50\] = 1'b1, the output is nan.
-    - The fp4x2_e2m1_t/fp4x2_e1m2_t data types have no definitions for inf and nan. For bfloat16-to-float4 type conversion, when the input bfloat16 value is inf or exceeds the type range of fp4x2_e2m1_t/fp4x2_e1m2_t, the corresponding signed fp4x2_e2m1_t/fp4x2_e1m2_t range limit is returned; when the input is nan, fp4x2_e2m1_t/fp4x2_e1m2_t outputs 0.
-    - For the fp8_e8m0_t type: When the absolute value of the input bfloat16_t exceeds the maximum value of the fp8_e8m0_t type, the maximum value of fp8_e8m0_t, 0b11111110, is returned; when the input bfloat16_t is +/-inf or nan, the output is fp8_e8m0_t nan = 0b11111111.
-
+  - When the output type is float32, only non-saturation mode is supported.
+  - Non-saturation mode: When the output type is fp8_e4m3fn_t, because fp8_e4m3fn_t has no inf representation format, the output is nan.
+  - Saturation mode: When the output type is fp8_e5m2_t/fp8_e4m3fn_t and the input is nan, the default output is 0. If CTRL\[50\] = 1'b1, the output is nan.
+  - The fp4x2_e2m1_t/fp4x2_e1m2_t data types have no definitions for inf and nan. For bfloat16-to-float4 type conversion, when the input bfloat16 value is inf or exceeds the type range of fp4x2_e2m1_t/fp4x2_e1m2_t, the corresponding signed fp4x2_e2m1_t/fp4x2_e1m2_t range limit is returned; when the input is nan, fp4x2_e2m1_t/fp4x2_e1m2_t outputs 0.
+  - For the fp8_e8m0_t type: When the absolute value of the input bfloat16_t exceeds the maximum value of the fp8_e8m0_t type, the maximum value of fp8_e8m0_t, 0b11111110, is returned; when the input bfloat16_t is +/-inf or nan, the output is fp8_e8m0_t nan = 0b11111111.
 - Integer-to-integer conversion
 
     For a narrow data type such as int16_t\(2Byte\) converted to a wide data type uint32_t\(4Byte\), only saturation mode is supported, and a negative input is saturated to 0.
@@ -255,7 +243,7 @@ None
 
 ### float-to-hifloat8_t conversion rule
 
-```
+```cpp
 tmp2[31 : 0] = f32_src_data[i][31 : 0];
 Ev = tmp2[30 : 23] - 8'b01111111, thr = tmp2[13 : 0];
 if (Ev == 128 && tmp2[22 : 0] != 23'b0) then
@@ -304,18 +292,18 @@ result[i][7 :0] = saturation(tmp[7 : 0]) according to control bit;
 
 ### half to hifloat8_t Conversion Rule
 
-```
+```cpp
 tmp2[15 : 0] = f16_src_data[i][15 : 0];
 Ev = tmp2[14 : 10] - 5'b01111, thr = {tmp2[0], 1'b1};
 if (Ev == 16 && tmp2[9 : 0] != 10'b0) then
     tmp3[7 : 0] = HiF8NAN(8'b10000000);
-else if (Ev == 16 && tmp2[9:0] == 10'b0) && (Ev > 15) then
-    tmp3[7 : 0] = (tmp2[31] == 1'b0) ? HiF8+inf(8'b01101111) : HiF8-inf(8'b11101111);
+else if ((Ev == 16 && tmp2[9 : 0] == 10'b0) || (Ev > 15)) then
+    tmp3[7 : 0] = (tmp2[15] == 1'b0) ? HiF8+inf(8'b01101111) : HiF8-inf(8'b11101111);
 else if (Ev < -23) then
     tmp3[7 : 0] = HiF8ZERO(8'b00000000);
 else if (Ev == -23) then
     if ((Half To Away Round) || (Hybrid Round && {1'b1, tmp2[9]} >= thr)) then
-        tmp3[7 : 0] = (tmp2[31] == 1'b0) ? 8'b00000001 : 8'b10000001; // min subnormal
+        tmp3[7 : 0] = (tmp2[15] == 1'b0) ? 8'b00000001 : 8'b10000001; // min subnormal
     else
         tmp3[7 : 0] = HiF8ZERO(8'b00000000);
     end if
@@ -351,9 +339,9 @@ end if
 result[i][7 : 0] = saturation(tmp3[7 : 0]) according to control bit; 
 ```
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
--   Scenario 1: Converting from a smaller bit width to a larger bit width, using half to int32_t as an example.
+- Scenario 1: Converting from a smaller bit width to a larger bit width, using half to int32_t as an example.
 
     ```cpp
     __simd_vf__ inline void CastVFF162S32(__ubuf__ half* xAddr, __ubuf__ int32_t* yAddr,
@@ -378,7 +366,7 @@ result[i][7 : 0] = saturation(tmp3[7 : 0]) according to control bit;
     }
     ```
 
--   Scenario 2: Converting from a larger bit width to a smaller bit width, using float to int16_t as an example.
+- Scenario 2: Converting from a larger bit width to a smaller bit width, using float to int16_t as an example.
 
     ```cpp
     __simd_vf__ inline void CastVFF322S16(__ubuf__ float* xAddr, __ubuf__ int16_t* yAddr,

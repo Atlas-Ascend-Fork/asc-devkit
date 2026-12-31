@@ -1,6 +1,6 @@
 # asc_set_l0c2gm_relu_alpha (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:53:55.638Z pushedAt=2026-11-18T03:12:16.666Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:13:20.925Z pushedAt=2026-12-29T08:12:46.147Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,20 +28,20 @@
 
 ## Description
 
-**The `asc_set_l0c2gm_relu_alpha` interface is deprecated. Use the [asc_set_l0c_copy_relu_alpha](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) interface instead.**
+**The `asc_set_l0c2gm_relu_alpha` API is deprecated. Use the [asc_set_l0c_copy_relu_alpha](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) API instead.**
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-Sets the value in the RELU_ALPHA register. This is a 64-bit register that stores the alpha value used when performing Scalar ReLU in fixpipe or cube instructions.
+Sets the value in the RELU_ALPHA register. This is a 64-bit register that stores the alpha value used for Scalar ReLU in fixpipe or cube instructions.
 
 The meaning of each bit is as follows:
 
 **Table 1** RELU_ALPHA register bit description
 
-| Bit range |                                           Description                                           |
+| Bit Range |                                            Meaning                                           |
 |:------|:--------------------------------------------------------------------------------------:|
-| 31:13 | Indicates the M2 value of Scalar ReLU in ReLU_PRE, which takes effect only for Scalar ReLU. The hardware uses it for computation in the format of 1-bit sign, 8-bit exponent, and 10-bit mantissa. It cannot be INF/NAN.  |
-| 63:45 | Indicates the M2 value of Scalar ReLU in ReLU_POST, which takes effect only for Scalar ReLU. The hardware uses it for computation in the format of 1-bit sign, 8-bit exponent, and 10-bit mantissa. It cannot be INF/NAN. |
+| 31:13 | M2 value of Scalar ReLU in ReLU_PRE. It takes effect only for Scalar ReLU. The hardware uses the value in the format of 1 sign bit, 8 exponent bits, and 10 mantissa bits for computation. The value cannot be INF or NAN.  |
+| 63:45 | M2 value of Scalar ReLU in ReLU_POST. It takes effect only for Scalar ReLU. The hardware uses the value in the format of 1 sign bit, 8 exponent bits, and 10 mantissa bits for computation. The value cannot be INF or NAN. |
 
 ## Prototype
 
@@ -51,7 +51,7 @@ __aicore__ inline void asc_set_l0c2gm_relu_alpha(uint64_t config)
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
 | Parameter | Input/Output | Description        |
 | :------ | :---  |:----------|

@@ -6,26 +6,26 @@
 
 The Gelu, FasterGelu, and FasterGeluV2 APIs on the kernel side require you to reserve or allocate temporary space for computation. This API is used to obtain the maximum and minimum temporary space sizes to reserve or allocate on the host side. Based on this range, you can select an appropriate space size as a Tiling parameter to pass to the kernel side.
 
--   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+- To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
 ## Prototype
 
--   Obtains the maximum temporary space size required for computation by the kernel-side API.
+- Obtains the maximum temporary space size required for computation by the kernel-side API.
 
-    ```
+    ```cpp
     uint32_t GetGeluMaxTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize)
     ```
 
--   Obtains the minimum temporary space size required for computation by the kernel-side API.
+- Obtains the minimum temporary space size required for computation by the kernel-side API.
 
-    ```
+    ```cpp
     uint32_t GetGeluMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize)
     ```
 
--   API for obtaining the maximum/minimum temporary space required by the kernel API for computation
+- API for obtaining the maximum/minimum temporary space required by the kernel API for computation
 
-    ```
+    ```cpp
     void GetGeluMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue)
     ```
 
@@ -54,7 +54,7 @@ None
 
 ## Examples
 
-```
+```cpp
 // Input shape information is 1024; the input data type of the operator is half;
 std::vector<int64_t> shape_vec = {1024};
 AscendC::TensorShape srcShape(shape_vec);

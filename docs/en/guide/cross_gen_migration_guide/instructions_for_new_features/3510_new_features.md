@@ -1,6 +1,6 @@
 # 3510 New Feature Usage Guide
 
-<!-- md-trans-meta sourceCommit=bd6d90b6c80c0a6eed3acdd3cf7842d8be6d4e7f translatedAt=2026-11-09T10:24:03.152Z pushedAt=2026-11-19T06:32:19.695Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:34:40.452Z pushedAt=2026-12-28T11:32:46.787Z nl=2 -->
 
 This document describes the new features of [NPU srchitecture version 3510](../../programming_guide/language_extension/simd_builtin_keywords.md#npu-arch), providing a reference for developers to migrate operator programs from other architectures to the 3510 architecture. For the overall changes of the 3510 architecture, see [2201 to 3510 Architecture Changes](../3510_arch_migration/2201_to_3510_arch_changes.md).
 
@@ -30,10 +30,12 @@ This document describes the new features of [NPU srchitecture version 3510](../.
 | Synchronization | [New Mutex intra-core synchronization capability](#section_mutex) | [Mutex::Lock/Unlock](../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md), [AllocMutexID](../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/AllocMutexID_ISASI.md) | [asc_lock](../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md), [asc_unlock](../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_unlock.md) |
 | Synchronization | [New inter-core synchronization control mode 4](#section_crosscore) | [CrossCoreSetFlag](../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md), [CrossCoreWaitFlag](../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md) | [asc_sync_intra_arrive](../../../api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_arrive.md), [asc_sync_intra_wait](../../../api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_wait.md) |
 
-> [!NOTE] Note
+> [!NOTE]
 > In addition to the features listed in the table above, the 3510 architecture also introduces the SIMT programming model and SIMD-SIMT hybrid programming. For details, see:
+>
 > - SIMT programming: [AI Core SIMT Programming](../../programming_guide/programming_model/ai_core_simt_programming/ai_core_simt_programming.md), [SIMT API](../../../api/SIMT-API/overview.md).
 > - SIMD and SIMT hybrid programming: [SIMD and SIMT Hybrid Programming](../../programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/overview.md).
+>
 
 ## Feature Description
 
@@ -63,6 +65,7 @@ In the CV fused operator scenario, data is moved from L1 Buffer to UB. Architect
 #### Function Description
 
 Refer to the following resources:
+
 - Basic API: [DataCopyL1ToUB](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md).
 - C API: [asc_copy_l12ub](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12ub.md).
 
@@ -75,9 +78,9 @@ In CV fused operator scenarios, if the result after cube computation needs to un
 #### Function Description
 
 Refer to the following resources:
+
 - Basic API: [Fixpipe (L0C Buffer to UB data movement)](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md). Use the Fixpipe API with the `FixpipeParamsArch3510` parameter to move data out of the L0C Buffer to the UB.
 - C API: [asc_copy_l0c2ub](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md).
-
 
 #### Typical Example Description
 
@@ -92,6 +95,7 @@ In vector operator scenarios, when moving data from GM to UB, if complex data tr
 #### Function Description
 
 Refer to the following resources:
+
 - Basic APIs: [DataCopy (GMToUB multi-dimensional data movement NDDMA)](../../../api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA.md), [NdDmaDci](../../../api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/NdDmaDci.md).
 - C API: [asc_ndim_copy_gm2ub](../../../api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md).
 
@@ -108,9 +112,9 @@ In vector operator scenarios, when multiple data segments in GM need to be alter
 #### Function Description
 
 Refer to the following resources:
+
 - Basic APIs: [SetLoopModePara](../../../api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/SetLoopModePara.md), [ResetLoopModePara](../../../api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/ResetLoopModePara.md).
 - C APIs: [asc_set_gm2l1_loop_size](../../../api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_loop_size.md), [asc_set_ub2gm_loop1_stride](../../../api/SIMD-API/c_api/vector_datamove/asc_set_ub2gm_loop1_stride.md), etc.
-
 
 ### New MX Cube Movement and Computation<a name="section_mx"></a>
 
@@ -121,6 +125,7 @@ MicroScaling (MX) is a low-bit quantization data format, such as fp4x2_e2m1_t, f
 #### Function Description
 
 Refer to the following resources:
+
 - Basic APIs: [LoadData (2D MX movement)](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md), [MmadMx](../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx.md).
 - C APIs: [asc_copy_l12l0a_mx](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md), [asc_copy_l12l0b_mx](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md), [asc_mmad_mx](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md).
 
@@ -138,6 +143,7 @@ In cube multiplication, the right cube B in L1 Buffer needs to be moved to L0B B
 #### Function Description
 
 Refer to the following resources:
+
 - Basic API: [LoadDataWithTranspose](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose.md). The 3510 architecture uses `LoadData2dTransposeParamsV2` as the parameter type, supports configuring the source stride in units of 512-byte fractals, and allows configuring the source fractal gap within each iteration through `srcFracGap`.
 - C API: [asc_copy_l12l0b_trans (arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md).
 
@@ -150,6 +156,7 @@ The Mmad computation result in the L0C Buffer is in NZ fractal format, while the
 #### Function Description
 
 Refer to the following resources:
+
 - Basic API: [Fixpipe](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md).
 - C APIs: [asc_copy_l0c2gm (arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1 (arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), [asc_copy_l0c2ub](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md).
 
@@ -162,6 +169,7 @@ In the 3510 architecture, the 2D cube movement capability is enhanced, making th
 #### Function Description
 
 Refer to the following resources:
+
 - Basic APIs: [LoadData (2D cube movement V2)](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_V2.md), [LoadData (2D cube movement V2 from GM to L1 Buffer)](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_GMToL1_2DV2.md).
 - C APIs: [asc_copy_l12l0a (2D cube movement, arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md), [asc_copy_l12l0b (2D cube movement, arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md), [asc_copy_gm2l1 (arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md).
 
@@ -178,6 +186,7 @@ Architecture 3510 adds the stride convolution cube movement capability, which is
 #### Function Description
 
 Refer to the following resources:
+
 - Basic API: [LoadDataWithStride](../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithStride.md).
 - C APIs: [asc_copy_l12l0a (3D cube movement, arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md), [asc_copy_l12l0b (3D cube movement, arch3510)](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md), [asc_set_l13d_rpt](../../../api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_rpt.md), and [asc_set_l3d_rpt_b](../../../api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l3d_rpt_b.md). Among them, `asc_set_l13d_rpt` and `asc_set_l3d_rpt_b` are used to configure the output cube stride of the left register group and the right register group, respectively.
 
@@ -199,6 +208,7 @@ Compared with the 2201 architecture, the 3510 architecture adds support for the 
 - MX cube computation supports fp4x2_e2m1_t, fp4x2_e1m2_t, fp8_e5m2_t, and fp8_e4m3fn_t. MX computation uses a scale cube of the fp8_e8m0_t type.
 
 Refer to the following resources:
+
 - Basic APIs: [Mmad](../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md), [MmadMx](../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx.md).
 - C APIs: [asc_mmad](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md), [asc_mmad_mx](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md).
 
@@ -245,7 +255,6 @@ Multiple APIs and parameter variants are added for the 3510 architecture vector 
 | [ShiftRight](../../../api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight_shift_amount_tensor.md) | Shifts each element of the source operand right by a shift amount specified by a tensor input. |
 | [Ands](../../../api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Ands.md) | Performs a bitwise AND operation on each element in the vector and a scalar. The scalar input supports configuring a single-point element of a LocalTensor. |
 | [Ors](../../../api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Ors.md) | Performs a bitwise OR operation on each element in the vector and a scalar. The scalar input supports configuring a single-point element of a LocalTensor. |
-
 
 ### New Regbase Vector Computation Method<a name="section_regbase"></a>
 
@@ -296,6 +305,7 @@ When an operator finishes execution, the DCache must be invalidated to prevent s
 #### Function Description
 
 The DCI instruction can be inserted in either of the following two ways:
+
 1. Compilation option: Configure [`--cce-no-dcache-flush`](../../operator_practice/simd_operator_optimization/overhead_optimization/dci_compile_option.md) at compile time. The compilation framework will insert the DCI instruction at the end of the operator, replacing the default DCCI instruction. This method is recommended for enabling the DCI capability. For details, see [Setting the DCI Compilation Option to Reduce Operator Tail Overhead](../../operator_practice/simd_operator_optimization/overhead_optimization/dci_compile_option.md).
 2. API: Use the [asc_dci](../../../api/SIMD-API/c_api/cache_ctrl/asc_dci.md) API to invalidate the data cache. Before calling it, insert a **DSB_ALL** instruction through [asc_sync_data_barrier](../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md) to wait for all memory access instructions to complete.
 
@@ -324,8 +334,6 @@ In Mix operators, control information and scalar data need to be transferred bet
   - The initial content of SSBuffer is undefined, and the read result is not guaranteed to be all zeros. For each communication, the producer must write the data completely, and the consumer must not rely on the historical content in SSBuffer.
   - The data layout must be consistent between the communicating parties (AIC and AIV), and the data must not exceed the end address of SSBuffer.
   - AIC and AIV cannot access SSBuffer when starting different tasks; the current task cannot access SSBuffer when its SSBuffer capability is not enabled.
-
-
 
 #### Typical Example Description
 
@@ -393,6 +401,7 @@ In vector operators, asynchronous pipeline instructions are typically synchroniz
 #### Function Description
 
 Refer to the following resources:
+
 - Basic APIs: [Mutex::Lock](../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md), [Mutex::Unlock](../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Mutex_ISASI.md), [AllocMutexID](../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/AllocMutexID_ISASI.md).
 - C APIs: [asc_lock](../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md), [asc_unlock](../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_unlock.md).
 
@@ -409,6 +418,7 @@ In a Mix operator, there is a data dependency between the AIV core (Vector) and 
 #### Function Description
 
 Refer to the following resources:
+
 - Basic APIs: [CrossCoreSetFlag](../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md), [CrossCoreWaitFlag](../../../api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md).
 - C APIs: [asc_sync_intra_arrive](../../../api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_arrive.md), [asc_sync_intra_wait](../../../api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_intra_wait.md).
 

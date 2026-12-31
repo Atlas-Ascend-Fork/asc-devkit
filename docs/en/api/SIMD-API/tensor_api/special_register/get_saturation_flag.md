@@ -72,4 +72,3 @@ __global__ __vector__ void get_saturation_flag_kernel(__gm__ bool* output)
     output[0] = get_saturation_flag(saturation_mode::float_mode);
 }
 ```
-

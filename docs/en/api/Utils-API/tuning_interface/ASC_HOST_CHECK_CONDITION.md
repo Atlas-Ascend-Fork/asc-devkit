@@ -55,17 +55,17 @@ None
 
 - Only supported for calls in Host-side code, not supported for calls in Device-side code.
 - The `NDEBUG` macro is used to control the behavior of the `assert` assertion inside the API. It can be defined or undefined in the following ways:
-    - `NDEBUG` can be defined through the compilation option `-DNDEBUG` or by adding `#define NDEBUG` before including `utils/debug/check_condition.h`.
+  - `NDEBUG` can be defined through the compilation option `-DNDEBUG` or by adding `#define NDEBUG` before including `utils/debug/check_condition.h`.
 
-        ```bash
-        bisheng example.asc -o main --npu-arch=dav-2201 -DNDEBUG && ./main
-        ```
+      ```bash
+      bisheng example.asc -o main --npu-arch=dav-2201 -DNDEBUG && ./main
+      ```
 
-    - When no `NDEBUG`-related compilation option is set and `NDEBUG` is not defined in the source code, `NDEBUG` is undefined by default.
+  - When no `NDEBUG`-related compilation option is set and `NDEBUG` is not defined in the source code, `NDEBUG` is undefined by default.
 
-        ```bash
-        bisheng example.asc -o main --npu-arch=dav-2201 && ./main
-        ```
+      ```bash
+      bisheng example.asc -o main --npu-arch=dav-2201 && ./main
+      ```
 
 - When the input condition is `false`, the behavior of the API is related to whether `NDEBUG` is defined:
   - When `NDEBUG` is defined, the API outputs the custom error message and then returns, and subsequent code continues execution. At this time, multiple calls to `ASC_HOST_CHECK_CONDITION` (all input conditions are `false`) output multiple custom error messages in sequence. In the Release mode of a CMake project, `NDEBUG` is defined by default.

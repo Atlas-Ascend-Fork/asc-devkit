@@ -1,6 +1,6 @@
 # asc_set_l13d_rpt_b
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:41:07.776Z pushedAt=2026-11-18T08:15:34.339Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:35:14.873Z pushedAt=2026-12-28T11:33:30.595Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This interface is used to configure the parameters required for moving the right cube in repeat mode under the 3D img2col copy mode. The configuration is used by the [asc_copy_l12l0b (3D cube copy)](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) interface when the parameter `f_matrix_ctrl` is set to `true`.
+This API is used to configure the parameters required for moving the right cube in repeat mode under the 3D img2col move mode. The configuration is used by the [asc_copy_l12l0b (3D cube move)](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) API whose `f_matrix_ctrl` parameter value is `true`.
 
-This interface is a cube load related configuration interface and takes effect only on the AIC.
+This API is a configuration API related to cube move-in and takes effect only on the AIC.
 
 ## Prototype
 
@@ -50,11 +50,11 @@ __aicore__ inline void asc_set_l13d_rpt_b(uint16_t repeat_stride,
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| repeat_stride | Input | Distance between the start positions of two adjacent iterations. Value range: [0, 65535]. When `repeat_direction` is `asc_l13d_repeat_direction::M_DIRECTION`, the unit is 16 elements; when it is `asc_l13d_repeat_direction::K_DIRECTION`, the unit is `32 / sizeof(data_type)` elements, where `data_type` is the data type of the source operand. |
-| repeat_times | Input | Number of iterations in the M or K direction. Value range: [0, 255]. `0` means no copy is performed, and the 3D copy interface is treated as a NOP (no operation). |
-| repeat_direction | Input | An enumeration value of type [asc_l13d_repeat_direction](../../defs/enum/asc_l13d_repeat_direction.md), indicating the repeat direction.<br>&nbsp;&nbsp;&bull; `asc_l13d_repeat_direction::M_DIRECTION`: iterate along the height (M) direction;<br>&nbsp;&nbsp;&bull; `asc_l13d_repeat_direction::K_DIRECTION`: iterate along the width (K) direction. |
-| dst_stride_k | Input | Stride of the destination cube in the K direction. Value range: [0, 65535]. unit: 512-byte fractals. |
-| dst_start_pos_m | Input | Start position of the destination cube in the M direction. Value range: [0, 65535]. unit: 512-byte fractals. |
+| repeat_stride | Input | Distance between the start locations of two adjacent iterations, with a value range of [0, 65535]. When `repeat_direction` is `asc_l13d_repeat_direction::M_DIRECTION`, the unit is 16 elements; when it is `asc_l13d_repeat_direction::K_DIRECTION`, the unit is `32 / sizeof(data_type)` elements, where `data_type` is the data type of the source operand. |
+| repeat_times | Input | Number of iterations in the M or K direction, with a value range of [0, 255]. `0` means no move is performed, and the 3D move API is treated as a NOP (no operation). |
+| repeat_direction | Input | Enumeration value of the [asc_l13d_repeat_direction](../../defs/enum/asc_l13d_repeat_direction.md) type, indicating the repeat direction.<br>&nbsp;&nbsp;&bull; `asc_l13d_repeat_direction::M_DIRECTION`: iterate along the height (M) direction;<br>&nbsp;&nbsp;&bull; `asc_l13d_repeat_direction::K_DIRECTION`: iterate along the width (K) direction. |
+| dst_stride_k | Input | Stride of the destination cube in the K direction, with a value range of [0, 65535], in units of 512-byte fractals. |
+| dst_start_pos_m | Input | Start location of the destination cube in the M direction, with a value range of [0, 65535], in units of 512-byte fractals. |
 
 ## Return Value
 
@@ -66,19 +66,19 @@ PIPE_S
 
 ## Constraints
 
-- This interface takes effect only on the AIC. Calls from non-AIC return directly.
-- This interface must be called before the corresponding 3D copy interface. The configuration takes effect only when the parameter `f_matrix_ctrl` of the 3D copy interface is set to `true`.
-- After being called, the configuration remains in effect until it is overwritten by calling this interface again. When different 3D copy tasks use different configurations, the configuration must be set again before the corresponding copy interface is executed.
+- This API takes effect only on the AIC. Calls from non-AIC cores return directly.
+- This API must be called before the corresponding 3D move API. The configuration takes effect only when the `f_matrix_ctrl` parameter of the 3D move API is `true`.
+- After the call, the configuration remains in effect until it is overwritten by calling this API again. If different 3D move tasks use different configurations, reconfigure before the corresponding move API is executed.
 
 <!-- npu="950" id8 -->
 
 ## Examples
 
-The following example uses `asc_copy_l12l0b` to expand a 2×2, 16-channel all-zero Feature Map into a 4×4 cube with a ring of padding, and automatically transposes it into the L0B Buffer. The B-side padding value is set to 2, and `f_matrix_ctrl` is set to `true`. After performing MMAD with an all-ones L0A cube, each output accumulates the 12 padding positions in the 4×4 region, and the expected value is `12 × 2 = 24`.
+The following example uses `asc_copy_l12l0b` to expand a 2×2, 16-channel all-zero Feature Map into a 4×4 cube with a ring of padding, and automatically transposes and writes it to the L0B Buffer. The B-side padding value is set to 2, and `f_matrix_ctrl` is set to `true`. After MMAD is performed using an all-ones L0A cube, each output accumulates 12 padding locations in the 4×4 region, with an expected value of `12 × 2 = 24`.
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -132,11 +132,11 @@ __global__ __cube__ void asc_set_l13d_rpt_b_kernel(
 
     asc_copy_l12l0a(weight_l0, weight_l1, 0, 0, COUT / 16, K_ALIGN / 16, COUT / 16, COUT / 16);
 
-    // When f_matrix_ctrl=true, the 3D copy reads the Feature Map descriptor and padding value from the B-side register group.
+    // When f_matrix_ctrl is true, the 3D move reads the Feature Map description and padding value from the B-side register group.
     asc_set_l13d_fmatrix_b(W, H, PAD, PAD, PAD, PAD);
     asc_set_l12l0b_3d_padding(PAD_VALUE);
     asc_set_l13d_rpt_b(0, 1, asc_l13d_repeat_direction::M_DIRECTION, M_ALIGN / 16, 0);
-    // The destination address is the L0B Buffer; f_matrix_ctrl=true selects the B-side register group configured above.
+    // The destination address is the L0B Buffer. When f_matrix_ctrl is true, the B-side register group configured above is selected.
     asc_copy_l12l0b(
         fmap_l0, fmap_l1, K_ALIGN, M, 0, 0, 1, 1, 1, 1, 1, 1, false, false, false, true, CIN);
 
@@ -157,7 +157,7 @@ __global__ __cube__ void asc_set_l13d_rpt_b_kernel(
 
 int main()
 {
-    // The valid Feature Map is all zeros; the L0A cube is all ones, so that the MMAD result reflects only the padding values in L0B.
+    // The valid Feature Map is all zeros, and the L0A cube is all ones, so that the MMAD result reflects only the padding value in the L0B.
     std::vector<half> fmap(FMAP_ELEMENTS, static_cast<half>(0));
     std::vector<half> weight(WEIGHT_ELEMENTS, static_cast<half>(0));
     std::vector<half> output(OUTPUT_ELEMENTS);

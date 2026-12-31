@@ -49,9 +49,9 @@ inline float nearbyintf(float x)
 
 Returns the integer closest to the floating-point number.
 
--   If x = inf, returns inf.
--   If x = -inf, returns -inf.
--   If x = nan, returns nan.
+- If x = inf, returns inf.
+- If x = -inf, returns -inf.
+- If x = nan, returns nan.
 
 ## Constraints
 
@@ -96,7 +96,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0, 1, 1, 2
 ```

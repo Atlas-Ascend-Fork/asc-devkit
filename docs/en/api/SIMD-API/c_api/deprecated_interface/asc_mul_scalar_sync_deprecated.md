@@ -1,6 +1,6 @@
 # asc_mul_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:26:45.369Z pushedAt=2026-11-18T03:12:16.621Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:07:10.452Z pushedAt=2026-12-28T11:33:30.760Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_mul_scalar_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_arith/asc_mul_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_mul_scalar_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_arith/asc_mul_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs multiplication of a vector by a scalar. The calculation formula is as follows:
+Performs multiplication of a vector and a scalar. The calculation formula is as follows:
 
 $$
 dst_i = src_i * value
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
 ```cpp
 __aicore__ inline void asc_mul_scalar_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, int16_t value, uint32_t count)
@@ -58,7 +58,7 @@ __aicore__ inline void asc_mul_scalar_sync(__ubuf__ float* dst, __ubuf__ float* 
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
 | value | Input | Scalar source operand. |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in calculation. |
 
 ## Return Value
 
@@ -76,7 +76,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length refers to the data length involved in the calculation
+// total_length indicates the data length participating in calculation.
 half scalar_val = 0.0f;
 constexpr uint64_t total_length = 64;
 __ubuf__ half dst[total_length];

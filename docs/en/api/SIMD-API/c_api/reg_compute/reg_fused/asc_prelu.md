@@ -1,6 +1,6 @@
 # asc_prelu
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.069500+00:00 pushedAt=2026-11-16T02:10:56.682Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T15:25:22.194Z pushedAt=2026-12-29T08:12:46.163Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,45 +30,45 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_fused.h"`.
 
-Performs PReLU (Parametric ReLU) on the elements in the source operand vector data register `src0` according to the mask. The negative half-axis slope is specified by the corresponding elements in the vector data register `alpha`, and the result is returned through the function return value or written to the destination operand vector data register. When `src0` is greater than or equal to 0, the value is written directly to the output result; otherwise, `src0` is multiplied by `alpha` and then written to the output result. Note: When the data in the source vector data register is floating-point positive zero (+0), it is treated as a positive number and output directly; when it is floating-point negative zero (-0), it is treated as a negative number and multiplied by `alpha`. Elements with mask 1 participate in the computation, and elements with mask 0 are set to zero in the output result. The calculation formula is as follows:
+Performs the PReLU (Parametric ReLU) operation on the elements in the source operand vector data register `src0` based on the mask. The negative half-axis slope is specified by the corresponding elements in the vector data register `alpha`, and the result is returned via the function return value or written to the destination operand vector data register. When `src0` is greater than or equal to 0, it is written directly to the output result; otherwise, `src0` is multiplied by `alpha` and then written to the output result. Note: When the data in the source vector data register is floating-point positive zero (+0), it is processed as a positive number and output directly; when it is floating-point negative zero (-0), it is processed as a negative number and multiplied by `alpha`. Elements whose corresponding mask position is 1 participate in the computation, and elements whose corresponding mask position is 0 are set to zero in the output result. The computation formula is as follows:
 
 $$
 dst_i = \begin{cases}
-src0_i, & src0_i >= 0 \\
+src0_i, & src0_i \geq 0 \\
 src0_i \times \alpha_i, & src0_i < 0
 \end{cases}
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return the result via the function return value (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_prelu(vector_<dtype> src0,
                                                 vector_<dtype> alpha,
                                                 vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_prelu(vector_<dtype>& dst,
                                       vector_<dtype> src0,
                                       vector_<dtype> alpha,
                                       vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `half`, `float`.
+The value of `dtype` is `half` or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Return the result through the function return value.
+// Return the result via the function return value.
 __simd_callee__ inline vector_half asc_prelu(vector_half src0,
                                              vector_half alpha,
                                              vector_bool mask)
 
-// Output the result through a reference parameter.
+// Output the result via a reference parameter.
 __simd_callee__ inline void asc_prelu(vector_half& dst,
                                       vector_half src0,
                                       vector_half alpha,
@@ -77,38 +77,38 @@ __simd_callee__ inline void asc_prelu(vector_half& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination operand (vector data register). Only the void-returning API contains this parameter. The data type must be the same as `src0` and `alpha`. |
+| dst | Output | Destination operand (vector data register). This parameter is included only in the return type API, and its data type must be consistent with `src0` and `alpha`. |
 | src0 | Input | Source operand (vector data register). |
-| alpha | Input | Negative half-axis slope (vector data register). The data type must be the same as `src0`. |
-| mask | Input | Mask (mask register), which indicates which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by `mask` are set to zero in the output. |
+| alpha | Input | Negative half-axis slope (vector data register). Its data type must be consistent with `src0`. |
+| mask | Input | Mask (mask register), which indicates which elements participate in the computation. Elements whose corresponding position is 1 participate in the computation, and elements whose corresponding position is 0 do not participate. Elements not selected by `mask` are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-For the return-value API, the vector data register that stores the PReLU computation result is returned, and its data type is consistent with `src0` and `alpha`.
+For the return type API, returns the vector data register that saves the PReLU computation result, with the data type consistent with `src0` and `alpha`.
 
 ## Constraints
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- Element positions with a mask bit of 0 do not participate in the PReLU operation, and the corresponding positions in the output result are written as 0.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- Elements whose mask bit is 0 do not participate in the PReLU operation, and the corresponding position of the output result is written as 0.
 
 ### Computation Constraints
 
-- When the data in the source vector data register is floating-point positive zero (+0), it is treated as a positive number and output directly; when it is floating-point negative zero (-0), it is treated as a negative number and multiplied by `alpha`, and the multiplication satisfies IEEE 754 floating-point multiplication rules.
+- When the data in the source vector data register is floating-point positive zero (+0), it is processed as a positive number and output directly; when it is floating-point negative zero (-0), it is processed as a negative number and multiplied by `alpha`, and the multiplication complies with the IEEE 754 floating-point multiplication rules.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -129,12 +129,12 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to compute the number of iterations and limit the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-iteration processing capability to ensure that the tail block of non-full-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by full register blocks to avoid out-of-bounds full-register access in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(float);
 
@@ -144,7 +144,7 @@ __simd_vf__ inline void prelu_vf(__ubuf__ float* output,
 {
     vector_float src0;
     vector_float alpha;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Save the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -8,11 +8,11 @@ Sets the original complete shapes M, N, K, or Ka/Kb for Matmul computation, with
 
 ## Prototype
 
-```
+```cpp
 int32_t SetOrgShape(int32_t orgMIn, int32_t orgNIn, int32_t orgKIn)
 ```
 
-```
+```cpp
 int32_t SetOrgShape(int32_t orgMIn, int32_t orgNIn, int32_t orgKaIn, int32_t orgKbIn)
 ```
 
@@ -38,7 +38,7 @@ The parameters **orgKaIn** and **orgKbIn** may be unequal, meaning that the orig
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 

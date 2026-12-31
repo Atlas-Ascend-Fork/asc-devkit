@@ -1,6 +1,6 @@
 # asc_cumulative_histogram
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.087551+00:00 pushedAt=2026-11-16T02:10:56.727Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:39:13.197Z pushedAt=2026-12-28T11:33:30.914Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,22 +30,22 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_histogram.h"`.
 
-Performs cumulative frequency statistics on the elements in the input vector data register to generate a cumulative histogram. The statistical result is accumulated on top of the existing data in the destination vector data register. A mask can be configured to indicate the elements that participate in the statistics. When a mask bit is 1, the corresponding element participates in the statistics; when it is 0, the element is not counted. The mask does not affect the write behavior of the destination vector data register.
+Performs cumulative frequency statistics on the elements in the input vector data register to generate a cumulative histogram. The statistics result is accumulated onto the original data in the destination vector data register. A mask can be configured to indicate the elements that participate in the statistics. When a mask bit is 1, the corresponding element participates in the statistics; when it is 0, the element does not participate. The mask does not affect the write behavior of the destination vector data register.
 
-Because the source Vector Data Register `src` has the data type `uint8_t` with a value range of [0, 255], while the destination Vector Data Register `dst` has the element type `uint16_t` and one Vector Length can store 128 `uint16_t` data elements, this API supports the following two modes, where n is the element index of `dst` and n ∈ {0, 1, ..., 127}:
+Because the data type of the source vector data register `src` is `uint8_t` with a value range of [0, 255], while the element type of the destination vector data register `dst` is `uint16_t` and one Vector Length can store 128 `uint16_t` data elements, this API supports the following two modes, where n is the element index of `dst` and n ∈ {0, 1, ..., 127}:
 
-- **Low mode (`BIN0`)**: `dst[n]` accumulates the number of elements in `src` whose values are not greater than `n`, with a cumulative threshold range of [0, 127].
-- **High mode (`BIN1`)**: `dst[n]` accumulates the number of elements in `src` whose values are not greater than `128 + n`, with a cumulative threshold range of [128, 255].
+- **Low-bit mode (`BIN0`)**: `dst[n]` accumulates the number of elements in `src` whose value is not greater than `n`, with a cumulative threshold range of [0, 127].
+- **High-bit mode (`BIN1`)**: `dst[n]` accumulates the number of elements in `src` whose value is not greater than `128 + n`, with a cumulative threshold range of [128, 255].
 
-As shown in the figure below:
+The following figure shows an example:
 
 ![Cumulative statistics](../../../../figures/asc_cumulative_histogram.png)
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
-### Low Mode
+### Low-bit Mode
 
 ```c
 __simd_callee__ inline void asc_cumulative_histogram_bin0(vector_uint16_t& dst,
@@ -53,7 +53,7 @@ __simd_callee__ inline void asc_cumulative_histogram_bin0(vector_uint16_t& dst,
                                                           vector_bool mask)
 ```
 
-### High Mode
+### High-bit Mode
 
 ```c
 __simd_callee__ inline void asc_cumulative_histogram_bin1(vector_uint16_t& dst,
@@ -61,19 +61,19 @@ __simd_callee__ inline void asc_cumulative_histogram_bin1(vector_uint16_t& dst,
                                                           vector_bool mask)
 ```
 
-`src` supports the data type `uint8_t`, and `dst` supports the data type `uint16_t`.
+`src` supports the `uint8_t` data type, and `dst` supports the `uint16_t` data type.
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Input/output | Destination operand (vector data register). |
+| dst | Input/Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the bit corresponding to an element in mask is 1, the element participates in the computation; when it is 0, the element does not participate in the computation. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the calculation. When the bit corresponding to an element in mask is 1, the element participates in the calculation; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -83,20 +83,20 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints of Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
 
-### Computation Constraints
+### Calculation Constraints
 
-- `mask` is used to filter the source operands and does not affect the original data or write behavior of positions in `dst` that are not accumulated. When a mask bit is 0, the value at the corresponding position of the source operand `src` is ignored, and the value at the corresponding position of `dst` is the statistical result obtained after ignoring `src` at that position.
-- The statistical results in `dst` are accumulated on top of the original data. `dst` must be initialized before the first statistics operation. When this API is called multiple times, the later statistical results are accumulated into the previous statistical results.
-- The data type of `dst` is `uint16_t`, and the maximum value of a single statistical result is 65535. The user must ensure that the accumulated statistical results do not exceed this range; otherwise, overflow occurs.
+- `mask` is used to filter the source operand and does not affect the original data and write behavior of the positions in `dst` that are not accumulated. When a mask bit is 0, the value at the corresponding position of the source operand `src` is ignored, and the value at the corresponding position of `dst` is the statistics result obtained after ignoring `src` at that position.
+- The statistics result in `dst` is accumulated onto the original data. `dst` must be initialized before the first statistics operation. When this API is called multiple times, the statistics result of a later call is accumulated onto the statistics result of the previous call.
+- The data type of `dst` is `uint16_t`, and the maximum value of a single statistics result is 65535. The user must ensure that the accumulated statistics result does not exceed this range; otherwise, overflow occurs.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -133,7 +133,7 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
@@ -141,13 +141,13 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
 constexpr uint32_t SRC_ELEMENTS_PER_REGISTER = 256;
 constexpr uint32_t DST_ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t SRC_COUNT = 517;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of a non-integral register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (SRC_COUNT + SRC_ELEMENTS_PER_REGISTER - 1) / SRC_ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_SRC_COUNT = REPEAT_COUNT * SRC_ELEMENTS_PER_REGISTER;
 constexpr uint32_t DST_COUNT = REPEAT_COUNT * DST_ELEMENTS_PER_REGISTER;
 
 constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint8_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
 __simd_vf__ inline void histogram(__ubuf__ uint16_t* low, __ubuf__ uint16_t* high, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
 {
@@ -251,3 +251,9 @@ int main()
     return passed ? 0 : 1;
 }
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_frequency_histogram](asc_frequency_histogram.md) | Use asc_frequency_histogram when the number of elements needs to be counted separately by value. The cumulative histogram counts the number of elements not greater than each threshold. |

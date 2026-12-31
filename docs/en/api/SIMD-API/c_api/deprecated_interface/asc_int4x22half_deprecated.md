@@ -1,6 +1,6 @@
 # asc_int4x22half (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:54:58.256Z pushedAt=2026-11-18T03:12:16.568Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:55:49.763Z pushedAt=2026-12-28T11:33:30.738Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,20 +30,20 @@
 
 **The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_int4x22half](../reg_compute/reg_convert/asc_int4x22half.md) instead.**
 
-`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This API converts the 4-bit signed integers that participate in the computation to the `half` type based on `mask`.
+`int4x2_t` packs two consecutive 4-bit signed integers into one 8-bit storage unit. This API converts the 4-bit signed integers that participate in the computation into the `half` type according to `mask`.
 
-Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing, the two 4-bit signed integers in the same `int4x2_t` storage unit share one mask bit in `mask`. When this mask bit is 1, the two 4-bit signed integers participate in the conversion together, and the conversion result is two consecutively stored `half` type elements. When this mask bit is 0, the corresponding two `half` type elements are both set to 0.
+Because the bit width of each 4-bit signed integer is less than 1 byte, during actual processing, the two 4-bit signed integers in the same `int4x2_t` storage unit jointly correspond to one mask bit in `mask`. When this mask bit is 1, the two 4-bit signed integers participate in the conversion at the same time, and the conversion result is two consecutively stored `half` type elements. When it is 0, the corresponding two `half` type elements are both set to 0.
 
 ## Prototype
 
 ```cpp
-// Position with data read index 0.
+// The data read index is position 0.
 __simd_callee__ inline void asc_int4x22half(vector_half& dst, vector_int4x2_t src, vector_bool mask)
-// Position with data read index 1.
+// The data read index is position 1.
 __simd_callee__ inline void asc_int4x22half_v2(vector_half& dst, vector_int4x2_t src, vector_bool mask)
-// Position with data read index 2.
+// The data read index is position 2.
 __simd_callee__ inline void asc_int4x22half_v3(vector_half& dst, vector_int4x2_t src, vector_bool mask)
-// Position with data read index 3.
+// The data read index is position 3.
 __simd_callee__ inline void asc_int4x22half_v4(vector_half& dst, vector_int4x2_t src, vector_bool mask)
 ```
 
@@ -51,11 +51,11 @@ __simd_callee__ inline void asc_int4x22half_v4(vector_half& dst, vector_int4x2_t
 
 **Table 1** Parameter description
 
-| Parameter | Input/Output | Description                                                                 |
-|:------| :---|:---------------------------------------------------------------------|
-| dst   | Output | Destination operand (vector data register).                                                      |
-| src   | Input | Source operand (vector data register).                                                            |
-| mask  | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to 0 in the output. |
+| Parameter | Input/Output | Description |
+|:------| :--- |:---------------------------------------------------------------------|
+| dst   | Output | Destination operand (vector data register). |
+| src   | Input | Source operand (vector data register). |
+| mask  | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, the element does not participate. Elements not selected by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 

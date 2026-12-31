@@ -1,6 +1,6 @@
 # asc_datablock_reduce_max_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:41:54.786Z pushedAt=2026-11-18T03:12:16.456Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:28:27.269Z pushedAt=2026-12-28T11:33:30.689Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_datablock_reduce_max_sync` interface is deprecated. Use the [corresponding asynchronous interface](../vector_compute/vector_reduce/asc_datablock_reduce_max.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_datablock_reduce_max_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_reduce/asc_datablock_reduce_max.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs the reduce max operation on elements within a data block.
+Performs a Reduce Max operation within a data block.
 
 ## Prototype
 
@@ -49,9 +49,9 @@ Performs the reduce max operation on elements within a data block.
 
 |Parameter|Input/Output|Description|
 |------------|------------|-----------|
-| dst     | Output     | Start address of the destination operand (vector). |
-| src     | Input     | Start address of the source operand (vector). |
-| count   | Input     | Number of elements involved in continuous computation.|
+| dst     | Output     | Starting address of the destination operand (vector). |
+| src     | Input     | Starting address of the source operand (vector). |
+| count   | Input     | Number of elements that participate in the continuous computation.|
 
 ## Return Value
 
@@ -64,7 +64,7 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
@@ -74,13 +74,13 @@ constexpr uint32_t dst_length = 16;
 __ubuf__ half src[src_length];
 __ubuf__ half dst[dst_length];
 
-// The synchronous interface uses count to specify the total number of elements involved in the computation, so there is no need to set the mask manually.
+// The synchronous API uses count to specify the total number of elements to be computed, without the need to manually set the mask.
 asc_datablock_reduce_max_sync(dst, src, src_length);
 ```
 
 Result example:
 
-```
+```text
 Input data src: [1 2 3 ... 16 17 ... 32 ... 225... 256]
 Output data dst: [16 32 ... 256]
 ```

@@ -1,6 +1,6 @@
 # LoadData (GMToL1-2D Matrix Transfer V2)<a id="ZH-CN_TOPIC_0000002594327301"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:28:14.040Z pushedAt=2026-11-18T01:25:06.715Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:14:57.323Z pushedAt=2026-12-28T11:34:27.259Z nl=2 -->
 
 ## Applicable Products<a id="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_GMToL1_2DV2_res.md#id1 -->
 
 ## Description<a id="section618mcpsimp"></a>
@@ -92,18 +86,16 @@ When transpose is not enabled, the schematic diagram of the LoadData2DParamsV2 s
 
 ## Data Type<a id="section4219135304818"></a>
 
-Supported data types: uint8_t, int8_t, fp4x2_e2m1_t, fp4x2_e1m2_t, hifloat8_t, fp8_e5m2_t, fp8_e4m3fn_t, half, bfloat16_t, uint32_t, int32_t, float.
-
 ## Return Value
 
 None
 
 ## Constraints<a id="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - Transpose is not supported in this path scenario.
 
-## Example<a id="section6461234123118"></a>
+## Examples<a id="section6461234123118"></a>
 
 Using the scenario shown in [Figure 1](#fig13901164574218) as an example, the source matrix is half data in NZ layout on GM. Starting from the second fractal on the M axis and the second 32B block on the K axis, load two M-direction fractals and three K-direction 32B blocks into the L1 Buffer.
 

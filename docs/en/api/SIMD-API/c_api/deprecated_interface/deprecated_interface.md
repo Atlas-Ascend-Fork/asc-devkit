@@ -1,14 +1,14 @@
 # Deprecated APIs
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:23:41.697Z pushedAt=2026-11-18T09:03:08.771Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:26:41.755Z pushedAt=2026-12-28T11:33:30.802Z nl=2 -->
 
 - **[Overview](overview.md)**
 
-## Matrix Data Transfer
+## Cube Data Movement
 
-- **[asc_copy_gm2l1_align (Deprecated)](asc_copy_gm2l1_align_deprecated.md)** (legacy regular reload and synchronization interface)
+- **[asc_copy_gm2l1_align (deprecated)](asc_copy_gm2l1_align_deprecated.md)** (legacy regular overload and synchronization API)
 
-## Cube Calculation
+## Cube Computation
 
 - **[asc_enable_fp8 (deprecated)](asc_enable_fp8_deprecated.md)**
 - **[asc_enable_hf32_trans (deprecated)](asc_enable_hf32_trans_deprecated.md)**
@@ -26,14 +26,14 @@
 - **[asc_set_l13d_padding (deprecated)](asc_set_l13d_padding_deprecated.md)**
 - **[asc_copy_gm2l1_dn2nz (deprecated)](asc_copy_gm2l1_dn2nz_deprecated.md)**
 - **[asc_copy_gm2l1_nd2nz (NPU architecture version 3510, deprecated)](asc_copy_gm2l1_nd2nz_deprecated.md)**
-- **[asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional split data transfer, deprecated)](asc_copy_gm2l1_highdim_deprecated.md)**
-- **[asc_copy_gm2l1 (NPU architecture version 3510, 2D matrix transfer mode, deprecated)](asc_copy_gm2l1_2d_deprecated.md)**
+- **[asc_copy_gm2l1 (NPU architecture version 3510, high-dimensional tiled data movement, deprecated)](asc_copy_gm2l1_highdim_deprecated.md)**
+- **[asc_copy_gm2l1 (NPU architecture version 3510, 2D cube movement mode, deprecated)](asc_copy_gm2l1_2d_deprecated.md)**
 - **[asc_copy_l12ub_sync (deprecated)](asc_copy_l12ub_sync_deprecated.md)**
 - **[asc_copy_l0c2gm (deprecated)](asc_copy_l0c2gm_deprecated.md)**
 - **[asc_copy_l0c2l1 (deprecated)](asc_copy_l0c2l1_deprecated.md)**
 - **[asc_copy_l0c2ub (deprecated)](asc_copy_l0c2ub_deprecated.md)**
 
-## Cube Calculation Transfer
+## Cube Computation Movement
 
 - **[asc_copy_gm2l0a_sync (deprecated)](asc_copy_gm2l0a_sync_deprecated.md)**
 - **[asc_copy_gm2l0b_sync (deprecated)](asc_copy_gm2l0b_sync_deprecated.md)**
@@ -41,9 +41,9 @@
 - **[asc_copy_gm2l1_dn2nz_sync (deprecated)](asc_copy_gm2l1_dn2nz_sync_deprecated.md)**
 - **[asc_copy_gm2l1_nd2nz_sync (NPU architecture version 2201, deprecated)](asc_copy_gm2l1_nd2nz_sync_arch_2201_deprecated.md)**
 - **[asc_copy_gm2l1_nd2nz_sync (NPU architecture version 3510, deprecated)](asc_copy_gm2l1_nd2nz_sync_arch_3510_deprecated.md)**
-- **[asc_copy_gm2l1_sync (NPU architecture version 3510, 2D matrix transfer mode, deprecated)](asc_copy_gm2l1_sync_2d_arch_3510_deprecated.md)**
+- **[asc_copy_gm2l1_sync (NPU architecture version 3510, 2D cube movement mode, deprecated)](asc_copy_gm2l1_sync_2d_arch_3510_deprecated.md)**
 - **[asc_copy_gm2l1_sync (NPU architecture version 2201, deprecated)](asc_copy_gm2l1_sync_arch_2201_deprecated.md)**
-- **[asc_copy_gm2l1_sync (NPU architecture version 3510, high-dimensional split data transfer, deprecated)](asc_copy_gm2l1_sync_highdim_split_arch_3510_deprecated.md)**
+- **[asc_copy_gm2l1_sync (NPU architecture version 3510, high-dimensional tiled data movement, deprecated)](asc_copy_gm2l1_sync_highdim_split_arch_3510_deprecated.md)**
 - **[asc_copy_l0c2gm_sync (NPU architecture version 2201, deprecated)](asc_copy_l0c2gm_sync_arch_2201_deprecated.md)**
 - **[asc_copy_l0c2l1_sync (NPU architecture version 2201, deprecated)](asc_copy_l0c2l1_sync_arch_2201_deprecated.md)**
 - **[asc_copy_l0c2l1_sync (NPU architecture version 3510, deprecated)](asc_copy_l0c2l1_sync_arch_3510_deprecated.md)**
@@ -53,14 +53,14 @@
 - **[asc_copy_l12fb_sync (NPU architecture version 3510, deprecated)](asc_copy_l12fb_sync_arch_3510_deprecated.md)**
 - **[asc_copy_l12gm_sync (deprecated)](asc_copy_l12gm_sync_deprecated.md)**
 - **[asc_copy_l12l0a_mx_sync (deprecated)](asc_copy_l12l0a_mx_sync_deprecated.md)**
-- **[asc_copy_l12l0a_sync (NPU architecture version 3510, 2D matrix transfer, deprecated)](asc_copy_l12l0a_sync_2d_arch_3510_deprecated.md)**
-- **[asc_copy_l12l0a_sync (NPU architecture version 3510, 3D matrix transfer, deprecated)](asc_copy_l12l0a_sync_3d_arch_3510_deprecated.md)**
+- **[asc_copy_l12l0a_sync (NPU architecture version 3510, 2D cube movement, deprecated)](asc_copy_l12l0a_sync_2d_arch_3510_deprecated.md)**
+- **[asc_copy_l12l0a_sync (NPU architecture version 3510, 3D cube movement, deprecated)](asc_copy_l12l0a_sync_3d_arch_3510_deprecated.md)**
 - **[asc_copy_l12l0a_sync (NPU architecture version 2201, deprecated)](asc_copy_l12l0a_sync_arch_2201_deprecated.md)**
 - **[asc_copy_l12l0a_trans_sync (deprecated)](asc_copy_l12l0a_trans_sync_deprecated.md)**
 - **[asc_copy_l12l0b_mx_sync (deprecated)](asc_copy_l12l0b_mx_sync_deprecated.md)**
 - **[asc_copy_l12l0b_sparse_sync (deprecated)](asc_copy_l12l0b_sparse_sync_deprecated.md)**
-- **[asc_copy_l12l0b_sync (NPU architecture version 3510, 2D matrix transfer, deprecated)](asc_copy_l12l0b_sync_2d_arch_3510_deprecated.md)**
-- **[asc_copy_l12l0b_sync (NPU architecture version 3510, 3D matrix transfer, deprecated)](asc_copy_l12l0b_sync_3d_arch_3510_deprecated.md)**
+- **[asc_copy_l12l0b_sync (NPU architecture version 3510, 2D cube movement, deprecated)](asc_copy_l12l0b_sync_2d_arch_3510_deprecated.md)**
+- **[asc_copy_l12l0b_sync (NPU architecture version 3510, 3D cube movement, deprecated)](asc_copy_l12l0b_sync_3d_arch_3510_deprecated.md)**
 - **[asc_copy_l12l0b_sync (NPU architecture version 2201, deprecated)](asc_copy_l12l0b_sync_arch_2201_deprecated.md)**
 - **[asc_copy_l12l0b_trans_sync (NPU architecture version 2201, deprecated)](asc_copy_l12l0b_trans_sync_arch_2201_deprecated.md)**
 - **[asc_copy_l12l0b_trans_sync (NPU architecture version 3510, deprecated)](asc_copy_l12l0b_trans_sync_arch_3510_deprecated.md)**
@@ -70,7 +70,7 @@
 - **[asc_fill_l1_sync (deprecated)](asc_fill_l1_sync_deprecated.md)**
 - **[asc_load_image_to_cbuf_sync (deprecated)](asc_load_image_to_cbuf_sync_deprecated.md)**
 
-## Memory vector calculation
+## Memory Vector Computation
 
 ### Basic Arithmetic
 
@@ -92,7 +92,7 @@
 - **[asc_sub_scalar_sync (deprecated)](asc_sub_scalar_sync_deprecated.md)**
 - **[asc_sub_sync (deprecated)](asc_sub_sync_deprecated.md)**
 
-### Logical Calculation
+### Logical Computation
 
 - **[asc_and_sync (deprecated)](asc_and_sync_deprecated.md)**
 - **[asc_not_sync (deprecated)](asc_not_sync_deprecated.md)**
@@ -100,7 +100,7 @@
 - **[asc_shiftleft_sync (deprecated)](asc_shiftleft_sync_deprecated.md)**
 - **[asc_shiftright_sync (deprecated)](asc_shiftright_sync_deprecated.md)**
 
-### Reduction Calculation
+### Reduction Computation
 
 - **[asc_datablock_reduce_max_sync (deprecated)](asc_datablock_reduce_max_sync_deprecated.md)**
 - **[asc_datablock_reduce_min_sync (deprecated)](asc_datablock_reduce_min_sync_deprecated.md)**
@@ -111,12 +111,12 @@
 - **[asc_repeat_reduce_min_sync (deprecated)](asc_repeat_reduce_min_sync_deprecated.md)**
 - **[asc_repeat_reduce_sum_sync (deprecated)](asc_repeat_reduce_sum_sync_deprecated.md)**
 
-### Broadcast Operations
+### Broadcast Operation
 
 - **[asc_brcb_sync (deprecated)](asc_brcb_sync_deprecated.md)**
 - **[asc_duplicate_sync (deprecated)](asc_duplicate_sync_deprecated.md)**
 
-### Compound Calculation
+### Compound Computation
 
 - **[asc_add_relu_sync (deprecated)](asc_add_relu_sync_deprecated.md)**
 - **[asc_axpy_sync (deprecated)](asc_axpy_sync_deprecated.md)**
@@ -132,17 +132,17 @@
 - **[asc_sub_relu_sync (deprecated)](asc_sub_relu_sync_deprecated.md)**
 - **[asc_vdeq_int162b8_sync (deprecated)](asc_vdeq_int162b8_sync_deprecated.md)**
 
-### Comparison Calculation
+### Comparison Computation
 
-- **[asc_eq_scalar_sync (Deprecated)](asc_eq_scalar_sync_deprecated.md)**
-- **[asc_eq_sync (Deprecated)](asc_eq_sync_deprecated.md)**
-- **[asc_ge_scalar_sync (Deprecated)](asc_ge_scalar_sync_deprecated.md)**
-- **[asc_ge_sync (Deprecated)](asc_ge_sync_deprecated.md)**
-- **[asc_gt_scalar_sync (Deprecated)](asc_gt_scalar_sync_deprecated.md)**
-- **[asc_gt_sync (Deprecated)](asc_gt_sync_deprecated.md)**
-- **[asc_le_scalar_sync (Deprecated)](asc_le_scalar_sync_deprecated.md)**
-- **[asc_le_sync (Deprecated)](asc_le_sync_deprecated.md)**
-- **[asc_lt_scalar_sync (Deprecated)](asc_lt_scalar_sync_deprecated.md)**
+- **[asc_eq_scalar_sync (deprecated)](asc_eq_scalar_sync_deprecated.md)**
+- **[asc_eq_sync (deprecated)](asc_eq_sync_deprecated.md)**
+- **[asc_ge_scalar_sync (deprecated)](asc_ge_scalar_sync_deprecated.md)**
+- **[asc_ge_sync (deprecated)](asc_ge_sync_deprecated.md)**
+- **[asc_gt_scalar_sync (deprecated)](asc_gt_scalar_sync_deprecated.md)**
+- **[asc_gt_sync (deprecated)](asc_gt_sync_deprecated.md)**
+- **[asc_le_scalar_sync (deprecated)](asc_le_scalar_sync_deprecated.md)**
+- **[asc_le_sync (deprecated)](asc_le_sync_deprecated.md)**
+- **[asc_lt_scalar_sync (deprecated)](asc_lt_scalar_sync_deprecated.md)**
 - **[asc_lt_sync (deprecated)](asc_lt_sync_deprecated.md)**
 - **[asc_ne_scalar_sync (deprecated)](asc_ne_scalar_sync_deprecated.md)**
 - **[asc_ne_sync (deprecated)](asc_ne_sync_deprecated.md)**
@@ -153,7 +153,7 @@
 - **[asc_transpose_sync (deprecated)](asc_transpose_sync_deprecated.md)**
 - **[asc_transto5hd_sync (deprecated)](asc_transto5hd_sync_deprecated.md)**
 
-### Sorting Calculation
+### Sort Computation
 
 - **[asc_bitsort_sync (deprecated)](asc_bitsort_sync_deprecated.md)**
 - **[asc_mrgsort4_sync (deprecated)](asc_mrgsort4_sync_deprecated.md)**
@@ -190,7 +190,7 @@
 - **[asc_int82half_sync (deprecated)](asc_int82half_sync_deprecated.md)**
 - **[asc_uint82half_sync (deprecated)](asc_uint82half_sync_deprecated.md)**
 
-## Vector Data Transfer
+## Vector Data Movement
 
 - **[asc_copy_gm2ub_align (NPU architecture version 3510, deprecated)](asc_copy_gm2ub_align_arch_3510_deprecated.md)**
 - **[asc_copy_gm2ub_align_sync (NPU architecture version 2201, deprecated)](asc_copy_gm2ub_align_sync_arch_2201_deprecated.md)**
@@ -208,7 +208,7 @@
 - **[asc_set_gm2ub_pad (deprecated)](asc_set_gm2ub_pad_deprecated.md)**
 - **[asc_ndim_copy_gm2ub (deprecated)](asc_ndim_copy_gm2ub_deprecated.md)**
 
-## Reg Vector Calculation
+## Reg vector computation
 
 ### Address Register Operation
 
@@ -216,14 +216,14 @@
 
 ### Reg Data Load
 
-- **[asc_loadalign (no offset, deprecated)](asc_loadalign_v1_deprecated.md)** (no-offset prototype of BRCV2, BRCV3, and UNPACKV2)
-- **[asc_loadalign (address register offset, deprecated)](asc_loadalign_v2_deprecated.md)** (`addr_reg` offset prototype of BRCV2, BRCV3, and UNPACKV2)
-- **[asc_loadalign (immediate offset, deprecated)](asc_loadalign_v3_deprecated.md)** (`int32_t` offset prototype of BRCV2, BRCV3, and UNPACKV2)
-- **[asc_loadalign (Post Update, deprecated)](asc_loadalign_v4_deprecated.md)** (`int32_t` offset Post Update prototype of BRCV2, BRCV3, and UNPACKV2)
+- **[asc_loadalign (no offset, deprecated)](asc_loadalign_v1_deprecated.md)** (no-offset prototypes for BRCV2, BRCV3, and UNPACKV2)
+- **[asc_loadalign (address register offset, deprecated)](asc_loadalign_v2_deprecated.md)** (`addr_reg` offset prototypes for BRCV2, BRCV3, and UNPACKV2)
+- **[asc_loadalign (immediate offset, deprecated)](asc_loadalign_v3_deprecated.md)** (`int32_t` offset prototypes for BRCV2, BRCV3, and UNPACKV2)
+- **[asc_loadalign (Post Update, deprecated)](asc_loadalign_v4_deprecated.md)** (`int32_t` offset Post Update prototypes for BRCV2, BRCV3, and UNPACKV2)
 
-### Reg Data Transfer Out
+### Reg Data Store
 
-- **[asc_storealign_pack_v2 (no offset, deprecated)](asc_storealign_v1_deprecated.md)** (no offset prototype)
+- **[asc_storealign_pack_v2 (no offset, deprecated)](asc_storealign_v1_deprecated.md)** (no-offset prototype)
 - **[asc_storealign_pack_v2 (address register offset, deprecated)](asc_storealign_v2_deprecated.md)** (`addr_reg` offset prototype)
 - **[asc_storealign_pack_v2 (immediate offset, deprecated)](asc_storealign_v3_deprecated.md)** (`int32_t` offset prototype)
 - **[asc_storealign_pack_postupdate_v2 (deprecated)](asc_storealign_v4_deprecated.md)** (`int32_t` offset Post Update prototype)
@@ -231,12 +231,13 @@
 - **[asc_storeunalign_post (deprecated)](asc_storeunalign_post_deprecated.md)**
 - **[asc_storeunalign_postupdate (deprecated)](asc_storeunalign_postupdate_deprecated.md)**
 
-### Compound Calculation
+### Compound Computation
 
 - **[asc_exp_sub (deprecated)](asc_exp_sub_deprecated.md)**
+- **[asc_mul_scalar_float2half_rn (Deprecated)](asc_mul_scalar_float2half_rn_deprecated.md)**
 - **[asc_muls (deprecated)](asc_muls_deprecated.md)**
 
-### Logical Calculation
+### Logical Computation
 
 - **[asc_and (deprecated)](asc_and_deprecated.md)**
 - **[asc_or (deprecated)](asc_or_deprecated.md)**
@@ -250,7 +251,7 @@
 
 ### Type Conversion
 
-- **[asc_bfloat162e1m1x2 (deprecated)](asc_bfloat162e1m2x2_deprecated.md)**
+- **[asc_bfloat162e1m2x2 (deprecated)](asc_bfloat162e1m2x2_deprecated.md)**
 - **[asc_bfloat162e2m1x2 (deprecated)](asc_bfloat162e2m1x2_deprecated.md)**
 - **[asc_bfloat162float (deprecated)](asc_bfloat162float_deprecated.md)**
 - **[asc_bfloat162int32 (deprecated)](asc_bfloat162int32_deprecated.md)**
@@ -311,6 +312,6 @@
 - **[asc_get_block_idx (deprecated)](asc_get_block_idx_deprecated.md)**
 - **[asc_get_block_num (deprecated)](asc_get_block_num_deprecated.md)**
 
-## Special Register Access
+## Special-Purpose Register Access
 
 - **[asc_get_ar_spr (deprecated)](asc_get_ar_spr_deprecated.md)**

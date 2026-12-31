@@ -1,6 +1,6 @@
 # asc_add_relu
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.852798+00:00 pushedAt=2026-11-16T02:10:58.760Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:32:21.877Z pushedAt=2026-12-28T11:33:31.041Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_fused.h"`.
 
-Performs element-wise summation followed by Relu computation (comparing the result with 0 and taking the larger value), and provides the capability to convert the data type of the final result (s162s8, f322f16, f162s8). The calculation formula is as follows:
+Performs element-wise addition, then applies ReLU computation (compares the result with 0 and takes the larger value), and provides the function of converting the data type of the final result (s162s8, f322f16, f162s8). The calculation formula is as follows:
 
 $$
 dst_i = relu(src0_i + src1_i)
@@ -38,7 +38,7 @@ $$
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation of the first n data elements
 
   ```cpp
   __aicore__ inline void asc_add_relu(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
@@ -49,7 +49,7 @@ $$
   __aicore__ inline void asc_add_relu(__ubuf__ int8_t* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
   ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
   ```cpp
   __aicore__ inline void asc_add_relu(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat,
@@ -68,7 +68,7 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description                                |
 |:----------| :-----|:----------------------------------|
@@ -76,12 +76,12 @@ $$
 | src0, src1 | Input | Start address of the source operand (vector).                        |
 | count     | Input | Number of elements involved in the computation.                        |
 | repeat | Input | Number of iterations.                       |
-| dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src0_block_stride | Input | Address stride between different DataBlocks of source operand 0 within a single iteration. |
-| src1_block_stride | Input | Address stride between different DataBlocks of source operand 1 within a single iteration. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src0_repeat_stride | Input | Address stride of the same DataBlock of source operand 0 between adjacent iterations. |
-| src1_repeat_stride | Input | Address stride of the same DataBlock of source operand 1 between adjacent iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src0_block_stride | Input | Address stride between different DataBlocks within a single iteration of source operand 0. |
+| src1_block_stride | Input | Address stride between different DataBlocks within a single iteration of source operand 1. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src0_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of source operand 0. |
+| src1_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of source operand 1. |
 
 ## Return Value
 
@@ -99,7 +99,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// The data types of the destination operand and source operand are the same.
+// The data types of the destination operand and source operand are consistent.
 // total_length refers to the total length of the data involved in the computation.
 constexpr uint64_t total_length = 128;
 __ubuf__ half src0[total_length];
@@ -109,8 +109,8 @@ asc_add_relu(dst, src0, src1, total_length);
 ```
 
 ```cpp
-// The data types of the destination operand and source operand are different (s162s8).
-// total_length indicates the length of data involved in the computation.
+// The data types of the destination operand and source operand are inconsistent (s162s8).
+// total_length refers to the length of the data involved in the computation.
 constexpr uint32_t total_length = 32;
 __ubuf__ int8_t dst[total_length];
 __ubuf__ int16_t src0[total_length];

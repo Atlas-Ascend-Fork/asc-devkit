@@ -1,8 +1,8 @@
 # TensorDesc Introduction<a name="ZH-CN_TOPIC_0000002306498702"></a>
 
-<!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-02T02:34:08.624Z pushedAt=2026-11-18T01:25:06.632Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:54:13.283Z pushedAt=2026-12-29T08:12:45.920Z nl=2 -->
 
-**TensorDesc** is used to store the tensor description information obtained by index from [ListTensorDesc](../ListTensorDesc.md).GetDesc\(\).
+TensorDesc is used to store the Tensor description information obtained by index from [ListTensorDesc](../ListTensorDesc.md).GetDesc\(\).
 
 ## Prototype<a name="section10580930144614"></a>
 
@@ -21,7 +21,7 @@ template<class T> class TensorDesc {
 
 ## Template Parameters<a name="section116801320102618"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 <a name="table13588175515344"></a>
 <table><thead align="left"><tr id="row1160915519346"><th class="cellrowborder" valign="top" width="21.8%" id="mcps1.2.3.1.1"><p id="p9609105553412"><a name="p9609105553412"></a><a name="p9609105553412"></a>Parameter</p>

@@ -1,6 +1,6 @@
 # Improving Efficiency with Short Vector Types
 
-<!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-09T10:42:24.691Z pushedAt=2026-11-19T06:32:19.833Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T04:35:06.884Z pushedAt=2026-12-28T11:32:46.849Z nl=2 -->
 
 [Priority] Medium
 
@@ -75,13 +75,12 @@
 
   **Optimization effect analysis**:
 
-  - **End-to-end duration**: reduced from 86.478 μs to 45.371 μs, a decrease of 47.5%, with an overall performance improvement of 1.91x.
-  - **Total AI vector cycles**: reduced from 8,832,432 to 4,584,309, a decrease of 48.1%, proving that the number of issued instructions is streamlined.
-  - **Main memory read/write bandwidth**: read bandwidth increased from 7.77 GB/s to 14.51 GB/s, an improvement of 86.7%; write bandwidth increased from 6.24 GB/s to 7.25 GB/s, an improvement of 16.2%.
+- **End-to-end duration**: reduced from 86.478 μs to 45.371 μs, a decrease of 47.5%, with an overall performance improvement of 1.91x.
+- **Total AI vector cycles**: reduced from 8,832,432 to 4,584,309, a decrease of 48.1%, proving that the number of issued instructions is streamlined.
+- **Main memory read/write bandwidth**: read bandwidth increased from 7.77 GB/s to 14.51 GB/s, an improvement of 86.7%; write bandwidth increased from 6.24 GB/s to 7.25 GB/s, an improvement of 16.2%.
 
   **Extended applicable scenarios**
 
   Short vector types are not limited to half2. For more supported types, see the complete [short vector type list](../../../../api/SIMT-API/SIMT_programming_intro/extended_syntax/builtin_data_types.md#short-vector-type). For operators supported by short vector types, see [SIMT Built-In Keywords](../../../programming_guide/language_extension/simt_builtin_keywords.md#operators).
-  
 
 [Summary] In SIMT operators, by using [short vector data types](../../../../api/SIMT-API/SIMT_programming_intro/extended_syntax/builtin_data_types.md#short-vector-type), the bandwidth utilization of a single warp can reach 100%, while streamlining the number of issued instructions and significantly improving the overall memory access efficiency.

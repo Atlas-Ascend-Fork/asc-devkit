@@ -1,6 +1,6 @@
 # TConv3DBackpropInputTiling Struct
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-10T06:29:39.268Z pushedAt=2026-11-18T11:07:26.738Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:01:18.249Z pushedAt=2026-12-28T11:34:27.014Z nl=2 -->
 
 The TConv3DBackpropInputTiling struct contains the specification information of the Conv3DBackpropInput operator and the related parameters of the Tiling algorithm. It is passed to the Conv3DBackpropInput kernel side for data splitting, data transfer, and computation. The following table describes the parameters of the TConv3DBackpropInputTiling struct.
 
@@ -8,7 +8,7 @@ You can obtain the TConv3DBackpropInputTiling struct by calling the [GetTiling](
 
 **Table 1**  TConv3DBackpropInputTiling struct description
 
-| Parameter Name | Description |
+| Parameter | Description |
 | --- | --- |
 | batch | N of the input GradOutput, which equals the N of the forward input Input of the convolution. |
 | cin | Channel of the output GradInput, which equals the Channel of the forward input Input of the convolution. |
@@ -30,8 +30,8 @@ You can obtain the TConv3DBackpropInputTiling struct by calling the [GetTiling](
 | wk | Width size of the input Weight, in unit elements. |
 | group | Reserved parameter. You do not need to be aware of it. |
 | strideD | Depth size of Stride in the convolution backward computation, in unit elements. |
-| strideH | StrideHeight size in the convolution backward computation, in unit elements. |
-| strideW | StrideWidth size in the convolution backward computation, in unit elements. |
+| strideH | Height of the stride in convolution backpropagation computation, in elements. |
+| strideW | Width of the stride in convolution backpropagation computation, in elements. |
 | padFront | Front direction of the Depth dimension of the output matrix GradInput Padding in the convolution backward computation, in unit elements. |
 | padBack | Back direction of the Depth dimension of the output matrix GradInput Padding in the convolution backward computation, in unit elements. |
 | padUp | Up direction of the Height dimension of the output matrix GradInput Padding in the convolution backward computation, in unit elements. |

@@ -1,6 +1,8 @@
 # Inter-Core Synchronization<a name="ZH-CN_TOPIC_0000001871607660"></a>
 
-<!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-05T05:07:29.774Z pushedAt=2026-11-18T01:25:31.145Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a986a96353685a65c2fa527df7d5cf4911ac2afc translatedAt=2026-12-09T06:45:38.745Z pushedAt=2026-12-28T11:34:27.501Z nl=2 -->
+
+The inter-core synchronization APIs are used to control the execution order, task arrival, and waiting relationships between different AI Cores.
 
 - **[Inter-Core Synchronization Overview](inter_core_sync_overview.md)**  
 
@@ -21,3 +23,5 @@
 - **[NotifyNextBlock](NotifyNextBlock.md)**  
 
 - **[WaitPreBlock](WaitPreBlock.md)**  
+
+- **[GroupBarrier](GroupBarrier.md)**

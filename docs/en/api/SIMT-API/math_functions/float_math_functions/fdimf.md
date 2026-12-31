@@ -52,10 +52,10 @@ inline float fdimf(float x, float y)
 
 Returns the difference between the input values. If the difference is less than 0, 0 is returned.
 
--   When either **x** or **y** is **nan**, returns **nan**.
--   When x is inf and y is -inf, the return value is inf.
--   When x is -inf and y is inf, the return value is 0.
--   When x is inf and y is inf, the return value is 0.
+- When either **x** or **y** is **nan**, returns **nan**.
+- When x is inf and y is -inf, the return value is inf.
+- When x is -inf and y is inf, the return value is 0.
+- When x is inf and y is inf, the return value is 0.
 
 ## Constraints
 
@@ -100,7 +100,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 result: 0, 0, 0, 0

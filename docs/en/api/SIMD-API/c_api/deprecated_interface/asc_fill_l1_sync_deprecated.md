@@ -1,6 +1,6 @@
 # asc_fill_l1_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:00:46.095Z pushedAt=2026-11-18T03:12:16.481Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:09:54.360Z pushedAt=2026-12-29T08:12:46.138Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
 **The `asc_fill_l1_sync` API is deprecated. Use the [corresponding non-synchronous API](../cube_datamove/cube_load_aux_config/asc_fill_l1.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Writes a scalar fill value to the destination address of the L1 Buffer and broadcasts the fill value to multiple 32-byte fractal blocks. It can be used for memory initialization of the L1 Buffer. The repeat count, the number of fractal blocks per repetition, and the interval between adjacent repetitions need to be configured through [asc_fill_value_config](../defs/union/asc_fill_value_config.md).
+Writes a scalar fill value to the destination address of the L1 Buffer and broadcasts the fill value to multiple 32-byte fractal blocks. It can be used for memory initialization of the L1 Buffer. The repeat count, the number of fractal blocks per single fill, and the interval between adjacent repeats must be configured through [asc_fill_value_config](../defs/union/asc_fill_value_config.md).
 
 This API takes effect only when executed on the AIC.
 
@@ -44,9 +44,9 @@ __aicore__ inline void asc_fill_l1_sync(__cbuf__ <dst_dtype>* dst,
                                         const asc_fill_value_config& config)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The dst dtype and value dtype support the following combinations:
+dst dtype and value dtype support the following combinations:
 
 - When `dst_dtype` is `int16_t`, `uint16_t`, `half`, `int32_t`, `uint32_t`, or `float`, `value_dtype` supports `half` and `uint32_t`.
 - When `dst_dtype` is `bfloat16_t`, `value_dtype` supports `half`, `bfloat16_t`, and `uint32_t`.
@@ -57,22 +57,22 @@ The dst dtype and value dtype support the following combinations:
 
 | Parameter | Input/Output | Meaning |
 |---|---|---|
-| dst | Output | Destination operand, the start address of the destination matrix. The storage location is the L1 Buffer, and the start address must be 32-byte aligned. |
+| dst | Output | Destination operand, the start address of the destination cube, stored in the L1 Buffer. The start address must be 32-byte aligned. |
 | value | Input | Source operand, the scalar fill value. |
-| config | Input | The structure [asc_fill_value_config](../defs/union/asc_fill_value_config.md) for fill configuration. For the structure description, see [Table 2](#fill_value_config_fields). |
+| config | Input | Fill configuration structure [asc_fill_value_config](../defs/union/asc_fill_value_config.md). See [Table 2](#fill_value_config_fields) for the structure description. |
 
 **Table 2** config field description <a id="fill_value_config_fields"></a>
 
-| field name | meaning |
+| Field | Meaning |
 |---|---|
-| repeat | Number of repetitions, that is, the total number of times the fill value is written repeatedly at intervals of `dst_gap` after being written into the L1 Buffer as `blk_num` 32-byte blocks. Value range: [1, 32767]. |
-| blk_num | Number of 32-byte blocks written in a single repetition, that is, the number of 32-byte blocks filled consecutively within one repetition. Value range: [1, 32767]. |
-| dst_gap | Interval between two adjacent repetitions, in units of 32-byte blocks. The start address offset between two adjacent fills is $(\mathrm{blk}_{\mathrm{num}} + \mathrm{dst}_{\mathrm{gap}}) \times 32$ bytes. Value range: [0, 32767]. |
+| repeat | Repeat count, that is, the total number of times the fill value is written to the L1 Buffer in `blk_num` 32-byte blocks and then repeatedly written at intervals of `dst_gap`. Value range: [1, 32767]. |
+| blk_num | Number of 32-byte blocks written in a single repeat, that is, the number of 32-byte blocks filled continuously within one repeat. Value range: [1, 32767]. |
+| dst_gap | Interval between two adjacent repeats, in 32-byte blocks. The start address offset between two adjacent fills is $(\mathrm{blk}_{\mathrm{num}} + \mathrm{dst}_{\mathrm{gap}}) \times 32$ bytes. Value range: [0, 32767]. |
 
-As shown in [Figure 1](#fill_l1_layout), `value = 0` indicates that the fill value is 0, `repeat = 5` indicates that 5 fills are performed, `blk_num = 3` indicates that 3 32-byte blocks are filled consecutively each time, and `dst_gap = 5` indicates that the interval between two adjacent fills is 5 32-byte blocks.
+As shown in [Figure 1](#fill_l1_layout), `value = 0` indicates that the fill value is 0, `repeat = 5` indicates that five fills are executed, `blk_num = 3` indicates that three 32-byte blocks are filled continuously each time, and `dst_gap = 5` indicates that the interval between two adjacent fills is five 32-byte blocks.
 
 **Figure 1** Fill layout in the L1 Buffer<a id="fill_l1_layout"></a>
-![Data layout of Fill in the L1 Buffer](../../../figures/Fill_L1.png "Fill layout in the L1 Buffer")
+![Fill data layout in the L1 Buffer](../../../figures/Fill_L1.png "Fill layout in the L1 Buffer")
 
 ## Return Value
 
@@ -84,25 +84,25 @@ PIPE_MTE2
 
 ## Constraints
 
-- If this interface is not called by AIC, it returns directly.
-- The `dst` start address must be aligned to 32 bytes (L1 Buffer alignment requirement); otherwise, an address alignment exception is triggered.
-- The total capacity of the L1 Buffer is 512KB. The sum of the `dst` offset and the actual occupied space must not exceed the L1 Buffer capacity; otherwise, an address overflow exception is triggered.
-- If the destination address of this instruction overlaps with that of other instructions, synchronization instructions ([asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md)) must be inserted to serialize multiple instructions and prevent abnormal data. When `asc_fill_l1_sync` is called, synchronization is completed inside the interface.
-- The data type of `value` and the data type of `dst` must satisfy the combination relationship in the function prototype section. When the two data types are different, the value of `value` must be converted according to the data type of `dst`. For details, see the calling example.
+- If this API is not called on the AIC, it returns directly.
+- The `dst` start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, an address alignment exception is triggered.
+- The total capacity of the L1 Buffer is 512 KB. The sum of the `dst` offset and the actual occupied space must not exceed the L1 Buffer capacity; otherwise, an address overflow exception is triggered.
+- If the destination address of this instruction overlaps with that of other instructions, synchronization instructions ([asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md)) must be inserted to serialize multiple instructions and prevent abnormal data. When `asc_fill_l1_sync` is called, synchronization is completed inside the API.
+- The data type of `value` and the data type of `dst` must satisfy the combination relationship in the Prototype section. When the two data types differ, the value of `value` must be converted according to the data type of `dst`. For details, see Examples.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id9 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id9 -->
 
-The sample occupies 64KB L1 Buffer, 32KB L0A Buffer, 32KB L0B Buffer, and 64KB L0C Buffer on a single core. The sample sequentially reuses `EVENT_ID0` to complete synchronization from MTE2 to MTE1, MTE1 to M, and M to FIX.
+The sample occupies 64 KB of L1 Buffer, 32 KB of L0A Buffer, 32 KB of L0B Buffer, and 64 KB of L0C Buffer on a single core. The sample reuses `EVENT_ID0` in sequence to complete the synchronization from MTE2 to MTE1, from MTE1 to M, and from M to FIX.
 
 ```cpp
 #include <cstdint>
@@ -127,7 +127,7 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     __cb__ half b_l0[K * N];
     __cc__ float c_l0[ELEMENTS];
 
-    // Use two value types to fill all A and B matrices in L1 with 1.
+    // Use two value types to fill both matrices A and B in L1 with 1.
     asc_fill_value_config config;
     config.repeat = M;
     config.blk_num = K * sizeof(half) / BLOCK_BYTES;
@@ -148,7 +148,7 @@ __global__ __cube__ void AscFillL1Kernel(__gm__ float* output)
     asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
     asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
 
-    // Compute matrix multiplication; both input matrices are 1, so each result element is K.
+    // Compute the matrix multiplication. Both input matrices are 1, so each result element is K.
     asc_mmad(c_l0, a_l0, b_l0, M, K, N, 0, true, false, true);
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);

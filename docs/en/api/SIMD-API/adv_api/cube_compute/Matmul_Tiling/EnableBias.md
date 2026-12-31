@@ -8,7 +8,7 @@ Sets whether **Bias** participates in the operation. The setting must be consist
 
 ## Prototype
 
-```
+```cpp
 int32_t EnableBias(bool isBiasIn = false)
 ```
 
@@ -30,7 +30,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 

@@ -1,6 +1,6 @@
 # Warp Functions
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-10-27T04:17:36.854Z pushedAt=2026-10-27T09:21:55.797Z nl=2 -->
+<!-- md-trans-meta sourceCommit=82041cdd6a444ad8dcd89f8748b1f10c5cd47f30 translatedAt=2026-12-09T03:59:01.463Z pushedAt=2026-12-28T11:35:01.181Z nl=2 -->
 
 A warp is the basic unit of SIMT thread execution and scheduling. Threads within a thread block are divided into multiple warps by linear thread index, and a warp currently contains 32 threads. Threads within the same warp execute the same instruction stream, but each thread has its own registers and lane ID, allowing it to process different data addresses and branch paths.
 
@@ -20,7 +20,7 @@ Warp functions are used for lightweight thread cooperation within the same warp.
 
 | Category |  Description |
 | --- |  --- |
-| Warp Vote functions | Aggregate the condition values of active threads in a warp to obtain all-true, any-true, a bitmap, or the active thread mask. |
+| Warp Vote functions | Aggregate the condition values of active threads in a warp to obtain all-true, any-true, all-zero or all-nonzero, a bitmap, or an active thread mask. |
 | Warp Shfl functions | Exchange register data by Lane ID within a warp, which can be used for communication between neighboring threads, scanning, and reduction. |
 | Warp Reduce functions | Perform sum, maximum, or minimum reduction on the input values of active threads in a warp. |
 | Lane ID Functions | Obtain the Lane ID of the current thread or generate a Lane Mask based on the Lane ID. |
@@ -61,8 +61,8 @@ For floating-point reduction, the computation order of the reduction tree may di
 
 ## Usage Recommendations
 
--   Warp functions take effect only within the current Warp and cannot be used for data synchronization across Warps or thread blocks.
--   Warp functions execute for active threads. If branch divergence exists in the code, verify that the set of Lanes participating in the computation is as expected.
--   When Shfl functions read register values from other Lanes, avoid reading data from inactive Lanes.
--   Reduce functions are suitable for small-scale reduction within a Warp; reduction across Warps or thread blocks typically requires combining UB, synchronization mechanisms, or atomic operations.
--   Warp functions are not equivalent to memory fences. To constrain memory visibility or stage synchronization within a thread block, use the APIs described in [Synchronization and Memory Fence](../sync_and_memory_fence/sync_and_memory_fence.md).
+- Warp functions take effect only within the current Warp and cannot be used for data synchronization across Warps or thread blocks.
+- Warp functions execute for active threads. If branch divergence exists in the code, verify that the set of Lanes participating in the computation is as expected.
+- When Shfl functions read register values from other Lanes, avoid reading data from inactive Lanes.
+- Reduce functions are suitable for small-scale reduction within a Warp; reduction across Warps or thread blocks typically requires combining UB, synchronization mechanisms, or atomic operations.
+- Warp functions are not equivalent to memory fences. To constrain memory visibility or stage synchronization within a thread block, use the APIs described in [Synchronization and Memory Fence](../sync_and_memory_fence/sync_and_memory_fence.md).

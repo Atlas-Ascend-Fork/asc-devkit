@@ -1,6 +1,6 @@
 # Sharing Temporary Buffers Between Operators and Advanced APIs<a name="ZH-CN_TOPIC_0000001893038929"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:36:38.364Z pushedAt=2026-11-19T06:32:19.780Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:16:28.621Z pushedAt=2026-12-29T02:20:27.165Z nl=2 -->
 
 [Priority] High
 
@@ -10,7 +10,7 @@
 
 The SoftMax advanced API requires temporary buffer space for computation, and the operator has an independent temporary buffer when performing other computations. The Unified Buffer (UB) space is fixed. Assume that the temporary space that can be allocated to SoftMax and Add is 64 KB, and the temporary buffer space tmpSoftmaxBuf required by SoftMax occupies 32 KB. In this case, the LocalTensor tmpSumBuf that stores the Add computation result can be allocated at most 32 KB. If the amount of data computed by src0Tensor is 512 KB, the data needs to be moved 512 / 32 = **16** times.
 
-```
+```cpp
 ...
 constexpr int32_t blockLen = 32 * 1024;
 TBuf<TPosition::VECCALC> tmpSoftmaxBuf; 
@@ -36,7 +36,7 @@ for (int i = 0; i < 16; i++) {
 
 The SoftMax advanced API requires temporary buffer space for computation, and the operator can share this temporary buffer when performing other computations. Based on the preceding assumptions, the data needs to be moved only 512 / 64 = **8** times.
 
-```
+```cpp
 ...
 constexpr int32_t blockLen = 64 * 1024;
 TBuf<TPosition::VECCALC> tmpSharedBuf;
@@ -55,4 +55,3 @@ for (int i = 0; i < 8; i++) {
 }
 ...
 ```
-

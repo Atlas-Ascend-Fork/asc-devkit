@@ -1,8 +1,8 @@
 # TensorTrait Introduction<a name="ZH-CN_TOPIC_0000002337196216"></a>
 
-<!-- md-trans-meta sourceCommit=7f211052f814e6d340cc6bf2dfc44c8393b5424f translatedAt=2026-11-02T02:39:07.868Z pushedAt=2026-11-18T01:25:06.651Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T04:07:46.432Z pushedAt=2026-12-28T11:34:27.244Z nl=2 -->
 
-The **TensorTrait** data structure is a base template class that describes Tensor-related information, including the Tensor's data type, logical position, and Layout memory layout. With the help of template metaprogramming, this class performs computation and code generation at compile time, thereby reducing runtime overhead.
+TensorTrait is a basic template class that describes Tensor-related information, including the Tensor data type, logical position, and [Layout](../Layout/Layout.md) memory layout. With template metaprogramming, this class performs computation and code generation at compile time, thereby reducing runtime overhead.
 
 ## Header File to Include<a name="zh-cn_topic_0000002213064918_section78885814919"></a>
 
@@ -84,13 +84,13 @@ template <typename T> struct is_tensorTrait
 
 ## Constraints<a name="section1253618294449"></a>
 
--   The same API does not support passing both **TensorTrait**-type **GlobalTensor**/**LocalTensor** and non-**TensorTrait**-type **GlobalTensor**/**LocalTensor** at the same time.
--   Copy construction and the assignment operator are not supported between non-**TensorTrait**-type and **TensorTrait**-type **GlobalTensor**/**LocalTensor**.
--   The **TensorTrait** feature currently supports only the following APIs:
+- The same API does not support passing both **TensorTrait**-type **GlobalTensor**/**LocalTensor** and non-**TensorTrait**-type **GlobalTensor**/**LocalTensor** at the same time.
+- Copy construction and the assignment operator are not supported between non-**TensorTrait**-type and **TensorTrait**-type **GlobalTensor**/**LocalTensor**.
+- The **TensorTrait** feature currently supports only the following APIs:
 
     > [!NOTE]Note 
-    >-   When used with APIs, configuring the **pos** and **LayoutType** template parameters for the **TensorTrait** structure is currently not supported. You need to use the constructor to construct **TensorTrait**, and **pos** and **LayoutType** can keep their default values.
-    >-   The **DataCopy** slice data movement API requires **ShapeInfo** information and does not support passing **TensorTrait**-type **GlobalTensor**/**LocalTensor**.
+    >- When used with APIs, configuring the **pos** and **LayoutType** template parameters for the **TensorTrait** structure is currently not supported. You need to use the constructor to construct **TensorTrait**, and **pos** and **LayoutType** can keep their default values.
+    >- The **DataCopy** slice data movement API requires **ShapeInfo** information and does not support passing **TensorTrait**-type **GlobalTensor**/**LocalTensor**.
 
     **Table 2**  APIs supported by the TensorTrait feature
 

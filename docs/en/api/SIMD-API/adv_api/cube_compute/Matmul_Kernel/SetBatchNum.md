@@ -1,6 +1,6 @@
 # SetBatchNum
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:41:57.677Z pushedAt=2026-11-18T04:53:29.223Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:15:54.114Z pushedAt=2026-12-28T11:34:27.035Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,18 +23,15 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetBatchNum_res.md#id1 -->
 
 ## Description
 
-Resets the batch count for multi-batch computation without changing the Tiling.
+In the Batch Matmul scenario, resets the A cube batch number and B cube batch number of Batch Matmul without changing the Tiling setting.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetBatchNum(int32_t batchA, int32_t batchB)
 ```
 
@@ -54,12 +51,12 @@ None
 
 ## Constraints
 
--   When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
--   This API can be called only in pure Cube mode (cube computation only).
+- When MixDualMaster (dual-master mode) is enabled, that is, when the template parameter [enableMixDualMaster](MatmulConfig.md#matmulconfig-params) is set to true, this API is not supported.
+- This API can be called only in pure Cube mode (cube computation only).
 
 ## Examples
 
-```
+```cpp
 //  Pure Cube mode.
 #define ASCENDC_CUBE_ONLY
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, AType, false, LayoutMode::NORMAL> aType;

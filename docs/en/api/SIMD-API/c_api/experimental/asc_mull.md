@@ -96,7 +96,7 @@ Returns the [double return value structure](pair.md) `asc_int32_t_int32_t_pair` 
 
 - Before using this API, include the header file: `#include "c_api/experimental/reg_arith_exp.h"`.
 - Before use, add the compile option `-DCANN_ASC_USE_EXPERIMENTAL` to enable the experimental feature.
-- For the general constraints of Reg vector computation C APIs, see [General Constraints](../reg_compute/overview.md#general-constraints).
+- For the general constraints of Reg vector computation C APIs, see [General Constraints](../reg_compute/overview.md#constraints).
 - Element positions where the mask bit is 0 do not participate in the multiplication, and the corresponding positions in `result.first` and `result.second` are written with 0.
 
 ## Examples

@@ -1,6 +1,6 @@
 # asc_int642float (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:56:35.951Z pushedAt=2026-11-18T03:12:16.573Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:56:35.006Z pushedAt=2026-12-28T11:33:30.740Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,36 +30,36 @@
 
 The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes that control the destination operand write position through the interface suffix (including only the three parameters: source operand, destination operand, and mask register) are deprecated. Use the explicit position parameter overloads of [asc_int642float](../reg_compute/reg_convert/asc_int642float.md) instead.**
+**The prototype of this API that controls the destination operand write position through the API suffix (including only the source operand, destination operand, and mask register parameters) is deprecated. Use the explicit position parameter overload of [asc_int642float](../reg_compute/reg_convert/asc_int642float.md) instead.**
 
 Converts int64_t data to float and supports multiple rounding modes.
 
 For details about rounding modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
 
-Because the bit-width ratio between the source operand and the destination operand is 2:1, when writing data, one VL-sized data must be divided into two parts. Depending on the interface, the data is written to either odd-indexed or even-indexed positions.
+Because the bit width ratio between the source operand and the destination operand is 2:1, data of one VL size is divided into two parts when written. Depending on the API, data is written to positions with odd indices or positions with even indices.
 
 ## Prototype
 
 ```cpp
-// RINT rounding mode, write data to even-indexed positions.
+// RINT rounding mode, data written to positions with even indices.
 __simd_callee__ inline void asc_int642float_rn(vector_float& dst, vector_int64_t src, vector_bool mask)
-// RINT rounding mode, write data to odd-indexed positions.
+// RINT rounding mode, data written to positions with odd indices.
 __simd_callee__ inline void asc_int642float_rn_v2(vector_float& dst, vector_int64_t src, vector_bool mask)
-// ROUND rounding mode, write data to even-indexed positions.
+// ROUND rounding mode, data written to positions with even indices.
 __simd_callee__ inline void asc_int642float_rna(vector_float& dst, vector_int64_t src, vector_bool mask)
-// ROUND rounding mode, write data to odd-indexed positions.
+// ROUND rounding mode, data written to positions with odd indices.
 __simd_callee__ inline void asc_int642float_rna_v2(vector_float& dst, vector_int64_t src, vector_bool mask)
-// FLOOR rounding mode. Write data to even-indexed positions.
+// FLOOR rounding mode, data written to positions with even indices.
 __simd_callee__ inline void asc_int642float_rd(vector_float& dst, vector_int64_t src, vector_bool mask)
-// FLOOR rounding mode. Write data to odd-indexed positions.
+// FLOOR rounding mode, data written to positions with odd indices.
 __simd_callee__ inline void asc_int642float_rd_v2(vector_float& dst, vector_int64_t src, vector_bool mask)
-// CEIL rounding mode. Write data to even-indexed positions.
+// CEIL rounding mode, data written to positions with even indices.
 __simd_callee__ inline void asc_int642float_ru(vector_float& dst, vector_int64_t src, vector_bool mask)
-// CEIL rounding mode. Write data to odd-indexed positions.
+// CEIL rounding mode, data written to positions with odd indices.
 __simd_callee__ inline void asc_int642float_ru_v2(vector_float& dst, vector_int64_t src, vector_bool mask)
-// TRUNC rounding mode. Write data to even-indexed positions.
+// TRUNC rounding mode, data written to positions with even indices.
 __simd_callee__ inline void asc_int642float_rz(vector_float& dst, vector_int64_t src, vector_bool mask)
-// TRUNC rounding mode. Write data to odd-indexed positions.
+// TRUNC rounding mode, data written to positions with odd indices.
 __simd_callee__ inline void asc_int642float_rz_v2(vector_float& dst, vector_int64_t src, vector_bool mask)
 ```
 
@@ -71,9 +71,9 @@ __simd_callee__ inline void asc_int642float_rz_v2(vector_float& dst, vector_int6
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the calculation. A value of 1 at the corresponding position means the element participates in the calculation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements involved in the computation. A value of 1 at the corresponding position indicates that the element is involved in the computation, and 0 indicates that it is not involved. Elements not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -81,8 +81,8 @@ None
 
 ## Constraints
 
-- mask controls whether the source operand participates in the calculation. Elements of the source operand that do not participate in the calculation are set to zero at the corresponding positions in the output.
-- When data is written to odd-indexed positions of the destination operand, the values at even-indexed positions are set to zero. The reverse is also true.
+- mask controls whether the source operand is involved in the computation. Elements of the source operand that are not involved in the computation are set to zero at the corresponding positions in the output.
+- When data is written to positions with odd indices of the destination operand, the values at positions with even indices are set to zero, and vice versa.
 
 ## Examples
 

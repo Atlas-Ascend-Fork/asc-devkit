@@ -1,6 +1,6 @@
 # GetArchVersion
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-05T05:39:05.612Z pushedAt=2026-11-18T01:25:31.205Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:30:29.836Z pushedAt=2026-12-29T08:12:46.054Z nl=2 -->
 
 ## Applicable Products
 
@@ -27,14 +27,13 @@
 <!-- end id4 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetArchVersion_res.md#id1 -->
 
-
 ## Description
 
 The header file path is `"basic_api/kernel_operator_sys_var_intf.h"`.
 
 Obtains the architecture version number of the current AI processor.
 
-## Function Prototype
+## Prototype
 
 ```cpp
 __aicore__ inline void GetArchVersion(uint32_t& coreVersion)
@@ -54,7 +53,7 @@ None
 
 None
 
-## Example
+## Examples
 
 The following example obtains the architecture version number of the AI processor by calling the `GetArchVersion` API.
 

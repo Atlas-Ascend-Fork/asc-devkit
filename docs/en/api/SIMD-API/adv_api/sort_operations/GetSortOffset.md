@@ -8,7 +8,7 @@ Obtains the corresponding offset (in bytes) in the Sort data based on the elemen
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline uint32_t GetSortOffset(const uint32_t elemOffset)
 ```
@@ -37,6 +37,6 @@ None
 
 ## Examples
 
-```
+```cpp
 AscendC::GetSortOffset<half>(128);
 ```

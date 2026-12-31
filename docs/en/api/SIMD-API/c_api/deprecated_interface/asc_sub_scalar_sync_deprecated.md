@@ -1,6 +1,6 @@
 # asc_sub_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:08:42.504Z pushedAt=2026-11-18T03:12:16.685Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:14:33.171Z pushedAt=2026-12-29T08:12:46.149Z nl=2 -->
 
 ## Applicable Products
 
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous data computation
+- Synchronous computation
 
 ```cpp
 __aicore__ inline void asc_sub_scalar_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, int16_t value, uint32_t count)
@@ -55,10 +55,10 @@ __aicore__ inline void asc_sub_scalar_sync(__ubuf__ float* dst, __ubuf__ float* 
 
 |Parameter|Input/Output|Description|
 |------------|------------|-----------|
-| dst     | Output     | Start address of the destination operand (vector).   |
-| src     | Input     | Start address of the source operand (vector).|
+| dst     | Output     | Starting address of the destination operand (vector).   |
+| src     | Input     | Starting address of the source operand (vector).|
 | value     | Input     | Source operand (scalar).|
-| count   | Input     | Number of elements involved in continuous computation.|
+| count   | Input     | Number of elements that participate in the continuous computation.|
 
 ## Return Value
 
@@ -71,12 +71,12 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// total_length indicates the total length of the data involved in the computation.
+// total_length refers to the total length of the data that participates in the computation.
 constexpr uint64_t total_length = 64;
 half scalar_val = 0.0f;
 __ubuf__ half dst[total_length];

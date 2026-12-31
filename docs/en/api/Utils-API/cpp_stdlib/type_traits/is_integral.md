@@ -1,6 +1,6 @@
 # is\_integral
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T10:22:56.823Z pushedAt=2026-11-13T08:46:49.237Z nl=2 -->
+<!-- md-trans-meta sourceCommit=75463b95b6528d043a6065bf59c3f48f4fa00188 translatedAt=2026-12-09T04:04:40.484Z pushedAt=2026-12-28T11:35:01.193Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Detects whether a type is an integral type at compile time, which can be used fo
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 struct is_integral;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_integral is used to obtain the returned boolean value. is\_integral<T\>::value takes the following values:
 
--   true: Tp is an array type.
--   false: Tp is not an array type.
+- **true**: Tp is of the integer type.
+- **false**: Tp is not of the integer type.
 
 ## Examples
 
-```
+```cpp
 // Custom test type.
 struct MyStruct{};
 using FuncType = int(int);
@@ -84,7 +84,7 @@ AscendC::printf("AscendC::Std::is_integral::value:%d\n", AscendC::Std::is_integr
 AscendC::printf("AscendC::Std::is_integral::value:%d\n", AscendC::Std::is_integral<void>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_integral::value:1
 AscendC::Std::is_integral::value:1

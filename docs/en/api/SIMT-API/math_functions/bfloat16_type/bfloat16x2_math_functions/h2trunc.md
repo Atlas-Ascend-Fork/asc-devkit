@@ -1,6 +1,6 @@
 # h2trunc
 
-<!-- md-trans-meta sourceCommit=63d31ee22164094353a3097c524e8859d00acee7 translatedAt=2026-10-26T06:40:30.274Z pushedAt=2026-10-26T11:03:37.180Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f03f9d015a5c92310c569a94cf6284046c59b8cf translatedAt=2026-12-09T03:04:45.372Z pushedAt=2026-12-28T11:35:01.091Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_bf16.h"`.
 
-Obtains the integer after truncating the floating-point number of each element of the input data.
+Obtains the floating-point value of each element of the input data after removing the decimal part.
 
 ## Prototype
 
@@ -47,7 +47,7 @@ inline bfloat16x2_t h2trunc(bfloat16x2_t x)
 
 ## Return Value
 
-Returns the integer obtained by truncating the floating-point number of each input data element. This API is affected by the global saturation mode. The special values are as follows:
+Floating-point value of each element of the input data after removing the decimal part. This API is affected by the global saturation mode. The special values are as follows:
 
 | Input | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 |---|---|---|
@@ -59,7 +59,7 @@ Returns the integer obtained by truncating the floating-point number of each inp
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
@@ -97,5 +97,5 @@ The input and output examples are as follows:
 
 ```text
 x: (-1.25, 0.5), (2.5, -3.75), (-2, 1.25), (0.75, -0.25)
-result: (-1, 0), (2, -3), (-2, 1), (0, 0)
+result: (-1.0, 0.0), (2.0, -3.0), (-2.0, 1.0), (0.0, 0.0)
 ```

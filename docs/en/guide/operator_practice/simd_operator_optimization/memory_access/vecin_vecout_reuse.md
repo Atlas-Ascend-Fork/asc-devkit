@@ -10,7 +10,7 @@
 
 To ensure pipeline synchronization between data move-in and data move-out, this code contains a LocalTensor -\> LocalTensor DataCopy instruction.
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      ...
@@ -54,7 +54,7 @@ template <typename ComputeT> class KernelExample {
 
 Replace the LocalTensor -\> LocalTensor DataCopy instruction with the **TQueBind** API to reduce the step of copying UB (VECIN) to UB (VECOUT), thereby avoiding redundant copying.
 
-```
+```cpp
 template <typename ComputeT> class KernelExample {
  public:
      ...

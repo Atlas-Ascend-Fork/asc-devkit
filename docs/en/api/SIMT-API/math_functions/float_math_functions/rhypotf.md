@@ -52,11 +52,11 @@ inline float rhypotf(float x, float y)
 
 Returns the reciprocal of the square root of x^2 + y^2.
 
--   If the square root of x^2 + y^2 exceeds the maximum range of float, the function returns 0.
--   If the reciprocal of the square root of x^2 + y^2 exceeds the maximum range of float, the function returns inf.
--   If both x and y are 0, the function returns inf.
--   If either x or y is ±inf, the function returns 0.
--   If either x or y is nan and the other is not ±inf, the function returns nan.
+- If the square root of x^2 + y^2 exceeds the maximum range of float, the function returns 0.
+- If the reciprocal of the square root of x^2 + y^2 exceeds the maximum range of float, the function returns inf.
+- If both x and y are 0, the function returns inf.
+- If either x or y is ±inf, the function returns 0.
+- If either x or y is nan and the other is not ±inf, the function returns nan.
 
 ## Constraints
 
@@ -101,7 +101,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.5, 2.5, 3.5, 4.5
 result: 0.6575959, 0.3831305, 0.2690691, 0.2071121

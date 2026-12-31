@@ -10,7 +10,7 @@ This API allows you to [register differentiated operator prototypes](../../../..
 
 ## Prototype<a name="zh-cn_topic_0000001712470512_zh-cn_topic_0000001526111046_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpParamDef &Input(const char *name)
 ```
 
@@ -45,7 +45,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001712470512_zh-cn_topic_0000001526111046_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -67,4 +67,3 @@ public:
     }
 };
 ```
-

@@ -1,6 +1,6 @@
 # Lowest
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:32:38.357Z pushedAt=2026-11-18T01:25:31.191Z nl=2 -->
+<!-- md-trans-meta sourceCommit=0a0dba034148f8686f1da6e84546ead22677ad13 translatedAt=2026-12-09T06:52:55.500Z pushedAt=2026-12-28T11:34:27.512Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,7 +41,7 @@ Returns the lowest finite value of the specified data type, that is, the finite 
     constexpr __aicore__ static inline T Lowest()
     ```
 
-- Vector API, assigns the lowest finite value to the first count elements of dst:
+- Vector API, which assigns the lowest finite value to the first count elements of dst:
 
     ```cpp
     __aicore__ static inline void Lowest(const LocalTensor<T>& dst, uint32_t count)
@@ -53,7 +53,7 @@ Returns the lowest finite value of the specified data type, that is, the finite 
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst | Output | Destination operand.<br><br>Type: [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). Supported TPosition: VECIN/VECCALC/VECOUT.<br><br>The start address of LocalTensor must be 32-byte aligned. |
+| dst | Output | Destination operand.<br><br>The type is [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT.<br><br>The start address of LocalTensor must be 32-byte aligned. |
 | count | Input | Number of input data elements. |
 
 ## Data Types
@@ -86,7 +86,7 @@ The vector API has no return value.
 
 The scalar API has no constraints. The vector API uses [duplicate](../../memory_vector_compute/data_padding/Duplicate.md) to fill the first **count** elements with the lowest finite value. For details, see the constraints of the data padding API **duplicate** under Memory vector computation.
 
-## Example
+## Examples
 
 - Scalar API:
 

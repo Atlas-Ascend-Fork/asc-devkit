@@ -1,12 +1,12 @@
 # AllocTensor/FreeTensor Failure During Running Verification<a name="ZH-CN_TOPIC_0000001737495336"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T10:56:41.474Z pushedAt=2026-11-19T06:32:19.919Z nl=2 -->
+<!-- md-trans-meta sourceCommit=df5fa2b7ac2e7b2e42de2010c36b06fcac56c7c2 translatedAt=2026-12-28T12:50:46.444Z pushedAt=2026-12-29T02:20:27.209Z nl=2 -->
 
 ## Symptoms<a name="section151611254194612"></a>
 
-When the kernel function is verified on an NPU, the system hangs. When it is verified on a CPU, an AllocTensor/FreeTensor failure is reported. The error log and call stack are as follows. The printed information may vary slightly depending on the software version, so the actual output prevails:
+During runtime verification of the kernel via the NPU, a hang occurs. During runtime verification of the kernel via the CPU, an AllocTensor/FreeTensor failure is reported. The error log and call stack are printed as follows. The printed information may differ across software versions. Use the actual output as the reference:
 
-```
+```text
 [ERROR][Core_0][/usr/local/Ascend/cann/x86_64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:730][AllocEventID][321678] current size is 4, max buffer number in same queue position is 4
 [ERROR][CORE_0][pid 321674] error happened! =========
 SIGABRT Signal (Abort Signal from abort) catched, backtrace info:
@@ -49,7 +49,7 @@ For Atlas 200I/500 A2 inference products, the number does not exceed 8.
 
 If this constraint is not met, resource allocation may fail when **AllocTensor**/**FreeTensor** is used later. For example:
 
-```
+```cpp
 AscendC::TQue<AscendC::TPosition::VECIN, 1> que0;
 AscendC::TQue<AscendC::TPosition::VECIN, 1> que1;
 AscendC::TQue<AscendC::TPosition::VECIN, 1> que2;
@@ -79,7 +79,7 @@ AscendC::LocalTensor<T> local5 = que4.AllocTensor<T>();
 
 If multiple buffers are actually used, you can combine them into a single buffer and use them through offsets. The following is an example:
 
-```
+```cpp
 // In this case, the following method is recommended:
 // If multiple buffers are indeed required, merge them into a single buffer and use them through offsets.
 pipe.InitBuffer(que0, 1, len * 3);

@@ -1,10 +1,10 @@
 # Memory Access
 
-<!-- md-trans-meta sourceCommit=072af62184676a1bc22e7cb49c6f75e59f7fb63b translatedAt=2026-11-09T10:36:10.685Z pushedAt=2026-11-19T06:32:19.775Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:15:41.758Z pushedAt=2026-12-29T02:20:27.163Z nl=2 -->
 
 - [Transferring Larger Data Blocks in One Batch If Possible](./transfer_larger_data_blocks.md)
 - [Aligning GM Addresses to 512B Wherever Possible](./gm_address_512b_alignment.md)
-- [Using Movement APIs Efficiently](./efficient_transfer_api.md)
+- [Using the Copy API Efficiently](./efficient_transfer_api.md)
 - [Reducing Invalid Data Transfer in Non-Aligned Scenarios](./reduce_invalid_data_transfer.md)
 - [Reducing Transfer Count in Non-Contiguous Transfer Scenarios](./reduce_non_contiguous_transfer.md)
 - [Avoiding Same-Address Access](./avoid_same_address_access.md)

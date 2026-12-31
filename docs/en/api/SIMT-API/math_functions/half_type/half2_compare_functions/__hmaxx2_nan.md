@@ -1,6 +1,6 @@
 # \_\_hmaxx2\_nan
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T14:12:12.538Z pushedAt=2026-10-27T02:14:54.222Z nl=2 -->
+<!-- md-trans-meta sourceCommit=104e57877e9e195bf88ed768283ac1069a72aab7 translatedAt=2026-12-09T03:33:15.240Z pushedAt=2026-12-28T11:35:01.148Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_fp16.h"`.
 
-Obtains the maximum value of each component of two half2 values. If any component is nan, the corresponding result is nan.
+Obtains the maximum value of each component of two half2 type data. If any component is nan, the corresponding result is nan.
 
 ## Prototype
 
@@ -91,7 +91,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -111,7 +111,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

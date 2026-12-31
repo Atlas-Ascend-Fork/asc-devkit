@@ -1,6 +1,6 @@
 # asc_fma_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:15:23.272Z pushedAt=2026-11-18T03:12:16.506Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:40:08.540Z pushedAt=2026-12-28T11:33:30.712Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_fma_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_fused/asc_fma.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_fma_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_fma.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Multiplies src0 and src1 element-wise and adds the result to dst, then stores the final result into dst. The calculation formula is as follows:
+Multiplies src0 and src1 element by element, adds the result to dst, and stores the final result in dst. The calculation formula is as follows:
 $$
 dst_i = (src0_i * src1_i) + dst_i
 $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
   ```cpp
   __aicore__ inline void asc_fma_sync(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
@@ -51,12 +51,12 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
-| dst       | Output    | Start address of the destination operand (vector). |
-| src0      | Input    | Start address of the source operand (vector). |
-| src1      | Input    | Start address of the source operand (vector). |
-| count     | Input    | Number of elements involved in the computation.        |
+| dst       | Output | Start address of the destination operand (vector). |
+| src0      | Input  | Start address of the source operand (vector). |
+| src1      | Input  | Start address of the source operand (vector). |
+| count     | Input  | Number of elements involved in the calculation. |
 
 ## Return Value
 

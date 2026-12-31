@@ -1,6 +1,6 @@
 # GetSubBlockIdx
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:16:50.631Z pushedAt=2026-11-18T04:52:44.822Z nl=2 -->
+<!-- md-trans-meta sourceCommit=220cbecb5b5ecc47607e62c8e28d2226915c3518 translatedAt=2026-12-09T02:08:52.592Z pushedAt=2026-12-28T11:34:27.024Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id8 -->
 - Atlas training products: Not supported
 <!-- end id8 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Not supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/GetSubBlockIdx_res.md#id1 -->
 
 ## Description
@@ -39,7 +33,7 @@ The difference between Matmul::GetSubBlockIdx\(\) and the basic API [AscendC::Ge
 
 ## Prototype
 
-```
+```cpp
 __aicore__  inline uint8_t GetSubBlockIdx()
 ```
 
@@ -53,13 +47,14 @@ ID of the current AIV core.
 
 ## Constraints
 
--   This API is supported only in the decoupled architecture; otherwise, it returns a random value.
--   In the decoupled architecture, the ID of the AIV core is automatically initialized and assigned inside the [REGIST\_MATMUL\_OBJ\(\)](REGIST_MATMUL_OBJ.md) API. Therefore, call this API only after calling the REGIST\_MATMUL\_OBJ\(\) API to obtain the correct ID.
--   If [SetSubBlockIdx\(\)](SetSubBlockIdx.md) is called in the operator program, the GetSubBlockIdx\(\) API returns the ID value set by the **SetSubBlockIdx** API.
+- This API is supported only in Cube mode (cube computation only).
+- This API is supported only in the decoupled architecture; otherwise, it returns a random value.
+- In the decoupled architecture, the ID of the AIV core is automatically initialized and assigned inside the [REGIST\_MATMUL\_OBJ\(\)](REGIST_MATMUL_OBJ.md) API. Therefore, call this API only after calling the REGIST\_MATMUL\_OBJ\(\) API to obtain the correct ID.
+- If [SetSubBlockIdx\(\)](SetSubBlockIdx.md) is called in the operator program, the GetSubBlockIdx\(\) API returns the ID value set by the **SetSubBlockIdx** API.
 
 ## Examples
 
-```
+```cpp
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> aType;
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half> bType;
 typedef AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float> cType;

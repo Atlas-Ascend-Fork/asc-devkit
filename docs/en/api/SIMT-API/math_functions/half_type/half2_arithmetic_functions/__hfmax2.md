@@ -1,6 +1,6 @@
 # \_\_hfmax2
 
-<!-- md-trans-meta sourceCommit=ccc1820c8c764c94b6e9a6131f4c550662f52b46 translatedAt=2026-10-26T13:43:21.869Z pushedAt=2026-10-27T02:14:54.147Z nl=2 -->
+<!-- md-trans-meta sourceCommit=104e57877e9e195bf88ed768283ac1069a72aab7 translatedAt=2026-12-09T03:30:36.051Z pushedAt=2026-12-28T11:35:01.145Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is: `"simt_api/asc_fp16.h"`.
 
-Computes the fused multiply-add result of each component of the input half2 data (the first two inputs are multiplied and then added to the third input), and rounds the result following the CAST\_RINT mode.
+Computes the multiply-accumulate result of each component of the input half2 data (the first two inputs are multiplied and then added to the third input), and rounds the result according to the CAST\_RINT mode.
 
 ## Prototype
 
@@ -61,11 +61,11 @@ Fused multiply-add result of each component of the input data. This API is affec
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, so this API is executed in non-saturation mode. To set the saturation mode, set it in the SIMD and SIMT mixed programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -86,7 +86,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"

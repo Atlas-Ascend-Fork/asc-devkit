@@ -51,9 +51,9 @@ inline float expm1f(float x)
 
 Returns e raised to the power of x minus 1.
 
--   When x is inf, returns inf.
--   When x is -inf, returns -1.0.
--   When x is nan, returns nan.
+- When x is inf, returns inf.
+- When x is -inf, returns -1.0.
+- When x is nan, returns nan.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.2840254, 1.117, 2.490343, 4.754602
 ```

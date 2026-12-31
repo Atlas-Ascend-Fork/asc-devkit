@@ -8,18 +8,18 @@ Ascend C provides the RmsNorm Tiling API, which helps you obtain the tiling para
 
 Obtaining tiling parameters involves the following two steps:
 
-1.  Use **GetRmsNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for RmsNorm API computation.
+1. Use **GetRmsNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for RmsNorm API computation.
 
     The RmsNorm API on the kernel-side requires you to reserve/allocate temporary space for computation. **GetRmsNormMaxMinTmpSize** is used on the host side to obtain the maximum and minimum temporary space sizes to reserve/allocate. Based on this range, you can select an appropriate space size and pass it to the kernel-side as a tiling parameter.
 
-    -   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
-    -   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+   - To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+   - Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
-2.  Use **GetRmsNormTilingInfo** to obtain the tiling parameters required by the RmsNorm kernel-side API.
+2. Use **GetRmsNormTilingInfo** to obtain the tiling parameters required by the RmsNorm kernel-side API.
 
     The RmsNorm Tiling structure is defined as follows. You do not need to know the details of this tiling structure; you only need to pass it to the kernel-side and then to the RmsNorm high-order API for direct use.
 
-    ```
+    ```cpp
     struct RmsNormTiling {
         uint32_t bLength = 0;
         uint32_t sLength = 0;
@@ -38,15 +38,15 @@ Obtaining tiling parameters involves the following two steps:
 
 ## Prototype
 
-```
+```cpp
 bool GetRmsNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, uint32_t& maxValue, uint32_t& minValue, const bool isBasicBlock = false)
 ```
 
-```
+```cpp
 bool GetRmsNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferByteSize, const uint32_t typeSize, optiling::RmsNormTiling& tiling, const bool isBasicBlock = false)
 ```
 
-```
+```cpp
 bool GetRmsNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::TensorShape& originSrcShape, const uint32_t stackBufferByteSize, const uint32_t typeSize, AscendC::tiling::RmsNormTiling& tiling, const bool isBasicBlock = false)
 ```
 
@@ -75,8 +75,8 @@ bool GetRmsNormTilingInfo(const AscendC::TensorShape& srcShape, const AscendC::T
 
 ## Return Value
 
--   GetRmsNormMaxMinTmpSize returns true/false. true indicates that the maximum and minimum temporary space sizes required for the internal computation of the RmsNorm API are successfully obtained; false indicates a failure. In the case of failure, check whether the input shape meets the requirements.
--   GetRmsNormTilingInfo returns true/false. true indicates that all tiling parameter values of RmsNorm are successfully obtained; false indicates a failure. In the case of failure, check whether the input stackBufferByteSize meets the minimum temporary space requirement. If the isBasicBlock switch is enabled, check whether the input shape meets the basic block requirements.
+- GetRmsNormMaxMinTmpSize returns true/false. true indicates that the maximum and minimum temporary space sizes required for the internal computation of the RmsNorm API are successfully obtained; false indicates a failure. In the case of failure, check whether the input shape meets the requirements.
+- GetRmsNormTilingInfo returns true/false. true indicates that all tiling parameter values of RmsNorm are successfully obtained; false indicates a failure. In the case of failure, check whether the input stackBufferByteSize meets the minimum temporary space requirement. If the isBasicBlock switch is enabled, check whether the input shape meets the basic block requirements.
 
 ## Constraints
 
@@ -84,9 +84,9 @@ None
 
 ## Examples
 
-1.  Add the RmsNorm Tiling structure parameters to the TilingData structure as a field of the TilingData structure.
+1. Add the RmsNorm Tiling structure parameters to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(RmsnormCustomTilingData) // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, totalLength);  // Add a tiling field for the total amount of data to compute.
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);      // Add a tiling field for the number of data blocks per core.
@@ -96,9 +96,9 @@ None
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the **GetRmsNormMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required by the RmsNorm API to complete the computation. Based on this range and the actual memory usage, set an appropriate space size. Then, based on the input shape, the remaining space size available for computation, and other information, obtain the tiling parameters required by the RmsNorm kernel-side API.
+2. In the Tiling implementation function, first call the **GetRmsNormMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required by the RmsNorm API to complete the computation. Based on this range and the actual memory usage, set an appropriate space size. Then, based on the input shape, the remaining space size available for computation, and other information, obtain the tiling parameters required by the RmsNorm kernel-side API.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -132,9 +132,9 @@ None
     } // namespace optiling
     ```
 
-3.  Obtain the TilingData by calling GET\_TILING\_DATA on the kernel side, and then pass the RmsNorm Tiling information in the TilingData to the RmsNorm API for computation. For the complete kernel-side sample, see [RmsNorm](RmsNorm.md).
+3. Obtain the TilingData by calling GET\_TILING\_DATA on the kernel side, and then pass the RmsNorm Tiling information in the TilingData to the RmsNorm API for computation. For the complete kernel-side sample, see [RmsNorm](RmsNorm.md).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void rmsnorm_custom(GM_ADDR inputGm, GM_ADDR gammaGm, GM_ADDR outputGm, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);

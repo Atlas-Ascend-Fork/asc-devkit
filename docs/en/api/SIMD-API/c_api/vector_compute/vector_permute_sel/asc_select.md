@@ -1,6 +1,6 @@
 # asc_select
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.935807+00:00 pushedAt=2026-11-16T02:10:59.099Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:36:31.008Z pushedAt=2026-12-28T11:33:31.054Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_permute_sel.h"`.
 
-Performs a vector selection operation. Given two source operands src0 and src1, it selects elements based on a condition to obtain the destination operand dst. This API is used together with [asc_set_cmp_mask(sel_mask)](../vector_compare/asc_set_cmp_mask.md). The rule is as follows: when a bit of sel_mask is 1, the element is selected from src0; when the bit is 0, the element is selected from src1.
+Performs a vector selection operation. Given two source operands src0 and src1, elements are selected based on a condition to obtain the destination operand dst. This API cooperates with [asc_set_cmp_mask(sel_mask)](../vector_compare/asc_set_cmp_mask.md). The rule is as follows: when a bit of sel_mask is 1, the element is selected from src0; when the bit is 0, the element is selected from src1.
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_select(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
     __aicore__ inline void asc_select(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_select(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
@@ -50,21 +50,21 @@ Performs a vector selection operation. Given two source operands src0 and src1, 
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-|Parameter|Input/Output|Description|
+| Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
 | dst  | Output  | Start address of the destination operand (vector). |
 | src0 | Input  | Start address of source operand 0 (vector). |
 | src1 | Input  | Start address of source operand 1 (vector). |
-| count | Input    | Number of elements involved in the computation. |
+| count | Input    | Number of elements involved in the calculation. |
 | repeat | Input    | Number of iterations. |
-| dst_block_stride | Input    | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src0_block_stride | Input    | Address stride between different DataBlocks of source operand 0 within a single iteration. |
-| src1_block_stride | Input    | Address stride between different DataBlocks of source operand 1 within a single iteration. |
-| dst_repeat_stride | Input    | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src0_repeat_stride | Input    | Address stride of the same DataBlock of source operand 0 between adjacent iterations. |
-| src1_repeat_stride | Input    | Address stride of the same DataBlock of source operand 1 between adjacent iterations. |
+| dst_block_stride | Input    | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src0_block_stride | Input    | Address stride between different DataBlocks within a single iteration of source operand 0. |
+| src1_block_stride | Input    | Address stride between different DataBlocks within a single iteration of source operand 1. |
+| dst_repeat_stride | Input    | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src0_repeat_stride | Input    | Address stride of the same DataBlock between adjacent iterations of source operand 0. |
+| src1_repeat_stride | Input    | Address stride of the same DataBlock between adjacent iterations of source operand 1. |
 
 ## Return Value
 
@@ -78,7 +78,7 @@ PIPE_V
 
 - This API must be used together with [asc_set_cmp_mask](../vector_compare/asc_set_cmp_mask.md).
 - The start addresses of dst, src0, and src1 must be 32-byte aligned.
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
+- For the constraints on operand address overlap, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples
 

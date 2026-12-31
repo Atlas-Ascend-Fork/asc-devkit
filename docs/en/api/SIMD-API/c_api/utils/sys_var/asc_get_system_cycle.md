@@ -1,6 +1,6 @@
 # asc_get_system_cycle
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.642707+00:00 pushedAt=2026-11-16T02:10:58.041Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:21:10.814Z pushedAt=2026-12-28T11:33:30.999Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,21 +30,21 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Reads the current system cycle counter and returns the current count value of type int64_t. This counter is a read-only system counter with a width of 64 bits and a reset value of 0. It increases continuously with the system clock and reflects the cumulative number of cycles since the hardware started running. It is commonly used for performance statistics, time consumption measurement, and timing judgment of execution sequences. This API can be called on both AIC and AIV, and the return value has the same meaning.
+Reads the current system cycle counter and returns the current count value of the int64_t type. This counter is a read-only system counter with a width of 64 bits and a reset value of 0. It increments continuously with the system clock and reflects the cumulative number of cycles since the hardware started running. It is commonly used for performance statistics, elapsed time measurement, and timing determination of the execution sequence. This API can be called on both AIC and AIV, and the meaning of the return value is the same.
 
-> [!NOTE]
+> [!NOTE]Note
 > To directly obtain a microsecond-level time value (with frequency conversion performed inside the API), use [asc_get_system_clock](asc_get_system_clock.md).
 
 <!-- npu="950" id8 -->
-- For Ascend 950PR&950DT products, to convert to time, use a frequency of 1 GHz with the time unit of us. The conversion formula is: time = (cycle count/1000) us.
+- For Ascend 950PR&950DT products, to convert to time, follow the frequency of 1GHz. The time unit is us, and the conversion formula is: time = (cycle count/1000)us.
 <!-- end id8 -->
 
 <!-- npu="A3" id9 -->
-- For Atlas A3 products, to convert to time, use a frequency of 50 MHz with the time unit of us. The conversion formula is: time = (cycle count/50) us.
+- For Atlas A3 products, to convert to time, follow the frequency of 50MHz. The time unit is us, and the conversion formula is: time = (cycle count/50)us.
 <!-- end id9 -->
 
 <!-- npu="910b" id10 -->
-- For Atlas A2 products, to convert to time, use a frequency of 50 MHz with the time unit of us. The conversion formula is: time = (cycle count/50) us.
+- For Atlas A2 products, to convert to time, follow the frequency of 50MHz. The time unit is us, and the conversion formula is: time = (cycle count/50)us.
 <!-- end id10 -->
 
 ## Prototype
@@ -59,7 +59,7 @@ None
 
 ## Return Value
 
-Returns the system cycle count.
+Returns the number of system cycles.
 
 ## Pipeline Type
 
@@ -69,14 +69,14 @@ PIPE_S
 
 - This API runs on the PIPE_S pipeline. To measure the instruction time of other pipelines, insert synchronization for the corresponding pipeline before calling this API.
 - This API is a read-only query API. It reads a read-only system counter and does not modify any register or storage state. It can be called in both AIC and AIV contexts.
-- The return value is provided in real time by the system clock counter and increases continuously with the system clock. It does not reflect the kernel function (Kernel) startup configuration or other static parameters.
+- The return value is provided in real time by the system clock counter and increments continuously with the system clock. It does not reflect the kernel launch configuration or other static parameters.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must be set to the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id11 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

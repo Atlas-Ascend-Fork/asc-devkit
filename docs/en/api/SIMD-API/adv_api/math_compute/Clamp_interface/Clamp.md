@@ -1,6 +1,6 @@
 # Clamp
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:06:25.437Z pushedAt=2026-11-18T08:54:29.292Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T02:59:30.593Z pushedAt=2026-12-28T11:34:27.105Z nl=2 -->
 
 ## Applicable Products
 
@@ -35,7 +35,7 @@ Replaces values in the input that are greater than max (except NaN values) with 
 
 ## Prototype
 
-```
+```cpp
 template <const ClampConfig& config = DEFAULT_CLAMP_CONFIG, typename T, typename U, typename S>
 __aicore__ inline void Clamp(const LocalTensor<T>& dst, const LocalTensor<T>& src, const U& min, const S& max, const uint32_t count)
 ```
@@ -51,7 +51,7 @@ __aicore__ inline void Clamp(const LocalTensor<T>& dst, const LocalTensor<T>& sr
 | U | LocalTensor type or scalar type. The type is automatically deduced from the input parameter min. You do not need to configure this parameter; just ensure that min meets the data type constraints.<br><br>Supported data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t. |
 | S | LocalTensor type or scalar type. The type is automatically deduced from the input parameter max. You do not need to configure this parameter; just ensure that max meets the data type constraints.<br><br>Supported data types: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t. |
 
-```
+```cpp
 struct ClampConfig {
     bool isReuseSource;
 };
@@ -73,14 +73,14 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
 For more examples, see [Clamp Operator Examples](../../../../../../../examples/01_simd_cpp_api/04_advanced_api/10_math/clamp).
 
-```
+```cpp
 AscendC::LocalTensor<half> dst, src;
 uint32_t count = 512;
 half min = 30;
@@ -90,7 +90,7 @@ AscendC::Clamp(dst, src, min, max, count);
 
 The result is as follows:
 
-```
+```text
 Input data (src):
 [13, 78, 35, 95, 83,  2,  2, 95, 51, 73, 98,  3, 55, 32, 61,  2, 40, 26, 95, ... 63]
 Input data (min):

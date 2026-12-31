@@ -72,4 +72,3 @@ __global__ __vector__ void store_cache_mode_kernel(__gm__ int32_t* data)
     set_scalar_cache_mode(old_mode);
 }
 ```
-

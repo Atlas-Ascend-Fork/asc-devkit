@@ -1,6 +1,6 @@
 # SoftMax
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-10T06:20:05.992Z pushedAt=2026-11-18T11:07:26.457Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T01:26:30.427Z pushedAt=2026-12-28T11:34:26.981Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- KirinX90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftMax_res.md#id1 -->
 
 ## Description
@@ -39,7 +33,7 @@ The product of the non-last axis lengths of the input tensor\[m<sub>0</sub>, m<s
 
 For ease of understanding, the computation formula is expressed through a Python script implementation (taking ND-format input as an example) as follows, where src is the source operand (input), and dst, sum, and max are the destination operands (output).
 
-```
+```python
 def softmax(src):
     # Perform rowmax (maximum value per row) processing based on the last axis.
     max = np.max(src, axis=-1, keepdims=True)
@@ -68,65 +62,65 @@ Using a float input tensor in ND format with shape \[m, k\] as an example, the f
 
 The computation process consists of the following steps, all performed on the Vector:
 
-1.  reducemax step: Compute the maximum value of each row of the input x to obtain the result of \[m, 1\]. The computation result is saved to a temporary space temp.
-2.  broadcast step: Fill the data \[m, 1\] in temp in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output max at the same time.
-3.  sub step: Subtract max from all data of the input x row by row.
-4.  exp step: Compute exp for all data after the sub step.
-5.  reducesum step: Sum each row of the result after the exp step to obtain \[m, 1\]. The computation result is saved to a temporary space temp.
-6.  broadcast step: Fill temp\(\[m, 1\]\) in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output sum at the same time.
-7.  div step: Divide all data of the exp result by sum row by row to obtain the final result.
+1. reducemax step: Compute the maximum value of each row of the input x to obtain the result of \[m, 1\]. The computation result is saved to a temporary space temp.
+2. broadcast step: Fill the data \[m, 1\] in temp in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output max at the same time.
+3. sub step: Subtract max from all data of the input x row by row.
+4. exp step: Compute exp for all data after the sub step.
+5. reducesum step: Sum each row of the result after the exp step to obtain \[m, 1\]. The computation result is saved to a temporary space temp.
+6. broadcast step: Fill temp\(\[m, 1\]\) in units of datablock. For example, for the float type, expand \[m, 1\] to \[m, 8\], and output sum at the same time.
+7. div step: Divide all data of the exp result by sum row by row to obtain the final result.
 
 ## Prototype
 
--   The API framework allocates temporary space.
-    -   LocalTensor data types are the same
+- The API framework allocates temporary space.
+  - LocalTensor data types are the same
 
-        ```
-        template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
-        __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& sumTensor, const LocalTensor<T>& maxTensor, const LocalTensor<T>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
+      __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& sumTensor, const LocalTensor<T>& maxTensor, const LocalTensor<T>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
+      ```
 
-    -   LocalTensor data types are different
+  - LocalTensor data types are different
 
-        ```
-        template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
-        __aicore__ inline void SoftMax(const LocalTensor<half>& dstTensor, const LocalTensor<float>& sumTensor, const LocalTensor<float>& maxTensor, const LocalTensor<half>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
+      __aicore__ inline void SoftMax(const LocalTensor<half>& dstTensor, const LocalTensor<float>& sumTensor, const LocalTensor<float>& maxTensor, const LocalTensor<half>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
+      ```
 
-    -   Without the sumTensor and maxTensor parameters
+  - Without the sumTensor and maxTensor parameters
 
-        ```
-        template <typename T, bool isReuseSource = false, bool isBasicBlock = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
-        __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, bool isBasicBlock = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
+      __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
+      ```
 
--   Pass temporary space through the sharedTmpBuffer input parameter.
-    -   LocalTensor data types are the same
+- Pass temporary space through the sharedTmpBuffer input parameter.
+  - LocalTensor data types are the same
 
-        ```
-        template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
-        __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& sumTensor, const LocalTensor<T>& maxTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
+      __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& sumTensor, const LocalTensor<T>& maxTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
+      ```
 
-    -   LocalTensor data types are different
+  - LocalTensor data types are different
 
-        ```
-        template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
-        __aicore__ inline void SoftMax(const LocalTensor<half>& dstTensor, const LocalTensor<float>& sumTensor, const LocalTensor<float>& maxTensor, const LocalTensor<half>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, bool isBasicBlock = false, bool isDataFormatNZ = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
+      __aicore__ inline void SoftMax(const LocalTensor<half>& dstTensor, const LocalTensor<float>& sumTensor, const LocalTensor<float>& maxTensor, const LocalTensor<half>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
+      ```
 
-    -   Without the sumTensor and maxTensor parameters
+  - Without the sumTensor and maxTensor parameters
 
-        ```
-        template <typename T, bool isReuseSource = false, bool isBasicBlock = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
-        __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
-        ```
+      ```cpp
+      template <typename T, bool isReuseSource = false, bool isBasicBlock = false, const SoftmaxConfig& config = SOFTMAX_DEFAULT_CFG>
+      __aicore__ inline void SoftMax(const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
+      ```
 
 Because the internal implementation of this API involves complex computation, additional temporary space is required to store intermediate variables during the computation process. The temporary space can be obtained in two ways: **allocated by the API framework** or **passed via the sharedTmpBuffer input parameter**.
 
--   The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
+- The API framework allocates temporary space, so you do not need to allocate it, but you need to reserve the size of the temporary space.
 
--   Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
+- Pass temporary space through the sharedTmpBuffer input parameter, and use this tensor as the temporary space for processing; the API framework no longer allocates it. With this method, you can manage the sharedTmpBuffer memory space yourself and reuse this portion of memory after the API call is complete. Memory is not repeatedly allocated and released, providing higher flexibility and higher memory utilization.
 
 When the API framework allocates the space, you need to reserve temporary space. When the space is passed through sharedTmpBuffer, you need to allocate space for the tensor. The temporary space size BufferSize is obtained as follows: obtain the required maximum and minimum temporary space sizes through the GetSoftMaxMaxTmpSize/GetSoftMaxMinTmpSize API provided in [SoftMax/SimpleSoftMax Tiling](SoftMax-SimpleSoftMax-Tiling.md). The minimum space ensures functional correctness, and the maximum space improves performance.
 
@@ -140,9 +134,9 @@ When the API framework allocates the space, you need to reserve temporary space.
 | isReuseSource | This parameter is reserved. Pass the default value false. |
 | isBasicBlock | When the shape information of srcTensor and dstTensor and the Tiling strategy meet the basic block requirements, you can enable this parameter to improve performance. It is disabled by default. Whether the basic block requirements are met can be determined in either of the following two ways:<br>The shape information [m, n] of srcTensor and dstTensor must meet the following conditions: the last axis length n is less than 2048 and greater than or equal to 256/sizeof(T) (that is, n is at least 128 in the half scenario and at least 64 in the float scenario), and n is a multiple of 64; the product m of the non-last axis lengths is a multiple of 8.<br>In the Tiling implementation, call [IsBasicBlockInSoftMax](IsBasicBlockInSoftMax.md) to determine whether the Tiling strategy meets the basic block tiling requirements.<!-- npu="310b" id11 --><br><br>For the Atlas 200I/500 A2 inference product, this parameter is a reserved parameter and is not yet enabled. It is reserved for future feature extensions. Keep the default value.<!-- end id11 --> |
 | isDataFormatNZ | Whether the current input and output data format is NZ. The default data format is ND, that is, the default value is false.<!-- npu="310b" id12 --><br><br>For the Atlas 200I/500 A2 inference product, configuring the NZ format is not supported.<!-- end id12 --> |
-| config | Struct template parameter. This parameter is optional and of the SoftmaxConfig type. Its definition is shown in the following code. The meanings of its parameters are as follows:<br>isCheckTiling: Whether to check the consistency between shape and tiling. If they are inconsistent, the API recomputates the required tiling based on the shape. The default value is true: the API checks consistency internally.<br>oriSrcM: Product of the original non-last-axis lengths. After this parameter is set, the shape is made constant and the constant shape is used during compilation.<br>oriSrcK: Original last axis length. After this parameter is set, the shape is made constant and the constant shape is used during compilation.<br>mode: Reserved parameter.<br><br>This parameter is generally used together with the API for tiling computation on the kernel side.<br><br>Note: After oriSrcM and oriSrcK are set, the template parameter isBasicBlock does not take effect. Whether the computation data is a basic block is determined and processed internally by the API. <!-- npu="950" id13 --><br><br>For Ascend 950PR&950DT products, this parameter is reserved and not yet enabled. Keep the default value. <!-- end id13 --><!-- npu="A3" id14 --><br><br>For Atlas A3 products, this parameter is supported, but configuring mode is not supported. <!-- end id14 --><!-- npu="910b" id15 --><br><br>For Atlas A2 products, this parameter is supported, but configuring mode is not supported. <!-- end id15 --><!-- npu="310p" id16 --><br><br>For Atlas inference products (AI Core), this parameter is reserved and not yet enabled. Keep the default value. <!-- end id16 --><!-- npu="310b" id17 --><br><br>For Atlas 200I/500 A2 inference products, this parameter is reserved and not yet enabled. Keep the default value. <!-- end id17 --><!-- npu="x90" id3 --><br><br>For KirinX90 processor products, this parameter is reserved and not yet enabled. Keep the default value. <!-- end id3 --><!-- npu="9030" id4 --><br><br>For Kirin9030 processor products, this parameter is reserved and not yet enabled. Keep the default value. <!-- end id4 --> |
+| config | Structure template parameter. This parameter is optional and of the SoftmaxConfig type. Its definition is shown in the following code, where the parameters have the following meanings:<br>isCheckTiling: Whether to check the consistency between shape and tiling. If they are inconsistent, the API recalculates the tiling required for computation based on shape. The default value is true, meaning the API checks the consistency internally.<br>oriSrcM: Product of the original non-last-axis lengths. After this parameter is set, shape is made constant, and the constant shape is used during compilation.<br>oriSrcK: Original last axis length. After this parameter is set, shape is made constant, and the constant shape is used during compilation.<br>mode: Reserved parameter.<br><br>This parameter is generally used together with the API for tiling computation on the kernel function side.<br><br>Note: After oriSrcM and oriSrcK are set, the template parameter isBasicBlock does not take effect. Whether the computation data is a basic block is determined and processed internally by the API.<!-- npu="950" id13 --><br><br>For Ascend 950PR&950DT products, this parameter is reserved and not enabled yet. Keep the default value.<!-- end id13 --><!-- npu="A3" id14 --><br><br>For Atlas A3 products, this parameter is supported, but configuring mode is not supported.<!-- end id14 --><!-- npu="910b" id15 --><br><br>For Atlas A2 products, this parameter is supported, but configuring mode is not supported.<!-- end id15 --><!-- npu="310p" id16 --><br><br>For the AI Core of Atlas inference products, this parameter is reserved and not enabled yet. Keep the default value.<!-- end id16 --><!-- npu="310b" id17 --><br><br>For Atlas 200I/500 A2 inference products, this parameter is reserved and not enabled yet. Keep the default value.<!-- end id17 --> |
 
-```
+```cpp
 enum class SoftmaxMode {
     SOFTMAX_NORMAL = 0,
     SOFTMAX_OUTPUT_WITHOUT_BRC = 1,
@@ -157,7 +151,7 @@ struct SoftmaxConfig {
 
 The configuration example is as follows.
 
-```
+```cpp
 constexpr SoftmaxConfig SOFTMAX_DEFAULT_CFG = {true, 0, 0, SoftmaxMode::SOFTMAX_NORMAL};
 ```
 
@@ -173,7 +167,7 @@ constexpr SoftmaxConfig SOFTMAX_DEFAULT_CFG = {true, 0, 0, SoftmaxMode::SOFTMAX_
 | tiling | Input | Tiling information required for SoftMax computation. For how to obtain the Tiling information, see [SoftMax/SimpleSoftMax Tiling](SoftMax-SimpleSoftMax-Tiling.md). |
 | softmaxShapeInfo | Input | Shape information of src. The type is SoftMaxShapeInfo, whose definition is shown in the following code. The parameters are described as follows:<br>srcM: product of the non-last axis lengths.<br>srcK: last axis length, which must be 32-byte aligned.<br>oriSrcM: product of the original non-last axis lengths.<br>oriSrcK: original last axis length.<br><br>Note that when the input and output data format is NZ, the last axis length is the reduce axis length, that is, W0\*W1 in [Figure 2](#fig0172155842215), and the non-last axis is H0\*H1. |
 
-```
+```cpp
 struct SoftMaxShapeInfo {
     uint32_t srcM;
     uint32_t srcK;
@@ -188,26 +182,26 @@ None
 
 ## Constraints
 
--   The Tensor space of src and dst can be reused.
--   sumTensor and maxTensor are outputs, and their last axis length must be fixed at 32 bytes. The non-last axis sizes must be the same as those of src and dst.
--   The data types of sumTensor and maxTensor must be the same.
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
--   Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
+- The Tensor space of src and dst can be reused.
+- sumTensor and maxTensor are outputs, and their last axis length must be fixed at 32 bytes. The non-last axis sizes must be the same as those of src and dst.
+- The data types of sumTensor and maxTensor must be the same.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- Overlapping between sharedTmpBuffer and the source operand or destination operand addresses is not supported.
 <!-- npu="A3,910b,310p" id18 -->
--   When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
+- When srcM != oriSrcM or srcK != oriSrcK in the softmaxShapeInfo parameter, you need to pad the original input \(oriSrcM, oriSrcK\) on GM in the M or K direction to \(srcM, srcK\). The padded data participates in part of the computation. In the input/output reuse scenario, the computation result of the API overwrites the padded original data in srcTensor. In the input/output non-reuse scenario, the computation result of the API overwrites the data in dstTensor at the position corresponding to the padded position of srcTensor.
 <!-- end id18 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftMax_res.md#id2 -->
 
 <!-- npu="950" id19 -->
--   For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
-    -   When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
-    -   When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
+- For the Ascend 950PR&950DT products, the handling of Subnormal values in the internal computation of the API is controlled by the compilation option `--cce-ftz` (default value: `true`):
+  - When set to `false`, Subnormal values are preserved during the computation process and participate in subsequent computation according to their actual values.
+  - When set to `true`, the FTZ (Flush-To-Zero) mode is enabled. Subnormal values generated or involved in the computation process are treated as 0, which may cause precision differences compared with preserving Subnormal values.
 <!-- end id19 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: Tensor that stores the SoftMax computation result.
 // sumTempLocal: Tensor that stores the reducesum result during SoftMax computation.
 // maxTempLocal: Tensor that stores the reduceMax result during SoftMax computation.
@@ -234,7 +228,7 @@ AscendC::SoftMax<T>(dstLocal, sumTempLocal, maxTempLocal, srcLocal, softmaxTilin
 
 The result is as follows:
 
-```
+```text
 Input data (srcLocal):
 [[-100.     -80.     -60.     -50.     -30.     -20.     -15.     -10.   ]
  [  -9.      -8.      -7.      -6.      -5.      -4.      -3.      -2.   ]

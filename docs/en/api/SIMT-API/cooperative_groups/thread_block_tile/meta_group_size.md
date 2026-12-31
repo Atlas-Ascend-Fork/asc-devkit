@@ -1,6 +1,6 @@
 # meta_group_size
 
-<!-- md-trans-meta sourceCommit=9e88a90fcdb188f1c617d6165494ce195fe2a52b translatedAt=2026-10-23T12:49:23.061Z pushedAt=2026-10-26T06:23:22.685Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-28T16:07:41.388Z pushedAt=2026-12-29T08:12:46.253Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/cooperative_groups.h"`.
 
-Obtains the number of subgroups created when the direct parent group of the cooperative group to which the current thread belongs is partitioned.
+Obtains the number of child groups created when the direct parent group of the cooperative group to which the current thread belongs is divided.
 
 ## Prototype
 

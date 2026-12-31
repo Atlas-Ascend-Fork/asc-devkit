@@ -1,6 +1,6 @@
 # ReleaseEventID<a name="ZH-CN_TOPIC_0000001744571864"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:19:07.881Z pushedAt=2026-11-18T01:25:31.038Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:32:25.854Z pushedAt=2026-12-28T11:34:27.475Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/ReleaseEventID_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -94,7 +88,7 @@ __aicore__ inline void ReleaseEventID(TEventID id)
 
 None
 
-## Example<a name="section882216131071"></a>
+## Examples<a name="section882216131071"></a>
 
 ```cpp
 AscendC::TEventID eventID = GetTPipePtr()->AllocEventID<AscendC::HardEvent::V_S>(); //Apply for the corresponding HardEvent ID when synchronization of vectors such as scalar is required.

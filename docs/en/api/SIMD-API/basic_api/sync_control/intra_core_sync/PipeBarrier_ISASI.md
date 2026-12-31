@@ -1,6 +1,6 @@
 # PipeBarrier\(ISASI\)<a name="ZH-CN_TOPIC_0000001835308877"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T05:23:12.737Z pushedAt=2026-11-18T01:25:31.173Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:50:44.621Z pushedAt=2026-12-28T11:34:27.506Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -71,7 +65,7 @@ None
 
 ![](../../../../figures/datacopy_address_overlap_pipebarrier.png "DataCopy address overlap PipeBarrier synchronization diagram")
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 In the following example, the input **dst0Local** of the **Mul** instruction is the output of the **Add** instruction. The two vector operation instructions have a dependency, so **PipeBarrier** must be inserted to ensure the execution order of the two instructions.
 

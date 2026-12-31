@@ -1,10 +1,10 @@
 # L1 and L0 Data Movement
 
-<!-- md-trans-meta sourceCommit=4ecc2a7539ac06aecd1976e53dc28db4535af552 translatedAt=2026-11-02T05:14:02.155Z pushedAt=2026-11-18T01:25:06.883Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2aa6db69973e7f0d3adde7b32ba1e31f369d912e translatedAt=2026-12-09T04:41:10.267Z pushedAt=2026-12-28T11:34:27.299Z nl=2 -->
 
 ## Overview<a name="ZH-CN_TOPIC_0000002543262920"></a>
 
-Data movement between the L1 Buffer and L0 Buffer provides flexible API support and can fully adapt to diverse computation scenarios (see [Table 1](#zh-cn_topic_0000002535057808_table12546123753110)). Specifically, data movement from L1 Buffer to L0A Buffer and from L1 Buffer to L0B Buffer is used for matrix computation (see [Matrix Computation Input](../cube_compute_ISASI/cube_compute_load/cube_compute_load.md)), and the L0C Buffer to L1 Buffer path is used for matrix computation output, completing the output process of matrix computation (see [Matrix Computation Output](../cube_compute_ISASI/cube_compute_store/cube_compute_store.md)).
+The data movement between the L1 Buffer and L0 Buffer provides flexible API support and can fully adapt to diverse computation scenarios (see [Table 1](#zh-cn_topic_0000002535057808_table12546123753110)). The data movement of the L1 Buffer-\>L0A Buffer and L1 Buffer-\>L0B Buffer is used for cube computation (see [moving into cube computation](../cube_compute_ISASI/cube_compute_load/cube_compute_load.md)), and the L0C Buffer-\>L1 Buffer is used for [moving out of cube computation](../cube_compute_ISASI/cube_compute_store/cube_compute_store.md) to complete the output flow of cube computation.
 
 **Table 1**  Overview of data movement APIs between the L1 Buffer and L0 Buffer<a name="zh-cn_topic_0000002535057808_table12546123753110"></a>
 
@@ -33,7 +33,7 @@ LoadData (2D matrix movement) implements data movement between the L1 Buffer and
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0A Buffer
-    - A1 -> A2
+  - A1 -> A2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (2D matrix movement)](../cube_compute_ISASI/cube_compute_load/LoadData_2D.md).
 
@@ -53,7 +53,7 @@ LoadData (2D Matrix Movement V2) implements data movement from the L1 Buffer to 
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0A Buffer
-    - A1 -> A2
+  - A1 -> A2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (2D Matrix Movement V2)](../cube_compute_ISASI/cube_compute_load/LoadData_2D_V2.md).
 
@@ -76,7 +76,7 @@ LoadData (MX matrix movement) is responsible for moving the left and right matri
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0A Buffer
-    - A1 -> A2
+  - A1 -> A2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (MX matrix movement)](../cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md).
 
@@ -104,7 +104,7 @@ LoadDataWithTranspose implements data movement from the L1 Buffer to the L0A Buf
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0A Buffer
-    - A1 -> A2
+  - A1 -> A2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadDataWithTranspose](../cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose.md).
 
@@ -131,7 +131,7 @@ LoadData (Convolution Data Movement) essentially performs Image to Column expans
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0A Buffer
-    - A1 -> A2
+  - A1 -> A2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (convolution data movement)](../cube_compute_ISASI/cube_compute_load/LoadData_3D.md).
 
@@ -169,7 +169,7 @@ The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compu
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0A Buffer
-    - A1 -> A2
+  - A1 -> A2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadDataWithStride](../cube_compute_ISASI/cube_compute_load/LoadDataWithStride.md).
 
@@ -190,7 +190,7 @@ The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compu
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (2D matrix movement)](../cube_compute_ISASI/cube_compute_load/LoadData_2D.md).
 
@@ -210,7 +210,7 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (2D Matrix Movement V2)](../cube_compute_ISASI/cube_compute_load/LoadData_2D_V2.md).
 
@@ -233,7 +233,7 @@ LoadData (MX matrix movement) is responsible for moving the left and right matri
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (MX matrix movement)](../cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md).
 
@@ -261,7 +261,7 @@ The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compu
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadDataWithTranspose](../cube_compute_ISASI/cube_compute_load/LoadDataWithTranspose.md).
 
@@ -288,7 +288,7 @@ LoadData (Convolution Data Movement) essentially performs Image to Column expans
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadData (convolution data movement)](../cube_compute_ISASI/cube_compute_load/LoadData_3D.md).
 
@@ -326,7 +326,7 @@ The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compu
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadDataWithStride](../cube_compute_ISASI/cube_compute_load/LoadDataWithStride.md).
 
@@ -349,7 +349,7 @@ Used to move the dense weight matrix stored in L1 in 512-byte units to L0B, and 
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> L0B Buffer
-    - B1 -> B2
+  - B1 -> B2
 
 The moved data is used for [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [LoadDataWithSparse](../cube_compute_ISASI/cube_compute_load/LoadDataWithSparse.md).
 
@@ -376,7 +376,7 @@ This API mainly moves data from the L0C Buffer to the L1 Buffer and supports com
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L0C Buffer -> L1 Buffer
-    - CO1 -> C1
+  - CO1 -> C1
 
 The moved data is the result of [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). For details about the API, see [DataCopy (L0C-to-L1 Data Movement)](../cube_compute_ISASI/cube_compute_store/DataCopy_L0CToL1.md).
 
@@ -394,7 +394,7 @@ This API mainly implements data movement from the L0C Buffer to the L1 Buffer an
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L0C Buffer -> L1 Buffer
-    - CO1 -> C1
+  - CO1 -> C1
 
 The moved data is the result of [matrix computation](../cube_compute_ISASI/cube_compute_ISASI.md). Taking the Ascend 950PR&950DT products as an example, the API example is as follows:
 
@@ -409,7 +409,7 @@ Note that the API prototypes may differ across product models. For details, see 
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
 
-- With the in-path [tensor quantization](../cube_compute_ISASI/cube_store_key_features/accompanying_quantization.md) feature enabled:
+- Enable the real-time tensor quantize function:
 
     ```cpp
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>

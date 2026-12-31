@@ -1,6 +1,6 @@
 # ResetCtrlSpr(ISASI)
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T04:55:41.272Z pushedAt=2026-11-18T01:25:31.126Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T14:26:21.107Z pushedAt=2026-12-29T08:12:46.040Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,11 +31,11 @@
 
 The header file path is `"basic_api/kernel_operator_common_intf.h"`.
 
-Resets specific bits of the **CTRL** register (control register). The bits specified by the template parameter \[startBit, endBit\] are reset to their default values. For the default values, see [Table Common CTRL Register Bit Descriptions](SetCtrlSpr_ISASI.md#tab-950).
+Resets specific bits of the [CTRL register](SetCtrlSpr_ISASI.md#tab-950) (control register). The bits specified by the template parameters \[startBit, endBit\] are reset to their default values. For the default values, see [Table: Common CTRL register bit description](SetCtrlSpr_ISASI.md#tab-950).
 
 $\text{CTRL}[\,\text{startBit} : \text{endBit}\,] \leftarrow \text{defaultCtrl}[\,\text{startBit} : \text{endBit}\,]$
 
-## Function Prototype
+## Prototype
 
 ```cpp
 template <int8_t startBit, int8_t endBit>
@@ -51,7 +51,7 @@ __aicore__ static inline void ResetCtrlSpr()
 | startBit | Start bit index. |
 | endBit | End bit index. |
 
-## Data Types
+## Data Type
 
 This API is a register access API and does not involve tensor data type operations.
 
@@ -61,9 +61,9 @@ None
 
 ## Constraints
 
-Only the **CTRL[8:6]**, **CTRL[10:9]**, **CTRL[48]**, **CTRL[50]**, **CTRL[53]**, **CTRL[59]**, and **CTRL[60]** bits are supported. For details about each bit, see [SetCtrlSpr(ISASI) Parameter Description](./SetCtrlSpr_ISASI.md#parameters).
+Only the CTRL[8:6], CTRL[10:9], CTRL[45], CTRL[48], CTRL[50], CTRL[53], CTRL[59], and CTRL[60] bits are supported. For details about each bit, see [SetCtrlSpr(ISASI) Parameters](./SetCtrlSpr_ISASI.md#parameters).
 
-## Example
+## Examples
 
 In the following example, the **CTRL[48]** bit is reset to enable saturation mode.
 

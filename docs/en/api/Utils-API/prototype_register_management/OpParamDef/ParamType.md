@@ -8,7 +8,7 @@ Defines the operator parameter type.
 
 ## Prototype<a name="zh-cn_topic_0000001600307125_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpParamDef &ParamType(Option param_type)
 ```
 
@@ -40,4 +40,3 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 ## Constraints<a name="zh-cn_topic_0000001600307125_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

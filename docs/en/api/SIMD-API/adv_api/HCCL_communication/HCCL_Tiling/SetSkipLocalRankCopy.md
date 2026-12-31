@@ -8,7 +8,7 @@ Sets whether the computation result of the communication algorithm on the curren
 
 ## Prototype
 
-```
+```cpp
 uint32_t SetSkipLocalRankCopy(uint8_t skipLocalRankCopy)
 ```
 
@@ -22,8 +22,8 @@ uint32_t SetSkipLocalRankCopy(uint8_t skipLocalRankCopy)
 
 ## Return Value
 
--   0 indicates success.
--   A non-zero value indicates failure.
+- 0 indicates success.
+- A non-zero value indicates failure.
 
 ## Constraints
 

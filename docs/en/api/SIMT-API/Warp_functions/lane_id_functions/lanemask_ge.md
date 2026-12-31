@@ -61,7 +61,7 @@ None
 
 The following example uses `lanemask_ge()` to count the number of threads from the current Lane onward, determines whether the current thread is in the upper or lower half of the Warp, and then uses `asc_shfl()` to broadcast the specified Lane's data in the upper and lower halves of the Warp, respectively. The example uses [asc_shfl](../Warp_shfl_functions/asc_shfl.md), which additionally requires including the `simt_api/device_warp_functions.h` header file, where `srcLane` ranges from 0 to 15.
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"
@@ -78,7 +78,7 @@ The following example uses `lanemask_ge()` to count the number of threads from t
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_functions.h"

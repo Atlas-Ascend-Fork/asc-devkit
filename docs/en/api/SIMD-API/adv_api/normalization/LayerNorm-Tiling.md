@@ -8,127 +8,127 @@ Ascend C provides a set of LayerNorm Tiling APIs for you to obtain the Tiling pa
 
 Obtaining tiling parameters involves the following two steps:
 
-1.  First call **GetLayerNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for LayerNorm API computation, so that you can allocate the computation space properly.
+1. First call **GetLayerNormMaxMinTmpSize** to obtain the maximum and minimum temporary space sizes required for LayerNorm API computation, so that you can allocate the computation space properly.
 
     The LayerNorm API computation on the kernel-side requires you to reserve/allocate temporary space. **GetLayerNormMaxMinTmpSize** is used to obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side. Based on this range, you can select an appropriate space size and pass it to the kernel-side as a Tiling parameter.
 
-    -   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
-    -   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+   - To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+   - Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
-2.  Call **GetLayerNormNDTilingInfo** to obtain the Tiling parameters required by the LayerNorm API on the kernel-side. You need to  the input shape, the remaining available space for LayerNorm API computation, and the data type used for computation.
+2. Call **GetLayerNormNDTilingInfo** to obtain the Tiling parameters required by the LayerNorm API on the kernel-side. You need to  the input shape, the remaining available space for LayerNorm API computation, and the data type used for computation.
 
     The LayerNorm Tiling structure is defined as follows. You do not need to know the details of this Tiling structure. You only need to pass it to the kernel-side and then to the LayerNorm high-order API for direct use.
 
-    -   Tiling structure required by the LayerNorm API that outputs the normalization result, mean, and variance
+   - Tiling structure required by the LayerNorm API that outputs the normalization result, mean, and variance
 
-        ```
-        struct LayerNormTiling {
-            uint32_t bLength = 0;
-            uint32_t sLength = 0;
-            uint32_t hLength = 0;
-            uint32_t originalHLength = 0;
-            uint32_t inputXSize = 0;
-            uint32_t meanVarSize = 0;
-            uint32_t numberOfTmpBuf = 0;
-            uint32_t meanTmpTensorPos = 0;
-            uint32_t meanTmpTensorSize = 0;
-            uint32_t varianceTmpTensorPos = 0;
-            uint32_t varianceTmpTensorSize = 0;
-            uint32_t tmpBufSize = 0;
-            uint32_t oneTmpSize = 0;
-            uint32_t firstTmpStartPos = 0;
-            uint32_t secondTmpStartPos = 0;
-            uint32_t thirdTmpStartPos = 0;
-            uint32_t loopRound = 0;
-            uint32_t inputRoundSize = 0;
-            uint32_t inputTailSize = 0;
-            uint32_t inputTailPos = 0;
-            uint32_t meanVarRoundSize = 0;
-            uint32_t meanVarTailSize = 0;
-            uint32_t meanVarTailPos = 0;
-            uint32_t bshCurLength = 0;
-            uint32_t bsCurLength = 0;
-            float lastDimValueBack = 0.0;
-        };
-        ```
+       ```cpp
+       struct LayerNormTiling {
+           uint32_t bLength = 0;
+           uint32_t sLength = 0;
+           uint32_t hLength = 0;
+           uint32_t originalHLength = 0;
+           uint32_t inputXSize = 0;
+           uint32_t meanVarSize = 0;
+           uint32_t numberOfTmpBuf = 0;
+           uint32_t meanTmpTensorPos = 0;
+           uint32_t meanTmpTensorSize = 0;
+           uint32_t varianceTmpTensorPos = 0;
+           uint32_t varianceTmpTensorSize = 0;
+           uint32_t tmpBufSize = 0;
+           uint32_t oneTmpSize = 0;
+           uint32_t firstTmpStartPos = 0;
+           uint32_t secondTmpStartPos = 0;
+           uint32_t thirdTmpStartPos = 0;
+           uint32_t loopRound = 0;
+           uint32_t inputRoundSize = 0;
+           uint32_t inputTailSize = 0;
+           uint32_t inputTailPos = 0;
+           uint32_t meanVarRoundSize = 0;
+           uint32_t meanVarTailSize = 0;
+           uint32_t meanVarTailPos = 0;
+           uint32_t bshCurLength = 0;
+           uint32_t bsCurLength = 0;
+           float lastDimValueBack = 0.0;
+       };
+       ```
 
-    -   Tiling structure required by the LayerNorm API that outputs the normalization result, mean, and inverse of the standard deviation
+   - Tiling structure required by the LayerNorm API that outputs the normalization result, mean, and inverse of the standard deviation
 
-        ```
-        struct LayerNormSeparateTiling {
-            uint32_t aLength = 0;
-            uint32_t rLength = 0;
-            uint32_t halfAddRepeatTimes = 0;
-            uint32_t rHeadLength = 0;
-            float k2Rec = 0;
-            float k2RRec = 0;
-            uint32_t inputXSize = 0;
-            uint32_t meanVarSize = 0;
-            uint32_t numberOfTmpBuf = 0;
-            uint32_t varianceTmpTensorPos = 0;
-            uint32_t varianceTmpTensorSize = 0;
-            uint32_t tmpBufSize = 0;
-            uint32_t oneTmpSize = 0;
-            uint32_t firstTmpStartPos = 0;
-            uint32_t secondTmpStartPos = 0;
-            uint32_t thirdTmpStartPos = 0;
-            uint32_t loopRound = 0;
-            uint32_t inputRoundSize = 0;
-            uint32_t inputTailSize = 0;
-            uint32_t inputTailPos = 0;
-            uint32_t meanVarRoundSize = 0;
-            uint32_t meanVarTailSize = 0;
-            uint32_t meanVarTailPos = 0;
-            uint32_t arCurLength = 0;
-            uint32_t aCurLength = 0;
-            float rValueBack = 0;
-        };
-        ```
+       ```cpp
+       struct LayerNormSeparateTiling {
+           uint32_t aLength = 0;
+           uint32_t rLength = 0;
+           uint32_t halfAddRepeatTimes = 0;
+           uint32_t rHeadLength = 0;
+           float k2Rec = 0;
+           float k2RRec = 0;
+           uint32_t inputXSize = 0;
+           uint32_t meanVarSize = 0;
+           uint32_t numberOfTmpBuf = 0;
+           uint32_t varianceTmpTensorPos = 0;
+           uint32_t varianceTmpTensorSize = 0;
+           uint32_t tmpBufSize = 0;
+           uint32_t oneTmpSize = 0;
+           uint32_t firstTmpStartPos = 0;
+           uint32_t secondTmpStartPos = 0;
+           uint32_t thirdTmpStartPos = 0;
+           uint32_t loopRound = 0;
+           uint32_t inputRoundSize = 0;
+           uint32_t inputTailSize = 0;
+           uint32_t inputTailPos = 0;
+           uint32_t meanVarRoundSize = 0;
+           uint32_t meanVarTailSize = 0;
+           uint32_t meanVarTailPos = 0;
+           uint32_t arCurLength = 0;
+           uint32_t aCurLength = 0;
+           float rValueBack = 0;
+       };
+       ```
 
 ## Prototype
 
 > [!NOTE] Note
 >The GetLayerNormNDTillingInfo API is deprecated and will be removed in a later version. Do not use this API. Use the GetLayerNormNDTilingInfo API instead.
 
--   GetLayerNormMaxMinTmpSize API
-    -   Temporary space required by the LayerNorm API that outputs the normalization result, mean, and variance
+- GetLayerNormMaxMinTmpSize API
+  - Temporary space required by the LayerNorm API that outputs the normalization result, mean, and variance
 
-        ```
-        void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
-        ```
+      ```cpp
+      void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
+      ```
 
-    -   Temporary space required by the LayerNorm API that outputs the normalization result, mean, and inverse of standard deviation
+  - Temporary space required by the LayerNorm API that outputs the normalization result, mean, and inverse of standard deviation
 
-        ```
-        void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
-        ```
+      ```cpp
+      void GetLayerNormMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, const bool isOnlyOutput, uint32_t& maxValue, uint32_t& minValue)
+      ```
 
--   GetLayerNormNDTilingInfo/GetLayerNormNDTillingInfo API
-    -   Tiling parameters required by the LayerNorm API that outputs the normalization result, mean, and variance
+- GetLayerNormNDTilingInfo/GetLayerNormNDTillingInfo API
+  - Tiling parameters required by the LayerNorm API that outputs the normalization result, mean, and variance
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tiling)
+      ```
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::LayerNormTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, AscendC::tiling::LayerNormTiling& tiling)
+      ```
 
-    -   Tiling parameters required by the LayerNorm API that outputs the normalization result, mean, and variance (not recommended)
+  - Tiling parameters required by the LayerNorm API that outputs the normalization result, mean, and variance (not recommended)
 
-        ```
-        void GetLayerNormNDTillingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tilling)
-        ```
+      ```cpp
+      void GetLayerNormNDTillingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, optiling::LayerNormTiling& tilling)
+      ```
 
-    -   Tiling parameters required by the LayerNorm API that outputs the normalization result, mean, and inverse of standard deviation
+  - Tiling parameters required by the LayerNorm API that outputs the normalization result, mean, and inverse of standard deviation
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, optiling::LayerNormSeparateTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, optiling::LayerNormSeparateTiling& tiling)
+      ```
 
-        ```
-        void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, AscendC::tiling::LayerNormSeparateTiling& tiling)
-        ```
+      ```cpp
+      void GetLayerNormNDTilingInfo(const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize, const bool isReuseSource, const bool isComputeRstd, AscendC::tiling::LayerNormSeparateTiling& tiling)
+      ```
 
 ## Parameters
 
@@ -167,9 +167,9 @@ None
 
 The following example describes the process of obtaining Tiling parameters on the host side and how these parameters are used on the kernel-side when using the high-order LayerNorm API that outputs the variance. In the example, the shape size of the input Tensor is \[2, 16, 64\], and the input data type is half.
 
-1.  Add the LayerNormTiling structure parameter to the TilingData structure as a field of the TilingData structure.
+1. Add the LayerNormTiling structure parameter to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)             // Register a Tiling class, using the Tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, totalLength); // Add a Tiling field for the total amount of data to compute.
         TILING_DATA_FIELD_DEF(uint32_t, tileNum);     // Add a tiling field for the number of data blocks computed on each core.
@@ -179,9 +179,9 @@ The following example describes the process of obtaining Tiling parameters on th
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the GetLayerNormMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the LayerNorm API to complete the computation. Set an appropriate space size within this range based on the actual memory usage. Then call the GetLayerNormNDTilingInfo API to obtain the Tiling parameters required by the LayerNorm kernel-side API based on the input shape, the remaining available space for computation, and other information.
+2. In the Tiling implementation function, first call the GetLayerNormMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the LayerNorm API to complete the computation. Set an appropriate space size within this range based on the actual memory usage. Then call the GetLayerNormNDTilingInfo API to obtain the Tiling parameters required by the LayerNorm kernel-side API based on the input shape, the remaining available space for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 8;
     const uint32_t TILE_NUM = 8;
@@ -212,9 +212,9 @@ The following example describes the process of obtaining Tiling parameters on th
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain TilingData, and then pass the LayerNormTiling information in TilingData to the LayerNorm API for computation.
+3. On the corresponding kernel-side, call GET\_TILING\_DATA in the kernel-side API to obtain TilingData, and then pass the LayerNormTiling information in TilingData to the LayerNorm API for computation.
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z, GM_ADDR workspace, GM_ADDR tiling)
     {
         GET_TILING_DATA(tilingData, tiling);
@@ -228,9 +228,9 @@ The following example describes the process of obtaining Tiling parameters on th
 
 The following sample describes the process of obtaining Tiling parameters on the host side and how these parameters are used on the kernel-side when using the high-order LayerNorm API that outputs the reciprocal of the standard deviation. In the sample, the input tensor has a shape size of \[2, 64\], and the input data type is half.
 
-1.  Add the LayerNormTiling structure parameter to the TilingData structure as a field of the TilingData structure.
+1. Add the LayerNormTiling structure parameter to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(TilingData)                    // Register a Tiling class, using the Tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, aLength);            // Add a Tiling field: the length of the a-axis.
         TILING_DATA_FIELD_DEF(uint32_t, rLengthWithPadding); // Add a Tiling field: the length of the r-axis after 32B alignment.
@@ -240,9 +240,9 @@ The following sample describes the process of obtaining Tiling parameters on the
     END_TILING_DATA_DEF;
     ```
 
-2.  In the Tiling implementation function, first call the GetLayerNormMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the LayerNorm API to complete the computation. Set an appropriate space size within this range based on the actual memory usage. Then call the GetLayerNormNDTilingInfo API to obtain the Tiling parameters required by the LayerNorm kernel-side API based on the input shape, the remaining available space for computation, and other information.
+2. In the Tiling implementation function, first call the GetLayerNormMaxMinTmpSize API to obtain the maximum/minimum temporary space size required for the LayerNorm API to complete the computation. Set an appropriate space size within this range based on the actual memory usage. Then call the GetLayerNormNDTilingInfo API to obtain the Tiling parameters required by the LayerNorm kernel-side API based on the input shape, the remaining available space for computation, and other information.
 
-    ```
+    ```cpp
     namespace optiling {
     const uint32_t NUM_BLOCKS = 1;
     const uint32_t TILE_NUM = 8;
@@ -278,9 +278,9 @@ The following sample describes the process of obtaining Tiling parameters on the
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel-side, the kernel-side API calls GET\_TILING\_DATA to obtain TilingData, and then passes the LayerNormTiling information in TilingData to the LayerNorm API for computation.
+3. On the corresponding kernel-side, the kernel-side API calls GET\_TILING\_DATA to obtain TilingData, and then passes the LayerNormTiling information in TilingData to the LayerNorm API for computation.
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void func_custom(
         GM_ADDR x, GM_ADDR gamma, GM_ADDR beta, GM_ADDR mean, GM_ADDR rstd, GM_ADDR y, GM_ADDR workspace, GM_ADDR tiling)
     {

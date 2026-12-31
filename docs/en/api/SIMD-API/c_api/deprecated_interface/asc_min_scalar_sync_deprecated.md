@@ -1,6 +1,6 @@
 # asc_min_scalar_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:16:08.849Z pushedAt=2026-11-18T03:12:16.603Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:02:51.851Z pushedAt=2026-12-28T11:33:30.753Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_min_scalar_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_arith/asc_min_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_min_scalar_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_arith/asc_min_scalar.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-The source operand vector is compared with the scalar element by element. If an element is greater than the scalar value, the scalar value is taken; if it is smaller than the scalar value, the source operand value is taken. The calculation formula is as follows:
+Each element of the source operand vector is compared with the scalar. If the element is greater than the scalar value, the scalar value is taken; if it is smaller than the scalar value, the source operand value is taken. The calculation formula is as follows:
 
 $$
 dst_i = min(src_i, value)
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_min_scalar_sync(__ubuf__ half* dst, __ubuf__ half* src, half value, uint32_t count)
@@ -53,12 +53,12 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
 | value | Input | Source operand (scalar). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in the calculation. |
 
 ## Return Value
 
@@ -76,7 +76,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the data length involved in the calculation.
+// total_length indicates the data length participating in the calculation.
 constexpr uint32_t total_length = 32;
 __ubuf__ half dst[total_length];
 __ubuf__ half src[total_length];

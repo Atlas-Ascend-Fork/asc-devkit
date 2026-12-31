@@ -1,6 +1,6 @@
 # SetQuantVector
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T06:46:34.337Z pushedAt=2026-11-18T04:53:53.283Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e3570f0b0fe112653358b5120eef1a983bd8304b translatedAt=2026-12-09T02:18:17.617Z pushedAt=2026-12-28T11:34:27.036Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,9 +23,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantVector_res.md#id1 -->
 
 ## Description
@@ -38,27 +35,24 @@ Matmul quantization scenario: During Matmul computation, the input of the left a
 
 ## Prototype
 
--   The storage location of the quantization parameter is GM.
+- The storage location of the quantization parameter is GM.
 
-    ```
+    ```cpp
     __aicore__ inline void SetQuantVector(const GlobalTensor<uint64_t>& quantTensor)
     ```
 
--   The storage location of the quantization parameter is L1 Buffer.
+- The storage location of the quantization parameter is L1 Buffer.
 
-    ```
+    ```cpp
     __aicore__ inline void SetQuantVector(const LocalTensor<uint64_t>& quantTensor)
     ```
 
-    <!-- npu="310b" id8 -->
-    -   Atlas 200I/500 A2 inference products do not support storing the quantization parameter in L1 Buffer.
-    <!-- end id8 -->
-    <!-- npu="310p" id9 -->
-    -   The AI Core of Atlas inference products does not support storing the quantization parameter in L1 Buffer.
-    <!-- end id9 -->
-    <!-- npu="x90" id10 -->
-    -   The Kirin X90 processor products do not support storing quantization parameters in the L1 Buffer.
-    <!-- end id10 -->
+  <!-- npu="310b" id8 -->
+  - Atlas 200I/500 A2 inference products do not support storing the quantization parameter in L1 Buffer.
+  <!-- end id8 -->
+  <!-- npu="310p" id9 -->
+  - The AI Core of Atlas inference products does not support storing the quantization parameter in L1 Buffer.
+  <!-- end id9 -->
 
 ## Parameters
 
@@ -68,21 +62,21 @@ Matmul quantization scenario: During Matmul computation, the input of the left a
 
 The formula for converting the float-type quantization computation parameters **scale** and **offset** into a **uint64**-type input parameter is as follows:
 
-1.  **quantTensor** is in 64-bit format and is initially 0.
-2.  **scale** is clipped to the upper 19 bits, stored at bit 32 of **quantTensor**, and bit 46 is set to 1.
+1. **quantTensor** is in 64-bit format and is initially 0.
+2. **scale** is clipped to the upper 19 bits, stored at bit 32 of **quantTensor**, and bit 46 is set to 1.
 
     quantTensor = quantTensor ∣ \(scale & 0xFFFFE000\) ∣ \(1 ≪ 46\)
 
-3.  Perform subsequent calculation based on the value of **offset**:
-    -   If **offset** does not exist, no subsequent calculation is performed.
-    -   If **offset** exists:
-        1.  Process the **offset** value as int, with a range of \[-256, 255\].
+3. Perform subsequent calculation based on the value of **offset**:
+   - If **offset** does not exist, no subsequent calculation is performed.
+   - If **offset** exists:
+     1. Process the **offset** value as int, with a range of \[-256, 255\].
 
-            offset = Max\(Min\(INT\(Round\(offset\)\), 255\), −256\)
+         offset = Max\(Min\(INT\(Round\(offset\)\), 255\), −256\)
 
-        2.  Then retain 9 bits of **offset** and store them in bits 37 to 45 of **quantTensor**.
+     2. Then retain 9 bits of **offset** and store them in bits 37 to 45 of **quantTensor**.
 
-            quantTensor = \(quantTensor & 0x4000FFFFFFFF\) ∣ \(\(offset & 0x1FF\) ≪ 37\)
+         quantTensor = \(quantTensor & 0x4000FFFFFFFF\) ∣ \(\(offset & 0x1FF\) ≪ 37\)
 
 ## Return Value
 
@@ -98,7 +92,7 @@ This API must be called before [Iterate](Iterate.md) or [IterateAll](IterateAll.
 
 ## Examples
 
-```
+```cpp
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
 
 // quantTensor: Tensor used in quantization or dequantization operations. Supported storage locations are GM and L1.

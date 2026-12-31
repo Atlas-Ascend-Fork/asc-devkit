@@ -1,6 +1,6 @@
 # asc_set_l0c2gm_channel_para (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:49:21.215Z pushedAt=2026-11-18T03:12:16.660Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:15:35.567Z pushedAt=2026-12-28T11:33:30.778Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-**The `asc_set_l0c2gm_channel_para` API is deprecated. Use the [asc_set_l0c_copy_channel_para](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para.md) API instead.**
+**The `asc_set_l0c2gm_channel_para` API is deprecated. Use [asc_set_l0c_copy_channel_para](../cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para.md) instead.**
 
 The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This API is used to configure the address offset of adjacent rows in the source Nz matrix when the L0C Buffer is moved out and Nz2DN format conversion is performed. After the configuration is written, it is used by the subsequent [asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), or [asc_copy_l0c2ub](../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) APIs that enable the Nz2DN function. When the Nz2DN function is not enabled, this configuration does not take effect.
+This API configures the address offset between adjacent rows in the source Nz cube when the L0C Buffer is moved out and Nz2DN format conversion is executed. After the configuration is written, it is used by the subsequent [asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md), or [asc_copy_l0c2ub](../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) API that enables the Nz2DN function. When the Nz2DN function is not enabled, this configuration does not take effect.
 
-This API is a matrix move-out related configuration API and takes effect only on AIC.
+This API is a cube move-out related configuration API and takes effect only on the AIC.
 
 ## Prototype
 
@@ -48,14 +48,14 @@ __aicore__ inline void asc_set_l0c2gm_channel_para(uint64_t config)
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| config | Input | Source operand related configuration for Nz2DN format conversion. The API does not check or convert field values. Assemble them as described in [Table 2](#table2). |
+| config | Input | Related configuration of the source operand for Nz2DN format conversion. The API does not check or convert field values. Assemble the value as described in [Table 2](#table2). |
 
-**Table 2** config field description <a id="table2"></a>
+**Table 2** Description of the config field <a id="table2"></a>
 
-| bit range | Description |
+| Bit Range | Description |
 |---|---|
-| 47:0 | Invalid bits. Users do not need to care about them and can set them to 0. |
-| 63:48 | Address offset of adjacent rows in the source matrix Nz fractal. The value range is [1, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
+| 47:0 | Invalid bits. You do not need to pay attention to them. Set them to 0. |
+| 63:48 | Address offset between adjacent rows in the source cube Nz fractal. The value range is [1, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
 
 ## Return Value
 
@@ -67,24 +67,24 @@ PIPE_S
 
 ## Constraints
 
-- This API takes effect only on AIC. Calling it on AIV returns directly.
-- This API must be called before the corresponding L0C Buffer copy-out API is executed, and the copy-out API must enable the Nz2DN function. The configuration remains in effect until this API is called again to overwrite it.
-- `config[63:48]` cannot be 0. Bits other than `config[63:48]` do not take effect and can be set to 0. The API writes `config` as a whole and does not check field values.
+- This API takes effect only on the AIC. Calling it on the AIV returns directly.
+- This API must be called before the corresponding L0C Buffer move-out API is executed, and the move-out API must enable the Nz2DN function. The configuration remains in effect until this API is called again to overwrite it.
+- `config[63:48]` cannot be 0. Bits other than `config[63:48]` do not take effect and can be set to 0. The API writes the entire `config` value and does not check field values.
 - When the Nz2DN function is enabled, if `config[63:48]` is not equal to 1, unitFlag cannot be enabled at the same time.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following call example code is supported only by the Ascend 950PR&950DT products.
+The following example code is supported only by the Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

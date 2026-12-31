@@ -8,7 +8,7 @@ Registers the defined TilingData structure and binds it to a custom operator. Fo
 
 ## Prototype<a name="zh-cn_topic_0000001576728165_section129451113125413"></a>
 
-```
+```cpp
 #define REGISTER_TILING_DATA_CLASS(op_type, class_name) \
   class op_type##class_name##Helper { \
   public: \
@@ -54,16 +54,16 @@ Registers the defined TilingData structure and binds it to a custom operator. Fo
 
 ## Constraints<a name="zh-cn_topic_0000001576728165_section65498832"></a>
 
--   You need to include the header file register/tilingdata\_base.h when using it.
--   Pay attention to the naming rules of the intermediate structure and the customized tiling key structure op\_type. For details, see [Example](#zh-cn_topic_0000001576728165_section97001499599).
--   The operator's custom tilingkey structure must ensure that the default structure of op_type is registered.
--   The tiling structure is a global attribute. Note that the structure name should be used as a globally unique identifier. If different operators register tiling structures with the same name but different structures, undefined behavior occurs.
+- You need to include the header file register/tilingdata\_base.h when using it.
+- Pay attention to the naming rules of the intermediate structure and the customized tiling key structure op\_type. For details, see [Example](#zh-cn_topic_0000001576728165_section97001499599).
+- The operator's custom tilingkey structure must ensure that the default structure of op_type is registered.
+- The tiling structure is a global attribute. Note that the structure name should be used as a globally unique identifier. If different operators register tiling structures with the same name but different structures, undefined behavior occurs.
 
 ## Examples<a name="zh-cn_topic_0000001576728165_section97001499599"></a>
 
--   Register the operator Tiling structure.
+- Register the operator Tiling structure.
 
-    ```
+    ```cpp
     #include "register/tilingdata_base.h"
     
     // Define the tilingdata class.
@@ -78,9 +78,9 @@ Registers the defined TilingData structure and binds it to a custom operator. Fo
     }
     ```
 
--   Register an intermediate structure. When you have nested structures, the nested structure is called an intermediate structure. Because only one Tiling structure can be registered for one operator name, to enable the framework to detect the intermediate structure information, you need to construct a "virtual operator name" (structure name + Op) and register the intermediate structure through the REGISTER\_TILING\_DATA\_CLASS API as follows:
+- Register an intermediate structure. When you have nested structures, the nested structure is called an intermediate structure. Because only one Tiling structure can be registered for one operator name, to enable the framework to detect the intermediate structure information, you need to construct a "virtual operator name" (structure name + Op) and register the intermediate structure through the REGISTER\_TILING\_DATA\_CLASS API as follows:
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(Matmul)
       TILING_DATA_FIELD_DEF(uint16_t, mmVar);
       TILING_DATA_FIELD_DEF_ARR(uint16_t, 3, mmArr);
@@ -89,9 +89,9 @@ Registers the defined TilingData structure and binds it to a custom operator. Fo
     REGISTER_TILING_DATA_CLASS(MatmulOp, Matmul)      // Register the intermediate structure.
     ```
 
--   Customize tiling\_key to register different Tiling structures.
+- Customize tiling\_key to register different Tiling structures.
 
-    ```
+    ```cpp
     /*The first parameter in REGISTER_TILING_DATA_CLASS is ${op_type} + '_' + tiling_key. If no tiling structure matching the tiling_key is registered, the default structure is used. In the following two methods, when tiling_key is not specified or is not 1, the tiling structure is AddStruct; when tiling_key is 1, the tiling structure is AddStructSample1.*/
     
     // Taking op_type as Add as an example, the default tiling structure is registered as follows:

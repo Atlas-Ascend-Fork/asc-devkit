@@ -1,6 +1,6 @@
 # Entry-Level Feature Implementation<a name="ZH-CN_TOPIC_000000_GELU_ENTRY"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:43:28.004Z pushedAt=2026-11-19T06:32:19.840Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T12:22:34.090Z pushedAt=2026-12-29T02:20:27.177Z nl=2 -->
 
 This section uses the GELU (Gaussian Error Linear Unit) activation function as an example to describe the basic method of implementing a vector operator based on the Ascend C RegBase programming model, helping developers quickly get started with Reg vector operator development.
 
@@ -9,7 +9,7 @@ This section uses the GELU (Gaussian Error Linear Unit) activation function as a
 The approximate GELU formula is:
 
 $$
-GELU(x) \approx \frac{x}{1 + e^{-1.595769 \cdot x - 0.071405 \cdot x^3}}
+GELU(x) \approx \frac{x}{1 + e^{-1.595769 \cdot x - 0.0713548163 \cdot x^3}}
 $$
 
 - x: input, with a shape of [256, 32] and the data type float;
@@ -38,9 +38,9 @@ __simd_vf__ inline static void GeluVfMethod2(
         AscendC::Reg::LoadAlign(xReg, xAddr + i * oneRepeatSize);   // UB → registers
         AscendC::Reg::Mul(yReg, xReg, xReg, mask);                  // x²
         AscendC::Reg::Mul(yReg, yReg, xReg, mask);                  // x³
-        AscendC::Reg::Muls(yReg, yReg, COEFF_CUBIC, mask);          // -0.071405 * x³
+        AscendC::Reg::Muls(yReg, yReg, COEFF_CUBIC, mask);          // -0.0713548163 * x³
         AscendC::Reg::Muls(tmpReg, xReg, COEFF_LINEAR, mask);       // -1.595769 * x
-        AscendC::Reg::Add(yReg, tmpReg, yReg, mask);                // -1.595769x - 0.071405x³
+        AscendC::Reg::Add(yReg, tmpReg, yReg, mask);                // -1.595769x - 0.0713548163x³
         AscendC::Reg::Exp(yReg, yReg, mask);                        // exp(...)
         AscendC::Reg::Adds(yReg, yReg, 1.0f, mask);                 // 1 + exp(...)
         AscendC::Reg::Div(yReg, xReg, yReg, mask);                  // x / (1 + exp(...))

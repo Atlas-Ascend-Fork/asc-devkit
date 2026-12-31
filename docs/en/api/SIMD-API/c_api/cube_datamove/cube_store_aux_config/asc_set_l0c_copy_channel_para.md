@@ -1,6 +1,6 @@
 # asc_set_l0c_copy_channel_para
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:48:15.732Z pushedAt=2026-11-18T08:15:34.350Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8a541c62b3bdf9eeebb6afd47576ccea3b784ef6 translatedAt=2026-12-28T14:54:47.921Z pushedAt=2026-12-29T08:12:46.105Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This API is used to configure the address offset of adjacent rows in the source Nz cube when the L0C Buffer is moved out and Nz2DN format conversion is performed. After the configuration is written, it is used by the subsequent [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), or [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) APIs that enable the Nz2DN function. When the Nz2DN function is not enabled, this configuration does not take effect.
+This API configures the address offset between adjacent rows in the source Nz cube when the L0C Buffer is moved out and Nz2DN format conversion is performed. After the configuration is written, it is used by the subsequent [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md), [asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md), or [asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md) API with the Nz2DN function enabled. When the Nz2DN function is not enabled, this configuration does not take effect.
 
 This API is a cube move-out related configuration API and takes effect only on the AIC.
 
-For the correspondence between `src_nz_fractal_stride` and the source cube layout, see [NZ2DN](../cube_store_key_features/NZ2DN.md). The number of cubes and the cube interval are configured by [asc_set_l0c_copy_nz_para](asc_set_l0c_copy_nz_para.md).
+For the relationship between `src_nz_fractal_stride` and the source cube layout, see [Nz2DN](../cube_store_key_features/NZ2DN.md). The number of cubes and the interval between cubes are configured by [asc_set_l0c_copy_nz_para](asc_set_l0c_copy_nz_para.md).
 
 ## Prototype
 
@@ -48,7 +48,7 @@ __aicore__ inline void asc_set_l0c_copy_channel_para(uint16_t src_nz_fractal_str
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| src_nz_fractal_stride | Input | The address offset of adjacent rows in the source cube Nz fractal for Nz2DN format conversion configuration. The value range is [1, 65535], in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, and `int32_t` and `float` are supported). |
+| src_nz_fractal_stride | Input | Address offset between adjacent rows in the source cube Nz fractal for Nz2DN format conversion, ranging from 1 to 65535, in units of 64 bytes (`16 × sizeof(dtype)`, where `dtype` is the data type on the L0C Buffer, supporting `int32_t` and `float`). |
 
 ## Return Value
 
@@ -61,23 +61,23 @@ PIPE_S
 ## Constraints
 
 - If this API is not called on the AIC, it returns directly.
-- This API must be called before the corresponding L0C Buffer move-out API is executed, and the move-out API must enable the Nz2DN function, that is, the `enable_nz2dn` parameter of the move-out API must be set to `true`.
+- This API must be called before the corresponding L0C Buffer move-out API is executed, and the move-out API must have the Nz2DN function enabled, that is, the `enable_nz2dn` parameter of the move-out API is set to `true`.
 - When the Nz2DN function is enabled, `src_nz_fractal_stride` cannot be 0.
 - When the Nz2DN function is enabled, if `src_nz_fractal_stride` is not equal to 1, UnitFlag cannot be enabled at the same time.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following call example code is supported only by the Ascend 950PR&950DT products.
+The following example code is supported only by the Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

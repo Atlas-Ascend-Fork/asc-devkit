@@ -1,6 +1,6 @@
 # asc_storealign_1st_postupdate
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.310720+00:00 pushedAt=2026-11-16T02:10:57.194Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:56:32.619Z pushedAt=2026-12-28T11:33:30.942Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,15 +30,15 @@
 
 The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-Writes the first element in the source vector data register to the destination address in the Unified Buffer (UB). A single element is stored at a time, mask configuration is not supported, the destination address must be aligned to `sizeof(dtype)`, and the data format and content remain unchanged during the store. The API uses Post Update mode and automatically updates the destination address after the store is complete, eliminating the need to manually maintain the destination address across multiple consecutive calls in a hardware loop.
+Writes the first element in the source vector data register to the destination address in the Unified Buffer (UB). A single element is moved out per call, mask configuration is not supported, and the destination address must be aligned to `sizeof(dtype)`. The data format and content remain unchanged during the transfer. This API uses the Post Update mode and automatically updates the destination address after the transfer is complete, so that you do not need to maintain the destination address manually when the API is called consecutively in a hardware loop.
 
-Taking the **b16 bit-width single-point store** process as an example, the schematic diagram is as follows:
+The following figure shows the **b16 single-point move-out** process as an example:
 
-**Figure 1** b16 single-element store data
+**Figure 1** Moving out a single b16 element
 
 ![](../../../../figures/reg_store_onept.png)
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -49,11 +49,11 @@ __simd_callee__ inline void asc_storealign_1st_postupdate(__ubuf__ <dtype>*& dst
                                                           int32_t offset)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+`dtype` can be `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 __simd_callee__ inline void asc_storealign_1st_postupdate(__ubuf__ int8_t*& dst,
@@ -63,15 +63,15 @@ __simd_callee__ inline void asc_storealign_1st_postupdate(__ubuf__ int8_t*& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Input/output | Start address of the destination operand (vector), passed by pointer reference (`__ubuf__ <dtype>*&`). After the store is complete, this address is automatically updated by the hardware in Post Update mode. |
+| dst | Input/Output | Start address of the destination operand (vector), passed by pointer reference (`__ubuf__ <dtype>*&`). After the transfer is complete, the hardware automatically performs Post Update on this address. |
 | src | Input | Source operand (vector data register). |
-| offset | Input | Address offset, in elements. **After the API executes**, the underlying UB address of the `dst` pointer is updated by `offset × sizeof(dtype)` bytes. |
+| offset | Input | Address offset, in elements. **After the API is executed**, the underlying UB address of the `dst` pointer is offset backward by `offset × sizeof(dtype)` bytes. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -81,20 +81,20 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- UB capacity limit: The total UB capacity is 256 KB. By default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity. The sum of the start address of `dst` and the cumulative Post Update offset must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- UB capacity limit: The total UB capacity is 256 KB. By default, 6 KB is reserved for the SIMD VF stack and 2 KB for Ascend C reserved space, leaving 248 KB available. In SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is allocated as Data Cache, further reducing the available capacity. The sum of the `dst` start address and the accumulated Post Update offset must not exceed the actual available capacity; otherwise, an error is reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize the instructions and prevent abnormal data.
 
 ### Instruction Constraints
 
-- The start address of `dst` must be aligned to the `dtype` data type, and the new `dst` address after Post Update must still satisfy `dtype` alignment; otherwise, the next call to this API will report an error.
+- The `dst` start address must be aligned to the `dtype` data type. The new `dst` address after Post Update must still satisfy the `dtype` alignment; otherwise, an error is reported on the next call to this API.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+For example, for Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`), the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -119,7 +119,7 @@ constexpr uint32_t REPEAT_TIMES = 3;
 constexpr uint16_t SENTINEL = 0xffff;
 constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to compute the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = REPEAT_TIMES;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 __simd_vf__ inline void store_first_postupdate_vf(__ubuf__ uint16_t* output,
@@ -127,7 +127,7 @@ __simd_vf__ inline void store_first_postupdate_vf(__ubuf__ uint16_t* output,
 {
     vector_uint16_t src;
     asc_loadalign(src, input);
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint16_t valid_count = remaining_length > one_repeat_size ? one_repeat_size : remaining_length;

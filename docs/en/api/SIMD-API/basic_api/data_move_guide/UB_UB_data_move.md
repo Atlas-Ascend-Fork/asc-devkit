@@ -24,8 +24,8 @@ Supports continuous data movement between UB and UB, with the original format an
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECCALC -> VECOUT
+  - VECIN -> VECCALC
+  - VECCALC -> VECOUT
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (UB -> UB Continuous Data Movement)](../memory_vector_compute/data_move/DataCopy_UBToUB_continuous.md).
 
@@ -45,8 +45,8 @@ High-dimensional splitting data movement can be configured with movement paramet
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECCALC -> VECOUT
+  - VECIN -> VECCALC
+  - VECCALC -> VECOUT
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [DataCopy (UB -> UB High-Dimensional Splitting Data Movement)](../memory_vector_compute/data_move/DataCopy_UBToUB_highdim_split.md).
 
@@ -64,12 +64,12 @@ Supports continuous data movement between UB and UB, with the format and content
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECIN -> VECOUT
-    - VECCALC -> VECIN
-    - VECCALC -> VECOUT
-    - VECOUT -> VECIN
-    - VECOUT -> VECCALC
+  - VECIN -> VECCALC
+  - VECIN -> VECOUT
+  - VECCALC -> VECIN
+  - VECCALC -> VECOUT
+  - VECOUT -> VECIN
+  - VECOUT -> VECCALC
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [Copy (UB -> UB continuous data movement)](../memory_vector_compute/data_move/Copy_UBToUB_continuous.md).
 
@@ -87,12 +87,12 @@ Supports data movement between UB and UB, with the format and content of the dat
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - UB -> UB
-    - VECIN -> VECCALC
-    - VECIN -> VECOUT
-    - VECCALC -> VECIN
-    - VECCALC -> VECOUT
-    - VECOUT -> VECIN
-    - VECOUT -> VECCALC
+  - VECIN -> VECCALC
+  - VECIN -> VECOUT
+  - VECCALC -> VECIN
+  - VECCALC -> VECOUT
+  - VECOUT -> VECIN
+  - VECOUT -> VECCALC
 
 The moved data is used for [vector computation](../memory_vector_compute/memory_vector_compute.md). For the specific API, see [Copy (UB -> UB masked high-dimensional data movement)](../memory_vector_compute/data_move/Copy_UBToUB_mask_highdim_split.md).
 

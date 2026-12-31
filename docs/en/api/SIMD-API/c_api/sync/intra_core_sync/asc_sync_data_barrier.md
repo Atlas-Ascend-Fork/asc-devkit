@@ -1,6 +1,6 @@
 # asc_sync_data_barrier
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.543861+00:00 pushedAt=2026-11-16T02:10:57.773Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:14:39.904Z pushedAt=2026-12-28T11:33:30.981Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/sync/sync.h"`.
 
-Blocks subsequent instruction execution until all previously issued but not yet completed memory access instructions finish. The `arg` parameter specifies the memory range affected by the blocking. For the value range and the meaning of each value, see [Parameters](#parameters).
+Blocks the execution of subsequent instructions until all previously issued but not yet completed memory access instructions have completed. The `arg` parameter specifies the memory scope to block on. For the range of values and the meaning of each value, see [Parameters](#parameters).
 
 ## Prototype
 
@@ -40,11 +40,11 @@ __aicore__ inline void asc_sync_data_barrier(mem_dsb_t arg)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :---  | :--- | :--- |
-| arg | Input | Indicates the memory location to wait for. The type is mem_dsb_t, and the value can be: <br>&bull; DSB_ALL: Waits for all memory access instructions. <br>&bull; DSB_DDR: Waits for GM access instructions.<br>&bull; DSB_UB: Waits for UB access instructions.<br>&bull; DSB_SEQ: Reserved parameter, not yet enabled, reserved for future function extension.|
+| arg | Input | Memory location to wait on, of type mem_dsb_t. Possible values: <br>&bull; DSB_ALL: Wait for all memory access instructions. <br>&bull; DSB_DDR: Wait for GM access instructions.<br>&bull; DSB_UB: Wait for UB access instructions.<br>&bull; DSB_SEQ: Reserved parameter, not yet enabled, reserved for future function extension.|
 
 ## Return Value
 
@@ -56,17 +56,17 @@ PIPE_S
 
 ## Constraints
 
-- The input parameter of the mem_dsb_t type must directly pass an enumeration value literal.
-- When the memory location to wait for is DSB_ALL, only access instructions to GM and Unified Buffer (UB) are waited for, excluding other memory locations such as L0C Buffer and L1 Buffer.
+- The input parameter of type mem_dsb_t must be passed directly as an enumeration value literal.
+- When the memory scope to wait for is DSB_ALL, only GM and Unified Buffer (UB) access instructions are waited for, excluding other memory locations such as L0C Buffer and L1 Buffer.
 
 ## Examples
 
-This example starts two AIV cores and uses `asc_sync_data_barrier` to guarantee the write order of data when accessing GM across cores. Core 0 writes data first, then calls `asc_sync_data_barrier(mem_dsb_t::DSB_DDR)` to wait for the write operation to complete, and finally writes the synchronization flag. Core 1 polls the synchronization flag, reads the data after seeing the flag, and writes the computation result to GM.
+This example starts two AIVs and uses `asc_sync_data_barrier` to guarantee the write order of data when accessing GM across cores. Core 0 writes data first, then calls `asc_sync_data_barrier(mem_dsb_t::DSB_DDR)` to wait for the write operation to complete, and finally writes the synchronization flag. Core 1 polls the synchronization flag, reads the data after reading the flag, and writes the computation result to GM.
 
 Save the code as `example.asc` and compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -93,11 +93,11 @@ constexpr size_t OUTPUT_BYTES = sizeof(int32_t);
 
 /*
  * The two cores write data and the synchronization flag separately to guarantee the data write order.
- * 1. The host initializes shared[0], shared[1], and output to 0 and starts two cores.
+ * 1. The Host initializes shared[0], shared[1], and output to 0, and starts two cores.
  * 2. Core 0 first writes DATA_VALUE to shared[1]. This write operation is the data protected by the synchronization flag.
- * 3. Core 0 calls DSB_DDR to wait for shared[1] to be written to GM, then writes SYNC_FLAG to shared[0] to publish the data.
- * 4. Core 1 polls shared[0] bypassing DCache and reads shared[1] after seeing SYNC_FLAG. The barrier guarantees that the data is visible at this point.
- * 5. Core 1 multiplies the data by 2 and writes it to output, then exits after the result is written to GM. The host should finally read EXPECTED.
+ * 3. Core 0 calls DSB_DDR to wait for shared[1] to be written to GM, and then writes SYNC_FLAG to shared[0] to publish the data.
+ * 4. Core 1 bypasses the DCache to poll shared[0], and reads shared[1] after reading SYNC_FLAG. The barrier guarantees that the data is already visible at this time.
+ * 5. Core 1 multiplies the data by 2 and writes it to output, and exits after the result is written to GM. The Host should finally read EXPECTED.
  * If core 0 does not use DSB_DDR, the completion order of the two Scalar writes to GM is not guaranteed. Core 1 may see the synchronization flag first and then read data that has not yet been updated from shared[1].
  */
 __global__ __vector__ void asc_sync_data_barrier_kernel(__gm__ int32_t* shared, __gm__ int32_t* output)
@@ -105,13 +105,13 @@ __global__ __vector__ void asc_sync_data_barrier_kernel(__gm__ int32_t* shared, 
     asc_init();
 
     if (block_idx == 0) {
-        // Write the depended-upon data first.
+        // Write the dependent data first.
         asc_store_dev(shared + 1, DATA_VALUE);
-        // Wait for the data to be written to GM before publishing the synchronization flag, ensuring that the data is visible when core 1 reads the flag.
+        // Wait for the data to be written to GM before publishing the synchronization flag, ensuring that the data is already visible when core 1 reads the flag.
         asc_sync_data_barrier(mem_dsb_t::DSB_DDR);
         asc_store_dev(shared, SYNC_FLAG);
     } else if (block_idx == 1) {
-        // Continuously poll the synchronization flag. asc_load_dev bypasses DCache and reads GM directly each time.
+        // Continuously poll the synchronization flag. asc_load_dev bypasses the DCache and reads GM directly each time.
         while (asc_load_dev(shared) != SYNC_FLAG) {
         }
         const int32_t value = asc_load_dev(shared + 1);

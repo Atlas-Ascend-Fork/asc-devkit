@@ -4,7 +4,7 @@
 
 The continuous compute API supports compute on the first *n* data items of a tensor. It computes the consecutive n data items of the source operand and writes the results consecutively to the destination operand, addressing the contiguous computation of one-dimensional tensors.
 
-```
+```cpp
 Add(dst, src1, src2, n);
 ```
 

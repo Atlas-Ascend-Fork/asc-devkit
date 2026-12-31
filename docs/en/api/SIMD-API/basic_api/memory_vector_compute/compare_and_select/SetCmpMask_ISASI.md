@@ -1,6 +1,6 @@
 # SetCmpMask\(ISASI\)<a name="ZH-CN_TOPIC_0000001836926169"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:22:40.640Z pushedAt=2026-11-18T01:25:07.063Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:09:53.127Z pushedAt=2026-12-28T11:34:27.344Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -35,7 +35,7 @@ Sets the value of the comparison register. It is used together with the [Select]
 
 - Mode 0 (SELMODE::VSEL\_CMPMASK\_SPR)
 
-    Pass the selMask LocalTensor to SetCmpMask.
+    selMask [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) is passed in to SetCmpMask.
 
 - Mode 1 (SELMODE::VSEL\_TENSOR\_SCALAR\_MODE)
 
@@ -80,7 +80,7 @@ None
 None
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/SetCmpMask_ISASI_res.md#id3 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 - When selMode is mode 0 or mode 2:
 

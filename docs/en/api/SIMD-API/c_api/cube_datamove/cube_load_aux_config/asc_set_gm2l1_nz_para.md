@@ -1,6 +1,6 @@
 # asc_set_gm2l1_nz_para
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:31:04.099Z pushedAt=2026-11-18T08:15:34.330Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:53:28.584Z pushedAt=2026-12-29T08:12:46.104Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-This API is used to configure the destination address layout required for ND2Nz or DN2Nz format conversion during data movement from Global Memory to the L1 Buffer, including the number of cubes, the stride of adjacent rows in the destination Nz cube, the stride of adjacent Z fractals, and the stride of adjacent Nz cubes. After the configuration is complete, the layout is used by the subsequently called [asc_copy_gm2l1_nd2nz](../cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) or [asc_copy_gm2l1_dn2nz](../cube_compute_load/asc_copy_gm2l1_dn2nz.md) API.
+This API configures the destination address layout required for ND2Nz or DN2Nz format conversion when moving data from Global Memory to L1 Buffer, including the number of cubes, the stride of adjacent rows in the destination Nz cube, the stride of adjacent Z cubes, and the stride of adjacent Nz cubes. After the configuration is complete, the layout is used by the subsequently called [asc_copy_gm2l1_nd2nz](../cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) or [asc_copy_gm2l1_dn2nz](../cube_compute_load/asc_copy_gm2l1_dn2nz.md) API.
 
-This API only completes parameter configuration and does not perform data movement. Movement parameters such as the source address stride, the number of cube rows, and the number of cube columns are configured by the subsequent movement API.
+This API only completes parameter configuration and does not execute data movement. Move parameters such as the source address stride, the number of cube rows, and the number of cube columns are configured by the subsequent move API.
 
-This API is a cube load-related configuration API and takes effect only on the AIC.
+This API is a cube input-related configuration API and takes effect only on the AIC.
 
 ## Prototype
 
@@ -50,22 +50,22 @@ __aicore__ inline void asc_set_gm2l1_nz_para(uint64_t config)
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| matrix_num | Input | Number of ND cubes or DN cubes in the source operand. The value range is [0, 4095]. When the value is 0, the subsequent movement API is treated as a NOP (no operation). |
-| dst_nz_n_stride | Input | Offset between the start addresses of adjacent rows in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
-| dst_nz_c0_stride | Input | Offset between the start addresses of adjacent Z fractals in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
-| dst_nz_matrix_stride | Input | Offset between the start addresses of adjacent Nz cubes in the destination operand. The value range is [0, 65535], and the unit is 32 bytes.<br>&nbsp;&nbsp;&bull; When the number of cubes is 1, that is, `matrix_num` is set to 1, this parameter is meaningless and can be set to 0.<br>&nbsp;&nbsp;&bull; When `matrix_num` is set to a value greater than 1 and `dst_nz_matrix_stride = 0`, the Nz cube written later overwrites the first Nz cube. |
-| config | Input | 64-bit configuration parameter for ND2Nz or DN2Nz movement. It is assembled from `matrix_num`, `dst_nz_n_stride`, `dst_nz_c0_stride`, and `dst_nz_matrix_stride`. For the meaning of each bit range, see [Table 2](#table2). |
+| matrix_num | Input | Number of ND cubes or DN cubes in the source operand. The value range is [0, 4095]. When the value is 0, the subsequent move API will be considered a NOP (no operation). |
+| dst_nz_n_stride | Input | Offset between start addresses of adjacent rows in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
+| dst_nz_c0_stride | Input | Offset between start addresses of adjacent Z fractals in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
+| dst_nz_matrix_stride | Input | Offset between start addresses of adjacent Nz cubes in the destination operand. The value range is [0, 65535], and the unit is 32 bytes.<br>&nbsp;&nbsp;&bull; When the number of cubes is 1, that is, when `matrix_num` is set to 1, this parameter is meaningless and can be set to 0.<br>&nbsp;&nbsp;&bull; When `matrix_num` is set greater than 1 and `dst_nz_matrix_stride = 0`, the Nz cube written later will overwrite the first Nz cube. |
+| config | Input | 64-bit configuration parameter for ND2Nz or DN2Nz movement. It is assembled from `matrix_num`, `dst_nz_n_stride`, `dst_nz_c0_stride`, and `dst_nz_matrix_stride`. For the meaning of each bit, see [Table 2](#table2). |
 
 **Table 2** Description of the config parameter fields <a id="table2"></a>
 
 | Bit Range | Field Name | Description |
 | ---------- | ---------- | ---------- |
-| 15:0 | matrix_num | Number of ND cubes or DN cubes in the source operand. The value range is [0, 4095]. When the value is 0, the subsequent movement API is treated as a NOP (no operation). |
-| 31:16 | dst_nz_n_stride | Offset between the start addresses of adjacent rows in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
-| 47:32 | dst_nz_c0_stride | Offset between the start addresses of adjacent Z fractals in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
-| 63:48 | dst_nz_matrix_stride | Offset between the start addresses of adjacent Nz cubes in the destination operand. The value range is [0, 65535], and the unit is 32 bytes.<br>&nbsp;&nbsp;&bull; When the number of cubes is 1, that is, `matrix_num` is set to 1, this parameter is meaningless and can be set to 0.<br>&nbsp;&nbsp;&bull; When `matrix_num` is set to a value greater than 1 and `dst_nz_matrix_stride = 0`, the Nz cube written later overwrites the first Nz cube. |
+| 15:0 | matrix_num | Number of ND cubes or DN cubes in the source operand. The value range is [0, 4095]. When the value is 0, the subsequent move API will be considered a NOP (no operation). |
+| 31:16 | dst_nz_n_stride | Offset between start addresses of adjacent rows in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
+| 47:32 | dst_nz_c0_stride | Offset between start addresses of adjacent Z fractals in the destination Nz cube. The value range is [1, 16384], and the unit is 32 bytes. |
+| 63:48 | dst_nz_matrix_stride | Offset between start addresses of adjacent Nz cubes in the destination operand. The value range is [0, 65535], and the unit is 32 bytes.<br>&nbsp;&nbsp;&bull; When the number of cubes is 1, that is, when `matrix_num` is set to 1, this parameter is meaningless and can be set to 0.<br>&nbsp;&nbsp;&bull; When `matrix_num` is set greater than 1 and `dst_nz_matrix_stride = 0`, the Nz cube written later will overwrite the first Nz cube. |
 
-All three stride fields use 32 bytes as the unit. The field value indicates the number of 32-byte blocks contained in the corresponding address offset. For example, when the field value is 2, the address offset is 64 bytes.
+The three stride fields are all in units of 32 bytes. The field value indicates the number of 32-byte blocks contained in the corresponding address offset. For example, when the field value is 2, the address offset is 64 bytes.
 
 `config` can be assembled as follows:
 
@@ -86,17 +86,17 @@ PIPE_S
 
 ## Constraints
 
-- This API returns directly when called by a non-AIC.
-- This API must be called before the corresponding ND2Nz or DN2Nz copy API is executed.
-- Data copied to the L1 Buffer must not overlap. If the stride configuration causes overlapping writes, the hardware does not generate an alarm or error, and the write order of overlapping data is not guaranteed.
-- The four fields of `config` are all 16-bit. The API writes `config` as a whole and does not check the field ranges individually. Before assembling, ensure that each field meets the value range requirements in [Table 2](#table2). Do not directly left-shift a value that exceeds 16 bits, otherwise the high bits will be written into adjacent fields.
+- When this API is not called on the AIC, it returns directly.
+- This API must be called before the corresponding ND2Nz or DN2Nz move API is executed.
+- Data moved to L1 Buffer must not overlap. If the stride configuration causes overlapping writes, the hardware will not generate an alarm or error, and the write order of overlapping data is not guaranteed.
+- The four fields of `config` are all 16-bit. The API writes `config` as a whole and does not check the field ranges individually. Before assembly, ensure that each field meets the value requirements in [Table 2](#table2). Do not directly left-shift a value that exceeds 16 bits, otherwise the high bits will be written into the adjacent field.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -105,7 +105,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 
 The following call example code is supported only by the Ascend 950PR&950DT products.
 
-In the example, a 16×16 `half` ND cube is copied each time. The address offset between adjacent row starts of the destination Nz cube is one 32B block, and the address offset between adjacent Z cube starts is 16 32B blocks. Since only one cube is copied each time, the address offset between adjacent Nz cube starts is configured as 0.
+In the example, one 16×16 `half` ND cube is moved each time. The address offset between start addresses of adjacent rows in the destination Nz cube is one 32B block, and the address offset between start addresses of adjacent Z cubes is 16 32B blocks. Since only one cube is moved each time, the address offset between start addresses of adjacent Nz cubes is configured as 0.
 
 ```cpp
 #include <cstdint>
@@ -129,7 +129,7 @@ __global__ __cube__ void asc_set_gm2l1_nz_para_kernel(
     __cb__ half b_l0[ELEMENTS];
     __cc__ float c_l0[ELEMENTS];
 
-    // The unit of the three destination address stride fields is 32B.
+    // The units of the three destination address stride fields are all 32B.
     constexpr uint16_t matrix_num = 1;
     constexpr uint16_t dst_nz_n_stride = 1;
     constexpr uint16_t dst_nz_c0_stride = 16;

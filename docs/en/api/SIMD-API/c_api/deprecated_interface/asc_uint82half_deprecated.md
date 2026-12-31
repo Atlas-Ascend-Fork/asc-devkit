@@ -1,6 +1,6 @@
 # asc_uint82half (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:19:32.682Z pushedAt=2026-11-18T03:12:16.698Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:24:13.637Z pushedAt=2026-12-28T11:33:30.798Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,20 +28,20 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface that controls the destination operand write position through the interface suffix (including only the three parameters: source operand, destination operand, and mask register) is deprecated. Use the explicit position parameter overload of [asc_uint82half](../reg_compute/reg_convert/asc_uint82half.md) instead.**
+**The prototype of this API that controls the source operand read position through the API suffix (including only the source operand, destination operand, and mask register parameters) is deprecated. Use the explicit position parameter overload of [asc_uint82half](../reg_compute/reg_convert/asc_uint82half.md) instead.**
 
 Converts uint8_t data to half type.
 
-Because the bit-width ratio of the source operand to the destination operand is 1:2, when reading data, one VL-sized data block must be split into two parts. Depending on the interface, select the positions where the input data index is odd or even.
+Because the bit width ratio of the source operand to the destination operand is 1:2, the data of one VL size must be divided into two parts when reading. Depending on the API, select the position with odd index or the position with even index of the input data.
 
 ## Prototype
 
 ```cpp
-// Read data at even index positions
+// Data read index is the position with even index.
 __simd_callee__ inline void asc_uint82half(vector_half& dst, vector_uint8_t src, vector_bool mask)    
-// Read data at odd index positions
+// Data read index is the position with odd index.
 __simd_callee__ inline void asc_uint82half_v2(vector_half& dst, vector_uint8_t src, vector_bool mask)
 ```
 
@@ -53,7 +53,7 @@ __simd_callee__ inline void asc_uint82half_v2(vector_half& dst, vector_uint8_t s
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, it does not. Elements not selected by the mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates which elements are involved in calculation. When the corresponding position is 1, the element is involved in calculation; when it is 0, the element is not involved in calculation. Elements not filtered by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -63,7 +63,7 @@ None
 
 ## Constraints
 
-- mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
+- mask controls whether the source operand is involved in calculation. Elements of the source operand that are not involved in calculation are set to zero at the corresponding position in the output.
 
 ## Examples
 
@@ -71,6 +71,6 @@ None
 vector_uint8_t src;
 vector_half dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the address of the externally input Unified Buffer (UB) memory space.
+asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
 asc_uint82half(dst, src, mask);
 ```

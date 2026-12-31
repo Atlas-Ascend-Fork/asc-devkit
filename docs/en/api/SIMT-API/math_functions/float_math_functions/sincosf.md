@@ -1,6 +1,6 @@
 # sincosf
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T08:29:17.568Z pushedAt=2026-10-26T11:03:37.413Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f03f9d015a5c92310c569a94cf6284046c59b8cf translatedAt=2026-12-09T03:09:21.896Z pushedAt=2026-12-28T11:35:01.100Z nl=2 -->
 
 ## Applicable Products
 
@@ -43,15 +43,15 @@ inline void sincosf(float x, float *s, float *c)
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | x | Input | Source operand. |
-| s | Output | Address in UB, Global Memory, or stack space for storing the sine value of the input data. |
-| c | Output | Address in UB, Global Memory, or stack space for storing the cosine value of the input data. |
+| s | Output | Address in UB, Global Memory, or stack space for storing the sine of the input data. When the input x is inf, -inf, or nan, s is nan. |
+| c | Output | Address in UB, Global Memory, or stack space for storing the cosine of the input data. When the input x is inf, -inf, or nan, c is nan. |
 
 ## Return Value
 
--   Returns nan when the input x is inf, -inf, or nan.
+None
 
 ## Constraints
 
@@ -96,7 +96,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 sin_result: 0.247404, 0.6816388, 0.9489846, 0.983986
 cos_result: 0.9689124, 0.7316889, 0.3153224, -0.1782461

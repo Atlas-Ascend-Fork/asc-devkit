@@ -1,6 +1,6 @@
 # Efficient On-the-Fly Quantization by Storing Quantization Parameters in the FP Buffer<a name="ZH-CN_TOPIC_0000001947984233"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:34:13.350Z pushedAt=2026-11-19T06:32:19.763Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:13:03.112Z pushedAt=2026-12-29T02:20:27.159Z nl=2 -->
 
 [Priority] High
 
@@ -19,14 +19,14 @@
 
 The process of performing quantization on the cube multiplication result is as follows:
 
--   Move the cube multiplication result from the L0C Buffer (CO1) to the workspace;
--   Then move it from the workspace to the UB;
--   Move the quantization parameters to the UB and perform a series of quantization computations on the UB together with the cube multiplication result;
--   Move the final quantization result from the UB to the GM.
+- Move the cube multiplication result from the L0C Buffer (CO1) to the workspace;
+- Then move it from the workspace to the UB;
+- Move the quantization parameters to the UB and perform a series of quantization computations on the UB together with the cube multiplication result;
+- Move the final quantization result from the UB to the GM.
 
-Compared with the correct example, this adds the movement of the L0C Buffer (CO1) -\>workspace and workspace-\>UB and the vector computation for quantization.
+Compared with the correct example, this adds the movement of the L0C Buffer (CO1)-\>workspace->workspace and workspace workspace-\>UB->UB and the vector computation for quantization.
 
-```
+```cpp
 ...
 // This sample is for illustration only and is not complete code. Some synchronization control code is omitted.
 public:
@@ -190,7 +190,7 @@ private:
 
 When this operator performs quantization on the cube multiplication result, the quantization parameters can be moved to the FB \(Fixpipe Buffer\), and the Fixpipe API is called once to implement quantization of the cube multiplication result.
 
-```
+```cpp
 ...
 public:
     __aicore__ inline KernelSample()

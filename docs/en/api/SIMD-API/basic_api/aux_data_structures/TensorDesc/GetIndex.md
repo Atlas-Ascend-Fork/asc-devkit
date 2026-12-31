@@ -1,6 +1,6 @@
 # GetIndex<a name="ZH-CN_TOPIC_0000002306498706"></a>
 
-<!-- md-trans-meta sourceCommit=40cd2e68606e67cfc1e501fbd1d25aa60777c4f4 translatedAt=2026-11-02T02:32:53.474Z pushedAt=2026-11-18T01:25:06.628Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T12:52:37.255Z pushedAt=2026-12-29T08:12:45.917Z nl=2 -->
 
 ## Applicable Products<a name="section73648168211"></a>
 
@@ -27,12 +27,11 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorDesc/GetIndex_res.md#id1 -->
 
-
 ## Description<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section36583473819"></a>
 
 Obtains the index value of **TensorDesc** in **ListTensorDesc**.
 
-## Function Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
+## Prototype<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section13230182415108"></a>
 
 ```cpp
 uint64_t GetIndex()
@@ -50,7 +49,6 @@ Returns the index value of **TensorDesc** in **ListTensorDesc**.
 
 None
 
-## Example<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
+## Examples<a name="zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363"></a>
 
 See [Example](GetDataPtr.md#zh-cn_topic_0000002078447573_zh-cn_topic_0000001576806829_zh-cn_topic_0000001339187720_section320753512363).
-

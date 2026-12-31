@@ -1,6 +1,6 @@
 # Overview<a name="ZH-CN_TOPIC_0000002569070899"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T03:38:49.602Z pushedAt=2026-11-18T01:25:06.724Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2aa6db69973e7f0d3adde7b32ba1e31f369d912e translatedAt=2026-12-09T04:17:17.571Z pushedAt=2026-12-28T11:34:27.263Z nl=2 -->
 
 Matrix computation move-in is a core category of APIs in the Ascend C programming framework for data movement, primarily implementing efficient data transfer between Global Memory and L0A Buffer/L0B Buffer. These APIs provide multiple data movement modes to meet the movement requirements of left and right matrices in matrix computation, and are typically used in conjunction with the Mmad API.
 
@@ -75,7 +75,7 @@ For Ascend 950PR&950DT products, the following GM->L1 Buffer interfaces are adde
 | [LoadData (convolution data movement)](LoadData_3D.md) | After expanding the NC1HWC0 format Feature Map through Image to Column, moves it into L0A Buffer/L0B Buffer in 512B fractal units. | L1 Buffer -> L0A Buffer, L1 Buffer -> L0B Buffer | Convolution im2col expansion and matrix computation data move-in. |
 | [LoadDataWithTranspose](LoadDataWithTranspose.md) | Moves 2D format data with a transpose operation, concatenating multiple fractals into a square matrix, transposing it, and then splitting it to move into L0A Buffer/L0B Buffer. | L1 Buffer -> L0A Buffer, L1 Buffer -> L0B Buffer | A/B matrices that require transposition in matrix computation are moved into L0 Buffer. |
 | [DataCopy (L1ToBiasTable-Buffer data transfer)](DataCopy_L1ToBiasTable.md) | Moves the bias parameters of matrix computation from L1 Buffer to BiasTable Buffer. | L1 Buffer -> BiasTable Buffer | Bias add parameters after matrix multiplication are moved in. |
-| [DataCopy (L1ToFixpipe-Buffer data transfer)](DataCopy_L1ToFixpipe.md) | Moves the on-the-fly quantization and on-the-fly ReLU parameters from L1 Buffer to Fixpipe Buffer. | L1 Buffer -> Fixpipe Buffer | On-the-fly quantization and activation parameters of matrix computation results are moved in. |
+| [DataCopy (L1ToFixpipe-Buffer data movement)](DataCopy_L1ToFixpipe.md) | Moves the [accompanying quantization](../cube_store_key_features/accompanying_quantization.md) and [accompanying ReLU](../cube_store_key_features/accompanying_relu.md) parameters from the L1 Buffer to the Fixpipe Buffer. | L1 Buffer->Fixpipe Buffer | Moves in the on-the-fly quantization and activation parameters for the cube computation result. |
 
 <!-- npu="950" id5 -->
 > [!NOTE]Note
@@ -113,14 +113,14 @@ For Ascend 950PR&950DT products, the following L1 Buffer -> L0A/B Buffer APIs ar
 
 <a name="zh-cn_topic_0000002543771563_table107953337145"></a>
 
-| API name | Description | API Used in Conjunction |
+| API Name | Description | API Used in Conjunction |
 | --- | --- | --- |
 | [Fill](../cube_load_aux_config/Fill.md) | Initializes the values of L1 Buffer/L0A Buffer/L0B Buffer. | - |
 | [SetFmatrix](../cube_load_aux_config/SetFmatrix.md) | Sets the FeatureMap attribute description. | LoadData (convolution data movement) |
 | [SetLoadDataBoundary](../cube_load_aux_config/SetLoadDataBoundary.md) | Sets the L1 Buffer boundary value. | LoadData (convolution data movement) |
 | [SetLoadDataRepeat](../cube_load_aux_config/SetLoadDataRepeat.md) | Sets the Repeat parameter to implement multi-iteration movement. | LoadData (convolution data movement) |
 | [SetLoadDataPaddingValue](../cube_load_aux_config/SetLoadDataPaddingValue.md) | Sets the padding value. | LoadData (convolution data movement) |
-| [LoadDataUnzip](../cube_load_aux_config/LoadDataUnzip.md) | Decompresses data on GM and moves it to L1 Buffer (A1/B1) or L0B Buffer (B2). | LoadUnzipIndex |
-| [LoadImageToLocal](../cube_load_aux_config/LoadImageToLocal.md) | Moves image data from Global Memory to Local Memory. | SetAippFunctions |
 | [LoadUnzipIndex](../cube_load_aux_config/LoadUnzipIndex.md) | Loads the compression index table on GM into internal registers. | - |
+| [LoadDataUnzip](../cube_load_aux_config/LoadDataUnzip.md) | Decompresses data on GM and moves it to L1 Buffer (A1/B1) or L0B Buffer (B2). | LoadUnzipIndex |
+| [LoadImageToLocal](../cube_load_aux_config/LoadImageToLocal.md) | Moves image data from Global Memory to Local Memory. | [SetAippFunctions](../cube_load_aux_config/SetAippFunctions.md) |
 | [SetAippFunctions](../cube_load_aux_config/SetAippFunctions.md) | Sets parameters related to image pre-processing (AIPP, AI Core pre-process). | LoadImageToLocal |

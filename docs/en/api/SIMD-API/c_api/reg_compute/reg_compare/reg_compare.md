@@ -1,7 +1,8 @@
-# Comparison Computation
+# Comparison Operations
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.679881+00:00 pushedAt=2026-11-16T02:10:55.918Z nl=2 -->
+<!-- md-trans-meta sourceCommit=e79f946e30562d3a46782cb98af6948dd05a76d2 translatedAt=2026-12-28T15:21:10.272Z pushedAt=2026-12-29T08:12:46.158Z nl=2 -->
 
+- **[Overview](overview.md)**
 - **[asc_eq](asc_eq.md)**
 - **[asc_eq_scalar](asc_eq_scalar.md)**
 - **[asc_ge](asc_ge.md)**

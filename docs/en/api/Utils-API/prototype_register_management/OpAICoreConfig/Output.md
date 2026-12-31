@@ -10,7 +10,7 @@ This API allows you to register differentiated operator outputs for different AI
 
 ## Prototype<a name="zh-cn_topic_0000001760150049_zh-cn_topic_0000001576870901_zh-cn_topic_0000001575944081_section13230182415108"></a>
 
-```
+```text
 OpParamDef &Output(const char *name)
 ```
 
@@ -45,7 +45,7 @@ None
 
 ## Examples<a name="zh-cn_topic_0000001760150049_zh-cn_topic_0000001576870901_zh-cn_topic_0000001575944081_section320753512363"></a>
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -67,4 +67,3 @@ public:
     }
 };
 ```
-

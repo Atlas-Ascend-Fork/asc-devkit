@@ -1,10 +1,11 @@
 # Improving Hash Table Lookup Efficiency with SoA Layout
 
-<!-- md-trans-meta sourceCommit=1fa0fc4f3ef074ae5db86a4cd38e1778da419dc2 translatedAt=2026-11-09T10:42:21.443Z pushedAt=2026-11-19T06:32:19.832Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T04:38:38.217Z pushedAt=2026-12-28T11:32:46.850Z nl=2 -->
 
 [Priority] Medium
 
 [Description] AoS (Array of Structures) and SoA (Structure of Arrays) are two different memory layouts:
+
 - AoS layout: Each structure contains the complete information of one object, and multiple structures are arranged into an array and stored in memory.
 - SoA layout: The same type of information of objects is arranged into an array, and the same type of information of multiple objects is stored in adjacent memory.
 
@@ -50,7 +51,6 @@ In the preceding implementation, each thread independently handles one query key
 | ---- | :---------------: |
 | 0    |     1311.297      |
 
-
 [Positive example] With the SoA layout, keys and values are stored in separate regions, and the probe path is decoupled from the value region, eliminating the interference of values stored in buckets on the probe memory access span.
 
 ```cpp
@@ -88,6 +88,6 @@ In AoS, keys and values are stored alternately, so querying a key also loads the
 
 **Extended applicable scenarios**
 
-The SoA layout is not limited to hash table lookup: when an operator involves batch access to the same field of local data, prefer SoA over AoS, store fields of the same type contiguously, reduce the loading of irrelevant data, and improve the cache line utilization rate. For details, see the [hash table lookup performance optimization sample](../../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup/README.md).
+The SoA layout is not limited to hash table lookup: when an operator involves batch access to the same field of local data, prefer SoA over AoS, store fields of the same type contiguously, reduce the loading of irrelevant data, and improve the cache line utilization rate. For details, see the [hash table lookup performance optimization sample](../../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup/README_en.md).
 
 [Summary] In SIMT programming, when the SoA memory layout is used, fields of the same type are stored contiguously. For scenarios with high-frequency access to local data, the SoA memory layout can significantly improve the cache line utilization rate, thereby improving overall performance.

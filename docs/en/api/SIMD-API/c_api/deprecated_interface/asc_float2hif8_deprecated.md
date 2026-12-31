@@ -1,6 +1,6 @@
 # asc_float2hif8 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:09:40.748Z pushedAt=2026-11-18T03:12:16.495Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:38:03.542Z pushedAt=2026-12-28T11:33:30.708Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,50 +28,50 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototypes of this interface without explicit position parameters are deprecated. Use the explicit position parameter overloads of [asc_float2hif8](../reg_compute/reg_convert/asc_float2hif8.md) instead.**
+**The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_float2hif8](../reg_compute/reg_convert/asc_float2hif8.md) instead.**
 
 Converts the float type to the hifloat8_t type, and supports multiple rounding modes as well as saturation/non-saturation modes.
 
-For details about rounding modes and saturation/non-saturation modes, see [rounding mode](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes and saturation/non-saturation modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
 
-Because the bit-width ratio between the source operand and the destination operand is 4:1, when writing data, the data of one VL size must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the interface.
+Because the bit-width ratio between the source operand and the destination operand is 4:1, when writing data, one VL of data must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the specific API.
 
 ## Prototype
 
 ```cpp
-// ROUND rounding mode, non-saturation mode, data written to index 0.
+// ROUND rounding mode, non-saturation mode, data write index is position of 0
 __simd_callee__ inline void asc_float2hif8_rna(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturation mode, data written to index 0.
+// ROUND rounding mode, saturation mode, data write index is position of 0
 __simd_callee__ inline void asc_float2hif8_rna_sat(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturation mode, data written to index 1.
+// ROUND rounding mode, non-saturation mode, data write index is position of 1
 __simd_callee__ inline void asc_float2hif8_rna_v2(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturation mode, data written to index 1.
+// ROUND rounding mode, saturation mode, data write index is position of 1
 __simd_callee__ inline void asc_float2hif8_rna_sat_v2(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturation mode, data written to index 2
+// ROUND rounding mode, non-saturation mode, data write index is position of 2
 __simd_callee__ inline void asc_float2hif8_rna_v3(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturation mode, data written to index 2
+// ROUND rounding mode, saturation mode, data write index is position of 2
 __simd_callee__ inline void asc_float2hif8_rna_sat_v3(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, non-saturation mode, data written to index 3
+// ROUND rounding mode, non-saturation mode, data write index is position of 3
 __simd_callee__ inline void asc_float2hif8_rna_v4(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// ROUND rounding mode, saturation mode, data written to index 3
+// ROUND rounding mode, saturation mode, data write index is position of 3
 __simd_callee__ inline void asc_float2hif8_rna_sat_v4(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, non-saturation mode, data written to index 0
+// HYBRID rounding mode, non-saturation mode, data write index is position of 0
 __simd_callee__ inline void asc_float2hif8_rh(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, saturation mode, data written to index 0
+// HYBRID rounding mode, saturation mode, data write index is position of 0
 __simd_callee__ inline void asc_float2hif8_rh_sat(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, non-saturation mode, data written to index 1
+// HYBRID rounding mode, non-saturation mode, data write index is position of 1
 __simd_callee__ inline void asc_float2hif8_rh_v2(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, saturation mode, data written to index 1
+// HYBRID rounding mode, saturation mode, data write index is position of 1
 __simd_callee__ inline void asc_float2hif8_rh_sat_v2(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, non-saturation mode, data written to index 2
+// HYBRID rounding mode, non-saturation mode, data write index is position of 2
 __simd_callee__ inline void asc_float2hif8_rh_v3(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, saturation mode, data written to index 2
+// HYBRID rounding mode, saturation mode, data write index is position of 2
 __simd_callee__ inline void asc_float2hif8_rh_sat_v3(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, non-saturation mode, data written to index 3
+// HYBRID rounding mode, non-saturation mode, data write index is position of 3
 __simd_callee__ inline void asc_float2hif8_rh_v4(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
-// HYBRID rounding mode, saturation mode, data written to index 3
+// HYBRID rounding mode, saturation mode, data write index is position of 3
 __simd_callee__ inline void asc_float2hif8_rh_sat_v4(vector_hifloat8_t& dst, vector_float src, vector_bool mask)
 ```
 
@@ -83,9 +83,9 @@ __simd_callee__ inline void asc_float2hif8_rh_sat_v4(vector_hifloat8_t& dst, vec
 | :----- | :------- | :------- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position indicates participation in the computation, and 0 indicates non-participation. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position indicates participation in the computation, and 0 indicates no participation. Elements not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg Data Type Definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -97,7 +97,7 @@ PIPE_V
 
 ## Constraints
 
-- When enabling saturation mode and non-saturation mode, the ctrl register must be configured. For details about the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
+- When saturation mode and non-saturation mode are enabled, the ctrl register must be configured. For a detailed description of the ctrl register, see [asc_set_ctrl.md](../spr/asc_set_ctrl.md).
 
 ## Examples
 

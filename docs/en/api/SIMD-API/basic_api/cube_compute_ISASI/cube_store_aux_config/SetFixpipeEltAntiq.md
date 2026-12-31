@@ -1,8 +1,8 @@
 # SetFixpipeEltAntiq<a name="ZH-CN_TOPIC_0000002738071290"></a>
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-19T06:05:49.090Z pushedAt=2026-11-19T06:14:22.739Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:33:12.523Z pushedAt=2026-12-28T11:34:27.281Z nl=2 -->
 
-## Supported Products<a name="section18204144912492"></a>
+## Applicable Products<a name="section18204144912492"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Not supported
@@ -25,21 +25,9 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not supported
-<!-- end id8 -->
-<!-- npu="9020" id9 -->
-- Kirin9020 processor products: not supported
-<!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030 processor products: not supported
-<!-- end id10 -->
-<!-- npu="9050" id11 -->
-- Kirin9050 processor products: supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixpipeEltAntiq_res.md#id1 -->
 
-## Function Description<a name="section618mcpsimp"></a>
+## Description<a name="section618mcpsimp"></a>
 
 The header file path is `"basic_api/kernel_operator_macro_intf.h"`.
 
@@ -71,7 +59,7 @@ None
 
 - This API must be used together with MacroCube series computation APIs (for example, [MmadFix](../mmad_compute/MmadFix.md) and ConvFix), and must be called before the MacroCube computation API.
 - When the eltwise dequantization function is enabled, set eltwiseAntiqEnable to true in MmadFixParams.
-- The registers involved in this section maintain their state within the same kernel function (Kernel) until they are manually changed, and do not inherit the previous state across different kernel functions (Kernel).
+- The registers involved in this section maintain their state within the same kernel function until they are manually changed, and do not inherit the previous state across different kernel functions (Kernel).
 
 ## Examples<a name="section6461234123118"></a>
 

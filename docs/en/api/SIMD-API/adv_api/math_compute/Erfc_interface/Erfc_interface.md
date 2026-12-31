@@ -1,10 +1,9 @@
 # Erfc APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:08:34.967Z pushedAt=2026-11-18T08:54:29.359Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:06:08.517Z pushedAt=2026-12-28T11:34:27.118Z nl=2 -->
 
--   **[Erfc](Erfc.md)**
+- **[Erfc](Erfc.md)**
 
--   **[GetErfcMaxMinTmpSize](GetErfcMaxMinTmpSize.md)**
+- **[GetErfcMaxMinTmpSize](GetErfcMaxMinTmpSize.md)**
 
--   **[GetErfcTmpBufferFactorSize](GetErfcTmpBufferFactorSize.md)**
-
+- **[GetErfcTmpBufferFactorSize](GetErfcTmpBufferFactorSize.md)**

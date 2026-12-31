@@ -52,12 +52,12 @@ bfloat16_t __hmin_nan(const bfloat16_t x, const bfloat16_t y)
 
 The minimum of the two input data. This API is not affected by the global saturation mode. The special values are as follows:
 
--   When **x** is **-0** and **y** is **+0**, returns **x**.
--   When **x** is **+0** and **y** is **-0**, returns **y**.
--   When either **x** or **y** is **nan**, returns **nan**.
--   When either **x** or **y** is **-inf**, the return value is **-inf**.
--   When **x** is **inf**, the return value is **y**.
--   When **y** is **inf**, the return value is **x**.
+- When **x** is **-0** and **y** is **+0**, returns **x**.
+- When **x** is **+0** and **y** is **-0**, returns **y**.
+- When either **x** or **y** is **nan**, returns **nan**.
+- When either **x** or **y** is **-inf**, the return value is **-inf**.
+- When **x** is **inf**, the return value is **y**.
+- When **y** is **inf**, the return value is **x**.
 
 ## Constraints
 
@@ -65,7 +65,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -77,7 +77,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

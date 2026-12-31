@@ -1,6 +1,6 @@
 # asc_int322int64 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:48:56.306Z pushedAt=2026-11-18T03:12:16.557Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:54:13.052Z pushedAt=2026-12-28T11:33:30.734Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,33 +28,33 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface, which controls the source operand read position through the interface suffix (including only the source operand, destination operand, and mask register parameters), is deprecated. Use the explicit position parameter overload of [asc_int322int64](../reg_compute/reg_convert/asc_int322int64.md) instead.**
+**The prototype of this API that controls the source operand read position through the API suffix (including only the three parameters: source operand, destination operand, and mask register) is deprecated. Use the explicit position parameter overload of [asc_int322int64](../reg_compute/reg_convert/asc_int322int64.md) instead.**
 
-Converts each `int32_t` element in `src` to an `int64_t` element based on `mask`, and writes the result to `dst`. Because the bit-width ratio of the source operand to the destination operand is 1:2, when reading data, one `VL`-sized data block must be divided into two parts. Depending on the interface, select the positions with odd or even input data indices. The pseudo code is as follows:
+Converts each `int32_t` element in `src` to `int64_t` based on `mask`, and writes the result to `dst`. Because the type bit width ratio of the source operand to the destination operand is 1:2, the data of one `VL` size is divided into two parts when reading data. Depending on the API, the input data at odd index positions or even index positions is selected. The pseudocode is as follows:
 
 ```python
 def asc_int322int64(dst, src, mask):
     for i in range(32):
-        if mask[2 * i]:                  # Even-index positions participate in the computation
-            dst[i] = int64(src[2 * i])   # int32 -> int64 widening conversion
+        if mask[2 * i]:                  # Even index positions participate in calculation.
+            dst[i] = int64(src[2 * i])   # int32 -> int64 widening conversion.
         else:
-            dst[i] = 0                   # Not selected by mask, set to zero
+            dst[i] = 0                   # Not selected by mask, set to zero.
 
 def asc_int322int64_v2(dst, src, mask):
     for i in range(32):
-        if mask[2 * i + 1]:              # Odd-index positions participate in the computation
+        if mask[2 * i + 1]:              # Odd index positions participate in calculation.
             dst[i] = int64(src[2 * i + 1])
         else:
             dst[i] = 0
 ```
 
-### Migration Instructions
+### Migration Description
 
-**Table 1** Correspondence between legacy and new position parameters
+**Table 1** Correspondence between old and new position parameters
 
-| Legacy prototype position suffix | New prototype position parameter |
+| Old prototype position suffix | New prototype position parameter |
 | --- | --- |
 | No position suffix | `ASC_POSITION_EVEN` |
 | `_v2` | `ASC_POSITION_ODD` |
@@ -72,12 +72,12 @@ __simd_callee__ inline void asc_int322int64<position_mode>(vector_int64_t& dst,
 
 **The placeholders are described as follows:**
 
-- `<position_mode>` indicates the position from which `src` is read. When it is empty, elements at even-indexed positions of `src` are read; when its value is `_v2`, elements at odd-indexed positions of `src` are read.
+- `<position_mode>` indicates the position from which `src` is read. When empty, the elements at even index positions of `src` are read; when set to `_v2`, the elements at odd index positions of `src` are read.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Position where the data read index is even
+// Data read index is at even positions.
 __simd_callee__ inline void asc_int322int64(vector_int64_t& dst,
                                             vector_int32_t src,
                                             vector_bool mask)
@@ -85,13 +85,13 @@ __simd_callee__ inline void asc_int322int64(vector_int64_t& dst,
 
 ## Parameters
 
-**Table 2** Parameter description
+**Table 2** Parameters
 
 | Parameter | Input/Output | Description                                                                                                               |
 | ------ | --------- | ------------------------------------------------------------------------------------------------------------------ |
 | dst  | Output      | Destination operand (vector data register).                                                                                     |
 | src  | Input      | Source operand (vector data register).                                                                                       |
-| mask | Input      | Mask register, used to control whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask | Input      | Mask register, used to control whether each element participates in calculation. When the bit in `mask` corresponding to an element is 1, the element participates in calculation; when it is 0, the element does not participate in calculation. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -102,7 +102,7 @@ None
 ## Constraints
 
 - The data types of `src` and `dst` must match the function prototype.
-- When a `mask` bit is 0, the corresponding element of `dst` is set to 0.
+- When the mask bit of `mask` is 0, the corresponding element of `dst` is set to 0.
 
 ## Examples
 

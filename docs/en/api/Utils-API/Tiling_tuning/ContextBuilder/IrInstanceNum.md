@@ -8,7 +8,7 @@ Declares the actual number of each input during operator instantiation based on 
 
 ## Prototype<a name="zh-cn_topic_0000001867289933_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 ContextBuilder &IrInstanceNum(std::vector<uint32_t> instanceNum)
 ```
 
@@ -43,9 +43,8 @@ Must be used together with NodeIoNum.
 
 ## Examples<a name="zh-cn_topic_0000001867289933_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 context_ascendc::ContextBuilder builder;
 (void)builder.NodeIoNum(5,3)   // The operator has 5 types of input and 3 types of output.
              .IrInstanceNum({1, 1, 3, 1, 1});  // When the operator is instantiated, the dynamic-type input tensor with index 2 has 3 instances.
 ```
-

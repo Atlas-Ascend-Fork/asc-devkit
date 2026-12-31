@@ -51,10 +51,10 @@ inline float remquof(float x, float y, int *quo)
 
 Returns the remainder of the input data x divided by y.
 
--   When either **x** or **y** is **nan**, returns **nan**.
--   When y = 0, the return value is nan.
--   When x = inf or -inf, the return value is nan.
--   When x is a finite value and y = inf or -inf, returns x.
+- When either **x** or **y** is **nan**, returns **nan**.
+- When y = 0, the return value is nan.
+- When x = inf or -inf, the return value is nan.
+- When x is a finite value and y = inf or -inf, returns x.
 
 ## Constraints
 
@@ -99,7 +99,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.25, 2.25, 3.25, 4.25
 result: 0.25, 0.75, 1.25, 1.75

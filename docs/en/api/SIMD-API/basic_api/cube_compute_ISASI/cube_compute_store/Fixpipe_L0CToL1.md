@@ -1,6 +1,6 @@
 # Fixpipe (L0C to L1 Data Copy)<a id="ZH-CN_TOPIC_0000002538231198"></a>
 
-<!-- md-trans-meta sourceCommit=4c69e532383a1f7cc3ed035990d20d08668f50f8 translatedAt=2026-11-02T03:56:02.760Z pushedAt=2026-11-18T01:25:06.743Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:22:36.781Z pushedAt=2026-12-28T11:34:27.268Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002511188540_section796754519912"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002511188540_section106841136114319"></a>
@@ -41,7 +35,7 @@ The result of matrix computation is stored in the L0C Buffer. The Fixpipe API is
 
 <!-- npu="950,A3,910b" id10 -->
 
-The following figure shows the valid combinations, intermediate data types, and data paths of on-the-fly quantization, on-the-fly ReLU, and on-the-fly channel merging. In the following figure, F32-\>F16 and F32-\>BF16 are non-quantization modes that only perform Cast, while the rest are on-the-fly scalar/tensor quantization modes.
+The following figure shows the valid combinations, intermediate data types, and data paths of [accompanying quantization](../cube_store_key_features/accompanying_quantization.md), [accompanying ReLU](../cube_store_key_features/accompanying_relu.md), and accompanying channel merge. In the figure, F32-\>F16 and F32-\>BF16 are non-quantization modes that perform only Cast, while the rest are accompanying scalar/tensor quantization modes.
 
 <!-- npu="A3,910b" id11 -->
 **Figure 1** L0C2L1 flowchart ([NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md))<a id="zh-cn_topic_0000002511188540_fig8956371257"></a>
@@ -69,7 +63,7 @@ To facilitate user usage and reduce learning and understanding costs, a combined
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
 
-- Path L0C Buffer(CO1)->L1 Buffer(C1), with the on-the-fly [tensor quantization](../cube_store_key_features/accompanying_quantization.md) feature enabled:
+- Path L0C Buffer(CO1)->L1 Buffer(C1), with the accompanying tensor quantization function enabled:
 
     ```cpp
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
@@ -85,7 +79,7 @@ To facilitate user usage and reduce learning and understanding costs, a combined
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsV220& intriParams)
     ```
 
-- Path L0C Buffer(CO1)->L1 Buffer(C1), with the on-the-fly [tensor quantization](../cube_store_key_features/accompanying_quantization.md) feature enabled:
+- Path L0C Buffer(CO1)->L1 Buffer(C1), with the accompanying tensor quantization function enabled:
 
     ```cpp
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR, typename S = uint64_t, typename Std::enable_if<Std::is_same<PrimT<S>, uint64_t>::value, bool>::type = true>
@@ -99,7 +93,7 @@ To facilitate user usage and reduce learning and understanding costs, a combined
 | Parameter | Description |
 | ---------- | ---------- |
 | T/U | Data type of the destination operand/source operand. For supported data types, see [Data Types](#zh-cn_topic_0000002511188540_section4219135304818). |
-| config | Fixpipe-related configuration parameter, of the type FixpipeConfig. The values are as follows:<br>&nbsp;&nbsp;&bull; **CFG_ROW_MAJOR (default value)**: Enables NZ2ND, and the output data format is ND. <!-- npu="A3,910b" id17 -->For Atlas A3 products and Atlas A2 products, this does not take effect on the L0C Buffer -> L1 Buffer path. <!-- end id17 --><br>&nbsp;&nbsp;&bull; CFG_NZ: NZ2NZ, and the output data format is NZ.<br>&nbsp;&nbsp;&bull; CFG_COLUMN_MAJOR: Enables NZ2DN, and the output data format is DN. This is supported only by Ascend 950PR&950DT products, and is not supported by Atlas A2 products or Atlas A3 products.<br><br>struct FixpipeConfig {<br>    CO2Layout format;<br>    bool isToUB; // Used to specify whether the destination address is in the Unified Buffer (UB). <br>};<br>enum class CO2Layout : uint8_t {<br>    NZ = 0, // The output data format remains NZ.<br>    ROW_MAJOR, // Enables NZ2ND, and the output data format is ND.<br>    COLUMN_MAJOR, // Enables NZ2DN, and the output data format is DN.<br>};<br>constexpr FixpipeConfig CFG_NZ = {CO2Layout::NZ};<br>constexpr FixpipeConfig CFG_ROW_MAJOR = {CO2Layout::ROW_MAJOR};<br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; |
+| config | Fixpipe-related configuration parameters, of type FixpipeConfig, where format specifies the movement mode: [NZ2NZ](../cube_store_key_features/NZ2NZ.md), [NZ2ND](../cube_store_key_features/NZ2ND.md), or [NZ2DN](../cube_store_key_features/NZ2DN.md). The definition is as follows:<br>struct FixpipeConfig {<br>    CO2Layout format;<br>    bool isToUB; // Used to specify whether the destination address specified by the user is in the Unified Buffer (UB). <br>};<br>enum class CO2Layout : uint8_t {<br>    NZ = 0, // The output data format remains NZ.<br>    ROW_MAJOR, // Enable NZ2ND. The output data format is ND.<br>    COLUMN_MAJOR, // Enable NZ2DN. The output data format is DN.<br>};<br>constexpr FixpipeConfig CFG_NZ = {CO2Layout::NZ};<br>constexpr FixpipeConfig CFG_ROW_MAJOR = {CO2Layout::ROW_MAJOR};<br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR};<br><!-- npu="A3,910b" id17 -->**Note**: For Atlas A3 products and Atlas A2 products, NZ2ND does not take effect on the L0C Buffer -> L1 Buffer path; NZ2DN is not supported.<br><!-- end id17 --> |
 | S | Data type of the cbufWorkspace parameter, that is, the data type of the inline quantization parameter.<br>&nbsp;&nbsp;&bull;When the destination operand, source operand, and cbufWorkspace use basic data types, the template parameter S must be of the uint64_t type; otherwise, compilation fails.<br>&nbsp;&nbsp;&bull;When the destination operand, source operand, and cbufWorkspace use the TensorTrait type, the LiteType of the template parameter S must be of the uint64_t type; otherwise, compilation fails.<br>The template parameter after S is used only for the preceding data type check, and users do not need to be concerned with it. |
 
 **Table 2** Fixpipe parameter description
@@ -115,16 +109,16 @@ To facilitate user usage and reduce learning and understanding costs, a combined
 
 | Parameter | Data Type | Meaning |
 | --- | --- | --- |
-| nSize | Mandatory input | Size of the source NZ matrix in the N direction, with a value range of nSize∈[0, 4095].<br>&nbsp;&nbsp;&bull; If the [channelSplit](../cube_store_key_features/F32-Channel-Split.md) function is enabled, nSize must be a multiple of 8.<br>&nbsp;&nbsp;&bull; If the channelSplit function is not enabled, nSize must be a multiple of 16.<br>&nbsp;&nbsp;&bull; If NZ2ND is enabled, nSize*sizeof(T) must be a multiple of 32.<br>**Note: nSize=0 indicates that no movement is performed, and this API is treated as a NOP (no operation).** |
+| nSize | required input | Size of the source NZ cube in the N direction, with a value range of nSize∈[0, 4095].<br>&nbsp;&nbsp;&bull; If the [channelSplit](../cube_store_key_features/F32-Channel-Split.md) function is enabled, nSize must be a multiple of 8.<br>&nbsp;&nbsp;&bull; If the channelSplit function is disabled, nSize must be a multiple of 16.<br>&nbsp;&nbsp;&bull; If NZ2ND is enabled, nSize*sizeof(T) must be a multiple of 32.<br>**Note: nSize=0 indicates no movement is performed, and this API will be treated as a NOP (no-op).** |
 | mSize | Mandatory input | Size of the source NZ matrix in the M direction, with a value range of mSize∈[0, 65535]. If NZ2DN is enabled, mSize*sizeof(T) must be a multiple of 32.<br>**Note: mSize=0 indicates that no movement is performed, and this API is treated as a NOP (no operation).** |
 | srcStride | Mandatory input | Start address offset of adjacent Z layouts in the source NZ matrix, with a value range of srcStride∈[0, 65535], in the unit of C0_Size (16*sizeof(T)), where T is the data type of src. Its value should be set to mSize rounded up to a multiple of 16. |
-| dstStride | Mandatory input | &bull; When NZ2ND/NZ2DN is not enabled ([NZ2NZ movement](../cube_store_key_features/NZ2NZ.md)): start address offset of adjacent Z layouts in the destination NZ matrix, with a non-zero value, in the unit of element. (Compared with dstStride in the Fixpipe movement parameter (FixpipeParamsV220), the unit has changed. In FixpipeParamsV220, the unit of dstStride is datablock (32 bytes), while in FixpipeParamsArch3510, the unit of dstStride is element.)<br>&bull; When [NZ2ND](../cube_store_key_features/NZ2ND.md)/[NZ2DN](../cube_store_key_features/NZ2DN.md) is enabled: number of elements in each row of the destination ND/DN matrix, with a non-zero value, in the unit of element. |
+| dstStride | required input | &bull; When the NZ2ND/NZ2DN function is disabled: start address offset of adjacent Z layouts in the destination NZ cube, with a non-zero value, in elements. (Compared with dstStride in the Fixpipe movement parameter (FixpipeParamsV220), the unit has changed: in FixpipeParamsV220, the unit of dstStride is datablock (32 bytes), while in FixpipeParamsArch3510, the unit of dstStride is element.)<br>&bull; When the NZ2ND/NZ2DN function is enabled: number of elements in each row of the destination ND/DN cube, with a non-zero value, in elements. |
 | [quantPre](../cube_store_key_features/accompanying_quantization.md) | Optional input | Used to control the quantization mode, of the QuantMode_t type, with a default value of `QuantMode_t::NoQuant`. The specific definition is as follows:<br>Note: This parameter needs to be manually configured by the user and is not automatically derived to configure the corresponding quantization mode.<br>enum QuantMode_t<br>{<br>    NoQuant,               // Disable the quantization function.<br>    F322F16,               // Float32_2_Float16: cast float to half, with the cast mode of CAST_RINT.<br>    F322BF16,              // Float32_2_BFloat16: cast float to bfloat16_t, with the cast mode of CAST_RINT.<br>    DEQF16,                // DeQuant_Float16: quantize int32_t to half, scalar quantization.<br>    VDEQF16,               // Vector_DeQuant_Float16: quantize int32_t to half, tensor quantization.<br>    QF322B8_PRE,           // Quant_Float32_2_B8: quantize float to int8_t/uint8_t, scalar quantization.<br>    VQF322B8_PRE,          // Vector_Quant_Float32_2_B8: quantize float to int8_t/uint8_t, tensor quantization.<br>    REQ8,                  // ReQuant_int8: quantize int32_t to int8_t/uint8_t, scalar quantization.<br>    VREQ8,                 // Vector_ReQuant_int8: quantize int32_t to int8_t/uint8_t, tensor quantization.<br>    QF322FP8_PRE,          // Quant_Float32_2_FP8: quantize float to fp8_e4m3fn_t, scalar quantization.<br>    VQF322FP8_PRE,         // Vector_Quant_Float32_2_FP8: quantize float to fp8_e4m3fn_t, tensor quantization.<br>    QF322HIF8_PRE,         // Quant_Float32_2_HIF8: quantize float to hifloat8_t (Half to Away Round), scalar quantization.<br>    VQF322HIF8_PRE,        // Vector_Quant_Float32_2_HIF8: quantize float to hifloat8_t (Half to Away Round), tensor quantization.<br>    QF322HIF8_PRE_HYBRID,  // Quant_Float32_2_HIF8_Hybrid: quantize float to hifloat8_t (Hybrid Round), scalar quantization.<br>    VQF322HIF8_PRE_HYBRID, // Vector_Quant_Float32_2_HIF8_Hybrid: quantize float to hifloat8_t (Hybrid Round), tensor quantization.<br>    QS322BF16_PRE,         // Quant_Int32_2_BFloat16: quantize int32_t to bfloat16_t, scalar quantization.<br>    VQS322BF16_PRE,        // Vector_Quant_Int32_2_BFloat16: quantize int32_t to bfloat16_t, tensor quantization.<br>    QF322F16_PRE,          // Quant_Float32_2_Float16: quantize float to half, scalar quantization.<br>    VQF322F16_PRE,         // Vector_Quant_Float32_2_Float16: quantize float to half, tensor quantization.<br>    QF322BF16_PRE,         // Quant_Float32_2_BFloat16: quantize float to bfloat16_t, scalar quantization.<br>    VQF322BF16_PRE,        // Vector_Quant_Float32_2_BFloat16: quantize float to bfloat16_t, tensor quantization.<br>    QF322F32_PRE,          // Quant_Float32_2_Float32: quantize float to float, scalar quantization. The precision can reach dual-0.1% but cannot reach dual-0.01%. If a precision of dual-0.01% is required, use the [AscendDeQuant](../../../adv_api/quantization/AscendDequant.md) high-level API.<br>    VQF322F32_PRE,         // Vector_Quant_Float32_2_Float32: quantize float to float, tensor quantization. The precision can reach dual-0.1% but cannot reach dual-0.01%. If a precision of dual-0.01% is required, use the [AscendDeQuant](../../../adv_api/quantization/AscendDequant.md) high-level API.<br>}; |
 | deqScalar | Optional input | Scalar quantization parameter, indicating a single scale value. This parameter needs to be set when the quantPre quantization mode is [inline quantization](../cube_store_key_features/accompanying_quantization.md). The supported data type is `uint64_t`. |
 | [reluEn](../cube_store_key_features/accompanying_relu.md) | Optional input | Switch for enabling NormReLU:<br>&nbsp;&nbsp;&bull; `false`: disables the NormReLU function, and the default value is `false`;<br>&nbsp;&nbsp;&bull; `true`: enables the NormReLU function. |
 | unitFlag | Optional input | unitFlag is a fine-grained parallelism between the Mmad instruction and the Fixpipe instruction. After this function is enabled, each time the hardware finishes computing a fractal, the computation result is moved out. The value description is as follows:<br>&nbsp;&nbsp;&bull; 0 (2'b00): disables unitFlag;<br>&nbsp;&nbsp;&bull; 2 (2'b10): enables unitFlag. After the hardware finishes executing the instruction, the unit flag bit is not reset;<br>&nbsp;&nbsp;&bull; 3 (2'b11): enables unitFlag. After the hardware finishes executing the instruction, the unit flag bit is reset.<br>When this function is enabled, the unitFlag values of the Mmad instruction and the Fixpipe instruction must be set to 2 or 3.<br>For the parameter setting scheme and feature details, see the [UnitFlag](../mmad_compute_key_features/UnitFlag.md) section in the description of key features in Mmad computation. |
 | params | Optional input | Used to select and configure different inline format conversion (NZ2NZ/NZ2ND/NZ2DN). This parameter is a structure of the TransformParams type. The TransformParams structure is a type selector based on template parameters, used to automatically select the corresponding parameter type at compile time based on the template parameters used when defining the FixpipeParamsArch3510 movement parameter.<br>template \<CO2Layout format\><br>struct TransformParams {};<br>template \<\><br>struct TransformParams\<CO2Layout::NZ\> {<br>    \_\_aicore\_\_ inline TransformParams(){};<br>    using PARAMS = uint8_t;<br>};<br>template \<\><br>struct TransformParams\<CO2Layout::ROW_MAJOR\> {<br>    \_\_aicore\_\_ inline TransformParams(){};<br>    using PARAMS = Nz2NdParams;<br>};<br>template \<\><br>struct TransformParams\<CO2Layout::COLUMN_MAJOR\> {<br>    \_\_aicore\_\_ inline TransformParams(){};<br>    using PARAMS = Nz2DnParams;<br>};<br>When the CO2Layout layout type is ROW_MAJOR, this instruction is defined as data movement from L0C Buffer to the destination location, with NZ2ND conversion attached. The structure parameters are as follows:<br>struct Nz2NdParams {<br>    uint16_t ndNum = 1;<br>    uint16_t srcNdStride = 0;<br>    uint32_t dstNdStride = 0; <br>};<br>&nbsp;&nbsp;&bull; ndNum: number of source NZ matrices, that is, the number of ND matrices to be transferred, with a value range of ndNum∈[0, 65535]. **Note: ndNum=0 indicates that no movement is performed, and this API is treated as a NOP (no operation).**<br>&nbsp;&nbsp;&bull; srcNdStride: interval between the start addresses of different NZ matrices, with a value range of srcNdStride∈[0, 65535], in the unit of C0_SIZE. When ndNum is set to 1, srcNdStride can be set to 0 and does not take effect.<br>&nbsp;&nbsp;&bull; dstNdStride: offset between the start addresses of adjacent destination ND matrices, with a value range of dstNdStride∈[1, 2^32 - 1], in the unit of element. When ndNum is set to 1, dstNdStride can be set to 0 and does not take effect.<br><br>When the CO2Layout layout type is COLUMN_MAJOR, this instruction is defined as data movement from L0C Buffer to the destination location, with NZ2DN conversion attached. The structure parameters are as follows:<br>struct Nz2DnParams {<br>    uint16_t dnNum = 1;<br>    uint16_t srcNzMatrixStride = 0;<br>    uint32_t dstDnMatrixStride = 0;<br>    uint16_t srcNzC0Stride = 0; <br>};<br>&nbsp;&nbsp;&bull; dnNum: number of DN matrices to be transferred, with a value range of dnNum∈[0, 65535]. **Note: dnNum=0 indicates that no movement is performed, and this API is treated as a NOP (no operation).**<br>&nbsp;&nbsp;&bull; srcNzMatrixStride: offset between different source NZ matrices (head to head), with a value range of srcNzMatrixStride∈[0, 65535], in the unit of C0_SIZE. When dnNum is set to 1, srcNzMatrixStride can be set to 0 and does not take effect.<br>&nbsp;&nbsp;&bull; dstDnMatrixStride: offset between the start addresses of adjacent destination ND matrices, with a value range of dstDnMatrixStride∈[0, 2^32 - 1], in the unit of element. When dnNum is set to 1, dstDnMatrixStride can be set to 0 and does not take effect.<br>&nbsp;&nbsp;&bull; srcNzC0Stride: address offset of adjacent rows in the source matrix NZ fractal (head to head), with a value range of srcNzC0Stride∈[0, 65535], in the unit of C0_SIZE. When NZ2DN is enabled, srcNzC0Stride cannot be 0.<br><br>When the CO2Layout layout type is NZ, it is the normal DMA movement mode, indicating normal data movement from L0C Buffer to the destination location. |
-| dualDstCtl | Optional input | This parameter takes effect only on the L0C Buffer to UB path. |
+| dualDstCtl | optional input | This parameter is valid only on the L0C Buffer-to-UB path. |
 | subBlockId | Optional input | This parameter takes effect only on the L0C Buffer to UB path. |
 | [isChannelSplit](../cube_store_key_features/F32-Channel-Split.md) | Optional input | This parameter is valid only on the L0C Buffer-to-Global Memory path. |
 
@@ -180,26 +174,6 @@ For the Atlas A2 products, the supported data type combinations are as follows:
 
 <!-- end id24 -->
 
-<!-- npu="x90" id25 -->
-For Kirin X90 processor products, the supported data type combinations are as follows:
-
-| source matrix (L0C Buffer) | destination matrix (L1 Buffer) |
-| ---------- | ---------- |
-| float | int8_t, half. |
-| int32_t | int8_t, half. |
-
-<!-- end id25 -->
-
-<!-- npu="9030" id26 -->
-For Kirin 9030 processor products, the supported data type combinations are as follows:
-
-| source matrix (L0C Buffer) | destination matrix (L1 Buffer) |
-| ---------- | ---------- |
-| float | half |
-| int32_t | half |
-
-<!-- end id26 -->
-
 ## Return Value
 
 None
@@ -207,8 +181,8 @@ None
 ## Constraints<a id="zh-cn_topic_0000002511188540_section2045914466492"></a>
 
 - The description of the quantization input with the **float32** data type is as follows:
-    - The standard IEEE 754 **float32** format is: 1-bit sign bit, 8-bit exponent bits, and 23-bit mantissa bits. The **float32** format supported by the current AI processor is: 1-bit sign bit, 8-bit exponent bits, and 10-bit mantissa bits.
-    - If the user provides standard IEEE 754 **float32** input, the API internally processes it into the **float32** format supported by the processor for computation. In this case, if standard IEEE 754 **float32** data is used during golden data generation, a precision mismatch may be introduced. The golden data generation needs to be corrected by clearing the lower 13 bits of the 23-bit mantissa of the quantization parameter before it participates in quantization computation.
+  - The standard IEEE 754 **float32** format is: 1-bit sign bit, 8-bit exponent bits, and 23-bit mantissa bits. The **float32** format supported by the current AI processor is: 1-bit sign bit, 8-bit exponent bits, and 10-bit mantissa bits.
+  - If the user provides standard IEEE 754 **float32** input, the API internally processes it into the **float32** format supported by the processor for computation. In this case, if standard IEEE 754 **float32** data is used during golden data generation, a precision mismatch may be introduced. The golden data generation needs to be corrected by clearing the lower 13 bits of the 23-bit mantissa of the quantization parameter before it participates in quantization computation.
 - The source matrix in **NZ** format requires 64-byte alignment for its address, and the destination matrix in **NZ** format requires 32-byte alignment for its address.
 - When any of the moved-out **mSize**, **nSize**, or **ndNum** values is 0, the instruction is not executed. A warning is reported when **ndNum** is 0.
 - The quantization and **ReLU** parameters cannot be inf/nan or denormalized numbers.
@@ -227,13 +201,13 @@ None
     <!-- end id30 -->
     For floating-point inf/nan input and output, the CTRL\[48\] bit of the CTRL register (control register) can be set to control the saturation mode when floating-point values are quantized and moved out:
 
-    - Non-saturation mode: Set CTRL\[48\] to 1'b1, and inf/nan are output as-is.
-    - Saturation mode: Set CTRL\[48\] to 1'b0, and inf output is saturated to ±MAX, while nan output is saturated to 0.
+  - Non-saturation mode: Set CTRL\[48\] to 1'b1, and inf/nan are output as-is.
+  - Saturation mode: Set CTRL\[48\] to 1'b0, and inf output is saturated to ±MAX, while nan output is saturated to 0.
 
-        ```cpp
-        // Set CTRL[48] to 0 to enable the floating-point saturation mode.
-        AscendC::SetCtrlSpr<48, 48>(0);
-        ```
+      ```cpp
+      // Set CTRL[48] to 0 to enable the floating-point saturation mode.
+      AscendC::SetCtrlSpr<48, 48>(0);
+      ```
 
     For integer types, only the saturation mode is available.
     For a summary of the boundary values of the L0C Buffer-to-L1 Buffer copy API, see [Summary of Boundary Values of Matrix Computation Move-Out APIs](../../../../appendix/matrix_compute_move_out_interface_boundary_value_summary.md).
@@ -245,19 +219,19 @@ None
 
     For the fp8\_e4m3fn\_t type, the CTRL\[48\] bit of the CTRL register (control register) can be used for finer-grained settings.
 
-    - Non-saturation mode: When CTRL\[48\] is set to 1'b1, inf/nan are output as-is. For the fp8\_e4m3fn\_t type, if the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the output result is nan.
-    - Saturation mode: When CTRL\[48\] is set to 1'b0, inf output is saturated to ±MAX, and nan output is saturated to 0. For the fp8\_e4m3fn\_t type, when CTRL\[50\] is set to 1'b0, nan is converted to zero; when CTRL\[50\] is set to 1'b1, nan remains unchanged. If the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the result is the maximum normalized value.
+  - Non-saturation mode: When CTRL\[48\] is set to 1'b1, inf/nan are output as-is. For the fp8\_e4m3fn\_t type, if the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the output result is nan.
+  - Saturation mode: When CTRL\[48\] is set to 1'b0, inf output is saturated to ±MAX, and nan output is saturated to 0. For the fp8\_e4m3fn\_t type, when CTRL\[50\] is set to 1'b0, nan is converted to zero; when CTRL\[50\] is set to 1'b1, nan remains unchanged. If the absolute value of the result is inf or greater than the maximum normalized value of fp8\_e4m3fn\_t, the result is the maximum normalized value.
 
-        ```cpp
-        // This mode is directly determined by CTRL[48] and is not restricted by CTRL[60].
-        AscendC::SetCtrlSpr<48, 48>(0);
-        ```
+      ```cpp
+      // This mode is directly determined by CTRL[48] and is not restricted by CTRL[60].
+      AscendC::SetCtrlSpr<48, 48>(0);
+      ```
 
     For integer types, only the saturation mode is available.
 <!-- end id31 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1_res.md#id3 -->
 
-## Example<a id="zh-cn_topic_0000002511188540_section088124295117"></a>
+## Examples<a id="zh-cn_topic_0000002511188540_section088124295117"></a>
 
 <!-- npu="950,A3,910b" id32 -->
 For a complete Fixpipe sample, see [fixpipe\_l0c2l1 sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/fixpipe_l0c2l1).

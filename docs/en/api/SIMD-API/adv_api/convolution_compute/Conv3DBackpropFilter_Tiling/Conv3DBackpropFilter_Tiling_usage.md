@@ -6,13 +6,13 @@ Ascend C provides a set of Conv3DBackpropFilter Tiling APIs for obtaining the Ti
 
 The Conv3DBackpropFilter Tiling API provides a GetTiling API for obtaining Tiling parameters. The process of obtaining Tiling parameters is as follows:
 
-1.  Create a single-core Tiling object.
-2.  Set the parameter type information and Shape information of Input, GradOutput, and GradWeight. If Padding and Stride parameters exist, set them through the [SetPadding](SetPadding.md) and [SetStride](SetStride.md) APIs.
-3.  Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
+1. Create a single-core Tiling object.
+2. Set the parameter type information and Shape information of Input, GradOutput, and GradWeight. If Padding and Stride parameters exist, set them through the [SetPadding](SetPadding.md) and [SetStride](SetStride.md) APIs.
+3. Call the [GetTiling](GetTiling.md) API to obtain the Tiling information.
 
 The following is an example of using the Conv3DBackpropFilter Tiling API to obtain Tiling parameters:
 
-```
+```cpp
 #include "tiling/conv_backprop/conv3d_bp_filter_tiling.h"
 
 optiling::Conv3DBackpropFilterTilingData tilingData;
@@ -36,6 +36,6 @@ int ret = conv3dBpDwTiling.GetTiling(tilingData); // If ret = -1, the tiling res
 
 ## Header Files to Include
 
-```
+```cpp
 #include "lib/conv_backprop/conv3d_bp_filter_tiling.h"
 ```

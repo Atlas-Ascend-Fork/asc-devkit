@@ -1,6 +1,6 @@
 # SubReluCast<a name="ZH-CN_TOPIC_0000001834610941"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:46:28.137Z pushedAt=2026-11-18T01:25:07.093Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:16:03.392Z pushedAt=2026-12-28T11:34:27.356Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -31,7 +31,7 @@
 
 The header file path is `"basic_api/kernel_operator_vec_vconv_intf.h"`.
 
-Performs element-wise subtraction, then performs ReLU computation (compares the result with 0 and takes the larger value), and performs precision conversion based on the data types of the source and destination operand Tensors. The calculation formula is as follows:
+Computes the element-wise difference, then performs ReLU computation (taking the larger value between the result and 0), and performs [precision conversion](../../data_structures/precision_conversion.md) based on the data types of the source operand and destination operand tensors. The formula is as follows:
 
 $$
 dst_i = Cast(Relu(src0_i - src1_i))
@@ -152,6 +152,7 @@ For Ascend 950PR&950DT products, the data type combination where the data types 
 | float              | half        |
 
 <!-- end id12 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubReluCast_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -160,8 +161,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [Generic Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [Generic Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 <!-- npu="A3,910b,950" id13 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id14 -->
@@ -185,7 +186,7 @@ None
 <!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubReluCast_res.md#id3 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 In this example, srcLocal is of the half type, dstLocal is of the int8\_t type, and the mask is computed based on half.
 

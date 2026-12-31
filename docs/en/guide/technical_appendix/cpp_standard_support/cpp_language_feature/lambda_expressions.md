@@ -1,6 +1,6 @@
 # Lambda Expressions
 
-<!-- md-trans-meta sourceCommit=f9418c38fe93669ca5095ef7e8f02cab935baa1e translatedAt=2026-11-09T11:12:23.922Z pushedAt=2026-11-19T06:32:20.001Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T05:43:18.264Z pushedAt=2026-12-28T11:32:46.909Z nl=2 -->
 
 This document describes how to use Lambda expressions on the Ascend C device side. The device side supports the complete form of C++11 Lambda expressions.
 
@@ -10,7 +10,7 @@ The usage constraints of Lambda differ slightly between the SIMT programming sce
 
 ## SIMT Programming Scenario
 
-In the SIMT programming scenario, lambda expressions defined inside kernel functions and `__aicore__` functions require no additional markers and can be used directly:
+In the SIMT programming scenario, Lambda expressions defined inside kernel functions and `__aicore__` functions require no additional markers and can be used directly:
 
 ```cpp
 __global__ __launch_bounds__(THREAD_COUNT) void kernel(float* output)
@@ -53,7 +53,7 @@ __global__ __launch_bounds__(THREAD_COUNT) void probe(float* output)
 }
 ```
 
-For the usage of Lambda capture in actual operator development, see [Lambda capture sample](../../../../../../examples/03_simt_api/02_features/02_language_features/00_lambda_operator_capture/README.md).
+For the usage of Lambda capture in actual operator development, see [Lambda capture sample](../../../../../../examples/03_simt_api/02_features/02_language_features/00_lambda_operator_capture/README_en.md).
 
 ## SIMD and SIMT Hybrid Programming Scenario
 
@@ -96,8 +96,7 @@ __global__ __vector__ void kernel(__gm__ float* input, __gm__ float* output)
 }
 ```
 
-For a complete example of Lambda capture in SIMD and SIMT mixed programming, see [Mixed Programming Lambda Capture Example](../../../../../../examples/05_simd_simt_hybrid/03_features/lambda_operator_hybrid/README.md).
-
+For a complete example of Lambda capture in SIMD and SIMT mixed programming, see [Hybrid Programming Lambda Capture Example](../../../../../../examples/05_simd_simt_hybrid/03_features/lambda_operator_hybrid/README_en.md).
 
 ### Lambda Capabilities Supported in VF Functions
 
@@ -128,7 +127,7 @@ In the SIMD and SIMT mixed programming scenario, the support status of each Lamb
 
 The usage constraints of Lambda are described item by item below:
 
--   **Constraint 1: constexpr lambda must carry the function identifier**: A constexpr lambda inside a VF function must carry the callee function identifier consistent with its execution space; otherwise, **compilation succeeds but the runtime result is incorrect**:
+- **Constraint 1: constexpr lambda must carry the function identifier**: A constexpr lambda inside a VF function must carry the callee function identifier consistent with its execution space; otherwise, **compilation succeeds but the runtime result is incorrect**:
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
@@ -156,7 +155,7 @@ The usage constraints of Lambda are described item by item below:
     }
     ```
 
--   **Constraint 2: the type of a lambda cannot be used across execution spaces**: A callee-marked Lambda can only be defined and used within the corresponding VF function and its callee chain. A closure returned by a `__simt_callee__` function can only be consumed within the SIMT VF and its callee chain. Calling it across to other execution spaces such as MainScalar reports a compilation error:
+- **Constraint 2: the type of a lambda cannot be used across execution spaces**: A callee-marked Lambda can only be defined and used within the corresponding VF function and its callee chain. A closure returned by a `__simt_callee__` function can only be consumed within the SIMT VF and its callee chain. Calling it across to other execution spaces such as MainScalar reports a compilation error:
 
     ```cpp
     __simt_callee__ auto makeAdder(float bias)
@@ -186,8 +185,7 @@ The usage constraints of Lambda are described item by item below:
     }
     ```
 
-
--   **Constraint 3: An empty parameter list must be written with explicit parentheses**: The form that omits the parameter list, such as `[v] __simt_callee__ { ... }`, is a C++2b feature. The current default compilation uses C++17, so this form compiles but triggers an extension warning. Write an explicit parameter list `()` instead:
+- **Constraint 3: An empty parameter list must be written with explicit parentheses**: The form that omits the parameter list, such as `[v] __simt_callee__ { ... }`, is a C++2b feature. The current default compilation uses C++17, so this form compiles but triggers an extension warning. Write an explicit parameter list `()` instead:
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
@@ -212,7 +210,7 @@ The usage constraints of Lambda are described item by item below:
     }
     ```
 
--   **Constraint 4: Converting a callee-marked lambda to a function pointer requires the same marker**: Converting a callee-marked lambda to an **ordinary** function pointer reports `no viable conversion`. Adding the corresponding callee marker to the function pointer type itself enables normal conversion and invocation.
+- **Constraint 4: Converting a callee-marked lambda to a function pointer requires the same marker**: Converting a callee-marked lambda to an **ordinary** function pointer reports `no viable conversion`. Adding the corresponding callee marker to the function pointer type itself enables normal conversion and invocation.
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void vf_func(__ubuf__ float* out, uint32_t count)
@@ -249,7 +247,7 @@ The usage constraints of Lambda are described item by item below:
     }
     ```
 
--   **Constraint 5: namespace-scope lambda objects must be constexpr**: A non-constexpr namespace-scope closure object is a writable global variable, and calling it inside a VF function causes a compilation error; a constexpr closure is usable.
+- **Constraint 5: namespace-scope lambda objects must be constexpr**: A non-constexpr namespace-scope closure object is a writable global variable, and calling it inside a VF function causes a compilation error; a constexpr closure is usable.
 
     ```cpp
     float g_arr[2] = {1.f, 2.f};

@@ -5,6 +5,7 @@
 This guide is a comprehensive technical manual for **AscendC operator development**, systematically covering core technologies such as the SIMD/SIMT programming model, language extension features, C++ library APIs, compilation and execution mechanisms, debugging and tuning, and advanced programming. The document serves both introductory learning and in-depth practice, catering to developers at different levels. Beginner developers can build a complete technical foundation with this guide, while experienced operator engineers can deepen their technical capabilities, fully leverage the hardware computing power of Ascend AI processors, and complete the development and performance optimization of custom operators with high quality.
 
 The overall structure of this document and the core content of each chapter are as follows:
+
 - **[Programming Model](programming_model/programming_model.md)**: Provides an in-depth analysis of the underlying principles and application paradigms of the native AscendC SIMD/SIMT programming model.
 - **[Compilation and Execution](compilation_and_execution/compilation_and_execution.md)**: Explains the operator kernel invocation mechanism and fully describes the entire process of project compilation and program execution.
 - **[Language Extension Layer](language_extension/language_extension.md)**: Introduces the extended syntax, built-in keywords, and underlying system functions of the SIMD and SIMT programming systems one by one.

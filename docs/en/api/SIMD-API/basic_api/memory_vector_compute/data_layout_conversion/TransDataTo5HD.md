@@ -1,6 +1,6 @@
 # TransDataTo5HD<a name="ZH-CN_TOPIC_0000001473462212"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:51:00.518Z pushedAt=2026-11-18T01:25:07.096Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:16:54.863Z pushedAt=2026-12-28T11:34:27.357Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,24 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
-<!-- npu="9050" id10 -->
-- Kirin 9050 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin1" id11 -->
-- KirinDev0001 processor products: Supported
-<!-- end id11 -->
-<!-- npu="kirin2" id12 -->
-- KirinDev0002 processor products: Supported
-<!-- end id12 -->
-<!-- npu="kirin3" id13 -->
-- KirinDev0003 processor products: Supported
-<!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/TransDataTo5HD_res.md#id1 -->
 
 ## Description<a name="zh-cn_topic_0000001521260417_section618mcpsimp"></a>
@@ -55,7 +37,7 @@ To help you understand the API, see [TransDataTo5HD Truth Value Calculation](../
 
 ## Prototype<a name="zh-cn_topic_0000001521260417_section620mcpsimp"></a>
 
-- dstList and srcList are arrays of type uint64\_t, whose elements correspond to the address values of LocalTensor. You can obtain the address values through the GetPhyAddr API of LocalTensor. If the address values of dstList and srcList are known, you are advised to use this API.
+- dstList and srcList are arrays of type uint64\_t, and the array elements correspond to the address values of [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md). You can obtain this address value through the **GetPhyAddr** API of LocalTensor. If the address values of dstList and srcList are known, this API is recommended.
 
   ```cpp
   template <typename T>
@@ -106,21 +88,21 @@ To help you understand the API, see [TransDataTo5HD Truth Value Calculation](../
 
 ## Data Types
 
-<!-- npu="950" id22 -->
+<!-- npu="950" id24 -->
 For the Ascend 950PR&950DT products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float.
-<!-- end id22 -->
-
-<!-- npu="A3" id23 -->
-For the Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id23 -->
-
-<!-- npu="910b" id24 -->
-For the Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
 <!-- end id24 -->
 
-<!-- npu="310b" id25 -->
-Atlas 200I/500 A2 inference products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
+<!-- npu="A3" id25 -->
+For the Atlas A3 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
 <!-- end id25 -->
+
+<!-- npu="910b" id26 -->
+For the Atlas A2 products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
+<!-- end id26 -->
+
+<!-- npu="310b" id27 -->
+Atlas 200I/500 A2 inference products support the following data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
+<!-- end id27 -->
 
 <!-- npu="310p" id14 -->
 For the Atlas inference products AI Core, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, and float.
@@ -130,35 +112,12 @@ For the Atlas inference products AI Core, the supported data types are: int8_t, 
 Atlas training products support the following data types: int8_t, uint8_t, int16_t, uint16_t, and half.
 <!-- end id15 -->
 
-<!-- npu="x90" id16 -->
-For the Kirin X90 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id16 -->
-
-<!-- npu="9030" id17 -->
-For the Kirin 9030 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id17 -->
-
-<!-- npu="9050" id18 -->
-For the Kirin 9050 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id18 -->
-
-<!-- npu="kirin1" id19 -->
-For the KirinDev0001 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id19 -->
-
-<!-- npu="kirin2" id20 -->
-For the KirinDev0002 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id20 -->
-
-<!-- npu="kirin3" id21 -->
-For the KirinDev0003 processor products, the supported data types are: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float.
-<!-- end id21 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/TransDataTo5HD_res.md#id2 -->
 
 ## Constraints<a name="zh-cn_topic_0000001521260417_section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [Unified Buffer Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [Unified Buffer Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [Unified Buffer Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [Unified Buffer Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 - The addresses in dst and src must be stored contiguously.
 - For transpose implemented by single or multiple repeat operations, srcList and dstList need to be configured only once. Subsequent LocalTensor addresses are automatically offset through the nchwconvParams parameter.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/TransDataTo5HD_res.md#id3 -->
@@ -272,8 +231,8 @@ This sample shows only some key code. To run the sample code, copy this code seg
 
   ```cpp
   AscendC::TransDataTo5HDParams transDataParams;
-  transDataParams.dstHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Read data from the high half of srcLocalList.
-  transDataParams.srcHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Write data to the high half of dstLocalList.
+  transDataParams.dstHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Write to the high half of dstLocalList.
+  transDataParams.srcHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Read data from the high half of srcLocalList.
   transDataParams.repeatTimes = 1; // Number of repeated iterations. Each repeat processes 16 DataBlocks.
   transDataParams.dstRepStride = 0;
   transDataParams.srcRepStride = 0;
@@ -293,8 +252,8 @@ This sample shows only some key code. To run the sample code, copy this code seg
 
   ```cpp
   AscendC::TransDataTo5HDParams transDataParams;
-  transDataParams.dstHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Read data from the high half of srcLocalList.
-  transDataParams.srcHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Write to the high half of dstLocalList.
+  transDataParams.dstHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Writes to the high half of dstLocalList.
+  transDataParams.srcHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Reads data from the high half of srcLocalList.
   transDataParams.repeatTimes = 1; // Number of repeated iterations. Each repeat processes 16 DataBlocks.
   transDataParams.dstRepStride = 0;
   transDataParams.srcRepStride = 0;
@@ -314,8 +273,8 @@ This sample shows only some key code. To run the sample code, copy this code seg
 
   ```cpp
   AscendC::TransDataTo5HDParams transDataParams;
-  transDataParams.dstHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Read data from the high half of srcLocalList.
-  transDataParams.srcHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Write to the high half of dstLocalList.
+  transDataParams.dstHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Writes to the high half of dstLocalList.
+  transDataParams.srcHighHalf = true; // Valid only for int8_t/uint8_t input parameters. Reads data from the high half of srcLocalList.
   transDataParams.repeatTimes = 1; // Number of repeated iterations. Each repeat processes 16 DataBlocks.
   transDataParams.dstRepStride = 0;
   transDataParams.srcRepStride = 0;

@@ -1,6 +1,6 @@
 # asc_get_scalar_load_cache_mode
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:50:56.877Z pushedAt=2026-11-18T08:15:34.196Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:50:51.692Z pushedAt=2026-12-28T11:33:30.523Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/cache_ctrl/cache_ctrl.h"`.
 
-Reads the L2 Cache management policy of the current scalar load path and returns the [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) enumeration value. This value can be set through the [asc_set_scalar_cache_mode](asc_set_scalar_cache_mode.md) interface. For details about the policy, see that interface.
+Reads the L2 Cache management policy of the current scalar load path and returns the [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) enumeration value. This value can be set through the [asc_set_scalar_cache_mode](asc_set_scalar_cache_mode.md) API. For details about the policy, see that API.
 
-It is commonly used to save the original configuration before temporarily switching the policy, or to perform readback verification after setting.
+It is commonly used to save the original configuration before temporarily switching the policy, or to read back and verify the configuration after setting it.
 
 ## Prototype
 
@@ -46,7 +46,7 @@ None
 
 ## Return Value
 
-The L2 Cache management policy of the current scalar load path, of the [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md) type.
+L2 Cache management policy of the current scalar load path, of type [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md).
 
 ## Pipeline Type
 
@@ -54,8 +54,8 @@ PIPE_S
 
 ## Constraints
 
-This interface only reflects the policy on the scalar load side and is unrelated to the scalar store side and the `l2_cache_mode` in the vector copy interface parameters.
+This API only reflects the policy on the scalar load side and is unrelated to the scalar store side and the `l2_cache_mode` in the vector transfer API parameters.
 
 ## Examples
 
-This interface is used to save the current policy of the scalar load path. For a complete call example, see [scenario A of asc_set_scalar_cache_mode](asc_set_scalar_cache_mode.md#asc_set_scalar_cache_mode_scenario_a).
+This API is used to save the current policy of the scalar load path. For a complete example, see [Scenario A of asc_set_scalar_cache_mode](asc_set_scalar_cache_mode.md#asc_set_scalar_cache_mode_scenario_a).

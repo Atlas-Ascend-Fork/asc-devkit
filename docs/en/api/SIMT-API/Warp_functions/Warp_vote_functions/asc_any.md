@@ -59,7 +59,7 @@ None
 
 The following example checks whether an input matching the target value exists in the current warp, and Lane 0 writes the result to GM.
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -81,7 +81,7 @@ The following example checks whether an input matching the target value exists i
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"

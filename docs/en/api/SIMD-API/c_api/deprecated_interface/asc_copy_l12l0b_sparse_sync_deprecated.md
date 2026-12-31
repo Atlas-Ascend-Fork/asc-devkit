@@ -1,6 +1,6 @@
 # asc_copy_l12l0b_sparse_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:19:42.856Z pushedAt=2026-11-18T03:12:16.433Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:21:41.545Z pushedAt=2026-12-28T11:33:30.677Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,17 +28,17 @@
 
 ## Description
 
-The header file path is: `"c_api/composite/cube_datamove_composite.h"`.
+The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12l0b_sparse_sync` API is deprecated. Use the [corresponding non-synchronous API](../cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12l0b_sparse_sync` API is deprecated. Use the [corresponding non-synchronization API](../cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-It is used to move a 512B dense weight matrix stored in the L1 Buffer to the L0B Buffer, and simultaneously read a 128B index matrix for sparsification of the dense matrix.
+It transfers a dense weight cube of 512B stored in the L1 Buffer to the L0B Buffer, and reads an index cube of 128B to sparsify the dense cube.
 
-The index matrix is arranged in reverse order at an int8_t address. For example, the index matrix 1 2 0 1 0 2 1 0 is arranged at the address as 1 0 2 1 0 1 2 0, where 1 0 2 1 (corresponding to the first four digits 1 2 0 1 of the index matrix) is combined into one int8_t data, and 0 1 2 0 (corresponding to the last four digits 0 2 1 0 of the index matrix) is combined into one int8_t data.
+The index cube is arranged in reverse order within an int8_t address. For example, the index cube 1 2 0 1 0 2 1 0 is arranged in the address as 1 0 2 1 0 1 2 0, where 1 0 2 1 (corresponding to the first four digits 1 2 0 1 of the index cube) is combined into one int8_t datum, and 0 1 2 0 (corresponding to the last four digits 0 2 1 0 of the index cube) is combined into one int8_t datum.
 
 ## Prototype
 
-- Synchronous move
+- Synchronization transfer
 
   ```cpp
   __aicore__ inline void asc_copy_l12l0b_sparse_sync(__cb__ int8_t* dst, __cbuf__ int8_t* src, __cbuf__ int8_t* index, uint16_t start_index, uint8_t repeat)
@@ -52,9 +52,9 @@ The index matrix is arranged in reverse order at an int8_t address. For example,
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand in the L0B Buffer. |
 | src | Input | Start address of the source operand in the L1 Buffer. |
-| index | Input | Start address of the index matrix in the L1 Buffer. |
-| start_index | Input | Fractal matrix ID, indicating that the move start position is the Nth fractal in the source operand (0 indicates the first fractal matrix in the source operand). Value range: [0, 65535]. Unit: 512B. |
-| repeat | Input | Iteration count. Each iteration can process 512B data. Value range: [1, 255]. |
+| index | Input | Start address of the index cube in the L1 Buffer. |
+| start_index | Input | Fractal cube ID, indicating that the transfer starts from the specified fractal in the source operand (0 indicates the first fractal cube in the source operand). Value range: [0, 65535]. Unit: 512B. |
+| repeat | Input | Number of iterations, where each iteration processes 512B of data. Value range: [1, 255]. |
 
 ## Return Value
 
@@ -68,7 +68,7 @@ PIPE_MTE1
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- If repeat is 0, the operation is not executed.
+- A repeat value of 0 indicates that no operation is performed.
 - start_index cannot be less than 0.
 - Transposition is not supported.
 

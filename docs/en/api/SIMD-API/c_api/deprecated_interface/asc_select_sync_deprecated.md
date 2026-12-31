@@ -1,6 +1,6 @@
 # asc_select_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:43:29.387Z pushedAt=2026-11-18T03:12:16.650Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:13:57.843Z pushedAt=2026-12-28T11:33:30.773Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_select_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_permute_sel/asc_select.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_select_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_permute_sel/asc_select.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs a vector selection operation. Given two source operands src0 and src1, it selects elements based on conditions to obtain the destination operand dst. This interface is used together with [asc_set_cmp_mask(sel_mask)](../vector_compute/vector_compare/asc_set_cmp_mask.md). The rule is: when a bit of sel_mask is 1, the element is selected from src0; when the bit is 0, the element is selected from src1.
+Performs a vector selection operation. Given two source operands src0 and src1, it selects elements based on a condition to obtain the destination operand dst. This API cooperates with [asc_set_cmp_mask(sel_mask)](../vector_compute/vector_compare/asc_set_cmp_mask.md). The rule is as follows: when a bit of sel_mask is 1, the element is selected from src0; when the bit is 0, the element is selected from src1.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_select_sync(__ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t count)
@@ -47,12 +47,12 @@ Performs a vector selection operation. Given two source operands src0 and src1, 
 
 **Table 1** Parameter description
 
-| Parameter | Input/Output | Description |
+|Parameter|Input/Output|Description|
 | :--- | :--- | :--- |
 | dst  | Output  | Start address of the destination operand (vector). |
 | src0 | Input  | Start address of source operand 0 (vector). |
 | src1 | Input  | Start address of source operand 1 (vector). |
-| count | Input    | Number of elements involved in the computation. |
+| count | Input    | Number of elements involved in the calculation. |
 
 ## Return Value
 
@@ -64,8 +64,8 @@ PIPE_V
 
 ## Constraints
 
-- Must be used together with the [asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md) interface.
-- The start addresses of dst, src0, and src1 must be 32-byte aligned.
+- This API must cooperate with [asc_set_cmp_mask](../vector_compute/vector_compare/asc_set_cmp_mask.md).
+- The start addresses of dst, src0, and src1 require 32-byte alignment.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 
 ## Examples

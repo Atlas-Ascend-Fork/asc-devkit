@@ -45,14 +45,14 @@ extern Mc2Result __attribute__((visibility("default"))) Mc2FreeCcArgs(void* ccAr
 
 ## Return Value
 
--   0 indicates successful release.
--   A non-zero value indicates release failure, for example, when the parameter is a null pointer.
+- 0 indicates successful release.
+- A non-zero value indicates release failure, for example, when the parameter is a null pointer.
 
 ## Constraints
 
--   This API only frees ccArgs, not the ccResCtx returned by [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md).
--   ccResCtx is managed by the communicator lifecycle and does not need to be released separately by you.
--   Releasing the same ccArgs repeatedly is not supported.
+- This API only frees ccArgs, not the ccResCtx returned by [Mc2AcquireCcResCtx](Mc2AcquireCcResCtx.md).
+- ccResCtx is managed by the communicator lifecycle and does not need to be released separately by you.
+- Releasing the same ccArgs repeatedly is not supported.
 
 ## Examples
 

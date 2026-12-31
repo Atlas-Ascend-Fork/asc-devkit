@@ -1,11 +1,12 @@
 # Decoupled Mode<a name="ZH-CN_TOPIC_0000002532228173"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-09T10:32:07.474Z pushedAt=2026-11-19T06:32:19.750Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:10:15.206Z pushedAt=2026-12-29T02:20:27.155Z nl=2 -->
 
 >[!NOTE] Note 
 >This section provides programming guidance for cube multiplication using the basic APIs in decoupled mode.
 
 For [decoupled mode](../../../programming_guide/advanced_programming/hardware_implementation/basic_architecture.md#section1574769433), due to differences in hardware architecture, the implementation of cube multiplication operators using the basic APIs differs:
+
 - In decoupled mode, the Cube compute unit and the Vector compute unit are deployed separately. Each core has its own Scalar unit and can independently load its own code segment. When writing a kernel function, you can use the function type qualifier **\_\_cube\_\_** to identify that the kernel function is executed on the Cube compute unit of the AI Core on the device side.
 - Decoupled mode supports Fixpipe hardware acceleration, which supports directly moving data from the L0C Buffer to the L1 Buffer/Global Memory/Unified Buffer (UB) while completing functions such as quantization, dequantization, and data layout format conversion.
 
@@ -51,16 +52,16 @@ __global__ __cube__ void mmad_custom(__gm__ uint8* a, __gm__ uint8* b, __gm__ ui
 
 In decoupled mode, the implementation of a Matmul cube multiplication operator consists of the following four pipeline stages.
 
-1.  CopyIn task (Global Memory --> L1 Buffer)  
+1. CopyIn task (Global Memory --> L1 Buffer)  
     Use the [DataCopy (GMToL1 in-path conversion - ND2NZ data movement)](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md) API to move data from Global Memory to the L1 Buffer, converting the ND format to the NZ format.
 
-2.  Split task (L1 Buffer --> L0 Buffer)    
+2. Split task (L1 Buffer --> L0 Buffer)    
     Use the [LoadData (2D cube data movement)](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D.md) API to move data from the L1 Buffer to the L0A Buffer/L0B Buffer, while completing the format conversion from NZ to ZZ/ZN.
 
-3.  Compute task (cube multiplication)    
-    Use the [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md) API to complete the cube multiplication, with the result stored in the L0C Buffer.
+3. Compute task (cube multiplication)    
+    Use the [Mmad](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md) API to complete the matrix multiplication computation, with the result stored in the L0C Buffer.
 
-4.  CopyOut task (L0C Buffer --> Global Memory)    
+4. CopyOut task (L0C Buffer--> Global Memory)    
     Use the [Fixpipe (L0C to GM data movement)](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md) API to move the result from the L0C Buffer directly to Global Memory, while using the in-path format conversion capability of Fixpipe to convert the NZ format back to the ND format.
 
 A typical code framework of a Matmul operator class is as follows.

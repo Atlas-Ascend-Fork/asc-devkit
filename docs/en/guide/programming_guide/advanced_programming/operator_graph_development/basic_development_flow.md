@@ -1,6 +1,6 @@
 # Basic Development Process<a name="ZH-CN_TOPIC_0000001985333472"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:54:22.301Z pushedAt=2026-11-19T06:32:19.901Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:43:38.987Z pushedAt=2026-12-29T02:20:27.202Z nl=2 -->
 
 This development process is based on [engineering operator development](../aclnn_operator_development/overview.md). In addition to the operator implementation files required in engineering operator development, you also need to deliver the code files for operator graph compilation. This section only provides development guidance for the operator graph compilation code files.
 
@@ -13,10 +13,11 @@ After shape and datatype inference, the network model below yields the inference
 
 In addition to the tiling implementation, the following implementation code must be additionally provided for operator graph integration:
 
--   Datatype inference: infers the output tensor datatype of an operator based on the input datatype, operator logic, and operator attributes.
--   Shape inference: infers the output tensor shape of an operator based on the input shape, operator logic, and operator attributes.
--   ShapeRange inference: when the output shape cannot be inferred at compile time, only the output shape range can be inferred, and the output shape can be obtained only after execution. During delivery, the maximum output memory must be allocated based on the output shape range. Operators of this type must provide a ShapeRange inference function.
--   Data dependency declaration: some operators require the specific value of an input to perform InferShape. Such operators are called "data-dependent operators", and the corresponding input is called a "data-dependent input". When registering such operators, you need to declare their data-dependent inputs.
+- Datatype inference: infers the output tensor datatype of an operator based on the input datatype, operator logic, and operator attributes.
+- Shape inference: infers the output tensor shape of an operator based on the input shape, operator logic, and operator attributes.
+- ShapeRange inference: when the output shape cannot be inferred at compile time, only the output shape range can be inferred, and the output shape can be obtained only after execution. During delivery, the maximum output memory must be allocated based on the output shape range. Operators of this type must provide a ShapeRange inference function.
+- Symbol inference: based on the operator's input symbol shape, input symbol value, operator attributes, and other information, infer the output symbol shape or symbol value of the operator.
+- Data dependency declaration: some operators require the specific value of an input to perform InferShape or InferSymbol. Such operators are called "data-dependent operators", and the corresponding input is called a "data-dependent input". When registering such operators, you need to declare their data-dependent inputs.
 
 The following table lists the requirements of different types of operators on the preceding implementation code.
 
@@ -46,9 +47,9 @@ The following table lists the requirements of different types of operators on th
 </tbody>
 </table>
 
-During actual development, implement the inference functions using the fixed datatype and shape inference prototypes, and then associate the corresponding shape inference functions through the SetInferShape and SetInferDataType APIs. The following is an example.
+During actual development, implement the inference functions through fixed datatype, shape, and symbol inference prototypes, and then associate the inference functions through APIs such as SetInferShape, SetInferDataType, and SetInferSymbol. The following is an example.
 
-```
+```cpp
 namespace ge {
 static graphStatus InferShape(gert::InferShapeContext *context)
 {
@@ -57,6 +58,12 @@ static graphStatus InferShape(gert::InferShapeContext *context)
 }
 
 static graphStatus InferDataType(gert::InferDataTypeContext *context)
+{
+    ...
+    return ge::GRAPH_SUCCESS;
+}
+
+static graphStatus InferSymbol(gert::InferSymbolContext *context)
 {
     ...
     return ge::GRAPH_SUCCESS;
@@ -81,10 +88,11 @@ public:
             .ParamType(REQUIRED)
             .DataType({ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_INT32})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        // Determine whether to register based on how the user calls the operator. Registration is required for graph mode calls.
+        // Determine whether graph mode registration is required according to the user's operator call method
         this->SetInferShape(ge::InferShape);
         this->SetInferShapeRange(ge::InferShapeRange);
-        this->SetInferDataType(ge::InferDataType);  
+        this->SetInferDataType(ge::InferDataType);
+        this->SetInferSymbol(ge::InferSymbol);
         this->AICore()
             .SetTiling(optiling::TilingFunc);
         // Replace it with the actual Ascend AI processor model.
@@ -99,7 +107,7 @@ OP_ADD(AddCustom);
 
 Take the AddCustom operator as an example. The implementation of InferDataType is as follows. In this example, the data type of the output tensor is the same as that of the input tensor, so the data type of any input tensor can be directly assigned to the output tensor.
 
-```
+```cpp
 namespace ge {
 static graphStatus InferDataType(gert::InferDataTypeContext* context)
 {
@@ -112,7 +120,7 @@ static graphStatus InferDataType(gert::InferDataTypeContext* context)
 
 The following example provides a more flexible datatype inference example. When the input data type is DT\_INT4, the output data type is DT\_INT32.
 
-```
+```cpp
 ge::graphStatus InferDataTypeForFoo(gert::InferDataTypeContext* context) {
 
     if (context->GetInputDataType(0) == DT_INT4) {
@@ -125,7 +133,7 @@ ge::graphStatus InferDataTypeForFoo(gert::InferDataTypeContext* context) {
 
 Simple shape inference logic can be expressed using the Follow API, for example, when the output shape is the same as the input shape. The following example shows a scenario where output "y1" follows input "x1" with the Follow mode set to SHAPE, in which case the shape of "y1" remains consistent with that of "x1".
 
-```
+```cpp
 this->Input("x1")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
@@ -145,7 +153,7 @@ For cases that cannot be expressed through Follow in the prototype definition, d
 
 Taking the Reshape operator as an example, the implementation of InferShape is as follows. Based on the value of the first input (shape input), the Reshape operator transforms the shape of the zeroth input (x input) and outputs it to its zeroth output (y output). The InferShape implementation of Reshape is as follows:
 
-```
+```cpp
 ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
 const gert::Shape *x_shape = context->GetInputShape(0);        // Obtain the shape of input 0.
 const gert::Tensor *shape_tensor = context->GetInputTensor(1); // Obtain the tensor of input 1.
@@ -174,9 +182,10 @@ if (shape_tensor->GetDataType() == ge::DT_INT32) {
 
 InferShapeContext publicly inherits from ExtendedKernelContext. Therefore, the methods provided in ExtendedKernelContext, such as obtaining the operator type, name, and attributes, can all be called on an InferShapeContext instance.
 
->[!CAUTION] Caution 
->- The InferShape inference function and the Follow API cannot be used together. That is, the case where some outputs are inferred through InferShape and others through Follow is not supported. If a user uses both the InferShape function and the Follow API, the user's InferShape function takes precedence, and it must be able to infer the shapes of all outputs.
->- For efficiency, when the InferShape function is called, the framework does not initialize the output shapes. Therefore, within the InferShape function, the outputs can be considered **uninitialized**. If you want to operate on the output shapes in Append mode during InferShape, clear the DimNum of the output shapes first to prevent undefined behavior.
+> [!CAUTION] Caution 
+>
+> - The InferShape inference function and the Follow API cannot be mixed. That is, the case where some outputs are inferred through InferShape and some outputs are inferred through Follow is not supported. If a user uses both the InferShape function and the Follow API, the user's InferShape function takes precedence, and it is necessary to ensure that all output shapes can be inferred in the InferShape function.
+> - For efficiency, when the InferShape function is called, the framework does not initialize the output shape. Therefore, in the InferShape function, the output can be considered **uninitialized**. If you want to operate the output shape through the Append method during InferShape, you need to first clear the DimNum of the output shape to prevent undefined behavior.
 
 ## InferShapeRange Implementation<a name="section1168614153115"></a>
 
@@ -184,7 +193,7 @@ For some operators, the output shape can be determined only after computation is
 
 Given a one-dimensional tensor x, find the unique elements in it, return the deduplicated tensor y, and output idx, which has the same size as the input x and stores the index of each element of x in y.
 
-```
+```text
 # tensor 'x' is [1, 1, 2, 4, 4, 4, 7, 8, 8]               x shape[9]
 y, idx = unique(x)
 y ==> [1, 2, 4, 7, 8]                                      y shape[5] 
@@ -197,7 +206,7 @@ In the graph construction scenario, output memory must be allocated before execu
 
 In this scenario, developers need to implement the InferShapeRange function themselves to infer the range of the output shape. The following uses the unique operator as an example to describe how to implement the InferShapeRange function.
 
-```
+```cpp
 ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext *context) {
   // Obtain the shape range of the input.
   auto x_shape_range = context->GetInputShapeRange(0U);
@@ -234,11 +243,68 @@ ge::graphStatus UniqueInferShapeRangeFunc(gert::InferShapeRangeContext *context)
 }
 ```
 
+## InferSymbol Implementation
+
+In the symbolic derivation phase of graph mode, the framework uses symbolic expressions to represent the dynamic dimensions of tensors, for example, `[s0, 16]`, which is a symbolic shape. For shape computation or value-dependent operators, the framework also uses symbolic expressions to represent the tensor elements themselves, that is, symbol values, so that downstream value-dependent operators can continue to infer symbolic shapes at compile time. If a custom operator needs to propagate symbolic shapes or symbol values at compile time, an `InferSymbol` function can be written and registered in the operator prototype through [SetInferSymbol](../../../../api/Utils-API/prototype_register_management/OpDef/SetInferSymbol.md). `SetInferSymbol` and `SetInferShape` can be registered simultaneously and do not affect each other.
+
+The prototype of the `InferSymbol` function is fixed. It accepts a `gert::InferSymbolContext*` as input, and the context and type definitions such as `gert::SymbolShape` and `gert::SymbolTensor` are introduced through `#include "exe_graph/runtime/infer_symbol_context.h"`. The semantics of the callback function return values are as follows:
+
+- `ge::GRAPH_SUCCESS`: Symbol inference succeeds. The framework writes back the output symbolic shape or symbolic tensor and propagates it to downstream nodes.
+- `ge::GRAPH_NOT_CHANGED`: The input does not provide symbol information, or symbol inference cannot be completed in the current scenario. At this point, the framework skips the custom symbol inference for this node. A static shape output attempts to be converted to a constant symbol, and a dynamic shape output continues to compile following the regular process of an operator without symbol inference. Compilation is not interrupted.
+- Other returns, for example, `ge::GRAPH_FAILED` and `ge::GRAPH_PARAM_INVALID`: Derivation fails, and compilation reports an error and exits.
+
+The following uses a concatenation type of operator as an example. Assume that inputs `x0` and `x1` are concatenated only on axis `1` and the other dimensions are consistent. It demonstrates how to read the input symbolic shapes through `InferSymbolContext`, perform symbolic expression computation, and write the output symbolic shape:
+
+```cpp
+#include "exe_graph/runtime/infer_symbol_context.h"
+
+namespace ge {
+static graphStatus InferSymbolForConcatAxis1(gert::InferSymbolContext *context)
+{
+    const gert::SymbolShape *x0_shape = context->GetInputSymbolShape(0);
+    const gert::SymbolShape *x1_shape = context->GetInputSymbolShape(1);
+    if (x0_shape == nullptr || x1_shape == nullptr) {
+        // Returns GRAPH_NOT_CHANGED when the input does not provide symbol information, and the framework skips the custom symbol inference for this node.
+        return ge::GRAPH_NOT_CHANGED;
+    }
+    if (x0_shape->GetDimNum() != x1_shape->GetDimNum() || x0_shape->GetDimNum() < 2U) {
+        return ge::GRAPH_PARAM_INVALID;
+    }
+
+    gert::SymbolShape *y_shape = context->GetOutputSymbolShape(0);
+    if (y_shape == nullptr) {
+        return ge::GRAPH_FAILED;
+    }
+
+    const size_t rank = x0_shape->GetDimNum();
+    y_shape->SetDimNum(rank);
+    for (size_t i = 0U; i < rank; ++i) {
+        if (i == 1U) {
+            y_shape->SetDim(i, ge::sym::Add(x0_shape->GetDim(i), x1_shape->GetDim(i)));
+        } else {
+            y_shape->SetDim(i, x0_shape->GetDim(i));
+        }
+    }
+    return ge::GRAPH_SUCCESS;
+}
+} // namespace ge
+```
+
+If the symbol inference of an operator depends on the tensor value of a certain input, or the operator needs to output symbol values simultaneously, for example, a shape computation type of operator, the data dependency can be declared through `ValueDepend` in the prototype definition. Then, in `InferSymbol`, the input symbol values are read through `GetInputSymbolTensor` together with `HasValue()`, `GetValueCount()`, and `GetValue(idx)`, and the output symbolic tensor is written through `GetOutputSymbolTensor` together with `SetOriginSymbolShape`, `SetValueCount`, and `SetValue`.
+
+`InferSymbolContext` also publicly inherits from `ExtendedKernelContext`. The method of obtaining operator attributes and accessing `OPTIONAL`, `DYNAMIC`, and `REQUIRED` inputs is consistent with `InferShapeContext`, corresponding to APIs such as `GetAttrs()`, `GetOptionalInputSymbolShape`, `GetDynamicInputSymbolShape`, and `GetRequiredInputSymbolShape`.
+
+> [!CAUTION] Caution
+>
+> - In the symbolic derivation phase, the symbol object corresponding to the input may not have been generated yet. At this point, APIs such as `GetInputSymbolShape` and `GetInputSymbolTensor` return `nullptr`. A null check must be performed before access. When inference cannot be performed, return `ge::GRAPH_NOT_CHANGED`, and the framework skips the custom symbol inference for this node and continues compilation through the regular process.
+> - Before reading input symbol values through APIs such as `GetInputSymbolTensor`, ensure that `ValueDepend` has been declared for this input in the operator prototype, and before calling `GetValue(idx)`, first check whether the symbol value exists and whether the index is valid through `HasValue()` and `GetValueCount()`.
+> - New dimensions extended through `SymbolShape::SetDimNum` are invalid expressions constructed by default. Assign values dimension by dimension through `SetDim` before returning success. When directly calling `GetDim`/`SetDim`, ensure that `idx < GetDimNum()`.
+
 ## Obtaining Attributes and Inputs During InferShape<a name="section108351240182418"></a>
 
 During InferShape and tiling, you can obtain the operator IR attribute values through the context instance. IR attributes refer to the attributes defined during IR registration. Take the TransData operator as an example:
 
-```
+```cpp
 namespace ops {
 class TransData : public OpDef {
 public:
@@ -266,7 +332,7 @@ OP_ADD(TransData);
 
 Its prototype definition declares three attributes: src\_format, dst\_format, and group. You can obtain the operator attributes as follows:
 
-```
+```cpp
 ge::graphStatus ExampleGetTransDataAttr(TilingContext *context) {
   // Obtain all attributes
   const RuntimeAttrs *attrs = context->GetAttrs();
@@ -283,7 +349,7 @@ ge::graphStatus ExampleGetTransDataAttr(TilingContext *context) {
 
 Inputs and outputs are indexed by index rather than by string name. For operators with OPTIONAL or DYNAMIC inputs, after instantiation, a specific input may not be indexed solely by index. Take the DynamicRNNV3 operator as an example:
 
-```
+```cpp
 namespace ops {
 class DynamicRNNV3 : public OpDef {
 public:
@@ -332,7 +398,7 @@ OP_ADD(DynamicRNNV3);
 
 Because the DynamicRNNV3 operator has multiple consecutive optional inputs, the post-instantiation indexes of init\_h and the inputs after it are uncertain. For operators of this type, you can call GetOptionalInputShape and pass the corresponding index in the prototype to obtain the input shape and other data. Take InferShape as an example:
 
-```
+```cpp
 ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext *context) {
   // For the first two inputs, which are not affected by optional or dynamic inputs, obtain the input shape in the conventional way.
   auto x_shape = context->GetInputShape(0);
@@ -361,19 +427,19 @@ ge::graphStatus InferShapeForDynamicRNNV3(InferShapeContext *context) {
 
 For dynamic inputs, one or more inputs may be instantiated. To obtain such inputs, use the following method:
 
-```
+```cpp
 // ir_index: index of this input in the prototype definition, counting from 0.
 // relative_index: relative index of this input after instantiation, counting from 0. For example, if a DYNAMIC_INPUT is instantiated three times and the second one is to be obtained, relative_index = 1.
 auto shape = context->GetDynamicInputShape(ir_index, relative_index);
 ```
 
-The methods for obtaining optional and dynamic inputs described in this section can be called in both InferShape and Tiling functions.
+The methods of obtaining optional and dynamic inputs exemplified in this section can all be called in the `InferShape`, `InferSymbol`, and `Tiling` functions. In `InferSymbol`, they correspond to APIs such as `GetOptionalInputSymbolShape` and `GetDynamicInputSymbolShape`.
 
 ## Data Dependency<a name="section0610144611487"></a>
 
 Generally, once the input shape is available, an operator can infer the output shape through InferShape. However, some operators require the specific value of an input to perform InferShape. Such operators are called "data-dependent operators", and the corresponding inputs are called "data-dependent inputs". Take the Reshape operator as an example. It adjusts the input shape based on the description of the shape input, so the Reshape operator depends on the value of the shape input. For such operators, the corresponding input must be declared as a data-dependent input through the ValueDepend API during prototype definition.
 
-```
+```cpp
 namespace ops {
 class Reshape : public OpDef {
 public:
@@ -393,7 +459,7 @@ OP_ADD(Reshape);
 
 Based on the value of the first input (shape input), the Reshape operator transforms the shape of the zeroth input (x input) and outputs it to its zeroth output (y output). The InferShape implementation of Reshape is as follows:
 
-```
+```cpp
 // Specific implementation of the shape transformation.
 template<typename T>
 ge::graphStatus ReshapeInferShapeImpl(const T *reshape_dims, const gert::Shape &x_shape, gert::Shape &output_shape, int32_t reshape_rank) {
@@ -447,6 +513,7 @@ ge::graphStatus InferShapeForReshape(InferShapeContext *context) {
 }
 ```
 
->[!CAUTION] Caution 
->- Only for inputs whose data dependency has been declared can you call APIs such as GetInputTensor to obtain the tensor data during InferShape. If you call APIs such as GetInputTensor to obtain the tensor for an input whose data dependency has not been declared, you can only obtain the correct shape, format, and data type information from the tensor, but cannot obtain the actual tensor data address (the obtained address is nullptr).
->- When obtaining tensor\_data from a tensor \(GetData<int32\_t\> or GetData<int64\_t\>\), you must ensure that the obtained data type is correct. Otherwise, the behavior is undefined.
+> [!CAUTION] Caution 
+>
+> - Only for inputs for which data dependency has been declared can APIs such as `GetInputTensor` be called during InferShape to obtain the corresponding tensor data. If APIs such as `GetInputTensor` are called for an input for which data dependency has not been declared, only the correct shape, format, and datatype information can be obtained from the tensor, and the real tensor data address cannot be obtained (the obtained address is `nullptr`).
+> - When obtaining tensor\_data or \(GetData<int32\_t\> from the tensor GetData<int64\_t\>\), the user needs to ensure that the obtained data type is correct. Otherwise, the behavior is undefined.

@@ -1,6 +1,6 @@
 # hcos
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T11:59:10.644Z pushedAt=2026-10-27T02:14:53.873Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:19:02.388Z pushedAt=2026-12-28T11:35:01.120Z nl=2 -->
 
 ## Applicable Products
 
@@ -60,11 +60,11 @@ Returns the trigonometric cosine of the input data. This API is affected by the 
 
 ## Constraints
 
-None
+The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, the CTRL register cannot be set, so this API runs in non-saturation mode. To set the saturation mode, configure it in the mixed SIMD and SIMT programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -72,11 +72,11 @@ None
     __global__ __launch_bounds__(1024) void KernelCos(half* dst, half* x)
     {
         int idx = threadIdx.x + blockIdx.x * blockDim.x;
-        dst[idx] = hcos(x[idx]); // Obtain the trigonometric cosine value of the idx-th element at the src source address.
+        dst[idx] = hcos(x[idx]); // Compute the cosine of each element at index idx of the source address x.
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_fp16.h"
@@ -84,7 +84,7 @@ None
     __simt_vf__ __launch_bounds__(1024) inline void KernelCos(__gm__ half* dst, __gm__ half* x)
     {
         int idx = threadIdx.x + blockIdx.x * blockDim.x;
-        dst[idx] = hcos(x[idx]); // Obtain the trigonometric cosine value of the idx-th element at the src source address.
+        dst[idx] = hcos(x[idx]); // Obtain the cosine of each element at index idx in the source address x.
     }
     ```
 

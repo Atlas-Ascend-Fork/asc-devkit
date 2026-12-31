@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=5c07153f668df7dd8585d7a94d76b4114ca4b1ac translatedAt=2026-11-05T03:54:22.318Z pushedAt=2026-11-18T01:25:30.975Z nl=2 -->
+<!-- md-trans-meta sourceCommit=c456d42736a5aeb17fbb4c42157cea8f41cfd3fd translatedAt=2026-12-28T14:13:51.600Z pushedAt=2026-12-29T08:12:46.021Z nl=2 -->
 
 The Reg Vector Compute API is developed for the Reg vector computing architecture. It allows you to directly operate the registers involved in vector computing on the chip, achieving greater flexibility and better performance. The Reg Vector Compute API is functionally similar to the Memory Vector Compute API. However, unlike the Memory Vector Compute API, whose input and output data must be LocalTensor, the input or output data of the Reg Vector Compute API are all Reg vector computing registers. For compute APIs, the function is to obtain data from the given registers, perform computation, and store the result in the given registers. For data movement APIs, the function is to move data between the Unified Buffer (UB) and registers. Therefore, compared with the Memory Vector Compute API, the Reg Vector Compute API leaves the data movement and Reg computation processes under your control, achieving greater development freedom.
 
@@ -12,6 +12,7 @@ The register-based programming model loads data from LocalTensor into registers 
 ![](../../../figures/reg_vector_overview.png "Reg vector computing")
 
 Using the [Reg Vector Compute Programming Example](#reg-vector-compute-programming-example) as an example, a complete VectorFunction computation process consists of the following parts:
+
 - Write and call VectorFunctions (vector functions). These functions are marked with __simd_vf__ and are called through [asc\_vf\_call](./vf_call/asc_vf_call.md);
 - Define vector data registers [RegTensor](./register_data_types/RegTensor.md) and mask registers [MaskReg](./register_data_types/MaskReg.md);
 - Write a for loop and map it to a hardware loop ([HardwareLoop](./key_features/key_features.md#hardware-loop)); the [UpdateMask](./register_data_types/MaskReg.md#mask-setting-method) function updates the mask involved in the computation, and each loop consumes one VL length of elements.
@@ -50,6 +51,8 @@ __aicore__ inline void Compute()
 }
 ```
 
->[!NOTE]Note 
+>[!NOTE] Note
+>
 >- Data movement between GM and UB must be completed through [GM and UB data movement](../memory_vector_compute/data_move/data_move.md).
->- The pipeline type of Vector Function is PIPE_V, and synchronization dependencies within Vector Function are inserted through the [LocalMemBar](./sync_control/LocalMemBar.md) API.
+>- The pipeline type of Vector Function is PIPE_V. Synchronization dependencies within Vector Function are inserted through the [LocalMemBar](./sync_control/LocalMemBar.md) API.
+>- During Reg vector computation, if `mask` is not set properly and invalid memory locations are accessed, undefined behavior occurs.

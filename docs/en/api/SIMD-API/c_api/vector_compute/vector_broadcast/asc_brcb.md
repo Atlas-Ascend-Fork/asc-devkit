@@ -1,6 +1,6 @@
 # asc_brcb
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.711077+00:00 pushedAt=2026-11-16T02:10:58.296Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:24:32.791Z pushedAt=2026-12-28T11:33:31.013Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_broadcast.h"`.
 
-Given an input vector, each time 8 numbers from the input vector are filled into the 8 datablocks (32 Bytes) of the result vector, with each number corresponding to one datablock.
+Given an input vector, each time eight numbers are taken from the input vector and padded into the eight datablocks (32Bytes) of the result vector, with each number corresponding to one datablock.
 
 ## Prototype
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_brcb(__ubuf__ uint16_t* dst, __ubuf__ uint16_t* src, uint16_t dst_block_stride, uint16_t dst_repeat_stride, uint8_t repeat)
@@ -43,14 +43,14 @@ Given an input vector, each time 8 numbers from the input vector are filled into
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
 | repeat | Input | Number of iterations. |
 
 ## Return Value
@@ -63,7 +63,7 @@ PIPE_V
 
 ## Constraints
 
-- src and dst cannot be the same memory address.
+- src and dst must not point to the same memory address.
 
 ## Examples
 
@@ -77,7 +77,13 @@ asc_brcb(dst, src, 1, 8, 2);
 
 Result example:
 
-```
+```text
 Input data src: [1 2 3 ... 16]
 Output data dst: [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 ... 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16 16]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_duplicate](asc_duplicate.md) | Use asc_duplicate when all positions are padded with the same scalar. asc_brcb uses the input vector to provide a separate padding value for each DataBlock. |

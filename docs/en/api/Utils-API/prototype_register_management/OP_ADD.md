@@ -10,7 +10,7 @@ An operator prototype mainly describes the operator's inputs, outputs, attribute
 
 ## Prototype<a name="zh-cn_topic_0000001600307121_zh-cn_topic_0000001576870453_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OP_ADD(opType)
 ```
 
@@ -42,4 +42,3 @@ None
 ## Constraints<a name="zh-cn_topic_0000001600307121_zh-cn_topic_0000001576870453_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

@@ -1,6 +1,6 @@
 # asc_and
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.908061+00:00 pushedAt=2026-11-16T02:10:58.984Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:35:00.443Z pushedAt=2026-12-28T11:33:31.049Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_logic.h"`.
 
-Performs the vector AND operation. The calculation formula is as follows:
+Performs a vector AND operation. The calculation formula is as follows:
 
 $$
 dst_i = src0_i \quad \&  \quad src1_i
@@ -38,14 +38,14 @@ $$
 
 ## Prototype
 
-- Computation on the first n elements
+- Calculation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_and(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint32_t count)
     __aicore__ inline void asc_and(__ubuf__ uint16_t* dst, __ubuf__ uint16_t* src0, __ubuf__ uint16_t* src1, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_and(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint8_t repeat, uint8_t dst_block_stride, uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride, uint8_t src1_repeat_stride)
@@ -54,13 +54,13 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description                |
 | --------- | ----- | ----------------- |
 | dst       | Output    | Destination operand.            |
 | src0, src1 | Input    | Start address of the source operand (vector).             |
-| count     | Input    | Number of elements involved in the computation.        |
+| count     | Input    | Count of elements participating in calculation.        |
 | dst_block_stride   | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
 | src0_block_stride  | Input | Address stride between different DataBlocks of source operand 0 within a single iteration. |
 | src1_block_stride  | Input | Address stride between different DataBlocks of source operand 1 within a single iteration. |
@@ -79,14 +79,14 @@ PIPE_V
 
 ## Constraints
 
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
+- For the operand address overlap constraint, see [General Address Overlap Constraint](../../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst, src0, and src1 must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
 constexpr uint64_t total_length = 64;
-//total_length indicates the length of data involved in the computation.
+//total_length refers to the length of data participating in calculation.
 __ubuf__ int16_t src0[total_length];
 __ubuf__ int16_t src1[total_length];
 __ubuf__ int16_t dst[total_length];

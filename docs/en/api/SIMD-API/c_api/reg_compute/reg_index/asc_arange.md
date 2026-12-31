@@ -1,6 +1,6 @@
 # asc_arange
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.100323+00:00 pushedAt=2026-11-16T02:10:56.755Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:40:05.207Z pushedAt=2026-12-28T11:33:30.916Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,114 +30,114 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_index.h"`.
 
-Generates ascending or descending indices starting from the input `value` and stores the generated indices in `dst`. [Vector Length (VL)](../../defs/type/data_type_definition.md) indicates the bit width of the Vector Data Register, and `VL_T` indicates the number of elements that the register can store. The algorithm logic is as follows:
+Starting from the passed-in `value`, this API generates increment/decrement indices and saves the generated indices in `dst`. [Vector Length (VL)](../../defs/type/data_type_definition.md) represents the bit width of the vector data register, and `VL_T` represents the number of elements that the register can store. The algorithm logic is as follows:
 
 ```cpp
-// Ascending.
+// Increment.
 {value, value + 1, value + 2, ... value + VL_T - 2, value + VL_T - 1}
-// Descending.
+// Decrement.
 {value + VL_T - 1, value + VL_T - 2, value + VL_T - 3, ... value + 1, value}
 ```
 
-Taking the int16_t data type with a start value of `value=10` as an example:
-The ascending indices are {10, 11, 12, 13, ... 135, 136, 137}, and the descending indices are {137, 136, 135, 134, ... 12, 11, 10}.
+Take the int16_t data type with the start value `value=10` as an example:
+The increment indices are {10, 11, 12, 13, ... 135, 136, 137}, and the decrement indices are {137, 136, 135, 134, ... 12, 11, 10}.
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
-### Ascending Mode
+### Increment Mode
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output result through reference parameters (placeholder form).
 __simd_callee__ inline void asc_arange(vector_<dtype>& dst,
                                        <dtype> value)
 
-// Return the result through the function return value (placeholder form).
+// Return result through function return value (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_arange(<dtype> value)
 ```
 
-#### Data Types Supported by dtype
+#### dtype Supported Data Types
 
-`dtype` values are `int8_t`, `int16_t`, `half`, `int32_t`, and `float`.
+The value of `dtype` is `int8_t`, `int16_t`, `half`, `int32_t`, or `float`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
-// Example: Generate an ascending sequence based on a half scalar.
-// Output the result through a reference parameter.
+// Example: Generate an increment sequence based on a half scalar.
+// Output result through reference parameters.
 __simd_callee__ inline void asc_arange(vector_half& dst,
                                        half value)
 
-// Return the result through the function return value.
+// Return result through function return value.
 __simd_callee__ inline vector_half asc_arange(half value)
 ```
 
-### Descending Mode
+### Decrement Mode
 
 ```c
-// Output the result through a reference parameter (placeholder form).
+// Output result through reference parameters (placeholder form).
 __simd_callee__ inline void asc_arange_descend(vector_<dtype>& dst,
                                                <dtype> value)
 
-// Return the result through the function return value (placeholder form).
+// Return result through function return value (placeholder form).
 __simd_callee__ inline vector_<dtype> asc_arange_descend(<dtype> value)
 ```
 
-#### Data Types Supported by dtype
+#### dtype Supported Data Types
 
-`dtype` values are `int8_t`, `int16_t`, `half`, `int32_t`, and `float`.
+The value of `dtype` is `int8_t`, `int16_t`, `half`, `int32_t`, or `float`.
 
-#### Typical Prototype Example
+#### Typical Example of Function Prototype
 
 ```c
-// Example: Generate a descending sequence based on a half scalar.
-// Output the result through a reference parameter.
+// Example: Generate a decrement sequence based on a half scalar.
+// Output result through reference parameters.
 __simd_callee__ inline void asc_arange_descend(vector_half& dst,
                                                half value)
 
-// Return the result through the function return value.
+// Return result through function return value.
 __simd_callee__ inline vector_half asc_arange_descend(half value)
 ```
 
 ## Parameters
 
-### Ascending Mode
+### Increment Mode
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
 | dst | Output | Destination operand (vector data register). |
-| value | Input | Source operand (scalar), whose dtype must be the same as that of dst. Serves as the starting point of the ascending sequence. The 0th element of the sequence equals value, and subsequent elements increase by 1. The value range is the representable range of the dtype. |
+| value | Input | Source operand (scalar). dtype must be consistent with dst. Serves as the start of the increment sequence. The element at sequence position 0 is equal to value, and subsequent elements follow an increment of 1. The value range is the representable range of this dtype. |
 
-### Descending Mode
+### Decrement Mode
 
 **Table 2** Parameters
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
 | dst | Output | Destination operand (vector data register). |
-| value | Input | Source operand (scalar), whose dtype must be the same as that of dst. Serves as the starting point of the descending sequence. The 0th element of the sequence equals `value + VL_T - 1`, and subsequent elements decrease by 1. The value range is the representable range of the dtype. |
+| value | Input | Source operand (scalar). dtype must be consistent with dst. Serves as the start of the decrement sequence. The element at sequence position 0 is equal to `value + VL_T - 1`, and subsequent elements follow a decrement of 1. The value range is the representable range of this dtype. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value.
-- The function prototype that outputs the result through the function return value returns the computation result. The return value type is the same as the type of the `dst` parameter in the corresponding reference output function prototype (with the reference removed).
+- The function prototype that outputs the result through reference parameters has no return value.
+- The function prototype that outputs the result through the function return value returns the calculation result. The return value type is consistent with the type of the `dst` parameter in the corresponding reference-output function prototype (with the reference removed).
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- For integer dtypes (int8_t, int16_t, int32_t), results wrap around when they exceed the representable range of the dtype, without triggering an exception. For example, for int8_t with value=127, the first 128 elements of the sequence are 127, −128, −127, …, -2; with value=−128, the first 128 elements of the sequence are −128, −127, …, −1.
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
+- For integer dtypes (int8_t, int16_t, int32_t), the result wraps around when it exceeds the representable range of the dtype, without triggering an exception. For example, for int8_t with value=127, the first 128 elements of the sequence are 127, −128, −127, …, -2; with value=−128, the first 128 elements of the sequence are −128, −127, …, −1.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Take the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -168,18 +168,18 @@ void print_data(const char* label, const std::vector<T>& values)
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(int32_t);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(int32_t);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-round processing capability to ensure that the tail block of non-whole-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds whole-register access in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr int32_t START_VALUE = 10;
 
 __simd_vf__ inline void arange_vf(__ubuf__ int32_t* ascending, __ubuf__ int32_t* descending, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

@@ -1,71 +1,71 @@
 # GEMV
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:19:52.420Z pushedAt=2026-11-18T08:15:34.234Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:58:25.474Z pushedAt=2026-12-28T11:33:30.538Z nl=2 -->
 
-**Feature Description:**
+**Description:**
 
-The core function of GEMV is as follows: when the dimension M of cube A is 1, the interface automatically enables the GEMV feature, and the operation degenerates into a multiplication between a 1×K row vector and a K×N cube.
+The core feature of GEMV is as follows: when the M dimension of cube A is 1, the API automatically enables the GEMV feature, and the operation degenerates into the multiplication between a 1×K row vector and a K×N cube.
 
 <!-- npu="950" id1 -->
-For the Ascend 950PR&950DT products, you can disable this feature by setting the disable_gemv parameter of asc_mmad to true.
+For the Ascend 950PR&950DT products, this feature can be disabled by setting the disable_gemv parameter of asc_mmad to true.
 <!-- end id1 -->
 
-For computation parameters, see [asc_mmad](../mmad_compute/asc_mmad.md); for the input vector load interface, see [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a.md); for the organization of the result storage space, see [L0C Buffer Memory Structure Introduction](../../cube_datamove/cube_compute_store/L0C_memory_structure_intro.md).
+For computation parameters, see [asc_mmad](../mmad_compute/asc_mmad.md). For the API that moves the input vector, see [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a.md). For the organization of the result storage space, see [L0C Buffer Memory Structure Introduction](../../cube_datamove/cube_compute_store/L0C_memory_structure_intro.md).
 
-**Feature Constraints:**
+**Constraints:**
 
-1. The 1×K cube A must satisfy 512B address alignment, and the K data elements must be stored contiguously. Taking the half type as an example, when K=256, the software side can regard it as a 16\*16 block; after configuring m=1, the hardware parses it as a 1\*256 vector, and the 256 half data elements can be moved from the L1 Buffer to the L0A Buffer through the asc_copy_l12l0a interface.
+1. The 1×K cube A must satisfy 512B address alignment, and the K data elements are stored contiguously. Taking the half type as an example, when K=256, the software side can view it as a 16\*16 block. After m=1 is configured, the hardware parses it as a 1\*256 vector. The 256 half data elements can be moved from the L1 Buffer to the L0A Buffer through the asc_copy_l12l0a API.
 
-2. Cube C is a (1\*N) vector. When the 1×N vector is divided into multiple 1×16 sub-vectors, each sub-vector occupies 1024B in the L0C Buffer, but the actual valid data occupies only the lowest 64B. For example, when N=50, it is divided into 4 1\*16 sub-vectors, occupying 4\*1024B = 4096B, where each sub-vector can hold 64B and the four blocks can hold 256B; when N=50, the logical valid data is 50×4B=200B.
+2. Cube C is a (1\*N) vector. When a 1×N vector is divided into multiple 1×16 sub-vectors, each sub-vector occupies 1024B in the L0C Buffer, but the valid data only occupies the lowest 64B. For example, when N=50, the vector is divided into 4 1\*16 sub-vectors, occupying 4\*1024B = 4096B, where each sub-vector can hold 64B and the four blocks can hold 256B. When N=50, the logical valid data is 50×4B=200B.
 
-**Figure 1** GEMV mode, cube multiplication illustration
+**Figure 1** GEMV mode, matrix multiplication schematic diagram
 
-![GEMV mode - cube multiplication illustration](../../../../figures/mmad_gemv.png "GEMV mode - cube multiplication illustration")
+![GEMV mode - matrix multiplication schematic diagram](../../../../figures/mmad_gemv.png "GEMV mode - matrix multiplication schematic diagram")
 
 **Advantages:**
 
-When GEMV mode is enabled, the M dimension of cube multiplication is processed as a non-aligned scenario. Compared with the non-aligned processing method, GEMV mode moves less data, reducing the data movement overhead. The following uses a cube multiplication example with M=1, K=256, N=32, and half data type for both left and right cubes for illustration.
+When GEMV mode is enabled, the matrix multiplication processes the M direction as an unaligned scenario. Compared with the unaligned processing method, GEMV mode moves less data and reduces the move overhead. The following uses a matrix multiplication example with M=1, K=256, N=32, and the left and right cube data type of half for description.
 
 - GEMV mode
 
-    When moving cube A from L1 Buffer to L0A Buffer, the 1\*256 vector is processed as a 16\*16 cube, and the asc_copy_l12l0a interface is called once to complete the cube movement of 16\*16 fractal size. The movement of cube B and the cube multiplication computation are the same as in the basic scenario, as shown in the following figure.
+    When cube A is moved from the L1 Buffer to the L0A Buffer, the 1\*256 vector is processed as a 16\*16 cube, and the asc_copy_l12l0a API is called once to complete the move of a 16\*16 fractal-sized cube. The move of cube B and the matrix multiplication computation are the same as in the basic scenario, as shown in the following figure.
 
-    **Figure 2** Computation illustration of cube multiplication with M=1 in GEMV mode
+    **Figure 2** Matrix multiplication computation schematic diagram in GEMV mode with M=1
 
-    ![Computation illustration of cube multiplication with M=1 in GEMV mode](../../../../figures/mmad_gemv_compare.png "Computation illustration of cube multiplication with M=1 in GEMV mode")
+    ![Matrix multiplication computation schematic diagram in GEMV mode with M=1](../../../../figures/mmad_gemv_compare.png "Matrix multiplication computation schematic diagram in GEMV mode with M=1")
 
 - Non-GEMV mode
 
-    When moving cube A from L1 Buffer to L0A Buffer, the 1\*256 vector is processed as non-aligned cube data, and the M dimension is aligned to 32 bytes before movement. In the figure, K/16=16 input fractals need to be covered, and the amount of data moved increases accordingly. The number of fractals is not equal to the number of C API calls; the number of calls must be determined based on the stride and repeat parameters of the selected movement interface, as shown in the following figure.
+    When cube A is moved from the L1 Buffer to the L0A Buffer, the 1\*256 vector is processed as unaligned cube data, and the M direction is aligned to 32 bytes before the move. In the figure, K/16=16 input fractals need to be covered, and the moved data size increases accordingly. The fractal count is not equal to the number of C API calls. The number of calls must be determined based on the stride and repeat parameters of the selected move API, as shown in the following figure.
 
-    **Figure 3** Computation illustration of cube multiplication with M=1 in non-GEMV mode
+    **Figure 3** Matrix multiplication computation schematic diagram in non-GEMV mode with M=1
 
-    ![Computation illustration of cube multiplication with M=1 in non-GEMV mode](../../../../figures/mmad_nongemv_compare.png "Computation illustration of cube multiplication with M=1 in non-GEMV mode")
+    ![Matrix multiplication computation schematic diagram in non-GEMV mode with M=1](../../../../figures/mmad_nongemv_compare.png "Matrix multiplication computation schematic diagram in non-GEMV mode with M=1")
 
-**Usage example:**
+**Usage Example:**
 
 **Table 1** Example configuration description
 
-| Cube | Dimension size | Data type |
+| Cube | Dimension Size | Data Type |
 | --- | --- | --- |
 | A | 1 * 4096 | half |
 | B | 4096 * 256 | half |
 | C | 1 * 256 | float |
 
-Cube A is a vector of 1\*4096, which is moved to the L0A Buffer through asc_copy_l12l0a. Cube C is a vector of 1\* 256, which can be divided into 16 sub-vectors of 1 \* 16, occupying 16 \* 1024B = 16384B\(f162f32\), of which only 16\*64B = 1024B is valid data.
+Cube A is a 1\*4096 vector, which is moved to the L0A Buffer through asc_copy_l12l0a. Cube C is a 1\* 256 vector, which can be divided into 16 sub-vectors of 1 \* 16, occupying 16 \* 1024B = 16384B\(f162f32\), where the valid data is only 16 \* 64B = 1024B.
 
-**Figure 4** GEMV mode cube multiplication illustration
+**Figure 4** GEMV mode matrix multiplication schematic diagram
 
-![GEMV mode - cube multiplication illustration - demo](../../../../figures/mmad_gemv_demo.png "GEMV mode - cube multiplication illustration - demo")
+![GEMV mode - matrix multiplication schematic diagram - demo](../../../../figures/mmad_gemv_demo.png "GEMV mode - matrix multiplication schematic diagram - demo")
 
 ```cpp
-// m = 1, enable the GEMV capability.
+// m = 1. Enable the GEMV feature.
 asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE,
          false, false, true);
 ```
 
 <!-- npu="950" id3 -->
-For the Ascend 950PR&950DT products, you can disable this feature by setting the disable_gemv parameter of asc_mmad to true. The example is as follows:
+For the Ascend 950PR&950DT products, this feature can be disabled by setting the disable_gemv parameter of asc_mmad to true, as shown in the following example:
 
 ```cpp
 asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE,

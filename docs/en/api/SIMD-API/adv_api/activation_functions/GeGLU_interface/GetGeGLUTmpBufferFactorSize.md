@@ -20,7 +20,7 @@ The operator implementation needs to call the GeGLU API. You reserve a buffer of
 
 ## Prototype
 
-```
+```cpp
 void GetGeGLUTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuf)
 ```
 
@@ -44,7 +44,7 @@ When the currentShapeSize  \* typeSize derived from maxLiveNodeCount and extraBu
 
 ## Examples
 
-```
+```cpp
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;
 uint32_t extraBuf = 0;

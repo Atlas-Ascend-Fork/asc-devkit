@@ -1,6 +1,6 @@
 # asc_exp_sub
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.036411+00:00 pushedAt=2026-11-16T02:10:56.616Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:34:40.408Z pushedAt=2026-12-28T11:33:30.907Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,52 +30,52 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_fused.h"`.
 
-Subtracts `src0` and `src1` element-wise according to `mask` and computes the natural exponential function with the difference as the exponent. The computation result is returned through the function return value or written to `dst`.
+Subtracts `src1` from `src0` element-wise based on `mask`, and computes the natural exponential function with the difference as the exponent. The computation result is returned via the function return value or written to `dst`.
 
-- `asc_exp_sub` is used for `float` type inputs. The calculation formula is as follows:
+- `asc_exp_sub` is used for `float` type input. The computation formula is as follows:
 
   $$
   result_i = e^{src0_i - src1_i}
   $$
 
-- `asc_exp_sub_half2float` is used for `half` type inputs. This API supports reading elements at even or odd indices from the source operands, converting them to the `float` type, and then performing the computation. The calculation formula is as follows:
+- `asc_exp_sub_half2float` is used for `half` type input. This API supports reading elements of even or odd indices from the source operands, converting them to the `float` type, and then performing the computation. The computation formula is as follows:
 
   $$
   \begin{cases}
-  result_i = e^{float(src0_{2i}) - float(src1_{2i})} & \text{Extract even-indexed elements} \\
-  result_i = e^{float(src0_{2i+1}) - float(src1_{2i+1})} & \text{Extract odd-indexed elements}
+  result_i = e^{float(src0_{2i}) - float(src1_{2i})} & \text{ Extract even-index elements} \\
+  result_i = e^{float(src0_{2i+1}) - float(src1_{2i+1})} & \text{ Extract odd-index elements}
   \end{cases}
   $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 - Used to process source operands of the `float` data type.
 
   ```c
-  // Return the result through the function return value.
+  // Return the result via the function return value.
   __simd_callee__ inline vector_float asc_exp_sub(vector_float src0,
                                                   vector_float src1,
                                                   vector_bool mask)
 
-  // Output the result through a reference parameter.
+  // Output the result via a reference parameter.
   __simd_callee__ inline void asc_exp_sub(vector_float& dst,
                                           vector_float src0,
                                           vector_float src1,
                                           vector_bool mask)
   ```
 
-- Processes the source operand of the `half` data type, supporting reading source data at even or odd indices.
+- Processes source operands of the `half` data type, and supports reading source data of even or odd indices.
 
   ```c
-  // Return the result through the function return value (placeholder form).
+  // Return the result via the function return value (placeholder form).
   __simd_callee__ inline vector_float asc_exp_sub_half2float(vector_half src0,
                                                              vector_half src1,
                                                              vector_bool mask,
                                                              std::integral_constant<asc_position_mode, <src_pos>> src_pos)
 
-  // Output the result through a reference parameter (placeholder form).
+  // Output the result via a reference parameter (placeholder form).
   __simd_callee__ inline void asc_exp_sub_half2float(vector_float& dst,
                                                      vector_half src0,
                                                      vector_half src1,
@@ -83,47 +83,47 @@ This API is a Reg vector computation API and takes effect only on AIV.
                                                      std::integral_constant<asc_position_mode, <src_pos>> src_pos)
   ```
 
-  **Placeholder description:**
+  **The placeholders are described as follows:**
 
   - `<src_pos>` supports `ASC_POSITION_EVEN` and `ASC_POSITION_ODD`.
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---- |
 | dst | Output | Destination operand (vector data register). |
 | src0 | Input | Source operand 0 (vector data register). |
 | src1 | Input | Source operand 1 (vector data register). |
-| mask | Input | Mask register that controls whether each element participates in the computation. When the bit in `mask` corresponding to an output element is 1, the element participates in the computation; when it is 0, the element does not participate. |
-| src_pos | Input | Indicates the read position of the source operand. When the value is `ASC_POSITION_EVEN`, elements at even indices are read; when the value is `ASC_POSITION_ODD`, elements at odd indices are read. |
+| mask | Input | Mask register, used to control whether each element participates in the computation. When the bit in `mask` corresponding to an output element is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| src_pos | Input | Indicates the read position of the source operands. When the value is `ASC_POSITION_EVEN`, even-index elements are read; when the value is `ASC_POSITION_ODD`, odd-index elements are read. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype that outputs the result through a reference parameter has no return value, and the computation result is written to `dst`.
-- The prototype that outputs the result through the function return value returns the computation result, and the return value type is `vector_float`.
+- The function prototype for outputting the result via a reference parameter has no return value, and the computation result is written to `dst`.
+- The function prototype for outputting the result via the function return value returns the computation result, and the return value type is `vector_float`.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - When the `mask` bit is 0, the corresponding element of the result is set to 0.
-- Precision is improved during computation only when the bit width of the output data type is greater than that of the input.
+- Precision is improved during computation only when the output data type has a larger bit width than the input.
 
 ## Examples
 
-Save the following code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the following code as `example.asc`, and then compile and run it via the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Take the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 
-**Note:** The host-side golden calculation in this example calls a mathematical function provided by libm: `std::exp`. Keep `-lm` in the compilation command to link the math library.
+**Note:** The host-side golden computation in this example calls the mathematical function `std::exp` provided by libm. The compile command must retain `-lm` to link the math library.
 <!-- end id8 -->
 
 ```cpp
@@ -154,28 +154,29 @@ bool compare_data(const std::vector<float>& actual, const std::vector<float>& ex
 {
     if (actual.size() != expected.size()) return false;
     for (size_t i = 0; i < actual.size(); ++i) {
+        if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t FLOAT_COUNT = 133;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT = (FLOAT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_FLOAT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t HALF_COUNT = FLOAT_COUNT * 2;
 constexpr uint32_t PADDED_HALF_COUNT = REPEAT_COUNT * 128;
 
 constexpr uint32_t DATA_BYTES = FLOAT_COUNT * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = FLOAT_COUNT;
 __simd_vf__ inline void compute(__ubuf__ float* float_dst, __ubuf__ float* half_even_dst,
     __ubuf__ float* half_odd_dst, __ubuf__ float* float_src0, __ubuf__ float* float_src1,
     __ubuf__ half* half_src0, __ubuf__ half* half_src1, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Reserve the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = FLOAT_COUNT;
     uint32_t remaining_length_2 = HALF_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {

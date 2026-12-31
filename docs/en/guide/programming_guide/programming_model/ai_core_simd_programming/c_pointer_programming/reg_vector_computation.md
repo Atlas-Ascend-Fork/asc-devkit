@@ -1,6 +1,6 @@
 # Reg Vector Computation Programming<a name="ZH-CN_TOPIC_0000002600000001"></a>
 
-<!-- md-trans-meta sourceCommit=4818c840484faa8ff60b3b8c4e28054f3c9b01aa translatedAt=2026-11-09T11:06:06.832Z pushedAt=2026-11-19T06:32:19.965Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:07:12.509Z pushedAt=2026-12-29T02:20:27.234Z nl=2 -->
 
 > 📌 **Note**: Reg vector programming is supported only when performing SIMD vector computation programming on [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md).
 
@@ -81,8 +81,6 @@ In the SIMD architecture described above, both the UB and the registers are stor
 4. **Load into unaligned register**: assists the Reg vector movement unit in loading UB data into vector computation registers. It temporarily stores one DataBlock of data at the aligned UB start address that contains the source unaligned UB address data. The width of a single register is DataBlock. UB data can be loaded into the unaligned register through the DMA unit.
 5. **Store from unaligned register**: assists the Reg vector movement unit in storing vector computation register data out to the UB. It temporarily stores the data of the corresponding vector register that contains the unaligned UB address to be written. The width of a single register is DataBlock. The data of the store from unaligned register can be stored out to the UB through the DMA unit.
 
-
-
 ## Programming Model<a name="section_part3"></a>
 
 ### Overall Structure
@@ -123,8 +121,6 @@ A complete implementation consists of two parts: the outer `__aicore__` logic an
 
 - **Outer `__aicore__` code**: completes preparatory work such as GM data interaction outside the core, and calls the VF function through `asc_vf_call`.
 - **Inner `__simd_vf__` code**: completes the movement between UB and registers as well as vector computation on registers.
-
-
 
 A typical skeleton for calling a VF function is as follows:
 
@@ -170,7 +166,6 @@ Registers are classified into the following five types based on their functions.
 
 In [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md), the width of a vector data register is VL = 256B, and the number of elements is interpreted based on the data type.
 
-
 | Bit Width | Vector Data Type | Element Count |
 | --------- | --------- | --------- |
 | b8        | vector_hifloat8_t/vector_fp8_e4m3fn_t/vector_fp8_e5m2_t/vector_fp8_e8m0_t/vector_fp4x2_e1m2_t | 256 |
@@ -180,7 +175,6 @@ In [NPU architecture version 3510](../../../language_extension/simd_builtin_keyw
 | b64       | vector_int64_t/vector_uint64_t | 32 |
 
 Vector data registers are used in code as follows:
-
 
 ```cpp
 // Allocate vector data register with float data type
@@ -196,8 +190,6 @@ asc_load(src0_reg, src_addr);
 asc_add(dst_reg, src0_reg, src1_reg, mask_reg);
 ```
 
-
-
 #### Mask Register
 
 The width of `vector_bool` is `VL/8`. The minimum correspondence is that 1 bit of the mask corresponds to 1 byte of data. When the data bit width is greater than 1 byte, the LSB (least significant bit) in the N-bit position corresponding to each N-byte element (for example, 4 bytes for float) takes effect. The following table shows the relationship between the effective element index and the bits in `vector_bool` for different element widths of vector data. For example, for b32 data, bits 0/4/8/12/... of `vector_bool` take effect, corresponding to elements 0/1/2/3/... of b32 in the vector data register.
@@ -208,8 +200,6 @@ The width of `vector_bool` is `VL/8`. The minimum correspondence is that 1 bit o
 | b16                 | 0       | -       | 1       | -       | 2       | -       | 3       | -       | 4       | -       | 5        | -        | 6        | ...  |
 | b32                 | 0       | -       | -       | -       | 1       | -       | -       | -       | 2       | -       | -        | -        | 3        | ...  |
 | b64                 | 0       | -       | -       | -       | -       | -       | -       | -       | -       | 1       | -        | -        | -        | ...  |
-
-
 
 `vector_bool` can be used as the mask input of computation APIs, as a bit-level element to carry the results of comparison operations and participate in shift, logic, and interleave computations, and as the destination/source parameter of load-in/store-out APIs.
 
@@ -228,8 +218,6 @@ vector_bool mask = asc_update_mask_b32(remainCount);
 // Use vector_bool mask_reg as mask to control valid elements in computation
 asc_add(dst_reg, src0_reg, src1_reg, mask_reg);
 ```
-
-
 
 When used as 1-bit elements in computation, mixed computation between vector_* and vector_bool, as well as computation between vector_bool and vector_bool, is supported.
 
@@ -261,7 +249,7 @@ for(uint16_t i = 0;i < extent1; i++){
 
 `vector_load_unalign` is used to implement the temporary cache for continuous data move-in from an unaligned UB address to a vector data register. First, initialize it through `asc_loadunalign_pre` to load the data containing the unaligned portion into `vector_load_unalign`, and then call `asc_loadunalign` to move the data. For the specific usage process, see the description of unaligned movement in the subsequent [Feature Description](#section_part4) section.
 
-```
+```cpp
 // Allocate load unalign register
 vector_load_unalign ureg0;
 
@@ -499,7 +487,7 @@ The advantages of PostUpdate are as follows:
 
 #### Movement via Address Registers
 
-When a loop contains a fixed stride or multi-dimensional index, you can use `addr_reg` to manage the address offset, allowing the hardware to automatically compute the offset and reduce scalar instruction consumption. For example, a two-level loop is as follows:
+When a fixed stride or multi-dimensional index exists in a loop, `addr_reg` can be used to manage the address offset. The offset is computed automatically by hardware, which can reduce scalar instruction consumption. An example of a two-level loop is as follows:
 
 ```cpp
 addr_reg a_reg;
@@ -657,7 +645,7 @@ for (uint16_t i = 0; i < repeat_times; ++i) {
 
 #### VF Fusion
 
-VF fusion is the most important optimization technique for Reg vector computation programming. It merges multiple computations and their loops into a single VF function. After fusion, the VF call and Hardware Loop startup overhead is reduced, redundant Load/Store and synchronization instructions between multiple VFs are eliminated, and intermediate results are kept in registers as much as possible for continuous consumption.
+VF fusion is the most important optimization method for Reg vector computation programming. It merges multiple computations and their loops into a single VF function. After fusion, it can reduce VF calls and Hardware Loop startup overhead, and eliminate redundant Load/Store and synchronization instructions between multiple VFs, so that intermediate results are retained in register and consumed contiguously as much as possible.
 
 VF fusion can be divided into two levels:
 
@@ -678,8 +666,6 @@ Dual instruction issue relies on the hardware's ability to **issue and execute m
 If the computation chain is too long, you can also moderately split the VF loop and, when necessary, write intermediate results back to UB to obtain better instruction scheduling space. At the same time, you need to control the number of registers within a VF: the number of `vector_*`, `vector_bool`, `vector_load_unalign`, and `vector_store_unalign` that can be used simultaneously in a VF is limited by hardware specifications. If the limit is exceeded, the compiler inserts swap-in/swap-out and synchronization instructions, which degrades performance instead.
 
 >📌 **Note**: For optimization methods, see [Dual Instruction Issue Optimization](../../../../operator_practice/simd_operator_optimization/vector_compute/vf_optimization/dual_issue_optimization.md).
-
-
 
 ## Summary<a name="section_part7"></a>
 

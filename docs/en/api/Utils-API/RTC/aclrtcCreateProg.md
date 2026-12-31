@@ -1,11 +1,11 @@
 # aclrtcCreateProg<a name="ZH-CN_TOPIC_0000002466837741"></a>
 
-<!-- md-trans-meta sourceCommit=13f1af5a09ac01160909f73c31bb7f8d23f4ec30 translatedAt=2026-11-13T10:12:50.116Z pushedAt=2026-11-16T07:07:41.729Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:18:02.183Z pushedAt=2026-12-29T08:12:46.281Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id3 -->
-- Ascend 950PR&950DT product: Supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id3 -->
 <!-- npu="A3" id4 -->
 - Atlas A3 products: Supported
@@ -26,7 +26,6 @@
 - Atlas training products: Not supported
 <!-- end id9 -->
 
-
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/RTC/aclrtcCreateProg_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -35,7 +34,7 @@ Creates an instance of the compilation program with the given parameters.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 aclError aclrtcCreateProg(aclrtcProg *prog, const char *src, const char *name, int numHeaders, const char **headers, const char **includeNames)
 ```
 
@@ -109,7 +108,7 @@ None
 
 ## Examples<a name="section837496171220"></a>
 
-```
+```cpp
 aclrtcProg prog;
 const char *src = R""""(
 #include "kernel_operator.h"
@@ -118,8 +117,8 @@ const char *src = R""""(
 
 extern "C" __global__ __aicore__ void hello_world(GM_ADDR x)
 {
-	KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
-	*x = *x + MY_CONST_A + MY_CONST_B;
+    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
+    *x = *x + MY_CONST_A + MY_CONST_B;
 }
 )"""";
 const char* headerSrcA = R"(

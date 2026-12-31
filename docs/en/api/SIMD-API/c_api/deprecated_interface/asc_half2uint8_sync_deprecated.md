@@ -1,6 +1,6 @@
 # asc_half2uint8_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:36:07.764Z pushedAt=2026-11-18T03:12:16.536Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:47:37.760Z pushedAt=2026-12-28T11:33:30.727Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_half2uint8_sync`, `asc_half2uint8_rn_sync`, `asc_half2uint8_rd_sync`, `asc_half2uint8_rna_sync`, `asc_half2uint8_ru_sync`, and `asc_half2uint8_rz_sync` APIs are deprecated. Use the [corresponding non-sync APIs](../vector_compute/vector_convert/asc_half2uint8.md) together with the sync API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_half2uint8_sync`, `asc_half2uint8_rn_sync`, `asc_half2uint8_rd_sync`, `asc_half2uint8_rna_sync`, `asc_half2uint8_ru_sync`, and `asc_half2uint8_rz_sync` APIs are deprecated. Use the [corresponding non-synchronous APIs](../vector_compute/vector_convert/asc_half2uint8.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts half data to the uint8_t type, supporting multiple rounding modes:
+Converts half data to uint8_t data, supporting multiple rounding modes:
 
-- NONE rounding mode: indicates the RINT rounding mode when the conversion involves precision loss, and indicates no rounding when no precision loss is involved
-- RINT rounding mode: round half to even
-- ROUND rounding mode: round half away from zero
-- FLOOR rounding mode: round toward negative infinity
-- CEIL rounding mode: round toward positive infinity
-- TRUNC rounding mode: round toward zero
+- NONE rounding mode: Represents the RINT rounding mode when the conversion incurs precision loss, and represents no rounding when no precision loss is involved.
+- RINT rounding mode: Round half to even.
+- ROUND rounding mode: Round half up.
+- FLOOR rounding mode: Round toward negative infinity.
+- CEIL rounding mode: Round toward positive infinity.
+- TRUNC rounding mode: Round toward zero.
 
 ## Prototype
 
@@ -68,7 +68,7 @@ Converts half data to the uint8_t type, supporting multiple rounding modes:
 | :--- | :--- | :--- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements that participate in the calculation. |
 
 ## Return Value
 
@@ -86,7 +86,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the total length of data involved in the conversion.
+//total_length indicates the total length of the data that participates in the conversion.
 constexpr uint32_t total_length = 128;
 __ubuf__ half src[total_length];
 __ubuf__ uint8_t dst[total_length];

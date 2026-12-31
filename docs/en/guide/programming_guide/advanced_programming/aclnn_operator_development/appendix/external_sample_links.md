@@ -1,6 +1,6 @@
 # External Sample Links
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-09T10:45:01.233Z pushedAt=2026-11-19T06:32:19.851Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-07T04:42:12.086Z pushedAt=2026-12-28T11:32:46.853Z nl=2 -->
 
 This document is for reference and summarizes the external code samples and API reference links cited in the guide, making it easier for developers to quickly find and reference them.
 
@@ -13,7 +13,7 @@ This document is for reference and summarizes the external code samples and API 
 
 ### Generating a Custom Operator Project Template Using the msOpGen Tool
 
-- [msOpGen sample](https://gitcode.com/cann/asc-tools/tree/master/examples/03_msopgen).
+- [msOpGen sample](https://gitcode.com/cann/asc-tools/tree/9.3.0/examples/03_msopgen).
   - Description: This sample demonstrates how to use the msOpGen tool to generate a custom operator project template based on the AddCustom operator, and verifies the generated custom operator through an ACLNN call example.
 
 ### Passing Attributes Through TilingData
@@ -56,5 +56,5 @@ This document is for reference and summarizes the external code samples and API 
 
 ## Other References
 
-- [Graph Development](https://gitcode.com/cann/ge/blob/master/docs/zh/user_guides/graph_dev/README.md).
+- [Graph Development](https://gitcode.com/cann/ge/blob/9.3.0/docs/en/user_guides/graph_dev/README.md).
   - Description: A complete guide to Ascend Graph development, applicable to operator graph integration scenarios.

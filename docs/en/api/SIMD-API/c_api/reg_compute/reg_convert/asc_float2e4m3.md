@@ -52,6 +52,7 @@ __simd_callee__ inline vector_fp8_e4m3fn_t asc_float2e4m3_rn<sat_mode>(vector_fl
 ```
 
 **Placeholder description:**
+
 - `<sat_mode>` indicates the saturation/non-saturation mode. When empty, it indicates non-saturation mode; when set to `_sat`, it indicates saturation mode.
 
 `<quarter_pos>` supports four values of the `asc_position_quarter_mode` enum class:
@@ -102,7 +103,7 @@ For details about vector data registers and mask registers, see [Register Type D
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
 - The position selection tag parameter can only use compile-time constants. The compiler dispatches to the corresponding overload at compile time based on this parameter.
 - The position selection tag selects the write address of the destination operand. Other positions are set to zero.
 - When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.

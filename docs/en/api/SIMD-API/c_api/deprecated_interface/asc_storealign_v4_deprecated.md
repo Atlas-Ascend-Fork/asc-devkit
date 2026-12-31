@@ -1,6 +1,6 @@
 # asc_storealign_pack_postupdate_v2 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:04:05.616Z pushedAt=2026-11-18T03:12:16.680Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:20:16.347Z pushedAt=2026-12-28T11:33:30.789Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/store/storealign.h"`.
+The header file path is `"c_api/reg_compute/store/storealign.h"`.
 
-**This interface is deprecated. Please use [asc_storealign_pack_quarter_postupdate](../reg_compute/store/asc_storealign_pack_quarter_postupdate.md) to implement this functionality.**
+**This API is deprecated. Use [asc_storealign_pack_quarter_postupdate](../reg_compute/store/asc_storealign_pack_quarter_postupdate.md) to implement this function.**
 
-Compresses the low 8-bit data of the valid 32-bit elements indicated by `mask` in the vector data register and moves them out to the Unified Buffer (UB). This interface passes in the offset through `offset` of type `int32_t`, and enables Post Update mode to automatically update the destination operand address.
+Compresses the low 8-bit data of the valid 32-bit elements indicated by `mask` in the vector data register and moves them out to the Unified Buffer (UB). This API passes in the offset via the `int32_t`-type `offset` parameter and enables Post Update mode to automatically update the destination operand address.
 
 ## Prototype
 
@@ -48,12 +48,12 @@ __simd_callee__ inline void asc_storealign_pack_postupdate_v2(__ubuf__ float*& d
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| dst_align32b | Input/Output | The start address of the destination operand, passed in by pointer reference. The start address must be 32-byte aligned. After the move-out is complete, this pointer is automatically updated by the hardware. |
-| src | Input | The source operand (vector data register). The supported data types are `int32_t`, `uint32_t`, and `float`. |
-| offset | Input | The destination address update amount, of type `int32_t`, in units of elements. After the interface is executed, the destination address is incremented by `offset × sizeof(dtype)` bytes. |
-| mask | Input | The source operand mask (mask register), used to indicate the elements that participate in the move-out. When the corresponding position is 1, the element participates in the move-out; when it is 0, the element does not participate. |
+| dst_align32b | Input/Output | Start address of the destination operand, passed in by pointer reference. The start address must be 32-byte aligned. After the move-out is complete, this pointer is automatically updated by the hardware. |
+| src | Input | Source operand (vector data register). Supported data types are `int32_t`, `uint32_t`, and `float`. |
+| offset | Input | Destination address update amount, of type `int32_t`, in elements. After the API is executed, the destination address is incremented by `offset × sizeof(dtype)` bytes. |
+| mask | Input | Source operand mask (mask register), used to indicate the elements that participate in the move-out. A value of 1 at the corresponding position indicates participation in the move-out, and 0 indicates no participation. |
 
-For detailed descriptions of the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -66,8 +66,8 @@ PIPE_V
 ## Constraints
 
 - The start address of `dst_align32b` must be 32-byte aligned.
-- The new address of `dst_align32b` after Post Update must still be 32-byte aligned.
-- `mask` must be assigned in advance through the mask setting interface before being passed in.
+- The new `dst_align32b` address after Post Update must still be 32-byte aligned.
+- `mask` must be assigned in advance via the mask setting API before being passed in.
 
 ## Examples
 

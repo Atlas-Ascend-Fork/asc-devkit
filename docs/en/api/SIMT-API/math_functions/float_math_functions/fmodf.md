@@ -1,6 +1,6 @@
 # fmodf
 
-<!-- md-trans-meta sourceCommit=e80e2531aba21d60ee54c52d2ae137dd3bc302e2 translatedAt=2026-10-26T07:54:48.570Z pushedAt=2026-10-26T11:03:37.331Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:08:55.380Z pushedAt=2026-12-28T11:35:01.098Z nl=2 -->
 
 ## Applicable Products
 
@@ -50,10 +50,10 @@ inline float fmodf(float x, float y)
 
 Returns the remainder of the input data x divided by y.
 
--   When x is 0 and y is not 0, the return value is 0.
--   When x is a finite number and y is inf or -inf, the return value is x.
--   When x is inf or -inf, or y is 0, the return value is nan.
--   When either **x** or **y** is **nan**, returns **nan**.
+- When x is 0 and y is not 0, the return value is 0.
+- When x is a finite number and y is inf or -inf, the return value is x.
+- When x is inf or -inf, or y is 0, the return value is nan.
+- When either **x** or **y** is **nan**, returns **nan**.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 y: 1.25, 2.25, 3.25, 4.25
 result: 0.25, 0.75, 1.25, 1.75

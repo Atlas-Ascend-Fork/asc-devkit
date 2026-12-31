@@ -10,7 +10,7 @@ Before you begin, see [Environment Setup](../../environment_setup.md) to install
 
     The mathematical expression of the Gather operator is:
 
-    ```
+    ```text
     output[i] = input[index[i]]
     ```
 
@@ -18,79 +18,79 @@ Before you begin, see [Environment Setup](../../environment_setup.md) to install
 
 - **Operator design**:
 
-    - **Device-side kernel function programming APIs**
-        - Kernel function definition: Declared with the [\_\_global\_\_](../../../programming_guide/language_extension/simt_builtin_keywords.md#section204112391232) modifier.
-        - Data partitioning: Use the built-in variables [threadIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li7760123814919), [blockIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li1676053814914), and [blockDim](../../../programming_guide/language_extension/simt_builtin_keywords.md#li076017381191) to compute the thread index, and assign the data elements to be processed to each thread.
-        - Data copy-in: No additional API is required. Data can be accessed directly through pointers.
-        - Data computation: Read the input data based on the index values in `index` and the `[]` operator.
-        - Data copy-out: No additional API is required. Data can be accessed directly through pointers.
-    - **Host-side runtime APIs**
-        - Memory allocation: Use `aclrtMallocHost` to allocate host memory and `aclrtMalloc` to allocate device memory.
-        - Data copy-in: Use `aclrtMemcpy` to copy the input data from host memory to device memory.
-        - Starting the NPU computation task: Use the `<<<...>>>` syntax sugar to launch the kernel function.
-        - Synchronization and waiting: Call `aclrtSynchronizeStream` to wait for the tasks on the current stream to complete, or call `aclrtSynchronizeDevice` to wait for all tasks on the device to complete.
-        - Data copy-out: Use `aclrtMemcpy` to copy the computation results from device memory back to host memory.
+  - **Device-side kernel function programming APIs**
+    - Kernel function definition: Declared with the [\_\_global\_\_](../../../programming_guide/language_extension/simt_builtin_keywords.md#section204112391232) modifier.
+    - Data partitioning: Use the built-in variables [threadIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li7760123814919), [blockIdx](../../../programming_guide/language_extension/simt_builtin_keywords.md#li1676053814914), and [blockDim](../../../programming_guide/language_extension/simt_builtin_keywords.md#li076017381191) to compute the thread index, and assign the data elements to be processed to each thread.
+    - Data copy-in: No additional API is required. Data can be accessed directly through pointers.
+    - Data computation: Read the input data based on the index values in `index` and the `[]` operator.
+    - Data copy-out: No additional API is required. Data can be accessed directly through pointers.
+  - **Host-side runtime APIs**
+    - Memory allocation: Use `aclrtMallocHost` to allocate host memory and `aclrtMalloc` to allocate device memory.
+    - Data copy-in: Use `aclrtMemcpy` to copy the input data from host memory to device memory.
+    - Starting the NPU computation task: Use the `<<<...>>>` syntax sugar to launch the kernel function.
+    - Synchronization and waiting: Call `aclrtSynchronizeStream` to wait for the tasks on the current stream to complete, or call `aclrtSynchronizeDevice` to wait for all tasks on the device to complete.
+    - Data copy-out: Use `aclrtMemcpy` to copy the computation results from device memory back to host memory.
 
 - **Operator code implementation**:
 
     Code files with the `*.asc` suffix contain both host-side and device-side code.
 
-    - **Device-side kernel function implementation**:
+  - **Device-side kernel function implementation**:
 
-        An example of the device-side part is as follows:
+      An example of the device-side part is as follows:
 
-        ```cpp
-        __global__ void gather_1d_custom(float* input, int32_t* index, float* output, uint64_t index_total_length)
-        {
-            // Compute global thread ID
-            int32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
+      ```cpp
+      __global__ void gather_1d_custom(float* input, int32_t* index, float* output, uint64_t index_total_length)
+      {
+          // Compute global thread ID
+          int32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
 
-            // Maps to the index of output tensor
-            if (idx >= index_total_length) {
-                return;
-            }
-            output[idx] = input[index[idx]];
-        }
-        ```
+          // Maps to the index of output tensor
+          if (idx >= index_total_length) {
+              return;
+          }
+          output[idx] = input[index[idx]];
+      }
+      ```
 
-    - **Host-side code implementation**:
+  - **Host-side code implementation**:
 
-        The host side calls the device-side code through the `<<<>>>` syntax sugar.
+      The host side calls the device-side code through the `<<<>>>` syntax sugar.
 
-        ```cpp
-        std::vector<float> gather_1d(std::vector<float>& input, std::vector<int32_t>& index)
-        {
-            ...
-            aclrtCreateStream(&stream);
-            // Allocate host and device memory, and copy input data from host to device
-            aclrtMallocHost((void **)(&output_host), output_total_byte_size);
-            aclrtMalloc((void **)&input_device, input_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
-            aclrtMalloc((void **)&index_device, index_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
-            aclrtMalloc((void **)&output_device, output_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
-            aclrtMemcpy(input_device, input_total_byte_size, input_host, input_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
-            aclrtMemcpy(index_device, index_total_byte_size, index_host, index_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
+      ```cpp
+      std::vector<float> gather_1d(std::vector<float>& input, std::vector<int32_t>& index)
+      {
+          ...
+          aclrtCreateStream(&stream);
+          // Allocate host and device memory, and copy input data from host to device
+          aclrtMallocHost((void **)(&output_host), output_total_byte_size);
+          aclrtMalloc((void **)&input_device, input_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
+          aclrtMalloc((void **)&index_device, index_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
+          aclrtMalloc((void **)&output_device, output_total_byte_size, ACL_MEM_MALLOC_HUGE_FIRST);
+          aclrtMemcpy(input_device, input_total_byte_size, input_host, input_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
+          aclrtMemcpy(index_device, index_total_byte_size, index_host, index_total_byte_size, ACL_MEMCPY_HOST_TO_DEVICE);
 
-            // Configure kernel launch parameters.
-            // In this sample, index.size() is 48 * 256, so 48 blocks and 256 threads per block
-            // cover one output element per thread. For general input lengths, use
-            // blocks_per_grid = (index.size() + threads_per_block - 1) / threads_per_block.
-            uint32_t blocks_per_grid = 48; // Number of thread blocks (Grid size)
-            uint32_t threads_per_block = 256; // Number of threads per block (Block size)
-            uint32_t dyn_ubuf_size = 0;  // No dynamic memory required in this sample
+          // Configure kernel launch parameters.
+          // In this sample, index.size() is 48 * 256, so 48 blocks and 256 threads per block
+          // cover one output element per thread. For general input lengths, use
+          // blocks_per_grid = (index.size() + threads_per_block - 1) / threads_per_block.
+          uint32_t blocks_per_grid = 48; // Number of thread blocks (Grid size)
+          uint32_t threads_per_block = 256; // Number of threads per block (Block size)
+          uint32_t dyn_ubuf_size = 0;  // No dynamic memory required in this sample
 
-            // Launch kernel <<<grid_dim, block_dim, dynamic_memory_size, stream>>>
-            gather_1d_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
-                input_device, index_device, output_device, index.size());
+          // Launch kernel <<<grid_dim, block_dim, dynamic_memory_size, stream>>>
+          gather_1d_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(
+              input_device, index_device, output_device, index.size());
 
-            // Wait for the gather_1d_custom kernel to complete
-            aclrtSynchronizeStream(stream);
+          // Wait for the gather_1d_custom kernel to complete
+          aclrtSynchronizeStream(stream);
 
-            // Copy the result from device memory to host memory
-            aclrtMemcpy(output_host, output_total_byte_size, output_device, output_total_byte_size, ACL_MEMCPY_DEVICE_TO_HOST);
-            std::vector<float> output((float *)output_host, (float *)(output_host + output_total_byte_size));
-            ...
-        }
-        ```
+          // Copy the result from device memory to host memory
+          aclrtMemcpy(output_host, output_total_byte_size, output_device, output_total_byte_size, ACL_MEMCPY_DEVICE_TO_HOST);
+          std::vector<float> output((float *)output_host, (float *)(output_host + output_total_byte_size));
+          ...
+      }
+      ```
 
 - **Operator compilation and execution**:
 

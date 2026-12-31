@@ -1,6 +1,6 @@
 # asc_e1m2x22bfloat16 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:48:24.119Z pushedAt=2026-11-18T03:12:16.466Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:31:37.058Z pushedAt=2026-12-28T11:33:30.693Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,24 +28,24 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype without explicit position parameters of this API is deprecated. Use the explicit position parameter overload of [asc_e1m2x22bfloat16](../reg_compute/reg_convert/asc_e1m2x22bfloat16.md) instead.**
+**The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_e1m2x22bfloat16](../reg_compute/reg_convert/asc_e1m2x22bfloat16.md) instead.**
 
 Converts the fp4x2_e1m2_t type to the bfloat16_t type.
 
-Because the bit-width ratio between the source operand and the destination operand is 1:4, when reading data, one VL-sized data must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the specific API.
+Because the bit-width ratio between the source operand and the destination operand is 1:4, data of one VL size is divided into four parts when reading data. Index 0, index 1, index 2, or index 3 is selected according to the API.
 
 ## Prototype
 
 ```cpp
-// Position for reading data at index 0
+// Position of data read index 0.
 __simd_callee__ inline void asc_e1m2x22bfloat16(vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask)
-// Position for reading data at index 1
+// Position of data read index 1.
 __simd_callee__ inline void asc_e1m2x22bfloat16_v2(vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask)
-// Position for reading data at index 2
+// Position of data read index 2.
 __simd_callee__ inline void asc_e1m2x22bfloat16_v3(vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask)
-// Position for reading data at index 3
+// Position of data read index 3.
 __simd_callee__ inline void asc_e1m2x22bfloat16_v4(vector_bfloat16_t& dst, vector_fp4x2_e1m2_t src, vector_bool mask)
 ```
 
@@ -53,11 +53,11 @@ __simd_callee__ inline void asc_e1m2x22bfloat16_v4(vector_bfloat16_t& dst, vecto
 
 **Table 1** Parameter description
 
-| Parameter    | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | :------ | :----- | :----------------- |
-| dst    | Output    | Destination operand (vector data register).            |
-| src    | Input    | Source operand (vector data register).             |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the corresponding position is 1, the element participates in the computation; when it is 0, it does not. Elements not selected by mask are set to zero in the output. |
+| dst    | Output    | Destination operand (vector data register). |
+| src    | Input    | Source operand (vector data register). |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. An element participates in the computation when the corresponding position is 1, and does not participate when it is 0. Elements not selected by mask are set to zero in the output. |
 
 For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
@@ -79,6 +79,6 @@ None
 vector_fp4x2_e1m2_t src;
 vector_bfloat16_t dst;
 vector_bool mask = asc_create_mask_b8(PAT_ALL);
-asc_loadalign(src, src_addr); // src_addr is the externally input Unified Buffer (UB) memory space address.
+asc_loadalign(src, src_addr); // src_addr is the address of the external Unified Buffer (UB) memory space.
 asc_e1m2x22bfloat16(dst, src, mask);
 ```

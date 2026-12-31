@@ -1,44 +1,44 @@
 # PyTorch Framework<a name="ZH-CN_TOPIC_0000001918449130"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-09T10:51:01.670Z pushedAt=2026-11-19T06:32:19.887Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:35:50.637Z pushedAt=2026-12-29T02:20:27.191Z nl=2 -->
 
 When training and inferring models through the PyTorch framework, many operators are invoked for computation. If developers need to integrate and deploy their custom operators into the PyTorch framework, the following methods are available:
 
--   Kernel function direct call: By adapting torch.library or Pybind to register custom operators, the PyTorch framework can invoke operator kernel function programs.
--   Single-operator API call: For the adaptation plugin development process and specific examples in this mode, see [OpPlugin-Based Operator Adaptation Development](https://gitcode.com/Ascend/pytorch/blob/master/docs/en/developer_notes/custom_operator_adaptation/opplugin_operator_adaptation/adaptation_overview_opplugin.md).
--   Graph mode call: For guidance on adapting custom operators in PyTorch graph mode, see [Custom Operator Graph Integration](https://gitcode.com/Ascend/torchair/blob/master/docs/zh/custom_op_graph/overview.md).
+- Kernel function direct call: By adapting torch.library or Pybind to register custom operators, the PyTorch framework can invoke operator kernel function programs.
+- Single-operator API call: For the adaptation plugin development process and specific examples in this mode, see [OpPlugin-Based Operator Adaptation Development](https://gitcode.com/Ascend/pytorch/blob/v2.15.0-26.3.0/docs/en/developer_notes/custom_operator_adaptation/opplugin_operator_adaptation/adaptation_overview_opplugin.md).
+- Graph mode call: For guidance on adapting custom operators in PyTorch graph mode, see [Custom Operator Graph Integration](https://gitcode.com/Ascend/torchair/blob/26.3.0/docs/en/custom_op_graph/overview.md).
 
 **Figure 1**  PyTorch framework deployment methods<a name="fig1969201074516"></a>  
 ![](../../../figures/pytorch_deploy.png "PyTorch framework deployment methods")
 
 **This section mainly provides guidance on registering custom operators through torch.library and Pybind and implementing PyTorch framework call of operator kernel function programs.**
 
--   torch.library is a collection of APIs for extending the PyTorch core operator library. It allows developers to create new operators and provide custom implementations for them.
--   Pybind is an open-source bridging tool between C++ and Python, designed to seamlessly integrate C++ code into the Python environment.
+- torch.library is a collection of APIs for extending the PyTorch core operator library. It allows developers to create new operators and provide custom implementations for them.
+- Pybind is an open-source bridging tool between C++ and Python, designed to seamlessly integrate C++ code into the Python environment.
 
 Pybind is suitable for quickly exposing C++ functions to Python and implementing efficient API binding. However, the operators it generates cannot be recognized by the PyTorch operator system, and lack schema definition and graph tracing capabilities, so they do not support torch.compile optimization. In contrast, torch.library provides a mechanism for deep integration with the PyTorch core operator system, supporting operator registration, schema definition, and graph tracing capabilities, which is a prerequisite for supporting torch.compile. Developers can choose the appropriate method based on their requirements.
 
 ## torch.library<a name="section9528173218278"></a>
 
-The following code uses add\_custom (the Add custom operator) as an example to describe how to call the operator kernel function program through torch.library. This document describes only the core steps. For the complete sample, see the [torch.library sample](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/torch_library).
+The following code uses the Add custom operator add\_custom as an example to describe how to call the operator kernel function program through torch.library. This document only covers the core steps. For the complete sample, see the [torch.library sample](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/torch_library).
 
-1.  Set up the environment.
+1. Set up the environment.
 
     In addition to installing the CANN software package as described in [environment setup](../../../getting_started/environment_setup.md), you also need to install the following dependencies:
 
     [TorchNPU installation](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download)
 
-2.  Implement the custom operator on the NPU.
+2. Implement the custom operator on the NPU.
 
-    This includes the operator kernel function implementation, and uses the <<<\>\>\> API to call the operator kernel function to complete the specified computation. The [c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/master/docs/en/custom_APIs/cpp/(beta)c10_npu-getCurrentNPUStream.md) API in the sample is used to obtain the current NPU stream, and its return value type is NPUStream.
+    This includes the operator kernel function implementation, and uses the <<<\>\>\> API to call the operator kernel function to perform the specified operation. The [c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/26.3.0/docs/en/custom_APIs/cpp/(beta)c10_npu-getCurrentNPUStream.md) API in the example is used to obtain the current NPU stream, and its return value type is NPUStream.
 
     Note that the memory for the inputs x and y in this sample is allocated in the outer Python call script.
 
-    ```
+    ```cpp
     namespace ascendc_ops {
     at::Tensor ascendc_add(const at::Tensor& x, const at::Tensor& y)
     {
-        // Apply for runtime resources and obtain the stream on the current NPU through the c10_npu::getCurrentNPUStream() function.
+        // Runtime resource application. Obtain the stream on the current NPU through the c10_npu::getCurrentNPUStream() function.
         auto aclStream = c10_npu::getCurrentNPUStream().stream(true);
         // Allocate the output memory on the device side.
         at::Tensor z = at::empty_like(x);
@@ -55,11 +55,11 @@ The following code uses add\_custom (the Add custom operator) as an example to d
     } // namespace ascendc_ops
     ```
 
-3.  Register the custom operator.
+3. Register the custom operator.
 
     PyTorch provides the **TORCH\_LIBRARY** macro as the core API for registering custom operators. It is used to create and initialize a custom operator library. After registration, the operator can be called on the Python side through **torch.ops.namespace.op\_name**. **TORCH\_LIBRARY\_IMPL** is used to bind the operator logic to a specific DispatchKey (a PyTorch device dispatch identifier). For NPU devices, the operator implementation must be registered to PrivateUse1, a dedicated DispatchKey.
 
-    ```
+    ```cpp
     // Register the operator with torch.library.
     TORCH_LIBRARY(ascendc_ops, m)
     {
@@ -73,8 +73,8 @@ The following code uses add\_custom (the Add custom operator) as an example to d
     }
     ```
 
-4.  Compile and generate the dynamic operator library.
-5.  Test using a Python test script.
+4. Compile and generate the dynamic operator library.
+5. Test using a Python test script.
 
     In **add\_custom\_test.py**, first load the generated custom operator library through **torch.ops.load\_library**, call the registered ascendc\_add function, and verify the numerical correctness of the custom operator by comparing the NPU output with the standard CPU addition result.
 
@@ -82,25 +82,25 @@ The following code uses add\_custom (the Add custom operator) as an example to d
 
 The following code uses the add\_custom operator as an example to introduce the process of calling a custom operator in a PyTorch script through Pybind. This document only introduces the core steps. For the complete sample, see the [Pybind sample](../../../../../../examples/01_simd_cpp_api/02_features/00_framework/00_pytorch/pybind).
 
-1.  Set up the environment.
+1. Set up the environment.
 
     In addition to installing the CANN software package as described in [environment setup](../../../getting_started/environment_setup.md), you also need to install the following dependencies:
 
-    - [TorchNPU installation](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download)
+   - [TorchNPU installation](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download)
 
-    -   Install pybind11.
+   - Install pybind11.
 
-        ```
-        pip3 install pybind11 expecttest
-        ```
+       ```bash
+       pip3 install pybind11 expecttest
+       ```
 
-2.  Implement the custom operator on the NPU.
+2. Implement the custom operator on the NPU.
 
-    This includes the operator kernel function implementation, and uses the <<<\>\>\> API to call the operator kernel function to complete the specified computation. The [c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/master/docs/en/custom_APIs/cpp/(beta)c10_npu-getCurrentNPUStream.md) API in the sample is used to obtain the current NPU stream, and its return value type is NPUStream.
+    This includes the operator kernel function implementation, and uses the <<<\>\>\> API to call the operator kernel function to perform the specified operation. The [c10\_npu::getCurrentNPUStream](https://gitcode.com/Ascend/op-plugin/blob/26.3.0/docs/en/custom_APIs/cpp/(beta)c10_npu-getCurrentNPUStream.md) API in the example is used to obtain the current NPU stream, and its return value type is NPUStream.
 
     Note that the memory for the input x and y in this sample is allocated in the Python call script.
 
-    ```
+    ```cpp
     // Header files required for Pybind and PyTorch call
     #include <pybind11/pybind11.h>
     #include <torch/extension.h>
@@ -112,7 +112,7 @@ The following code uses the add\_custom operator as an example to introduce the 
     namespace ascendc_ops {
     at::Tensor ascendc_add(const at::Tensor& x, const at::Tensor& y)
     {
-        // Apply for runtime resources, and obtain the stream on the current NPU through the c10_npu::getCurrentNPUStream() function
+        // runtime resource application, obtain the stream on the current NPU through the c10_npu::getCurrentNPUStream() function.
         auto aclStream = c10_npu::getCurrentNPUStream().stream(true);
         // Allocate the output memory on the device side
         at::Tensor z = at::empty_like(x);
@@ -129,9 +129,9 @@ The following code uses the add\_custom operator as an example to introduce the 
     } // namespace ascendc_ops
     ```
 
-3.  Define a Pybind module to encapsulate the C++ function into a Python function. PYBIND11\_MODULE is a macro in the Pybind11 library used to define a Python module. It accepts two parameters: the first is the name of the encapsulated module, and the second is a Pybind11 module object used to define functions, classes, constants, and so on in the module. By calling the **m.def\(\)** method, you can convert the function ascendc\_ops::ascendc\_add from the previous step into the Python function ascendc\_add so that it can be called in Python code.
+3. Define a Pybind module to encapsulate the C++ function into a Python function. PYBIND11\_MODULE is a macro in the Pybind11 library used to define a Python module. It accepts two parameters: the first is the name of the encapsulated module, and the second is a Pybind11 module object used to define functions, classes, constants, and so on in the module. By calling the **m.def\(\)** method, you can convert the function ascendc\_ops::ascendc\_add from the previous step into the Python function ascendc\_add so that it can be called in Python code.
 
-    ```
+    ```cpp
     PYBIND11_MODULE(ascendc_ops, m)// Module name ascendc_ops, module object m
     {
         m.doc() = "add_custom pybind11 interfaces";// optional module docstring
@@ -139,5 +139,5 @@ The following code uses the add\_custom operator as an example to introduce the 
     }
     ```
 
-4.  Compile and generate the dynamic operator library.
-5.  In the Python call script, use the torch API to generate random input data and allocate memory. Import the encapsulated custom module **ascendc\_ops** and call the **ascendc\_add** function in the custom module **ascendc\_ops** to execute the operator on the NPU.
+4. Compile and generate the dynamic operator library.
+5. In the Python call script, use the torch API to generate random input data and allocate memory. Import the encapsulated custom module **ascendc\_ops** and call the **ascendc\_add** function in the custom module **ascendc\_ops** to execute the operator on the NPU.

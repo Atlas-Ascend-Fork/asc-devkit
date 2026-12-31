@@ -1,6 +1,6 @@
 # copy (L1 Buffer to L0B_MX Buffer Movement)
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-27T02:46:54.431Z pushedAt=2026-10-27T13:03:35.331Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:50:25.989Z pushedAt=2026-12-29T08:12:46.227Z nl=2 -->
 
 ## Applicable Products
 
@@ -40,7 +40,7 @@ The data type of this path is fixed to `fp8_e8m0_t`. The logical cube shape of S
 
 ![Scaling diagram of the left cube and right cube scaling data](../../../../figures/image_0000002549011155.png)
 
-## Function Prototype
+## Prototype
 
 - Performs movement from the L1 Buffer to the L0B_MX Buffer.
 
@@ -93,7 +93,7 @@ The data type of this path is fixed to `fp8_e8m0_t`. The logical cube shape of S
 
 ## Parameters
 
-**Table 1** Template parameter description of the `copy` API
+**Table 1** Template parameters of the `copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -104,7 +104,7 @@ The data type of this path is fixed to `fp8_e8m0_t`. The logical cube shape of S
 | SrcCoord | Start coordinate type of the source tensor, which can also be `zero_coord`. |
 | CopyShape | Type of the movement region shape. |
 
-**Table 2** Template parameter description of the `make_copy` API
+**Table 2** Template parameters of the `make_copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -159,7 +159,6 @@ struct l1_to_l0scaleb_trait_default {
 };
 ```
 
-
 ## Data Type
 
 Only the `fp8_e8m0_t` data type is supported.
@@ -178,7 +177,7 @@ The base data types of the source tensor and the destination tensor must be cons
 - The logical shape of ScaleB is `(K / 32, N)`; the row and column parameters passed to `make_frame_layout` must meet the physical fractal requirement of the `NN` layout, and the physical storage space may contain padding data.
 - The destination address of ScaleB is derived from the corresponding L0B cube address according to the 1/16 address encoding relationship. A regular L0B address cannot be used directly as an L0ScaleB address.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

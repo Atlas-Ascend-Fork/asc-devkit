@@ -6,7 +6,7 @@
 
 Obtains the bandwidth of the storage space on the hardware platform. The hardware storage space types are defined as follows:
 
-```
+```cpp
 enum class CoreMemType {
     L0_A = 0, // Reserved parameter, not supported yet
     L0_B = 1, // Reserved parameter, not supported yet
@@ -21,7 +21,7 @@ enum class CoreMemType {
 
 ## Prototype<a name="zh-cn_topic_0000001597681768_zh-cn_topic_0000001391767420_section13230182415108"></a>
 
-```
+```cpp
 void GetCoreMemBw(const CoreMemType &memType, uint64_t &bwSize) const
 ```
 

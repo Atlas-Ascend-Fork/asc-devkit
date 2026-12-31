@@ -1,10 +1,9 @@
 # LogicalOrs APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:15:17.736Z pushedAt=2026-11-18T08:54:29.570Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:19:58.605Z pushedAt=2026-12-28T11:34:27.150Z nl=2 -->
 
--   **[LogicalOrs](LogicalOrs.md)**
+- **[LogicalOrs](LogicalOrs.md)**
 
--   **[GetLogicalOrsMaxMinTmpSize](GetLogicalOrsMaxMinTmpSize.md)**
+- **[GetLogicalOrsMaxMinTmpSize](GetLogicalOrsMaxMinTmpSize.md)**
 
--   **[GetLogicalOrsTmpBufferFactorSize](GetLogicalOrsTmpBufferFactorSize.md)**
-
+- **[GetLogicalOrsTmpBufferFactorSize](GetLogicalOrsTmpBufferFactorSize.md)**

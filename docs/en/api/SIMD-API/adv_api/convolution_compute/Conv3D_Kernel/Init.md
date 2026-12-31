@@ -1,6 +1,6 @@
 # Init
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:24:02.082Z pushedAt=2026-11-18T11:07:26.565Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:47:37.935Z pushedAt=2026-12-28T11:34:26.999Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Init is mainly used to initialize the Tiling data in the Conv3D object, divide r
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void Init(const void* __restrict cubeTiling)
 ```
 
@@ -47,10 +47,10 @@ None
 
 ## Constraints
 
--   TPipe must be initialized before calling the Init API.
--   The Init API must be called before the IterateAll and End APIs, and it can be called only once. The calling sequence is as follows.
+- TPipe must be initialized before calling the Init API.
+- The Init API must be called before the IterateAll and End APIs, and it can be called only once. The calling sequence is as follows.
 
-    ```
+    ```cpp
     Init(...);
     ...
     IterateAll(...);
@@ -59,8 +59,7 @@ None
 
 ## Examples
 
-```
+```cpp
 TPipe pipe;
 conv3dApi.Init(&tiling);
 ```
-

@@ -1,6 +1,6 @@
 # asc\_activemask
 
-<!-- md-trans-meta sourceCommit=56b07178c51cb72b1f00ec589e17bd88b63f2540 translatedAt=2026-10-27T04:13:55.209Z pushedAt=2026-10-27T09:21:55.788Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T04:02:09.877Z pushedAt=2026-12-28T11:35:01.186Z nl=2 -->
 
 ## Applicable Products
 
@@ -55,7 +55,7 @@ None
 
 The following example obtains the active status of each thread in the current warp, and Lane 0 writes the result to GM.
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -71,12 +71,12 @@ The following example obtains the active status of each thread in the current wa
         uint32_t warp_id = idx / warpSize;
         uint32_t active_mask = asc_activemask(); // Obtain the mask of threads that are still active in the current warp.
         if (lane_id == 0) {
-            active_masks[warp_id] = active_mask; // Lane 0 writes the active status of each thread in the current warp.
+            active_masks[warp_id] = active_mask; // Lane 0 writes the state indicating whether each thread in the current warp is active.
         }
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -94,7 +94,7 @@ The following example obtains the active status of each thread in the current wa
         uint32_t warp_id = idx / warpSize;
         uint32_t active_mask = asc_activemask(); // Obtain the mask of threads that are still active in the current warp.
         if (lane_id == 0) {
-            active_masks[warp_id] = active_mask; // Lane 0 writes the active status of each thread in the current warp.
+            active_masks[warp_id] = active_mask; // Lane 0 writes the state of whether each thread in the current warp is active.
         }
     }
     ```

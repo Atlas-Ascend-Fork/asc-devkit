@@ -1,6 +1,6 @@
 # asc_sub_scalar
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.706078+00:00 pushedAt=2026-11-16T02:10:58.277Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:24:09.187Z pushedAt=2026-12-28T11:33:31.011Z nl=2 -->
 
 ## Applicable Products
 
@@ -38,7 +38,7 @@ $$
 
 ## Prototype
 
-- Computes the first n contiguous data elements.
+- Continuous calculation of the first n data elements
 
 ```cpp
 __aicore__ inline void asc_sub_scalar(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, int16_t value, uint32_t count)
@@ -47,7 +47,7 @@ __aicore__ inline void asc_sub_scalar(__ubuf__ int32_t* dst, __ubuf__ int32_t* s
 __aicore__ inline void asc_sub_scalar(__ubuf__ float* dst, __ubuf__ float* src, float value, uint32_t count)
 ```
 
-- Computes non-contiguous data.
+- Non-continuous data calculation
 
 ```cpp
 __aicore__ inline void asc_sub_scalar(__ubuf__ int16_t* dst, __ubuf__ int16_t* src, int16_t value, uint8_t repeat,
@@ -62,7 +62,7 @@ __aicore__ inline void asc_sub_scalar(__ubuf__ float* dst, __ubuf__ float* src, 
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 |Parameter|Input/Output|Description|
 |------------|------------|-----------|
@@ -70,11 +70,11 @@ __aicore__ inline void asc_sub_scalar(__ubuf__ float* dst, __ubuf__ float* src, 
 | src     | Input     | Start address of the source operand (vector).|
 | value     | Input     | Source operand (scalar).|
 | repeat     | Input    | Number of iterations.        |
-| dst_block_stride |Input| Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src_block_stride |Input| Address stride between different DataBlocks of the source operand within a single iteration. |
-| dst_repeat_stride |Input| Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src_repeat_stride |Input| Address stride of the same DataBlock of the source operand between adjacent iterations. |
-| count   | Input     | Number of contiguous elements involved in computation.|
+| dst_block_stride |Input| Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src_block_stride |Input| Address stride between different DataBlocks within a single iteration of the source operand. |
+| dst_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src_repeat_stride |Input| Address stride of the same DataBlock between adjacent iterations of the source operand. |
+| count   | Input     | Number of elements participating in continuous calculation.|
 
 ## Return Value
 
@@ -92,7 +92,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length refers to the total length of the data involved in the computation.
+// total_length refers to the total length of data participating in the calculation.
 constexpr uint64_t total_length = 64;
 half scalar_val = 0.0f;
 __ubuf__ half dst[total_length];

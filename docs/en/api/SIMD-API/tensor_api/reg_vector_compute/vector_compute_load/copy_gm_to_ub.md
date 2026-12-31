@@ -1,11 +1,11 @@
 # copy (Movement from Global Memory to Unified Buffer)
 
-<!-- md-trans-meta sourceCommit=8d12fdc1392b422cc5d95088e74075f8f24a6135 translatedAt=2026-11-19T03:05:10.257Z pushedAt=2026-11-19T05:54:06.681Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:58:21.063Z pushedAt=2026-12-29T08:12:46.236Z nl=2 -->
 
-> [!NOTE]Description
+> [!NOTE] Note
 > This is an experimental API and may be adjusted or improved in later versions. Developers should pay attention to updates in later versions when using it.
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -29,7 +29,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/algorithm/copy.h`, and the namespace is `asc::te`.
 
@@ -171,11 +171,15 @@ The data types of the source tensor and the destination tensor must be the same.
 - The source address supports 1-byte alignment, and the destination UB address must meet the 32-byte alignment requirement.
 - The source and destination layout patterns must be the same. ND2ND, DN2DN, NZ2NZ, and ZN2ZN are supported, while on-the-fly format conversion is not supported.
 - The capacity of the destination tensor or destination region must be no less than the space required by the data to be copied and the padding.
-- The number of blocks, block length, and stride derived from the layout must satisfy the field range and alignment requirements of the underlying `asc_copy_gm2ub_align` instruction. The number of valid movement blocks ranges from [1, 4095], and the single-block length ranges from [1, 2097151] bytes. Unlike the `DataCopyParams` API on some products, the Tensor API requires that the source and destination layouts and the regional movement shape be valid, and it cannot rely on a block count or single-block length of 0 to represent a no-op.
+- The number of blocks, block length, and stride derived from the layout must satisfy the field range and alignment requirements of the underlying movement instruction. The number of valid movement blocks ranges from [1, 4095], and the single-block length ranges from [1, 2097151] bytes. Unlike the `DataCopyParams` API on some products, the Tensor API requires that the source and destination layouts and the regional movement shape be valid, and it cannot rely on a block count or single-block length of 0 to represent a no-op.
 - For multiple valid data blocks, the destination stride must be equal to the single-block length or be a positive integer multiple of 32 bytes. Both the source stride and the destination stride represent the gap between the start addresses of adjacent data blocks, rather than the inter-block gap in `DataCopyParams`.
 - The left and right single-side Padding must not exceed 32 bytes. For the 8-byte element type, the Padding count is distributed at a 4-byte granularity.
 - When the destination stride is equal to the single-block movement length, that is, in compact movement mode, both the left and right Padding must be 0.
 - For the b4 type, the block length and stride are adjusted at the b8 movement granularity.
+
+<!-- npu="950" id8 -->
+- For the Ascend 950PR&950DT products, this API supports access to host memory through PCIe (Peripheral Component Interconnect Express). When PCIe through is enabled, the L2 Cache mode set by [L2 Cache Hint](../../tensor/tensor.md#set_l2_cache_hint) is ignored.
+<!-- end id8 -->
 
 ## Key Features
 
@@ -209,10 +213,10 @@ The movement modes are described as follows:
 
 - Compact mode: The destination layout is compactly arranged, meaning adjacent data blocks are placed end to end with no inter-block gaps introduced by stride, and both `left_padding_count` and `right_padding_count` must be `0`. Multiple data blocks are compactly arranged in the UB and treated as a whole for 32-byte alignment padding. If the total length of all data blocks is not 32-byte aligned, padding is applied only at the end of the whole using the manual or automatic padding method described above to reach 32-byte alignment.
 - Normal mode: The destination layout is not compactly arranged, the stride is greater than the single-block length, inter-block gaps are reserved between adjacent data blocks, data is not compactly arranged in the UB, and the address interval between the start addresses of adjacent destination data blocks is a positive integer multiple of 32 bytes. Intervals can be reserved between data blocks without requiring compact arrangement.
-    - When both `left_padding_count` and `right_padding_count` are `0`, each data block is padded separately to 32-byte alignment using the manual or automatic padding method described above.
-    - When `left_padding_count` or `right_padding_count` is not `0`, `enable_constant_pad` does not take effect, and `set_copy_pad_val` must be called before transfer to configure the padding value. If the total byte count of the single-block length and the left and right padding is not 32-byte aligned, the hardware continues padding dummy data on the right side to 32-byte alignment, and the value of the dummy data is the value configured by `set_copy_pad_val`.
+  - When both `left_padding_count` and `right_padding_count` are `0`, each data block is padded separately to 32-byte alignment using the manual or automatic padding method described above.
+  - When `left_padding_count` or `right_padding_count` is not `0`, `enable_constant_pad` does not take effect, and `set_copy_pad_val` must be called before transfer to configure the padding value. If the total byte count of the single-block length and the left and right padding is not 32-byte aligned, the hardware continues padding dummy data on the right side to 32-byte alignment, and the value of the dummy data is the value configured by `set_copy_pad_val`.
 
-For example, if the element type is `half`, the source tensor has an ND fractal Layout and a Shape of `(3, 24)`, and the destination tensor has an ND fractal Layout and a Shape of `(3, 24)`, then a Stride of `(24, 1)` indicates a compact permutation, which corresponds to the Compact mode, while a Stride of `(32, 1)` also indicates a compact permutation but corresponds to the Normal mode. These two modes correspond to the two cases in the following table.
+For example, if the element type is `half`, the source tensor has an ND fractal Layout and a Shape of `(3, 24)`, and the destination tensor has an ND fractal Layout and a Shape of `(3, 24)`, then a Stride of `(24, 1)` indicates a compact permutation, which corresponds to the Compact mode, while a Stride of `(32, 1)` indicates a non-compact permutation, which corresponds to the Normal mode. These two modes correspond to the two cases in the following table.
 
 | Copy mode | Destination Tensor Row Stride | Derived Destination Stride | Starting Offset of the Data Block in UB | 32-Byte Alignment Padding Method |
 | :--- | :--- | :--- | :--- | :--- |
@@ -225,7 +229,7 @@ The row strides above are all in elements, while the derived destination strides
 
 Region reload resolves the start address based on `dst_coord`, `src_coord`, and `copy_shape`. This method does not require constructing a Tensor slice first, making it suitable for copying a rectangular partial region from a large Tensor.
 
-## Example
+## Examples
 
 The following example copies ND data from Global Memory to the UB:
 

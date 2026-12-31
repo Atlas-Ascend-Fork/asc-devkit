@@ -1,6 +1,6 @@
 # asc_mrgsort4_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:20:40.026Z pushedAt=2026-11-18T03:12:16.612Z nl=2 -->
+<!-- md-trans-meta sourceCommit=9dad46279782cde44aabe54574f93f905bb8b646 translatedAt=2026-12-28T15:12:02.454Z pushedAt=2026-12-29T08:12:46.143Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_mrgsort4_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_sort/asc_mrgsort4.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_mrgsort4_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_sort/asc_mrgsort4.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Merges up to four already sorted queues into one queue, with the results sorted by the score field in descending order.
+Merges and arranges up to 4 already-sorted queues into a single queue, with the result sorted by the score field from largest to smallest.
 
 The data processed by asc_mrgsort4 is generally the data processed by the asc_bitsort instruction, that is, the output of the asc_bitsort instruction. The queue structure Region Proposal is as follows:
+
 - The data type is float, and each structure occupies 8 bytes.
 
 ![ ](../../../figures/mrgsort4_01.png)
@@ -56,10 +57,10 @@ The data processed by asc_mrgsort4 is generally the data processed by the asc_bi
 
 **Table 1** Parameter description
 
-|Parameter|Input/Output|Description|
+| Parameter | Input/Output | Description |
 | ------------ | ------------ | ------------ |
 | dst | Output | Start address of the destination operand (vector). |
-| repeat | Input | Number of iterations. Each time, the source operand and destination operand are calculated and the total length of four queues is skipped. |
+| repeat | Input | Number of iterations. When `repeat > 1`, the multiple-iteration condition in [Constraints](#constraints) must be satisfied. After each iteration, the start addresses of the source queues and the destination queue for the next iteration are shifted backward by the total length of one group of four source queues. If each queue contains `L` data units, the offset is `4 × L × 8` bytes. Each iteration produces one ordered result queue. |
 | element_length_0 | Input | Length of source queue 0. |
 | element_length_1 | Input | Length of source queue 1. |
 | element_length_2 | Input | Length of source queue 2. |
@@ -77,17 +78,17 @@ PIPE_V
 
 ## Constraints
 
-- When repeat=1, it indicates one iteration, and the element_length_..., if_exhausted_suspension, and valid_bit parameters can be set freely.
-- When repeat>1, it indicates multiple iterations, and the following conditions must be met: four source queues are included, the four source queues have the same length and are stored contiguously in memory, the value of valid_bit is 15, and the value of if_exhausted_suspension is false.
+- When repeat=1, one iteration is performed, and the element_length_..., if_exhausted_suspension, and valid_bit parameters can be set freely.
+- When repeat>1, multiple iterations are performed, and the following conditions must be met: four source queues are included, the four source queues have the same length and are stored contiguously in memory, the value of valid_bit is 15, and the value of if_exhausted_suspension is false.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
 - The start addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// Perform merge sort on 8 sorted Region Proposal queues, each containing 32 elements.
-// Step 1: sort four 32-element queues src at a time, repeating twice, to obtain two sorted 128-element new queues tmp.
-// Step 2: perform merge sort on the two sorted 128-element new queues tmp again to obtain the final 256-element queue dst.
+// Merge-sort eight sorted Region Proposal queues, each containing 32 elements.
+// Step 1: Sort four 32-element queues src at a time, repeating twice, to obtain two sorted 128-element new queues tmp.
+// Step 2: Merge-sort the two sorted 128-element new queues tmp again to obtain the final 256-element queue dst.
 
 constexpr uint16_t element_length = 32;
 // Each element contains a float32 score and a 4-byte index, occupying 8 bytes, equivalent to 2 sizeof(float).
@@ -100,7 +101,7 @@ __ubuf__ float* src[ASC_C_API_MRGSORT_ELEMENT_LEN];
 __ubuf__ float* dst;
 uint8_t valid_bit;
 
-// Each iteration can process 4 queues, for a total of 2 iterations.
+// Each iteration can process four queues, for a total of two iterations.
 src[0] = &src_workspace[0];
 src[1] = &src_workspace[1 * array_length];
 src[2] = &src_workspace[2 * array_length];
@@ -109,7 +110,7 @@ dst = tmp_workspace;
 valid_bit = 15;
 asc_mrgsort4_sync(dst, src, 2, element_length, element_length, element_length, element_length, false, valid_bit);
 
-// Iterate once to process 2 queues.
+// One iteration processes two queues.
 src[0] = &tmp_workspace[0];
 src[1] = &tmp_workspace[1 * 4 * array_length];
 dst = dst_workspace;

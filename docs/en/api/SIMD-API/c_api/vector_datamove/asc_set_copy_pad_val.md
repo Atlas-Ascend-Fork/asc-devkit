@@ -1,6 +1,6 @@
 # asc_set_copy_pad_val
 
-<!-- md-trans-meta sourceCommit=fea3eb525c3418cb979b51bf12361b10de4163fd translatedAt=2026-11-16T01:40:04.119521+00:00 pushedAt=2026-11-16T02:10:59.548Z nl=2 -->
+<!-- md-trans-meta sourceCommit=eade10dc3d5731fc26d1226d667052ce1b7eb11d translatedAt=2026-12-28T15:39:44.273Z pushedAt=2026-12-29T08:12:46.198Z nl=2 -->
 
 ## Applicable Products
 
@@ -51,6 +51,10 @@ __aicore__ inline void asc_set_copy_pad_val(<dtype> pad_value)
 ### Data Types Supported by dtype
 
 `dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+
+<!-- npu="950" id11 -->
+Ascend 950PR&950DT products also support `int64_t` and `uint64_t`.
+<!-- end id11 -->
 
 ### Typical Prototype Example
 

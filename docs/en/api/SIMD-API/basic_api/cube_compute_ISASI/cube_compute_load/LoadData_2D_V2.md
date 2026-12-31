@@ -1,6 +1,6 @@
 # LoadData (2D matrix movement V2)
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T03:19:57.444Z pushedAt=2026-11-18T01:25:06.708Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:13:38.546Z pushedAt=2026-12-28T11:34:27.256Z nl=2 -->
 
 ## Applicable Products
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_V2_res.md#id1 -->
 
 ## Description
@@ -163,7 +157,7 @@ The transpose diagrams for each data type are as follows:
 
 ![](../../../../figures/load2dv2_l12l0_trans_b32.png "b32 data type transpose diagram")
 
-## Example
+## Examples
 
 The sample code snippet is as follows, showing only part of the code in the sample. For the complete sample, see [LoadData (2D Matrix Copy V2) sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/load_data_2dv2_l12l0).
 

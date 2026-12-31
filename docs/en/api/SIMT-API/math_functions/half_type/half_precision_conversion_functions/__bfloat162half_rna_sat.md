@@ -1,6 +1,6 @@
 # \_\_bfloat162half\_rna\_sat
 
-<!-- md-trans-meta sourceCommit=1deaafd74cfce7bb2c24fdeae01adde70629d44c translatedAt=2026-10-26T12:12:34.455Z pushedAt=2026-10-27T02:14:53.912Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:23:30.342Z pushedAt=2026-12-28T11:35:01.129Z nl=2 -->
 
 ## Applicable Products
 
@@ -47,7 +47,7 @@ inline half __bfloat162half_rna_sat(const bfloat16_t x)
 
 ## Return Value
 
-Returns half data converted from the input following the CAST\_ROUND mode. This API is affected by the global saturation register. The special values are as follows:
+The input is converted to half type data following the CAST\_ROUND mode. This API is affected by the global saturation register. The special values are as follows:
 
 | x Value | Return Value in Non-saturation Mode | Return Value in Saturation Mode |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Returns half data converted from the input following the CAST\_ROUND mode. This 
 
 ## Constraints
 
-Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Controlling Saturation Behavior](../../data_type_conversion/overview.md#section1194916101549).
+Before using this API, set the CTRL\[60\] register to 0; otherwise, the saturation mode does not take effect. For the setting method, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 In SIMT programming scenarios, the saturation mode of this API does not take effect because the CTRL register cannot be set.
 

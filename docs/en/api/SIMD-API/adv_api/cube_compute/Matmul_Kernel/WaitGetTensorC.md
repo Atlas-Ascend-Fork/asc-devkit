@@ -31,7 +31,7 @@ When the **GetTensorC** asynchronous API is used to copy the result cube from GM
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void WaitGetTensorC()
 ```
 
@@ -49,7 +49,7 @@ When MixDualMaster (dual-master mode) is enabled, that is, when the template par
 
 ## Examples
 
-```
+```cpp
 // Asynchronous mode example.
 mm.template Iterate<false>();
 // Other operations.

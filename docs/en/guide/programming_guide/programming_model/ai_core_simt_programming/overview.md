@@ -1,18 +1,19 @@
 # AI Core SIMT Programming Model Overview
 
-<!-- md-trans-meta sourceCommit=22b76e1a8a68229c866dd2009081b9642a4559bf translatedAt=2026-11-09T11:09:22.701Z pushedAt=2026-11-19T06:32:19.982Z nl=2 -->
+<!-- md-trans-meta sourceCommit=3863cdbe3f38e8d5b27ccdc21af38b67d8958f7f translatedAt=2026-12-07T05:34:13.901Z pushedAt=2026-12-28T11:32:46.903Z nl=2 -->
 
 ## Introduction
 
 <!-- @ref: asc-devkit/res/docs/zh/guide/programming_guide/programming_model/ai_core_simt_programming/overview_res.md#id1 -->
 
-SIMT (Single Instruction Multiple Thread) programming is an important complement to AI Core programming approaches, and is particularly suitable for scenarios such as discrete data access, complex control logic, and branch divergence. Ascend C supports an SIMT programming model consistent with industry standards, implementing data-parallel computation through thread-level parallelism. Each thread allows instructions to independently address and compute data, thereby achieving greater programming flexibility. This chapter focuses on the **SIMT programming model** and follows the progressive logic of "macro architecture - thread scheduling - code implementation" to fully cover the entire SIMT operator development chain: it explains the execution mechanism of the multi-threaded parallel architecture, breaks down the underlying logic of Warp scheduling within thread blocks, and completes the development of the computation logic of the operator kernel function.
+SIMT (Single Instruction Multiple Threads) programming is an important supplement to the AI Core programming approach, and is particularly suitable for scenarios such as discrete data access, complex control logic, and branch divergence. Ascend C supports an industry-consistent SIMT programming model, implementing data parallel computing through thread-level parallelism. Each thread allows instructions to independently address and compute data, thereby achieving higher programming flexibility. This chapter focuses on the **SIMT programming model** and follows the progressive logic of "macro architecture - thread scheduling - code implementation" to fully cover the full-link SIMT operator development: it describes the execution mechanism of the multi-thread parallel architecture, breaks down the underlying logic of Warp scheduling within a thread block, and completes the development of the computing logic of the operator kernel function.
 
 ## Core Model of Heterogeneous Parallel Computing: SIMT Programming Paradigm
 
 SIMT programming supports the industry-standard thread architecture **Grid-Block-Thread**, which uses threads as the minimum execution unit and implements data-parallel computing through large-scale thread concurrency. The parallel logic, data partitioning strategy, and thread scheduling mechanism of all SIMT operators are implemented based on this programming paradigm.
 
 **Three-level thread hierarchy**:
+
 - **Grid**: Consists of multiple thread blocks. The built-in variable [gridDim](../../language_extension/simt_builtin_keywords.md#li20760123812911) indicates the number of enabled thread blocks. The Grid dimension is represented by the three-dimensional dim3 structure.
 - **Thread Block**: Consists of a number of threads. The built-in variable [blockDim](../../language_extension/simt_builtin_keywords.md#li076017381191) indicates the number of threads enabled in a thread block (a thread block can enable up to 2048 threads). Each thread block is identified by the thread block index [blockIdx](../../language_extension/simt_builtin_keywords.md#li1676053814914).
 - **Thread**: The minimum execution unit. Each thread has its own independent registers and can be identified by the thread index [threadIdx](../../language_extension/simt_builtin_keywords.md#li7760123814919). It is responsible for completing specific data computation tasks.
@@ -34,7 +35,6 @@ The vector processing unit ([AIV core](../../advanced_programming/hardware_imple
 - **Register file**: Each thread has an independent register space for storing local variables and intermediate computation results. The number of registers is affected by the number of threads in a thread block. The more threads there are, the fewer registers are available to each thread.
 - **Shared memory**: The memory space shared by all threads in a thread block is located inside the AIV core. It features high bandwidth and low latency, and can be used as a user-managed cache to support data exchange between threads.
 
-
 ### SIMT Programming Memory Hierarchy
 
 SIMT threads can access multiple memory spaces, forming a three-level memory hierarchy of "global memory - shared memory - registers". The scope, lifetime, and physical location of each level differ as follows:
@@ -45,7 +45,6 @@ SIMT threads can access multiple memory spaces, forming a three-level memory hie
 | **Shared memory (UB)** | Block | \_\_ubuf__ | Kernel function | AIV core | Shared within a thread block, high bandwidth and low latency |
 | **Registers** | Thread | NA | Kernel function | AIV core | Thread-private, managed by the compiler, quantity affected by blockDim |
 
-
 ## SIMT Programming API System
 
 ### SIMT Programming API Features
@@ -53,6 +52,7 @@ SIMT threads can access multiple memory spaces, forming a three-level memory hie
 The SIMT programming API follows the industry-standard approach. Developers use the operators and APIs provided by Ascend C to operate global memory and shared memory, achieving full control over hardware capabilities. SIMT programming also provides some advanced features for specific application scenarios. For details about specific APIs, see [SIMT-API](../../../../api/SIMT-API/SIMT-API.md).
 
 Key features of the SIMT programming API:
+
 - **Built-in keyword extensions**: Following the industry-standard approach, it provides the `__global__` modifier and thread index variables such as `blockIdx`, `threadIdx`, `blockDim`, and `gridDim`.
 - **Shared memory management**: It supports the industry-standard usage. Static shared memory is allocated through the `__ubuf__` modifier, and dynamic memory allocation is also supported.
 - **Synchronization API support**: It supports the industry-standard synchronization approach and provides synchronization APIs such as `asc_syncthreads` and `asc_threadfence` to ensure the correctness of data access between threads.

@@ -31,7 +31,7 @@ Sets the input matrix GradOutput for the backward convolution computation.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetGradOutput(const AscendC::GlobalTensor<SrcT>& gradOutput)
 ```
 
@@ -53,7 +53,7 @@ None
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropFilterTilingData* tilingData;
 // ...Initialize tilingData.
 ConvBackpropApi::Conv3DBackpropFilter <inputType, weightSizeType, gradOutputType, gradWeightType> gradWeight_;

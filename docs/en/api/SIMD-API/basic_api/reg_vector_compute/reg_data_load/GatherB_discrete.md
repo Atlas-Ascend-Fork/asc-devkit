@@ -1,6 +1,6 @@
 # GatherB<a name="ZH-CN_TOPIC_0000001955999929"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:20:10.159Z pushedAt=2026-11-18T01:25:30.919Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:05:59.128Z pushedAt=2026-12-28T11:34:27.437Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/GatherB_discrete_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -77,16 +65,16 @@ __simd_callee__ inline void GatherB(U& dstReg, __ubuf__ T* baseAddr, S& index, M
 | Parameter | Description |
 |-----|-----|
 | T | Data type of the destination operand and source operand. For supported data types, see [Data Type](#data-type). |
-| U | **RegTensor** type of the destination operand. For example RegTensor\<half>, it is automatically deduced by the compiler and does not need to be specified by the user. |
+| U | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor\<half>. It is automatically deduced by the compiler and you do not need to fill it in manually. |
 | S | RegTensor type of the index value. For example, RegTensor\<uint32_t>, which is automatically deduced by the compiler and does not need to be filled in by the user. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 |-----|-----|-----|
-| dstReg | Output | Destination operand, of type [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand, type is RegTensor. |
 | baseAddr | Input | Source operand, the base address in the Unified Buffer (UB), which must be 32-byte aligned. |
-| index | Input | Index value, the position of each DataBlock in dstReg relative to baseAddr in the UB. Only the first 8 elements are valid. Unit: byte. Type: [RegTensor](../register_data_types/RegTensor.md). The index value must be 32B-aligned, that is, one index value corresponds to one DataBlock. Values in index can be repeated. For example:<br>baseAddr: [DataBlock0, DataBlock1, DataBlock2, DataBlock3, DataBlock4, DataBlock5, DataBlock6, DataBlock7, ... , DataBlock32, ...].<br>index: [0\*32, 1\*32, 2\*32, 3\*32, 4\*32, 5\*32, 6\*32, 32\*32]<br>dstReg: [DataBlock0, DataBlock1, DataBlock2, DataBlock3, DataBlock4, DataBlock5, DataBlock6, DataBlock32]. |
+| index | Input | Index value, the position of each DataBlock in dstReg relative to baseAddr in UB, only the first 8 elements are valid. Unit: byte. Type is RegTensor. The index value must be 32B-aligned, that is, an index value corresponds to 1 DataBlock. Values in index can be repeated. For example:<br>baseAddr: [DataBlock0, DataBlock1, DataBlock2, DataBlock3, DataBlock4, DataBlock5, DataBlock6, DataBlock7, ... , DataBlock32, ...].<br>index: [0\*32, 1\*32, 2\*32, 3\*32, 4\*32, 5\*32, 6\*32, 32\*32]<br>dstReg: [DataBlock0, DataBlock1, DataBlock2, DataBlock3, DataBlock4, DataBlock5, DataBlock6, DataBlock32]. |
 | mask | Input | Valid indicator for DataBlock transfer, interpreted in b32 format. One DataBlock corresponds to 4 bits, and only the lowest bit of each 4 bits is valid. Since only the first 8 elements of **index** are valid, **mask** uses only bits 0, 4, 8, 12, 16, 20, 24, and 28 corresponding to the first 8 b32 elements to control whether DataBlock0 to DataBlock7 in **dstReg** are updated, and the remaining bits are invalid. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -108,7 +96,7 @@ None
 - The **regTrait** template parameter of **RegTensor** supports only **RegTraitNumOne**.
 - Only the first 8 elements of **index** are valid.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T>

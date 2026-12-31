@@ -1,6 +1,6 @@
 # asc_int322float_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:46:31.647Z pushedAt=2026-11-18T03:12:16.551Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:53:00.711Z pushedAt=2026-12-28T11:33:30.732Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_int322float_sync`, `asc_int322float_rn_sync`, `asc_int322float_rna_sync`, `asc_int322float_rd_sync`, `asc_int322float_ru_sync`, and `asc_int322float_rz_sync` interfaces are deprecated. Use the [corresponding non-sync interface](../vector_compute/vector_convert/asc_int322float.md) together with the sync interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_int322float_sync`, `asc_int322float_rn_sync`, `asc_int322float_rna_sync`, `asc_int322float_rd_sync`, `asc_int322float_ru_sync`, and `asc_int322float_rz_sync` APIs are deprecated. Use the [corresponding asynchronous APIs](../vector_compute/vector_convert/asc_int322float.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Converts int32_t data to float type, supporting multiple rounding modes:
 
-- RINT rounding mode: round half to even.
-- ROUND rounding mode: round half away from zero.
+- RINT rounding mode: round to nearest, with ties rounding to even.
+- ROUND rounding mode: round to nearest, with ties rounding away from zero.
 - FLOOR rounding mode: round toward negative infinity.
 - CEIL rounding mode: round toward positive infinity.
 - TRUNC rounding mode: round toward zero.
@@ -45,17 +45,17 @@ Converts int32_t data to float type, supporting multiple rounding modes:
 - Synchronous computation
 
     ```cpp
-  // Indicates the RINT rounding mode when the conversion has precision loss, and indicates no rounding when no precision loss is involved
+  // Indicates the RINT rounding mode when the conversion incurs precision loss, and no rounding when no precision loss is involved.
   __aicore__ inline void asc_int322float_sync(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // RINT rounding mode
+  // RINT rounding mode.
   __aicore__ inline void asc_int322float_rn_sync(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // ROUND rounding mode
+  // ROUND rounding mode.
   __aicore__ inline void asc_int322float_rna_sync(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // FLOOR rounding mode
+  // FLOOR rounding mode.
   __aicore__ inline void asc_int322float_rd_sync(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // CEIL rounding mode
+  // CEIL rounding mode.
   __aicore__ inline void asc_int322float_ru_sync(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
-  // TRUNC rounding mode
+  // TRUNC rounding mode.
   __aicore__ inline void asc_int322float_rz_sync(__ubuf__ float* dst, __ubuf__ int32_t* src, uint32_t count)
     ```
 
@@ -67,7 +67,7 @@ Converts int32_t data to float type, supporting multiple rounding modes:
 | :----| :-----| :-----|
 | dst | Output | Start address of the destination operand (vector). |
 | src  | Input | Start address of the source operand (vector).|
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in the calculation. |
 
 ## Return Value
 
@@ -85,7 +85,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the data length involved in the computation.
+// total_length indicates the length of the data participating in the calculation.
 constexpr uint32_t total_length = 32;
 __ubuf__ float dst[total_length];
 __ubuf__ int32_t src[total_length];

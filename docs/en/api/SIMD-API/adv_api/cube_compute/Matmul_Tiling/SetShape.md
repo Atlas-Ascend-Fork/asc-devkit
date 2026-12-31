@@ -8,15 +8,15 @@ Sets the shape **m**, **n**, and **k** for Matmul computation. The shape can be 
 
 When using this API, there are two ways to pass parameters:
 
--   Pass the shape **m**, **n**, and **k** for Matmul computation. When [GetTiling](GetTiling.md) is called, the Tiling parameters are calculated and returned based on **m**, **n**, and **k**.
--   Pass -1 at any one or more of the **m**, **n**, and **k** parameter positions. When [GetTiling](GetTiling.md) is called, the original shape **M**, **N**, and **K** or **Ka**/**Kb** set in [SetOrgShape](SetOrgShape.md) is used at that position, and the optimal Tiling parameters are then calculated internally by the API. As shown in the following figure, the last column in the K direction of the original cube A contains dirty data that does not participate in the computation. The original shape including this column is set in [SetOrgShape](SetOrgShape.md), the size in the K direction for Matmul computation is set in this API, and the parameters **m** and **n** are set to -1 to indicate that Tiling is calculated based on the original shape **M** and **N**.
+- Pass the shape **m**, **n**, and **k** for Matmul computation. When [GetTiling](GetTiling.md) is called, the Tiling parameters are calculated and returned based on **m**, **n**, and **k**.
+- Pass -1 at any one or more of the **m**, **n**, and **k** parameter positions. When [GetTiling](GetTiling.md) is called, the original shape **M**, **N**, and **K** or **Ka**/**Kb** set in [SetOrgShape](SetOrgShape.md) is used at that position, and the optimal Tiling parameters are then calculated internally by the API. As shown in the following figure, the last column in the K direction of the original cube A contains dirty data that does not participate in the computation. The original shape including this column is set in [SetOrgShape](SetOrgShape.md), the size in the K direction for Matmul computation is set in this API, and the parameters **m** and **n** are set to -1 to indicate that Tiling is calculated based on the original shape **M** and **N**.
 
 **Figure 1**  Scenario of passing -1 as a parameter  
 ![](../../../../figures/param_minus1_scenario.png "Scenario of passing -1 as a parameter")
 
 ## Prototype
 
-```
+```cpp
 int32_t SetShape(int32_t m, int32_t n, int32_t k)
 ```
 
@@ -40,7 +40,7 @@ None
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 

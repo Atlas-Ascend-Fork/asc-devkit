@@ -8,7 +8,7 @@ Some operators support non-contiguous tensors and convert them in their implemen
 
 ## Prototype<a name="zh-cn_topic_0000001691759320_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```text
 OpParamDef &IgnoreContiguous(void)
 ```
 
@@ -23,4 +23,3 @@ OpParamDef operator definition. For details about OpParamDef, see [OpParamDef](O
 ## Constraints<a name="zh-cn_topic_0000001691759320_zh-cn_topic_0000001576875005_zh-cn_topic_0000001525424352_section19165124931511"></a>
 
 None
-

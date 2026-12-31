@@ -120,17 +120,17 @@ TQueBind&lt;TPosition::VECOUT, TPosition::C1, 1&gt;</pre>
 
 The following two specific examples demonstrate how to use TQueBind in vector programming scenarios:
 
--   In the following programming paradigm example, the two queues in the figure are bound to **GM VECIN** and **VECOUT GM**, respectively.
+- In the following programming paradigm example, the two queues in the figure are bound to **GM VECIN** and **VECOUT GM**, respectively.
 
     ![](../../../../figures/pipeline_parallel.png)
 
--   If Vector computation is not required, for example, in scenarios where only on-the-fly format conversion is needed, the preceding process can be optimized by binding **VECIN** and **VECOUT**. This binding allows the input and output to share the same buffer, implementing double buffer.
+- If Vector computation is not required, for example, in scenarios where only on-the-fly format conversion is needed, the preceding process can be optimized by binding **VECIN** and **VECOUT**. This binding allows the input and output to share the same buffer, implementing double buffer.
 
     ![](../../../../figures/pipeline_parallel_TQueBind.png)
 
 ## Template Parameters<a name="section64347108319"></a>
 
-```
+```cpp
 template <TPosition src, TPosition dst, int32_t depth, auto mask = 0> class TQueBind {...};
 ```
 

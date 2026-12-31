@@ -9,7 +9,7 @@ DataCopy enables continuous data movement from the L1 Buffer to the Fixpipe Buff
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> Fixpipe Buffer
-    - C1 -> C2PIPE2GM
+  - C1 -> C2PIPE2GM
 
 The migrated data consists of [on-the-fly quantization](../cube_compute_ISASI/cube_store_key_features/accompanying_quantization.md) and [on-the-fly ReLU](../cube_compute_ISASI/cube_store_key_features/accompanying_relu.md) parameters. For details about the API, see [DataCopy (L1ToFixpipe Buffer Data Migration)](../cube_compute_ISASI/cube_compute_load/DataCopy_L1ToFixpipe.md).
 
@@ -29,7 +29,7 @@ High-dimensional slicing means that non-continuous movement can be implemented b
 The specific supported data paths are (represented by [logical position TPosition](../../basic_api/aux_data_structures/TPosition.md)):
 
 - L1 Buffer -> Fixpipe Buffer
-    - C1 -> C2PIPE2GM
+  - C1 -> C2PIPE2GM
 
 The migrated data consists of [on-the-fly quantization](../cube_compute_ISASI/cube_store_key_features/accompanying_quantization.md) and [on-the-fly ReLU](../cube_compute_ISASI/cube_store_key_features/accompanying_relu.md) parameters. For details about the API, see [DataCopy (L1ToFixpipe Buffer Data Migration)](../cube_compute_ISASI/cube_compute_load/DataCopy_L1ToFixpipe.md).
 

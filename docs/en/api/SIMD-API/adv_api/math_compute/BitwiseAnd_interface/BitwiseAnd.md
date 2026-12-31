@@ -1,6 +1,6 @@
 # BitwiseAnd
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T11:04:32.666Z pushedAt=2026-11-18T08:54:29.226Z nl=2 -->
+<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-12-09T02:55:47.430Z pushedAt=2026-12-28T11:34:27.096Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ Performs a bitwise AND operation on two inputs.
 
 ## Prototype
 
-```
+```cpp
 template <const BitwiseAndConfig& config = DEFAULT_BITWISE_AND_CONFIG, typename T>
 __aicore__ inline void BitwiseAnd(const LocalTensor<T>& dst, const LocalTensor<T>& src0, const LocalTensor<T>& src1, const uint32_t count)
 ```
@@ -47,7 +47,7 @@ __aicore__ inline void BitwiseAnd(const LocalTensor<T>& dst, const LocalTensor<T
 | config | Configuration of the BitwiseAnd algorithm. This parameter is optional and of the BitwiseAndConfig type. Its definition is shown in the following code, where the parameters are described as follows:<br><br>isReuseSource: This parameter is reserved. Pass the default value false. |
 | T | Data type of the operands. Supported data types: int8_t, uint8_t, int16_t, uint16_t, int32_t, uint32_t, int64_t, uint64_t. |
 
-```
+```cpp
 struct BitwiseAndConfig {
     bool isReuseSource;
 };
@@ -67,12 +67,12 @@ None
 
 ## Constraints
 
--   **Overlapping between the source operand and destination operand addresses is not supported.**
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- **Overlapping between the source operand and destination operand addresses is not supported.**
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 
 ## Examples
 
-```
+```cpp
 AscendC::LocalTensor<uint16_t> dst, src0, src1;
 uint32_t count = 512; // Number of elements involved in the computation.
 AscendC::BitwiseAnd(dst, src0, src1, count);
@@ -80,7 +80,7 @@ AscendC::BitwiseAnd(dst, src0, src1, count);
 
 The result is as follows:
 
-```
+```text
 Input data (src0):
 [93, 87, 99, 1, 87, 58, 6, 16, 85, 66, 56, 65, 24, 98, 96, 50, 18, 37, 0, ... 66]
 Input data (src1):

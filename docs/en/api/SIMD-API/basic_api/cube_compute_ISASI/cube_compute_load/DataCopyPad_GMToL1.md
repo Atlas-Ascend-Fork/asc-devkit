@@ -1,6 +1,6 @@
 # DataCopyPad (GMToL1 Unaligned Data Copy)
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T03:13:22.629Z pushedAt=2026-11-18T01:25:06.699Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T04:12:50.491Z pushedAt=2026-12-28T11:34:27.255Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -32,6 +32,10 @@
 ## Description<a name="section618mcpsimp"></a>
 
 This API provides unaligned data movement from Global Memory to L1 Buffer, and allows developers to fill data as needed.
+
+<!-- npu="950" id11 -->
+For Ascend 950PR&950DT products, this API does not support accessing Host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id11 -->
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -88,17 +92,17 @@ __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor
 The following provides configuration examples for the following scenarios:
 
 - <a name="li1975762118172"></a>Configuration example of the movement mode
-    - Normal mode
+  - Normal mode
 
-        blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is L1 Buffer, and the unit of dstStride is DataBlock (32 bytes), meaning that there is no gap between adjacent data blocks of the destination operand. Note that the data block contains leftPadding/rightPadding data.
+      blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is L1 Buffer, and the unit of dstStride is DataBlock (32 bytes), meaning that there is no gap between adjacent data blocks of the destination operand. Note that the data block contains leftPadding/rightPadding data.
 
-        blockLen + leftPadding + rightPadding satisfies 32-byte alignment. isPad is false, and the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, leftPadding is 0 and rightPadding is 16, so each consecutively transmitted data block is padded with 16 bytes on the right side. The total length of the destination operand is 192 bytes.
+      blockLen + leftPadding + rightPadding satisfies 32-byte alignment. isPad is false, and the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, leftPadding is 0 and rightPadding is 16, so each consecutively transmitted data block is padded with 16 bytes on the right side. The total length of the destination operand is 192 bytes.
 
-    - Compact mode
+  - Compact mode
 
-        blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is L1 Buffer, and the unit of dstStride is DataBlock (32 bytes), meaning that adjacent data blocks of the destination operand are tightly packed and no data is padded.
+      blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is L1 Buffer, and the unit of dstStride is DataBlock (32 bytes), meaning that adjacent data blocks of the destination operand are tightly packed and no data is padded.
 
-        **In Compact mode, leftPadding and rightPadding do not take effect.** After the valid data is tightly packed, padding is uniformly added at the end of the entire data block to achieve 32-byte alignment. In this example, blockLen \* blockCount = 48 \* 3 = 144 bytes, and 16 bytes are padded at the end of the entire data block to satisfy 32-byte alignment, so the total length of the destination operand is 160 bytes.
+      **In Compact mode, leftPadding and rightPadding do not take effect.** After the valid data is tightly packed, padding is uniformly added at the end of the entire data block to achieve 32-byte alignment. In this example, blockLen \* blockCount = 48 \* 3 = 144 bytes, and 16 bytes are padded at the end of the entire data block to satisfy 32-byte alignment, so the total length of the destination operand is 160 bytes.
 
 **Figure 1**  Normal mode and Compact mode transfer configuration diagram<a id="fig_paddingmode_demo"></a>
 
@@ -116,7 +120,7 @@ None
 
 - The number of bytes of **leftPadding** and **rightPadding** must not exceed 32 bytes.
 
-## Example<a name="section177231425115410"></a>
+## Examples<a name="section177231425115410"></a>
 
 The example scenario is shown in [Figure 1](#fig_paddingmode_demo). This API is supported only on the Ascend 950PR&950DT products.
 
@@ -190,3 +194,11 @@ padParams.paddingValue = static_cast<int8_t>(0);
 
 AscendC::DataCopyPad<int8_t, AscendC::PaddingMode::Compact>(dstLocal, srcGm, copyParams, padParams);
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [DataCopy (GMToL1 Contiguous Data Movement)](DataCopy_GMToL1_continuous.md) | When the alignment condition is satisfied and the data is contiguous, use DataCopy to move the data directly while keeping the data format unchanged. |
+| [DataCopy (GMToL1 High-Dimensional Split Data Movement)](DataCopy_GMToL1_highdim_split.md) | When the alignment condition is satisfied and the data is arranged in multiple blocks, use DataCopy to describe the movement through the number of blocks, block length, and interval. |
+| [DataCopy (GMToL1 On-the-Fly ND2NZ Movement)](DataCopy_GMToL1_ND2NZ.md) | When ND-to-NZ format conversion is needed while moving data into the L1 Buffer, use this DataCopy overload. |

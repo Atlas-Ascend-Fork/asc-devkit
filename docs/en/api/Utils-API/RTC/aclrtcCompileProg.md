@@ -1,11 +1,11 @@
 # aclrtcCompileProg<a name="ZH-CN_TOPIC_0000002433359052"></a>
 
-<!-- md-trans-meta sourceCommit=13f1af5a09ac01160909f73c31bb7f8d23f4ec30 translatedAt=2026-11-13T10:12:39.163Z pushedAt=2026-11-16T07:07:41.725Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:17:41.944Z pushedAt=2026-12-29T08:12:46.281Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id3 -->
-- Ascend 950PR&950DT product: Supported
+- Ascend 950PR&950DT products: Supported
 <!-- end id3 -->
 <!-- npu="A3" id4 -->
 - Atlas A3 products: Supported
@@ -26,25 +26,24 @@
 - Atlas training products: Not supported
 <!-- end id9 -->
 
-
 <!-- @ref: asc-devkit/res/docs/zh/api/Utils-API/RTC/aclrtcCompileProg_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
-Compilation API that compiles the specified program.
+Compilation API. Compiles the specified program.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 aclError aclrtcCompileProg(aclrtcProg prog, int numOptions, const char **options)
 ```
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** API parameters
+**Table 1**  API parameters
 
 <a name="table549971610414"></a>
-<table><thead align="left"><tr id="row15008166418"><th class="cellrowborder" valign="top" width="17.580000000000002%" id="mcps1.2.4.1.1"><p id="p19500141674120"><a name="p19500141674120"></a><a name="p19500141674120"></a>Parameter Name</p>
+<table><thead align="left"><tr id="row15008166418"><th class="cellrowborder" valign="top" width="17.580000000000002%" id="mcps1.2.4.1.1"><p id="p19500141674120"><a name="p19500141674120"></a><a name="p19500141674120"></a>Parameter</p>
 </th>
 <th class="cellrowborder" valign="top" width="15.559999999999999%" id="mcps1.2.4.1.2"><p id="p092775021313"><a name="p092775021313"></a><a name="p092775021313"></a>Input/Output</p>
 </th>
@@ -56,7 +55,7 @@ aclError aclrtcCompileProg(aclrtcProg prog, int numOptions, const char **options
 </td>
 <td class="cellrowborder" valign="top" width="15.559999999999999%" headers="mcps1.2.4.1.2 "><p id="p0927135021312"><a name="p0927135021312"></a><a name="p0927135021312"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="66.86%" headers="mcps1.2.4.1.3 "><p id="p1717692211109"><a name="p1717692211109"></a><a name="p1717692211109"></a>Handle of the program to be compiled at runtime.</p>
+<td class="cellrowborder" valign="top" width="66.86%" headers="mcps1.2.4.1.3 "><p id="p1717692211109"><a name="p1717692211109"></a><a name="p1717692211109"></a>Handle of the runtime compilation program.</p>
 </td>
 </tr>
 <tr id="row13879152135218"><td class="cellrowborder" valign="top" width="17.580000000000002%" headers="mcps1.2.4.1.1 "><p id="p159984212474"><a name="p159984212474"></a><a name="p159984212474"></a>numOptions</p>
@@ -70,8 +69,8 @@ aclError aclrtcCompileProg(aclrtcProg prog, int numOptions, const char **options
 </td>
 <td class="cellrowborder" valign="top" width="15.559999999999999%" headers="mcps1.2.4.1.2 "><p id="p107431119474"><a name="p107431119474"></a><a name="p107431119474"></a>Input</p>
 </td>
-<td class="cellrowborder" valign="top" width="66.86%" headers="mcps1.2.4.1.3 "><p id="p2743311144712"><a name="p2743311144712"></a><a name="p2743311144712"></a>Array of compilation options, which stores specific compilation options (-std=c++17 is added by default).</p>
-<p id="li196189152610p0"><a name="li196189152610p0"></a><a name="li196189152610p0"></a>For supported compilation options, see [*Bisheng Compiler*](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html).</p>
+<td class="cellrowborder" valign="top" width="66.86%" headers="mcps1.2.4.1.3 "><p id="p2743311144712"><a name="p2743311144712"></a><a name="p2743311144712"></a>Array of compilation options that stores specific compilation options (-std=c++17 is added by default).</p>
+<p id="li196189152610p0"><a name="li196189152610p0"></a><a name="li196189152610p0"></a>For supported compilation options, see [Bisheng Compiler](https://www.hiascend.com/document/detail/en/CANNCommunityEdition/930/compiler/BishengCompiler/atlas_bisheng_10_0001.html).</p>
 </td>
 </tr>
 </tbody>
@@ -79,7 +78,7 @@ aclError aclrtcCompileProg(aclrtcProg prog, int numOptions, const char **options
 
 ## Return Value<a name="section640mcpsimp"></a>
 
-aclError is a variable of the int type. For details, see [RTC error codes](RTC_error_code.md).
+aclError is an int variable. For details, see [RTC error code](RTC_error_code.md).
 
 ## Constraints<a name="section633mcpsimp"></a>
 
@@ -87,7 +86,7 @@ None
 
 ## Examples<a name="section837496171220"></a>
 
-```
+```cpp
 aclrtcProg prog;
 const char *options[] = {"--npu-arch=dav-2201"};
 int numOptions = sizeof(options) / sizeof(options[0]);

@@ -1,6 +1,6 @@
 # DataCopyPad (GMToUB Unaligned Data Movement)<a name="ZH-CN_TOPIC_0000001894460401"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T08:12:20.816Z pushedAt=2026-11-18T01:25:07.116Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T05:22:40.611Z pushedAt=2026-12-28T11:34:27.366Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -69,16 +69,20 @@ In particular, for Ascend 950PR&950DT products, the Compact mode is supported. I
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
-    - GM -> VECOUT
-    <!-- npu="950" id16 -->
-    - GM -> VECCALC (supported only on Ascend 950PR&950DT products)
-    <!-- end id16 -->
+  - GM -> VECIN
+  - GM -> VECOUT
+  <!-- npu="950" id16 -->
+  - GM -> VECCALC (supported only on Ascend 950PR&950DT products)
+  <!-- end id16 -->
 
 The padding data can be configured in two ways:
 
 - Configure the paddingValue parameter of the [DataCopyPadExtParams](#table_gm2ub_pad_5) structure. In this case, the isPad parameter of DataCopyPadExtParams must be set to true.
 - Use the register configuration API [SetPadValue](../data_move_aux_config/SetPadValue_ISASI.md) to set the padding data outside the API. In this case, the isPad parameter of DataCopyPadExtParams must be set to false.
+
+<!-- npu="950" id57 -->
+For Ascend 950PR&950DT products, the function prototype of this API that contains the mode parameter supports accessing Host memory through PCIe (Peripheral Component Interconnect Express). When Host memory is accessed through PCIe, the L2 Cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) will be ignored.
+<!-- end id57 -->
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -174,67 +178,65 @@ For the following models, see [Table 4](#table_gm2ub_pad_4) for the DataCopyExtP
 
 - GM -> VECIN/VECOUT configuration examples<a name="li73127579197"></a>
 
-    The following three examples show different configuration scenarios of DataCopyPad on the GM -> VECIN/VECOUT path. Example 1 shows data copy in a 32-byte aligned scenario. Example 2 shows the dummy padding mechanism when the data is not 32-byte aligned. Example 3 (supported only by Ascend 950PR&950DT products) shows the scenario of repeatedly copying the same data block using a negative stride.
+    The following examples demonstrate different configuration scenarios of DataCopyPad on the GM -> VECIN/VECOUT channel. Example 1 demonstrates data movement in a 32-byte alignment scenario, Example 2 demonstrates the dummy padding mechanism when not 32-byte-aligned<!-- npu="950" id39 -->, and Example 3 (supported only by Ascend 950PR&950DT products) demonstrates the scenario of repeated movement of the same data block using a negative stride<!-- end id39 -->.
 
-    - Parameter explanation
-        - When blockLen+leftPadding+rightPadding meets 32-byte alignment, if isPad is false, the data values padded on the left and right sides default to random values; otherwise, they are paddingValue.
-        - When blockLen+leftPadding+rightPadding does not meet 32-byte alignment, the framework pads some dummy data to ensure that the data padded on the left and right sides, blockLen, and the dummy data are 32-byte aligned. If both leftPadding and rightPadding are 0, the dummy data defaults to the first element value of the data block to be copied. If leftPadding/rightPadding is not 0, when isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
+  - Parameter explanation
+    - When blockLen+leftPadding+rightPadding meets 32-byte alignment, if isPad is false, the data values padded on the left and right sides default to random values; otherwise, they are paddingValue.
+    - When blockLen+leftPadding+rightPadding does not meet 32-byte alignment, the framework pads some dummy data to ensure that the data padded on the left and right sides, blockLen, and the dummy data are 32-byte aligned. If both leftPadding and rightPadding are 0, the dummy data defaults to the first element value of the data block to be copied. If leftPadding/rightPadding is not 0, when isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
 
-    - Example 1: 32-byte aligned scenario
+  - Example 1: 32-byte aligned scenario
 
-        blockLen is 64, and each consecutively transmitted data block contains 64 bytes. srcStride is 1 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that the difference between the **end address** of the previous data block and the **start address** of the next data block in the source operand is 1 byte. dstStride is 1 because the logical position of the destination operand is VECIN/VECOUT, and the unit of dstStride is the number of data blocks (each data block is 32 bytes), meaning that adjacent data blocks in the destination operand are separated by 1 data block.
+      blockLen is 64, and each consecutively transmitted data block contains 64 bytes. srcStride is 1 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that the difference between the **end address** of the previous data block and the **start address** of the next data block in the source operand is 1 byte. dstStride is 1 because the logical position of the destination operand is VECIN/VECOUT, and the unit of dstStride is the number of data blocks (each data block is 32 bytes), meaning that adjacent data blocks in the destination operand are separated by 1 data block.
 
-        blockLen+leftPadding+rightPadding meets 32-byte alignment, and isPad is false, so the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, both leftPadding and rightPadding are 0, so no padding is performed.
+      blockLen+leftPadding+rightPadding meets 32-byte alignment, and isPad is false, so the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, both leftPadding and rightPadding are 0, so no padding is performed.
 
-        When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment, the framework pads some dummy data to ensure that the data padded on the left and right sides, together with blockLen and the dummy data, is 32-byte aligned. When leftPadding/rightPadding is not 0: if isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
+      When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment, the framework pads some dummy data to ensure that the data padded on the left and right sides, together with blockLen and the dummy data, is 32-byte aligned. When leftPadding/rightPadding is not 0: if isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
 
-        ![](../../../../figures/datacopypad1.png)
+      ![](../../../../figures/datacopypad1.png)
 
-    - Example 2: Non-32-byte-aligned scenario
+  - Example 2: Non-32-byte-aligned scenario
 
-        blockLen is 47, and each consecutive data block contains 47 bytes. srcStride is 1, indicating that the difference between the **end address** of the previous data block and the **start address** of the next data block in the source operand is 1 byte. dstStride is 1, indicating that adjacent data blocks in the destination operand are separated by 1 dataBlock.
+      blockLen is 47, and each consecutive data block contains 47 bytes. srcStride is 1, indicating that the difference between the **end address** of the previous data block and the **start address** of the next data block in the source operand is 1 byte. dstStride is 1, indicating that adjacent data blocks in the destination operand are separated by 1 dataBlock.
 
-        When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding and rightPadding are both 0, dummy is padded with the first element value of the data block to be copied by default.
+      When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding and rightPadding are both 0, dummy is padded with the first element value of the data block to be copied by default.
 
-        When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding/rightPadding is not 0: if isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
+      When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding/rightPadding is not 0: if isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
 
-        ![](../../../../figures/datacopypad2.png)
+      ![](../../../../figures/datacopypad2.png)
 
-    <!-- npu="950" id18 -->
+  <!-- npu="950" id18 -->
 
-    - Example 3: Negative-stride repeated copy scenario (supported only by Ascend 950PR&950DT products)
+  - Example 3: Negative-stride repeated copy scenario (supported only by Ascend 950PR&950DT products)
 
-        blockLen is 48, and each consecutive data block contains 48 bytes. srcStride is -48, indicating that the difference between the **end address** of the previous data block and the **start address** of the next data block in the source operand is -48 bytes (the length of one consecutive data block is 48 bytes), which means that the consecutive data block copied each time is the same block. dstStride is 1, indicating that adjacent data blocks in the destination operand are separated by 1 dataBlock.
+      blockLen is 48, and each consecutive data block contains 48 bytes. srcStride is -48, indicating that the difference between the **end address** of the previous data block and the **start address** of the next data block in the source operand is -48 bytes (the length of one consecutive data block is 48 bytes), which means that the consecutive data block copied each time is the same block. dstStride is 1, indicating that adjacent data blocks in the destination operand are separated by 1 dataBlock.
 
-        When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding and rightPadding are both 0, dummy is padded with the first element value of the data block to be copied by default.
+      When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding and rightPadding are both 0, dummy is padded with the first element value of the data block to be copied by default.
 
-        When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding/rightPadding is not 0: if isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
+      When blockLen+leftPadding+rightPadding does not satisfy 32-byte alignment and leftPadding/rightPadding is not 0: if isPad is false, the data values padded on the left and right sides and the dummy value are all random values; otherwise, they are paddingValue.
 
-        ![](../../../../figures/datacopypad.png)
+      ![](../../../../figures/datacopypad.png)
 
-    <!-- end id18 -->
+  <!-- end id18 -->
 
+<!-- npu="950" id19 -->
 - Copy mode configuration examples (supported only by Ascend 950PR&950DT products)
 
     The following two examples show the difference between the Normal and Compact copy modes on Ascend 950PR&950DT products.
 
-    <!-- npu="950" id19 -->
+  - Example 1: Normal mode
 
-    - Example 1: Normal mode
+      blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is VECIN/VECOUT, and the unit of dstStride is DataBlock (32 bytes), meaning that there is no gap between adjacent data blocks of the destination operand. Note that the data block contains leftPadding/rightPadding data.
 
-        blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is VECIN/VECOUT, and the unit of dstStride is DataBlock (32 bytes), meaning that there is no gap between adjacent data blocks of the destination operand. Note that the data block contains leftPadding/rightPadding data.
+      blockLen + leftPadding + rightPadding satisfies 32-byte alignment. isPad is false, and the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, leftPadding is 0 and rightPadding is 16, so each consecutively transmitted data block is padded with 16 bytes on the right side. The total length of the destination operand is 192 bytes.
 
-        blockLen + leftPadding + rightPadding satisfies 32-byte alignment. isPad is false, and the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, leftPadding is 0 and rightPadding is 16, so each consecutively transmitted data block is padded with 16 bytes on the right side. The total length of the destination operand is 192 bytes.
+  - Example 2: Compact mode
 
-    - Example 2: Compact mode
+      blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is VECIN/VECOUT, and the unit of dstStride is DataBlock (32 bytes), meaning that adjacent data blocks of the destination operand are tightly packed and no data is padded.
 
-        blockLen is 48, and each consecutively transmitted data block contains 48 bytes. srcStride is 0 because the logical position of the source operand is GM, and the unit of srcStride is bytes, meaning that adjacent data blocks of the source operand are tightly packed. dstStride is 0 because the logical position of the destination operand is VECIN/VECOUT, and the unit of dstStride is DataBlock (32 bytes), meaning that adjacent data blocks of the destination operand are tightly packed and no data is padded.
+      blockLen * blockCount + leftPadding + rightPadding satisfies 32-byte alignment. isPad is false, and the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, leftPadding is 0 and rightPadding is 16, so 16 bytes are padded on the right side of the last data block. The total length of the destination operand is 160 bytes.
 
-        blockLen * blockCount + leftPadding + rightPadding satisfies 32-byte alignment. isPad is false, and the data values padded on the left and right sides default to random values; otherwise, they are paddingValue. In this example, leftPadding is 0 and rightPadding is 16, so 16 bytes are padded on the right side of the last data block. The total length of the destination operand is 160 bytes.
-
-        ![](../../../../figures/paddingMode.png)
-
-    <!-- end id19 -->
+      ![](../../../../figures/paddingMode.png)
+<!-- end id19 -->
 
 ## Data Type<a name="section4219135304818"></a>
 
@@ -327,7 +329,7 @@ None
 
 <!-- end id32 -->
 
-## Example<a name="section177231425115410"></a>
+## Examples<a name="section177231425115410"></a>
 
 - Scenario 1: Use SetPadValue for custom padding
 
@@ -360,6 +362,7 @@ None
     AscendC::DataCopyPad(srcLocal, srcGlobal, copyParams, padParams);
     ```
 
+<!-- npu="950" id40 -->
 - Scenario 3: Use Compact mode for compact padding (supported only on Ascend 950PR&950DT products)
 
     ```cpp
@@ -447,5 +450,6 @@ None
 
     AscendC::ResetLoopModePara(AscendC::DataCopyMVType::OUT_TO_UB);
     ```
+<!-- end id40 -->
 
 For the complete example, see the [DataCopyPad sample](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_pad_gm2ub_ub2gm).

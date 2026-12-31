@@ -1,6 +1,6 @@
 # asc_copy_gm2ub_align_sync (NPU Architecture Version 3510, Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:47:30.108Z pushedAt=2026-11-18T03:12:16.403Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:02:39.591Z pushedAt=2026-12-29T08:12:46.126Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,14 +30,14 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_copy_gm2ub_align_sync` interface is deprecated. Use [asc_copy_gm2ub_align contiguous data copy](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md#contiguous-data-movement) and the synchronization interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_gm2ub_align_sync` API is deprecated. Use [asc_copy_gm2ub_align continuous data copy](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md#contiguous-data-movement) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Provides non-aligned data copy functionality, copying data from Global Memory (GM) to Unified Buffer (UB), and supports 8-bit/16-bit/32-bit data type copy.
+Provides non-aligned data copy, copying data from Global Memory (GM) to Unified Buffer (UB), and supports 8-bit/16-bit/32-bit data type copy.
 
-This interface is a synchronous copy interface. If the data copy length is not 32-byte aligned, the copied data is padded to 32-byte alignment. The following two padding modes are supported:
+This API is a synchronous copy API. If the copied data length is not 32-byte aligned, the copied data is padded to 32-byte alignment. The following two padding methods are supported:
 
-- Manual padding: Call [asc_set_copy_pad_val](../vector_datamove/asc_set_copy_pad_val.md) to configure the padding value before the copy.
-- Automatic padding: The hardware automatically pads dummy data, whose value is the value of the first element of the data block.
+- Manual padding: Call [asc_set_copy_pad_val](../vector_datamove/asc_set_copy_pad_val.md) to configure the padding value before copying.
+- Automatic padding: Dummy data is automatically padded by hardware. The value of the dummy data is the value of the first element of the data block.
 
 ## Prototype
 
@@ -62,9 +62,9 @@ __aicore__ inline void asc_copy_gm2ub_align_sync(__ubuf__ float* dst, __gm__ flo
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination UB. Requires 32-byte alignment. |
-| src | Input | Start address of the source GM. Requires 1-byte alignment. |
-| size | Input | Size of the data copy, in bytes. Value range: [0, 2097151]. |
+| dst | Output | Start address of the destination UB. 32-byte alignment is required. |
+| src | Input | Start address of the source GM. 1-byte alignment is required. |
+| size | Input | Size of the data to copy, in bytes. Value range: [0, 2097151]. |
 
 ## Return Value
 
@@ -77,7 +77,7 @@ PIPE_MTE2
 ## Constraints
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
-- When the value of `size` is 0, this interface is treated as a NOP (no operation).
-- If this instruction has UB address overlap with other instructions, you must insert the synchronization instructions [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize multiple instructions and prevent abnormal data.
+- When the value of `size` is 0, this API is treated as a NOP (no operation).
+- If this instruction overlaps with other instructions in UB addresses, insert the synchronization APIs [asc_sync_notify](../sync/intra_core_sync/asc_sync_notify.md) and [asc_sync_wait](../sync/intra_core_sync/asc_sync_wait.md) to serialize the instructions and prevent abnormal data.
 - Synchronous computation includes synchronous waiting.
-- If `size` is not 32-byte aligned, the data copy is padded to 32-byte alignment, and the destination UB must reserve space for the padded size. For manual padding, call `asc_set_copy_pad_val` to configure the padding value. For automatic padding, the hardware fills dummy data, and the value of the dummy data is the value of the first element of the data block.
+- If `size` is not 32-byte aligned, the copied data is padded to 32-byte alignment, and the destination UB must reserve the padded space. For manual padding, call `asc_set_copy_pad_val` to configure the padding value. For automatic padding, dummy data is padded by hardware, and the value of the dummy data is the value of the first element of the data block.

@@ -1,6 +1,6 @@
 # tanhf
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T08:35:31.996Z pushedAt=2026-10-26T11:03:37.424Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:09:31.768Z pushedAt=2026-12-28T11:35:01.100Z nl=2 -->
 
 ## Applicable Products
 
@@ -51,9 +51,9 @@ inline float tanhf(float x)
 
 Returns the hyperbolic tangent of the input data.
 
--   When x is inf, the return value is 1.0.
--   When x is -inf, the return value is -1.0.
--   When x is nan, the return value is nan.
+- When x is inf, the return value is 1.0.
+- When x is -inf, the return value is -1.0.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
@@ -98,7 +98,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.2449186, 0.6351489, 0.8482836, 0.9413756
 ```

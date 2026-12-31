@@ -1,6 +1,6 @@
 # Single-Operator API Call
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:48:27.846Z pushedAt=2026-11-19T06:32:19.872Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:34:48.340Z pushedAt=2026-12-29T02:20:27.189Z nl=2 -->
 
 This document covers the basics and describes single-operator API call, that is, the process of performing heterogeneous computing by calling aclnn APIs through C/C++. The aclnn APIs and their implementation are delivered with the custom operator package, so you must deploy the custom operator package before invoking them. A usable NPU environment is required at runtime. The caller is responsible for allocating and releasing the resources used during computation, such as input and output tensors, device memory, workspace, and streams.
 
@@ -8,16 +8,16 @@ This document covers the basics and describes single-operator API call, that is,
 
 Before calling a single-operator API, ensure that the following conditions are met:
 
--   The runtime environment for operator call has an NPU device.
--   The custom operator project has been created.
--   The operator prototype definition, kernel-side implementation, and host-side Tiling implementation are complete.
--   For the operator package compilation scenario, see [Operator Project Compilation and Deployment](../compilation_and_deployment/basic_process.md) to compile and deploy the operator package. The operator binary compilation switch `ENABLE_BINARY_PACKAGE` is enabled by default. If it is explicitly set to `False` in the project, change it to `True` and recompile and redeploy.
+- The runtime environment for operator call has an NPU device.
+- The custom operator project has been created.
+- The operator prototype definition, kernel-side implementation, and host-side Tiling implementation are complete.
+- For the operator package compilation scenario, see [Operator Project Compilation and Deployment](../compilation_and_deployment/basic_process.md) to compile and deploy the operator package. The operator binary compilation switch `ENABLE_BINARY_PACKAGE` is enabled by default. If it is explicitly set to `False` in the project, change it to `True` and recompile and redeploy.
 
     After the operator is compiled and deployed, the header file `aclnn_<op>.h` and the dynamic library `libcust_opapi.so` for single-operator calls are generated in the `op_api` directory under the operator package installation directory.
 
     Taking the default installation scenario as an example, the directory structure where the header file and dynamic library for single-operator calls are located is as follows:
 
-    ```
+    ```text
     ├── opp    // Operator library directory
     │   ├── vendors     // Directory where custom operators are stored
     │       ├── config.ini
@@ -30,10 +30,10 @@ Before calling a single-operator API, ensure that the following conditions are m
     ...
     ```
 
--   For the operator dynamic library or static library compilation scenario, see [Operator Dynamic Library and Static Library Compilation](../compilation_and_deployment/dynamic_static_lib_compilation.md) to complete the compilation and installation of the operator. `CMAKE_INSTALL_PREFIX` is the installation path configured by the developer in the CMake file.
-    -   Dynamic library path: `${CMAKE_INSTALL_PREFIX}/lib/libcust_opapi.so`
-    -   Static library path: `${CMAKE_INSTALL_PREFIX}/lib/lib${vendor_name}.a`
-    -   Header file path: `${CMAKE_INSTALL_PREFIX}/include`
+- For the operator dynamic library or static library compilation scenario, see [Operator Dynamic Library and Static Library Compilation](../compilation_and_deployment/dynamic_static_lib_compilation.md) to complete the compilation and installation of the operator. `CMAKE_INSTALL_PREFIX` is the installation path configured by the developer in the **CMakeLists.txt**.
+  - Dynamic library path: `${CMAKE_INSTALL_PREFIX}/lib/libcust_opapi.so`
+  - Static library path: `${CMAKE_INSTALL_PREFIX}/lib/lib${vendor_name}.a`
+  - Header file path: `${CMAKE_INSTALL_PREFIX}/include`
 
 ## Basic Principles
 
@@ -175,18 +175,18 @@ After the operator is compiled and deployed, the header file `aclnn_<op>.h` for 
 
 When compiling the operator call program, add the header file directory for single operator calls to the header file search path **include\_directories** so that the header file can be found. In addition, link the **cust\_opapi dynamic** library and add the directory where **libcust\_opapi.so** resides to the library file search path **link\_directories**.
 
--   Add the header file directory for single-operator calls to the header file search path **include\_directories**. The following sample is for reference only. Set the path based on the actual directory where the header file resides.
+- Add the header file directory for single-operator calls to the header file search path **include\_directories**. The following sample is for reference only. Set the path based on the actual directory where the header file resides.
 
-    ```
+    ```cmake
     target_include_directories(execute_add_op PRIVATE
         $ENV{ASCEND_HOME_PATH}/include
-        $ENV{ASCEND_OPP_PATH}/vendors/${VENDOR_NAME}/op_api/include
+        $ENV{ASCEND_OPP_PATH}/vendors/$ENV{VENDOR_NAME}/op_api/include
     )
     ```
 
--   Link the **cust\_opapi** library.
+- Link the **cust\_opapi** library.
 
-    ```
+    ```cmake
     target_link_libraries(execute_add_op PRIVATE
         cust_opapi
         nnopbase
@@ -194,22 +194,22 @@ When compiling the operator call program, add the header file directory for sing
     )
     ```
 
--   Add the directory where **libcust\_opapi.so** resides to the library file search path **link\_directories**. The following sample is for reference only. Set the path based on the actual directory where the library file resides.
+- Add the directory where **libcust\_opapi.so** resides to the library file search path **link\_directories**. The following sample is for reference only. Set the path based on the actual directory where the library file resides.
 
-    ```
+    ```cmake
     target_link_directories(execute_add_op PRIVATE
         $ENV{ASCEND_HOME_PATH}/lib64
-        $ENV{ASCEND_OPP_PATH}/vendors/${VENDOR_NAME}/op_api/lib
+        $ENV{ASCEND_OPP_PATH}/vendors/$ENV{VENDOR_NAME}/op_api/lib
     )
     ```
 
 ### Compiling and Running
 
-1.  Set the environment variables in the operating environment to configure the header file and library file paths that the single operator verification program depends on for compilation:
+1. Set the environment variables in the operating environment to configure the header file and library file paths that the single operator verification program depends on for compilation:
 
     ```bash
     source /usr/local/Ascend/cann/set_env.sh
-    # Replace <vendor_name> with the vendor_name in the CMakePresets.json of the operator project
+    # <vendor_name> must be replaced with the vendor name passed by the operator project to `npu_op_package` (quick start defaults to customize)
     export VENDOR_NAME=<vendor_name>
     # Configure the environment variables of the custom operator package
     # If executed as a run package
@@ -218,33 +218,33 @@ When compiling the operator call program, add the header file directory for sing
     export LD_LIBRARY_PATH=${CMAKE_INSTALL_PREFIX}/lib/:${LD_LIBRARY_PATH}
     ```
 
-2.  Compile the sample project to generate the single-operator verification executable file.
-    1.  Switch to the root directory of the sample project, and then run the following command in the root directory to create a directory for storing compilation files, for example, `build`.
+2. Compile the sample project to generate the single-operator verification executable file.
+   1. Switch to the root directory of the sample project, and then run the following command in the root directory to create a directory for storing compilation files, for example, `build`.
 
-        ```
-        mkdir -p build
-        ```
+       ```bash
+       mkdir -p build
+       ```
 
-    2.  Enter the `build` directory and run the cmake compilation command to generate the compilation files.
+   2. Enter the `build` directory and run the CMake compilation command to generate the compilation files.
 
-        The following is an example of the command:
+       The following is an example of the command:
 
-        ```
-        cd build
-        cmake ../ -DCMAKE_SKIP_RPATH=TRUE
-        ```
+       ```bash
+       cd build
+       cmake ../ -DCMAKE_SKIP_RPATH=TRUE
+       ```
 
-    3.  Run the following command to generate the executable file.
+   3. Run the following command to generate the executable file.
 
-        ```
-        make
-        ```
+       ```bash
+       make
+       ```
 
-        The location of the generated executable file is determined by the CMakeLists.txt of the calling project. If no output directory is set, the executable file is usually generated in the `build` directory. If the calling project sets `RUNTIME_OUTPUT_DIRECTORY`, find the executable file in the configured path.
+       The location of the generated executable file is determined by the CMakeLists.txt of the calling project. If no output directory is set, the executable file is usually generated in the `build` directory. If the calling project sets `RUNTIME_OUTPUT_DIRECTORY`, find the executable file in the configured path.
 
-3.  Configure the runtime dependencies in the operating environment, and then execute the `execute_add_op` file:
+3. Configure the runtime dependencies in the operating environment, and then execute the `execute_add_op` file:
 
-        ```
+        ```bash
         # The following path is only an example. Replace it with the actual path of the generated executable file
         ./build/execute_add_op
         ```
@@ -255,7 +255,7 @@ When compiling the operator call program, add the header file directory for sing
 
 **Cannot find `aclnn_add_custom.h`**
 
-First check whether `VENDOR_NAME` is consistent with `vendor_name` in the `CMakePresets.json` file of the operator project, and then check whether the operator package has been installed:
+First confirm whether `VENDOR_NAME` is consistent with the vendor name that the operator project passes to `npu_op_package` (usually configured by the `vendor_name` variable), then confirm whether the operator package is installed:
 
 ```bash
 ls $ASCEND_OPP_PATH/vendors/${VENDOR_NAME}/op_api/include/aclnn_add_custom.h
@@ -277,42 +277,42 @@ When you run the AddCustom call for the first time, you can skip this section. T
 
 The generation rules for the input and output parameters of the **aclnn_Xxx_GetWorkspaceSize** API are as follows:
 
--   The name of an optional input is suffixed with **Optional**. In the following example, **x** is an optional input.
+- The name of an optional input is suffixed with **Optional**. In the following example, **x** is an optional input.
 
-    ```
+    ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *xOptional, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
--   If the input and output have the same name and are carried by the same tensor, only the input parameter is retained in the generated aclnn API, the const modifier of input is removed, and Ref is used as the suffix. In the following example, both input and output are defined as x in the prototype, and xRef serves as both the input and the output.
+- If the input and output have the same name and are carried by the same tensor, only the input parameter is retained in the generated aclnn API, the const modifier of input is removed, and Ref is used as the suffix. In the following example, both input and output are defined as x in the prototype, and xRef serves as both the input and the output.
 
-    ```
+    ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(aclTensor *xRef, ..., uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
--   If there is only one output, the output parameter is named out. If there are multiple outputs, each output is suffixed with **Out**.
+- If there is only one output, the output parameter is named out. If there are multiple outputs, each output is suffixed with **Out**.
 
-    ```
+    ```cpp
     // Only one output
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *src, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     // Multiple outputs
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *src, ..., aclTensor *yOut, aclTensor *y1Out, ..., uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
--   If the operator contains attributes, the attribute parameters are placed between the inputs and outputs. In the following example, x is the operator input, negativeSlope is the operator attribute, and out is the operator output.
+- If the operator contains attributes, the attribute parameters are placed between the inputs and outputs. In the following example, x is the operator input, negativeSlope is the operator attribute, and out is the operator output.
 
-    ```
+    ```cpp
     aclnnStatus aclnnXxxGetWorkspaceSize(const aclTensor *x, double negativeSlope, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
     ```
 
 When the **ValueDepend** API is used during operator prototype registration to identify an input as a data-dependent input, an additional API is generated. This API supports one-phase computation in which the input data is empty in value-dependent scenarios.
 
-```
+```cpp
 aclnnStatus aclnnXxxTensorGetWorkspaceSize(const aclTensor *src, ..., aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
 ```
 
 In **aclnn_Xxx_TensorGetWorkspaceSize**, the data types of the **aclnn_Xxx_GetWorkspaceSize** parameters (aclIntArray, aclFloatArray, and aclBoolArray) are converted to the aclTensor data type. The generation rules for other input and output parameters are the same as those for **aclnn_Xxx_GetWorkspaceSize**. In the following example, x0, x1, and x2 are inputs declared as data-dependent by the operator, with data types DT\_INT64, DT\_BOOL, and DT\_FLOAT respectively, and **out** is the operator output.
 
-```
+```cpp
 aclnnStatus aclnnXxxGetWorkspaceSize(const aclIntArray *x0, const aclBoolArray *x1, const aclFloatArray *x2, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
 aclnnStatus aclnnXxxTensorGetWorkspaceSize(const aclTensor *x0, const aclTensor *x1, const aclTensor *x2, aclTensor *out, uint64_t *workspaceSize, aclOpExecutor **executor);
 ```

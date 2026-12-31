@@ -31,7 +31,7 @@ At compile time, remove the const qualifier, the volatile qualifier, or both fro
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct remove_cv;
 ```
@@ -54,7 +54,7 @@ remove\_cv is a struct that provides a nested type named type, which represents 
 
 ## Examples
 
-```
+```cpp
 // Test non-const and non-volatile type
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_cv<int>::type, int>));
 ascendc_assert((AscendC::Std::is_same_v<AscendC::Std::remove_cv<double>::type, double>));

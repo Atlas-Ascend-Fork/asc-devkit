@@ -50,8 +50,8 @@ bool __hbgex2(bfloat16x2_t x, bfloat16x2_t y)
 
 Returns the result of comparing whether each component of the inputs satisfies that the first number is greater than or equal to the second number.
 
--   true: Each component satisfies that the first number is greater than or equal to the second number.
--   false: Any component does not meet the requirement that the first number is greater than or equal to the second number.
+- true: Each component satisfies that the first number is greater than or equal to the second number.
+- false: Any component does not meet the requirement that the first number is greater than or equal to the second number.
 
 The special values are as follows:
 
@@ -97,7 +97,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"
@@ -116,7 +116,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/asc_bf16.h"

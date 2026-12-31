@@ -49,8 +49,8 @@ This API does not support [Tensor in-place operations](../../../../../guide/prog
 
 ## Return Value<a name="section640mcpsimp"></a>
 
--   **true** - Indicates that free memory exists in the queue.
--   **false** - Indicates that no free memory exists in the queue.
+- **true** - Indicates that free memory exists in the queue.
+- **false** - Indicates that no free memory exists in the queue.
 
 ## Example<a name="section642mcpsimp"></a>
 

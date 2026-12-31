@@ -31,7 +31,7 @@ Checks whether a type is the void type at compile time, which can be used for co
 
 ## Prototype
 
-```
+```cpp
 template <typename Tp>
 struct is_void;
 ```
@@ -52,12 +52,12 @@ None
 
 The static constant member value of is\_void is used to obtain the returned Boolean value. is\_void<Tp\>::value takes the following values:
 
--   true: Tp is of the void type.
--   false: Tp is not of the void type.
+- true: Tp is of the void type.
+- false: Tp is not of the void type.
 
 ## Examples
 
-```
+```cpp
 // Custom test type.
 struct MyStruct{};
 
@@ -77,7 +77,7 @@ AscendC::printf("AscendC::Std::is_void::value:%d\n", AscendC::Std::is_void<volat
 AscendC::printf("AscendC::Std::is_void::value:%d\n", AscendC::Std::is_void<const volatile void>::value);
 ```
 
-```
+```cpp
 // Execution result:
 AscendC::Std::is_void::value:0
 AscendC::Std::is_void::value:0

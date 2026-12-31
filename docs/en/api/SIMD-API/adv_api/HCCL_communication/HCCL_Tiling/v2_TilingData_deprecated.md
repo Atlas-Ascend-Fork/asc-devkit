@@ -1,13 +1,13 @@
 # v2 TilingData (Deprecated)
 
-<!-- md-trans-meta sourceCommit=12a14b50a4f8b34df0b2db2cb19ae1e957b3bde2 translatedAt=2026-11-02T05:59:39.412Z pushedAt=2026-11-18T04:58:24.284Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:46:41.072Z pushedAt=2026-12-28T11:34:27.078Z nl=2 -->
 
 > [!NOTE] Note
 >This structure is deprecated and will be removed in a later version. Do not use it. You do not need to directly set the members of this structure; instead, use the APIs provided by HCCL Tiling for configuration.
 
 ## Description
 
-Before the AI CPU launches a communication task, it needs to obtain a fixed communication configuration, as shown in [Table 1](#table4835205712588). In the operator implementation, Tiling assembles the communication configuration items and passes the communication configuration to the AI CPU through Tiling Data with fixed parameters and a fixed parameter order when the AI CPU communication API is called.
+Before the AI CPU starts and delivers communication tasks, it must obtain fixed communication configurations, as shown in [Table 1](#table4835205712588). In the operator implementation, Tiling assembles the communication configuration items and passes the communication configuration information to the AI CPU when the AI CPU communication API is called, by configuring the TilingData with fixed parameters and a fixed parameter order.
 
 ## Parameters
 
@@ -48,14 +48,14 @@ Before the AI CPU launches a communication task, it needs to obtain a fixed comm
 
 ## Constraints
 
--   To use the v2 Tiling structure, you must set the first parameter of the Tiling structure, **version**, to 2.
--   The Tiling Data structure of the operator must fully contain the [v2 HCCL TilingData parameters](#table4835205712588), where each parameter must be defined strictly according to the structure of the corresponding parameter.
+- To use the v2 Tiling structure, you must set the first parameter of the Tiling structure, **version**, to 2.
+- The TilingData structure of the operator must completely contain the [v2 HCCL TilingData parameters](#table4835205712588), where each parameter must be defined strictly according to the structure of the corresponding parameter.
 
 ## Examples
 
 The following shows the operator prototype of the custom operator **AlltoallvDoubleCommCustom**. This operator has two pairs of inputs and outputs, where **x1** and **y1** are the input and output of the **AlltoAllV** task in the **ep** communicator, and **x2** and **y2** are the input and output of the **AlltoAllV** task in the **tp** communicator.
 
-```
+```cpp
 namespace ops {
 class AlltoallvDoubleCommCustom : public OpDef {
 public:
@@ -95,11 +95,11 @@ OP_ADD(AlltoallvDoubleCommCustom);
 } // namespace ops
 ```
 
-The following shows the declaration and implementation of the Tiling Data of this custom operator.
+The following shows the TilingData declaration and implementation of this custom operator.
 
-In the declaration of the Tiling Data of this custom operator: first, the version field is defined and set to 2, indicating that this is a v2 communication operator Tiling structure. Second, the mc2HcommCnt field is defined. In the kernel implementation of the AlltoallvDoubleCommCustom operator in this example, there are two AlltoAllV communication tasks, so this parameter is set to 2. Then, the server common parameter configuration, Mc2ServerCfg, is defined. Finally, two Mc2HcommCfg structures are defined, representing the parameter configuration of each communication task in each communicator.
+In the TilingData declaration of this custom operator: first, the version field is defined and set to 2, indicating that this is a v2 communication operator Tiling structure. Second, the mc2HcommCnt field is defined. In the kernel function implementation of the AlltoallvDoubleCommCustom operator in this example, there are two AlltoAllV communication tasks in total, so the value of this parameter is 2. Then, the server general parameter configuration, Mc2ServerCfg, is defined. Finally, two Mc2HcommCfg structures are defined, indicating the parameter configuration for each communication task in each communicator.
 
-```
+```cpp
 // HCCL TilingData declaration.
 BEGIN_TILING_DATA_DEF(AlltoallvDoubleCommCustomTilingData)
     TILING_DATA_FIELD_DEF(uint32_t, version); // Version of the HCCL tiling structure. Set to 2.
@@ -114,7 +114,7 @@ END_TILING_DATA_DEF;
 REGISTER_TILING_DATA_CLASS(AlltoallvDoubleCommCustom, AlltoallvDoubleCommCustomTilingData);
 ```
 
-```
+```cpp
 // HCCL TilingData configuration snippet.
 static ge::graphStatus AlltoAllVDoubleCommCustomTilingFunc(gert::TilingContext* context)
 {

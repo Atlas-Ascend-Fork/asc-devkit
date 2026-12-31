@@ -1,6 +1,6 @@
 # asc_int42half
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.836254+00:00 pushedAt=2026-11-16T02:10:58.703Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:38:44.537Z pushedAt=2026-12-29T08:12:46.196Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,17 +30,17 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_convert.h"`.
 
-Converts int4_t data to the half type.
+Converts int4b_t data to the half type.
 
 ## Prototype
 
-- Computation on the first n elements
+- Computation of the first n data elements
 
     ```cpp
     __aicore__ inline void asc_int42half(__ubuf__ half* dst, __ubuf__ int4b_t* src, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_int42half(__ubuf__ half* dst, __ubuf__ int4b_t* src, uint8_t repeat, uint16_t dst_block_stride, uint16_t src_block_stride, uint8_t dst_repeat_stride, uint8_t src_repeat_stride)
@@ -48,13 +48,13 @@ Converts int4_t data to the half type.
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand (vector). |
-| src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| dst | Output | Starting address of the destination operand (vector). |
+| src | Input | Starting address of the source operand (vector). |
+| count | Input | Number of elements participating in the computation. |
 | repeat | Input | Number of iterations. |
 | dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
 | src_block_stride | Input | Address stride between different DataBlocks of the source operand within a single iteration. |
@@ -71,14 +71,14 @@ PIPE_V
 
 ## Constraints
 
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- When src is int4b_t, the count of the first-n-data computation API and the synchronous computation API must be an even number.
+- When src is int4b_t, count must be an even number for both the first-n-data computation API and the synchronous computation API.
 
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the length of data involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length indicates the data length participating in the computation.
 uint64_t offset = 0;
 __ubuf__ int4b_t* src = (__ubuf__ int4b_t*)asc_get_phy_buf_addr(offset);
 offset += total_length / 2;    // One element of int4b_t occupies half a byte.

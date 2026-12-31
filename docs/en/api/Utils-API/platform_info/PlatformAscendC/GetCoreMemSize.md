@@ -6,7 +6,7 @@
 
 Obtains the memory size of the storage space on the hardware platform, such as L1, L0\_A, L0\_B, and L2. The supported storage space types are defined as follows:
 
-```
+```cpp
 enum class CoreMemType {
 L0_A = 0, // L0A Buffer
 L0_B = 1, // L0B Buffer
@@ -23,7 +23,7 @@ RESERVED
 
 ## Prototype<a name="zh-cn_topic_0000001597362348_zh-cn_topic_0000001442486577_section13230182415108"></a>
 
-```
+```cpp
 void GetCoreMemSize(const CoreMemType &memType, uint64_t &size) const
 ```
 

@@ -1,6 +1,6 @@
 # asc_deq_int162b8_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:44:33.619Z pushedAt=2026-11-18T03:12:16.461Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:29:45.688Z pushedAt=2026-12-28T11:33:30.690Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,12 +30,12 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_deq_int162b8_h_sync` and `asc_deq_int162b8_l_sync` interfaces are deprecated. Use the [corresponding asynchronous interface](../vector_compute/vector_fused/asc_deq_int162b8.md) together with the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) as a replacement.**
+**The `asc_deq_int162b8_h_sync` and `asc_deq_int162b8_l_sync` APIs are deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_fused/asc_deq_int162b8.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts int16_t data to int8_t or uint8_t and stores the data in the high half-block or low half-block of each DataBlock. Before using this interface, call [asc_set_deq_scale](../vector_compute/vector_fused/asc_set_deq_scale.md) to set the quantization parameters.
+Converts int16_t data to int8_t or uint8_t, and stores the data in the high half block or low half block of each DataBlock. Before using this API, call [asc_set_deq_scale](../vector_compute/vector_fused/asc_set_deq_scale.md) to set the quantization parameters.
 
-- asc_deq_int162b8_h: Stores the data in the high half-block of each DataBlock.
-- asc_deq_int162b8_l: Stores the data in the low half-block of each DataBlock.
+- asc_deq_int162b8_h: Stores data in the high half block of each DataBlock.
+- asc_deq_int162b8_l: Stores data in the low half block of each DataBlock.
 
 As shown in the following figure:
 ![](../../../figures/asc_deq_int162b8_halfblock.png)
@@ -48,7 +48,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_deq_int162b8_h_sync(__ubuf__ int8_t* dst, __ubuf__ int16_t* src, uint32_t count)
@@ -61,11 +61,11 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in the calculation. |
 
 ## Return Value
 
@@ -83,12 +83,12 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length indicates the data length involved in the computation.
+constexpr uint64_t total_length = 128;    // total_length is the data length participating in the calculation.
 __ubuf__ int16_t src[total_length];
 __ubuf__ int8_t dst[total_length];
 float scale = 1.0;        // The quantization parameter is 1.
 int16_t offset = 0;       // No offset.
 bool sign_mode = true;    // The quantization result is signed (dst is of the int8_t type).
 asc_set_deq_scale(scale, offset, sign_mode);    // The calculation formula is dst = src.
-asc_deq_int162b8_h_sync(dst, src, total_length);    // Convert src to the int8_t type and store it in the high half-block of each DataBlock in dst.
+asc_deq_int162b8_h_sync(dst, src, total_length);    // Convert src to int8_t and store it in the high half block of each DataBlock of dst.
 ```

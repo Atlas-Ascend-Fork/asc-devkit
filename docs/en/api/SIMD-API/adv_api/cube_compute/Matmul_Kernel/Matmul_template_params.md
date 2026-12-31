@@ -1,6 +1,6 @@
 # Matmul Template Parameters
 
-<!-- md-trans-meta sourceCommit=b6142b1cb0ae3dfa4b9063f8bd59db99b19fc426 translatedAt=2026-11-02T06:28:20.142Z pushedAt=2026-11-18T04:53:08.591Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:12:15.741Z pushedAt=2026-12-28T11:34:27.029Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,27 +23,21 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_template_params_res.md#id1 -->
 
 ## Description
 
 When creating a Matmul object, the following must be passed in:
 
--   Parameter type information of **A**, **B**, **C**, and **Bias**. The type information is defined by **MatmulType**, including the logical memory location, data format, data type, whether to transpose, data layout, and whether to enable L1 reuse.
--   **MatmulConfig** information (optional), used to configure the Matmul template information and related configuration parameters. If not configured, the default **Norm** template is used.
+- Parameter type information of **A**, **B**, **C**, and **Bias**. The type information is defined by **MatmulType**, including the logical memory location, data format, data type, whether to transpose, data layout, and whether to enable L1 reuse.
+- **MatmulConfig** information (optional), used to configure the Matmul template information and related configuration parameters. If not configured, the default **Norm** template is used.
 
     <!-- npu="310b" id11 -->For Atlas 200I/500 A2 inference products, only the default Norm template is currently supported.<!-- end id11 -->
 
-<!-- npu="950,A3,910b,310p,310b,x90" id20 -->
+<!-- npu="950,A3,910b,310p,310b" id20 -->
 <a id="matmul-callback-func"></a>
 
--   **MatmulCallBackFunc** callback function information (optional), used to configure custom functions for copying cube A from GM to the L1 Buffer (A1), cube B from GM to the L1 Buffer (B1), and the computation result from the L0C Buffer (CO1) to GM. The following product models are currently supported:
+- **MatmulCallBackFunc** callback function information (optional), used to configure custom functions for copying cube A from GM to the L1 Buffer (A1), cube B from GM to the L1 Buffer (B1), and the computation result from the L0C Buffer (CO1) to GM. The following product models are currently supported:
 
     <!-- npu="950" id12 -->
     Ascend 950PR&950DT products
@@ -54,11 +48,8 @@ When creating a Matmul object, the following must be passed in:
     <!-- npu="910b" id14 -->
     Atlas A2 products
     <!-- end id14 -->
-    <!-- npu="x90" id3 -->
-    Kirin X90 processor products
-    <!-- end id3 -->
 
--   **MatmulPolicy** information (optional), used to configure the Matmul extensible module policy. If not configured, the default template policy is used. The following product models are currently supported:
+- **MatmulPolicy** information (optional), used to configure the Matmul extensible module policy. If not configured, the default template policy is used. The following product models are currently supported:
 
     <!-- npu="950" id15 -->
     Ascend 950PR&950DT products
@@ -75,37 +66,34 @@ When creating a Matmul object, the following must be passed in:
     <!-- npu="310p" id19 -->
     AI Core of Atlas inference products
     <!-- end id19 -->
-    <!-- npu="x90" id4 -->
-    Kirin X90 processor products
-    <!-- end id4 -->
 <!-- end id20 -->
 
 ## Prototype
 
 The Matmul template parameters are as follows:
 
-```
+```cpp
 template <class A_TYPE, class B_TYPE, class C_TYPE, class BIAS_TYPE = C_TYPE, const auto& MM_CFG = CFG_NORM, class MM_CB = MatmulCallBackFunc<nullptr, nullptr, nullptr>, MATMUL_POLICY_DEFAULT_OF(MatmulPolicy)>
 ```
 
--   The A\_TYPE, B\_TYPE, and C\_TYPE type information is defined by [MatmulType](Matmul_usage.md#table1188045714378).
--   The auto-type parameter MM\_CFG (optional):
-    -   Supports the **MatmulConfig** type:
+- The A\_TYPE, B\_TYPE, and C\_TYPE type information is defined by [MatmulType](Matmul_usage.md#table1188045714378).
+- The auto-type parameter MM\_CFG (optional):
+  - Supports the **MatmulConfig** type:
 
-        Matmul template information. For details, see [MatmulConfig](MatmulConfig.md).
+      Matmul template information. For details, see [MatmulConfig](MatmulConfig.md).
 
-    -   Supports the **MatmulApiStaticTiling** type:
+  - Supports the **MatmulApiStaticTiling** type:
 
-        For the **MatmulApiStaticTiling** parameter description, see [Table 1](#table7939847143412).
+      For the **MatmulApiStaticTiling** parameter description, see [Table 1](#table7939847143412).
 
-        The **MatmulApiStaticTiling** structure contains a set of constant tiling parameters and a **MatmulConfig** structure. This type of parameter is defined as follows: call the template acquisition API described in the [MatmulConfig](MatmulConfig.md) chapter, specify the \(singleM, singleN, singleK, baseM, baseN, baseK\) parameters to obtain a custom template, and then pass the template to the [GetMatmulApiTiling](GetMatmulApiTiling.md) API to obtain the constant parameters. This constantization approach yields a set of constant parameters defined in the **MatmulApiStaticTiling** structure, which can optimize the Scalar computation in Matmul computation. The templates currently supported for defining the tiling parameters constantized as **MatmulApiStaticTiling** are: Norm, IBShare, and MDL templates. For the MxMatmul scenario, the templates supported for defining the tiling parameters constantized as **MatmulApiStaticTiling** are: Norm and MDL templates.
+      The **MatmulApiStaticTiling** structure contains a set of constant tiling parameters and a **MatmulConfig** structure. This type of parameter is defined as follows: call the template acquisition API described in the [MatmulConfig](MatmulConfig.md) chapter, specify the \(singleM, singleN, singleK, baseM, baseN, baseK\) parameters to obtain a custom template, and then pass the template to the [GetMatmulApiTiling](GetMatmulApiTiling.md) API to obtain the constant parameters. This constantization approach yields a set of constant parameters defined in the **MatmulApiStaticTiling** structure, which can optimize the Scalar computation in Matmul computation. The templates currently supported for defining the tiling parameters constantized as **MatmulApiStaticTiling** are: Norm, IBShare, and MDL templates. For the MxMatmul scenario, the templates supported for defining the tiling parameters constantized as **MatmulApiStaticTiling** are: Norm and MDL templates.
 
--   MM\_CB (optional), used to support different data movement-in and movement-out requirements and implement customized data movement-in and movement-out functions. For details, see [MatmulCallBackFunc](MatmulCallBackFunc.md).
--   MATMUL\_POLICY\_DEFAULT\_OF\(MatmulPolicy\) (optional), used to configure the policy of the Matmul extensible module. Currently, either not configuring this parameter (using the default template policy) or configuring one **MatmulPolicy** parameter is supported.
+- MM\_CB (optional), used to support different data movement-in and movement-out requirements and implement customized data movement-in and movement-out functions. For details, see [MatmulCallBackFunc](MatmulCallBackFunc.md).
+- MATMUL\_POLICY\_DEFAULT\_OF\(MatmulPolicy\) (optional), used to configure the policy of the Matmul extensible module. Currently, either not configuring this parameter (using the default template policy) or configuring one **MatmulPolicy** parameter is supported.
 
     MATMUL\_POLICY\_DEFAULT\_OF is defined as follows, used to simplify the type declaration of MATMUL\_POLICY. For details on how to use this template parameter, see [MatmulPolicy](MatmulPolicy.md).
 
-    ```
+    ```cpp
     #define MATMUL_POLICY_DEFAULT_OF(DEFAULT)      \
     template <const auto& = MM_CFG, typename ...>  \
             class MATMUL_POLICY = AscendC::Impl::Detail::DEFAULT
@@ -132,7 +120,7 @@ None
 
 ## Examples
 
-```
+```cpp
 // User-defined callback function.
 void DataCopyOut(
     const __gm__ void* gm, const LocalTensor<int8_t>& co1Local, const void* dataCopyOutParams, const uint64_t tilingPtr,

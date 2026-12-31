@@ -1,6 +1,6 @@
 # asc_half2float_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:24:43.466Z pushedAt=2026-11-18T03:12:16.522Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:44:04.843Z pushedAt=2026-12-28T11:33:30.720Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_half2float_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_convert/asc_half2float.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_half2float_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_convert/asc_half2float.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Converts the half type to the float type, with no rounding mode.
+Converts half data to float data without a rounding mode.
 
 ## Prototype
 
-* Computes the first n data items
+* Computes the first n elements.
 
-- Synchronous computation
+- Synchronous computation.
 
   ```cpp
-  // Indicates the RINT rounding mode when the conversion has precision loss, and indicates no rounding when no precision loss is involved.
+  // Indicates the RINT rounding mode when the conversion incurs precision loss, and no rounding when no precision loss is involved.
   __aicore__ inline void asc_half2float_sync(__ubuf__ float* dst, __ubuf__ half* src, uint32_t count)
   ```
 
@@ -53,7 +53,7 @@ Converts the half type to the float type, with no rounding mode.
 | ------ | ----- | ----------------- |
 | dst    | Output    | Start address of the destination operand (vector).            |
 | src    | Input    | Start address of the source operand (vector).             |
-| count  | Input    | Number of elements involved in continuous computation.      |
+| count  | Input    | Number of elements involved in the continuous computation.      |
 
 ## Return Value
 

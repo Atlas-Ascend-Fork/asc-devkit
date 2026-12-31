@@ -1,6 +1,6 @@
 # API Pipeline Type Summary<a name="ZH-CN_TOPIC_0000002533354434"></a>
 
-<!-- md-trans-meta sourceCommit=80163306fef56d84a11a9d782c71c5d3edf60fba translatedAt=2026-11-17T03:07:58.436Z pushedAt=2026-11-17T09:52:41.741Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T12:12:20.423Z pushedAt=2026-12-29T08:12:45.879Z nl=2 -->
 
 This section summarizes the pipeline types of some major APIs. The following content applies to the following models:
 
@@ -52,7 +52,6 @@ For Ascend 950PR&950DT products:<br>A single VF runs on the PIPE_V pipeline. You
 | Basic Arithmetic | Prelu | AIV | PIPE_V |
 | Basic Arithmetic | LeakyRelu | AIV | PIPE_V |
 | Basic Arithmetic | BilinearInterpolation | AIV | PIPE_V |
-| Basic Arithmetic | Reciprocal | AIV | PIPE_V |
 | Logical Calculation | Not | AIV | PIPE_V |
 | Logical Calculation | And | AIV | PIPE_V |
 | Logical Calculation | Or | AIV | PIPE_V |
@@ -76,15 +75,15 @@ For Ascend 950PR&950DT products:<br>A single VF runs on the PIPE_V pipeline. You
 | Compound Calculation | MulsCast | AIV | PIPE_V |
 | Compound Calculation | AbsSub | AIV | PIPE_V |
 | Compound Calculation | ExpSub | AIV | PIPE_V |
-| Comparison and selection | Compare | AIV | PIPE_V |
-| Comparison and selection | Compare (result stored in a register) | AIV | PIPE_V |
-| Comparison and selection | Compares | AIV | PIPE_V |
-| Comparison and selection | Compares (flexible scalar position) | AIV | PIPE_V |
-| Comparison and selection | GetCmpMask(ISASI) | AIV | PIPE_V |
-| Comparison and selection | SetCmpMask(ISASI) | AIV | PIPE_V |
-| Comparison and selection | Select | AIV | PIPE_V |
-| Comparison and selection | Select (flexible scalar position) | AIV | PIPE_V |
-| Comparison and selection | GatherMask | AIV | PIPE_V |
+| Comparison and Selection | Compare | AIV | PIPE_V |
+| Comparison and Selection | Compare (result stored in a register) | AIV | PIPE_V |
+| Comparison and Selection | Compares | AIV | PIPE_V |
+| Comparison and Selection | Compares (flexible scalar position) | AIV | PIPE_V |
+| Comparison and Selection | GetCmpMask(ISASI) | AIV | PIPE_V |
+| Comparison and Selection | SetCmpMask(ISASI) | AIV | PIPE_V |
+| Comparison and Selection | Select | AIV | PIPE_V |
+| Comparison and Selection | Select (flexible scalar position) | AIV | PIPE_V |
+| Comparison and Selection | GatherMask | AIV | PIPE_V |
 | Type Conversion | Cast | AIV | PIPE_V |
 | Type Conversion | Truncate | AIV | PIPE_V |
 | Reduction Computation | ReduceDataBlock | AIV | PIPE_V |
@@ -97,12 +96,12 @@ For Ascend 950PR&950DT products:<br>A single VF runs on the PIPE_V pipeline. You
 | Reduction Computation | GetReduceRepeatMaxMinSpr | AIV | PIPE_S |
 | Data Layout Conversion | Transpose | AIV | PIPE_V |
 | Data Layout Conversion | TransDataTo5HD | AIV | PIPE_V |
-| Data padding | Brcb | AIV | PIPE_V |
-| Data padding | Duplicate | AIV | PIPE_V |
-| Data padding | CreateVecIndex | AIV | PIPE_V |
-| Sorting and combination | Sort32 | AIV | PIPE_V |
-| Sorting and combination | MrgSort | AIV | PIPE_V |
-| Sorting and combination | GetMrgSortResult | AIV | PIPE_S |
+| Data Padding | Brcb | AIV | PIPE_V |
+| Data Padding | Duplicate | AIV | PIPE_V |
+| Data Padding | CreateVecIndex | AIV | PIPE_V |
+| Sorting and Combination | Sort32 | AIV | PIPE_V |
+| Sorting and Combination | MrgSort | AIV | PIPE_V |
+| Sorting and Combination | GetMrgSortResult | AIV | PIPE_S |
 | Scatter and Gather | Gather | AIV | PIPE_V |
 | Scatter and Gather | Gatherb | AIV | PIPE_V |
 | Scatter and Gather | Scatter | AIV | PIPE_V |
@@ -110,14 +109,14 @@ For Ascend 950PR&950DT products:<br>A single VF runs on the PIPE_V pipeline. You
 | Mask Operations | SetMaskNorm | AIV | PIPE_S |
 | Mask Operations | SetVectorMask | AIV | PIPE_S |
 | Mask Operations | ResetMask | AIV | PIPE_S |
-| Data rearrangement | Interleave | AIV | PIPE_V |
-| Data rearrangement | DeInterleave | AIV | PIPE_V |
-| data movement | DataCopy(GM->UB) | AIV | PIPE_MTE2 |
-| data movement | DataCopy(UB->GM) | AIV | PIPE_MTE3 |
-| data movement | DataCopyPad(GM->UB) | AIV | PIPE_MTE2 |
-| data movement | DataCopyPad(UB->GM) | AIV | PIPE_MTE3 |
-| data movement | DataCopy(UB->UB) | AIV | PIPE_V |
-| data movement | Copy | AIV | PIPE_V |
+| Data Rearrangement | Interleave | AIV | PIPE_V |
+| Data Rearrangement | DeInterleave | AIV | PIPE_V |
+| Data Movement | DataCopy(GM->UB) | AIV | PIPE_MTE2 |
+| Data Movement | DataCopy(UB->GM) | AIV | PIPE_MTE3 |
+| Data Movement | DataCopyPad(GM->UB) | AIV | PIPE_MTE2 |
+| Data Movement | DataCopyPad(UB->GM) | AIV | PIPE_MTE3 |
+| Data Movement | DataCopy(UB->UB) | AIV | PIPE_V |
+| Data Movement | Copy | AIV | PIPE_V |
 
 **Table 2**  Cube API pipeline type summary
 
@@ -149,6 +148,7 @@ For Ascend 950PR&950DT products:<br>A single VF runs on the PIPE_V pipeline. You
 | SetHF32TransMode | AIC | PIPE_S |
 | DataCopy(L0C->GM) | AIC | PIPE_FIX |
 | DataCopy(L0C->L1) | AIC | PIPE_FIX |
+| DataCopy(L0C->UB) | AIC | PIPE_FIX |
 | DataCopy(L1->GM) | AIC | PIPE_MTE3 |
 | Fixpipe(L0C->GM) | AIC | PIPE_FIX |
 | Fixpipe(L0C->L1) | AIC | PIPE_FIX |
@@ -157,6 +157,7 @@ For Ascend 950PR&950DT products:<br>A single VF runs on the PIPE_V pipeline. You
 | SetFixPipeConfig | AIC | PIPE_S |
 | SetFixpipePreQuantFlag | AIC | PIPE_S |
 | SetFixpipeNz2ndFlag | AIC | PIPE_S |
+| SetFixpipeNz2dnFlag | AIC | PIPE_S |
 | SetLreluALPHA | AIC | PIPE_S |
 
 **Table 3**  Scalar computation instruction pipeline type summary

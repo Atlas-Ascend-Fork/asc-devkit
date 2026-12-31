@@ -66,8 +66,8 @@ None
 ## Constraints<a name="section633mcpsimp"></a>
 
 - Before calling IBSet and IBWait for inter-core synchronization for the first time, you must initialize the inter-core synchronization flag in the shared `gmWorkspace` to 0:
-    - If the initial value of the synchronization flag is 1, IBWait may mistakenly determine that the producer has completed the operation and end the wait early, resulting in an incorrect synchronization result.
-    - If the initial value is another unexpected value, IBSet and IBWait may keep waiting, causing the program to hang.
+  - If the initial value of the synchronization flag is 1, IBWait may mistakenly determine that the producer has completed the operation and end the wait early, resulting in an incorrect synchronization result.
+  - If the initial value is another unexpected value, IBSet and IBWait may keep waiting, causing the program to hang.
 
 - The space requested for `gmWorkspace` must satisfy the following formula:
 
@@ -75,10 +75,10 @@ None
     \text{gmWorkspace space size} \geq (\mathrm{eventStride} \times \mathrm{eventID\_max} + \mathrm{blockIdx\_max} + 1) \times 32\text{ bytes}
     $$
 
-    - `eventID_max` and `blockIdx_max` represent the maximum possible values of `eventID` and `blockIdx`, respectively, across all IBSet and IBWait calls that share the same `gmWorkspace`. `blockIdx_max` is not necessarily equal to the upper bound of the valid range of `blockIdx`. For example, when a kernel function is modified by `__mix__(1, 2)` and `numBlocks` is 4, the valid range of `blockIdx` is `[0, 7]`; if all calls sharing the same `gmWorkspace` use only `blockIdx = 0` and `blockIdx = 1`, then `blockIdx_max = 1`.
-    - The value of `eventStride` depends on the template parameter isAIVOnly:
-        - When `isAIVOnly` is true, `eventStride = GetBlockNum()`;
-        - When `isAIVOnly` is false, `eventStride = GetBlockNum() × 2`, regardless of the AIC:AIV ratio.
+  - `eventID_max` and `blockIdx_max` represent the maximum possible values of `eventID` and `blockIdx`, respectively, across all IBSet and IBWait calls that share the same `gmWorkspace`. `blockIdx_max` is not necessarily equal to the upper bound of the valid range of `blockIdx`. For example, when a kernel function is modified by `__mix__(1, 2)` and `numBlocks` is 4, the valid range of `blockIdx` is `[0, 7]`; if all calls sharing the same `gmWorkspace` use only `blockIdx = 0` and `blockIdx = 1`, then `blockIdx_max = 1`.
+  - The value of `eventStride` depends on the template parameter isAIVOnly:
+    - When `isAIVOnly` is true, `eventStride = GetBlockNum()`;
+    - When `isAIVOnly` is false, `eventStride = GetBlockNum() × 2`, regardless of the AIC:AIV ratio.
 
     The following uses the multi-event synchronization scenario in AIVOnly mode as an example to illustrate how the preceding parameter values and the `gmWorkspace` space size are calculated.
 

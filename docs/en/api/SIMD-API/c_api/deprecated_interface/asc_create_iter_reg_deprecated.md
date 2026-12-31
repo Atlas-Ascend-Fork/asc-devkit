@@ -1,6 +1,6 @@
 # asc_create_iter_reg (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:41:12.571Z pushedAt=2026-11-18T03:12:16.455Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:27:59.542Z pushedAt=2026-12-28T11:33:30.688Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/compute/reg_addr_reg.h"`.
+The header file path is `"c_api/reg_compute/compute/reg_addr_reg.h"`.
 
-**This API is deprecated. Use [asc_update_addr_reg](../reg_compute/reg_addr_reg/asc_update_addr_reg.md) to implement this function instead.**
+**This API is deprecated. Use [asc_update_addr_reg](../reg_compute/reg_addr_reg/asc_update_addr_reg.md) to implement this function.**
 
-The address register is initialized through this API and then used to store address offsets within a loop. This overloaded API supports 1 to 4 offset parameters simultaneously, and supports initializing registers of b8/b16/b32 bit widths, adapting to 1- to 4-dimensional Tensors. At the underlying level, address offsets are automatically computed in multi-dimensional loops, eliminating the overhead of scalar address computation.
+The address register is initialized through this API and then used in the loop to store address offsets. This overloaded API supports 1 to 4 offset parameters and supports initializing registers of b8/b16/b32 bit width, adapting to 1- to 4-dimensional tensors. At the underlying level, address offsets are automatically computed in multi-dimensional loops, eliminating the overhead of scalar address operations.
 
 ## Prototype
 
@@ -57,11 +57,11 @@ The address register is initialized through this API and then used to store addr
 
 | Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
-| offset       | Input | Address offset. |
-| offset0      | Input | Address offset. |
-| offset1     | Input | Address offset. |
-| offset2     | Input | Address offset. |
-| offset3     | Input | Address offset. |
+| offset | Input | Address offset. |
+| offset0 | Input | Address offset. |
+| offset1 | Input | Address offset. |
+| offset2 | Input | Address offset. |
+| offset3 | Input | Address offset. |
 
 ## Return Value
 
@@ -73,10 +73,10 @@ PIPE_V
 
 ## Constraints
 
-- Do not use if/else inside a loop.
+- Do not use if/else inside the loop.
 - iter_reg must be assigned and used within the innermost loop body.
-- For operands with different strides, it is recommended to use multiple iter_reg to avoid address overwriting.
+- For operands with different strides, use multiple iter_reg instances to avoid address overwriting.
 
 ## Examples
 
-See [address register call example](../defs/type/data_type_definition.md#example4).
+See [Address Register Example](../defs/type/data_type_definition.md#example4).

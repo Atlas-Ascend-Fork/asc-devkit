@@ -8,7 +8,7 @@
 
 ## Prototype<a name="zh-cn_topic_0000001441184464_section620mcpsimp"></a>
 
--   <a name="li1555613824219"></a>**ShapeInfo** structure definition
+- <a name="li1555613824219"></a>**ShapeInfo** structure definition
 
     ```cpp
     struct ShapeInfo {
@@ -26,7 +26,7 @@
     };
     ```
 
--   Obtains the product of all dims in **Shape**.
+- Obtains the product of all dims in **Shape**.
 
     ```cpp
     __aicore__ inline uint64_t GetShapeSize(const ShapeInfo& shapeInfo)

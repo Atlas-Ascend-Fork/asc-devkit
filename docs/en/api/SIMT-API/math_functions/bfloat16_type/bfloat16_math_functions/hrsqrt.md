@@ -1,6 +1,6 @@
 # hrsqrt
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-23T13:32:03.123Z pushedAt=2026-10-26T06:23:22.784Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T02:49:14.674Z pushedAt=2026-12-28T11:35:01.064Z nl=2 -->
 
 ## Applicable Products
 
@@ -61,7 +61,9 @@ Square root reciprocal of the input data. This API is affected by the global sat
 
 ## Constraints
 
-This API supports input data where **x** is greater than or equal to 0. Otherwise, the return value is nan in non-saturation mode and 0 in saturation mode.
+- This API supports input data where x is greater than or equal to 0. Otherwise, it returns nan in non-saturation mode and 0 in saturation mode.
+
+- The saturation behavior of this API is determined by the global saturation mode. In the SIMT programming scenario, setting the CTRL register is not supported, and this API runs in non-saturation mode. To set the saturation mode, configure it in the SIMD and SIMT hybrid programming scenario. For details, see [Saturation Mode Setting](../../common_constraints.md#saturation-mode-setting).
 
 ## Examples
 

@@ -1,6 +1,6 @@
 # LoadImageToLocal<a name="ZH-CN_TOPIC_0000001945534165"></a>
 
-<!-- md-trans-meta sourceCommit=dacba287b3c94417af1e532d9cbd29c398889dea translatedAt=2026-11-02T04:03:16.106Z pushedAt=2026-11-18T01:25:06.753Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:04:00.753Z pushedAt=2026-12-29T08:12:45.933Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -77,15 +77,15 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
 - The size of the image loaded to **dst** plus the padding size must be less than or equal to the size of the storage space where it resides.
 - When the padding mode is configured as block padding mode or mirror block padding mode through [SetAippFunctions](SetAippFunctions.md), because the padding data comes from the cropped image, the left and right padding lengths (**leftPadSize** and **rightPadSize**) must be less than or equal to the horizontal length of the cropped image (**horizSize**), and the top and bottom padding lengths (**topPadSize** and **botPadSize**) must be less than or equal to the vertical length of the cropped image (**vertSize**).
 - The supported physical storage locations are: L1 Buffer (**TPosition**: A1/B1).
-    <!-- npu="950" id13 -->
-    - Specifically for the Ascend 950PR&950DT products, the supported physical storage locations are: **VECIN**, **VECCALC**, and **VECOUT**.
-    <!-- end id13 -->
+  <!-- npu="950" id13 -->
+  - Specifically for the Ascend 950PR&950DT products, the supported physical storage locations are: **VECIN**, **VECCALC**, and **VECOUT**.
+  <!-- end id13 -->
 
-## Example<a name="section22811728184217"></a>
+## Examples<a name="section22811728184217"></a>
 
 <!-- npu="310p" id14 -->
 The running platform supported by this example is the AI Core of Atlas inference products, and the example image format is YUV420SP.

@@ -1,6 +1,6 @@
 # DeQue<a name="ZH-CN_TOPIC_0000001425890198"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:22:12.003Z pushedAt=2026-11-18T01:25:31.044Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:33:07.286Z pushedAt=2026-12-28T11:34:27.477Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TQue/DeQue_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,22 +35,22 @@ Dequeues a tensor from the queue for subsequent processing.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   No source and destination positions need to be specified.
-    -   non-inplace API: Dequeues the enqueued LocalTensor address from the queue, assigns it to a newly created Tensor, and returns it.
+- No source and destination positions need to be specified.
+  - non-inplace API: removes the enqueued [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) address from the queue, assigns it to a newly created tensor, and returns it.
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline LocalTensor<T> DeQue()
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline LocalTensor<T> DeQue()
+      ```
 
-    -   inplace API: Returns the result through an output parameter, which reduces the overhead of repeatedly creating Tensors. For usage guidance, see [Tensor in-place operation](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
+  - inplace API: Returns the result through an output parameter, which reduces the overhead of repeatedly creating Tensors. For usage guidance, see [Tensor in-place operation](../../../../../guide/programming_guide/appendix/common_operations/tensor_inplace_performance.md).
 
-        ```cpp
-        template <typename T>
-        __aicore__ inline void DeQue(LocalTensor<T>& tensor)
-        ```
+      ```cpp
+      template <typename T>
+      __aicore__ inline void DeQue(LocalTensor<T>& tensor)
+      ```
 
--   Source and destination positions need to be specified.
+- Source and destination positions need to be specified.
 
     Binding VECIN and VECOUT through [TQueBind](../TQueBind/TQueBind.md) enables memory reuse between VECIN and VECOUT. The following APIs are used to implement reuse in scenarios where Vector computation exists, and the source and destination positions need to be specified during dequeue. In scenarios where Vector computation does not exist, you can directly call the LocalTensor<T\> DeQue\(\) dequeue API.
 
@@ -117,14 +111,14 @@ Dequeues a tensor from the queue for subsequent processing.
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   Performing DeQue on an empty queue is an abnormal behavior and reports an error during CPU debugging.
--   For the non-inplace API and the API that specifies the source and destination positions, set the depth template parameter of TQueBind to a non-zero value. For the inplace API, set the depth template parameter of TQueBind to 0.
+- Performing DeQue on an empty queue is an abnormal behavior and reports an error during CPU debugging.
+- For the non-inplace API and the API that specifies the source and destination positions, set the depth template parameter of TQueBind to a non-zero value. For the inplace API, set the depth template parameter of TQueBind to 0.
 
 ## Return Value<a name="section640mcpsimp"></a>
 
 The non-inplace API and the API that specifies the source and destination positions return the [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) taken from the queue. The inplace API has no return value.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 // API: DeQue Tensor

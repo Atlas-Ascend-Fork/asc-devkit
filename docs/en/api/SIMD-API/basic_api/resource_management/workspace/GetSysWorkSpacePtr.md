@@ -1,6 +1,6 @@
 # GetSysWorkSpacePtr<a name="ZH-CN_TOPIC_0000001666431622"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:40:45.236Z pushedAt=2026-11-18T01:25:31.091Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:23:59.710Z pushedAt=2026-12-29T08:12:46.037Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,14 +25,7 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/workspace/GetSysWorkSpacePtr_res.md#id1 -->
-
 
 ## Description<a name="section618mcpsimp"></a>
 
@@ -40,7 +33,7 @@ Obtains the system workspace pointer. Some advanced APIs such as **Matmul** requ
 
 ## Prototype<a name="section620mcpsimp"></a>
 
-```
+```cpp
 __aicore__ inline __gm__ uint8_t* __gm__ GetSysWorkSpacePtr()
 ```
 
@@ -56,9 +49,9 @@ None
 
 Returns the system workspace pointer.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-```
+```cpp
 ...
 REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling); // Initialize and pass the system workspace pointer.
 // CopyIn stage: Copy data from GM to LocalMemory.

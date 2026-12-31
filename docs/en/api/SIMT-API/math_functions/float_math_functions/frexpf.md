@@ -100,7 +100,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 0.5, 0.75, 0.625, 0.875
 exp_out: -1 0 1 1

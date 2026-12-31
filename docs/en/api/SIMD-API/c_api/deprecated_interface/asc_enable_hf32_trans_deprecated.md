@@ -1,6 +1,6 @@
 # asc_enable_hf32_trans (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:53:25.841Z pushedAt=2026-11-18T03:12:16.473Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:33:17.740Z pushedAt=2026-12-28T11:33:30.697Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-**The `asc_enable_hf32_trans` interface is deprecated. Use the [asc_set_hf32_round_mode](../cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md) interface instead.**
+**The `asc_enable_hf32_trans` API is deprecated. Use the [asc_set_hf32_round_mode](../cube_compute/mmad_compute_aux_config/asc_set_hf32_round_mode.md) API instead.**
 
 The header file path is `"c_api/cube_compute/cube_compute.h"`.
 
-This interface is used to set the HF32 mode rounding mode. Before using this interface, you need to enable HF32 mode by using [asc_enable_hf32](../cube_compute/mmad_compute_aux_config/asc_enable_hf32.md).
+This API is used to set the rounding method of the HF32 mode. Before using this API, enable the HF32 mode by using [asc_enable_hf32](../cube_compute/mmad_compute_aux_config/asc_enable_hf32.md).
 
 ## Prototype
 
@@ -46,7 +46,7 @@ __aicore__ inline void asc_enable_hf32_trans(uint32_t mode)
 
 | Parameter | Input/Output | Description |
 |:-------|:----------|:------|
-| mode | Input | HF32 rounding mode control parameter, of the uint32_t type. The following two values are supported:<br>&nbsp;&nbsp;&bull; 0: FP32 is rounded to HF32 by rounding to the nearest value, with ties rounded to even.<br>&nbsp;&nbsp;&bull; 1: FP32 is rounded to HF32 by rounding to the nearest value, with ties rounded away from zero. |
+| mode | Input | HF32 rounding mode control parameter of the uint32_t type. The following two values are supported:<br>&nbsp;&nbsp;&bull; 0: FP32 is rounded to HF32 by rounding to the nearest value, with ties rounding to even.<br>&nbsp;&nbsp;&bull; 1: FP32 is rounded to HF32 by rounding to the nearest value, with ties rounding away from zero. |
 
 ## Return Value
 
@@ -58,23 +58,23 @@ PIPE_S
 
 ## Constraints
 
-- This interface must be called before the matrix multiply-accumulate instruction ([asc_mmad](../cube_compute/mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the matrix multiply-accumulate computation.
-- The rounding mode configured by this interface takes effect only while HF32 mode is enabled. You must enable HF32 mode before calling this interface; otherwise, the rounding mode configuration has no actual effect.
-- After the rounding mode is configured, it remains in effect. If HF32 mode is disabled and then enabled again, the previous rounding mode configuration is still used. To switch the rounding mode, call this interface again.
+- This API must be called before the matrix multiply-accumulate instruction ([asc_mmad](../cube_compute/mmad_compute/asc_mmad.md)) is executed, to ensure that the mode configuration takes effect during the matrix multiply-accumulate computation.
+- The rounding mode configured by this API takes effect only while the HF32 mode is enabled. Enable the HF32 mode before calling this API; otherwise, the rounding mode configuration has no actual effect.
+- The rounding mode configuration remains in effect after being configured. If the HF32 mode is disabled and then enabled again, the previous rounding mode configuration is still used. To switch the rounding mode, call this API again.
 
 ## Examples
 
-After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it by using the `bisheng` command. The `--npu-arch` parameter must specify the NPU architecture corresponding to the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Take the Ascend 950PR&950DT products (corresponding to the `dav-3510` NPU architecture) as an example. The compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-The following sample code is supported only on the Ascend 950PR&950DT products.
+The following example code is supported only by the Ascend 950PR&950DT products.
 
 ```cpp
 #include <cstdint>

@@ -12,12 +12,12 @@ Specifically, obtain the maximum and minimum temporary space sizes required for 
 
 The computation of the WelfordFinalize API on the kernel-side requires you to reserve/allocate temporary space. **GetWelfordFinalizeMaxMinTmpSize** is used to obtain the maximum and minimum temporary space sizes to reserve/allocate on the host side. Based on this range, you can select an appropriate space size as a Tiling parameter and pass it to the kernel-side for use.
 
--   To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
--   Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
+- To ensure correct functionality, the reserved or allocated temporary space size must not be smaller than the minimum temporary space size.
+- Within the range from the minimum to the maximum temporary space size, as the temporary space increases, the computation performance of the kernel-side API improves to a certain extent. To achieve better performance, you can reserve or allocate space based on the actual memory usage.
 
 ## Prototype
 
-```
+```cpp
 void GetWelfordFinalizeMaxMinTmpSize(const AscendC::TensorShape& srcShape, const uint32_t typeSize, const bool isReuseSource, uint32_t& maxValue, uint32_t& minValue)
 ```
 
@@ -43,9 +43,9 @@ None
 
 ## Examples
 
-1.  Add the WelfordFinalizeTiling structure parameter to the TilingData structure as a field of the TilingData structure.
+1. Add the WelfordFinalizeTiling structure parameter to the TilingData structure as a field of the TilingData structure.
 
-    ```
+    ```cpp
     BEGIN_TILING_DATA_DEF(WelfordFinalizeCustomTilingData) // Register a tiling class, using the tiling name as the input parameter.
         TILING_DATA_FIELD_DEF(uint32_t, isCounts);             // Add a tiling field.
         TILING_DATA_FIELD_DEF(uint32_t, rnLength);
@@ -61,9 +61,9 @@ None
         WelfordFinalizeCustomTilingData) // Add the WelfordFinalizeCustomTilingData structure parameter to the TilingData structure.
     ```
 
-2.  In the Tiling implementation function, first call the **GetWelfordFinalizeMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the WelfordFinalize API to complete the computation. Based on this range and the actual memory usage, set an appropriate space size. Then, based on the input shape, the remaining space available for computation, and other information, obtain the tiling parameters required by the WelfordFinalize kernel-side API.
+2. In the Tiling implementation function, first call the **GetWelfordFinalizeMaxMinTmpSize** API to obtain the maximum and minimum temporary space sizes required for the WelfordFinalize API to complete the computation. Based on this range and the actual memory usage, set an appropriate space size. Then, based on the input shape, the remaining space available for computation, and other information, obtain the tiling parameters required by the WelfordFinalize kernel-side API.
 
-    ```
+    ```cpp
     namespace optiling {
     static ge::graphStatus TilingFunc(gert::TilingContext* context)
     {
@@ -99,9 +99,9 @@ None
     } // namespace optiling
     ```
 
-3.  On the corresponding kernel-side, obtain the TilingData by calling GET\_TILING\_DATA in the kernel-side API, and then pass the WelfordFinalize Tiling information in the TilingData to the WelfordFinalize API for computation. For the complete kernel-side sample, see [WelfordFinalize](WelfordFinalize.md).
+3. On the corresponding kernel-side, obtain the TilingData by calling GET\_TILING\_DATA in the kernel-side API, and then pass the WelfordFinalize Tiling information in the TilingData to the WelfordFinalize API for computation. For the complete kernel-side sample, see [WelfordFinalize](WelfordFinalize.md).
 
-    ```
+    ```cpp
     extern "C" __global__ __aicore__ void welford_finalize_custom(
         GM_ADDR inputX_gm, GM_ADDR mean_gm, GM_ADDR var_gm, GM_ADDR outputMean_gm, GM_ADDR outputVariance_gm,
         GM_ADDR workspace, GM_ADDR tiling)

@@ -1,8 +1,8 @@
 # set_atomic_add
 
-<!-- md-trans-meta sourceCommit=53cacf821c4d3ab06652650874e352140527b080 translatedAt=2026-11-19T02:19:39.704Z pushedAt=2026-11-19T05:54:06.626Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T15:45:42.191Z pushedAt=2026-12-29T08:12:46.214Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -26,7 +26,7 @@
 - Atlas training products: Not supported
 <!-- end id7 -->
 
-## Function Description
+## Description
 
 The header file path is `tensor_api/tensor.h`.
 
@@ -65,7 +65,11 @@ None
 - The operation data type of the subsequent move instruction must be consistent with `T`.
 - This API cannot ensure the execution order of subsequent move instructions.
 
-## Example
+<!-- npu="950" id8 -->
+- For Ascend 950PR&950DT products, when the destination address in the UB->GM path is Host-side memory accessed through PCIe (Peripheral Component Interconnect Express), only normal write is supported and atomic write is not supported. Therefore, this API cannot be used together with the data movement of this path.
+<!-- end id8 -->
+
+## Examples
 
 In the following example, the MTE2/MTE3 mutex with the same ID is first used to ensure that the input move is complete. Then DMA atomic accumulation is enabled to compute the input data with the initial value in GM and write the result back to Global Memory. Finally, the atomic mode is disabled.
 

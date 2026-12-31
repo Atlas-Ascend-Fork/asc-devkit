@@ -1,6 +1,6 @@
 # SetFlag/WaitFlag\(ISASI\)<a name="ZH-CN_TOPIC_0000001837467889"></a>
 
-<!-- md-trans-meta sourceCommit=3bfc0e6742a9966e438f7e009014de3dc9906d53 translatedAt=2026-11-05T05:27:25.716Z pushedAt=2026-11-18T01:25:31.179Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:29:40.310Z pushedAt=2026-12-29T08:12:46.050Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -63,8 +57,8 @@ __aicore__ inline void WaitFlag(int32_t eventID)
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| event | Input | Template parameter. Synchronization event of the HardEvent data type. When data access dependencies exist between different pipelines within the same core, insert the corresponding synchronization event according to the order of data access. HardEvent represents the corresponding synchronization event.<br>The HardEvent naming rule is <source pipeline \_ target pipeline \>, where the instructions of the source pipeline execute first and the instructions of the target pipeline execute later. For example, MTE2\_V indicates that PIPE\_MTE2 is the source pipeline and PIPE\_V is the target pipeline, indicating synchronization from PIPE\_MTE2 to PIPE\_V, where PIPE\_V waits for PIPE\_MTE2.<br>For the values and meanings of pipeline types, see [hardware pipeline type](intra_core_sync_overview.md#hardware-pipeline-type). Due to differences between hardware architecture versions, events differ across hardware architectures. For the value range of HardEvent under [NPU architecture 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch), see [intra-core synchronization combinations](intra_core_sync_overview.md). |
-| eventID | Input | Event ID. The data type is **int32_t**. The value range of **eventID** depends on the product model. For details, see [Constraints](#section633mcpsimp). |
+| event | Input | Template parameter. Synchronization event. The data type is HardEvent. When data access dependencies exist between different pipelines in the same core, corresponding synchronization events need to be inserted according to the order of data access. HardEvent is used to represent the corresponding synchronization event.<br>The HardEvent naming rule is <source pipeline \_ target pipeline \>, where instructions in the source pipeline are executed first and instructions in the target pipeline are executed later. For example, MTE2\_V, which represents PIPE\_MTE2 as the source pipeline and PIPE\_V as the target pipeline, indicating synchronization from PIPE\_MTE2 to PIPE\_V, where PIPE\_V waits for PIPE\_MTE2.<br>For the value range and meaning of pipeline types, see [Hardware Pipeline Types](intra_core_sync_overview.md#hardware-pipeline-type). Due to differences between hardware architecture versions, events differ across hardware architectures. For the value range of HardEvent under [NPU Architecture 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch), see [In-core Synchronization Combinations](intra_core_sync_overview.md). |
+| eventID | Input | Event ID. The data type is int32_t. The value range of eventID depends on the product model. For details, see [Constraints](#section633mcpsimp). |
 
 ## Return Value<a name="section640mcpsimp"></a>
 
@@ -82,21 +76,21 @@ None
 
 - The value range of **eventID** is as follows:
 
-    <!-- npu="950" id10 -->
-    - Ascend 950PR & 950DT products, data range: 0-7.
-    <!-- end id10 -->
-    <!-- npu="A3" id11 -->
-    - Atlas A3 products, data range: 0-7.
-    <!-- end id11 -->
-    <!-- npu="910b" id12 -->
-    - Atlas A2 products, data range: 0-7.
-    <!-- end id12 -->
-    <!-- npu="310p" id13 -->
-    - Atlas inference products AI Core, data range: 0-7.
-    <!-- end id13 -->
-    <!-- npu="910" id14 -->
-    - Atlas training products, data range: 0-3.
-    <!-- end id14 -->
+  <!-- npu="950" id10 -->
+  - Ascend 950PR & 950DT products, data range: 0-7.
+  <!-- end id10 -->
+  <!-- npu="A3" id11 -->
+  - Atlas A3 products, data range: 0-7.
+  <!-- end id11 -->
+  <!-- npu="910b" id12 -->
+  - Atlas A2 products, data range: 0-7.
+  <!-- end id12 -->
+  <!-- npu="310p" id13 -->
+  - Atlas inference products AI Core, data range: 0-7.
+  <!-- end id13 -->
+  <!-- npu="910" id14 -->
+  - Atlas training products, data range: 0-3.
+  <!-- end id14 -->
 
 - Under the same pipeline and the same **eventID**, consecutive use of **SetFlag** causes undefined behavior, and executing **PipeBarrier<PIPE_ALL>** at this point will cause a hang:
 
@@ -110,7 +104,7 @@ None
     AscendC::WaitFlag<AscendC::HardEvent::M_MTE1>(0);
     ```
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 ```cpp
 AscendC::DataCopy(src1Local, src1Global[i * tileLength], tileLength);

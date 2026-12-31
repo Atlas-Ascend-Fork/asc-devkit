@@ -1,6 +1,6 @@
 # asc_ge
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.723620+00:00 pushedAt=2026-11-16T02:10:58.345Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:35:12.329Z pushedAt=2026-12-29T08:12:46.189Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_compare.h"`.
 
-Ge (greater than or equal to) performs an element-wise comparison to determine whether src0 >= src1 holds. If it holds, the output result is 1; otherwise, the output result is 0. The comparison result of each element occupies one bit. The calculation formula is as follows:
+Ge (greater than or equal to) compares src0 >= src1 element by element. If the condition holds, the output result is 1; otherwise, the output result is 0. The comparison result of each element occupies one bit. The calculation formula is as follows:
 
 $$
 dst = src0 >= src1
@@ -38,10 +38,10 @@ $$
 
 ## Prototype
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
-    // Store the comparison result in registers.
+    // Store the comparison result in the register.
     __aicore__ inline void asc_ge(__ubuf__ half* src0, __ubuf__ half* src1, uint8_t repeat, uint8_t dst_block_stride,
         uint8_t src0_block_stride, uint8_t src1_block_stride, uint8_t dst_repeat_stride, uint8_t src0_repeat_stride,
         uint8_t src1_repeat_stride)
@@ -59,19 +59,19 @@ $$
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter       | Input/Output | Description                                |
 |:----------| :-----|:----------------------------------|
 | dst       | Output | Start address of the destination operand (vector).                   |
 | src0, src1 | Input | Start address of the source operand (vector).                    |
 | repeat | Input | Number of iterations.                       |
-| dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
-| src0_block_stride | Input | Address stride between different DataBlocks of source operand 0 within a single iteration. |
-| src1_block_stride | Input | Address stride between different DataBlocks of source operand 1 within a single iteration. |
-| dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
-| src0_repeat_stride | Input | Address stride of the same DataBlock of source operand 0 between adjacent iterations. |
-| src1_repeat_stride | Input | Address stride of the same DataBlock of source operand 1 between adjacent iterations. |
+| dst_block_stride | Input | Address stride between different DataBlocks within a single iteration of the destination operand. |
+| src0_block_stride | Input | Address stride between different DataBlocks within a single iteration of source operand 0. |
+| src1_block_stride | Input | Address stride between different DataBlocks within a single iteration of source operand 1. |
+| dst_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of the destination operand. |
+| src0_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of source operand 0. |
+| src1_repeat_stride | Input | Address stride of the same DataBlock between adjacent iterations of source operand 1. |
 
 ## Return Value
 
@@ -84,17 +84,17 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst, src0, and src1 must be 32-byte aligned.
-- dst is arranged into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
+- The start addresses of dst, src0, and src1 need to be 32-byte aligned.
+- dst is sorted into a binary result in little-endian order, corresponding to the comparison result of the data at the corresponding position in src.
 - When the result is output to the destination address, the mask parameter does not take effect.
-- When the register-based API is used, [asc_get_cmp_mask](asc_get_cmp_mask.md) must be used to obtain the comparison result.
-- When the result is output to a register, a fixed amount of 256B of data is processed, and the repeat field does not take effect.
-- When the result is output to a register, if a bit of mask is 0 and the value of the corresponding bit of the output register does not change, the final result may retain residue from the previous computation. To initialize the register, call the [asc_set_cmp_mask](asc_set_cmp_mask.md) API.
+- When using the register-based API, call [asc_get_cmp_mask](asc_get_cmp_mask.md) to obtain the comparison result.
+- When the result is output to the register, 256B of data is processed in a fixed manner, and the repeat field does not take effect.
+- When the result is output to the register, if a bit of mask is 0 and the value of the corresponding bit of the output register does not change, the final result may contain residue from the previous computation. To initialize the register, call the [asc_set_cmp_mask](asc_set_cmp_mask.md) API.
 
 ## Examples
 
 ```cpp
-// The input is fixed at 128 elements.
+// The input is fixed to 128 elements.
 constexpr uint32_t total_length = 128;
 __ubuf__ uint8_t dst[total_length / 8];
 __ubuf__ half src0[total_length];
@@ -106,7 +106,7 @@ uint8_t src1_block_stride = 1;
 uint8_t dst_repeat_stride = 8;
 uint8_t src0_repeat_stride = 8;
 uint8_t src1_repeat_stride = 8;
-// Store the result in a register and obtain the comparison result through the register.
+// Store the result in the register and obtain the comparison result through the register.
 asc_ge(src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);
 // Output the result to the destination address.
 asc_ge(dst, src0, src1, repeat, dst_block_stride, src0_block_stride, src1_block_stride, dst_repeat_stride, src0_repeat_stride, src1_repeat_stride);

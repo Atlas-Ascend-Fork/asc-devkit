@@ -1,6 +1,6 @@
 # copy (L1 Buffer to L0A_MX Buffer Movement)
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-27T02:46:41.563Z pushedAt=2026-10-27T13:03:35.330Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:49:32.491Z pushedAt=2026-12-29T08:12:46.224Z nl=2 -->
 
 ## Applicable Products
 
@@ -36,11 +36,11 @@ The API supports moving a complete tensor, and also supports regional movement b
 
 The data type of this path is fixed as `fp8_e8m0_t`. The logical cube shape of ScaleA is `(M, K / 32)`, and the physical storage uses the `ZZ` fractal layout, with a single fractal size of 16 * 2. When constructing the layout, the logical shape must be padded according to the physical fractal. Refer to the following figure for the fractal arrangement and scale computation relationship of the scale data of the left and right cubes, where the left-cube scale data uses the `ZZ` data format:
 
-**Figure 1**  Scaling diagram of the left cube and right cube scaling data
+**Figure 1**  schematic diagram of left cube and right cube scaling data
 
-![Scaling diagram of the left cube and right cube scaling data](../../../../figures/image_0000002549011155.png)
+![schematic diagram of left cube and right cube scaling data](../../../../figures/image_0000002549011155.png)
 
-## Function Prototype
+## Prototype
 
 - Performs movement from the L1 Buffer to the L0A_MX Buffer.
 
@@ -93,7 +93,7 @@ The data type of this path is fixed as `fp8_e8m0_t`. The logical cube shape of S
 
 ## Parameters
 
-**Table 1** Template parameter description of the `copy` API
+**Table 1** Template parameters of the `copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -104,7 +104,7 @@ The data type of this path is fixed as `fp8_e8m0_t`. The logical cube shape of S
 | SrcCoord | Start coordinate type of the source tensor, which can also be `zero_coord`. |
 | CopyShape | Type of the movement region shape. |
 
-**Table 2** Template parameter description of the `make_copy` API
+**Table 2** Template parameters of the `make_copy` API
 
 | Parameter | Description |
 | :--- | :--- |
@@ -159,7 +159,6 @@ struct l1_to_l0scalea_trait_default {
 };
 ```
 
-
 ## Data Type
 
 Only the `fp8_e8m0_t` data type is supported.
@@ -178,7 +177,7 @@ The data types of the source tensor and the destination tensor must be consisten
 - The logical shape of ScaleA is `(M, K / 32)`; the row and column parameters passed to `make_frame_layout` must meet the physical fractal requirements of the `ZZ` layout, and the physical storage space may contain padding data.
 - The destination address of ScaleA is derived from the corresponding L0A cube address according to the 1/16 address encoding relationship. A regular L0A address cannot be used directly as an L0ScaleA address.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

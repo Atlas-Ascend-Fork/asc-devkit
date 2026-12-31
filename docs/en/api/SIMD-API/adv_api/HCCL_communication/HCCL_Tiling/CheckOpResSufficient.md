@@ -1,6 +1,6 @@
 # CheckOpResSufficient
 
-<!-- md-trans-meta sourceCommit=156fb880b1416a40ad5c7f5ad027b44c119051a5 translatedAt=2026-11-02T05:49:32.732Z pushedAt=2026-11-18T04:57:43.728Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T02:42:10.262Z pushedAt=2026-12-28T11:34:27.068Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Pre-validates the resources required by the specified communication algorithm ba
 
 ## Prototype
 
-```
+```cpp
 extern HcclResult __attribute__((visibility("default"))) CheckOpResSufficient(
     HcclComm comm, void* stream, void* mc2Tiling)
 ```
@@ -19,8 +19,8 @@ extern HcclResult __attribute__((visibility("default"))) CheckOpResSufficient(
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| comm | Input | Pointer to the initialized communicator.<br>For the definition of the HcclComm type, see [HcclComm](https://gitcode.com/cann/hcomm/blob/master/docs/en/api_ref/comm_mgr_c/data_type_definition/HcclComm.md). |
-| stream | Input | The stream type is aclrtStream, which is used to maintain the execution order of some asynchronous operations and ensure that they are executed on the Device in the order in which the code is called in the application. For stream creation and other management APIs, see [*Runtime API*](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/README.md). |
+| comm | Input | Pointer to the initialized communicator.<br>For the definition of the HcclComm type, see [HcclComm](https://gitcode.com/cann/hcomm/blob/9.3.0/docs/en/api_ref/comm_mgr_c/data_type_definition/HcclComm.md). |
+| stream | Input | stream is of the aclrtStream type. It is used to maintain the execution order of some asynchronous operations, ensuring that they are executed on the Device in the order in which they are called in the application code. For stream creation and other management APIs, see [Runtime API](https://gitcode.com/cann/runtime/blob/9.3.0/docs/en/api_ref/README.md). |
 | mc2Tiling | Input | Tiling information of the MC2 operator, assembled into the operator [TilingData structure](TilingData_struct.md) through the [GetTiling](GetTiling.md) API. |
 
 ## Return Value
@@ -40,12 +40,12 @@ Returns a value of the HcclResult type. For details about the values, see the fo
 
 ## Constraints
 
--   Only the CCU communication engine is supported.
--   Only scenarios with more than one rank are supported.
+- Only the CCU communication engine is supported.
+- Only scenarios with more than one rank are supported.
 
 ## Examples
 
-```
+```cpp
 #include "adv_api/hccl/hccl_mc2.h"
 
 extern "C" void NnopbaseGetTilingData(void *executor, void **tilingData, uint64_t *dataLen);

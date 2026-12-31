@@ -1,6 +1,6 @@
 # ResetMask<a name="ZH-CN_TOPIC_0000001857638449"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T08:45:32.302Z pushedAt=2026-11-18T01:25:07.159Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T05:28:22.540Z pushedAt=2026-12-28T11:34:27.379Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -49,10 +49,10 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-After calling the SetVectorMask API, call this API to restore the mask value to the default value (all 1s).
+After calling [SetVectorMask](SetVectorMask.md), call this API to restore the mask value to the default value (all 1s).
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/mask_operations/ResetMask_res.md#id2 -->
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 After setting the mask value with [SetVectorMask](SetVectorMask.md) and finishing using it, use ResetMask to restore the mask value to the default value.
 

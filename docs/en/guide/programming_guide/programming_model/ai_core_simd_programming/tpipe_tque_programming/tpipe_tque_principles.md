@@ -31,9 +31,9 @@ This paradigm abstracts the complex asynchronous parallel scheduling and hardwar
 
 Instruction generation, dispatch, and execution follow a unified asynchronous pipeline:
 
-1.  **Instruction fetch and decode**: The scalar processing unit reads the operator instruction sequence and decodes it.
-2.  **Instruction dispatch**: The scalar unit dispatches the decoded instructions to the instruction queue of the corresponding execution unit.
-3.  **Parallel execution**: Each execution unit independently and concurrently fetches instructions from its own queue and executes them.
+1. **Instruction fetch and decode**: The scalar processing unit reads the operator instruction sequence and decodes it.
+2. **Instruction dispatch**: The scalar unit dispatches the decoded instructions to the instruction queue of the corresponding execution unit.
+3. **Parallel execution**: Each execution unit independently and concurrently fetches instructions from its own queue and executes them.
 
 Under this asynchronous parallel architecture, the concurrent execution of multiple units and multiple stages introduces complex data dependencies, which is precisely the core difficulty of heterogeneous programming. Ascend C addresses this problem by using two pairs of APIs to precisely insert `Set`/`Wait` hardware synchronization instructions at the underlying level, at an extremely low performance cost.
 

@@ -1,6 +1,6 @@
 # asc_copy_l12ub_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:30:28.380Z pushedAt=2026-11-18T03:12:16.442Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:24:38.345Z pushedAt=2026-12-28T11:33:30.680Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/cube_datamove_composite.h"`.
 
-**The `asc_copy_l12ub_sync` API is deprecated. Use the [corresponding non-synchronous API](../cube_datamove/cube_compute_store/asc_copy_l12ub.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_copy_l12ub_sync` API is deprecated. Use the [corresponding asynchronous API](../cube_datamove/cube_compute_store/asc_copy_l12ub.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Copies data from L1 Buffer to Unified Buffer (UB).
+Copies data from the L1 Buffer to the Unified Buffer (UB).
 
 ## Prototype
 
@@ -50,11 +50,11 @@ Copies data from L1 Buffer to Unified Buffer (UB).
 | :--- | :--- | :--- |
 | dst_addr | Output | Start address of the destination operand. |
 | src_addr | Input | Start address of the source operand. |
-| sub_blockid | Input | Sub-block ID to use, of bool type. false indicates 0, and true indicates 1. |
-| burst_count | Input | Number of consecutive data blocks to be copied. |
-| burst_len | Input | Length of each consecutive data block to be copied. The unit is DataBlock (32 bytes). |
-| src_gap | Input | Interval between adjacent consecutive data blocks of the source operand (the interval between the end of the preceding data block and the start of the following data block).<br>The unit is DataBlock (32 bytes). |
-| dst_gap | Input | Interval between adjacent consecutive data blocks of the destination operand (the interval between the end of the preceding data block and the start of the following data block).<br>The unit is DataBlock (32 bytes). |
+| sub_blockid | Input | Sub-block ID to use, of the bool type. false indicates 0, and true indicates 1. |
+| burst_count | Input | Number of consecutive data blocks to copy. |
+| burst_len | Input | Length of each consecutive data block to copy, in DataBlock (32 bytes). |
+| src_gap | Input | Gap between adjacent consecutive data blocks of the source operand (the gap between the end of the preceding data block and the start of the following data block).<br>In DataBlock (32 bytes). |
+| dst_gap | Input | Gap between adjacent consecutive data blocks of the destination operand (the gap between the end of the preceding data block and the start of the following data block).<br>In DataBlock (32 bytes). |
 
 ## Return Value
 
@@ -68,7 +68,7 @@ PIPE_MTE1
 
 - For the space size and alignment requirements of each storage unit, see [Storage Unit Description](../general_description_and_constraints.md#storage-unit-description).
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- Because this API implements data copy between the Cube core and the Vector core, if a kernel calls this API, the `__cube__` or `__vector__` execution space modifier cannot be used. Otherwise, execution fails.
+- Because this API copies data between the Cube core and the Vector core, if a kernel function calls this API, the `__cube__` or `__vector__` execution space modifier cannot be used; otherwise, execution fails.
 
 ## Examples
 

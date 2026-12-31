@@ -1,6 +1,6 @@
 # End
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T06:21:33.726Z pushedAt=2026-11-18T11:07:26.500Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:47:03.520Z pushedAt=2026-12-28T11:34:26.998Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ After Conv3D computation is complete, you must call the End API once to clear th
 
 ## Prototype
 
-```
+```cpp
 void End()
 ```
 
@@ -49,7 +49,6 @@ The End API must be called after the IterateAll API.
 
 ## Examples
 
-```
+```cpp
 conv3dApi.End();
 ```
-

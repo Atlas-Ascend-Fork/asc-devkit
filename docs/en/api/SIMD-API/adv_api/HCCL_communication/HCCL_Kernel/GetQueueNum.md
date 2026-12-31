@@ -1,6 +1,6 @@
 # GetQueueNum
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:27:52.663Z pushedAt=2026-11-18T04:56:30.757Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:34:42.624Z pushedAt=2026-12-28T11:34:27.060Z nl=2 -->
 
 ## Applicable Products
 
@@ -31,7 +31,7 @@ Obtains the number of communication queues for BatchWrite communication tasks.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline uint16_t GetQueueNum()
 ```
 
@@ -50,4 +50,3 @@ None
 ## Examples
 
 See [BatchWrite examples](BatchWrite.md#examples).
-

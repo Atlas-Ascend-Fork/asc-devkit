@@ -1,6 +1,6 @@
 # Summary of Boundary Values for Matrix Compute Move-Out APIs
 
-<!-- md-trans-meta sourceCommit=cf25b70bb1af16cc6a54fc24958f1325167a2a8f translatedAt=2026-11-17T03:13:05.128Z pushedAt=2026-11-17T09:52:41.749Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d1c6d885aaa504b2fae9a963830336c6fe119808 translatedAt=2026-12-09T01:08:47.714Z pushedAt=2026-12-28T11:34:26.963Z nl=2 -->
 
 This section summarizes the output results of the L0C Buffer->GM/L0C Buffer->L1 Buffer/L0C Buffer->UB move APIs when boundary values such as inf/-inf/nan exist in the L0C Buffer. The APIs involved are as follows:
 
@@ -10,7 +10,7 @@ This section summarizes the output results of the L0C Buffer->GM/L0C Buffer->L1 
 |---|---|---|
 | L0C Buffer->GM | [Fixpipe (L0C to GM)](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md) | [asc_copy_l0c2gm](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md) |
 | L0C Buffer->L1 Buffer | [Fixpipe (L0C to L1)](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1.md) | [asc_copy_l0c2l1](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) |
-| L0C Buffer->UB | [Fixpipe (L0C to UB)](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md) | [asc_copy_l0c2ub](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |
+| L0C Buffer->UB | [Fixpipe (L0C to UB)](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md), [DataCopy (L0C to UB)](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB.md) | [asc_copy_l0c2ub](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |
 
 The following content applies to the following models:
 
@@ -25,7 +25,7 @@ The three move instructions move the matrix computation results in the L0C Buffe
 - **Saturation mode (CTRL[48]=1'b0)**: The inf output is saturated to ±MAX, and the nan output is saturated to 0.
 - **Non-saturation mode (CTRL[48]=1'b1)**: inf/nan are output as-is.
 
-> [!NOTE]Description
+> [!NOTE] Note
 >
 >- CTRL[48] supports precision conversion only for the following data types: half, bfloat16_t, fp8_e4m3fn_t, and hifloat8_t. For the float and int32_t data types, CTRL[48] does not take effect, and the results are consistent in saturation mode and non-saturation mode. For float, inf/nan are output as-is; int32_t does not contain inf/nan.
 >
@@ -89,8 +89,8 @@ Note:
 - The fp8_e4m3fn_t type has no encoding format for inf. In non-saturation mode, if the absolute value of the result is inf or greater than the maximum normalized value of fp8_e4m3fn_t (448), the output is nan (0x7F).
 - For the hifloat8_t type, 0x6F is the HiF8+inf encoding, 0xEF is the HiF8-inf encoding, 0x80 is the HiF8NAN encoding, and 0x6E and 0xEE are the maximum and minimum values of HiF8 (±32768), respectively. In saturation mode, inf is saturated to the extreme value of the corresponding sign (0x6E/0xEE), and nan is saturated to 0x00; in non-saturation mode, inf/nan keep the corresponding encodings (0x6F/0xEF/0x80).
 - The overflow behavior of hifloat8_t is related to the rounding mode:
-    - **Half to Away** (QF322HIF8_PRE/VQF322HIF8_PRE): The maximum finite value of HiF8 is 32768 (encoding 0x6E), and the overflow threshold is 40960 (1.25×2^15). When the absolute value is within `[32768, 40960)`, it is rounded down to 32768 (encoding 0x6E); when it is greater than or equal to 40960, the non-saturation output is the inf encoding (0x6F for positive numbers, 0xEF for negative numbers), and the saturation output is the extreme value encoding (0x6E for positive numbers, 0xEE for negative numbers).
-    - **Hybrid** (QF322HIF8_PRE_HYBRID/VQF322HIF8_PRE_HYBRID): When `|exp|≥4`, SSR (Simplified Stochastic Rounding) is used, which has no fixed threshold. Whether inf is output is determined by the input bit pattern, and inf may be output even when the value is less than 40960. Taking float input, scale=1, CTRL[48]=1 (non-saturation), and `[32768, 65536)` (E=15) as an example, let the float bit pattern be `u`: `F14=(u&0x003FFFFF)>>8`, `T14=u&0x00003FFF`. When `F14>=T14`, it carries to inf (0x6F for positive numbers, 0xEF for negative numbers); otherwise, it outputs 32768 (encoding 0x6E).
+  - **Half to Away** (QF322HIF8_PRE/VQF322HIF8_PRE): The maximum finite value of HiF8 is 32768 (encoding 0x6E), and the overflow threshold is 40960 (1.25×2^15). When the absolute value is within `[32768, 40960)`, it is rounded down to 32768 (encoding 0x6E); when it is greater than or equal to 40960, the non-saturation output is the inf encoding (0x6F for positive numbers, 0xEF for negative numbers), and the saturation output is the extreme value encoding (0x6E for positive numbers, 0xEE for negative numbers).
+  - **Hybrid** (QF322HIF8_PRE_HYBRID/VQF322HIF8_PRE_HYBRID): When `|exp|≥4`, SSR (Simplified Stochastic Rounding) is used, which has no fixed threshold. Whether inf is output is determined by the input bit pattern, and inf may be output even when the value is less than 40960. Taking float input, scale=1, CTRL[48]=1 (non-saturation), and `[32768, 65536)` (E=15) as an example, let the float bit pattern be `u`: `F14=(u&0x003FFFFF)>>8`, `T14=u&0x00003FFF`. When `F14>=T14`, it carries to inf (0x6F for positive numbers, 0xEF for negative numbers); otherwise, it outputs 32768 (encoding 0x6E).
 - Integer types support saturation mode only, and the output results in saturation mode and non-saturation mode are identical.
 - VQF322HIF8_PRE_HYBRID follows Half to Away when `|exp|<4`, and follows the SSR described above when `|exp|≥4`; the two modes process inf/nan consistently.
 - For the same output type, the scalar mode (such as QF322F16_PRE) and the tensor mode (such as VQF322F16_PRE) use the same type conversion algorithm, and their handling of inf/nan boundary values is completely identical. The only difference lies in how quantization parameters are passed (a single scalar vs. a per-column tensor). Therefore, the table lists the scalar mode and the tensor mode together.

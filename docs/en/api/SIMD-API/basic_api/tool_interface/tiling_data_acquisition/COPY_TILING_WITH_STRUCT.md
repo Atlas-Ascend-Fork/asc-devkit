@@ -1,8 +1,8 @@
 # COPY\_TILING\_WITH\_STRUCT<a name="ZH-CN_TOPIC_0000002447918481"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:02:51.081Z pushedAt=2026-11-19T05:58:49.119Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:31:41.783Z pushedAt=2026-12-29T08:12:46.055Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_data_acquisition/COPY_TILING_WITH_STRUCT_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001526206862_section212607105720"></a>
 
 Copies a Tiling structure and returns a pointer to the copied Tiling structure. This macro is applicable to nested structure scenarios and can copy the sub-structure member variables of a structure. This macro copies the specified structure to the stack, which is suitable for scenarios where Tiling data is frequently accessed and can accelerate data access.
 
 ## Prototype<a name="zh-cn_topic_0000001526206862_section1630753514297"></a>
 
-```
+```text
 COPY_TILING_WITH_STRUCT(tiling_struct, src_ptr, dst_ptr)
 ```
 
@@ -75,14 +74,14 @@ COPY_TILING_WITH_STRUCT(tiling_struct, src_ptr, dst_ptr)
 
 ## Constraints<a name="zh-cn_topic_0000001526206862_section65498832"></a>
 
--   This macro needs to be used in the operator kernel function (Kernel) code, and the passed dst\_ptr parameter does not need a declared type.
--   This macro needs to be used together with [GET\_TILING\_DATA\_PTR\_WITH\_STRUCT](GET_TILING_DATA_PTR_WITH_STRUCT.md), and the input parameter src\_ptr is the pointer obtained by GET\_TILING\_DATA\_PTR\_WITH\_STRUCT.
--   The Tiling structure pointed to by the dst\_ptr pointer obtained by this macro is a local variable. Ensure that it is used within a reasonable scope.
--   The kernel function (Kernel) direct-build project is not supported for now.
+- This macro needs to be used in the operator kernel function code, and the passed dst\_ptr parameter does not need a declared type.
+- This macro needs to be used together with [GET\_TILING\_DATA\_PTR\_WITH\_STRUCT](GET_TILING_DATA_PTR_WITH_STRUCT.md), and the input parameter src\_ptr is the pointer obtained by GET\_TILING\_DATA\_PTR\_WITH\_STRUCT.
+- The Tiling structure pointed to by the dst\_ptr pointer obtained by this macro is a local variable. Ensure that it is used within a reasonable scope.
+- The kernel function direct-build project is not supported for now.
 
-## Example<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001526206862_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *tiling)
 {
     KernelAdd op;
@@ -94,9 +93,8 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
         op.Process();
     } else {
         COPY_TILING_WITH_STRUCT(CubeTilingStruct, tilingDataPtr->cubeTiling, cTilingStructPtr); // Use CubeTilingStruct on the Cube side.
-	op.Init(x, y, z, *cTilingStructPtr);
+        op.Init(x, y, z, *cTilingStructPtr);
         op.Process();
     }
 }
 ```
-

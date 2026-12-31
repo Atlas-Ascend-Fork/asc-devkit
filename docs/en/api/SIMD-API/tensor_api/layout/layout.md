@@ -1,6 +1,6 @@
 # layout
 
-<!-- md-trans-meta sourceCommit=2fe3a64c1bb11110e316a708c0d8e9dc67631487 translatedAt=2026-10-27T02:29:09.912Z pushedAt=2026-10-27T13:03:35.306Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T15:47:19.280Z pushedAt=2026-12-29T08:12:46.218Z nl=2 -->
 
 The `layout<shape, stride>` data structure is a fundamental template class for describing the memory layout of multidimensional tensors. Through compile-time shape and stride information, it implements the mapping from the logical coordinate space to the one-dimensional memory address space. By leveraging template metaprogramming techniques, this class performs computation and code generation at compile time, thereby reducing runtime overhead.
 
@@ -78,7 +78,7 @@ private:
 
 ## Template Parameters
 
-**Table 3** Template parameter description
+**Table 3** Template parameters
 
 | Parameter | Description |
 |--------|------|
@@ -120,7 +120,7 @@ private:
 
 - Description
 
-    Obtains the actual memory capacity required by the current Layout.
+    Obtains the actual memory capacity required by the current layout.
 
     When template parameters I... are passed in, the specified sub-dimensions are selected first, and then the capacity of the corresponding sub-layout is calculated.
 
@@ -276,7 +276,7 @@ private:
 
 - Return Value
 
-    Returns a (constant) reference to the element or substructure at the specified position.
+    Returns the element or sub-structure at the specified position.
 
 ---
 
@@ -288,11 +288,11 @@ private:
 
 ---
 
-### rank
+### rank_size
 
 - Description
 
-    Compile-time constant that indicates the rank of the complete layout.
+    A compile-time constant that represents the rank of the complete layout, that is, the number of dimensions of ShapeTuple.
 
 ## `layout` and Member Function Example
 

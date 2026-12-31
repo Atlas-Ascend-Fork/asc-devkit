@@ -1,6 +1,6 @@
 # GetSize<a name="ZH-CN_TOPIC_0000002167649065"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T05:20:40.152Z pushedAt=2026-11-18T01:25:06.888Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T13:15:47.426Z pushedAt=2026-12-29T08:12:45.950Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,7 +27,6 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/GetSize_res.md#id1 -->
 
-
 ## Description<a name="section618mcpsimp"></a>
 
 Obtains the number of elements in a GlobalTensor.
@@ -50,11 +49,10 @@ Number of elements in the GlobalTensor.
 
 If the GlobalTensor is initialized by using the [SetGlobalBuffer](SetGlobalBuffer.md) API that passes only the global data pointer, the number of elements obtained by this API is 0.
 
-## Example<a name="section17531157161314"></a>
+## Examples<a name="section17531157161314"></a>
 
 ```cpp
 AscendC::LocalTensor<uint8_t> stackBuffer;
 AscendC::PopStackBuffer<uint8_t, AscendC::TPosition::LCM>(stackBuffer);
 uint32_t stackBufferSize = stackBuffer.GetSize();
 ```
-

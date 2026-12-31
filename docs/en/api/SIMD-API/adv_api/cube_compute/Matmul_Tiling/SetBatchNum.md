@@ -8,7 +8,7 @@ Sets the maximum batch number for multi-batch computation. The maximum batch num
 
 ## Prototype
 
-```
+```cpp
 int32_t SetBatchNum(int32_t batch)
 ```
 
@@ -30,7 +30,7 @@ Before calling the [IterateBatch](../Matmul_Kernel/IterateBatch.md) API, set the
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 int32_t M = 32;

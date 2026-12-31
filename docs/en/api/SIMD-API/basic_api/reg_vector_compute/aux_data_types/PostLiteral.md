@@ -1,10 +1,10 @@
 # PostLiteral<a name="ZH-CN_TOPIC_0000001956862301"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-05T02:16:09.916Z pushedAt=2026-11-18T01:25:30.787Z nl=2 -->
+<!-- md-trans-meta sourceCommit=aff19f76633e6edc0b718e456c0601a03d2f7983 translatedAt=2026-12-09T05:40:32.872Z pushedAt=2026-12-28T11:34:27.393Z nl=2 -->
 
 | Parameter | Description |
-| :-- | :-- | 
-| PostLiteral | Controls whether to enable the Unified Buffer (UB) address auto-update feature (post update).<br>enum class PostLiteral { <br>    POST_MODE_NORMAL, <br>    POST_MODE_UPDATE <br>};<br>&bull;&nbsp;&nbsp;POST_MODE_NORMAL: Used in the POST_MODE_NORMAL scenario, where the UB operand address is not updated. Consecutive unaligned load (LoadUnAlign) does not support the POST_MODE_NORMAL mode.<br>&bull;&nbsp;&nbsp;POST_MODE_UPDATE: Used in the POST_MODE_UPDATE scenario, where the UB address serves as both input and output and is updated on each call. |
+| :-- | :-- |
+| PostLiteral | Used to control whether to enable the Unified Buffer (UB) address auto-update feature (post update).<br>enum class PostLiteral { <br>    POST_MODE_NORMAL, <br>    POST_MODE_UPDATE <br>};<br>&bull;&nbsp;&nbsp;POST_MODE_NORMAL: Used in the POST_MODE_NORMAL scenario, where the UB operand address is not updated. Continuous unaligned load (LoadUnalign) does not support the POST_MODE_NORMAL mode;<br>&bull;&nbsp;&nbsp;POST_MODE_UPDATE: Used in the POST_MODE_UPDATE scenario, where the UB address serves as both input and output and is updated on each call. |
 
 ```cpp
 enum class PostLiteral {

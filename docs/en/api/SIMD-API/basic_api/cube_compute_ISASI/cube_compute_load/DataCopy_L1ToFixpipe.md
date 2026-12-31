@@ -1,6 +1,6 @@
 # DataCopy (L1ToFixpipe-Buffer Data Transfer)<a id="ZH-CN_TOPIC_0000002569070951"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T03:05:49.441Z pushedAt=2026-11-18T01:25:06.693Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T04:11:21.693Z pushedAt=2026-12-28T11:34:27.253Z nl=2 -->
 
 ## Applicable Products<a id="zh-cn_topic_0000002538001510_section18204144912492"></a>
 
@@ -25,19 +25,13 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Not supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_L1ToFixpipe_res.md#id1 -->
 
 ## Description<a id="zh-cn_topic_0000002538001510_section618mcpsimp"></a>
 
 The header file path is `"basic_api/kernel_operator_data_copy_intf.h"`.
 
-DataCopy data transfer supports moving the in-band quantization parameters from the L1 Buffer to the Fixpipe Buffer. The Fixpipe Buffer contains two types of parameters: the quantization parameters of **pre_stage**, These parameters are stored independently and have independent address spaces. The quantization parameters and ReLU parameters are distinguished by the upper 16 bits of the dst address (**dst[31:16]**), as follows:
+DataCopy data movement supports moving the [accompanying quantization](../cube_store_key_features/accompanying_quantization.md) parameters from the L1 Buffer to the Fixpipe Buffer. The Fixpipe Buffer contains two types of parameters: the pre_stage quantization parameters, which are stored independently and have independent address spaces. The quantization parameters and ReLU parameters are distinguished by the upper 16 bits of the dst address (dst[31:16]), as follows:
 
 **Figure 1** Fixpipe Buffer diagram
 
@@ -100,7 +94,7 @@ None
 - If the read or write address exceeds the corresponding **mem_block**, the address is wrapped around and a warning is raised.
 - If the destination **dst** address in the Fixpipe Buffer overflows, an exception is raised.
 
-## Example<a id="section_call_example"></a>
+## Examples<a id="section_call_example"></a>
 
 Transfer Vector quantization parameters from L1 Buffer (C1) to Fixpipe Buffer (C2PIPE2GM).
 

@@ -41,8 +41,8 @@ __aicore__ inline TPipe()
 
 ## Constraints<a name="section633mcpsimp"></a>
 
--   Avoid creating and initializing **TPipe** inside an object. When **TPipe** is created inside an object, it may affect the compiler's optimization of constants within the object and cause scalar performance degradation. For details, see [Avoiding TPipe Creation and Initialization Inside an Object](../../../../../guide/operator_practice/simd_operator_optimization/overhead_optimization/avoid_tpipe_init_in_object.md).
--   Only one **TPipe** object can exist globally at a time. Defining multiple **TPipe** objects simultaneously may cause random behaviors such as hanging. If you need to use multiple **TPipe** objects, call the [Destroy](Destroy.md) API first to release the previous **TPipe**.
+- Avoid creating and initializing **TPipe** inside an object. When **TPipe** is created inside an object, it may affect the compiler's optimization of constants within the object and cause scalar performance degradation. For details, see [Avoiding TPipe Creation and Initialization Inside an Object](../../../../../guide/operator_practice/simd_operator_optimization/overhead_optimization/avoid_tpipe_init_in_object.md).
+- Only one **TPipe** object can exist globally at a time. Defining multiple **TPipe** objects simultaneously may cause random behaviors such as hanging. If you need to use multiple **TPipe** objects, call the [Destroy](Destroy.md) API first to release the previous **TPipe**.
 
 ## Return Value<a name="section640mcpsimp"></a>
 

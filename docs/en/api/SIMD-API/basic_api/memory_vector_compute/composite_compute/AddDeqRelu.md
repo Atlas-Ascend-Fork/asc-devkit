@@ -1,6 +1,6 @@
 # AddDeqRelu<a name="ZH-CN_TOPIC_0000001815255356"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T07:25:08.200Z pushedAt=2026-11-18T01:25:07.069Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:10:28.658Z pushedAt=2026-12-28T11:34:27.347Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -72,7 +72,7 @@ $$
     __aicore__ inline void AddDeqRelu(const LocalTensor<half>& dst, const LocalTensor<int32_t>& src0, const LocalTensor<int32_t>& src1, uint64_t mask, const uint8_t repeatTime, const BinaryRepeatParams& repeatParams)
     ```
 
-When the operand uses the [TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.md) type, LocalTensor requires template parameters. The APIs that support passing the operand data type as a template parameter are as follows:
+When the operand uses the [TensorTrait](../../aux_data_structures/TensorTrait/TensorTrait.md) type, the [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) needs a template parameter. The APIs that support passing the operand data type as a template parameter are as follows:
 
 - Tensor first n elements computation
 
@@ -132,8 +132,8 @@ None
 
 ## Constraints<a name="section633mcpsimp"></a>
 
-- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#section668772811100).
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#alignment_requirements).
+- For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md#general-address-overlap-constraints).
 <!-- npu="A3,910b,950" id8 -->
 - When the count or repeatTime parameter is set to 0, this API behaves as follows:
   <!-- npu="A3,910b" id9 -->
@@ -176,7 +176,7 @@ Deq(x) = Cast(x \times (1/2^{17}) \times scale \times 2^{17}) = Cast(x \times sc
 $
 The intermediate downscaling step keeps the value within a safe range, effectively preventing floating-point overflow.
 
-## Example<a name="section837496171220"></a>
+## Examples<a name="section837496171220"></a>
 
 In this example, srcLocal is of the int32\_t type and dstLocal is of the half type. The mask is computed based on int32\_t.
 

@@ -36,7 +36,7 @@ In a communication-computation fusion operator, call this API together with the 
 
 ## Prototype
 
-```
+```cpp
 template <bool sync = true>
 __aicore__ inline int32_t Iterate(HcclHandle handleId, uint16_t* seqSlices, uint16_t seqSliceLen)
 ```
@@ -59,21 +59,21 @@ __aicore__ inline int32_t Iterate(HcclHandle handleId, uint16_t* seqSlices, uint
 
 ## Return Value
 
--   When the communication task has not ended:
-    -   In the compute-before-communication scenario, the return value is the number of input data blocks required by the current communication step, which is the same as the value of the seqSliceLen parameter.
-    -   In the communication-before-compute scenario, the return value is the number of output data blocks produced by the current communication step, which is the same as the value of the seqSliceLen parameter.
+- When the communication task has not ended:
+  - In the compute-before-communication scenario, the return value is the number of input data blocks required by the current communication step, which is the same as the value of the seqSliceLen parameter.
+  - In the communication-before-compute scenario, the return value is the number of output data blocks produced by the current communication step, which is the same as the value of the seqSliceLen parameter.
 
--   After the communication task ends, the return value is 0.
+- After the communication task ends, the return value is 0.
 
 ## Constraints
 
--   Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
--   The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
--   The communication algorithm currently supported by this API is "AlltoAll=level0:fullmesh;level1:pairwise".
+- Before calling this API, ensure that [InitV2](InitV2.md) and [SetCcTilingV2](SetCcTilingV2.md) have been called.
+- The input parameter **handleId** can only use the return value of the corresponding Prepare primitive API.
+- The communication algorithm currently supported by this API is "AlltoAll=level0:fullmesh;level1:pairwise".
 
 ## Examples
 
-```
+```cpp
 extern "C" __global__ __aicore__ void alltoallv_custom(
     GM_ADDR sendBuf, GM_ADDR recvBuf, GM_ADDR workspaceGM, GM_ADDR tilingGM)
 {

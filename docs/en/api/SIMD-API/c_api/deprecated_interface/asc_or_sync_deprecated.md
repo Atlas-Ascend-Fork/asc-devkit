@@ -1,6 +1,6 @@
 # asc_or_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:33:57.705Z pushedAt=2026-11-18T03:12:16.633Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:10:46.169Z pushedAt=2026-12-28T11:33:30.766Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_or_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_logic/asc_or.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_or_sync` API is deprecated. Use the [corresponding non-synchronous API](../vector_compute/vector_logic/asc_or.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
 Performs a bitwise OR operation on each pair of elements. The calculation formula is as follows:
 $$
@@ -39,7 +39,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
   ```cpp
   __aicore__ inline void asc_or_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src0, __ubuf__ int16_t* src1, uint32_t count)
@@ -50,12 +50,12 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter       | Input/Output | Description                |
+| Parameter | Input/Output | Description |
 | --------- | ----- | ----------------- |
 | dst       | Output    | Start address of the destination operand (vector). |
 | src0      | Input    | Start address of the source operand (vector). |
 | src1      | Input    | Start address of the source operand (vector). |
-| count     | Input    | Number of elements involved in the computation.        |
+| count     | Input    | Number of elements involved in the calculation. |
 
 ## Return Value
 

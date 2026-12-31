@@ -8,7 +8,7 @@ Initializes data members when a ContextBuilder object is created.
 
 ## Prototype<a name="zh-cn_topic_0000002019446004_zh-cn_topic_0000001339105488_section13230182415108"></a>
 
-```
+```cpp
 ContextBuilder()
 ```
 
@@ -19,4 +19,3 @@ None
 ## Constraints<a name="zh-cn_topic_0000002019446004_zh-cn_topic_0000001339105488_section19165124931511"></a>
 
 None
-

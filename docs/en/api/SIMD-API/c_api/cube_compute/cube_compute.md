@@ -1,13 +1,13 @@
-# Cube Compute
+# Cube Computation
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T09:56:53.929Z pushedAt=2026-11-18T08:15:34.204Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T06:51:46.028Z pushedAt=2026-12-28T11:33:30.527Z nl=2 -->
 
 - **[Overview](overview.md)**
 
-- **[Cube Compute Fractal Introduction](cube_compute_fractal_intro/cube_compute_fractal_intro.md)**
+- **[Cube Computation Fractal Introduction](cube_compute_fractal_intro/cube_compute_fractal_intro.md)**
 
-- **[Mmad Compute](mmad_compute/mmad_compute.md)**
+- **[Mmad Computation](mmad_compute/mmad_compute.md)**
 
-- **[Mmad Compute Key Features](mmad_compute_key_features/mmad_compute_key_features.md)**
+- **[Mmad Computation Key Features](mmad_compute_key_features/mmad_compute_key_features.md)**
 
-- **[Mmad Compute Auxiliary Configuration APIs](mmad_compute_aux_config/mmad_compute_aux_config.md)**
+- **[Mmad Computation Auxiliary Configuration APIs](mmad_compute_aux_config/mmad_compute_aux_config.md)**

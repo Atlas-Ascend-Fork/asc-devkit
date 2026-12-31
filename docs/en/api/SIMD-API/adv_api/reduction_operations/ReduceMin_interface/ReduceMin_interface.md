@@ -1,8 +1,7 @@
 # ReduceMin APIs
 
-<!-- md-trans-meta sourceCommit=8d4511303e7599d86c4c8f565e5b0a328eb60b1e translatedAt=2026-11-09T11:24:02.533Z pushedAt=2026-11-18T08:54:29.804Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:50:00.481Z pushedAt=2026-12-28T11:34:27.206Z nl=2 -->
 
--   **[ReduceMin](ReduceMin.md)**
+- **[ReduceMin](ReduceMin.md)**
 
--   **[GetReduceMinMaxMinTmpSize](GetReduceMinMaxMinTmpSize.md)**
-
+- **[GetReduceMinMaxMinTmpSize](GetReduceMinMaxMinTmpSize.md)**

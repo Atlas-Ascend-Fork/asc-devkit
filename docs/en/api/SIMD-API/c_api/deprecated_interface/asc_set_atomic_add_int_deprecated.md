@@ -1,6 +1,6 @@
 # asc_set_atomic_add_int (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:44:43.192Z pushedAt=2026-11-18T03:12:16.651Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:14:05.292Z pushedAt=2026-12-28T11:33:30.774Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,11 +28,11 @@
 
 ## Description
 
-The header file path is: `"c_api/atomic/datamove_atomic.h"`.
+The header file path is `"c_api/atomic/datamove_atomic.h"`.
 
 **This API is deprecated. Use [asc_set_atomic_add_int32](../atomic/datamove_atomic/asc_set_atomic_add.md) instead.**
 
-Enables atomic addition for subsequent data transfers from Unified Buffer (UB)/L0C Buffer/L1 Buffer to Global Memory. The data type for the addition is int32_t.
+Enables atomic accumulation for subsequent data transfers from Unified Buffer (UB)/L0C Buffer/L1 Buffer to Global Memory. The accumulated data type is int32_t.
 
 ## Prototype
 
@@ -55,9 +55,9 @@ PIPE_S
 
 ## Constraints
 
-- After use, it is recommended to clear the atomic operation state (see [asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md) for details) to avoid affecting the functionality of subsequent related instructions.
-- This instruction does not clear the GM data before execution. You need to manually add a clearing operation when required.
+- After use, clear the atomic operation state (see [asc_disable_dma_atomic](../atomic/datamove_atomic/asc_disable_dma_atomic.md) for details) to avoid affecting subsequent related instruction functions.
+- This instruction does not clear the GM data before execution. You must add a clear operation manually when needed.
 
 ## Examples
 
-Refer to the calling example of [asc_set_atomic_add](../atomic/datamove_atomic/asc_set_atomic_add.md).
+See the example in [asc_set_atomic_add](../atomic/datamove_atomic/asc_set_atomic_add.md).

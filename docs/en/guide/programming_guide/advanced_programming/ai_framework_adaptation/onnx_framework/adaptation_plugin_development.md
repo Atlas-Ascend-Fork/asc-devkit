@@ -1,7 +1,7 @@
 # Adaptation Plugin Development<a name="ZH-CN_TOPIC_0000001741610328"></a>
 
 <!-- npu="950,A3" id1 -->
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-09T10:50:23.175Z pushedAt=2026-11-19T06:32:19.884Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f0cd7d0161844aa7595c9afb4b13ff5f89f7a7e7 translatedAt=2026-12-07T05:04:20.919Z pushedAt=2026-12-28T11:32:46.867Z nl=2 -->
 
 >[!NOTE] Note 
 ><!-- npu="A3" id2 -->
@@ -15,30 +15,64 @@
 
 You can refer to this section to develop the operator adaptation plugin, mapping ONNX framework operators to operators adapted to AI processors (hereinafter referred to as CANN operators), thereby completing the process of invoking Ascend C custom operators from the ONNX framework. If only plugin development is involved, you can also work without relying on a custom operator project. Refer to the custom_op_in_graph sample in [here](https://gitcode.com/cann/cann-samples/tree/master/Samples/0_Introduction) to generate the operator **plugin .so** file, and then specify the path of the .so file through **ASCEND_CUSTOM_OPP_PATH** for use.
 
-After completing [operator project creation](../tensorflow_framework.md#li123241091016), a **framework/onnx\_plugin** directory is generated under the operator project directory to store the ONNX framework adaptation plugin implementation files. Taking the custom CANN operator LeakyReluCustom as an example, the operator project directory is as follows:
+After manually creating an operator project following the [Quick Start](../../aclnn_operator_development/aclnn_quick_start.md#create-project), run the following command in the project root directory to create the ONNX framework plugin directory:
 
+```bash
+mkdir -p framework/onnx_plugin
 ```
+
+In this directory, create `leaky_relu_custom_plugin.cc`, write the plugin source code as described below, and create the `CMakeLists.txt` file for each layer. The project structure after completion is as follows:
+
+```text
 LeakyReluCustom
-├── build.sh             // Build entry script
-├── cmake 
-├── CMakeLists.txt       // CMakeLists.txt of the operator project
-├── CMakePresets.json    // Build configuration items
-├── framework            // Directory of framework adaptation plugin implementation files
-│   ├── onnx_plugin     // Directory of ONNX framework adaptation plugin implementation files
-│   │   ├── CMakeLists.txt    
-│   │   ├── leaky_relu_custom_plugin.cc // ONNX framework adaptation plugin implementation file    
+├── CMakeLists.txt
+├── framework
 │   ├── CMakeLists.txt
-├── op_host                      // Host-side implementation files
-├── op_kernel                    // Kernel-side implementation files
-└── scripts                      // Directory of scripts related to custom operator project packaging
+│   └── onnx_plugin
+│       ├── CMakeLists.txt
+│       └── leaky_relu_custom_plugin.cc
+├── op_host
+│   ├── CMakeLists.txt
+│   └── ...
+└── op_kernel
+    ├── CMakeLists.txt
+    └── ...
 ```
+
+**1. Integrate into the top-level build**: Keep the existing package declaration and Host/Kernel subdirectories, and add the following to the CMakeLists.txt in the project root directory, after `npu_op_package`:
+
+```cmake
+add_subdirectory(framework)
+```
+
+**2. Create `framework/CMakeLists.txt`** and save the following content:
+
+```cmake
+add_subdirectory(onnx_plugin)
+```
+
+**3. Create `framework/onnx_plugin/CMakeLists.txt`** and save the following content to compile the plugin and add it to the same package as the operator. The `vendor_name` variable is reused from the top-level file in the Quick Start:
+
+```cmake
+aux_source_directory(${CMAKE_CURRENT_SOURCE_DIR} plugin_srcs)
+# If the plugin source code uses nlohmann/json (see the header file description below), configure its download and inclusion as well.
+# Refer to the NLOHMANN_JSON configuration in the example framework/onnx_plugin/CMakeLists.txt.
+npu_op_library(cust_onnx_parsers ONNX_PLUGIN
+    ${plugin_srcs}
+)
+npu_op_package_add(${vendor_name}
+    LIBRARY cust_onnx_parsers
+)
+```
+
+For API parameters, see the [CMake Function Reference](../../aclnn_operator_development/appendix/cmake_function_reference.md#npu_op_library). Framework call also requires the graph prototype library. Follow [Basic Compilation and Deployment Process](../../aclnn_operator_development/compilation_and_deployment/basic_process.md#graph-library) to add the GRAPH library configuration to `op_host/CMakeLists.txt`, then rebuild and install the operator package.
 
 The following describes the development process of the ONNX framework plugin implementation file (**leaky_relu_custom_plugin.cc**).
 
-```
+```cpp
 #include "register/register.h"
 #include "graph/operator.h"
-#include "json.hpp"
+#include <nlohmann/json.hpp>
 namespace domi {
     Status ParseParamByOpFunc(const ge::Operator& op_src, ge::Operator& op_dest) {
         //...
@@ -51,27 +85,27 @@ namespace domi {
 }
 ```
 
-1.  Include the required header files.
-    -   **register.h**, stored in the **include/register/** directory under the CANN software installation path. Including this header file allows you to use operator registration-related classes and call operator registration-related APIs.
-    -   **operator.h** (optional), stored in the **include/graph/** directory under the CANN software installation path. Including this header file allows you to use Operator class-related APIs to obtain operator information such as inputs, outputs, and attributes.
-    -   **json.hpp**, used to parse ONNX data definitions and convert operator parameter definitions of the string type into JSON format. If the **json.hpp** file is not provided in the sample project, you can download it and place it in any path that the project can find, and then include this header file. For the download path, see [json.hpp](https://github.com/nlohmann/json/blob/develop/include/nlohmann/json.hpp).
+1. Include the required header files.
+   - **register.h**, stored in the **include/register/** directory under the CANN software installation path. Including this header file allows you to use operator registration-related classes and call operator registration-related APIs.
+   - **operator.h** (optional), stored in the **include/graph/** directory under the CANN software installation path. Including this header file allows you to use Operator class-related APIs to obtain operator information such as inputs, outputs, and attributes.
+   - `json.hpp`, which is used to parse ONNX data definitions and convert the operator parameter definitions from String type to JSON format. For parsing JSON, refer to [the sample's framework/onnx_plugin/CMakeLists.txt](../../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op/framework/onnx_plugin/CMakeLists.txt) for downloading and including nlohmann/json.
 
-2.  Use the **REGISTER\_CUSTOM\_OP** macro to register the mapping between the CANN operator and the ONNX framework operator. The usage is as follows:
-    -   REGISTER\_CUSTOM\_OP: Registers a custom operator. OpType is the operator type name and must be consistent with the OpType in [operator prototype registration](../../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md).
-    -   **FrameworkType**: ONNX indicates that the original framework is ONNX.
-    -   **OriginOpType**: type of the operator in the original framework. For example, for the custom operator _OpTypeA_ corresponding to ONNX operator library version opset\_version=11, pass "ai.onnx::11::_OpTypeA_". The currently supported ONNX version range is 9\~15.
-    -   **ParseParamsByOperatorFn\(_ParseParamByOpFunc_\)**: registers the callback function that parses operator parameters and implements the mapping. You need to implement the callback function ParseParamByOpFunc. For details about the implementation, see [3](#li213610403113).
-    -   **ImplyType**: specifies the implementation mode of the operator. For Ascend C operator implementation, set this parameter to TVM.
+2. Use the **REGISTER\_CUSTOM\_OP** macro to register the mapping between the CANN operator and the ONNX framework operator. The usage is as follows:
+   - REGISTER\_CUSTOM\_OP: Registers a custom operator. OpType is the operator type name and must be consistent with the OpType in [operator prototype registration](../../aclnn_operator_development/design_and_implementation/operator_prototype_definition.md).
+   - **FrameworkType**: ONNX indicates that the original framework is ONNX.
+   - **OriginOpType**: type of the operator in the original framework. For example, for the custom operator _OpTypeA_ corresponding to ONNX operator library version opset\_version=11, pass "ai.onnx::11::_OpTypeA_". The currently supported ONNX version range is 9\~15.
+   - **ParseParamsByOperatorFn\(_ParseParamByOpFunc_\)**: registers the callback function that parses operator parameters and implements the mapping. You need to implement the callback function ParseParamByOpFunc. For details about the implementation, see [3](#li213610403113).
+   - **ImplyType**: specifies the implementation mode of the operator. For Ascend C operator implementation, set this parameter to TVM.
 
-3.  <a name="li213610403113"></a>Implement the callback function ParseParamByOpFunc. Its function declaration is as follows:
+3. <a name="li213610403113"></a>Implement the callback function ParseParamByOpFunc. Its function declaration is as follows:
 
-    ```
+    ```cpp
     Status ParseParamByOpFunc(const ge::Operator& op_src, ge::Operator& op_dest)
     ```
 
-    -   **_ParseParamByOpFunc_**: function name, user-defined.
-    -   **op\_src**: Operator class object defined by the ONNX framework, which contains the custom operator attribute information in the ONNX model. It is derived from the original model file of the ONNX framework.
-    -   **op\_dest**: CANN operator data structure, which stores operator information.
+   - **_ParseParamByOpFunc_**: function name, user-defined.
+   - **op\_src**: Operator class object defined by the ONNX framework, which contains the custom operator attribute information in the ONNX model. It is derived from the original model file of the ONNX framework.
+   - **op\_dest**: CANN operator data structure, which stores operator information.
 
     Developers need to implement attribute parsing and mapping in the callback function. The specific implementation is as follows:
 
@@ -79,7 +113,7 @@ namespace domi {
 
     The implementation is as follows:
 
-    ```
+    ```cpp
     Status ParseOnnxParamsLeakyReluCustom(const ge::Operator& op_src, ge::Operator& op_dest) {
       // trans op_src to op_dest
       // if op_src get required attr failed, need to return Failed

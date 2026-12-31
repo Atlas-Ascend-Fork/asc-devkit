@@ -67,4 +67,3 @@ __global__ __vector__ void get_saturation_strategy_kernel(__gm__ int8_t* output)
     output[0] = static_cast<int8_t>(get_saturation_strategy());
 }
 ```
-

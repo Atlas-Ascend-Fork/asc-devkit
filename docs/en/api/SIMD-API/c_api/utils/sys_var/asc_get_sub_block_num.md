@@ -1,6 +1,6 @@
 # asc_get_sub_block_num
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.632170+00:00 pushedAt=2026-11-16T02:10:58.009Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:20:54.089Z pushedAt=2026-12-28T11:33:30.998Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-In [separate mode](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md), reads the number of Cube Cores (AIC) or Vector Cores (AIV) on the current AI Core. This value is configured before the kernel function (Kernel) starts and cannot be modified during execution.
+Reads the quantity of Cube Cores (AIC) or Vector Cores (AIV) on the current AI Core in [separation mode](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md). This value is configured before the kernel function starts and is not modifiable during execution.
 
 ## Prototype
 
@@ -44,11 +44,11 @@ None
 
 ## Return Value
 
-For different kernel function (Kernel) types, the return values of this API when called on AIC and AIV are as follows:
+Under different kernel function types, the return values of calling this API on AIC and AIV are as follows:
 
-**Table 1** Return values for different Kernel function (Kernel) types
+**Table 1** Return values under different kernel function types
 
-|Kernel Type|KERNEL_TYPE_AIV_ONLY|KERNEL_TYPE_AIC_ONLY|KERNEL_TYPE_MIX_AIC_1_2|KERNEL_TYPE_MIX_AIC_1_1|KERNEL_TYPE_MIX_AIC_1_0|KERNEL_TYPE_MIX_AIV_1_0|
+|Kernel Function Type|KERNEL_TYPE_AIV_ONLY|KERNEL_TYPE_AIC_ONLY|KERNEL_TYPE_MIX_AIC_1_2|KERNEL_TYPE_MIX_AIC_1_1|KERNEL_TYPE_MIX_AIC_1_0|KERNEL_TYPE_MIX_AIV_1_0|
 | :------ | :------------------ | :----------------- | :-------------------- | :--------------------- | :-------------------- | :-------------------- |
 |AIV      |1                    |-                   |2                      |1                       |-                      |1                      |
 |AIC      |-                    |1                   |1                      |1                       |1                      |-                      |
@@ -59,15 +59,15 @@ PIPE_S
 
 ## Constraints
 
-- The subblock dimension read by this API is stored in a read-only special register, configured by the System Controller (SC) before the kernel function (Kernel) starts. It cannot be modified while the kernel function (Kernel) is running, and two consecutive calls return the same value.
-- The return value reflects the number of subblocks on the current AI Core and is meaningful only in [separate mode](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md). In non-separate mode, the semantics of the return value are subject to the SC configuration.
+- The subblock dimension read by this API is saved in a read-only special register, which is configured by the System Controller (SC) before the kernel function starts. It is not modifiable during kernel function execution, and two consecutive calls return the same value.
+- The return value reflects the subblock quantity of the current AI Core and is meaningful only in [separation mode](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/basic_architecture.md). In non-separation mode, the semantics of the return value are subject to the SC configuration.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

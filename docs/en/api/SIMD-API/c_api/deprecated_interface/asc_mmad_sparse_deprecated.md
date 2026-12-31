@@ -1,6 +1,6 @@
 # asc_mmad_sparse (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:19:33.027Z pushedAt=2026-11-18T03:12:16.611Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:04:11.153Z pushedAt=2026-12-28T11:33:30.755Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,13 +28,13 @@
 
 ## Description
 
-The header file paths are: `"c_api/cube_compute/cube_compute.h"`, `"c_api/composite/cube_compute_composite.h"`.
+The header file paths are `"c_api/cube_compute/cube_compute.h"` and `"c_api/composite/cube_compute_composite.h"`.
 
-**The `asc_mmad_sparse` interface whose input parameter `unit_flag` is of type `uint8_t` and the `asc_mmad_sparse_sync` interface are deprecated. Use the [asc_mmad_sparse](../cube_compute/mmad_compute/asc_mmad_sparse.md) interface whose input parameter `unit_flag_mode` is of type `asc_unit_flag_mode` instead. For the synchronization functionality of the original `asc_mmad_sparse_sync` interface, implement it through the new `asc_mmad_sparse` interface and `asc_sync()`. For details, see [asc_sync](../sync/intra_core_sync/asc_sync.md).**
+**The `asc_mmad_sparse` API and the `asc_mmad_sparse_sync` API whose input parameter `unit_flag` is of the `uint8_t` type are deprecated. Use the [asc_mmad_sparse](../cube_compute/mmad_compute/asc_mmad_sparse.md) API whose input parameter `unit_flag_mode` is of the `asc_unit_flag_mode` type instead. The synchronization function of the original `asc_mmad_sparse_sync` API can be implemented through the new `asc_mmad_sparse` API and `asc_sync()`. For details, see [asc_sync](../sync/intra_core_sync/asc_sync.md).**
 
-This interface performs a sparse matrix multiply-accumulate operation. The input left matrix A is a sparse matrix, and the right matrix B is a dense matrix. Matrix A is densified during computation, and matrix B must be densified during the input data preparation stage.
+This API performs the sparse cube multiply-accumulate operation. The input left cube A is a sparse cube, and the right cube B is a dense cube. Cube A is densified during calculation, and cube B must be densified during the input data preparation stage.
 
-This interface is a cube computation interface and takes effect only on the AIC.
+This API is a cube calculation API and takes effect only on the AIC.
 
 ## Prototype
 
@@ -66,15 +66,15 @@ __aicore__ inline void asc_mmad_sparse_sync(__cc__ int32_t* c,
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| c | Output | Starting address of the result matrix C in the L0C Buffer, which must be 1024-byte aligned. |
-| a | Input | Starting address of the left matrix A in the L0A Buffer, which must be 512-byte aligned. |
-| b | Input | Starting address of the right matrix B in the L0B Buffer, which must be 512-byte aligned. |
-| m | Input | M dimension size of the left matrix A and the result matrix C, with a value range of [0, 4095]. |
-| k | Input | K dimension size of the left matrix A and the right matrix B, with a value range of [0, 4095]. |
-| n | Input | N dimension size of the right matrix B and the result matrix C, with a value range of [0, 4095]. |
+| c | Output | Start address of the result cube C in the L0C buffer, aligned to 1024 bytes. |
+| a | Input | Start address of the left cube A in the L0A buffer, aligned to 512 bytes. |
+| b | Input | Start address of the right cube B in the L0B buffer, aligned to 512 bytes. |
+| m | Input | M dimension size of the left cube A and the result cube C, in the range [0, 4095]. |
+| k | Input | K dimension size of the left cube A and the right cube B, in the range [0, 4095]. |
+| n | Input | N dimension size of the right cube B and the result cube C, in the range [0, 4095]. |
 | unit_flag | Input | UnitFlag control parameter. 0 indicates disabled; 2 indicates enabled and the unit flag is retained after execution; 3 indicates enabled and the unit flag is updated after execution. |
-| c_matrix_source | Input | When `c_matrix_init_val` is false, configures whether the initial value of matrix C comes from the BiasTable Buffer. |
-| c_matrix_init_val | Input | Configures whether to set the initial value of matrix C to 0. |
+| c_matrix_source | Input | When `c_matrix_init_val` is false, configures whether the initial value of cube C comes from the BiasTable buffer. |
+| c_matrix_init_val | Input | Configures whether to set the initial value of cube C to 0. |
 
 ## Return Value
 
@@ -86,7 +86,7 @@ PIPE_M
 
 ## Constraints
 
-- This interface takes effect only on the AIC. Calling it on the AIV returns directly.
-- Every 4 elements in the original sparse matrix B contain at most 2 non-zero elements. If there are 3 or more non-zero elements, only the first 2 non-zero elements are used.
-- If any one of `m`, `k`, and `n` is 0, the interface is treated as a NOP (no operation).
-- For sparse matrix data preparation, dense algorithms, and other constraints, see [asc_mmad_sparse](../cube_compute/mmad_compute/asc_mmad_sparse.md).
+- This API takes effect only on the AIC. Calling it on the AIV returns directly.
+- The original sparse cube B contains at most 2 non-zero elements in every 4 elements. If there are 3 or more non-zero elements, only the first 2 non-zero elements are used.
+- If any of `m`, `k`, and `n` is 0, the API is treated as a NOP (no operation).
+- For the data preparation of the sparse cube, the dense algorithm, and other constraints, see [asc_mmad_sparse](../cube_compute/mmad_compute/asc_mmad_sparse.md).

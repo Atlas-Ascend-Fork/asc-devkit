@@ -1,6 +1,6 @@
 # asc_sync_pipe
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.559362+00:00 pushedAt=2026-11-16T02:10:57.808Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:16:08.282Z pushedAt=2026-12-28T11:33:30.983Z nl=2 -->
 
 ## Applicable Products
 
@@ -32,12 +32,12 @@ The header file path is `"c_api/sync/sync.h"`.
 
 Completes synchronization control within the same pipeline, used to constrain the execution order within the same pipeline:
 
-- When `PIPE_ALL` is passed, it waits for all preceding instructions in all pipelines to complete before releasing the block on subsequent instructions. In this case, its function is equivalent to [asc_sync](asc_sync.md).
-- When another valid pipeline value is passed, it blocks only subsequent instructions in that pipeline until all preceding instructions in that pipeline are complete, without affecting instruction execution in other pipelines.
+- When `PIPE_ALL` is passed in, it waits for all preceding instructions of all pipelines to complete before unblocking subsequent instructions. In this case, the function is equivalent to [asc_sync](asc_sync.md).
+- When another valid pipeline value is passed in, it only blocks the subsequent instructions of that pipeline until all preceding instructions of the pipeline complete, without affecting the instruction execution of other pipelines.
 
-As shown in Figure 1, it ensures that only after all data reads and writes of the preceding instructions in the specified pipeline are complete can subsequent instructions in that pipeline begin execution.
+As shown in Figure 1, its purpose is to guarantee that after all data reads and writes of the preceding instructions in the specified pipeline complete, the subsequent instructions of the pipeline can begin execution.
 
-**Figure 1**  Functional diagram of the `asc_sync_pipe` API    
+**Figure 1**  Function diagram of the `asc_sync_pipe` API    
 ![](../../../../figures/asc_sync_pipe.png)
 
 ## Prototype
@@ -48,11 +48,11 @@ __aicore__ inline void asc_sync_pipe(pipe_t pipe)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| pipe | Input | Pipeline category to block. Supported values are `PIPE_V`, `PIPE_M`, `PIPE_MTE1`, `PIPE_MTE2`, `PIPE_MTE3`, `PIPE_FIX`, and `PIPE_ALL`; `PIPE_S` is not supported. If you do not care about the pipeline category and want to block all pipelines, pass `PIPE_ALL`.<br>The parameter type is the `pipe_t` enumeration. For the meaning of each enumeration value, see [Hardware pipeline type](../overview.md#hardware-pipeline-type). |
+| pipe | Input | Pipeline type to block. Supported values are `PIPE_V`, `PIPE_M`, `PIPE_MTE1`, `PIPE_MTE2`, `PIPE_MTE3`, `PIPE_FIX`, and `PIPE_ALL`. `PIPE_S` is not supported. If you do not care about the pipeline type and want to block all pipelines, pass in `PIPE_ALL`.<br>The type of the parameter is the `pipe_t` enum. For the meaning of each enum value, see [Hardware Pipeline Type](../overview.md#hardware-pipeline-type). |
 
 ## Return Value
 
@@ -64,19 +64,19 @@ PIPE_S
 
 ## Constraints
 
-- Synchronization between Scalar pipelines is automatically guaranteed by the hardware. The `asc_sync_pipe` API does not support synchronization of the single `PIPE_S` pipeline.
+- Synchronization between Scalar pipelines is automatically guaranteed by hardware. The `asc_sync_pipe` API does not support synchronization of the single `PIPE_S` pipeline.
 <!-- npu="950" id9 -->
-- For Ascend 950PR&950DT products, synchronization between `PIPE_V` is automatically guaranteed by the hardware.
+- For Ascend 950PR&950DT products, synchronization between `PIPE_V` is automatically guaranteed by hardware.
 <!-- end id9 -->
-- `asc_sync_pipe(PIPE_ALL)` waits for all previously submitted APIs in all pipelines to complete, which impacts performance. If blocking only a single pipeline can solve the problem, avoid calling `asc_sync_pipe(PIPE_ALL)` arbitrarily.
-- For `PIPE_MTE2`/`PIPE_MTE3`, developers need to insert synchronization when the destination addresses of the data movement operations overlap to ensure that the data movement instructions execute serially and prevent abnormal data from occurring.
+- `asc_sync_pipe(PIPE_ALL)` waits for all previously submitted APIs in all pipelines to complete, which will impact performance. If blocking only a single pipeline can solve the problem, avoid calling `asc_sync_pipe(PIPE_ALL)` arbitrarily.
+- When the destination addresses of `PIPE_MTE2`/`PIPE_MTE3` transfers overlap, you need to insert synchronization to guarantee the serialization of multiple transfer instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

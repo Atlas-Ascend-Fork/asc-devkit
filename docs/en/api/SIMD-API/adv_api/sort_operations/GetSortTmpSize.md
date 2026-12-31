@@ -8,7 +8,7 @@ Obtains the temporary space size required by the Sort API.
 
 ## Prototype
 
-```
+```cpp
 uint32_t GetSortTmpSize(const platform_ascendc::PlatformAscendC& ascendcPlatform, const uint32_t elemCount, const uint32_t dataTypeSize)
 ```
 
@@ -32,7 +32,7 @@ None
 
 ## Examples
 
-```
+```cpp
 fe::PlatFormInfos platform_info;
 auto plat = platform_ascendc::PlatformAscendC(&platform_info);
 const uint32_t elemCount = 128;

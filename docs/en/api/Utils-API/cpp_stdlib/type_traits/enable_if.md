@@ -1,6 +1,6 @@
 # enable\_if
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-10T10:17:57.200Z pushedAt=2026-11-13T08:46:49.225Z nl=2 -->
+<!-- md-trans-meta sourceCommit=75463b95b6528d043a6065bf59c3f48f4fa00188 translatedAt=2026-12-09T04:04:25.889Z pushedAt=2026-12-28T11:35:01.192Z nl=2 -->
 
 ## Applicable Products
 
@@ -33,7 +33,7 @@ enable\_if is a template struct with two template parameters: the template param
 
 ## Prototype
 
-```
+```cpp
 template <bool Bp, typename Tp>
 struct enable_if;
 ```
@@ -55,12 +55,12 @@ None
 
 The static constant member type of enable\_if is used to obtain the return value. The values of enable\_if<Bp,  Tp\>::type are as follows:
 
--   Tp: Bp is true.
--   void: Bp is false.
+- When Bp is true: enable_if contains a nested type member type, and its type is Tp (void).
+- When Bp is false: enable_if does not contain the type member, and direct access to it causes a compile-time substitution failure.
 
 ## Examples
 
-```
+```cpp
 template <typename T>
 class Calculator {
 public:
@@ -131,7 +131,7 @@ doubleResult = add((float)1.5, (float)2.5);
 AscendC::PRINTF("float result: %f\n", doubleResult);
 ```
 
-```
+```text
 // Execution result:
 Integral type multiplicationResult of integral multiplication: 6
 Non-integral type multiplicationResult of non-integral multiplication: 8.750000

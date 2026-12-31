@@ -1,12 +1,12 @@
 # GroupedMatmul Operator Performance Tuning Case<a name="ZH-CN_TOPIC_0000002107767061"></a>
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-11-09T10:27:19.343Z pushedAt=2026-11-19T06:32:19.719Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T11:57:36.055Z pushedAt=2026-12-29T02:20:27.149Z nl=2 -->
 
 ## Case Introduction<a name="section144912211504"></a>
 
 This case performs performance analysis and optimization on the per-token quantization scenario of the grouped Matmul operator, that is, the GroupedMatmul operator. The computation process of the GroupedMatmul operator (expressed in Python code) is as follows:
 
-```
+```python
 offset = 0
 for i in range(g):
     mmOut = x[offset:offset + groupList[i]] * weight[i] + bias[i]
@@ -98,9 +98,9 @@ The optimization analysis uses the following operator specifications as an examp
 
 The following optimization methods are mainly introduced:
 
--   For scenarios where vector computation accounts for a high proportion (Vector Bound), set the core startup ratio of AIC cores to AIV cores in the AI Core to 1:2;
--   Optimize the CV parallel pipeline to reduce the idle waiting time between cube and vector computations;
--   Optimize the vector computation pipeline to improve the vector parallel computation speed.
+- For scenarios where vector computation accounts for a high proportion (Vector Bound), set the core startup ratio of AIC cores to AIV cores in the AI Core to 1:2;
+- Optimize the CV parallel pipeline to reduce the idle waiting time between cube and vector computations;
+- Optimize the vector computation pipeline to improve the vector parallel computation speed.
 
 ## Obtaining Performance Data<a name="section4647105095111"></a>
 
@@ -108,8 +108,8 @@ The test is performed with eight cores fixed, that is, **numBlocks** is fixed to
 
 Obtain the operator performance data by using the msOpProf operator tuning tool:
 
--   Obtain the performance data from real environment execution (the instruction cycle proportion data **ArithmeticUtilization.csv**), which includes the proportion of each pipeline;
--   Obtain the simulated performance data (instruction pipeline diagram), including the occupied intervals of each pipeline stage, so that the dependencies between pipeline stages can be observed and the parallel efficiency can be optimized.
+- Obtain the performance data from real environment execution (the instruction cycle proportion data **ArithmeticUtilization.csv**), which includes the proportion of each pipeline;
+- Obtain the simulated performance data (instruction pipeline diagram), including the occupied intervals of each pipeline stage, so that the dependencies between pipeline stages can be observed and the parallel efficiency can be optimized.
 
 ## Analyzing the Main Bottleneck<a name="section371410542511"></a>
 
@@ -125,20 +125,20 @@ The instruction pipeline diagram obtained through the msOpProf simulator is show
 
 Performance analysis is performed by combining the preceding two types of data (real data and simulation data):
 
--   Vector computation is bound. Currently, the ratio is set to 1:1 to reduce the core startup overhead.
--   During the actual optimization process, after the preceding issues are optimized and the vector computation proportion decreases, both cube and vector computations have gaps, and they wait for each other.
+- Vector computation is bound. Currently, the ratio is set to 1:1 to reduce the core startup overhead.
+- During the actual optimization process, after the preceding issues are optimized and the vector computation proportion decreases, both cube and vector computations have gaps, and they wait for each other.
 
     ![](../../figures/image_0000002110163600.png)
 
--   Double buffer is not enabled for vector computation, so computation and data transfer are not parallelized.
+- Double buffer is not enabled for vector computation, so computation and data transfer are not parallelized.
 
     ![](../../figures/image_0000002145980193.png)
 
 ## Designing an Optimization Solution<a name="section7611135813517"></a>
 
--   Set the startup ratio of AIC cores to AIV cores in the AI Core to 1:2. For each batch of data output by the AIC, two AIVs compute the corresponding dequantization and activation functions in parallel. In the loop of the vector-side code, AIV0 and AIV1 perform computation alternately (provided that the loop count is not 1). The sample code is as follows:
+- Set the startup ratio of AIC cores to AIV cores in the AI Core to 1:2. For each batch of data output by the AIC, two AIVs compute the corresponding dequantization and activation functions in parallel. In the loop of the vector-side code, AIV0 and AIV1 perform computation alternately (provided that the loop count is not 1). The sample code is as follows:
 
-    ```
+    ```cpp
     uint32_t vecCount = 0;
     uint32_t taskRation = GetTaskRatio();
     for (uint32_t offsetN = 0; offsetN < curCubeSingleN; offsetN += mnConfig.baseN) {
@@ -173,11 +173,11 @@ Performance analysis is performed by combining the preceding two types of data (
     }
     ```
 
--   After the startup ratio of AIC to AIV is set to 1:2, gaps appear in both cube and vector computations, and each side waits for the other. The reason is that vector and cube computations share a single workspace for data transfer in some scenarios. This is optimized by using four workspaces: the host allocates the workspace at 4 times baseM \* baseN, and the cube-side code can skip the waiting of the first four rounds before computation.
+- After the startup ratio of AIC to AIV is set to 1:2, gaps appear in both cube and vector computations, and each side waits for the other. The reason is that vector and cube computations share a single workspace for data transfer in some scenarios. This is optimized by using four workspaces: the host allocates the workspace at 4 times baseM \* baseN, and the cube-side code can skip the waiting of the first four rounds before computation.
 
-    ```
+    ```cpp
     if ASCEND_IS_AIC {
-        if (cubeCount >= tiling->parallNum) {  // tiling->parallNum is set to 4
+        if (cubeCount >= tiling->parallelNum) {  // tiling->parallelNum is set to 4
             CrossCoreWaitFlag<2>(SYNC_AIV_TO_AIC);
         }
         mm.SetOrgShape(mnConfig.m, tiling->n, tiling->k);
@@ -198,9 +198,9 @@ Performance analysis is performed by combining the preceding two types of data (
     cubeCount++;
     ```
 
--   Enable double buffer for vector computation, and set the number of memory blocks allocated by **InitBuffer** to **2**.
+- Enable double buffer for vector computation, and set the number of memory blocks allocated by **InitBuffer** to **2**.
 
-    ```
+    ```cpp
     pipe->InitBuffer(scaleInQueue, 2, tiling->mmTilingData.baseN * sizeof(DTYPE_SCALE));
     pipe->InitBuffer(perTokenScaleInQueue, 2, tiling->mmTilingData.baseM * sizeof(float));
     pipe->InitBuffer(vecInQueue, 2, tiling->ubCalSize * sizeof(cT::T));
@@ -209,11 +209,11 @@ Performance analysis is performed by combining the preceding two types of data (
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section8934151165215"></a>
 
--   After setting the AIC-to-AIV startup ratio in the AI Core to 1:2, the total execution time dropped from 218.1 us to 154.2 us. The instruction pipeline diagram shows that the wait between cube computations has decreased.
+- After setting the AIC-to-AIV startup ratio in the AI Core to 1:2, the total execution time dropped from 218.1 us to 154.2 us. The instruction pipeline diagram shows that the wait between cube computations has decreased.
 
     ![](../../figures/image_0000002085555866.png)
 
--   As shown in the preceding figure, vector computation is no longer in the bound state, but both cube and vector computations still have gaps and are not fully utilized (at the positions indicated by the two arrows above). The reasons are analyzed as follows:
+- As shown in the preceding figure, vector computation is no longer in the bound state, but both cube and vector computations still have gaps and are not fully utilized (at the positions indicated by the two arrows above). The reasons are analyzed as follows:
 
     Vector computation is waiting for the data output by cube computation, while the cube side needs to wait for vector computation to finish and release the workspace so that it can store the next round of computation results. Currently, to run cube and vector computations in a pipelined parallel manner, the workspace uses two copies of space:
 
@@ -229,12 +229,12 @@ Performance analysis is performed by combining the preceding two types of data (
 
     ![](../../figures/image_0000002085558494.png)
 
--   Double buffer is enabled for vector computation. After optimization, the total execution time decreases from 131.8 us to 128.1 us.
+- Double buffer is enabled for vector computation. After optimization, the total execution time decreases from 131.8 us to 128.1 us.
 
     ![](../../figures/image_0000002121330009.png)
 
 ## Summary<a name="section15200958526"></a>
 
--   When vector computation is the main bottleneck, set the startup ratio of AIC cores to AIV cores in the AI Core to 1:2.
--   When the cube and vector computation times are close and both have gaps caused by waiting for each other, use four workspaces for optimization.
--   Observe whether data movement is masked by computation. When multiple rounds of computation have no data dependency and the buffer is large enough, enable double buffer to improve parallel efficiency.
+- When vector computation is the main bottleneck, set the startup ratio of AIC cores to AIV cores in the AI Core to 1:2.
+- When the cube and vector computation times are close and both have gaps caused by waiting for each other, use four workspaces for optimization.
+- Observe whether data movement is masked by computation. When multiple rounds of computation have no data dependency and the buffer is large enough, enable double buffer to improve parallel efficiency.

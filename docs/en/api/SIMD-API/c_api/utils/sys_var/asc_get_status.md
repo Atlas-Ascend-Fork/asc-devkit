@@ -1,6 +1,6 @@
 # asc_get_status
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.624619+00:00 pushedAt=2026-11-16T02:10:57.989Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:20:25.865Z pushedAt=2026-12-28T11:33:30.996Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Reads the 64-bit overall value of the STATUS special register in the current core context and returns it as `int64_t`. STATUS is a 64-bit status register that records the occurrence of various alarm events during core execution. Once a status bit is set due to an alarm behavior, it remains set until it is reset or cleared by a read.
+Reads the 64-bit value of the STATUS special register in the current core context and returns it as `int64_t`. STATUS is a 64-bit status register that records the occurrence of various alarm events during core execution. Once a status bit is set due to an alarm, it remains set until the core is reset or the bit is cleared by a read.
 
 ## Prototype
 
@@ -51,16 +51,16 @@ Status information. The meaning of each bit is as follows:
 | Bit Range    | Meaning |
 | ----------- |:----|
 | 5 | Floating-point operation overflow. Overflow in int16_t and int32_t arithmetic operations of SIMD instructions is also reported to this bit. |
-| 6 | Floating-point operation underflow (when the result is smaller than the minimum value representable by a denormalized number, the result is 0). |
-| 7 | When converting any floating-point number to an unsigned integer, the input is negative. |
-| 8 | Overflow occurs during data movement from L0C to UB (float->half, int32_t->half). |
-| 9 | Underflow occurs during data movement from L0C to UB (float->half). |
-| 10 | CUBE accumulation operation overflow (may be float, half, or int32_t). |
-| 11 | CUBE accumulation operation underflow (may be float or half). |
+| 6 | Floating-point operation underflow (the result is 0 if the resulting floating-point number is smaller than the minimum value representable by a denormalized number). |
+| 7 | The input is a negative number when converting any floating-point number to an unsigned integer. |
+| 8 | Overflow occurs during data transfer from L0C to UB (float->half, int32_t->half). |
+| 9 | Underflow occurs during data transfer from L0C to UB (float->half). |
+| 10 | CUBE accumulation operation overflow (possibly float, half, or int32_t). |
+| 11 | CUBE accumulation operation underflow (possibly float or half). |
 | 13 | Scalar instruction input is NaN/INF. |
 | 14 | Vector instruction input is NaN/INF. |
 | 15 | CUBE instruction input is NaN/INF. |
-| 61 | Data movement instruction input is NaN/INF. |
+| 61 | Data transfer instruction input is NaN/INF. |
 | Other bits | Reserved bits. |
 
 ## Pipeline Type
@@ -69,15 +69,15 @@ PIPE_S
 
 ## Constraints
 
-- This API is a read-only query API that only reads the current value of the status register and can be called on AIC and AIV.
-- This API does not support pure SIMT compilation mode.
+- This API is a read-only query API that only reads the current value of the status register. It can be called in both AIC and AIV.
+- This API does not support the pure SIMT compilation mode.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, it can be compiled and run using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

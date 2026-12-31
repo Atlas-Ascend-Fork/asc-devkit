@@ -83,6 +83,7 @@ The Getting Started Tutorial is the **zero-to-one entry point** for developers n
 | `quick_start/simt_programming/` | Programming Model / AI-Core-SIMT | HelloWorld + Gather operator quick start |
 
 **Link Direction**:
+
 - First mention of in-depth programming concepts → link to corresponding Programming Guide chapter
 - First mention of an API name → link to API Reference Manual
 - No need to link to Operator Practice Reference or Cross-generation Migration Guide (not relevant at the beginner stage)
@@ -100,6 +101,7 @@ The Programming Guide is the **concept authority source**. Other documents link 
 | Operation Guide File | Code snippets + operation steps + notes | Repeating concept definitions (link to concept files) |
 
 **Programming Guide link directions to other documents**:
+
 - First mention of an API name → link to API Reference Manual
 - First mention of an optimization/practice topic → link to Operator Practice Reference
 - Mention of architecture version differences → link to Cross-generation Migration Guide
@@ -152,6 +154,7 @@ Before reading this document, you should understand: xxx concept (link to Progra
 ```
 
 **Key Requirements**:
+
 - For operators with multiple implementation approaches (e.g., MemBase vs RegBase), start with an approach difference table + selection recommendations
 - First API occurrence in code → link to API Reference Manual; subsequent occurrences do not repeat
 - Optimization approaches that vary by architecture version must be annotated with `[Applicable Version: only xxx]` and linked to Cross-generation Migration Guide
@@ -185,6 +188,7 @@ The Cross-generation Migration Guide is the **compatibility authority source**, 
 ```
 
 **Key Requirements**:
+
 - Each mapping entry must link to both old and new API details in the API Reference Manual
 - Concept changes must link back to the corresponding Programming Guide chapter
 - Use unified `[Applicable Version: xxx]` annotation format
@@ -251,11 +255,13 @@ Refer to existing cases under `operator_practice/best_practices/` (e.g., FlashAt
 Before submitting a documentation PR, check each item:
 
 **Content Accuracy**:
+
 - [ ] All hardware parameter values (capacity, granularity, range) are consistent with [Architecture Specifications](../../../docs/zh/guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/architecture_spec.md)
 - [ ] "Fixed value" and other absolute descriptions have been verified (many "fixed values" are actually determined by configuration parameters)
 - [ ] Data path descriptions match actual routes (no contradictions with other documents)
 
 **Constraint Completeness**:
+
 - [ ] Each API's supported data type list is complete
 - [ ] Address alignment requirements are specified (bytes and direction)
 - [ ] Element count range (min, max, alignment granularity) is documented
@@ -263,18 +269,21 @@ Before submitting a documentation PR, check each item:
 - [ ] Cross-version differences are annotated with `[Applicable Version: xxx]`
 
 **Link Conventions**:
+
 - [ ] First mention of API/concept from another document has a link
 - [ ] Subsequent mentions of the same concept/API are not re-linked
 - [ ] API pages have "Prerequisites" section linking to Programming Guide
 - [ ] Version differences link to Cross-generation Migration Guide
 
 **Readability**:
+
 - [ ] Terminology matches chapter abstraction level (abstract names at high level, hardware names annotated at low level)
 - [ ] Easily confused concepts distinguished with comparison tables (not text-only hints)
 - [ ] Code snippets are focused, have text descriptions, and sample repository links
 - [ ] Ascend C-specific keywords have inline comments
 
 **Example Quality**:
+
 - [ ] Each API has at least 1 minimal runnable example
 - [ ] Examples can be copied, compiled, and run
 - [ ] Multiple data types/parameter combinations are covered (not just single usage)
@@ -285,7 +294,7 @@ Before submitting a documentation PR, check each item:
 
 The five documents are connected through cross-references to form a navigation network, following the principle of "whoever mentions content managed by another document adds the link":
 
-```
+```text
 Getting Started Tutorial ──in-depth concepts──→ Programming Guide
                     ──first API mention──→ API Reference Manual
 

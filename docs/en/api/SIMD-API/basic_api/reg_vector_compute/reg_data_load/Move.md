@@ -1,6 +1,6 @@
 # Move
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:30:07.333Z pushedAt=2026-11-18T01:25:30.934Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:10:59.731Z pushedAt=2026-12-28T11:34:27.441Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,27 +25,15 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor family products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor family products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor family products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor family products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/Move_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
 
-The header file path is: `"basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h"`.
+The header file path is `"basic_api/reg_compute/kernel_reg_compute_copy_intf.h"`.
 
 Copies each valid element in **srcReg** to the corresponding position in **dstReg**, while invalid positions retain the original values of **dstReg**.
 
-To copy a RegTensor to a MaskReg, see [MaskGenWithRegTensor](MaskGenWithRegTensor_MaskReg.md).
+To copy [RegTensor](../register_data_types/RegTensor.md) to [MaskReg](../register_data_types/MaskReg.md), see the [MaskGenWithRegTensor](MaskGenWithRegTensor_MaskReg.md) API.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -78,14 +66,15 @@ To copy a RegTensor to a MaskReg, see [MaskGenWithRegTensor](MaskGenWithRegTenso
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
 | dstReg | Output | Destination operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md). |
-| srcReg | Input | Source operand. <br>The type is [RegTensor](../register_data_types/RegTensor.md). |
+| srcReg | Input | Source operand.<br>Type: RegTensor. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## data type
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id8 -->
 For Ascend 950PR&950DT products, the data types of the destination operand and the source operand must be consistent. Supported data types: bool, int8_t, uint8_t, int16_t, uint16_t, half, bfloat16_t, int32_t, uint32_t, float, int64_t, uint64_t.
-<!-- end id12 -->
+<!-- end id8 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/Move_res.md#id2 -->
 
 ## Return Value<a name="section640mcpsimp"></a>
@@ -96,7 +85,7 @@ None
 
 The **mode** parameter of this API does not support the **ZEROING** mode.
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template<typename T>

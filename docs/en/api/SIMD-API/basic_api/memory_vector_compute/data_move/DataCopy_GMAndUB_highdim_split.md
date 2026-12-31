@@ -1,6 +1,6 @@
 # DataCopy (High-Dimensional Slicing Data Movement Between GM and UB)<a name="ZH-CN_TOPIC_00000023829080211"></a>
 
-<!-- md-trans-meta sourceCommit=0f9a59471afc8678a19cd607420c13ec5e8e0290 translatedAt=2026-11-02T07:58:45.246Z pushedAt=2026-11-18T01:25:07.105Z nl=2 -->
+<!-- md-trans-meta sourceCommit=384da4b5947fff9a0e9d11ddf3cce99244bd0279 translatedAt=2026-12-09T05:20:01.101Z pushedAt=2026-12-28T11:34:27.362Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_highdim_split_res.md#id1 -->
 
 ## Description<a name="section474617392321"></a>
@@ -44,12 +38,18 @@ High-dimensional splitting data movement can be configured with movement paramet
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
 - UB -> Global Memory
-    - VECOUT -> GM
-    <!-- npu="310p" id10 -->
-    - CO2 -> GM (supported only on the AI Core of Atlas inference products)
-    <!-- end id10 -->
+  - VECOUT -> GM
+  <!-- npu="310p" id10 -->
+  - CO2 -> GM (supported only on the AI Core of Atlas inference products)
+  <!-- end id10 -->
+
+<!-- npu="950" id33 -->
+For Ascend 950PR&950DT products, high-dimensional split data movement between GM and UB supports accessing Host memory through PCIe (Peripheral Component Interconnect Express). When Host memory is accessed through PCIe, the L2 Cache mode set by [SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md) will be ignored.
+
+When writing to Host memory accessed through PCIe via the UB -> GM path, only normal writes are supported, and atomic writes are not supported. Therefore, this API cannot be used together with data movement atomic operation APIs (such as [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md), and [SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)).
+<!-- end id33 -->
 
 ## Prototype<a name="section1954364615315"></a>
 
@@ -104,10 +104,10 @@ For contiguous copy scenarios, [DataCopy\(GM and UB contiguous data copy \)](Dat
 
     Using [Figure 1](#zh-cn_topic_0000002535088926_fig4621152141711) as an example, **contiguously** copy 128 elements from the source operand to the destination operand. The DataCopyParams structure parameters are configured as follows:
 
-    - blockCount = 1, copying 1 data block, indicating continuous copying.
-    - blockLen = 8, one data block has a length of 8 DataBlocks.
-    - srcGap = 0, with an inter-block gap of 0 between adjacent data blocks in the source operand.
-    - dstGap = 0, with an inter-block gap of 0 between adjacent data blocks in the destination operand.
+  - blockCount = 1, copying 1 data block, indicating continuous copying.
+  - blockLen = 8, one data block has a length of 8 DataBlocks.
+  - srcGap = 0, with an inter-block gap of 0 between adjacent data blocks in the source operand.
+  - dstGap = 0, with an inter-block gap of 0 between adjacent data blocks in the destination operand.
 
     **Figure 1**  Continuous copy diagram<a name="zh-cn_topic_0000002535088926_fig4621152141711"></a>  
     ![](../../../../figures/continuous_data_copy_diagram.png "Continuous copy diagram")
@@ -118,10 +118,10 @@ For contiguous copy scenarios, [DataCopy\(GM and UB contiguous data copy \)](Dat
 
     Using [Figure 2](#zh-cn_topic_0000002535088926_fig422819202304) as an example, **non-contiguously** copy data from the source operand to the destination operand. The DataCopyParams structure parameters are configured as follows:
 
-    - blockCount = 2, copying 2 data blocks.
-    - blockLen = 3, the length of one data block is 3 Data Blocks.
-    - srcGap = 1, the gap between adjacent data blocks in the source operand is 1.
-    - dstGap = 2, the gap between adjacent data blocks in the destination operand is 2.
+  - blockCount = 2, copying 2 data blocks.
+  - blockLen = 3, the length of one data block is 3 Data Blocks.
+  - srcGap = 1, the gap between adjacent data blocks in the source operand is 1.
+  - dstGap = 2, the gap between adjacent data blocks in the destination operand is 2.
 
     **Figure 2**  Non-continuous copy diagram<a name="zh-cn_topic_0000002535088926_fig422819202304"></a>  
     ![](../../../../figures/discontinuous_data_copy_diagram.png "Non-continuous copy diagram")
@@ -172,17 +172,6 @@ The source operand and destination operand support the same data types. The Glob
 
 <!-- end id17 -->
 
-<!-- npu="x90" id18 -->
-
-- Kirin X90 processor products: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-
-<!-- end id18 -->
-
-<!-- npu="9030" id19 -->
-
-- Kirin 9030 processor products: supported data types: int8_t, uint8_t, int16_t, uint16_t, half, int32_t, uint32_t, float, int64_t, uint64_t, double.
-
-<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_highdim_split_res.md#id2 -->
 
 ## Return Value<a name="section44801012174220"></a>
@@ -222,8 +211,8 @@ None
 <!-- npu="910b,A3" id24 -->
 
 - For the following product models:
-    - Atlas A2 products
-    - Atlas A3 products
+  - Atlas A2 products
+  - Atlas A3 products
 
     In the cross-card communication operator development scenario, the DataCopy class APIs support cross-card data copy only over the HCCS physical link, and do not support other paths. During development, pay attention to the physical path involved in inter-card communication. You can run the `npu-smi info -t topo` command to query the HCCS physical link.
 

@@ -1,6 +1,6 @@
 # asc_bfloat162e2m1x2 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:16:08.507Z pushedAt=2026-11-18T03:12:16.363Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:02:35.701Z pushedAt=2026-12-28T11:33:30.642Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,58 +28,58 @@
 
 ## Description
 
-The header file path is: `"c_api/reg_compute/reg_convert.h"`.
+The header file path is `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface without an explicit position parameter is deprecated. Use the explicit position parameter overload of [asc_bfloat162e2m1x2](../reg_compute/reg_convert/asc_bfloat162e2m1x2.md) instead.**
+**The prototype of this API without explicit position parameters is deprecated. Use the explicit position parameter overload of [asc_bfloat162e2m1x2](../reg_compute/reg_convert/asc_bfloat162e2m1x2.md) instead.**
 
 Converts the bfloat16_t type to the fp4x2_e2m1_t type and supports multiple rounding modes.
 
-For details about rounding modes, see [Rounding Mode](../reg_compute/reg_convert/rounding_mode.md).
+For a detailed description of rounding modes, see [rounding mode](../reg_compute/reg_convert/rounding_mode.md).
 
-Because the bit-width ratio of the source operand to the destination operand is 4:1, when writing data, one VL-sized data block must be divided into four parts, and index 0, index 1, index 2, or index 3 is selected according to the interface.
+Because the bit-width ratio between the source operand and the destination operand is 4:1, data of one VL size is divided into four parts when written. Depending on the API, index 0, index 1, index 2, or index 3 is selected.
 
 ## Prototype
 
 ```cpp
-// RINT rounding mode, in which data is written to the position with index 0
+// RINT rounding mode, data written to index 0 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rn(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// RINT rounding mode, in which data is written to the position with index 1
+// RINT rounding mode, data written to index 1 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rn_v2(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// RINT rounding mode, in which data is written to the position with index 2
+// RINT rounding mode, data written to index 2 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rn_v3(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// RINT rounding mode, in whichdata is written to the position with index 3
+// RINT rounding mode, data written to index 3 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rn_v4(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// ROUND rounding mode, in which data written to index 0.
+// ROUND rounding mode, data written to index 0 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rna(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// ROUND rounding mode, in which data written to index 1.
+// ROUND rounding mode, data written to index 1 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rna_v2(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// ROUND rounding mode, in which data written to index 2.
+// ROUND rounding mode, data written to index 2 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rna_v3(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// ROUND rounding mode, in which data written to index 3.
+// ROUND rounding mode, data written to index 3 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rna_v4(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// FLOOR rounding mode, in which data written to index 0.
+// FLOOR rounding mode, data written to index 0 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rd(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// FLOOR rounding mode, in which data written to index 1.
+// FLOOR rounding mode, data written to index 1 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rd_v2(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// FLOOR rounding mode, in which data written to index 2.
+// FLOOR rounding mode, data written to index 2 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rd_v3(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// FLOOR rounding mode, in which data written to index 3.
+// FLOOR rounding mode, data written to index 3 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rd_v4(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// CEIL rounding mode, in which data written to index 0.
+// CEIL rounding mode, data written to index 0 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_ru(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// CEIL rounding mode, in which data written to index 1.
+// CEIL rounding mode, data written to index 1 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_ru_v2(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// CEIL rounding mode, in which data written to index 2.
+// CEIL rounding mode, data written to index 2 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_ru_v3(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// CEIL rounding mode, in which data written to index 3.
+// CEIL rounding mode, data written to index 3 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_ru_v4(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// TRUNC rounding mode, in which data written to index 0.
+// TRUNC rounding mode, data written to index 0 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rz(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// TRUNC rounding mode, in which data written to index 1.
+// TRUNC rounding mode, data written to index 1 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rz_v2(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// TRUNC rounding mode, in which data written to index 2.
+// TRUNC rounding mode, data written to index 2 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rz_v3(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
-// TRUNC rounding mode, in which data written to index 3.
+// TRUNC rounding mode, data written to index 3 position.
 __simd_callee__ inline void asc_bfloat162e2m1x2_rz_v4(vector_fp4x2_e2m1_t& dst, vector_bfloat16_t src, vector_bool mask)
 ```
 
@@ -91,9 +91,9 @@ __simd_callee__ inline void asc_bfloat162e2m1x2_rz_v4(vector_fp4x2_e2m1_t& dst, 
 | :----- | :------- | :------- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. A value of 1 at the corresponding position means the element participates in the computation, and 0 means it does not. Elements not selected by mask are set to zero in the output. |
 
-For details about vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
+For a detailed description of vector data registers and mask registers, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 

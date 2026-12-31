@@ -1,6 +1,6 @@
 # asc_eq
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.614104+00:00 pushedAt=2026-11-16T02:10:55.830Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:00:21.690Z pushedAt=2026-12-28T11:33:30.849Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_compare.h"`.
 
-eq means equal to. This API compares two source operands element by element for equality. If they are equal, the corresponding result bit of the destination operand is 1; otherwise, it is 0. The comparison result of each element occupies one bit. The calculation formula is as follows:
+eq stands for equal to. This API compares two source operands element-wise for equality. If they are equal, the corresponding result bit of the destination operand is 1; otherwise, it is 0. The comparison result of each element occupies one bit. The computation formula is as follows:
 
 $$
 dst_i =
@@ -40,31 +40,31 @@ dst_i =
 \end{cases}
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector computation API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Return the result through the function return value (placeholder form).
+// Return the result via the function return value (placeholder form).
 __simd_callee__ inline vector_bool asc_eq(vector_<dtype> src0,
                                           vector_<dtype> src1,
                                           vector_bool mask)
 
-// Output the result through a reference parameter (placeholder form).
+// Output the result via a reference parameter (placeholder form).
 __simd_callee__ inline void asc_eq(vector_bool& dst,
                                    vector_<dtype> src0,
                                    vector_<dtype> src1,
                                    vector_bool mask)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+`dtype` can be `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
-// Typical example: element-wise equality comparison of half type.
+// Typical example: element-wise equality comparison of the half type.
 __simd_callee__ inline vector_bool asc_eq(vector_half src0,
                                           vector_half src1,
                                           vector_bool mask)
@@ -77,36 +77,36 @@ __simd_callee__ inline void asc_eq(vector_bool& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| dst | Output | Destination operand (mask register), used only in the prototype without a return value. |
+| dst | Output | Destination operand (mask register), used only in the prototype with no return value. |
 | src0 | Input | Source operand (vector data register). |
 | src1 | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. When the bit corresponding to an element in mask is 1, the element participates in the computation; when it is 0, the element does not participate in the computation. |
+| mask | Input | Source operand mask (mask register), which indicates the elements that participate in the computation. When the bit corresponding to an element in mask is 1, the element participates in the computation; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-- The prototype with a return value returns the comparison result as a mask register.
-- The prototype that outputs the result through a reference parameter has no return value.
+- The function prototype that returns the result via the function return value returns the comparison result, whose type is a mask register.
+- The function prototype that outputs the result via a reference parameter has no return value.
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- `src0` and `src1` are vector data registers; `dst` in the prototype without a return value is a mask register.
+- For general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#constraints).
+- `src0` and `src1` are vector data registers; `dst` in the prototype with no return value is a mask register.
 - When a bit of `mask` is 0, the corresponding bit of the computation result is written as 0.
 - In floating-point comparison, +0.0 and -0.0 are considered equal.
-- When a floating-point comparison input contains nan, the corresponding bit of the computation result is written as 0.
+- When the floating-point comparison input contains nan, the corresponding bit of the computation result is written as 0.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, compile and run it with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -142,19 +142,19 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processed length uniformly, which is used to compute the number of iterations and limit the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the processing capacity of a single iteration to ensure that the tail block of a non-entire-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to the entire register in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compare(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -165,7 +165,7 @@ __simd_vf__ inline void compare(__ubuf__ float* dst, __ubuf__ float* src0, __ubu
     vector_float src0_reg;
     vector_float src1_reg;
     vector_bool predicate;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;

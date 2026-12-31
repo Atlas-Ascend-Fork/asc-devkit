@@ -1,6 +1,6 @@
 # asc_loadalign_brc_elem2datablock_postupdate
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:02.330512+00:00 pushedAt=2026-11-16T02:10:55.462Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:32:18.401Z pushedAt=2026-12-28T11:33:30.810Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/reg_compute/load/loadalign.h"`.
 
-Reads 8 consecutive elements from the Unified Buffer (UB) at a 16-byte-aligned (b16 type) or 32-byte-aligned (b32 type) start address and broadcasts each element to a corresponding `DataBlock` (32 bytes) in the destination vector data register. The data format and content remain unchanged during the load. This API uses the Post Update mode and automatically updates the source address pointer after the load is complete.
+Reads 8 elements consecutively from a 16-byte-aligned (b16 type) or 32-byte-aligned (b32 type) start address in the Unified Buffer (UB), and broadcasts each element to a corresponding `DataBlock` (32 bytes) in the destination vector data register. The data format and content remain unchanged during the move. The API uses the Post Update mode and automatically updates the source address pointer after the move is complete.
 
-This API is a Reg vector data movement API and takes effect only on AIV.
+This API is a Reg vector copy API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -42,11 +42,11 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(vector_<
                                                                         int32_t offset)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-`dtype` values are: `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`.
+`dtype` can be `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, or `float`.
 
-### Typical Prototype Example
+### Typical Function Prototype Example
 
 ```c
 // Example: half type.
@@ -57,15 +57,15 @@ __simd_callee__ inline void asc_loadalign_brc_elem2datablock_postupdate(vector_h
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| dst | Output | Destination vector data register. The dtype must be the same as `src`, and VL bytes of data are loaded. |
-| src | Input/output | Source UB address. The actual read address must meet the alignment requirement: the b16 type must be 16-byte aligned, and the b32 type must be 32-byte aligned. |
-| offset | Input | Post Update stride, in elements. After the load from the current `src` address is complete, the API updates `src`; `src` increases by `offset × sizeof(dtype)` bytes. |
+| dst | Output | Destination vector data register. dtype must be the same as `src`, and data of VL length is moved in. |
+| src | Input/Output | Source UB address. The actual read address must satisfy the alignment requirement: the b16 type must be 16-byte aligned, and the b32 type must be 32-byte aligned. |
+| offset | Input | Post Update step, in elements. After the API completes moving data from the current `src` address, it updates `src` by increasing it by `offset × sizeof(dtype)` bytes. |
 
-For details about vector data registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about the vector data register, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -75,17 +75,17 @@ None
 
 ### General Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
-- The current actual read address and the next actual read address after the Post Update must meet the corresponding alignment requirements: the b16 type must be 16-byte aligned, and the b32 type must be 32-byte aligned. The actual read range must be within the UB address space without exceeding the boundary; otherwise, an error is reported.
-- The UB capacity is capped at 256 KB. The capacity available to users varies with compilation options and programming scenarios (by default, 6 KB of SIMD VF stack and 2 KB of Ascend C reserved space are set aside, leaving 248 KB available; in SIMD+SIMT mixed programming, an additional 32 KB to 128 KB is partitioned as Data Cache, further reducing the available capacity). The UB address after applying the offset must not exceed the actual available capacity; otherwise, an error is reported.
-- If there is a data dependency between this instruction and other instructions, you must insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to ensure that the instructions execute serially and prevent abnormal data from occurring.
+- For the general constraints of Reg vector compute C APIs, see [General Constraints](../overview.md#constraints).
+- The current actual read address and the next actual read address after the Post Update must satisfy the corresponding alignment requirement: the b16 type must be 16-byte aligned, and the b32 type must be 32-byte aligned. The actual read range must be within the UB address space and must not go out of bounds; otherwise an error will be reported.
+- The UB capacity is capped at 256KB. The capacity available to you varies with compile options and programming scenarios (6KB SIMD VF stack + 2KB Ascend C reserved by default, leaving 248KB available; in SIMD+SIMT mixed programming, an additional 32KB to 128KB is allocated as Data Cache, further reducing the available capacity). After the UB address offset, it must not exceed the actual available capacity; otherwise an error will be reported.
+- If this instruction has a data dependency on other instructions, insert the synchronization instruction [asc_mem_bar](../reg_sync/asc_mem_bar.md) to serialize multiple instructions and prevent abnormal data.
 
 ## Examples
 
-Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `example.asc`, you can compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -108,18 +108,18 @@ constexpr uint32_t INPUT_ELEMENTS = AscendC::Std::ceil_div(OUTPUT_ELEMENTS, 128)
 constexpr uint32_t INPUT_BYTES = INPUT_ELEMENTS * sizeof(uint16_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_ELEMENTS * sizeof(uint16_t);
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the single-round processing capability to ensure that the tail block of non-integer register length is also processed.
 constexpr uint32_t REPEAT_COUNT = AscendC::Std::ceil_div(OUTPUT_ELEMENTS, ELEMENTS_PER_REGISTER);
 constexpr uint32_t OUTPUT_STORAGE_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t INPUT_STORAGE_ELEMENTS = REPEAT_COUNT * 8;
 
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly for calculating the number of iterations and limiting the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = OUTPUT_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 __simd_vf__ inline void asc_loadalign_brc_elem2datablock_postupdate_vf(
     __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = OUTPUT_ELEMENTS;
     vector_uint16_t dst_reg;
     __ubuf__ uint16_t* src = input;

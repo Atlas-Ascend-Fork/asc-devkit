@@ -1,6 +1,6 @@
 # get_layout_pattern
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-10-27T04:27:07.694Z pushedAt=2026-10-27T13:03:35.494Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:03:16.767Z pushedAt=2026-12-29T08:12:46.244Z nl=2 -->
 
 ## Applicable Products
 
@@ -41,9 +41,7 @@ using get_layout_pattern = typename get_pattern<Std::remove_cvref_t<Layout>>::ty
 
 ## Parameters
 
-Template Parameter Description
-
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Type | Description |
 |--------|------|------|
@@ -55,7 +53,7 @@ If Layout contains layout pattern information, the corresponding LayoutPattern t
 
 If Layout is a layout constructed by make_layout, get_layout_pattern automatically deduces the recognizable LayoutPattern based on the type structures of shape and stride; if the pattern cannot be uniquely identified from the types, Std::ignore_t is returned.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

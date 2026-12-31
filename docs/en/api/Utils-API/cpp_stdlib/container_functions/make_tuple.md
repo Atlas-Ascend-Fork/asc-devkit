@@ -31,7 +31,7 @@ make\_tuple is a practical function template that conveniently creates tuple obj
 
 ## Prototype
 
-```
+```cpp
 template <typename ...Tps>
 __aicore__ inline constexpr tuple<unwrap_decay_t<Tps>...> make_tuple(Tps&& ...args)
 ```
@@ -47,10 +47,10 @@ __aicore__ inline constexpr tuple<unwrap_decay_t<Tps>...> make_tuple(Tps&& ...ar
 
 ## Constraints
 
--   The tuple instantiation depth is 64, meaning that it supports aggregation of basic data types with up to 64 elements.
--   For elements in make\_tuple that require a specific data type, you must add an explicit cast to the element's data type. Otherwise, the compiler deduces the type on its own, which may not match the expectation.
--   Variable-length data types such as arrays are not supported.
--   Implicit conversion constructors are not supported.
+- The tuple instantiation depth is 64, meaning that it supports aggregation of basic data types with up to 64 elements.
+- For elements in make\_tuple that require a specific data type, you must add an explicit cast to the element's data type. Otherwise, the compiler deduces the type on its own, which may not match the expectation.
+- Variable-length data types such as arrays are not supported.
+- Implicit conversion constructors are not supported.
 
 ## Return Value
 
@@ -58,7 +58,7 @@ Returns a tuple object that contains copies of the passed arguments.
 
 ## Examples
 
-```
+```cpp
 AscendC::Std::tuple<uint32_t, float, bool> test = AscendC::Std::make_tuple(22, 3.3, true);
 ```
 

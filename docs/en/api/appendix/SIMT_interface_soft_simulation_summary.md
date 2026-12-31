@@ -1,6 +1,6 @@
 # SIMT API Software Emulation Summary
 
-<!-- md-trans-meta sourceCommit=9c46a8bceb97c3c8375a28ea15ab74d131841ead translatedAt=2026-11-17T04:14:10.935Z pushedAt=2026-11-17T09:52:41.794Z nl=2 -->
+<!-- md-trans-meta sourceCommit=82041cdd6a444ad8dcd89f8748b1f10c5cd47f30 translatedAt=2026-12-09T01:11:07.756Z pushedAt=2026-12-28T11:34:26.966Z nl=2 -->
 
 This section summarizes the software emulation status of each API by the directory hierarchy of the SIMT API documentation.
 
@@ -43,6 +43,7 @@ A non-software-emulated API is one that completes an operation using a single ha
 | [asc_activemask](../SIMT-API/Warp_functions/Warp_vote_functions/asc_activemask.md) | No |
 | [asc_all](../SIMT-API/Warp_functions/Warp_vote_functions/asc_all.md) | No |
 | [asc_any](../SIMT-API/Warp_functions/Warp_vote_functions/asc_any.md) | No |
+| [asc_uni](../SIMT-API/Warp_functions/Warp_vote_functions/asc_uni.md) | No |
 | [asc_ballot](../SIMT-API/Warp_functions/Warp_vote_functions/asc_ballot.md) | No |
 
 ## Cooperative Groups

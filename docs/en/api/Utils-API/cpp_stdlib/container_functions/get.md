@@ -31,22 +31,22 @@ Extracts the element at a specified position from a tuple container.
 
 ## Prototype
 
-```
+```cpp
 template <size_t N, typename ...Tps>
 __aicore__ inline typename tuple_element<N, tuple<Tps...> >::type& get(tuple<Tps...>& t) noexcept
 ```
 
-```
+```cpp
 template <size_t N, typename ...Tps>
 __aicore__ inline const typename tuple_element<N, tuple<Tps...> >::type& get(const tuple<Tps...>& t) noexcept
 ```
 
-```
+```cpp
 template <size_t N, typename ...Tps>
 __aicore__ inline typename tuple_element<N, tuple<Tps...> >::type&& get(tuple<Tps...>&& t) noexcept
 ```
 
-```
+```cpp
 template <size_t N, typename ...Tps>
 __aicore__ inline const typename tuple_element<N, tuple<Tps...> >::type&& get(const tuple<Tps...>&& t) noexcept
 ```
@@ -71,7 +71,7 @@ Returns the element at the corresponding position in the tuple object.
 
 ## Examples
 
-```
+```cpp
 AscendC::Std::tuple<uint32_t, float, bool> test{11, 2.2, true};
 uint32_t const_uint32_t = AscendC::Std::get<0>(test);
 ```

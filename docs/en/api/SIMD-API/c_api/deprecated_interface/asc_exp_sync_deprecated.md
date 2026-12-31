@@ -1,6 +1,6 @@
 # asc_exp_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T12:57:21.702Z pushedAt=2026-11-18T03:12:16.478Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:34:25.680Z pushedAt=2026-12-28T11:33:30.699Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_exp_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_arith/asc_exp.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_exp_sync` API is deprecated. Use the [corresponding non-synchronization API](../vector_compute/vector_arith/asc_exp.md) and the synchronization API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Computes the natural exponential element-wise. The calculation formula is as follows.
+Computes the natural exponential of each element. The calculation formula is as follows.
 $$
 dst_i = e^{src_i}
 $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronization calculation
 
 ```cpp
 __aicore__ inline void asc_exp_sync(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
@@ -54,7 +54,7 @@ __aicore__ inline void asc_exp_sync(__ubuf__ float* dst, __ubuf__ float* src, ui
 | ------------ | ------------ | ------------ |
 |dst|Output|Start address of the destination operand (vector).|
 |src|Input|Start address of the source operand (vector).|
-|count|Input|Number of elements involved in the computation.|
+|count|Input|Number of elements participating in calculation.|
 
 ## Return Value
 
@@ -72,7 +72,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-// total_length indicates the total length of data involved in the computation.
+// total_length refers to the total length of the data participating in calculation.
 constexpr uint64_t total_length = 64;
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];

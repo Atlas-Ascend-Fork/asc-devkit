@@ -1,6 +1,6 @@
 # Get<a name="ZH-CN_TOPIC_0000001470540244"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:05:05.133Z pushedAt=2026-11-18T01:25:31.001Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:27:36.444Z pushedAt=2026-12-28T11:34:27.463Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TBuf/Get_res.md#id1 -->
 
 ## Description<a name="section954881431816"></a>
@@ -41,14 +35,14 @@ Obtains a **Tensor** of a specified length from **TBuf**, or obtains a **Tensor*
 
 ## Function Prototype<a name="section1449617323189"></a>
 
--   Obtains a **Tensor** of the full length.
+- Obtains a **Tensor** of the full length.
 
     ```cpp
     template <typename T>
     __aicore__ inline LocalTensor<T> Get()
     ```
 
--   Obtains a **Tensor** of the specified length.
+- Obtains a **Tensor** of the specified length.
 
     ```cpp
     template <typename T>
@@ -103,7 +97,7 @@ The value of **len** is the number of elements in the **Tensor**, and len*sizeof
 
 Returns the obtained [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md).
 
-## Example<a name="section5725818154718"></a>
+## Examples<a name="section5725818154718"></a>
 
 ```cpp
 // Allocate memory for TBuf initialization, with a length of 1024 bytes.
@@ -119,7 +113,7 @@ AscendC::LocalTensor<int32_t> tempTensor2 = calcBuf.Get<int32_t>(128);
 
 When the **Get** API is called consecutively on the same **TBuf** object, the start addresses of the obtained **Tensor** objects are the same and are not offset sequentially. To obtain a **Tensor** with an offset, use the following method:
 
-```
+```cpp
 AscendC::TPipe pipe;
 // The template parameter is the VECCALC type in TPosition.
 AscendC::TBuf<AscendC::TPosition::VECCALC> calcBuf; 
@@ -131,3 +125,9 @@ AscendC::LocalTensor<int32_t> tensor1 = calcBuf.Get<int32_t>();
 // Specify the offset of the 256th int32_t in tensor1 as the start address of tensor2. In fact, the memory available to tensor2 is 1024 bytes, and the start addresses of the two tensors differ by 256 * sizeof(int32_t) bytes.
 auto tensor2 = tensor1[256];
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [GetWithOffset](GetWithOffset.md) | Use GetWithOffset when you need to get a tensor starting from a specified offset in TBuf. |

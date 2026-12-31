@@ -51,18 +51,18 @@ inline float rsqrtf(float x)
 
 Returns the square root reciprocal of the input data.
 
--   When x is 0, the return value is inf.
--   When x is inf, the return value is 0.
--   When x is -inf, the return value is nan.
--   When x is nan, the return value is nan.
--   In fast computation mode ([--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), when x is Subnormal data, the API returns +inf.
+- When x is 0, the return value is inf.
+- When x is inf, the return value is 0.
+- When x is -inf, the return value is nan.
+- When x is nan, the return value is nan.
+- In fast computation mode ([--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) set to `true`), when x is Subnormal data, the API returns +inf.
 
 ## Constraints
 
--   The input data range supported by this API is x greater than or equal to 0; otherwise, the return value is nan.
--   This API is affected by the `--cce-use-fast-math` compilation option.
-    -   `--cce-use-fast-math=true`: Enables the fast computation mode. The internal implementation of this API uses sqrtf. Because sqrtf does not support the Subnormal scenario in fast computation mode, this API does not support the scenario where the input x is Subnormal data.
-    -   `--cce-use-fast-math=false`: Supports high-precision reciprocal square root computation in the Subnormal scenario.
+- The input data range supported by this API is x greater than or equal to 0; otherwise, the return value is nan.
+- This API is affected by the `--cce-use-fast-math` compilation option.
+  - `--cce-use-fast-math=true`: Enables the fast computation mode. The internal implementation of this API uses sqrtf. Because sqrtf does not support the Subnormal scenario in fast computation mode, this API does not support the scenario where the input x is Subnormal data.
+  - `--cce-use-fast-math=false`: Supports high-precision reciprocal square root computation in the Subnormal scenario.
 
 ## Examples
 
@@ -103,7 +103,7 @@ Returns the square root reciprocal of the input data.
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 1.25, 2.25, 3.25
 result: 2, 0.8944272, 0.6666667, 0.5547002
 ```

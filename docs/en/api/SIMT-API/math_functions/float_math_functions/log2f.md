@@ -100,7 +100,7 @@ None
 
 The input and output examples are as follows:
 
-```
+```text
 x: 1, 2, 3, 4
 result: 0, 1, 1.584962, 2
 ```

@@ -21,13 +21,13 @@ __gm__ foo_t *info; // info points to an array of foo_t elements
 
 In mixed SIMD and SIMT programming, the address space qualifier `__ubuf__` is used to represent dynamic and static memory. The size of static memory is determined at compile time, while the size of dynamic memory is determined at kernel execution time.
 
--   Static memory is allocated through arrays:
+- Static memory is allocated through arrays:
 
     ```cpp
     __ubuf__ half staticBuf[1024];
     ```
 
--   Dynamic memory is requested and used in the following ways:
+- Dynamic memory is requested and used in the following ways:
 
     ```cpp
     extern __ubuf__ half dynamicBuf[];

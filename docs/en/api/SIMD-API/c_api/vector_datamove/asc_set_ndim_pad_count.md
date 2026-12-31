@@ -1,6 +1,6 @@
 # asc_set_ndim_pad_count
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:04.139917+00:00 pushedAt=2026-11-16T02:10:59.597Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:45:31.610Z pushedAt=2026-12-28T11:33:31.076Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/vector_datamove/vector_datamove.h"`.
 
-This API configures the number of padding elements on the left and right sides of each dimension from `loop1` to `loop4` in NDDMA high-dimensional slicing data movement. The configuration result is used by subsequent calls to [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md).
+This API is used to configure the number of padding elements on the left and right sides of each dimension from `loop1` to `loop4` in NDDMA high-dimensional split copy. The configuration result is used by subsequent calls to [asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md).
 
-The left and right padding element counts of `loop0` are configured by the `loop0_lp_count` and `loop0_rp_count` parameters of `asc_ndim_copy_gm2ub`, not through this API.
+The number of padding elements on the left and right sides of `loop0` is configured through the `loop0_lp_count` and `loop0_rp_count` parameters of `asc_ndim_copy_gm2ub`, not through this API.
 
-This API is effective only when executed on AIV; calling it on AIC is a no-op.
+This API is only available on the AIV. Calling it on the AIC is a no-op.
 
 ## Prototype
 
@@ -44,11 +44,11 @@ __aicore__ inline void asc_set_ndim_pad_count(asc_ndim_pad_count_config& config)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 |---|---|---|
-| config | Input | Padding element count configuration for NDDMA high-dimensional slicing data movement, of type `asc_ndim_pad_count_config&`. For detailed field descriptions, see [asc_ndim_pad_count_config](../defs/union/asc_ndim_pad_count_config.md). |
+| config | Input | Configuration of the number of padding elements for NDDMA high-dimensional split copy, of type `asc_ndim_pad_count_config&`. For details about the fields, see [asc_ndim_pad_count_config](../defs/union/asc_ndim_pad_count_config.md). |
 
 ## Return Value
 
@@ -60,17 +60,17 @@ PIPE_S
 
 ## Constraints
 
-- This API takes effect only on AIV. Calls from non-AIV cores return directly.
-- Before calling `asc_ndim_copy_gm2ub`, you must first call this API to complete the configuration of the padding element counts for each dimension from `loop1` to `loop4`.
-- The padding element count configuration of each dimension remains in effect until it is reconfigured. If a subsequent data movement task uses different padding element counts, call this API to reconfigure them before calling `asc_ndim_copy_gm2ub`.
-- When using the constant padding mode, you must also use [asc_set_ndim_pad_value](asc_set_ndim_pad_value.md) to set a padding value consistent with the data type of the data movement.
+- This API takes effect only on the AIV. Calling it on a non-AIV returns directly.
+- Before calling `asc_ndim_copy_gm2ub`, you must call this API to complete the configuration of the number of padding elements for each dimension from `loop1` to `loop4`.
+- The configuration of the number of padding elements for each dimension remains in effect until it is reconfigured. If a subsequent copy task uses a different number of padding elements, call this API to reconfigure it before calling `asc_ndim_copy_gm2ub`.
+- When using the constant padding mode, you must also call [asc_set_ndim_pad_value](asc_set_ndim_pad_value.md) to set a padding value consistent with the copy data type.
 
 ## Examples
 
-Save the following code as `example.asc` and then run the corresponding compilation and execution command.
+Save the following code as `example.asc`, and then run the corresponding compile and run command.
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main

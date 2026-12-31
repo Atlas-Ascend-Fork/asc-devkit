@@ -1,6 +1,6 @@
 # asc_rcp_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T14:36:49.850Z pushedAt=2026-11-18T03:12:16.637Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:11:38.401Z pushedAt=2026-12-28T11:33:30.768Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,9 +30,9 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_rcp_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_arith/asc_rcp.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_rcp_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_arith/asc_rcp.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Performs the vector reciprocal operation. The calculation formula is as follows:
+Performs the reciprocal calculation on a vector. The calculation formula is as follows:
 
 $$
 dst_i = \frac{1}{src_i}
@@ -40,7 +40,7 @@ $$
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous calculation
 
     ```cpp
     __aicore__ inline void asc_rcp_sync(__ubuf__ half* dst, __ubuf__ half* src, uint32_t count)
@@ -51,11 +51,11 @@ $$
 
 **Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
 | dst | Output | Start address of the destination operand (vector). |
 | src | Input | Start address of the source operand (vector). |
-| count | Input | Number of elements involved in the computation. |
+| count | Input | Number of elements participating in the calculation. |
 
 ## Return Value
 
@@ -73,7 +73,7 @@ PIPE_V
 ## Examples
 
 ```cpp
-constexpr uint64_t total_length = 128;    // total_length refers to the length of data involved in the computation
+constexpr uint64_t total_length = 128;    // total_length indicates the data length participating in the calculation.
 __ubuf__ half src[total_length];
 __ubuf__ half dst[total_length];
 asc_rcp_sync(dst, src, total_length);    // dst = 1 / src

@@ -1,6 +1,6 @@
-# asc_copy_gm2l1 (NPU architecture version 3510, 2D cube copy mode)
+# asc_copy_gm2l1 (NPU Architecture Version 3510, 2D Cube Copy Mode)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:26:08.339Z pushedAt=2026-11-18T08:15:34.246Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f005694a7036197d0376f802915216f4deefb348 translatedAt=2026-12-28T14:43:09.963Z pushedAt=2026-12-29T08:12:46.083Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
 
-Copies data from Global Memory to the L1 Buffer. Using a 512-byte fractal as the unit, it slices and extracts multiple fractal cubes from GM according to the start position and stride in the row and column directions, and copies them to the L1 Buffer. Fractal format conversion is not supported during the copy. This interface is used to load 2D format data required for cube computation.
+Copies data from Global Memory to the L1 Buffer. Using a 512-byte fractal as the unit, multiple fractal cubes are extracted from GM based on the start positions and strides in the row and column directions and copied to the L1 Buffer. Fractal format conversion is not supported during the copy. This API is used to load 2D-format data required for cube computation.
 
-This interface is valid only when executed on the AIC.
+This API is valid only when executed on the AIC.
 
-For the data layout before copying, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and copy granularity requirements, see [Cube Computation Input Copy Constraints](cube_compute_input_move_constraint.md), and use them together with the parameter and constraint descriptions of this interface.
+For the data layout before copying in, see [Key Fractal Format Details](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md). For address alignment and copy granularity requirements, see [Cube Computation Input Copy Constraints](cube_compute_input_move_constraint.md), and use them together with the parameters and constraint description of this API.
 
 ## Prototype
 
 ```cpp
-// Placeholder form
+// Placeholder form.
 __aicore__ inline void asc_copy_gm2l1(__cbuf__ <dtype>* dst,
                                       __gm__ <dtype>* src,
                                       uint32_t m_start_position,
@@ -50,11 +50,11 @@ __aicore__ inline void asc_copy_gm2l1(__cbuf__ <dtype>* dst,
                                       asc_load_l2_cache_mode l2_cache_mode)
 ```
 
-### Data Types Supported by dtype
+### dtype Supported Data Types
 
-The values of `dtype` are: `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `void`.
+The value of `dtype` is: `int8_t`, `uint8_t`, `fp4x2_e2m1_t`, `fp4x2_e1m2_t`, `hifloat8_t`, `fp8_e5m2_t`, `fp8_e4m3fn_t`, `int16_t`, `uint16_t`, `half`, `bfloat16_t`, `int32_t`, `uint32_t`, `float`, `void`.
 
-### Prototype Example
+### Typical Function Prototype Example
 
 ```cpp
 // Example: 2D cube copy of the bfloat16_t type.
@@ -95,33 +95,37 @@ PIPE_MTE2
 
 ### General Constraints
 
-- If this API is not called by AIC, it returns directly.
-- The dst start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, it will cause an abnormal copy.
-- The src start address must be 1-byte aligned (Global Memory alignment requirement); otherwise, it will cause an abnormal copy.
-- If this instruction has data dependencies with other instructions, you need to insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to ensure that multiple instructions are serialized and prevent abnormal data.
+- This API returns directly when not called on the AIC.
+- The dst start address must be 32-byte aligned (L1 Buffer alignment requirement); otherwise, the copy may be abnormal.
+- The src start address must be 1-byte aligned (Global Memory alignment requirement); otherwise, the copy may be abnormal.
+- If this instruction has data dependencies with other instructions, insert a [synchronization instruction](../../sync/overview.md#synchronization-control-overview) to serialize multiple instructions and prevent abnormal data.
 - L1 Buffer capacity limit: The total L1 Buffer capacity is 512 KB. The sum of the dst offset and the copy size must not exceed the boundary; otherwise, an exception is triggered.
+
+<!-- npu="950" id9 -->
+- For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id9 -->
 
 ### 2D Cube Copy Mode Constraints
 
 - When m_step or k_step is 0, no copy is performed, and this API is treated as a NOP (no operation).
-- The API uses a complete 512-byte fractal as the minimum copy granularity. Copying only part of the elements within a fractal is not supported, and the padding function is not supported.
-- The value range of dst_stride is [0, 4095]. An out-of-range value will be clipped, causing the copy result to be unexpected.
-- The value range of m_step is [1, 4095]. An out-of-range value will be clipped, causing the copy result to be unexpected.
-- The value range of k_step is [1, 4095]. An out-of-range value will be clipped, causing the copy result to be unexpected.
+- The API uses a complete 512-byte fractal as the minimum copy granularity. It does not support copying only part of the elements within a fractal, nor does it support padding.
+- The value range of dst_stride is [0, 4095]. Values outside the value range are truncated, causing the copy result to not meet expectations.
+- The value range of m_step is [1, 4095]. Values outside the value range are truncated, causing the copy result to not meet expectations.
+- The value range of k_step is [1, 4095]. Values outside the value range are truncated, causing the copy result to not meet expectations.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile and run it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile and run command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the `dav-3510` NPU architecture) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
 <!-- end id8 -->
 
-In the sample, the shapes of cubes A, B, and C are all [128,128], and the data format is Nz. A and B are stored in GM in Nz format and are copied to the L1 Buffer by cyclically calling the 2D cube copy overload of this API for 8 fractal columns, copying one fractal column at a time. Then A is copied to the L0A Buffer via [asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md), and B is copied to the L0B Buffer via [asc_copy_l12l0b_transpose](asc_copy_l12l0b_2d_arch_3510.md). [asc_mmad](../../cube_compute/mmad_compute/asc_mmad.md) is called to complete the computation. When C is copied out from the L0C Buffer to GM, Nz2ND and Nz2DN are disabled to keep the Nz format. In the sample, a single core occupies 64KB of L1 Buffer, 32KB of L0A Buffer, 32KB of L0B Buffer, and 64KB of L0C Buffer. The sample reuses `EVENT_ID0` in sequence to complete the synchronization from MTE2 to MTE1, MTE1 to M, and M to FIX.
+In the example, the shapes of cubes A, B, and C are all [128, 128], and the data format is Nz. A and B are stored in GM in Nz format. The 2D cube copy overload of this API is called in a loop for 8 fractal columns to copy them to the L1 Buffer, copying one fractal column at a time. Then A is copied to the L0A Buffer via [asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md), and B is copied to the L0B Buffer via [asc_copy_l12l0b_transpose](asc_copy_l12l0b_2d_arch_3510.md). [asc_mmad](../../cube_compute/mmad_compute/asc_mmad.md) is called to complete the computation. When C is copied out from the L0C Buffer to GM, Nz2ND and Nz2DN are disabled to keep the Nz format. In the example, a single core occupies 64 KB of L1 Buffer, 32 KB of L0A Buffer, 32 KB of L0B Buffer, and 64 KB of L0C Buffer. The example reuses `EVENT_ID0` in sequence to complete the synchronization from MTE2 to MTE1, MTE1 to M, and M to FIX.
 
 ```cpp
 #include <cstdint>
@@ -151,7 +155,7 @@ __global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(
     __cb__ half b_l0[K * N];
     __cc__ float c_l0[ELEMENTS];
 
-    // A and B are already arranged in Nz format in GM, and no format conversion is performed during the 2D copy.
+    // A and B are already laid out in Nz format in GM. No format conversion is performed during the 2D copy.
     for (uint16_t k_block = 0; k_block < K_FRACTALS; ++k_block) {
         const uint32_t offset = k_block * M * CUBE;
         asc_copy_gm2l1(a_l1 + offset, a + offset, 0, 0, M_FRACTALS, M_FRACTALS, 1,
@@ -165,7 +169,7 @@ __global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(
     asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
 
-    // A is converted from Nz to the Zz arrangement required by the L0A Buffer, and B is converted from Nz to the Zn arrangement required by the L0B Buffer.
+    // A is converted from Nz to the Zz layout required by the L0A Buffer, and B is converted from Nz to the Zn layout required by the L0B Buffer.
     asc_copy_l12l0a(a_l0, a_l1, 0, 0, M_FRACTALS, K_FRACTALS, M_FRACTALS, M_FRACTALS);
     asc_copy_l12l0b_transpose(
         b_l0, b_l1, 0, 0, K_FRACTALS, N_FRACTALS, K_FRACTALS, N_FRACTALS);
@@ -176,7 +180,7 @@ __global__ __cube__ void AscCopyGm2l1TwoDimNzKernel(
     asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
     asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
 
-    // Disable Nz2ND and Nz2DN to keep the Nz layout in the L0C Buffer and copy it directly to GM.
+    // Disable Nz2ND and Nz2DN to keep the Nz layout in the L0C Buffer and copy it out directly to GM.
     asc_copy_l0c2gm(output, c_l0, N, M, M * CUBE, M, asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM,
         asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant, asc_relu_pre_mode::NONE, false, false, false, false);
     asc_sync();
@@ -267,7 +271,7 @@ int main()
     if (!passed) {
         return 1;
     }
-    std::cout << "[Success] asc_copy_gm2l1 2D Nz cube multiplication passed." << std::endl;
+    std::cout << "[Success] asc_copy_gm2l1 2D Nz matrix multiplication passed." << std::endl;
     return 0;
 }
 ```

@@ -1,6 +1,6 @@
 # asc\_shfl
 
-<!-- md-trans-meta sourceCommit=56b07178c51cb72b1f00ec589e17bd88b63f2540 translatedAt=2026-10-27T04:10:16.331Z pushedAt=2026-10-27T09:21:55.786Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f03f9d015a5c92310c569a94cf6284046c59b8cf translatedAt=2026-12-09T04:00:57.151Z pushedAt=2026-12-28T11:35:01.185Z nl=2 -->
 
 ## Applicable Products
 
@@ -91,11 +91,11 @@ inline bfloat16x2_t asc_shfl(bfloat16x2_t var, int32_t src_lane, int32_t width =
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | var | Input | Input operand used by the thread for exchange. |
 | src_lane | Input | Lane ID of the thread whose var value is to be obtained. |
-| width | Input | Group width of the threads participating in the exchange within the warp. The default value is 32. The value range of width is (0, 32], and width must be a multiple of 2. |
+| width | Input | Group width of the threads participating in the exchange within a warp. The default value is warpSize, that is, 32. The value range of width is (0, 32], and width must be a multiple of 2. |
 
 ## Return Value
 
@@ -103,8 +103,8 @@ Returns the `var` value of the specified thread in the warp.
 
 ## Constraints
 
--   If the target thread is inactive, an uninitialized value in the register is obtained.
--   If the input parameter `width` is not a multiple of 2 or exceeds 32, the return value is abnormal.
+- If the target thread is inactive, an uninitialized value in the register is obtained.
+- If the input parameter `width` is not a multiple of 2 or exceeds 32, the return value is abnormal.
 
 ## Examples
 

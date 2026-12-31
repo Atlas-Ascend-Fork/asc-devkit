@@ -8,7 +8,7 @@ Sets the attributes of an operator and their corresponding values.
 
 ## Prototype<a name="zh-cn_topic_0000001820490268_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```cpp
 ContextBuilder &AddAttr(const std::string& attrName, int64_t attrValue)
 ContextBuilder &AddAttr(const std::string& attrName, bool attrValue)
 ContextBuilder &AddAttr(const std::string& attrName, const std::string& attrValue)
@@ -59,7 +59,7 @@ AddAttr does not support adding attributes with duplicate names.
 
 ## Examples<a name="zh-cn_topic_0000001820490268_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 context_ascendc::ContextBuilder builder;
 auto builder
     .NodeIoNum(1,1)
@@ -74,4 +74,3 @@ auto builder
     .AddAttr("attr_8", {1.f})
     .AddAttr("attr_9", {{1, 2}, {3, 4}})
 ```
-

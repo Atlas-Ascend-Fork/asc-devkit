@@ -1,6 +1,6 @@
 # ReadSpmBuffer<a name="ZH-CN_TOPIC_0000001610919917"></a>
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-05T04:16:30.552Z pushedAt=2026-11-18T01:25:31.033Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:22:46.439Z pushedAt=2026-12-29T08:12:46.033Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,12 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/ReadSpmBuffer_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -41,14 +35,14 @@ Reads data back from the SPM Buffer into local data.
 
 ## Prototype<a name="section620mcpsimp"></a>
 
--   Applies to both contiguous and non-contiguous data readback:
+- Applies to both contiguous and non-contiguous data readback:
 
     ```cpp
     template <typename T>
     __aicore__ inline void ReadSpmBuffer(const LocalTensor<T>& readBuffer, const DataCopyParams& copyParams, int32_t readOffset = 0)
     ```
 
--   Applies to contiguous data readback:
+- Applies to contiguous data readback:
 
     ```cpp
     template <typename T>
@@ -57,13 +51,13 @@ Reads data back from the SPM Buffer into local data.
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Meaning |
 | -------- | ---- |
 | T | Data type of the tensor to be obtained. For supported types, see [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md).|
 
-**Table 2** API parameter description
+**Table 2** API parameters
 
 <a name="table1794522316251"></a>
 <table><thead align="left"><tr id="row19456238252"><th class="cellrowborder" valign="top" width="12.36%" id="mcps1.2.4.1.1"><p id="p119458239258"><a name="p119458239258"></a><a name="p119458239258"></a>parameter name</p>
@@ -145,6 +139,6 @@ None
 
 None
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
-For a calling example, see [SPMBuffer calling example](WriteSpmBuffer.md#section642mcpsimp).
+For a calling example, see [SPM Buffer calling example](WriteSpmBuffer.md#section642mcpsimp).

@@ -31,7 +31,7 @@ Sets the shape computed by Conv3DBackpropInput on a single core, in elements.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetSingleShape(uint64_t singleShapeM, uint64_t singleShapeK, uint32_t singleShapeN)
 ```
 
@@ -55,7 +55,7 @@ None
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropInputTilingData* tilingData;
 // ...Initialize tilingData.
 ConvBackpropApi::Conv3DBackpropInput<weightDxType, inputSizeDxType, gradOutputDxType, gradInputDxType> gradInput_;

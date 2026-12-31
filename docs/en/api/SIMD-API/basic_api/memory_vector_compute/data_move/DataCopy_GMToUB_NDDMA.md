@@ -1,6 +1,6 @@
 # DataCopy (GM -> UB Multi-dimensional Data Movement NDDMA)<a name="ZH-CN_TOPIC_0000002544407954"></a>
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-02T08:04:02.621Z pushedAt=2026-11-18T01:25:07.110Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T13:54:42.669Z pushedAt=2026-12-29T08:12:45.996Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -36,7 +36,11 @@ A multi-dimensional data movement API. Compared with the basic data movement API
 The specific supported data paths are (represented by [logical position TPosition](../../aux_data_structures/TPosition.md)):
 
 - Global Memory -> UB
-    - GM -> VECIN
+  - GM -> VECIN
+
+<!-- npu="950" id19 -->
+For Ascend 950PR&950DT products, this API does not support accessing host memory through PCIe (Peripheral Component Interconnect Express).
+<!-- end id19 -->
 
 ## Prototype<a name="section1954364615315"></a>
 
@@ -55,7 +59,7 @@ The specific supported data paths are (represented by [logical position TPositio
 
 ## Parameters<a name="section622mcpsimp"></a>
 
-**Table 1** Template parameter description
+**Table 1** Template parameters
 
 | Parameter | Description |
 | :--- | :--- |
@@ -76,7 +80,7 @@ The specific supported data paths are (represented by [logical position TPositio
 | Parameter | Description |
 | :--- | :--- |
 | unsetPad | Indicates that PaddingSize is not uniformly set in NdDmaConfig. It is fixed to 0xFFFF and is a constant of the uint16_t data type. When loopLpSize or loopRpSize takes this value, the corresponding PaddingSize is set per dimension by the parameter of the same name in NdDmaLoopInfo. |
-| isNearestValueMode | Indicates the padding value filling mode. The type is bool.<br>true: Enables the nearest value filling mode, in which the left and right padding values are filled with the leftmost or rightmost value of the current dimension. Refer to [Figure 1](#fig10722115123919).<br>false: Enables the constant filling mode, in which all padding values are filled with the fixed value NdDmaParams::constantValue.<br>When the data type is b64, the value of isNearestValueMode should be false. |
+| isNearestValueMode | Indicates the Padding value fill mode. The type is bool.<br>true: Enables the nearest value fill mode, where the left and right Padding values select the leftmost or rightmost value of the current dimension to perform the fill. For details, refer to [Figure 1](#fig10722115123919).<br>false: Enables the constant fill mode, where all Padding values are filled with the fixed value NdDmaParams::constantValue.<br>When the data type is b64, the value of the isNearestValueMode parameter should be false. |
 | loopLpSize | Left padding size uniformly used by all dimensions, in element count. The value range is [0, 255] or unsetPad, and the default value is unsetPad. When set to [0, 255], all dimensions use this value and NdDmaLoopInfo::loopLpSize does not take effect. When set to unsetPad, NdDmaLoopInfo::loopLpSize is used per dimension. |
 | loopRpSize | Right padding size uniformly used by all dimensions, in element count. The value range is [0, 255] or unsetPad, and the default value is unsetPad. When set to [0, 255], all dimensions use this value and NdDmaLoopInfo::loopRpSize does not take effect. When set to unsetPad, NdDmaLoopInfo::loopRpSize is used per dimension. |
 | ascOptimize | Reserved parameter. Currently not supported. |
@@ -112,7 +116,7 @@ The following uses 2D examples to introduce several typical usage scenarios.
 **Figure 4**  2D Slice scenario<a name="fig13061435132915"></a>  
 ![](../../../../figures/2d_slice_scenario.png "2D Slice scenario")
 
-## Data Types
+## Data Type
 
 The supported data types of the source operand and the destination operand must be consistent.
 

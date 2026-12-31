@@ -17,19 +17,19 @@ For the two APIs of computing the first n numbers of a tensor and high-dimension
 
 - isSetMask parameter cases:
 
-    - The template parameter has isSetMask, and [setting Mask outside the API](../SIMD-API/basic_api/memory_vector_compute/SIMD_compute/mask.md#setting-the-mask-outside-the-api) is supported.
+  - The template parameter has isSetMask, and [setting Mask outside the API](../SIMD-API/basic_api/memory_vector_compute/SIMD_compute/mask.md#setting-the-mask-outside-the-api) is supported.
 
-    - The template parameter does not have isSetMask, and setting Mask outside the API is not supported.
+  - The template parameter does not have isSetMask, and setting Mask outside the API is not supported.
 
-    - The template parameter has isSetMask, but this parameter does not take effect.
+  - The template parameter has isSetMask, but this parameter does not take effect.
 
 - Mask setting methods:
 
-    - **Mask is already set inside the API**: The API internally calls [SetMaskCount](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetMaskCount.md), [SetVectorMask](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask.md), [SetMaskNorm](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetMaskNorm.md), and [ResetMask](../SIMD-API/basic_api/memory_vector_compute/mask_operations/ResetMask.md).
+  - **Mask is already set inside the API**: The API internally calls [SetMaskCount](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetMaskCount.md), [SetVectorMask](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask.md), [SetMaskNorm](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetMaskNorm.md), and [ResetMask](../SIMD-API/basic_api/memory_vector_compute/mask_operations/ResetMask.md).
 
-    - **Controlled by the template parameter inside the API**: The isSetMask template parameter controls how Mask is set inside the API. When isSetMask is true, Mask is set inside the API; when isSetMask is false, Mask is set outside the API, and you need to use the [SetVectorMask](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask.md) API to set the Mask value.
+  - **Controlled by the template parameter inside the API**: The isSetMask template parameter controls how Mask is set inside the API. When isSetMask is true, Mask is set inside the API; when isSetMask is false, Mask is set outside the API, and you need to use the [SetVectorMask](../SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask.md) API to set the Mask value.
 
-    - **The API does not support Mask or no Mask needs to be set**.
+  - **The API does not support Mask or no Mask needs to be set**.
 
 For more information about Mask, see [Computation Performance Optimization Based on Global Mask Reuse](../../guide/operator_practice/simd_operator_optimization/vector_compute/mask_reuse_optimization.md).
 

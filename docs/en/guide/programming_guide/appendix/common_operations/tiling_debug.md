@@ -1,22 +1,22 @@
 # How to Debug Tiling<a name="ZH-CN_TOPIC_0000002305497828"></a>
 
-<!-- md-trans-meta sourceCommit=e2a2709368f65375f9b4d904990c7884199bd22e translatedAt=2026-11-09T10:56:38.115Z pushedAt=2026-11-19T06:32:19.919Z nl=2 -->
+<!-- md-trans-meta sourceCommit=df5fa2b7ac2e7b2e42de2010c36b06fcac56c7c2 translatedAt=2026-12-28T12:49:26.737Z pushedAt=2026-12-29T02:20:27.208Z nl=2 -->
 
 During [engineering-based operator development](../../advanced_programming/aclnn_operator_development/overview.md), developers need to implement the tiling function, whose prototype is fixed and accepts TilingContext as input. The framework constructs TilingContext and calls the tiling function. To debug tiling independently, developers can load the compiled tiling dynamic library through OpTilingRegistry, obtain the pointer to the tiling function, and call it. When calling the tiling function, the TilingContext input parameter is constructed using ContextBuilder.
 
 The following describes the specific steps:
 
-1.  Complete the operator implementation by referring to the development steps of engineering-based operator development, and obtain the corresponding tiling dynamic library file through **operator package compilation** or **operator dynamic library compilation**.
-    -   Operator package compilation: The dynamic library corresponding to the tiling implementation is **liboptiling.so** in the operator package deployment directory. For the specific path, see [Operator Package Deployment](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#operator-package-deployment).
-    -   Dynamic library compilation: The tiling implementation is integrated into the operator dynamic library **libcust\_opapi.so**. For the specific path, see [Operator Dynamic Library and Static Library Compilation](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md).
+1. Complete the operator implementation by referring to the development steps of engineering-based operator development, and obtain the corresponding tiling dynamic library file through **operator package compilation** or **operator dynamic library compilation**.
+   - Operator package compilation: The dynamic library corresponding to the tiling implementation is **liboptiling.so** in the operator package deployment directory. For the specific path, see [Operator Package Deployment](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/basic_process.md#operator-package-deployment).
+   - Dynamic library compilation: The tiling implementation is integrated into the operator dynamic library **libcust\_opapi.so**. For the specific path, see [Operator Dynamic Library and Static Library Compilation](../../advanced_programming/aclnn_operator_development/compilation_and_deployment/dynamic_static_lib_compilation.md).
 
-2.  Write the test code.
+2. Write the test code.
 
-    -   Use **ContextBuilder** to configure the shape, data type, format, and platform information of the input and output tensors, and construct **TilingContext**.
-    -   Load the tiling dynamic library through the [LoadTilingLibrary](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/LoadTilingLibrary.md) API of **OpTilingRegistry**, and obtain the tiling function pointer through the [GetTilingFunc](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/GetTilingFunc.md) API.
-    -   Execute the tiling function and verify its correctness.
+   - Use **ContextBuilder** to configure the shape, data type, format, and platform information of the input and output tensors, and construct **TilingContext**.
+   - Load the tiling dynamic library through the [LoadTilingLibrary](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/LoadTilingLibrary.md) API of **OpTilingRegistry**, and obtain the tiling function pointer through the [GetTilingFunc](../../../../api/Utils-API/Tiling_tuning/OpTilingRegistry/GetTilingFunc.md) API.
+   - Execute the tiling function and verify its correctness.
 
-    ```
+    ```cpp
     // test.cpp
     #include <iostream>
     #include "exe_graph/runtime/storage_shape.h"
@@ -64,23 +64,23 @@ The following describes the specific steps:
     }
     ```
 
-3.  Compile the test code.
+3. Compile the test code.
 
-    ```
+    ```bash
     g++ test.cpp -I${INSTALL_DIR}/asc/include -I${INSTALL_DIR}/include -L${INSTALL_DIR}/lib64 -Wl,-rpath,${INSTALL_DIR}/lib64 -ltiling_api -lc_sec -lgraph_base -lregister -lunified_dlog -lplatform -o test
     ```
 
-    -   Replace `${INSTALL_DIR}` with the file storage path after CANN software installation. For example, if you install the software as the **root** user, the default storage path is **/usr/local/Ascend/cann**.
-    -   Link the required dynamic libraries as needed. The dynamic libraries that must be linked are as follows:
-        -   **libtiling\_api.so**: dynamic library related to tiling functions, including the **ContextBuilder** class, **OpTilingRegistry** class, and so on.
-        -   **libc\_sec.so**: secure function library, on which **libtiling\_api.so** depends.
-        -   **libgraph\_base.so**: basic data structure and API library, on which **libtiling\_api.so** depends.
-        -   **libregister.so**: library related to service function registration (for example, tiling function registration and operator prototype registration).
-        -   **libunified\_dlog.so**: log library on which **libtiling\_api.so** depends.
-        -   **libplatform.so**: platform information library on which **libtiling\_api.so** depends. This library is required when hardware platform information is used in tiling functions.
+   - Replace `${INSTALL_DIR}` with the file storage path after CANN software installation. For example, if you install the software as the **root** user, the default storage path is **/usr/local/Ascend/cann**.
+   - Link the required dynamic libraries as needed. The dynamic libraries that must be linked are as follows:
+     - **libtiling\_api.so**: dynamic library related to tiling functions, including the **ContextBuilder** class, **OpTilingRegistry** class, and so on.
+     - **libc\_sec.so**: secure function library, on which **libtiling\_api.so** depends.
+     - **libgraph\_base.so**: basic data structure and API library, on which **libtiling\_api.so** depends.
+     - **libregister.so**: library related to service function registration (for example, tiling function registration and operator prototype registration).
+     - **libunified\_dlog.so**: log library on which **libtiling\_api.so** depends.
+     - **libplatform.so**: platform information library on which **libtiling\_api.so** depends. This library is required when hardware platform information is used in tiling functions.
 
-4.  Execute the executable file.
+4. Execute the executable file.
 
-    ```
+    ```bash
     ./test
     ```

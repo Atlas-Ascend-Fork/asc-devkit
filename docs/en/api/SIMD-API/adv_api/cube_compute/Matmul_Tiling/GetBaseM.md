@@ -1,6 +1,6 @@
 # GetBaseM
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-02T07:02:40.147Z pushedAt=2026-11-18T04:54:39.367Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:23:43.894Z pushedAt=2026-12-28T11:34:27.047Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Obtains the **baseM** value calculated by Tiling. For details about the **baseM*
 
 ## Prototype
 
-```
+```cpp
 int32_t GetBaseM() const
 ```
 
@@ -26,7 +26,7 @@ Call this API using the created **Tiling** object, and it must be called after t
 
 ## Examples
 
-```
+```cpp
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 matmul_tiling::MatmulApiTiling tiling(ascendcPlatform);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
@@ -42,4 +42,3 @@ optiling::TCubeTiling tilingData;
 int ret = tiling.GetTiling(tilingData);
 int baseM = tiling.GetBaseM(); // Obtain the baseM value calculated by Tiling.
 ```
-

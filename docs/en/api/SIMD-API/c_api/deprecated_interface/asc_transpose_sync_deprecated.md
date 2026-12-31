@@ -1,6 +1,6 @@
 # asc_transpose_sync (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T15:11:39.767Z pushedAt=2026-11-18T03:12:16.687Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T09:22:09.600Z pushedAt=2026-12-28T11:33:30.793Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/composite/vector_compute_composite.h"`.
 
-**The `asc_transpose_sync` interface is deprecated. Use the [corresponding non-synchronous interface](../vector_compute/vector_permute_sel/asc_transpose.md) and the synchronous interface [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
+**The `asc_transpose_sync` API is deprecated. Use the [corresponding asynchronous API](../vector_compute/vector_permute_sel/asc_transpose.md) and the synchronous API [asc_sync](../sync/intra_core_sync/asc_sync.md) instead.**
 
-Used to transpose a 16*16 two-dimensional matrix data block.
+Transposes a 16*16 two-dimensional matrix data block.
 
 ## Prototype
 
-- Synchronous computation
+- Synchronous compute
 
   ```cpp
     __aicore__ inline void asc_transpose_sync(__ubuf__ int16_t* dst, __ubuf__ int16_t* src)
@@ -49,8 +49,8 @@ Used to transpose a 16*16 two-dimensional matrix data block.
 
 |Parameter|Input/Output|Description|
 | ------------ | ------------ | ------------ |
-|dst|Output|Start address of the destination operand (vector).|
-|src|Input|Start address of the source operand (vector).|
+|dst|Output|Starting address of the destination operand (vector).|
+|src|Input|Starting address of the source operand (vector).|
 
 ## Return Value
 
@@ -63,15 +63,15 @@ PIPE_V
 ## Constraints
 
 - For operand address overlap constraints, see [General Address Overlap Constraints](../general_description_and_constraints.md#general-address-overlap-constraints).
-- The start addresses of dst and src must be 32-byte aligned.
+- The starting addresses of dst and src must be 32-byte aligned.
 
 ## Examples
 
 ```cpp
-// total_length refers to the total length of the data involved in the computation.
+// total_length indicates the total length of the data involved in the computation.
 constexpr int total_length = 256;
 __ubuf__ int16_t dst[total_length];
 __ubuf__ int16_t src[total_length];
-// dst refers to the address of the destination operand.
+// dst indicates the address of the destination operand.
 asc_transpose_sync(dst, src);
 ```

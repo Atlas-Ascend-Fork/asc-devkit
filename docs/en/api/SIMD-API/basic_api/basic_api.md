@@ -1,6 +1,6 @@
 # Basic API<a name="ZH-CN_TOPIC_0000001780067408"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:15:48.120Z pushedAt=2026-11-19T05:58:49.129Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a986a96353685a65c2fa527df7d5cf4911ac2afc translatedAt=2026-12-09T03:59:11.366Z pushedAt=2026-12-28T11:34:27.224Z nl=2 -->
 
 - **[Data Structures](data_structures/data_structures.md)**
 
@@ -19,6 +19,8 @@
 - **[Resource Management](resource_management/resource_management.md)**  
 
 - **[Synchronization Control](sync_control/sync_control.md)**  
+
+- **[Inter-Core Communication](inter_core_communication/inter_core_communication.md)**
 
 - **[Cache Control](cache_control/cache_control.md)**  
 

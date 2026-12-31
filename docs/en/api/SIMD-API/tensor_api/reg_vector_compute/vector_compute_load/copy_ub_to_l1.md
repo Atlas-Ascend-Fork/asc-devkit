@@ -1,6 +1,6 @@
 # copy (Movement from Unified Buffer to L1 Buffer)
 
-<!-- md-trans-meta sourceCommit=1c7a19aa96d0fd826ce85834da0ca73ec1f92cf6 translatedAt=2026-10-27T04:15:33.659Z pushedAt=2026-10-27T13:03:35.474Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f14f70433c4c87a77d4f3df78c47ee1d4265c094 translatedAt=2026-12-09T02:33:47.898Z pushedAt=2026-12-28T11:35:01.038Z nl=2 -->
 
 > [!NOTE]Note
 > This is an experimental API. It may be adjusted or improved in later versions, and backward compatibility is not guaranteed. Developers are advised to keep track of updates in later versions.
@@ -110,9 +110,9 @@ The data types of the source tensor and the destination tensor must be the same.
 - The source and destination layout patterns must be the same. ND2ND, DN2DN, NZ2NZ, and ZN2ZN are supported, while on-the-fly format conversion is not supported.
 - The source and target data types must be the same, and the capacity of the destination Tensor or destination region must not be smaller than the movement region.
 - The movement length and the source/destination gaps are measured in units of 32-byte DataBlocks. When the size of an ND or DN region is not divisible by the number of elements in a DataBlock, the API rounds up to the nearest multiple of the DataBlock granularity, and the caller must ensure that the source and destination buffers have sufficient space accordingly.
-- The parameters derived from the Layout must satisfy the field ranges of the underlying `asc_copy_ub2l1` instruction. The number of data blocks for a valid movement ranges from [1, 4095], the single block length ranges from [1, 65535] DataBlocks, and both the source block gap and the destination block gap range from [0, 65535] DataBlocks.
+- The parameters derived from the Layout must satisfy the field range of the underlying movement instruction. The number of data blocks for a valid movement ranges from [1, 4095], the single-block length ranges from [1, 65535] DataBlocks, and the source and destination inter-block intervals are all in the range of [0, 65535] DataBlocks.
 - The Tensor API requires that the source and destination Layouts and the regional movement Shape be valid; it cannot rely on a number of data blocks or single block length of 0 to represent a no-op.
-- When multiple `copy` operations are executed consecutively and their destination L1 Buffer regions overlap, MTE2 pipeline synchronization must be inserted between the two copies, for example by calling `PipeBarrier<PIPE_MTE2>()`, to prevent the later movement from overwriting data that the earlier movement has not yet completed.
+- When multiple `copy` operations are executed consecutively and the destination L1 Buffer regions overlap, an MTE3 pipeline synchronization must be inserted between the two movements, for example by calling `PipeBarrier<PIPE_MTE3>()`, to prevent the later movement from covering data that the earlier movement has not yet completed.
 
 ## Key Features
 
@@ -136,7 +136,7 @@ Taking the `half` data in the official `DataCopy` example as an example, each da
 
 Region reload supports specifying different start coordinates in the source and destination tensors. The API generates multi-block copies based on `copy_shape` and Layout Stride, which can be used to write a partial rectangular region in the UB to a specified position in the L1 Buffer.
 
-## Example
+## Examples
 
 ```cpp
 #include "tensor_api/tensor.h"

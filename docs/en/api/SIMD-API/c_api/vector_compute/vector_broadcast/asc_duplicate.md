@@ -1,6 +1,6 @@
 # asc_duplicate
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.713084+00:00 pushedAt=2026-11-16T02:10:58.306Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:24:46.003Z pushedAt=2026-12-28T11:33:31.015Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,11 +30,11 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_broadcast.h"`.
 
-Performs a vector duplicate operation to copy and fill a scalar value into a vector.
+Performs a vector duplicate operation, copying a scalar value to fill the vector.
 
 ## Prototype
 
-- Computation on the first n elements
+- Compute the first n data elements
 
     ```cpp
     __aicore__ inline void asc_duplicate(__ubuf__ half* dst, half src, uint32_t count)
@@ -46,7 +46,7 @@ Performs a vector duplicate operation to copy and fill a scalar value into a vec
     __aicore__ inline void asc_duplicate(__ubuf__ uint32_t* dst, uint32_t src, uint32_t count)
     ```
 
-- High-dimensional slicing computation
+- High-Dimensional Sharding Computation
 
     ```cpp
     __aicore__ inline void asc_duplicate(__ubuf__ half* dst, half src, uint8_t repeat, uint16_t dst_block_stride, uint16_t dst_repeat_stride)
@@ -60,14 +60,14 @@ Performs a vector duplicate operation to copy and fill a scalar value into a vec
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :--- | :--- | :--- |
-| dst | Output | Start address of the destination operand (vector). |
+| dst | Output | Starting address of the destination operand (vector). |
 | src | Input | Source operand (scalar). |
-| count | Input | Number of contiguous elements involved in duplication. |
-| repeat | Input  | Number of iterations. |
+| count | Input | Count of elements involved in continuous copy. |
+| repeat | Input | Number of iterations. |
 | dst_block_stride | Input | Address stride between different DataBlocks of the destination operand within a single iteration. |
 | dst_repeat_stride | Input | Address stride of the same DataBlock of the destination operand between adjacent iterations. |
 
@@ -81,7 +81,7 @@ PIPE_V
 
 ## Constraints
 
-- The start address of dst must be 32-byte aligned.
+- The starting address of dst requires 32-byte alignment.
 
 ## Examples
 
@@ -94,6 +94,12 @@ asc_duplicate(dst, val, dst_length);
 
 Result example:
 
-```
+```text
 Output data dst: [18 18 18 ... 18]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_brcb](asc_brcb.md) | Use asc_brcb when elements of the input vector need to be broadcast to different DataBlocks separately. |

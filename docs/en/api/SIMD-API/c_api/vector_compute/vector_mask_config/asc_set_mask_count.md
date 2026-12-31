@@ -1,6 +1,6 @@
 # asc_set_mask_count
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.924577+00:00 pushedAt=2026-11-16T02:10:59.052Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:39:10.512Z pushedAt=2026-12-29T08:12:46.197Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/vector_compute/compute/vector_mask_config.h"`.
 
-Sets the mask mode to Counter mode. In this mode, developers do not need to be aware of the number of iterations or handle unaligned tail blocks. They can directly pass in the number of data elements to be computed, and the actual number of iterations is automatically inferred by the Vector computing unit. This mode is automatically set inside the APIs for computing the first n data elements, so it does not need to be set manually.
+Sets the Mask mode to Counter mode. In this mode, you do not need to handle operations such as iteration counts and unaligned tail blocks. You can directly pass the number of data elements to compute, and the actual iteration count is automatically inferred by the Vector compute unit. This mode is automatically set inside the APIs that compute the first n data elements, so you do not need to set it manually.
 
 ## Prototype
 
@@ -59,6 +59,6 @@ This API must be used together with [asc_set_vector_mask](asc_set_vector_mask.md
 ```cpp
 asc_set_mask_count();
 asc_set_vector_mask(0, static_cast<uint64_t>(64)); // Set the first 64 elements to participate in the computation.
-... // Perform the computation.
-asc_set_mask_norm();    // Restore Normal mode. This step can be configured as needed.
+... // Computation operation.
+asc_set_mask_norm();    // Restore the Normal mode. This step can be set as required.
 ```

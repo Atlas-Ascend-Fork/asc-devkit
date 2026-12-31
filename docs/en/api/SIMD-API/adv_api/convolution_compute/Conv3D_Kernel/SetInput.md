@@ -31,7 +31,7 @@ Sets the feature matrix Input.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetInput(const AscendC::GlobalTensor<InputT>& input)
 ```
 
@@ -51,7 +51,7 @@ None
 
 ## Examples
 
-```
+```cpp
 GlobalTensor<half> inputGm;
 inputGm.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(input));
 conv3dApi.SetInput(inputGm);

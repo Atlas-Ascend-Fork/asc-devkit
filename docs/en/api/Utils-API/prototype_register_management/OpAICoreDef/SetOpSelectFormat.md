@@ -10,7 +10,7 @@ Note that if the operator prototype has already registered data types and format
 
 ## Prototype<a name="zh-cn_topic_0000001626409757_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
+```cpp
 OpAICoreDef &SetOpSelectFormat(optiling::OP_CHECK_FUNC func)
 ```
 
@@ -54,7 +54,7 @@ None
 
 The following shows an example of implementing and registering the deduction function for a custom Add operator.
 
-```
+```cpp
 static ge::graphStatus OpSelectFormat(const ge::Operator &op, ge::AscendString &result)
 {
     std::string resultJsonStr;
@@ -79,7 +79,7 @@ static ge::graphStatus OpSelectFormat(const ge::Operator &op, ge::AscendString &
 
 The following shows an example of registering the deduction function:
 
-```
+```cpp
 class AddCustom : public OpDef {
 public:
     AddCustom(const char* name) : OpDef(name)
@@ -108,4 +108,3 @@ public:
     }
 };
 ```
-

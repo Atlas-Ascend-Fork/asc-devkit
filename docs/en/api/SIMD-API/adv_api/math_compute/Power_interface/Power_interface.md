@@ -1,10 +1,9 @@
 # Power APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:16:22.558Z pushedAt=2026-11-18T08:54:29.596Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T03:21:44.742Z pushedAt=2026-12-28T11:34:27.155Z nl=2 -->
 
--   **[Power](Power.md)**
+- **[Power](Power.md)**
 
--   **[GetPowerMaxMinTmpSize](GetPowerMaxMinTmpSize.md)**
+- **[GetPowerMaxMinTmpSize](GetPowerMaxMinTmpSize.md)**
 
--   **[GetPowerTmpBufferFactorSize](GetPowerTmpBufferFactorSize.md)**
-
+- **[GetPowerTmpBufferFactorSize](GetPowerTmpBufferFactorSize.md)**

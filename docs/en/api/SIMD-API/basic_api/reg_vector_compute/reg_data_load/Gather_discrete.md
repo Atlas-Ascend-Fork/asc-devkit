@@ -1,6 +1,6 @@
 # Gather<a name="ZH-CN_TOPIC_0000001956119717"></a>
 
-<!-- md-trans-meta sourceCommit=af3f6adafe94d121d34283378bfbe7e348767ea3 translatedAt=2026-11-05T03:17:34.876Z pushedAt=2026-11-18T01:25:30.918Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T06:05:35.709Z pushedAt=2026-12-28T11:34:27.436Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -25,18 +25,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: not supported
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin 9050 processor products: Supported
-<!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001 processor products: Supported
-<!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002 processor products: Supported
-<!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003 processor products: Supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/Gather_discrete_res.md#id1 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -48,7 +36,6 @@ This instruction collects elements from the source operand into the destination 
 **Figure 1**  Gather description
 
 ![Figure 1 Gather description](../../../../figures/reg_gather_ub2reg.png)  
-
 
 ## Prototype<a name="section620mcpsimp"></a>
 
@@ -66,16 +53,16 @@ __simd_callee__ inline void Gather(T3& dstReg, __ubuf__ T1* baseAddr, T4& index,
 | T0 | Data type of the destination operand. For supported data types, see [Data Type](#data-type). |
 | T1 | Data type of the source operand. For supported data types, see [Data Type](#data-type). |
 | T2 | Data type of the index value. For supported data types, see [Data Type](#data-type). |
-| T3 | **RegTensor** type of the destination operand. For example RegTensor\<half>, it is automatically deduced by the compiler and does not need to be specified by the user. |
+| T3 | [RegTensor](../register_data_types/RegTensor.md) type of the destination operand, for example, RegTensor\<half>. It is automatically derived by the compiler and does not need to be manually specified by the user. |
 | T4 | RegTensor type of the index value, for example RegTensor\<uint16_t>, which is automatically inferred by the compiler and does not need to be specified by the user. |
 
 **Table 2** Parameter description
 
 | Parameter | Input/Output | Description |
 |-----|-----|-----|
-| dstReg | Output | Destination operand, of type [RegTensor](../register_data_types/RegTensor.md). |
+| dstReg | Output | Destination operand, type is RegTensor. |
 | baseAddr | Input | Source operand, the base address in the Unified Buffer (UB), which must be 32-byte aligned. |
-| index | Input | Index value, the position of each element in dstReg relative to baseAddr in the UB, in elements. The type is [RegTensor](../register_data_types/RegTensor.md). Values in index can be repeated.<br>Example: baseAddr: [elem0, elem1, elem2, elem3, elem4, elem5, elem6, elem7, ...]. <br>The index position of each element relative to baseAddr is: [0, 1, 2, 3, 4, 5, 6, 7, ...]. |
+| index | Input | Index value, the position of each element in dstReg relative to baseAddr in UB, in elements. Type is RegTensor. Values in index can be repeated.<br>Example: baseAddr: [elem0, elem1, elem2, elem3, elem4, elem5, elem6, elem7, ...]. <br>The index position of each element relative to baseAddr is: [0, 1, 2, 3, 4, 5, 6, 7, ...]. |
 | mask | Input | Valid indicator for the operation on the source operand elements. For details, see [MaskReg](../register_data_types/MaskReg.md). |
 
 ## Data Type
@@ -127,7 +114,7 @@ None
     | uint64_t | uint64_t | uint64_t | RegTensor<uint64_t, RegTraitNumOne> | RegTensor<uint64_t, RegTraitNumTwo> | The first 32 values of index are valid. |
     | uint64_t | uint64_t | uint64_t | RegTensor<uint64_t, RegTraitNumTwo> | RegTensor<uint64_t, RegTraitNumTwo> | - |
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 ```cpp
 template <typename T, typename U>
@@ -145,4 +132,3 @@ __simd_vf__ inline void GatherVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, __ubu
     }
 }
 ```
-

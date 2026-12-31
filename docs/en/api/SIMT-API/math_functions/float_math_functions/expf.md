@@ -1,6 +1,6 @@
 # expf
 
-<!-- md-trans-meta sourceCommit=0d09b47b5c2b1e70c4f1a697ef5ab035754d5e54 translatedAt=2026-10-26T07:50:17.592Z pushedAt=2026-10-26T11:03:37.319Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T03:07:17.495Z pushedAt=2026-12-28T11:35:01.096Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 The header file path is `"simt_api/math_functions.h"`.
 
-Computes e raised to the power of x based on the input x.
+Obtains e raised to the power of x based on the input x.
 
 ![](../../../figures/formulaimage_0000002516816333.png)
 
@@ -51,15 +51,16 @@ inline float expf(float x)
 
 Returns e raised to the power of x.
 
--   When x is inf, the return value is inf.
--   When x is -inf, the return value is 0.
--   When x is nan, the return value is nan.
+- When x is inf, the return value is inf.
+- When x is -inf, the return value is 0.
+- When x is nan, the return value is nan.
 
 ## Constraints
 
 This API is affected by the compilation option [--cce-use-fast-math](../../../../guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options).
--   --cce-use-fast-math=true: Enables fast computation mode, which does not support subnormal scenarios. Input and output values within the subnormal range are flushed to zero with the sign preserved.
--   --cce-use-fast-math=false: Supports subnormal scenarios.
+
+- --cce-use-fast-math=true: Enables fast computation mode, which does not support subnormal scenarios. Input and output values within the subnormal range are flushed to zero with the sign preserved.
+- --cce-use-fast-math=false: Supports subnormal scenarios.
 
 ## Examples
 
@@ -100,7 +101,7 @@ This API is affected by the compilation option [--cce-use-fast-math](../../../..
 
 The input and output examples are as follows:
 
-```
+```text
 x: 0.25, 0.75, 1.25, 1.75
 result: 1.284025, 2.117, 3.490343, 5.754602
 ```

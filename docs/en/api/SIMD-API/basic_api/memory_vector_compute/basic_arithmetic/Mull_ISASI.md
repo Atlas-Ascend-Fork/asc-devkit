@@ -1,6 +1,6 @@
 # Mull\(ISASI\)<a name="ZH-CN_TOPIC_0000002193851737"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:49:17.897Z pushedAt=2026-11-18T01:25:07.029Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:04:21.614Z pushedAt=2026-12-28T11:34:27.333Z nl=2 -->
 
 ## Applicable Products
 
@@ -29,7 +29,7 @@
 
 ## Description<a name="section1769835112451"></a>
 
-The header file path is `"basic_api/kernel_operator_vec_binary_scalar_intf.h"`.
+The header file path is `"basic_api/kernel_operator_vec_binary_intf.h"`.
 
 Mull is a binary vector compute API. It performs element-wise multiplication on the first count input data src0 and src1, writes the result to dst0, and writes the overflow part to dst1. The computation process is as follows:
 
@@ -75,7 +75,7 @@ None
 - For operand address overlap constraints, see [General Address Overlap Constraints](../../../general_description_and_constraints.md).
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mull_ISASI_res.md#id3 -->
 
-## Example<a name="section642mcpsimp"></a>
+## Examples<a name="section642mcpsimp"></a>
 
 For more examples, see [LINK](more_examples.md).
 
@@ -91,3 +91,9 @@ Input data src1Local: [-1791575569  -291976917 -1973597151 ... ]
 Output data dst0Local: [-1560359025   212356098  1219226939 ... ]
 Output data dst1Local: [850752575   -6514620  699800065 ... ]
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [Mul](Mul.md) | Use Mul when only a single output tensor is required. Use Mull when the product result and the overflow part need to be read separately. |

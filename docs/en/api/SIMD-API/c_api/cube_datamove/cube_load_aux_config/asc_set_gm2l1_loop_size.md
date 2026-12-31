@@ -1,6 +1,6 @@
 # asc_set_gm2l1_loop_size
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T11:27:41.446Z pushedAt=2026-11-18T08:15:34.322Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T07:30:06.139Z pushedAt=2026-12-28T11:33:30.582Z nl=2 -->
 
 ## Applicable Products
 
@@ -28,9 +28,9 @@
 
 ## Description
 
-The header file path is: `"c_api/cube_datamove/cube_datamove.h"`.
+The header file path is `"c_api/cube_datamove/cube_datamove.h"`.
 
-When moving data from Global Memory (GM) to the L1 Buffer, sets the inner and outer loop counts of the loop fill mode of [asc_copy_gm2l1_align](../cube_compute_load/asc_copy_gm2l1_align.md).
+When moving data from Global Memory (GM) to the L1 Buffer, sets the inner and outer loop counts of the [asc_copy_gm2l1_align](../cube_compute_load/asc_copy_gm2l1_align.md) loop fill mode.
 
 It must be used together with [asc_set_gm2l1_loop1_stride](asc_set_gm2l1_loop1_stride.md) and [asc_set_gm2l1_loop2_stride](asc_set_gm2l1_loop2_stride.md).
 
@@ -52,8 +52,8 @@ __aicore__ inline void asc_set_gm2l1_loop_size(uint64_t loop1_size, uint64_t loo
 
 | Parameter | Input/Output | Description |
 | --- | --- | --- |
-| loop1_size | Input | Loop count of the inner loop. The value range is [0, $2^{21}-1$]. |
-| loop2_size | Input | Loop count of the outer loop. The value range is [0, $2^{23}-1$]. |
+| loop1_size | Input | Loop count of the inner loop, ranging from [0, $2^{21}-1$]. |
+| loop2_size | Input | Loop count of the outer loop, ranging from [0, $2^{23}-1$]. |
 
 ## Return Value
 
@@ -65,15 +65,15 @@ PIPE_S
 
 ## Constraints
 
-- When this API is called on a non-AIC, it returns directly.
-- The configuration is used only by the [asc_copy_gm2l1_align](../cube_compute_load/asc_copy_gm2l1_align.md) loop fill mode, which does not support left and right padding.
+- When called on a non-AIC, this API returns directly.
+- The configuration is used only by the [asc_copy_gm2l1_align](../cube_compute_load/asc_copy_gm2l1_align.md) loop fill mode, which does not support left or right fill.
 
 ## Examples
 
-After saving the code as `examples.asc`, you can compile it using the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+After saving the code as `examples.asc`, it can be compiled with the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (whose corresponding NPU architecture is `dav-3510`) as an example, the compile command is as follows:
+Take the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example. The compile command is as follows:
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510
@@ -95,7 +95,7 @@ constexpr int64_t CROSS_CORE_FLAG_ID = 0x8;
 constexpr uint64_t AIV_TO_AIC_SYNC_ID = 0x1;
 constexpr uint64_t AIC_TO_AIV_SYNC_ID = 0x2;
 
-__global__ __mix__(1, 2) void LoopKernel(  // __mix__: AIC moves data to L1, and AIV writes the readback result back to GM.
+__global__ __mix__(1, 2) void LoopKernel(  // __mix__: The AIC moves data to L1, and the AIV writes the read-back result to GM.
     __gm__ uint8_t* output, __gm__ uint8_t* input)
 {
     asc_init();

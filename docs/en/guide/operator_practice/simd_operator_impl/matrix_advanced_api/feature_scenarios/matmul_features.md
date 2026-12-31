@@ -1,6 +1,6 @@
 # Matmul Feature Introduction<a name="ZH-CN_TOPIC_0000002500468238"></a>
 
-<!-- md-trans-meta sourceCommit=7c6b4a9f1bae21994540d7d2fa2801ed0b239247 translatedAt=2026-11-09T10:30:23.324Z pushedAt=2026-11-19T06:32:19.737Z nl=2 -->
+<!-- md-trans-meta sourceCommit=2e63b5b8fe424ac9aaafcf06a08f3bd549ad3d0b translatedAt=2026-12-07T03:51:57.896Z pushedAt=2026-12-28T11:32:46.808Z nl=2 -->
 
 In addition to the basic computation capabilities described in [Basic Knowledge](../basics.md) and [Operator Implementation](../operator_impl.md), Matmul cube programming also provides processing capabilities and various features for different scenarios. The specific scenarios and features are listed in the following table. For details, see the subsequent sections.
 
@@ -85,7 +85,7 @@ In addition to the basic computation capabilities described in [Basic Knowledge]
 </tbody>
 </table>
 
-**Table 2**  BatchMatmul features<a name="zh-cn_topic_0000002298078557_table1558122415575"></a>
+**Table 2**  Batch Matmul features<a name="zh-cn_topic_0000002298078557_table1558122415575"></a>
 
 <table><thead align="left"><tr id="zh-cn_topic_0000002298078557_row1255852419575"><th class="cellrowborder" valign="top" width="24.04%" id="mcps1.2.3.1.1"><p id="zh-cn_topic_0000002298078557_p4558162445718"><a name="zh-cn_topic_0000002298078557_p4558162445718"></a><a name="zh-cn_topic_0000002298078557_p4558162445718"></a>Feature</p>
 </th>

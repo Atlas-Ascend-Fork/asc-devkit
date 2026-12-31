@@ -1,8 +1,8 @@
 # TILING\_KEY\_LIST<a name="ZH-CN_TOPIC_0000002516636745"></a>
 
-<!-- md-trans-meta sourceCommit=22a41aa8a74d7a2c3f454ea4bd5f0f8fb27aee29 translatedAt=2026-11-19T03:13:03.571Z pushedAt=2026-11-19T05:58:49.128Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:34:26.438Z pushedAt=2026-12-29T08:12:46.063Z nl=2 -->
 
-## Supported Products<a name="section1550532418810"></a>
+## Applicable Products<a name="section1550532418810"></a>
 
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT products: Supported
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/TILING_KEY_LIST_res.md#id1 -->
 
-
-## Function Description<a name="zh-cn_topic_0000001610027821_section212607105720"></a>
+## Description<a name="zh-cn_topic_0000001610027821_section212607105720"></a>
 
 TILING\_KEY\_LIST function is used in a kernel function to determine whether the TilingKey currently being executed matches the specified TilingKey configured on the Host side, thereby identifying the branch logic that satisfies the condition TilingKey == key1 or TilingKey == key2.
 
 ## Prototype<a name="zh-cn_topic_0000001610027821_section1630753514297"></a>
 
-```
+```text
 TILING_KEY_LIST(key1,key2)
 ```
 
@@ -61,14 +60,14 @@ TILING_KEY_LIST(key1,key2)
 
 ## Constraints<a name="zh-cn_topic_0000001610027821_section65498832"></a>
 
--   TILING\_KEY\_LIST is used in if and else if branches, and does not support the else branch. That is, when TILING\_KEY\_LIST function is used to represent N branches, N TILING\_KEY\_LIST\(key1,key2\) must be used to represent them respectively.
--   Two TilingKeys can be passed in, and each TilingKey must be unique.
--   When this interface is used, the default kernel function type must be set. A kernel function type can also be configured separately for a certain TilingKey, and this configuration overrides the default kernel function type. The kernel function type can only be configured as KERNEL\_TYPE\_MIX\_AIC\_1\_1 or KERNEL\_TYPE\_MIX\_AIC\_1\_2.
--   The kernel function direct invocation project is not supported temporarily.
+- TILING\_KEY\_LIST is used in if and else if branches, and does not support the else branch. That is, when TILING\_KEY\_LIST function is used to represent N branches, N TILING\_KEY\_LIST\(key1,key2\) must be used to represent them respectively.
+- Two TilingKeys can be passed in, and each TilingKey must be unique.
+- When this interface is used, the default kernel function type must be set. A kernel function type can also be configured separately for a certain TilingKey, and this configuration overrides the default kernel function type. The kernel function type can only be configured as KERNEL\_TYPE\_MIX\_AIC\_1\_1 or KERNEL\_TYPE\_MIX\_AIC\_1\_2.
+- The kernel function direct invocation project is not supported temporarily.
 
-## Example<a name="zh-cn_topic_0000001610027821_section97001499599"></a>
+## Examples<a name="zh-cn_topic_0000001610027821_section97001499599"></a>
 
-```
+```cpp
 extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8_t *y, __gm__ uint8_t *z, __gm__ uint8_t *workspace, __gm__ uint8_t *tiling)
 {
     GET_TILING_DATA(tilingData, tiling);
@@ -96,7 +95,7 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
 
 The corresponding Host-side Tiling function example (pseudocode):
 
-```
+```cpp
 ge::graphStatus TilingFunc(gert::TilingContext* context)
 {
     // Other code logic.
@@ -113,3 +112,8 @@ ge::graphStatus TilingFunc(gert::TilingContext* context)
 }
 ```
 
+## See Also
+
+| API | Description |
+| --- | --- |
+| [TILING_KEY_IS](TILING_KEY_IS.md) | When a kernel function branch matches only one TilingKey, use **TILING_KEY_IS**. |

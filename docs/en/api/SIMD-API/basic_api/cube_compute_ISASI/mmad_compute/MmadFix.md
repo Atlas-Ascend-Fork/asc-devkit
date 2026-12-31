@@ -1,8 +1,8 @@
 # MmadFix<a name="ZH-CN_TOPIC_000000253823118103"></a>
 
-<!-- md-trans-meta sourceCommit=971bc6393be4cb3e0f8244913e605c5710bb2cc9 translatedAt=2026-11-19T06:18:41.903Z pushedAt=2026-11-19T06:25:40.292Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a8ff1d9eac1d83876a5f8433901edfaa930ef351 translatedAt=2026-12-09T04:36:57.181Z pushedAt=2026-12-28T11:34:27.290Z nl=2 -->
 
-## Supported Products
+## Applicable Products
 
 ### Prototype Without Bias
 
@@ -27,18 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: Not supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90 processor products: not supported
-<!-- end id8 -->
-<!-- npu="9020" id9 -->
-- Kirin9020 processor products: not supported
-<!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030 processor products: not supported
-<!-- end id10 -->
-<!-- npu="9050" id11 -->
-- Kirin9050 processor products: supported
-<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id1 -->
 
 ### Prototype With bias
@@ -64,46 +52,19 @@
 <!-- npu="910" id18 -->
 - Atlas training products: Not supported
 <!-- end id18 -->
-<!-- npu="x90" id19 -->
-- KirinX90 processor products: not supported
-<!-- end id19 -->
-<!-- npu="9020" id20 -->
-- Kirin9020 processor products: not supported
-<!-- end id20 -->
-<!-- npu="9030" id21 -->
-- Kirin9030 processor products: not supported
-<!-- end id21 -->
-<!-- npu="9050" id22 -->
-- Kirin9050 processor products: supported
-<!-- end id22 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id2 -->
 
-## Function Description
+## Description
 
 The header file path is `"basic_api/kernel_operator_macro_intf.h"`.
 
-The MmadFix API is the core cube computation API of Ascend C for Ascend AI chips and Kirin processor products. It is designed for high-performance operator development, encapsulates cube computation capabilities, and supports the fusion of post-processing functions such as quantization (Quant), activation (ReLU), and eltwise. It is widely used in operator development for neural network layers (such as fully connected layers) and quantized inference scenarios.
+The MmadFix API is the core cube computation API of Ascend C for AI processors. It is designed for high-performance operator development, encapsulates cube computation capabilities, and supports the fusion of post-processing functions such as quantization (Quant), activation (ReLU), and eltwise. It is widely used in operator development for neural network layers (such as fully connected layers) and quantized inference scenarios.
 
 The MmadFix API implements cube computation capabilities. Its mathematical expression is:
 
 $$
 C = A \times B + Bias
 $$
-
-<!-- npu="9050" id23 -->
-For Kirin9050 processor products:
-
-**Table 1** Description of cubes A, B, and C in cube computation
-
-| Cube computation logic | Physical location of cube computation | Dimension | Input/output data format | Data Type |
-| --- | --- | --- | --- | --- |
-| A | L1 Buffer | M x K | Nz | <a href="#zh_cn_topic_mmadfix_section5">Data type</a> |
-| B | L0B Buffer | K x N | Zn | <a href="#zh_cn_topic_mmadfix_section5">Data type</a> |
-| C | L1 Buffer | M x N, can be initialized with the bias cube Bias | Nz | <a href="#zh_cn_topic_mmadfix_section5">Data type</a> |
-
-The M and K dimensions of the matrix multiplication are configured through the SetMatrixPara API (MatrixParaParams parameter), and the N dimension is passed in via the n field of the mmadFixParams parameter. The computation result of the MmadFix API is written directly to the L1 Buffer, eliminating the process of moving the result out of the L0C Buffer in traditional matrix multiplication.
-<!-- end id23 -->
-
 
 ## Prototype
 
@@ -211,7 +172,7 @@ The Set functions of each parameter can also be used to modify parameter values.
 
 ## Data Type<a id="zh_cn_topic_mmadfix_section5"></a>
 
-**Table 6** Supported precision type combinations for dst, left, right, and bias (Kirin9050 processor products)
+**Table 6** Supported precision type combinations for dst, left, right, and bias
 
 | Left cube left type | Right cube right type | bias type | Result cube dst type |
 | --- | --- | --- | --- |
@@ -230,52 +191,3 @@ None
 - In the prototype with bias input, the storage location and dimension of the Bias cube are determined by the biasMatrixBroadcast parameter in mmadFixParams, and must be consistent with the actual storage location of the bias LocalTensor.
 - When post-processing functions such as quantization, activation, and eltwise are enabled, the corresponding parameters (such as the quantization parameter address and the ReLU parameter address) must be configured through MacroCube series APIs such as SetFixPipeConfig.
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id4 -->
-
-## Example
-
-```cpp
-// Matrix multiplication example for Kirin9050 processor products: C = A x B + Bias
-// Input: left cube A (M x K) and right cube B (K x N) of int8_t type, Bias (1 x N) of int32_t type
-// Output: result cube C (M x N) of int32_t type
-constexpr uint16_t m = 16;    // Left cube Height (M dimension)
-constexpr uint16_t k = 128;   // Left cube Width and right cube Height (K dimension)
-constexpr uint16_t n = 64;    // Right cube Width (N dimension)
-
-// The left cube A is located at L1 Buffer (A1), and the right cube B is located at L0B Buffer (B2).
-// The result cube C is located at L1 Buffer (C1), and the Bias cube is located at BT Buffer (C2).
-AscendC::TBuf<AscendC::TPosition::A1> leftBuf;
-AscendC::TBuf<AscendC::TPosition::B2> rightBuf;
-AscendC::TBuf<AscendC::TPosition::C1> dstBuf;
-AscendC::TBuf<AscendC::TPosition::C2> biasBuf;
-
-// 1. Configure the M/K dimension information of the matrix multiplication (the N dimension is passed in via the n field of MmadFixParams).
-AscendC::MatrixParaParams matrixParaParams(m, k, 0 /* groupK */);
-AscendC::SetMatrixPara(matrixParaParams);
-
-// 2. Configure the MmadFix computation parameters.
-AscendC::MmadFixParams mmadFixParams;
-mmadFixParams.n = n;
-mmadFixParams.biasMatrixInitVal = true;    // Initialize the result cube to 0.
-mmadFixParams.biasMatrixBroadcast = true;  // Bias is located at BT Buffer and broadcast along the M direction.
-
-// 3. Perform matrix multiplication: C = A x B + Bias
-AscendC::MmadFix(dstBuf.Get<int32_t>(), leftBuf.Get<int8_t>(), rightBuf.Get<int8_t>(),
-                 biasBuf.Get<int32_t>(), mmadFixParams);
-```
-
-Calling method using MmadFixBitModeParams (applicable to scenarios where the scalar pipeline becomes a performance optimization bottleneck):
-
-```cpp
-// Method 1: Directly use an MmadFixParams object to construct MmadFixBitModeParams.
-AscendC::MmadFixBitModeParams mmadFixBitModeParams(mmadFixParams);
-
-// Method 2: Use Set functions to configure parameters one by one (choose either method 1 or method 2).
-// AscendC::MmadFixBitModeParams mmadFixBitModeParams;
-// mmadFixBitModeParams.SetN(n);
-// mmadFixBitModeParams.SetBiasMatrixInitVal(true);
-// mmadFixBitModeParams.SetBiasMatrixBroadcast(true);
-
-AscendC::MmadFix(dstBuf.Get<int32_t>(), leftBuf.Get<int8_t>(), rightBuf.Get<int8_t>(),
-                 biasBuf.Get<int32_t>(), mmadFixBitModeParams);
-```
-<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id5 -->

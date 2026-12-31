@@ -1,6 +1,6 @@
 # asc_mula
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.064501+00:00 pushedAt=2026-11-16T02:10:56.668Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:36:13.432Z pushedAt=2026-12-28T11:33:30.908Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,13 +30,13 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_fused.h"`.
 
-Multiplies the source operands `src0` and `src1` element-wise according to `mask`, adds the corresponding elements in the destination operand `dst`, and writes the result to `dst`. Here, `dst` serves both as an input accumulator in the computation and as the storage for the final result. The calculation formula is as follows:
+According to `mask`, the source operands `src0` and `src1` are multiplied element by element, and the result is added to the corresponding element in the destination operand `dst`, with the result written to `dst`. Here, `dst` serves both as an input accumulator that participates in calculation and as the storage for the final result. The calculation formula is as follows:
 
 $$
 dst_i = src0_i \times src1_i + dst_i
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector calculation API and takes effect only on the AIV.
 
 ## Prototype
 
@@ -52,7 +52,7 @@ The supported values of `dtype` are `int16_t`, `uint16_t`, `half`, `bfloat16_t`,
 ### Typical Prototype Example
 
 ```c
-// Example: Perform multiply-accumulate computation on a float vector data register.
+// Example: Perform a multiply-accumulate calculation on a float vector data register.
 __simd_callee__ inline void asc_mula(vector_float& dst,
                                      vector_float src0,
                                      vector_float src1,
@@ -61,16 +61,16 @@ __simd_callee__ inline void asc_mula(vector_float& dst,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---------------------------------------------------------------------------------------------------------------- |
-| dst | Input/output | Destination operand (vector data register). |
+| dst | Input/Output | Destination operand (vector data register). |
 | src0 | Input | Source operand 0 (vector data register). |
 | src1 | Input | Source operand 1 (vector data register). |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask | Input | Mask register, used to control whether each element participates in calculation. When the bit in `mask` corresponding to an element is 1, the element participates in calculation; when it is 0, the element does not participate in calculation. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -78,16 +78,16 @@ None
 
 ## Constraints
 
-- For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
+- For general constraints on Reg vector calculation C APIs, see [General Constraints](../overview.md#constraints).
 - The data types of `dst`, `src0`, and `src1` must be consistent.
-- When the mask bit in `mask` is 0, the corresponding element in `dst` is set to 0.
+- When the mask bit of `mask` is 0, the corresponding element of `dst` is set to 0.
 
 ## Examples
 
-Save the following code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the following code as `example.asc`, and then compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture according to the actual product model. For the mapping between products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -114,19 +114,19 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly, used to calculate the number of iterations and limit the valid range of the tail round.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up according to the single-round processing capability to ensure that tail blocks of non-integer register length are also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to integer registers in the tail round; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -134,7 +134,7 @@ __simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src0, __ubu
     vector_float dst_reg;
     vector_float src0_reg;
     vector_float src1_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
@@ -217,3 +217,11 @@ int main()
     return passed ? 0 : 1;
 }
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_madd](asc_madd.md) | Use asc_madd when the original value of the destination register should serve as the multiplier. asc_mula uses the original value of the destination register as the addend. |
+| [asc_fma](asc_fma.md) | Use asc_fma when an addend needs to be passed independently and the result is obtained through the return value. |
+| [asc_axpy](asc_axpy.md) | Use asc_axpy when the same scalar should serve as the multiplier for all elements and be accumulated into the destination register. |

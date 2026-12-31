@@ -1,6 +1,6 @@
 # SetDeqScale<a name="ZH-CN_TOPIC_0000002573904763"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-05T02:11:32.003Z pushedAt=2026-11-18T01:25:30.780Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:12:30.081Z pushedAt=2026-12-29T08:12:46.021Z nl=2 -->
 
 ## Applicable Products<a name="zh-cn_topic_0000002563051145_section815614567413"></a>
 
@@ -27,14 +27,13 @@
 <!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion_aux_config/SetDeqScale_res.md#id1 -->
 
-
 ## Description<a name="zh-cn_topic_0000002563051145_section748346451"></a>
 
-The header file path is `"kernel_operator_vec_vconv_intf.h"`.
+The header file path is `"basic_api/kernel_operator_vec_vconv_intf.h"`.
 
 This API is used to set the value of the DEQSCALE register. The DEQSCALE register is 64 bits wide and is used for quantization computation on the Vector computation unit. The parameters stored in the register have different meanings in different scenarios:
 
-> [!NOTE]Note
+> [!NOTE] Note
 > In this document, scenario abbreviations such as `s322fp16` and `s162b8` follow the form "source data type abbreviation + digit 2 + destination data type abbreviation", where the digit 2 means "convert to". For example, `s322fp16` can be split into `s32`, `2`, and `fp16`, indicating the scenario of converting `int32_t` to `half`; `s162b8` indicates the scenario of converting `int16_t` to an 8-bit data type. For the data type abbreviation rules, see [Built-in Data Types](../../data_structures/builtin_data_types.md#datatype-abbreviation).
 
 **Table 1**  Bit meaning mapping of the DEQSCALE register
@@ -42,7 +41,7 @@ This API is used to set the value of the DEQSCALE register. The DEQSCALE registe
 | Mode | Bit Range | Variable Name | Meaning |
 | :--- | :------- | :----- | :--- |
 | s322fp16 scenario of [AddDeqRelu](../composite_compute/AddDeqRelu.md), [Cast](../type_conversion/Cast.md), and [CastDequant](../composite_compute/CastDequant.md) | 0~15 | scale | A half type of data. |
-| s162b8 scenario where CastDequant does not enable vector quantization | 0~31 | scale | A float type of data M (the hardware treats it as the (1,8,10) format, that is, 1 sign bit, 8 exponent bits, and 10 mantissa bits during computation). |
+| s162b8 scenario where CastDequant does not enable vector quantization | 0~31 | scale | A float type of data (the hardware treats it as the (1,8,10) format, that is, 1 sign bit, 8 exponent bits, and 10 mantissa bits during calculation). |
 | s162b8 scenario where CastDequant does not enable vector quantization | 37~45 | offset | A signed 9-bit integer. |
 | s162b8 scenario where CastDequant does not enable vector quantization | 46 | signMode | Indicates whether the quantization result is signed (0 indicates unsigned, and 1 indicates signed). |
 | s162b8 scenario where CastDequant enables vector quantization | 0~13 | vdeqAddr | Treated by the hardware as an address pointing to a 128-byte space in UB. The space is divided into 16 64-bit segments, each of which can be used for one quantization computation. |
@@ -70,7 +69,7 @@ This API is used to set the value of the DEQSCALE register. The DEQSCALE registe
 
 ## Parameters<a name="zh-cn_topic_0000002563051145_section138547361666"></a>
 
-**Table 2** Template parameter description
+**Table 2** Template parameters
 
 | Parameter | Description |
 | :-- | :-- |
@@ -97,7 +96,7 @@ This API is used to set the value of the DEQSCALE register. The DEQSCALE registe
 ## Constraints<a name="zh-cn_topic_0000002563051145_section1323412155712"></a>
 
 - offset quantization parameter, int16\_t type, with only the first 9 bits valid.
-- For vdeq address alignment constraints, see [Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
+- For the vdeq address alignment constraint, see [address alignment constraints](../../../general_description_and_constraints.md#alignment_requirements).
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion_aux_config/SetDeqScale_res.md#id2 -->
 
 ## Examples<a name="zh-cn_topic_0000002563051145_section5349145316712"></a>

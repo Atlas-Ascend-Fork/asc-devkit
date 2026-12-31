@@ -73,4 +73,3 @@ __global__ __vector__ void set_saturation_strategy_kernel()
     set_saturation_flag(saturation_mode::cast_mode, true);
 }
 ```
-

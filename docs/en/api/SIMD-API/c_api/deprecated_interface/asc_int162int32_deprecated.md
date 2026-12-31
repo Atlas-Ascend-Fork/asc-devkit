@@ -1,6 +1,6 @@
 # asc_int162int32 (Deprecated)
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T13:44:05.572Z pushedAt=2026-11-18T03:12:16.546Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T08:49:42.674Z pushedAt=2026-12-28T11:33:30.730Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,18 +30,18 @@
 
 The header file path is: `"c_api/reg_compute/reg_convert.h"`.
 
-**The prototype of this interface, which controls the destination operand write position through the interface suffix (including only the three parameters: source operand, destination operand, and mask register), is deprecated. Use the explicit position parameter overload of [asc_int162int32](../reg_compute/reg_convert/asc_int162int32.md) instead.**
+**The prototype of this API, which controls the source operand read position through the API suffix (including only the three parameters: source operand, destination operand, and mask register), has been deprecated. Use the explicit position parameter overload of [asc_int162int32](../reg_compute/reg_convert/asc_int162int32.md) instead.**
 
-Converts the int16_t elements in src to int32_t type and writes the results to dst.
+Converts the int16_t elements in src to int32_t and writes the results to dst.
 
-Because the bit-width ratio of the source operand to the destination operand is 1:2, when reading data, one VL-sized data block must be divided into two parts. Depending on the interface, elements at odd indices or even indices are selected as the input data.
+Because the bit width ratio between the source operand and the destination operand is 1:2, the data of one VL size is divided into two parts when read. Depending on the API, the input data at odd-indexed or even-indexed positions is selected.
 
 ## Prototype
 
 ```cpp
-// Select the even-index elements of src (indices 0, 2, 4, ...) for conversion. The mask is grouped in 2 bits; only when the LSB within a group is 1 is the int16_t element at the corresponding position selected.
+// Select the even-indexed elements of src (indexes 0, 2, 4, ...) for conversion. The mask is grouped in 2 bits, and the int16_t element at the corresponding position is selected only when the LSB within the group is 1.
 __simd_callee__ inline void asc_int162int32(vector_int32_t& dst, vector_int16_t src, vector_bool mask)
-// Select the odd-index elements of src (indices 1, 3, 5, ...) for conversion. The mask is grouped in 2 bits; only when the LSB within a group is 1 is the int16_t element at the corresponding position selected.
+// Select the odd-indexed elements of src (indexes 1, 3, 5, ...) for conversion. The mask is grouped in 2 bits, and the int16_t element at the corresponding position is selected only when the LSB within the group is 1.
 __simd_callee__ inline void asc_int162int32_v2(vector_int32_t& dst, vector_int16_t src, vector_bool mask)
 ```
 
@@ -53,9 +53,9 @@ __simd_callee__ inline void asc_int162int32_v2(vector_int32_t& dst, vector_int16
 | --- | --- | --- |
 | dst | Output | Destination operand (vector data register). |
 | src | Input | Source operand (vector data register). |
-| mask | Input | Source operand mask (mask register), used to indicate which elements participate in the computation. A value of 1 at the corresponding position means participation in the computation, and 0 means no participation. Elements not selected by the mask are set to zero in the output. |
+| mask | Input | Source operand mask (mask register), which indicates the elements involved in the computation. A value of 1 at the corresponding position indicates that the element is involved in the computation, and 0 indicates that it is not. The elements of src that are not selected by the mask are set to zero in the output. |
 
-For detailed descriptions of vector data registers and mask registers, see [reg data type definitions](../defs/type/data_type_definition.md).
+For details about the vector data register and the mask register, see [reg data type definition](../defs/type/data_type_definition.md).
 
 ## Return Value
 
@@ -63,7 +63,7 @@ None
 
 ## Constraints
 
-The mask controls whether the source operand participates in the computation. Elements of the source operand that do not participate in the computation are set to zero at the corresponding positions in the output.
+mask controls whether the source operand is involved in the computation. The elements of the source operand that are not involved in the computation are set to zero at the corresponding positions in the output.
 
 ## Examples
 

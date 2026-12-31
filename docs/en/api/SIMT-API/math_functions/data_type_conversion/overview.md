@@ -1,6 +1,6 @@
 # Overview
 
-<!-- md-trans-meta sourceCommit=4c68db07c483e21d3d63ceb9ef38c2963da2162f translatedAt=2026-10-26T07:25:00.315Z pushedAt=2026-10-26T11:03:37.285Z nl=2 -->
+<!-- md-trans-meta sourceCommit=469aed2f5d74d6ccb4caa70ba692072826672661 translatedAt=2026-12-09T03:05:56.686Z pushedAt=2026-12-28T11:35:01.095Z nl=2 -->
 
 Type conversion includes implicit conversion and explicit conversion. Implicit conversion is performed automatically by the system when types do not match. Explicit conversion is actively completed by calling the type conversion API, which converts the input data from the source type to the target type and returns the conversion result. The entire conversion process follows the specified processing rules. The result of type conversion is affected by the rounding mode and the saturation mode. For details about the representation of floating-point numbers and rounding rules, see [type conversion](../../../SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast.md#section618mcpsimp).
 
@@ -85,56 +85,7 @@ The table above lists the API name format corresponding to each input mode, wher
 
 ## Saturation Behavior
 
-Saturation behavior controls how special values such as nan and inf, as well as results that exceed the range of the target type after conversion, are handled.
-
-**Table 2**  Saturation mode description
-
-| Mode | Description | API name format |
-| --- | --- | --- |
-| Non-saturation mode | Default mode.<br>If the input exceeds the range that this type can represent, the conversion result is the inf value with the corresponding sign.<br>If the input is nan, the conversion result is nan. | srctype2dsttype_r[xx] |
-| Saturation mode | In saturation mode:<br>If the input is +inf, or exceeds the maximum value that this type can represent, the conversion result is the maximum value.<br>If the input is -inf, or is less than the minimum value that this type can represent, the conversion result is the minimum value.<br>If the input is nan, the conversion result is 0. | srctype2dsttype_r[xx]_sat |
-
-## Controlling Saturation Behavior<a name="section1194916101549"></a>
-
-Saturation behavior is controlled by the register CTRL\[60\], CTRL\[48\], and the API function together. In mixed SIMD and SIMT programming scenarios, refer to the [SetCtrlSpr\(ISASI\)](../../../SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md) API for CTRL register settings. Setting the CTRL register is not supported in SIMT programming scenarios.
-
-When wide-range number is converted to narrow-range number and the target type is not float, including float to half, float to bfloat16\_t, bfloat16\_t to half, float or half to hifloat8\_t, fp8\_e4m3fn\_t, or fp8\_e5m2\_t, the saturation behavior of the API is affected by the hardware registers CTRL\[60\] and CTRL\[48\]. The specific behavior is as follows:
-
--   When CTRL\[60\] = 0, the saturation behavior is independently controlled by the API.
-    -   The conversion result of the API with the \_\_sat suffix is in saturation mode.
-    -   The conversion result of the API without the __sat suffix is in non-saturation mode.
-
--   When CTRL\[60\] = 1, the saturation behavior is globally controlled only by CTRL\[48\].
-    -   When CTRL\[48\] = 1, the API conversion result is in non-saturation mode.
-    -   When CTRL\[48\] = 0, the API conversion result is in saturation mode.
-
-**Table 3**  Final saturation behavior of converting wide-range data to narrow-range data
-
-| Ctrl[60] | Ctrl[48] | API name format | final saturation behavior |
-| --- | --- | --- | --- |
-| 0 | / | without __sat | non-saturation |
-| 1 | 1 | / | non-saturation |
-| 0 | / | __sat | saturation |
-| 1 | 0 | / | saturation |
-
-For the following two cases, the saturation behavior is controlled only by ctrl\[48\].
-
--   Narrow-range data is converted to wide-range data, and the target operand type of the conversion is not float, that is, half to bfloat16\_t, hifloat8\_t to half.
--   half to half, bfloat16\_t to bfloat16\_t.
-
-The specific behavior is as follows:
-
--   When CTRL\[48\] = 1, the API conversion result is in non-saturation mode.
--   When CTRL\[48\] = 0, the API conversion result is in saturation mode.
-
-**Table 4**  Final saturation behavior for narrow-range data to wide-range data conversion and same-type data conversion
-
-| Ctrl[60] | Ctrl[48] | final saturation behavior |
-| --- | --- | --- |
-| / | 1 | non-saturation |
-| / | 0 | saturation |
-
-For cases where the target type of the conversion is float, all type conversion APIs support only non-saturation mode. When a floating-point number is converted to an integer, the conversion result always uses saturation mode.
+Saturation behavior controls the handling of special values such as nan and inf, as well as results that exceed the target type range after conversion. For the description of the two modes of saturation behavior and the way the CTRL register and API suffix control saturation behavior, see [Saturation Mode Setting](../common_constraints.md#saturation-mode-setting).
 
 ## Data Type Conversion Rule Examples
 
@@ -160,7 +111,7 @@ For cases where the target type of the conversion is float, all type conversion 
 
     CAST_ODD mode rounding yields mantissa 0000000001, E = 14, M = 2^(-10), and the final representation result is 0.5 + 2^(-11).
 
-    For the final saturation behavior of float-to-half conversion, see [Table 3](#controlling-saturation-behavior).
+    For the final saturation behavior of float-to-half conversion, see [Table 2 in *Common Constraints*](../common_constraints.md#ways-to-control-saturation-behavior).
 
     Example 2: For input inf, the saturation mode outputs 65504, and the non-saturation mode outputs inf.
 
@@ -181,7 +132,7 @@ For cases where the target type of the conversion is float, all type conversion 
 
     CAST_TRUNC mode rounding yields a mantissa of 0000000, E = 126, M = 0, and the final representation result is 0.5.
 
-    For the final saturation behavior of float to bfloat16_t conversion, see [Table 3](#controlling-saturation-behavior).
+    For the final saturation behavior of float-to-bfloat16_t conversion, see [Table 2 in *Common Constraints*](../common_constraints.md#ways-to-control-saturation-behavior).
 
     Example 2: For input inf, the saturation mode outputs approximately 3.39\*10^38, and the non-saturation mode outputs inf.
 
@@ -228,17 +179,17 @@ For cases where the target type of the conversion is float, all type conversion 
 
     Round src according to the rounding mode, and store the result in dst in hifloat8_t format (overflow is handled by saturation by default).
 
-    Example: For input 1.75, CAST_ROUND mode outputs 2; CAST_HYBRID outputs according to [Table 9](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#float-to-hifloat8_t-conversion-rule).
-  - Output data type is fp8_e4m3fn_t:
+    Example: For input 1.75, the CAST_ROUND mode outputs 1.75; for CAST_HYBRID, see [Table 9](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#float-to-hifloat8_t-conversion-rule) for the output.
+  - The output data type is float8_e4m3_t:
 
-    Round src according to the rounding mode and store it in dst in fp8_e4m3fn_t format (overflow is handled by saturation by default).
+    Round src according to the rounding mode, and store the result in dst in float8_e4m3_t format (overflow is handled by saturation by default).
 
-    Example: For input 2.5, CAST_RINT mode outputs 2.
-  - Output data type is fp8_e5m2_t:
+    Example: For input 2.5, the CAST_RINT mode outputs 2.5.
+  - The output data type is float8_e5m2_t:
 
-    Round src according to the rounding mode and store it in dst in fp8_e5m2_t format (overflow is handled by saturation by default).
+    Round src according to the rounding mode, and store the result in dst in float8_e5m2_t format (overflow is handled by saturation by default).
 
-    Example: For input 2.5, CAST_RINT mode outputs 2.
+    Example: For input 2.5, the CAST_RINT mode outputs 2.5.
 - Input data type is half:
   - Output data type is half:
 
@@ -272,7 +223,7 @@ For cases where the target type of the conversion is float, all type conversion 
 
     In CAST_TRUNC mode rounding, the mantissa is 0000000, E = 126, M = 0, and the final representation result is 0.5.
 
-    For the final saturation behavior of half-to-bfloat16_t conversion, see [Table 4](#controlling-saturation-behavior).
+    For the final saturation behavior of half-to-bfloat16_t conversion, see [Table 3 in *Common Constraints*](../common_constraints.md#ways-to-control-saturation-behavior).
 
     Example 2: For input inf, the saturation mode outputs approximately 3.39\*10^38, and the non-saturation mode outputs inf.
 
@@ -303,7 +254,7 @@ For cases where the target type of the conversion is float, all type conversion 
 
     Example: input 1.75,
 
-    CAST_ROUND mode outputs 2, and CAST_HYBRID mode outputs as described in [Table 10](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#half-to-hifloat8_t-conversion-rule).
+    The CAST_ROUND mode outputs 1.75. For the CAST_HYBRID mode, see [Table 10](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#half-to-hifloat8_t-conversion-rule) for the output.
 - Input data type is bfloat16_t:
   - Output data type is bfloat16_t:
 
@@ -325,7 +276,7 @@ For cases where the target type of the conversion is float, all type conversion 
     Example 4: Input nan, output nan.
   - Output data type is half:
 
-    Example 1: Input 1.5 - 2^(-6), output 1.5 - 2^(-6). For the final saturation behavior of bfloat16 to half conversion, see [Table 3](#controlling-saturation-behavior).
+    Example 1: Input 1.5 - 2^(-6), output 1.5 - 2^(-6). For the final saturation behavior of bfloat16_t-to-half conversion, see [Table 2 in *Common Constraints*](../common_constraints.md#ways-to-control-saturation-behavior).
 
     Example 2: Input inf, saturation mode outputs 65504, non-saturation mode outputs inf.
 
@@ -361,13 +312,13 @@ For cases where the target type of the conversion is float, all type conversion 
     Store src in dst in half format. There is no precision conversion issue and no rounding mode.
 
     Example: input 2, output 2.
-- Input data type is fp8_e4m3fn_t:
+- The input data type is float8_e4m3_t:
   - Output data type is float:
 
     Store src in dst in float format. There is no precision conversion issue and no rounding mode.
 
     Example: input 2, output 2.
-- Input data type is fp8_e5m2_t:
+- The input data type is float8_e5m2_t:
   - Output data type is float:
 
     Store src in dst in float format. There is no precision conversion issue and no rounding mode.

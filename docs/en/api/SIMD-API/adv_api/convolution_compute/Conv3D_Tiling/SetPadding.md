@@ -1,6 +1,6 @@
 # SetPadding
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-10T06:23:49.669Z pushedAt=2026-11-18T11:07:26.558Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T01:41:57.426Z pushedAt=2026-12-28T11:34:26.994Z nl=2 -->
 
 ## Description
 
@@ -8,7 +8,7 @@ Sets the padding information.
 
 ## Prototype
 
-```
+```cpp
 void SetPadding(int64_t padHead, int64_t padTail, int64_t padUp, int64_t padDown, int64_t padLeft, int64_t padRight)
 ```
 
@@ -33,10 +33,9 @@ This API is optional and can be called before calling the GetTiling API. If this
 
 ## Examples
 
-```
+```cpp
 // Instantiate the Conv3D Api.
 auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 Conv3dTilingApi::Conv3dTiling conv3dApiTiling(ascendcPlatform);
 conv3dApiTiling.SetPadding(padHead, padTail, padUp, padDown, padLeft, padRight);
 ```
-

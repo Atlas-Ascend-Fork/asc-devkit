@@ -1,11 +1,11 @@
 # NPU Architecture Version 2002<a name="ZH-CN_TOPIC_0000002346677682"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T10:51:22.815Z pushedAt=2026-11-19T06:32:19.889Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T12:37:32.648Z pushedAt=2026-12-29T02:20:27.194Z nl=2 -->
 
 This section describes the hardware architecture and functions of \_\_NPU\_ARCH\_\_ version 2002. The corresponding product model is:
 
 <!-- npu="310p" id1 -->
--   Atlas inference products
+- Atlas inference products
 <!-- end id1 -->
 
 ## Hardware Architecture Diagram<a name="section166031113713"></a>
@@ -20,12 +20,12 @@ In this architecture, the Cube compute unit and the Vector compute unit are depl
 
 **Vector compute unit**
 
--   The data source of the Vector compute unit comes from the Unified Buffer and requires 32-byte alignment.
--   Data is transferred from the L0C Buffer to the UB through the Vector compute unit as an intermediary.
+- The data of the Vector compute unit comes from the Unified Buffer (UB) and requires 32-byte alignment.
+- Data is transferred from the L0C Buffer to the UB through the Vector compute unit as an intermediary.
 
 **Cube compute unit**
 
--   The storage units accessible to the Cube compute unit are the L0A Buffer, L0B Buffer, and L0C Buffer. The L0A Buffer stores the left cube, the L0B Buffer stores the right cube, and the L0C Buffer stores the results and intermediate results of cube multiplication.
+- The storage units accessible to the Cube compute unit are the L0A Buffer, L0B Buffer, and L0C Buffer. The L0A Buffer stores the left cube, the L0B Buffer stores the right cube, and the L0C Buffer stores the results and intermediate results of cube multiplication.
 
 ## Storage Unit<a name="section9689958161012"></a>
 
@@ -71,16 +71,16 @@ Developers can query the memory space size of each storage unit through the [pla
 
 **Recommended data layout formats for each storage unit**
 
--   The following fractal formats are recommended for L0A Buffer, L0B Buffer, and L0C Buffer respectively:
+- The following fractal formats are recommended for L0A Buffer, L0B Buffer, and L0C Buffer respectively:
 
-    -   L0A Buffer:FRACTAL\_ZZ
-    -   L0B Buffer:FRACTAL\_ZN
-    -   L0C Buffer:FRACTAL\_NZ
+  - L0A Buffer:FRACTAL\_ZZ
+  - L0B Buffer:FRACTAL\_ZN
+  - L0C Buffer:FRACTAL\_NZ
 
     These formats are optimized for compute-intensive tasks such as cube multiplication, which can significantly improve computation efficiency.
 
--   For the L1 Buffer cache, the FRACTAL\_NZ format is recommended. When the L1 Buffer uses the NZ format, the format conversion overhead can be reduced when data is moved to the L0A/L0B Buffers (which need to be converted to the ZZ and ZN formats respectively).
--   The UB has no format requirement for data.
+- For the L1 Buffer cache, the FRACTAL\_NZ format is recommended. When the L1 Buffer uses the NZ format, the format conversion overhead can be reduced when data is moved to the L0A/L0B Buffers (which need to be converted to the ZZ and ZN formats respectively).
+- The UB has no format requirement for data.
 
 **Resolving access conflicts in storage units to improve read/write performance**
 
@@ -90,7 +90,7 @@ When multiple operations attempt to access the same bank or bank group of the UB
 
 **Alignment requirements for data movement**
 
-Because the moved data is used for data computation, there are requirements on the size of the moved data. The size of data moved to the UB must be aligned by DataBlock, and data moved to other storage units must follow the [fractal requirement](../../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md). For example, when data is moved from the L1 Buffer to the L0A Buffer, the data format needs to be converted from NZ to ZN format, and the size of the moved data must be aligned by the fractal size. If the remaining size of the L1 Buffer is less than one fractal, an exception occurs during hardware execution.
+Because the moved data participates in data compute, there is a requirement on the size of the moved data. The size of the data moved to the UB must be aligned by DataBlock, and the data movement of other storage units must be performed according to the [fractal requirement](../../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md). For example, when data is moved from the L1 Buffer to the L0A Buffer, the data format must be converted from NZ to ZZ, and the size of the moved data must be aligned by the fractal size. If the remaining size of the L1 Buffer is less than one fractal, an exception occurs during hardware execution.
 
 ## Synchronization Control<a name="section184418406169"></a>
 
@@ -100,13 +100,13 @@ Because the execution units inside the AI Core (such as the MTE2 move unit and t
 
 Take the process in which MTE2 moves data from GM to the UB, the Vector compute unit performs the Abs computation, and then the data is moved back to GM as an example. The following synchronization conditions must be met:
 
-1.  Data movement and computation order
-    -   Start the Abs computation of the Vector unit only after the GM→UB data movement is complete (to avoid data loss caused by starting the computation before the movement is complete);
-    -   Perform the UB→GM data movement only after the Vector computation is complete (to ensure that the result data is ready).
+1. Data movement and computation order
+   - Start the Abs computation of the Vector unit only after the GM→UB data movement is complete (to avoid data loss caused by starting the computation before the movement is complete);
+   - Perform the UB→GM data movement only after the Vector computation is complete (to ensure that the result data is ready).
 
-2.  Synchronization rules for loop-based data movement and computation scenarios
-    -   Start new data movement only after the preceding computation is complete: when the previous computation is not complete, new data movement must not be triggered (to prevent old data in the UB from being overwritten);
-    -   Start new computation only after the preceding data has been moved out: when the previous data has not been completely moved out of the UB, new computation tasks must not be triggered (to avoid overwrite conflicts in the target memory area).
+2. Synchronization rules for loop-based data movement and computation scenarios
+   - Start new data movement only after the preceding computation is complete: when the previous computation is not complete, new data movement must not be triggered (to prevent old data in the UB from being overwritten);
+   - Start new computation only after the preceding data has been moved out: when the previous data has not been completely moved out of the UB, new computation tasks must not be triggered (to avoid overwrite conflicts in the target memory area).
 
 The synchronization control process is shown in the following figure:
 
@@ -116,13 +116,13 @@ In the preceding figure, ID1, ID2, ID3, ID4, ID5, and ID6 represent event IDs (E
 
 Note the following points:
 
--   It is recommended that you obtain the EventID through the [AllocEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/AllocEventID.md) or [FetchEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/FetchEventID.md) API to ensure its validity and effectiveness.
--   The number of EventIDs is limited. After use, call ReleaseEventID immediately to release the resource to avoid EventID exhaustion, which may affect normal system running.
--   SetFlag and WaitFlag must be used in pairs, and their parameters (including template parameters and event IDs) must be exactly the same. If they do not match, computation on the current core may become abnormal, or operator execution on the next core may be affected, causing a timeout issue.
+- It is recommended that you obtain the EventID through the [AllocEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/AllocEventID.md) or [FetchEventID](../../../../../api/SIMD-API/basic_api/resource_management/TPipe/FetchEventID.md) API to ensure its validity and effectiveness.
+- The number of EventIDs is limited. After use, call ReleaseEventID immediately to release the resource to avoid EventID exhaustion, which may affect normal system running.
+- SetFlag and WaitFlag must be used in pairs, and their parameters (including template parameters and event IDs) must be exactly the same. If they do not match, computation on the current core may become abnormal, or operator execution on the next core may be affected, causing a timeout issue.
 
     For example, `SetFlag<HardEvent::S_MTE3>(1)` and `SetFlag<HardEvent::MTE3_MTE1>(1)` do not set the same EventID because their template parameters are different. Only when both the template parameters and the event ID are exactly the same do they represent the same EventID.
 
--   Do not set the same EventID consecutively, because this may cause the event status to become confused or fail to be processed correctly.
+- Do not set the same EventID consecutively, because this may cause the event status to become confused or fail to be processed correctly.
 
 **Inter-core synchronization**
 

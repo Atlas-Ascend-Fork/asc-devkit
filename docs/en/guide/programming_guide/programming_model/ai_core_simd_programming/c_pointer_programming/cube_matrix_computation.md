@@ -1,12 +1,13 @@
 # Cube Computation Programming<a name="ZH-CN_TOPIC_0000002600000002"></a>
 
-<!-- md-trans-meta sourceCommit=49eda737d7d7268a9ddb02fcaba4732176bfc076 translatedAt=2026-11-09T11:06:05.100Z pushedAt=2026-11-19T06:32:19.964Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d4f049664c6e323946afa2e633675960da60732f translatedAt=2026-12-28T13:04:41.300Z pushedAt=2026-12-29T02:20:27.232Z nl=2 -->
 
 This document describes how to implement cube computation based on the Ascend C language extension APIs, relying on the L1 Buffer and L0 series on-chip caches. This approach is the most basic and general-purpose cube programming solution in Ascend C. The Cube unit in the AI Core is deployed on the AIC core and is responsible for cube computation. It has dedicated on-chip caches: the L0A Buffer stores the left cube, the L0B Buffer stores the right cube, and the L0C Buffer stores the initial accumulation values and cube computation results.
 
-##  Core Steps for Cube Computation
+## Core Steps for Cube Computation
 
 Cube computation is divided into four stages: data move-in, data loading, cube computation, and data move-out. The complete process is as follows:
+
 1. Use DMA to move data from Global Memory to the L1 Buffer.
 2. Load the data in the L1 Buffer into the L0A Buffer and L0B Buffer.
 3. Perform cube computation, and store the result in the L0C Buffer.
@@ -45,6 +46,7 @@ To solve this problem, Ascend introduces the cube fractal storage format. The so
 The fractal granularity is the basic computation specification of the Cube unit. All products of [NPU architecture version 2201](../../../language_extension/simd_builtin_keywords.md) and [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) follow this specification, but the specific fractal shape varies with the data type. To maximize computing power, the Ascend Cube unit adopts storage rules different from those of general-purpose CPUs, and both input and output data must match the specified fractal format. When developing operators using the Ascend C Mmad API, mastering the various fractal formats is key to ensuring correct data movement and block-based logic as well as performance optimization.
 
 For ease of understanding and memorization, this document adopts the intuitive "big Y small x" naming convention:
+
 - Large Y (Z/N): indicates the arrangement order among fractal cubes (Z is row-major, N is column-major).
 - Small x (z/n): indicates the arrangement order of elements within a fractal cube (z is row-major, n is column-major).
 
@@ -70,20 +72,19 @@ The Nz format is mainly used to store data in the L1 Buffer and L0C Buffer. For 
 
 <img src="../../../../figures/nz_format.png" alt="Nz data layout format" width="400"/>
 
-
 Nz is an intermediate format of the Ascend architecture, between linear data (ND) and computation-specific data (Zz/Zn), which facilitates format conversion. The large N layout (column-major block) is designed to facilitate multi-core parallelism or the convenience of subsequent operators (such as Vector computation) when processing data in the Channel dimension.
 
 > 📌 Application scenarios of the Nz format in different buffers:
-> - **L0C Buffer**: Stores cube multiplication results. The fractal shape depends on the data type: 16×16 (256 elements) for half, and 16×32 or 32×16 for int8. It is suitable for efficient computation by the Cube compute unit.
+>
+> - **L0C Buffer**: Stores the matrix multiplication result. The fractal shape depends on the data type: 16×16 (256 elements) for half, and 16×32 or 32×16 for int8. It is suitable for efficient computation by the Cube compute unit.
 > - **L1 Buffer**: Stores intermediate data. The fractal shape is 16×(32B/sizeof(DataType)), which facilitates conversion to the Zz and Zn formats. For the half type, the size is 16×16 = 256 elements (512 bytes); for the int8 type, the size is 16×32 or 32×16 = 512 elements (512 bytes).
-> - **L0A Buffer ([NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) only)**: Stores the left cube.
+> - **L0A Buffer (only [NPU Architecture Version 3510](../../../language_extension/simd_builtin_keywords.md))**: Stores the left cube.
 
 #### Zz Format
 
 For [NPU architecture version 2201](../../../language_extension/simd_builtin_keywords.md), the L0A Buffer uses this format ([NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md) uses the Nz format). This format uses large Z (external row-major order) + small z (internal row-major order).
 
 <img src="../../../../figures/zz_half.png" alt="Zz format (using half as an example)" width="400"/>
-
 
 In cube multiplication, cube A reads data row by row. The row-major order characteristic of the Zz format makes the physical addresses of elements in the same row contiguous, which matches the computation access pattern. This facilitates the left channel of the Cube unit to read data continuously through DMA, avoiding strided access and improving data movement efficiency.
 
@@ -92,7 +93,6 @@ In cube multiplication, cube A reads data row by row. The row-major order charac
 The Zn format is mainly used to store data in the L0B buffer. If the offline-processed right cube data is directly in the Zn format, this format is stored in `Global Memory` and `L1 Buffer`. This format uses large Z (external row-major order) + small n (internal column-major order).
 
 <img src="../../../../figures/zn_half.png" alt="Zn format (using half as an example)" width="300px" height="312px"/>
-
 
 Matrix multiplication requires reading the column vector of the B cube. Ordinary row-major storage causes column data addresses to be non-contiguous. The Zn format stores data in column-major order within the fractal, so that column data is compactly arranged in L0B, facilitating the linear reading of complete column vectors by the right channel of the cube unit and avoiding strided access.
 
@@ -103,6 +103,7 @@ The original data in Global Memory is in the ND general linear format, while L1 
 <img src="../../../../figures/nd2nz_conv.png" alt="ND-to-NZ format conversion" width="920px" height="427px"/>
 
 Using the preceding figure as an example, the figure shows the memory layout changes of a specific cube with M=40 and K=56 (data type: half) when it is moved from Global Memory (GM) to L1 Buffer and converted to the Nz format:
+
 - Original data (ND format):
   The left GM stores the original cube with a shape of 40×56.
   The data is arranged linearly and contiguously (as shown by the long arrow in the figure), following the row-major rule.
@@ -128,11 +129,11 @@ Developers control the move path, start position, length, and other information 
 
 Based on the preceding data flow and fractalization knowledge, C language programming provides the following cube move-in capabilities (for the complete APIs, see the API Reference):
 
-| Data Path | Function | C Language API | Fractalization Support |
+| Data Path | Function    | C Language API  | Fractalization Support |
 |---------|---------|---------------|-------------|
-| Global Memory → L1 Buffer | Move with on-the-fly ND2NZ conversion | `asc_copy_gm2l1_nd2nz` | <img src="../../../../figures/ND_Nz.png" alt="ND-&gt;Nz" width="300px" height="180px"> |
-| L1 Buffer → L0A Buffer | Move data from the L1 Buffer to the L0A Buffer | `asc_copy_l12l0a` | <img src="../../../../figures/Nz_Zz.png" alt="Nz-&gt;Zz" width="300px" height="173px"><br>On [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md), the L0A fractal is Nz, and the move is Nz-Nz |
-| L1 Buffer → L0B Buffer | Move data from the L1 Buffer to the L0B Buffer | `asc_copy_l12l0b` | <img src="../../../../figures/Nz_Zn.png" alt="Nz-&gt;Zn" width="300px" height="156px">|
+| Global Memory → L1 Buffer   | Move with on-the-fly ND2NZ conversion  | `asc_copy_gm2l1_nd2nz` | <img src="../../../../figures/ND_Nz.png" alt="ND-&gt;Nz" width="300px" height="180px"> |
+| L1 Buffer → L0A Buffer  | Move data from the L1 Buffer to the L0A Buffer  | `asc_copy_l12l0a` | <img src="../../../../figures/Nz_Zz.png" alt="Nz-&gt;Zz" width="300px" height="173px"><br>On [NPU architecture version 3510](../../../language_extension/simd_builtin_keywords.md), the L0A fractal is Nz, and the move is Nz-Nz |
+| L1 Buffer → L0B Buffer  | Move data from the L1 Buffer to the L0B Buffer  | `asc_copy_l12l0b` | <img src="../../../../figures/Nz_Zn.png" alt="Nz-&gt;Zn" width="300px" height="156px">|
 
 [NPU Architecture Version 3510](../../../language_extension/simd_builtin_keywords.md)
 
@@ -261,7 +262,6 @@ __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha)
 
 For details, see the API description document [Cube API Description](../../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm.md).
 
-
 ## Cube Computation Capabilities
 
 `asc_mmad` is the core cube multiply-accumulate API through which Ascend C encapsulates the NPU hardware capability. It is widely used in operators such as fully connected layers and convolution to implement the C = A × B + C operation. The computation inputs are read from the L0A Buffer and L0B Buffer, and the result is written to the L0C Buffer. The cache fractal formats corresponding to different products have been described earlier.
@@ -283,9 +283,9 @@ C language programming provides a series of overloaded `asc_mmad` APIs that supp
 constexpr uint32_t l0_m_size = 64;
 constexpr uint32_t l0_k_size = 64;
 constexpr uint32_t l0_n_size = 64;
-__ca__ a_matrix[l0_m_size * l0_k_size];
-__cb__ b_matrix[l0_k_size * l0_n_size];
-__cc__ c_matrix[l0_m_size * l0_n_size];
+__ca__ half a_matrix[l0_m_size * l0_k_size];
+__cb__ half b_matrix[l0_k_size * l0_n_size];
+__cc__ float c_matrix[l0_m_size * l0_n_size];
 
 // 2. Configure asc_mmad parameters
 // 2.1. Actual cube sizes participating in computation (m, n, k)
@@ -306,7 +306,7 @@ bool enable_cube_init = false;
 // enable_cube_zero_init: Enables C cube default zero initialization. true: initialize to 0; false: control initialization via enable_cube_init parameter.
 bool enable_cube_zero_init = true;
 
-asc_mmad(c_matrix, a_matrix, b_matrix, m, n, k, unit_flag, disable_gemv, enable_cube_init, enable_cube_zero_init);
+asc_mmad(c_matrix, a_matrix, b_matrix, m, k, n, unit_flag, disable_gemv, enable_cube_init, enable_cube_zero_init);
 ```
 
 ## Synchronization of Cube Computation

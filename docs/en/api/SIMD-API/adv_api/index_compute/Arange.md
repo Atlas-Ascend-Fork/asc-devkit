@@ -38,13 +38,13 @@ The following figure shows the internal algorithm block diagram of the Arange hi
 
 The computation process consists of the following steps, all performed on the Vector:
 
-1.  Steps for an arithmetic sequence length within 8: Based on the values of firstValue and diffValue, use SetValue to expand the arithmetic sequence. The maximum expansion length is 8. If the arithmetic sequence length is less than 8, the algorithm ends.
-2.  Steps for an arithmetic sequence length from 8 to 64: Use Adds to expand the arithmetic sequence result from step 1, looping up to 7 times to expand to 64. If the arithmetic sequence length is less than 64, the algorithm ends.
-3.  Steps for an arithmetic sequence length greater than 64: Use Adds to expand the arithmetic sequence result from step 2, looping continuously until the arithmetic sequence length is reached.
+1. Steps for an arithmetic sequence length within 8: Based on the values of firstValue and diffValue, use SetValue to expand the arithmetic sequence. The maximum expansion length is 8. If the arithmetic sequence length is less than 8, the algorithm ends.
+2. Steps for an arithmetic sequence length from 8 to 64: Use Adds to expand the arithmetic sequence result from step 1, looping up to 7 times to expand to 64. If the arithmetic sequence length is less than 64, the algorithm ends.
+3. Steps for an arithmetic sequence length greater than 64: Use Adds to expand the arithmetic sequence result from step 2, looping continuously until the arithmetic sequence length is reached.
 
 ## Prototype
 
-```
+```cpp
 template <typename T>
 __aicore__ inline void Arange(const LocalTensor<T>& dst, const T firstValue, const T diffValue, const int32_t count)
 ```
@@ -72,8 +72,8 @@ None
 
 ## Constraints
 
--   Currently, only ND-format input is supported. Other formats are not supported.
--   Supported data types<a id="li73338460199"></a>
+- Currently, only ND-format input is supported. Other formats are not supported.
+- Supported data types<a id="li73338460199"></a>
 
     <!-- npu="950" id7 -->
     Ascend 950PR&950DT products, supported data types: int16\_t, half, int32\_t, float, int64\_t.
@@ -92,7 +92,7 @@ None
 
 For the complete example, see [Arange Examples](../../../../../../examples/01_simd_cpp_api/04_advanced_api/06_index/arange).
 
-```
+```cpp
 // dst: Output tensor.
 // firstValue_: Value of the first element in the arithmetic sequence.
 // diffValue_: Common difference of the arithmetic sequence.

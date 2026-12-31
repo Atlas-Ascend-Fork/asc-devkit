@@ -149,8 +149,8 @@ Because no hardware synchronization API is currently provided for controlling th
 The following figure shows how two cores perform inter-core synchronization through semaphores in GM:
 
 - After the previous core completes data movement or enables atomic operations, it writes the value 1 to the semaphore in the GM shared between cores through the Scalar unit, indicating that its task is complete. Intra-core synchronization also needs to be inserted in the previous core:
-    - When the previous core has multiple move instructions, intra-core synchronization 1 needs to be inserted between them.
-    - Before the Scalar unit writes data to GM, it must be ensured that all preceding move instructions have completed execution. Therefore, intra-core synchronization 2 also needs to be inserted between them.
+  - When the previous core has multiple move instructions, intra-core synchronization 1 needs to be inserted between them.
+  - Before the Scalar unit writes data to GM, it must be ensured that all preceding move instructions have completed execution. Therefore, intra-core synchronization 2 also needs to be inserted between them.
 
 - Before executing the move task, the current core continuously reads the value of the semaphore through the Scalar unit. If the semaphore is not equal to 1, the current core enters a blocking wait state. When the semaphore is detected to be equal to 1, the current core is unblocked and starts executing its own data movement or atomic operations. To ensure that the current core does not execute move instructions before the semaphore equals 1, intra-core synchronization 3 needs to be inserted before the move instructions.
 

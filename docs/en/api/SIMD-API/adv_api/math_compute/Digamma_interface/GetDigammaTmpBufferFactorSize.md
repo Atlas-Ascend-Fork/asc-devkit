@@ -20,7 +20,7 @@ The operator implementation needs to call the Digamma API. You reserve a space o
 
 ## Prototype
 
-```
+```cpp
 void GetDigammaTmpBufferFactorSize(const uint32_t typeSize, uint32_t& maxLiveNodeCount, uint32_t& extraBuffer)
 ```
 
@@ -44,7 +44,7 @@ When the currentShapeSize \* typeSize derived from maxLiveNodeCount and extraBuf
 
 ## Examples
 
-```
+```cpp
 // Obtain the maxLiveNodeCount and extraBuffer of the digamma operation with the input type half.
 uint32_t typeSize = sizeof(half);
 uint32_t maxLiveNodeCount = 0;

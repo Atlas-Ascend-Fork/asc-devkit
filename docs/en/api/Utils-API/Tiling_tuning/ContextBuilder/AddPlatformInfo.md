@@ -1,19 +1,19 @@
 # AddPlatformInfo<a name="ZH-CN_TOPIC_0000002333452901"></a>
 
-<!-- md-trans-meta sourceCommit=78baa767400d3af08b5a397cacdcc8b46362de90 translatedAt=2026-11-13T09:53:56.085Z pushedAt=2026-11-16T07:07:41.649Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T16:20:49.832Z pushedAt=2026-12-29T08:12:46.287Z nl=2 -->
 
 ## Description<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section36583473819"></a>
 
 Sets the hardware platform information for use in operator Tiling function debugging. The following two setting methods are supported:
 
--   **Automatically obtain the current hardware platform information**: Pass a null pointer to automatically obtain the current hardware information and add it to the ContextBuilder class.
--   **Specify the hardware platform information**: Pass a specific AI processor model to add the corresponding hardware information to the ContextBuilder class.
+- **Automatically obtain the current hardware platform information**: Pass a null pointer to automatically obtain the current hardware information and add it to the ContextBuilder class.
+- **Specify the hardware platform information**: Pass a specific AI processor model to add the corresponding hardware information to the ContextBuilder class.
 
-If the setting fails, an error message is printed. For details about log configuration and viewing, see the log-related environment variables in [*Environment Variable Reference*](https://gitcode.com/cann/docs/blob/master/docs/en/env-vars/README.md).
+If the setting fails, an error message is printed. For log configuration and viewing, see the log-related environment variables in [Environment Variable Reference](https://gitcode.com/cann/docs/blob/9.3.0/docs/en/env-vars/README.md).
 
 ## Prototype<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section13230182415108"></a>
 
-```
+```text
 ContextBuilder &AddPlatformInfo(const char* customSocVersion)
 ```
 
@@ -33,13 +33,13 @@ After AddPlatformInfo is called, use [BuildTilingContext](BuildTilingContext.md)
 
 ## Examples<a name="zh-cn_topic_0000001867409741_zh-cn_topic_0000001389787297_section320753512363"></a>
 
-```
+```cpp
 void AddPlatformInfoDemo(......)
 {
     auto holder = context_ascendc::ContextBuilder()
-	// ... ... // Add the call to the operator input/output API.
-	.AddPlatformInfo("Ascendxxxyy")
-	.BuildTilingContext();
+    // ... ... // Add the call to the operator input/output API.
+    .AddPlatformInfo("Ascendxxxyy")
+    .BuildTilingContext();
     auto tilingContext = holder->GetContext<gert::TilingContext>();
     // ... ...
 }

@@ -1,6 +1,6 @@
 # Overview<a name="ZH-CN_TOPIC_0000002573904727"></a>
 
-<!-- md-trans-meta sourceCommit=7ef8ad7bdbdb0cef0f561d391759ecb8b4e4043a translatedAt=2026-11-02T07:43:08.222Z pushedAt=2026-11-18T01:25:07.087Z nl=2 -->
+<!-- md-trans-meta sourceCommit=30378eb7a1050bcbaa328020afe15227e4cbf9cb translatedAt=2026-12-09T05:14:54.729Z pushedAt=2026-12-28T11:34:27.355Z nl=2 -->
 
 Composite computation generally refers to the processing of composite functions or operations in mathematics or programming.
 
@@ -31,7 +31,7 @@ Composite computation generally refers to the processing of composite functions 
 
 - High-performance scenarios.
 
-  When other factors such as bank conflicts are not considered, using composite instructions reduces the number of computation instructions and therefore improves performance.
+  Without considering other factors such as [bank conflicts](../../../../../guide/operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md), using compound instructions can reduce the number of calculation instructions and improve performance.
 
 - High-precision scenarios.
 

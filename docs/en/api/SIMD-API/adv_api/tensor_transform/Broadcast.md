@@ -1,6 +1,6 @@
 # Broadcast
 
-<!-- md-trans-meta sourceCommit=8fa2928a9ba79777fe5da4f7c9987e59a88f273e translatedAt=2026-11-02T04:55:53.063Z pushedAt=2026-11-18T04:59:09.435Z nl=2 -->
+<!-- md-trans-meta sourceCommit=a5710bf3f79bd344e7d43939c591ad06eba17605 translatedAt=2026-12-28T12:30:26.113Z pushedAt=2026-12-29T08:12:45.897Z nl=2 -->
 
 ## Applicable Products
 
@@ -23,12 +23,6 @@
 <!-- npu="910" id10 -->
 - Atlas training products: Not supported
 <!-- end id10 -->
-<!-- npu="x90" id1 -->
-- Kirin X90 processor products: Supported
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
-- Kirin 9030 processor products: Supported
-<!-- end id2 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/tensor_transform/Broadcast_res.md#id1 -->
 
 ## Description
@@ -37,7 +31,7 @@ Broadcasts the input according to the output shape.
 
 For example, if the shape of A is \(2,1\) and the target broadcast shape is \(2,16\), the original single column is expanded into 16 identical columns.
 
-```
+```text
 Input data:
 [[ 1]
  [ 2]]
@@ -55,53 +49,53 @@ Taking the float type, ND format, \[m, 1\] broadcasting to \[m, k\] as an exampl
 
 The computation process is divided into the following steps, all performed on Vector:
 
-1.  brcb step: Broadcast each element into a datablock.
-2.  Copy step: Copy each datablock into multiple datablocks. In the k-aligned scenario, this is the result y.
-3.  For the k non-aligned scenario, use GatherMask to extract \[m, k\] elements, where k' indicates the size of k aligned upward to 32B.
+1. brcb step: Broadcast each element into a datablock.
+2. Copy step: Copy each datablock into multiple datablocks. In the k-aligned scenario, this is the result y.
+3. For the k non-aligned scenario, use GatherMask to extract \[m, k\] elements, where k' indicates the size of k aligned upward to 32B.
 
 ## Prototype
 
--   Pass in the temporary space through the sharedTmpBuffer input parameter
+- Pass in the temporary space through the sharedTmpBuffer input parameter
 
-    ```
+    ```cpp
     template <typename T, int32_t dim, int32_t axis, bool isReuseSource = false>
     __aicore__ inline void Broadcast(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dstShape[dim], const uint32_t srcShape[dim], LocalTensor<uint8_t>& sharedTmpBuffer)
     ```
 
--   The API framework allocates the temporary space
+- The API framework allocates the temporary space
 
-    ```
+    ```cpp
     template <typename T, int32_t dim, int32_t axis, bool isReuseSource = false>
     __aicore__ inline void Broadcast(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const uint32_t dstShape[dim], const uint32_t srcShape[dim])
     ```
 
--   Support dynamic shape.
+- Support dynamic shape.
 
     <!-- npu="950" id11 -->
     Supported only on Ascend 950PR&950DT products.
     <!-- end id11 -->
 
-    ```
+    ```cpp
     template<class T, int constRank=-1, uint32_t* constDstShape = nullptr, uint32_t* constSrcShape = nullptr, bool constSrcInnerPad = false>
     __aicore__ inline void Broadcast(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t* dstShape, const uint32_t* srcShape, BroadcastTiling* tiling)
     ```
 
-This API requires additional temporary space to store intermediate variables during computation. Temporary space supports two methods: **passing through the sharedTmpBuffer input parameter** and **applying through the API framework**.
+This API requires additional temporary space to store intermediate variables in some computation scenarios. Temporary space supports two methods: **passing through the sharedTmpBuffer input parameter** and **applying through the API framework**.
 
--   Passing via the sharedTmpBuffer input parameter uses this tensor as temporary space for processing, and the API framework no longer allocates it. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering higher flexibility and higher memory utilization.
--   The API framework allocates temporary space, so developers do not need to allocate it, but they need to reserve the size of the temporary space.
+- Passing via the sharedTmpBuffer input parameter uses this tensor as temporary space for processing, and the API framework no longer allocates it. With this method, developers can manage the sharedTmpBuffer memory space by themselves and reuse this memory after the API call is complete. The memory is not repeatedly allocated and released, offering higher flexibility and higher memory utilization.
+- The API framework allocates temporary space, so developers do not need to allocate it, but they need to reserve the size of the temporary space.
 
-When the tensor is passed through sharedTmpBuffer, developers need to allocate space for the tensor; when the API framework allocates it, developers need to reserve the temporary space. The temporary space size BufferSize is obtained as follows: obtain the size of the space range to be reserved through the API provided in [GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md).
+When the tensor is passed through sharedTmpBuffer, developers need to allocate space for the tensor; when the API framework allocates it, developers need to reserve the temporary space. The temporary space size BufferSize is obtained as follows: obtain the size of the space range to be reserved through [GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md).
 
 In addition, an API is provided for computing Tiling on the kernel side, which computes Tiling for the Broadcast implementation and obtains the Tiling result. The template parameter functions of this API are the same as those of the Broadcast API that supports dynamic shape. For descriptions of the remaining parameters, see [Table 5](#table5458981523).
 
--   **Kernel-side tiling computation API**
+- **Kernel-side tiling computation API**
 
     <!-- npu="950" id12 -->
     Supported only on Ascend 950PR&950DT products.
     <!-- end id12 -->
 
-    ```
+    ```cpp
     template<class T, int constRank=-1, uint32_t* constDstShape = nullptr, uint32_t* constSrcShape = nullptr>
     __aicore__ inline void GetBroadcastTilingInfo(uint32_t rank, const uint32_t* dstShape, const uint32_t* srcShape, bool srcInnerPad, BroadcastTiling& tiling)
     ```
@@ -135,7 +129,7 @@ In addition, an API is provided for computing Tiling on the kernel side, which c
 | srcLocal | Input | Source operand.<br><br>The data type of the source operand must be consistent with that of the destination operand.<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT. |
 | dstShape | Input | Shape of the output tensor: an array of the uint32_t type with a length of 1 or 2. The number of dimensions of the input/output shape must be consistent. |
 | srcShape | Input | Shape of the input tensor: an array of the uint32_t type with a length of 1 or 2. The number of dimensions of the input/output shape must be consistent. |
-| sharedTmpBuffer | Input | Temporary buffer.<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT.<br><br>Used to store intermediate variables during complex internal computation of Broadcast. It is provided by the developer.<br><br>For how to obtain the temporary space size BufferSize, see [GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md). |
+| sharedTmpBuffer | Input | Temporary buffer.<br><br>The type is [LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md), and the supported TPosition is VECIN/VECCALC/VECOUT.<br><br>Used to store intermediate variables during complex internal computation of Broadcast. It is provided by the developer and must not overlap with the storage space of the source operand or the destination operand.<br><br>For how to obtain the temporary space size BufferSize, see [GetBroadCastMaxMinTmpSize](GetBroadCastMaxMinTmpSize.md). |
 
 **Table 4**  Parameters of the API that supports dynamic shape
 
@@ -165,18 +159,22 @@ None
 
 ## Constraints
 
--   For the operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#section796754519912).
--   **Address overlap between the source operand and the destination operand is not supported.**
--   Currently, only ND-format input is supported; other formats are not supported.
--   **dim** currently supports only 1 or 2, and **axis** currently supports only 0 or 1.
+- For operand address alignment requirements, see [General Address Alignment Constraints](../../general_description_and_constraints.md#alignment_requirements).
+- **Address overlap between the source operand and the destination operand is not supported.**
+- Currently, only ND-format input is supported; other formats are not supported.
+- **dim** currently supports only 1 or 2, and **axis** currently supports only 0 or 1.
+- When the API framework requests temporary space, [TPipe](../../basic_api/resource_management/TPipe/TPipe_constructor.md) must be constructed first, and the occupied UB space must be managed through APIs such as [InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md) to prevent the temporary space requested by the API from overlapping with other data.
+<!-- npu="950" id19 -->
+- For Ascend 950PR&950DT products, when the API with the dim and axis template parameters is used and sharedTmpBuffer is explicitly passed in, two-dimensional broadcast uses this temporary space and does not rely on TPipe to request temporary space or events. When TPipe is not constructed, ensure that the global state of the AI Core is initialized before the call: for versions earlier than CANN 9.3.0, [InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md) must be called; for CANN 9.3.0 and later, initialization is managed by the compiler at the kernel function entry. Meanwhile, the caller must ensure synchronization of input, output, and temporary space access.
+<!-- end id19 -->
 <!-- npu="310p" id13 -->
--   For the AI Core of Atlas inference products, when **dim**=2 and **axis**=1, srcShape\[0\] must be 32B aligned. That is, when the input/output Tensor has 2 dimensions and the broadcast dimension is 1, the data of dimension 0 of the input Tensor must be a multiple of 32 bytes.
+- For the AI Core of Atlas inference products, when **dim**=2 and **axis**=1, srcShape\[0\] must be 32B aligned. That is, when the input/output Tensor has 2 dimensions and the broadcast dimension is 1, the data of dimension 0 of the input Tensor must be a multiple of 32 bytes.
 <!-- end id13 -->
--   When **dim**=2 and **axis**=0, srcShape\[1\] must be 32B aligned.
+- When **dim**=2 and **axis**=0, srcShape\[1\] must be 32B aligned.
 <!-- npu="950" id14 -->
--   For Ascend 950PR&950DT products, the number of dimensions supported by the input/output tensor, that is, the supported value range of rank, is \[1, 9\].
+- For Ascend 950PR&950DT products, the number of dimensions supported by the input/output tensor, that is, the supported value range of rank, is \[1, 9\].
 <!-- end id14 -->
--   Supported data types<a id="li12616155731718"></a>
+- Supported data types<a id="li12616155731718"></a>
 
     <!-- npu="950" id15 -->
     For Ascend 950PR&950DT products, the supported data types are the data types corresponding to b8, b16, b32, and b64 bit widths. For specific data types, see [Data Types Corresponding to Different Bit Widths](../../basic_api/data_structures/builtin_data_types.md#section16395539499).
@@ -190,16 +188,10 @@ None
     <!-- npu="310p" id18 -->
     For the AI Core of Atlas inference products, the supported data types are int8\_t, uint8\_t, half, and float.
     <!-- end id18 -->
-    <!-- npu="x90" id3 -->
-    For Kirin X90 processor products, the supported data types are int8\_t, uint8\_t, half, and float.
-    <!-- end id3 -->
-    <!-- npu="9030" id4 -->
-    For Kirin 9030 processor products, the supported data types are int8\_t, uint8\_t, half, and float.
-    <!-- end id4 -->
 
 ## Examples
 
-```
+```cpp
 // dstLocal: output tensor.
 // srcLocal: input tensor.
 const uint32_t srcShape[2] = {16, 1};  // Source data shape.
@@ -210,7 +202,7 @@ AscendC::Broadcast<float, 2, 1>(
 
 The result example is as follows:
 
-```
+```text
 Input data (srcLocal):
 [[ 1]
  [ 2]

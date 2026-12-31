@@ -6,7 +6,7 @@
 
 This case demonstrates the performance improvement achieved by performing ND2NZ format conversion on the AIV core for input cubes whose inner axis (the inner axis is the row direction of the cube) is not 256-byte aligned, when using the Matmul advanced API for computation in a cube multiplication operator scenario. To improve the compute efficiency of the cube unit, an input cube in ND format is first converted to NZ format before cube computation is performed. For details about the ND and NZ formats, see [Data Format](../../simd_operator_impl/matrix_advanced_api/basics.md#zh-cn_topic_0000001622194138_section1453415011). The Matmul API internally uses the inline ND2NZ instruction to perform format conversion and data movement simultaneously. However, when the data is not 256-byte aligned, the [inline ND2NZ instruction](../../../../api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ.md) suffers from low bandwidth utilization. Therefore, when the inner axis of the input cube is not 256-byte aligned, using the Vector compute unit on the AIV core to complete the conversion from ND format to NZ format before Matmul computation can avoid the low efficiency of inline unaligned data movement, thereby improving operator performance.
 
--   Applicable scenarios for ND2NZ format conversion on the AIV core
+- Applicable scenarios for ND2NZ format conversion on the AIV core
 
     The inner axis of the input cube is not 256-byte aligned, and the data volume is large enough to affect the efficiency of inline format conversion.
 
@@ -47,10 +47,10 @@ The operator specifications in this case are as follows:
 
 The AI processor used in this case has 24 cores in total, and the operator enables the cube-only mode of the Matmul advanced API. The MDL template is used, and the tiling parameters are as follows:
 
--   Original shape: M=1024, N=4095, K=1024.
--   Single-core shape: singleCoreM=128, singleCoreN=1408, singleCoreK=1024.
--   Base block shape: baseM=128, baseN=256, baseK=64.
--   L1 cache-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4.
+- Original shape: M=1024, N=4095, K=1024.
+- Single-core shape: singleCoreM=128, singleCoreN=1408, singleCoreK=1024.
+- Base block shape: baseM=128, baseN=256, baseK=64.
+- L1 cache-related tiling parameters: stepM=1, stepN=1, stepKa=4, stepKb=4.
 
 ## Obtaining Performance Data<a name="section851404010469"></a>
 
@@ -58,8 +58,8 @@ Use the msOpProf tool to obtain the [operator simulation pipeline diagram](../..
 
 ## Analyzing the Main Bottleneck<a name="section221431704714"></a>
 
--   The Cube pipeline chart before optimization is as follows. Because the inline ND2NZ instruction is used, format conversion is performed during MTE2 data transfer, resulting in a high overall MTE2 ratio. ![](../../../figures/image_0000002409729950.png)
--   The Profiling data before optimization is as follows. It can be seen that only the Cube unit is used for computation, **aic\_time** with a maximum duration of 149.04 us, of which **aic\_mte2\_ratio** accounts for a high proportion. ![](../../../figures/image_0000002381161446.png)
+- The Cube pipeline chart before optimization is as follows. Because the inline ND2NZ instruction is used, format conversion is performed during MTE2 data transfer, resulting in a high overall MTE2 ratio. ![](../../../figures/image_0000002409729950.png)
+- The Profiling data before optimization is as follows. It can be seen that only the Cube unit is used for computation, **aic\_time** with a maximum duration of 149.04 us, of which **aic\_mte2\_ratio** accounts for a high proportion. ![](../../../figures/image_0000002381161446.png)
 
 ## Designing an Optimization Solution<a name="section33901368431"></a>
 
@@ -67,9 +67,9 @@ For an input cube in ND format, the inline ND2NZ instruction is no longer used f
 
 The main steps for implementing ND2NZ format conversion on the AIV core are as follows:
 
-1.  When creating the Matmul object, define the format of cube B, whose inner axis is not 256-byte aligned, as NZ format.
+1. When creating the Matmul object, define the format of cube B, whose inner axis is not 256-byte aligned, as NZ format.
 
-    ```
+    ```cpp
     using A_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, ATYPE, true>;
     // Use CubeFormat::NZ to define the type information of cube B.
     using B_TYPE = AscendC::MatmulType<AscendC::TPosition::GM, AscendC::TPosition::GM, CubeFormat::NZ, BType, true>;
@@ -78,9 +78,9 @@ The main steps for implementing ND2NZ format conversion on the AIV core are as f
     AscendC::Matmul<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, CFG_MDL> matmulObj;
     ```
 
-2.  Use the Vector compute unit to implement ND2NZ format conversion. In the following code, MatrixBtoNZ is the function that converts cube B from ND format to NZ format. For the specific implementation of this function, see the complete sample code.
+2. Use the Vector compute unit to implement ND2NZ format conversion. In the following code, MatrixBtoNZ is the function that converts cube B from ND format to NZ format. For the specific implementation of this function, see the complete sample code.
 
-    ```
+    ```cpp
     // Vector ND2NZ
     if ASCEND_IS_AIV {
         pipe->InitBuffer(ubBuf, TOTAL_UB_SIZE);
@@ -96,9 +96,9 @@ The main steps for implementing ND2NZ format conversion on the AIV core are as f
     }
     ```
 
-3.  Set the left cube A, right cube B, and Bias to complete the cube multiplication operation.
+3. Set the left cube A, right cube B, and Bias to complete the cube multiplication operation.
 
-    ```
+    ```cpp
     matmulObj.SetTail(tailM, tailN, shapes.k);
     matmulObj.SetTensorA(aGlobal, false);
     matmulObj.SetTensorB(bGlobal, false);
@@ -110,9 +110,9 @@ The main steps for implementing ND2NZ format conversion on the AIV core are as f
 
 ## Verifying the Performance Gains of the Optimization Solution<a name="section19022397498"></a>
 
--   The optimized vector pipeline chart is shown in the following figure. The Vector compute unit is used to complete the format conversion of cube B. ![](../../../figures/image_0000002409891270.png)
--   The optimized Cube pipeline chart is shown in the following figure. After the inline ND2NZ instruction is no longer used to convert the format of cube B, the proportion of MTE2 decreases significantly. ![](../../../figures/image_0000002443251985.png)
--   The optimized Profiling data is shown below. It can be seen that the Cube unit and the Vector unit are used simultaneously, and the **aic\_time** maximum duration is 90.95 us, with the proportion of **aic\_mte2\_ratio** significantly reduced. ![](../../../figures/image_0000002381162386.png)![](../../../figures/image_0000002414561861.png)
+- The optimized vector pipeline chart is shown in the following figure. The Vector compute unit is used to complete the format conversion of cube B. ![](../../../figures/image_0000002409891270.png)
+- The optimized Cube pipeline chart is shown in the following figure. After the inline ND2NZ instruction is no longer used to convert the format of cube B, the proportion of MTE2 decreases significantly. ![](../../../figures/image_0000002443251985.png)
+- The optimized Profiling data is shown below. It can be seen that the Cube unit and the Vector unit are used simultaneously, and the **aic\_time** maximum duration is 90.95 us, with the proportion of **aic\_mte2\_ratio** significantly reduced. ![](../../../figures/image_0000002381162386.png)![](../../../figures/image_0000002414561861.png)
 
 **Table 2** End-to-end performance comparison<a name="table135810433437"></a>
 

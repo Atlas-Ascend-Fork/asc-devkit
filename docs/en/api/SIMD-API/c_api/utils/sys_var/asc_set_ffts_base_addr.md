@@ -1,6 +1,6 @@
 # asc_set_ffts_base_addr
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.648707+00:00 pushedAt=2026-11-16T02:10:58.060Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T11:21:27.320Z pushedAt=2026-12-28T11:33:31.001Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,7 +30,7 @@
 
 The header file path is `"c_api/utils/sys_var.h"`.
 
-Used before [asc_sync_block_wait](../../sync/inter_core_sync/asc_sync_block_wait.md) and [asc_sync_block_arrive](../../sync/inter_core_sync/asc_sync_block_arrive.md) to set the base address of the inter-core synchronization register. It must be obtained on the host side by calling the API aclrtGetHardwareSyncAddr and passed in as a parameter.
+Use this API before [asc_sync_block_wait](../../sync/inter_core_sync/asc_sync_block_wait.md) and [asc_sync_block_arrive](../../sync/inter_core_sync/asc_sync_block_arrive.md) to set the base address of the inter-core synchronization register. The base address must be obtained on the host side by calling the API aclrtGetHardwareSyncAddr and then passed as a parameter.
 
 ```cpp
 aclError aclrtGetHardwareSyncAddr(void **addr);
@@ -44,11 +44,11 @@ __aicore__ inline void asc_set_ffts_base_addr(uint64_t config)
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
-| Parameter  | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | :----- | :------- | :------- |
-| config | Input | Base address of inter-core synchronization. Value range: [0, 2^48-1]. |
+| config | Input | Base address for inter-core synchronization. Value range: [0, 2^48-1]. |
 
 ## Return Value
 
@@ -60,12 +60,12 @@ PIPE_S
 
 ## Constraints
 
-- Before using [asc_sync_block_wait](../../sync/inter_core_sync/asc_sync_block_wait.md) and [asc_sync_block_arrive](../../sync/inter_core_sync/asc_sync_block_arrive.md), this API must be used to set the base address.
+- This API must be used to set the base address before using [asc_sync_block_wait](../../sync/inter_core_sync/asc_sync_block_wait.md) and [asc_sync_block_arrive](../../sync/inter_core_sync/asc_sync_block_arrive.md).
 
 ## Examples
 
 ```cpp
-// Call the API aclrtGetHardwareSyncAddr on the host to obtain the inter-core synchronization base address ffts_addr.
+// Call the API aclrtGetHardwareSyncAddr on the host side to obtain the inter-core synchronization base address ffts_addr.
 uint64_t config = *(__gm__ uint64_t*)ffts_addr;
 asc_set_ffts_base_addr(config);
 ```

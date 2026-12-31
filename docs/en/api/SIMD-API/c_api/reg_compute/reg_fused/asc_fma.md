@@ -1,6 +1,6 @@
 # asc_fma
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.042926+00:00 pushedAt=2026-11-16T02:10:56.625Z nl=2 -->
+<!-- md-trans-meta sourceCommit=befbae71576b9588214875efc4a837340c8e8040 translatedAt=2026-12-08T10:34:32.838Z pushedAt=2026-12-28T11:33:30.906Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,30 +30,30 @@
 
 The header file path is `"c_api/reg_compute/compute/reg_fused.h"`.
 
-Multiplies source operands `src0` and `src1` element-wise according to `mask`, adds the corresponding elements of source operand `src2`, and returns the computation result as the return value. The calculation formula is as follows:
+Based on `mask`, the source operands `src0` and `src1` are multiplied element by element, and then the result is added to the corresponding element in the source operand `src2`. The computation result is returned as the return value. The calculation formula is as follows:
 
 $$
 result_i = src0_i \times src1_i + src2_i
 $$
 
-This API is a Reg vector computation API and takes effect only on AIV.
+This API is a Reg vector compute API and takes effect only on the AIV.
 
 ## Prototype
 
 ```c
-// Placeholder form.
+// Placeholder form
 __simd_callee__ inline vector_<dtype> asc_fma(vector_<dtype> src0,
                                               vector_<dtype> src1,
                                               vector_<dtype> src2,
                                               vector_bool mask)
 ```
 
-`dtype` supports the values `half`, `bfloat16_t`, and `float`.
+The supported values of `dtype` are `half`, `bfloat16_t`, and `float`.
 
 ### Typical Prototype Example
 
 ```c
-// Example: Perform a floating-point multiply-add computation on a vector data register of the float type.
+// Example: Perform floating-point multiply-add computation on vector data registers of the float type.
 __simd_callee__ inline vector_float asc_fma(vector_float src0,
                                             vector_float src1,
                                             vector_float src2,
@@ -62,20 +62,20 @@ __simd_callee__ inline vector_float asc_fma(vector_float src0,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | ------ | --------- | ---------------------------------------------------------------------------------------------------------------- |
 | src0 | Input | Source operand 0 (vector data register). |
 | src1 | Input | Source operand 1 (vector data register). |
 | src2 | Input | Source operand 2 (vector data register), used as the accumulation value of the multiply-add operation. |
-| mask | Input | Mask register, which controls whether each element participates in the computation. When the bit corresponding to an element in `mask` is 1, the element participates in the computation; when it is 0, the element does not participate. |
+| mask | Input | Mask register, used to control whether each element participates in the computation. When the bit in `mask` corresponding to an element is 1, the element participates in the computation; when it is 0, the element does not participate. |
 
-For details about vector data registers and mask registers, see [Register Type Definition](../../defs/type/data_type_definition.md).
+For details about vector data registers and mask registers, see [reg data type definition](../../defs/type/data_type_definition.md).
 
 ## Return Value
 
-Returns the computation result as a vector data register with the same data type as `src0`, `src1`, and `src2`. Elements whose `mask` bit is 0 are set to 0 in the return value.
+Returns the computation result, whose type is a vector data register and is consistent with the data type of `src0`, `src1`, and `src2`. Elements whose `mask` bit is 0 are set to 0 in the return value.
 
 ## Constraints
 
@@ -84,10 +84,10 @@ Returns the computation result as a vector data register with the same data type
 
 ## Examples
 
-Save the following code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
+Save the following code as `example.asc`, and then compile and run it using the `bisheng` command. The `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between products and NPU architectures, see [__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
 <!-- npu="950" id8 -->
-Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
+Taking the Ascend 950PR&950DT products (corresponding NPU architecture `dav-3510`) as an example, the compile and run command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
@@ -114,19 +114,19 @@ bool compare_data(const std::vector<T>& actual, const std::vector<T>& expected, 
     for (size_t i = 0; i < actual.size(); ++i) {
         if (actual[i] == expected[i]) continue;
         const double diff = static_cast<double>(actual[i]) - static_cast<double>(expected[i]);
-        if (diff > tolerance || diff < -tolerance) return false;
+        if (!(diff <= tolerance && diff >= -tolerance)) return false;
     }
     return true;
 }
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
 constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
-// Record the actual length to calculate the iteration count and limit the valid range of the final iteration.
+// Record the actual processing length uniformly to calculate the number of iterations and limit the valid range of the tail iteration.
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
-// Round up based on the per-iteration processing capacity to ensure that a tail block shorter than a full register is also processed.
+// Round up based on the per-iteration processing capability to ensure that the tail block of non-entire-register length is also processed.
 constexpr uint32_t REPEAT_COUNT =
     (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
-// Extend UB capacity to full register blocks to prevent full-register accesses in the final iteration from going out of bounds; the mask still controls the valid range.
+// Expand the UB capacity by complete register blocks to avoid out-of-bounds access to the entire register in the tail iteration; the valid range is still controlled by the mask.
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* src2, uint32_t one_repeat_size, uint16_t repeat_time)
@@ -134,7 +134,7 @@ __simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src0, __ubu
     vector_float src0_reg;
     vector_float src1_reg;
     vector_float src2_reg;
-    // Keep the number of remaining valid elements for updating the mask to handle the tail block.
+    // Retain the number of remaining valid elements for updating the mask to process the tail block.
     uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
         const uint32_t offset = i * one_repeat_size;
@@ -222,3 +222,9 @@ int main()
     return passed ? 0 : 1;
 }
 ```
+
+## See Also
+
+| API | Description |
+| --- | --- |
+| [asc_mula](asc_mula.md) | Use asc_mula when the product needs to be accumulated into an existing destination register. asc_fma uses an independent addend and returns the result. |

@@ -1,10 +1,9 @@
 # Acosh APIs
 
-<!-- md-trans-meta sourceCommit=ae444a8b0a91a144a05d68a7cd8d1d0e84475d04 translatedAt=2026-11-09T11:01:48.111Z pushedAt=2026-11-18T08:54:29.136Z nl=2 -->
+<!-- md-trans-meta sourceCommit=d53878af1e8f36604a23af16966ac6ecfb837d39 translatedAt=2026-12-09T02:49:19.809Z pushedAt=2026-12-28T11:34:27.083Z nl=2 -->
 
--   **[Acosh](Acosh.md)**
+- **[Acosh](Acosh.md)**
 
--   **[GetAcoshMaxMinTmpSize](GetAcoshMaxMinTmpSize.md)**
+- **[GetAcoshMaxMinTmpSize](GetAcoshMaxMinTmpSize.md)**
 
--   **[GetAcoshTmpBufferFactorSize](GetAcoshTmpBufferFactorSize.md)**
-
+- **[GetAcoshTmpBufferFactorSize](GetAcoshTmpBufferFactorSize.md)**

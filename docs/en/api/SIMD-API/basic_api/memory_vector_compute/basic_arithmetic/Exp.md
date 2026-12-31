@@ -1,6 +1,6 @@
 # Exp<a name="ZH-CN_TOPIC_0000001530181537"></a>
 
-<!-- md-trans-meta sourceCommit=f266635ab179c912cc9641061c2d27246be9170c translatedAt=2026-11-02T06:30:03.294Z pushedAt=2026-11-18T01:25:07.013Z nl=2 -->
+<!-- md-trans-meta sourceCommit=faa0f0ef1409510e77086e1c6c64219aba73ee71 translatedAt=2026-12-09T05:02:43.078Z pushedAt=2026-12-28T11:34:27.329Z nl=2 -->
 
 ## Applicable Products<a name="section1550532418810"></a>
 
@@ -27,12 +27,6 @@
 <!-- npu="910" id7 -->
 - Atlas training products: supported
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- Kirin X90 processor products: Supported
-<!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin 9030 processor products: Supported
-<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Exp_res.md#id1 -->
 
 ### Prototype with config
@@ -58,12 +52,6 @@
 <!-- npu="910" id16 -->
 - Atlas training products: not supported
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- Kirin X90 processor products: Not supported
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin 9030 processor products: Not supported
-<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Exp_res.md#id2 -->
 
 ## Description<a name="section618mcpsimp"></a>
@@ -78,51 +66,51 @@ $dst_i = e^{src_i}$
 
 - Prototype with config
 
-    - Continuous computation of the first n elements of the tensor
+  - Continuous computation of the first n elements of the tensor
+
+      ```cpp
+      template <typename T, const ExpConfig& config = DEFAULT_EXP_CONFIG>
+      __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, const int32_t& count)
+      ```
+
+  - Tensor high-dimensional slicing computation
+    - **mask** bit-by-bit mode
 
         ```cpp
-        template <typename T, const ExpConfig& config = DEFAULT_EXP_CONFIG>
-        __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, const int32_t& count)
+        template <typename T, bool isSetMask = true, const ExpConfig& config = DEFAULT_EXP_CONFIG>
+        __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
         ```
 
-    - Tensor high-dimensional slicing computation
-        - **mask** bit-by-bit mode
+    - **mask** continuous mode
 
-            ```cpp
-            template <typename T, bool isSetMask = true, const ExpConfig& config = DEFAULT_EXP_CONFIG>
-            __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-            ```
-
-        - **mask** continuous mode
-
-            ```cpp
-            template <typename T, bool isSetMask = true, const ExpConfig& config = DEFAULT_EXP_CONFIG>
-            __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-            ```
+        ```cpp
+        template <typename T, bool isSetMask = true, const ExpConfig& config = DEFAULT_EXP_CONFIG>
+        __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+        ```
 
 - Prototype without passing config
 
-    - Continuous computation of the first n elements of the tensor
+  - Continuous computation of the first n elements of the tensor
+
+      ```cpp
+      template <typename T>
+      __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, const int32_t& count)
+      ```
+
+  - Tensor high-dimensional slicing computation
+    - **mask** bit-by-bit mode
 
         ```cpp
-        template <typename T>
-        __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, const int32_t& count)
+        template <typename T, bool isSetMask = true>
+        __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
         ```
 
-    - Tensor high-dimensional slicing computation
-        - **mask** bit-by-bit mode
+    - **mask** continuous mode
 
-            ```cpp
-            template <typename T, bool isSetMask = true>
-            __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask[], const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-            ```
-
-        - **mask** continuous mode
-
-            ```cpp
-            template <typename T, bool isSetMask = true>
-            __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
-            ```
+        ```cpp
+        template <typename T, bool isSetMask = true>
+        __aicore__ inline void Exp(const LocalTensor<T>& dst, const LocalTensor<T>& src, uint64_t mask, const uint8_t repeatTime, const UnaryRepeatParams& repeatParams)
+        ```
 
 ## Parameters<a name="section176711403104"></a>
 
@@ -132,7 +120,7 @@ $dst_i = e^{src_i}$
 |---|---|
 | T | Operand data type. |
 | isSetMask | Whether to set the mask inside the API.<br>&bull; true: The mask is set inside the API.<br>&bull; false: The mask is set outside the API. You need to use the [SetVectorMask](../mask_operations/SetVectorMask.md) API to set the mask value. In this mode, the mask value in the API input parameter is set to the placeholder `MASK_PLACEHOLDER`, which is used only as a placeholder and has no actual meaning. |
-| <!-- npu="950" id19 -->config | This parameter is supported only on Ascend 950PR&950DT products.<br>Configures the precision computation mode. The type is ExpConfig, defined as follows:<br>enum&nbsp;class&nbsp;ExpAlgo&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;INTRINSIC&nbsp;=&nbsp;0,<br>&nbsp;&nbsp;&nbsp;&nbsp;PRECISION_1ULP_FTZ_TRUE,<br>&nbsp;&nbsp;&nbsp;&nbsp;PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct&nbsp;ExpConfig&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;ExpAlgo&nbsp;algo&nbsp;=&nbsp;ExpAlgo::INTRINSIC;<br>};<br>Selects the Exp algorithm and configures the Subnormal mode through the algo parameter of the ExpConfig struct. For details, see [Key Features](#exp-key-features).<br>The values of algo are as follows:<br>&bull; ExpAlgo::INTRINSIC: Default algorithm, with a maximum precision error of 1 ulp. For half and float types, Subnormal handling is controlled by the --cce-ftz compilation option (default value: true).<br>&bull; ExpAlgo::PRECISION_1ULP_FTZ_TRUE: Uses a single instruction for computation, with a maximum precision error of 1 ulp.<br>&bull; ExpAlgo::PRECISION_1ULP_FTZ_FALSE: Implemented through software emulation, supports Subnormal data computation, with a maximum precision error of 1 ulp.<br><br>The default value DEFAULT_EXP_CONFIG of this parameter is as follows:<br>constexpr&nbsp;ExpConfig&nbsp;DEFAULT_EXP_CONFIG&nbsp;=&nbsp;{&nbsp;ExpAlgo::INTRINSIC&nbsp;};<br>If the config parameter is not explicitly passed when calling this prototype, DEFAULT_EXP_CONFIG is used by default, and the behavior is equivalent to that of the prototype without the config parameter.<!-- end id19 --> |
+| <!-- npu="950" id19 -->config | This parameter only supports Ascend 950PR&950DT products.<br>Used to configure the precision computation mode. It is of the ExpConfig type, defined as follows:<br>enum&nbsp;class&nbsp;ExpAlgo&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;INTRINSIC&nbsp;=&nbsp;0,<br>&nbsp;&nbsp;&nbsp;&nbsp;PRECISION_1ULP_FTZ_TRUE,<br>&nbsp;&nbsp;&nbsp;&nbsp;PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct&nbsp;ExpConfig&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;ExpAlgo&nbsp;algo&nbsp;=&nbsp;ExpAlgo::INTRINSIC;<br>};<br>The algo parameter of the ExpConfig struct selects the Exp algorithm and configures the [Subnormal](../../data_structures/builtin_data_types.md#p7381131713310) mode. For a detailed description, see [Key Features](#exp-key-features).<br>The values of algo are as follows:<br>&bull; ExpAlgo::INTRINSIC: default algorithm, with a maximum precision error of 1 ulp. For the half and float types, Subnormal processing is controlled by the --cce-ftz compilation option (default value: true).<br>&bull; ExpAlgo::PRECISION_1ULP_FTZ_TRUE: computation using a single instruction, with a maximum precision error of 1 ulp.<br>&bull; ExpAlgo::PRECISION_1ULP_FTZ_FALSE: implemented through software simulation, supports Subnormal data computation, with a maximum precision error of 1 ulp.<br><br>The default value DEFAULT_EXP_CONFIG of this parameter is as follows:<br>constexpr&nbsp;ExpConfig&nbsp;DEFAULT_EXP_CONFIG&nbsp;=&nbsp;{&nbsp;ExpAlgo::INTRINSIC&nbsp;};<br>If the config parameter is not explicitly passed in when calling this prototype, DEFAULT_EXP_CONFIG is used by default, and the behavior is equivalent to that of the prototype without the config parameter.<!-- end id19 --> |
 
 **Table 2** Parameters
 

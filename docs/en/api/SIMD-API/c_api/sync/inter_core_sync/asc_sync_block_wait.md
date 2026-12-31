@@ -1,6 +1,6 @@
 # asc_sync_block_wait
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T01:40:03.494049+00:00 pushedAt=2026-11-16T02:10:57.655Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T15:32:22.156Z pushedAt=2026-12-29T08:12:46.183Z nl=2 -->
 
 ## Applicable Products
 
@@ -30,16 +30,16 @@
 
 The header file path is `"c_api/sync/sync.h"`.
 
-This API is used together with [asc_sync_block_arrive](asc_sync_block_arrive.md) to implement synchronization between the AIC and all AIVs within a single AI Core (mode 2 of the [four inter-core synchronization modes](../overview.md#fig_sync_control_mode)). The principle of inter-core synchronization is as follows:
+This API is used in pairs with [asc_sync_block_arrive](asc_sync_block_arrive.md) to implement synchronization between the AIC and all AIVs within a single AI Core (mode 2 of the [four inter-core synchronization modes](../overview.md#fig_sync_control_mode)). The principle of inter-core synchronization is as follows:
 
 - Scenario where all AIVs wait for a single AIC:
-  - After AIC in a single AI Core executes `asc_sync_block_arrive`, it sends a notification to the scheduling module, which then increments the counter corresponding to `flag_id` of each of the M AIVs in the AI Core by 1.
-  - The paired `asc_sync_block_wait` on each AIV detects that the counter corresponding to `flag_id` is not 0, unblocks, and decrements the counter by 1.
+  - After the AIC within a single AI Core executes `asc_sync_block_arrive`, it sends a notification to the scheduling module. Then the scheduling module increments the counter corresponding to the `flag_id` of each of the M AIVs within the AI Core by 1.
+  - The paired `asc_sync_block_wait` on each AIV detects that the counter corresponding to the `flag_id` is non-zero, releases the blocking, and decrements the counter by 1.
 - Scenario where a single AIC waits for all AIVs:
-  - After all M AIVs in a single AI Core execute `asc_sync_block_arrive`, they send notifications to the scheduling module, which then increments the counter for `flag_id` on the AIC by 1.
-  - The paired `asc_sync_block_wait` on AIC detects that the counter corresponding to `flag_id` is not 0, unblocks, and decrements the counter by 1.
+  - After all M AIVs within a single AI Core execute `asc_sync_block_arrive`, they send notifications to the scheduling module. Then the scheduling module increments the counter corresponding to the `flag_id` of the AIC by 1.
+  - The paired `asc_sync_block_wait` on the AIC detects that the counter corresponding to the `flag_id` is non-zero, releases the blocking, and decrements the counter by 1.
 
-For the specific execution principle of this synchronization mode, see the code snippet and the accompanying timing diagram in [Full-Core Synchronization Between AIC and AIVs Within a Single AI Core (Mode 2)](key_features.md#single_ai_core_aic_aiv_full_sync).
+For the specific execution principle of this synchronization mode, see the code snippet and the matching timing diagram in [Full synchronization between AIC and AIV within a single AI Core (mode 2)](key_features.md#single_ai_core_aic_aiv_full_sync).
 
 ## Prototype
 
@@ -50,12 +50,12 @@ __aicore__ inline void asc_sync_block_wait(pipe_t pipe,
 
 ## Parameters
 
-**Table 1** Parameters
+**Table 1** Parameter description
 
 | Parameter | Input/Output | Description |
 | :---  | :--- | :--- |
-| pipe | Input | Identifies which pipeline's subsequent instructions are blocked until the counter corresponding to `flag_id` is non-zero.<br>The parameter type is the `pipe_t` enum. For the meaning of each enum value, see [Hardware pipeline type](../overview.md#hardware-pipeline-type).<br>Whether this API's `pipe` parameter takes effect depends on the NPU architecture. For details, see [Constraints](#constraints). |
-| flag_id | Input | Marker for inter-core synchronization, used to identify the same group of synchronization signals. The value range is [0, 15], and each `flag_id` has an independent 4-bit counter. |
+| pipe | Input | Identifies which pipeline's subsequent instructions are blocked until the corresponding `flag_id` counter is non-zero.<br>The parameter type is the `pipe_t` enum. For the meaning of each enum value, see [hardware pipeline type](../overview.md#hardware-pipeline-types).<br>Whether the `pipe` parameter takes effect for this API depends on the NPU architecture. For details, see [Constraints](#constraints). |
+| flag_id | Input | Marker for inter-core synchronization, used to identify the same group of synchronization signals. The value range is [0, 15]. Each `flag_id` has its own independent 4-bit counter. |
 
 ## Return Value
 
@@ -68,24 +68,24 @@ PIPE_S
 ## Constraints
 
 - The kernel function that calls this API cannot use the `__cube__` or `__vector__` [function execution space qualifier](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#function-execution-space-qualifiers). When these two function execution space qualifiers are used, the hardware does not enable the scheduling module, and inter-core synchronization cannot be performed normally. For the `asc_sync_block_arrive` and `asc_sync_block_wait` pair, the supported function execution space qualifiers are `__mix__(1, 1)` and `__mix__(1, 2)`.
-- For the `asc_sync_block_arrive` API, the passed `pipe` parameter **takes effect** on all NPU architectures. For the `asc_sync_block_wait` API, whether the passed `pipe` parameter **takes effect depends on the NPU architecture**, as follows:
-    <!-- npu="950" id8 -->
-    - For [NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the hardware supports configuring the inter-core synchronization mode and pipeline type, and the input parameter `pipe` **takes effect**. In this case, `asc_sync_block_wait` blocks subsequent instructions of the **pipeline specified by `pipe`**. The supported `pipe` values for AIC and AIV are shown in [Table 2](#aic_aiv_supported_pipe_3510).
+- For the `asc_sync_block_arrive` API, the `pipe` parameter passed in **takes effect** on all NPU architectures. For the `asc_sync_block_wait` API, **whether the `pipe` parameter takes effect depends on the NPU architecture**, as follows:
+  <!-- npu="950" id8 -->
+  - For [NPU architecture version 3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the hardware supports configuring the inter-core synchronization mode and the pipeline type. The input parameter `pipe` **takes effect**. In this case, `asc_sync_block_wait` blocks the subsequent instructions of the **pipeline specified by `pipe`**. The `pipe` values supported by the AIC and AIV are shown in [Table 2](#aic_aiv_supported_pipe_3510).
 
-        **Table 2** Supported `pipe` values for AIC and AIV on NPU architecture 3510<a id="aic_aiv_supported_pipe_3510"></a>
+      **Table 2** `pipe` values supported by the AIC and AIV in NPU architecture 3510<a id="aic_aiv_supported_pipe_3510"></a>
 
-        | Core Type | Supported pipe Values |
-        | :--- | :--- |
-        | AIC | `PIPE_S`, `PIPE_M`, `PIPE_MTE1`, `PIPE_MTE2`, `PIPE_FIX` |
-        | AIV | `PIPE_S`, `PIPE_MTE2`, `PIPE_MTE3`, `PIPE_V` |
-    <!-- end id8 -->
-    <!-- npu="A3,910b" id9 -->
-    - For [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the hardware does not support configuring the inter-core synchronization mode and pipeline type, and the input parameter `pipe` **does not take effect**. In this case, `asc_sync_block_wait` blocks subsequent instructions of **all pipelines**.
-    <!-- end id9 -->
-- Users must ensure that `asc_sync_block_arrive` and `asc_sync_block_wait` are used as a pair with exactly the same `flag_id`; otherwise, undefined behavior occurs.
-- Each counter can be incremented up to 15 consecutive times (at which point the counter value is 15). The counter value must not exceed 15; otherwise, an exception is triggered.
-- The value range of `flag_id` is [0, 15]. Values outside this range are truncated to the lower 4 bits (for example, flagId=16 is truncated to 0; flagId=17 is truncated to 1).
+      | Core type | Supported pipe values |
+      | :--- | :--- |
+      | AIC | `PIPE_S`, `PIPE_M`, `PIPE_MTE1`, `PIPE_MTE2`, `PIPE_FIX` |
+      | AIV | `PIPE_S`, `PIPE_MTE2`, `PIPE_MTE3`, `PIPE_V` |
+  <!-- end id8 -->
+  <!-- npu="A3,910b" id9 -->
+  - For [NPU architecture version 2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md), the hardware does not support configuring the inter-core synchronization mode and the pipeline type. The input parameter `pipe` **does not take effect**. In this case, `asc_sync_block_wait` blocks the subsequent instructions of **all pipelines**.
+  <!-- end id9 -->
+- You must ensure that `asc_sync_block_arrive` and `asc_sync_block_wait` are used in matching pairs (the `flag_id` must be exactly the same); otherwise, undefined behavior occurs.
+- Each counter can be incremented consecutively up to 15 times (in this case, the counter value is 15). You must ensure that the counter value does not exceed 15; otherwise, an exception is triggered.
+- The value range of `flag_id` is [0, 15]. Values outside this range are truncated to the lower 4 bits by bit width (for example, when flagId=16, the truncated value is 0; when flagId=17, the truncated value is 1).
 
 ## Examples
 
-`asc_sync_block_wait` must be used together with `asc_sync_block_arrive`. For a specific calling example, see [asc_sync_block_arrive Calling Example](asc_sync_block_arrive.md#examples).
+`asc_sync_block_wait` must be used in pairs with `asc_sync_block_arrive`. For a specific example, see [asc_sync_block_arrive Examples](asc_sync_block_arrive.md#examples).

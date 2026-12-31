@@ -1,14 +1,14 @@
-# Detailed Description of Key Fractal Formats
+# Key Fractal Formats in Detail
 
-<!-- md-trans-meta sourceCommit=54f1d966cfcc22290ddc2c6312bbe4c6ac2a9232 translatedAt=2026-11-16T10:02:47.603Z pushedAt=2026-11-18T08:15:34.214Z nl=2 -->
+<!-- md-trans-meta sourceCommit=f7b8fdcbbcc595610ba7779d8ca4be65a585b16b translatedAt=2026-12-28T14:40:41.444Z pushedAt=2026-12-29T08:12:46.076Z nl=2 -->
 
-A cube fractal storage format describes the data layout of a multidimensional tensor in memory.
+The fractal storage format of a cube describes the data layout of a multidimensional tensor in memory.
 
-To adapt to the physical read path of the cube computation unit, different product forms have different format requirements:
+To adapt to the physical read path of the cube compute unit, different product forms have different format requirements:
 
 <!-- npu="910b,A3" id1 -->
 - Zz × Zn = Nz (A × B = C) combination
-  For cube multiplication A × B = C, the left cube A uses the Zz format, the right cube B uses the Zn format, and the result cube C uses the Nz format, as shown in Figure 1. This fractal format combination applies to:
+  For matrix multiplication A × B = C, the left cube A uses the Zz format, the right cube B uses the Zn format, and the result cube C uses the Nz format, as shown in Figure 1. This fractal format combination applies to:
   <!-- npu="910b" id2 -->
   - Atlas A2 products
   <!-- end id2 -->
@@ -16,102 +16,102 @@ To adapt to the physical read path of the cube computation unit, different produ
   - Atlas A3 products
   <!-- end id3 -->
 
-  **Figure 1** Data formats involved in cube multiplication scenarios  
-  ![](../../../../figures/fractals_involved_in_matrix_calculation_a2a3.png "Data formats involved in cube multiplication scenarios")
+  **Figure 1** Data formats involved in matrix multiplication scenarios  
+  ![](../../../../figures/fractals_involved_in_matrix_calculation_a2a3.png "Data formats involved in matrix multiplication scenarios")
 <!-- end id1 -->
 
 <!-- npu="950" id4 -->
 - Nz × Zn = Nz (A × B = C) combination
-  For the Ascend 950PR&950DT products, cube multiplication C = A×B requires: the left cube A uses the Nz format, the right cube B uses the Zn format, and the result cube C uses the Nz format, as shown in Figure 2:
+  For Ascend 950PR&950DT products, matrix multiplication C = A×B requires that the left cube A uses the Nz format, the right cube B uses the Zn format, and the result cube C uses the Nz format, as shown in Figure 2:
 
-  **Figure 2** Data formats involved in the cube multiplication scenario  
-  ![](../../../../figures/fractals_involved_in_matrix_calculation_950.png "Data formats involved in the cube multiplication scenario-27")
+  **Figure 2** Data formats involved in matrix multiplication scenarios  
+  ![](../../../../figures/fractals_involved_in_matrix_calculation_950.png "Data formats involved in matrix multiplication scenarios-27")
 <!-- end id4 -->
 
-In a specific cube multiplication scenario, the detailed definitions and physical origins of each format are as follows:
+In specific matrix multiplication scenarios, the detailed definitions and physical origins of each format are as follows:
 
 ## ND Format (N-Dimension)
 
-- Definition: A general N-dimensional tensor format, that is, the "linear format"; data is continuous and linear in memory.
-- Scenario: It usually resides in Global Memory (GM). Before cube operations, it usually needs to be converted to the Nz format to adapt to the Cube unit.
-- Conversion example: The data format conversion from ND (GM) to Nz (L1 Buffer) is shown in Figure 3 below. The figure shows the memory layout changes of a specific cube with M=40 and K=56 (data type half) when it is moved from Global Memory (GM) to the L1 Buffer and converted to the Nz format:
-    - Original data (ND format):
-        - The left GM stores the original cube with a shape of 40 x 56.
-        - The data is laid out linearly and continuously (as indicated by the long arrow in the figure), following the row-major order rule.
+- Definition: A general N-dimensional tensor format, that is, a "linear format". Data is contiguous and linear in memory.
+- Scenario: It usually exists in Global Memory (GM). Before performing cube computation, it usually needs to be converted to the Nz format to adapt to the Cube unit.
+- Conversion example: The data format conversion from ND (GM) to Nz (L1 Buffer) is shown in Figure 3. The figure shows the memory layout changes when a specific cube with M=40 and K=56 (data type half) is moved from Global Memory (GM) to the L1 Buffer and converted to the Nz format:
+  - Original data (ND format):
+    - The GM on the left stores the original cube, with a shape of 40 x 56.
+    - The data is arranged linearly and contiguously (as indicated by the long arrow in the figure), following the row-major order rule.
 
-    - Alignment and padding:
-        - Due to the fractal requirement of the Cube unit, the target cube must be evenly divisible by a 16 x 16 block (assuming the data type is half, that is, 32/sizeof\(half\)=16).
-        - M-axis padding: The original M=40 cannot be evenly divided by 16, so it needs to be padded upward to 48 (16 x 3).
-        - K-axis padding: The original K=56 cannot be evenly divided by 16, so it is padded upward to 64 (16 x 4).
-        - In the figure, the gray area is the invalid data generated by padding, and the white area is the original valid data.
+  - Alignment and padding:
+    - Due to the fractal requirement of the Cube unit, the target cube must be evenly divisible by a 16 x 16 block (assuming the data type is half, that is, 32/sizeof\(half\)=16).
+    - M-axis padding: The original M=40 is not evenly divisible by 16 and must be padded upward to 48 (16 x 3).
+    - K-axis padding: The original K=56 is not evenly divisible by 16 and must be padded upward to 64 (16 x 4).
+    - The gray area in the figure is the invalid data generated by padding, and the white area is the original valid data.
 
-    - Relayout (Nz format):
-        - In the L1 Buffer on the right, the data is reorganized into 3 x 4 fractal blocks.
-        - Within a fractal, data is stored in row-major order (small z); between fractals, data is stored in column-major order (large N), as shown by the polyline arrows in the figure. This completes the physical mapping from "linear" to "fractal" and prepares the data for Cube computation.
+  - Relayout (Nz format):
+    - In the L1 Buffer on the right, the data is reorganized into 3 x 4 fractal blocks.
+    - Within a fractal, data is stored in row-major order (small z), and between fractals, data is stored in column-major order (large N), as indicated by the polyline arrow in the figure. This completes the physical mapping from "linear" to "fractal" and prepares the data for Cube computation.
 
 **Figure 3** Data conversion from ND (GM) to Nz (L1 Buffer)  
 ![](../../../../figures/nd2nz_gm2l1_fractals_transform.png "Data conversion from ND (GM) to Nz (L1 Buffer)")
 
 ## DN Format (Dimension-N)
 
-- Definition: A general N-dimensional tensor format whose physical storage order corresponds to the transposed arrangement of the ND format in the memory dimension, that is, ND follows the row-major order rule, while DN follows the column-major order rule. The column-major order diagram is as follows:
+- Definition: A general N-dimensional tensor format. Its physical storage order corresponds to the transposed arrangement of the ND format in the memory dimension. That is, ND follows the row-major order rule, while DN follows the column-major order. The column-major order schematic diagram is as follows:
 
     ![Column-major layout](../../../../figures/column_major_layout.png)
-- Scenario: It usually resides in Global Memory (GM). If this input is to be used as the input for cube computation, it needs to be converted to the Nz format.
+- Scenario: It usually exists in Global Memory (GM). If this input is to be used as the input of cube computation, it needs to be converted to the Nz format.
 <!-- npu="950" id5 -->
-- Conversion example: For the Ascend 950PR&950DT products, you can use the [matrix move-in data transfer DN2Nz interface](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) to convert it to the Nz format to adapt to the Cube unit.
+- Conversion example: For Ascend 950PR&950DT products, the [matrix load data movement DN2Nz API](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) can be used to convert it to the Nz format to adapt to the Cube unit.
 <!-- end id5 -->
 
 <!-- npu="910b,A3" id6 -->
 
 ## Zz Format (FRACTAL_Zz)
 
-- **Definition:** Large Z outer row-major order + small z inner row-major order, as shown in the following figure.
+- **Definition:** Large Z external row-major order + small z internal row-major order, as shown in the figure below.
 
     **Figure 4** Zz format (using the half type as an example)
 
-    ![Zz format diagram](../../../../figures/zz_fractals_of_half.png)
+    ![Zz format schematic diagram](../../../../figures/zz_fractals_of_half.png)
 
-- **Physical location:** Usually located in the **L0A Buffer**, serving as the left cube.
+- **Physical location:** It is usually located in the **L0A Buffer** as the left cube.
 - **Design principle:**
-    - **Row read requirement:** In A×B, cube A is "scanned horizontally".
-    - **Memory consistency:** The Zz format stores data row by row at the micro level, which means that adjacent elements in the same row of cube A have contiguous physical addresses in the L0A Buffer. The left channel of the Cube unit can read them continuously via DMA without striding.
+  - **Row read requirement:** In A×B, cube A is "scanned horizontally".
+  - **Memory consistency:** The Zz format stores data by row at the micro level. This means that adjacent elements in the same row of cube A have contiguous physical addresses in the L0A Buffer. The left channel of the Cube unit can read them contiguously through DMA without striding.
 
-- **Format conversion process:** Pad, reshape, and transpose the lowest two dimensions of a tensor. The specific conversion process is as follows:
+- **Format conversion process:** Padding, reshaping, and transposing are performed on the lowest two dimensions of a tensor. The specific conversion process is as follows:
 
-    A cube of size (M, K) is divided into M1 \* K1 fractals, laid out in row-major order, with a zigzag shape; each fractal contains M0 \* K0 elements, laid out in row-major order, with a zigzag shape, which is why this data format is called the Zz format. Here, (M0, K0) represents the size of one fractal, and the fractal shape is 16 x \(32B / sizeof\(Datatype\)\), with a size of 512 bytes.
+    A cube of size (M, K) is divided into M1 \* K1 fractals, which are arranged in row-major order and shaped like a zigzag. Each fractal contains M0 \* K0 elements, which are arranged in row-major order and shaped like a zigzag. Therefore, this data format is called the Zz format. Here, (M0, K0) indicates the size of a fractal. The fractal shape is 16 x \(32B / sizeof\(Datatype\)\), with a size of 512 bytes.
 
-    The conversion process is expressed by the formula as follows:
+    The conversion process is expressed by the following formula:
 
     ```text
     (…, B, M, K)->pad->(…, B, M1 * M0, K1 * K0)->reshape->(…, B, M1, M0, K1, K0)->transpose->(…, B, M1, K1, M0, K0)
     ```
 
-- **Fractal size constraint:** where M0=16, and the size of K0 depends on the data type bit width:
-    - 32-bit (float/int32): K0=8 (fractal 16x8)
-    - 16-bit (half): K0=16 (fractal 16x16)
-    - 8-bit (int8): K0=32 (fractal 16x32)
-    - 4-bit: K0=64 (fractal 16x64)
+- **Fractal size constraint:** Here M0=16, and the size of K0 depends on the data type bit width:
+  - 32-bit (float/int32): K0=8 (fractal 16x8)
+  - 16-bit (half): K0=16 (fractal 16x16)
+  - 8-bit (int8): K0=32 (fractal 16x32)
+  - 4-bit: K0=64 (fractal 16x64)
 <!-- end id6 -->
 
 ## Zn Format (FRACTAL_Zn)
 
-- **Definition:** Large Z outer row-major order + small n inner column-major order, as shown in the following figure.
+- **Definition:** Large Z external row-major order + small n internal column-major order, as shown in the figure below.
 
     **Figure 5** Zn format (using the half type as an example)  
     ![](../../../../figures/zn_fractals_of_half.png "Zn format (using the half type as an example)")
 
 - **Physical location:**
-    - **L0B Buffer:** Used as the right cube.
-    - **L1 Buffer / GM:** Used for data flow, generally for storing offline-processed right cube data.
+  - **L0B Buffer:** Used as the right-multiplied cube.
+  - **L1 Buffer / GM:** Used for data flow, generally for storing offline-processed right-multiplied cube data.
 
 - **Design principle:**
-    - **Column read requirement:** Cube multiplication requires fetching one column of the B cube. If the B cube is in normal row-major order, data in the same column is separated by an entire row in memory, causing address jumps.
-    - **Role of Zn:** The Zn format forces column-wise storage within the fractal. This means that a logically contiguous column of data in the B cube is physically arranged together in the L0B Buffer memory, so the Cube unit only needs linear reads to naturally obtain the column vector of the B cube.
+  - **Column read requirement:** Matrix multiplication needs to take a column of cube B. If cube B is in ordinary row-major order, data in the same column is separated by an entire row in memory, causing address jumps.
+  - **Role of Zn:** The Zn format forces column-major storage within the fractal. This means that a logical column of data in cube B is forcibly arranged together in the physical memory of the L0B Buffer, so the Cube unit can naturally obtain the column vector of cube B through linear reads.
 
-- **Format conversion process:** A cube of size (K, N) is divided into K1 \* N1 fractals, laid out in row-major order, forming a Z-shaped pattern; each fractal contains K0 \* N0 elements, laid out in column-major order, forming an N-shaped pattern, hence this data format is called the Zn format. Here, (N0, K0) represents the size of one fractal, with a fractal shape of 16 x \(32B / sizeof\(Datatype\)\) and a size of 512 bytes.
+- **Format conversion process:** A cube of size (K, N) is divided into K1 \* N1 fractals, which are arranged in row-major order and shaped like a zigzag. Each fractal contains K0 \* N0 elements, which are arranged in column-major order and shaped like the letter N. Therefore, this data format is called the Zn format. Here, (N0, K0) indicates the size of a fractal. The fractal shape is 16 x \(32B / sizeof\(Datatype\)\), with a size of 512 bytes.
 
-    The conversion process is expressed by the formula as follows:
+    The conversion process is expressed by the following formula:
 
     ```text
     (…, B, K, N)->pad->(…, B, K1 * K0, N1 * N0)->reshape->(…, B, K1, K0, N1, N0)->transpose->(…, B, K1, N1, N0, K0)
@@ -121,36 +121,36 @@ In a specific cube multiplication scenario, the detailed definitions and physica
 
 ## Nz Format (FRACTAL_Nz)
 
-- **Definition:** Large-N external column-major order + small-z internal row-major order, as shown in the following figure.
+- **Definition:** Large N external column-major order + small z internal row-major order, as shown in the figure below.
 
     **Figure 6** Nz format  
     ![](../../../../figures/nz_fractals_of_half_for_cmatrix.png "Nz format")
 
 - **Physical location:**
-    - **L0C Buffer:** Stores the result of cube multiplication (fractal fixed at 16x16).
-    - **L1 Buffer / GM:** A general intermediate format for data flow (fractal is 16xK0, where the size of K0 depends on the data type bit width).
-    <!-- npu="950" id7 -->
-    - **L0A Buffer:** Used only in the Ascend 950PR&950DT products to store the left cube (fractal is 16xK0, where the size of K0 depends on the data type bit width).
-    <!-- end id7 -->
+  - **L0C Buffer:** Stores the result of matrix multiplication (the fractal is fixed to 16x16).
+  - **L1 Buffer / GM:** A general intermediate format for data flow (the fractal is 16xK0, and the size of K0 depends on the data type bit width).
+  <!-- npu="950" id7 -->
+  - **L0A Buffer:** Used only on Ascend 950PR&950DT products to store the left cube (the fractal is 16xK0, and the size of K0 depends on the data type bit width).
+  <!-- end id7 -->
 - **Design principle:**
-    - Nz is the "intermediate standard format" within the Ascend chip architecture. It is a compromise between "linear data (ND)" and "computation-specific data (Zz/Zn)".
-    - The **large-N layout** (column-major order Block) is typically designed to facilitate multi-core parallelism or the convenience of subsequent operators (such as Vector computation) when processing data along the Channel dimension.
+  - Nz is the "intermediate standard format" inside the Ascend chip architecture. It is a compromise between "linear data (ND)" and "computation-specific data (Zz/Zn)".
+  - The **large N layout** (column-major order block) is usually designed to facilitate multi-core parallelism or the convenience of subsequent operators (such as vector computation) when processing data in the channel dimension.
 
 >**Note:**
->Normally, the Nz format is used for different scenarios in the L0C Buffer and L1 Buffer:
+>Usually, the Nz format is used in different scenarios in the L0C Buffer and the L1 Buffer:
 >
->- In the L0C Buffer, the Nz format is used to store the result of cube multiplication. Its fractal shape is 16x16, containing 256 elements. This structure is well suited for the Cube computing unit to perform efficient cube multiplication operations.
->- In the L1 Buffer, the Nz format is adopted so that when data is moved to the L0A Buffer and L0B Buffer, it can be conveniently converted to the corresponding Zz and Zn formats. In this case, the fractal shape is 16 x \(32B / sizeof\(Datatype\)\), with a size of 512 bytes.
+>- In the L0C Buffer, the Nz format is used to store the result of matrix multiplication. Its fractal shape is 16x16, containing 256 elements. This structure is well suited for the Cube compute unit to perform efficient matrix multiplication operations.
+>- In the L1 Buffer, the Nz format is adopted so that when data is moved to the L0A Buffer and the L0B Buffer, it can be conveniently converted to the corresponding Zz and Zn formats. In this case, the fractal shape is 16 x \(32B / sizeof\(Datatype\)\), with a size of 512 bytes.
 >Therefore, when data is moved from the L0C Buffer to the L1 Buffer, its fractal size may change.
 <!-- npu="950" id8 -->
->- For the Ascend 950PR&950DT products, the Nz format is used in the L0A Buffer to store the left cube.
+>- For Ascend 950PR&950DT products, the Nz format is used in the L0A Buffer to store the left cube.
 <!-- end id8 -->
 
 ## Nz Format Conversion Details and Examples
 
-Since the Nz format is the most common data format, we use ND-to-Nz conversion as an example to describe the data format conversion process in detail.
+Since the Nz format is the most common data format, the ND-to-Nz conversion is used as an example to describe the data format conversion process in detail.
 
-- **Conversion process:** A cube of size (M, N) is divided into M1 \* N1 fractals, which are laid out in column-major order, forming an N-shaped pattern. Each fractal contains M0 \* N0 elements, which are laid out in row-major order, forming a Z-shaped pattern. Therefore, this data format is called the Nz format. Here, (M0, N0) represents the size of one fractal.
+- **Conversion process:** A cube of size (M, N) is divided into M1 \* N1 fractals, which are arranged in column-major order and shaped like the letter N. Each fractal contains M0 \* N0 elements, which are arranged in row-major order and shaped like the letter Z. Therefore, this data format is called the Nz format. Here, (M0, N0) indicates the size of a fractal.
 
 - **Conversion formula:**
 
@@ -158,9 +158,9 @@ Since the Nz format is the most common data format, we use ND-to-Nz conversion a
     (…, B, M, N)->pad->(…, B, M1 * M0, N1 * N0)->reshape->(…, B, M1, M0, N1, N0)->transpose->(…, B, N1, M1, M0, N0)
     ```
 
-- **Conversion example:** The following uses a specific example to illustrate the process of converting the ND format to the Nz format.
+- **Conversion example:** The following uses a specific example to understand the process of converting the ND format to the Nz format.
 
-    The shape of the original Tensor is (20, 28):
+    The shape of the original tensor is (20, 28):
 
     ```py
     data = [x for x in range(20 * 28)]
@@ -169,7 +169,7 @@ Since the Nz format is the most common data format, we use ND-to-Nz conversion a
     print(tensor_a)
     ```
 
-    The data of the original Tensor is printed as follows:
+    The original tensor data is printed as follows:
 
     ```text
     [[  0.   1.   2.   3.   4.   5.   6.   7.   8.   9.  10.  11.  12.  13.
@@ -194,11 +194,11 @@ Since the Nz format is the most common data format, we use ND-to-Nz conversion a
     print(tensor_b)
     ```
 
-    The conversion process is illustrated as follows:
+    The schematic diagram of the conversion process is as follows:
 
-    ![ND-to-Nz conversion diagram](../../../../figures/nd2nz_transform_demo.png)
+    ![ND-to-Nz conversion schematic diagram](../../../../figures/nd2nz_transform_demo.png)
 
-    The converted Tensor is printed as follows:
+    The converted tensor is printed as follows:
 
     ```text
     [[[[  0.   1.   2. ...  13.  14.  15.]
@@ -220,14 +220,14 @@ Since the Nz format is the most common data format, we use ND-to-Nz conversion a
 
 ## NC1HWC0 Format
 
-**Definition:** NC1HWC0 is a data format used for convolution acceleration. By splitting the NHWC data along the C dimension into C1 copies of NHWC0, and then arranging the C1 copies of NHWC0 contiguously in memory, it becomes NC1HWC0.
+**Definition:** NC1HWC0 is a data format used for convolution acceleration. By splitting the NHWC data in the C dimension into C1 parts of NHWC0, and then arranging the C1 parts of NHWC0 contiguously in memory, NC1HWC0 is obtained.
 
-C0 represents the number of elements. For the input FeatureMap here, `C0 = 32B / sizeof(Datatype)`, `C1 = ceil(C / C0)`; the tail block is padded to C0 elements. The channel granularity of the L0C Buffer output fractal is fixed at 16 accumulation elements, and the 32B rule for the input cannot be reused.
+C0 represents the number of elements. For the input Feature Map here, `C0 = 32B / sizeof(Datatype)`, `C1 = ceil(C / C0)`; the tail block is padded to C0 elements. The channel granularity of the L0C Buffer output fractal is fixed to 16 accumulation elements, and cannot follow the 32B rule of the input.
 
 **Figure 7** NHWC->NC1HWC0  
 ![](../../../../figures/nhwc2nc1hwc0.png "NHWC--NC1HWC0")
 
-- **Physical location:** It is usually located in Global Memory (GM) or the L1 Buffer, serving as the Feature Map input for convolution.
+- **Physical location:** It is usually located in Global Memory (GM) or the L1 Buffer, serving as the Feature Map input of convolution.
 
 - **Format conversion process:** The [data movement (GMToL1 in-transit conversion - ND2Nz movement)](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz.md) instruction is usually used to convert the NHWC format to the NC1HWC0 format.
 

@@ -1,6 +1,6 @@
 # Key Features
 
-<!-- md-trans-meta sourceCommit=22e1e8c65e425d4c0fb07294311f2eac049ab0b3 translatedAt=2026-11-05T05:21:02.244Z pushedAt=2026-11-18T01:25:31.168Z nl=2 -->
+<!-- md-trans-meta sourceCommit=001dcbcbacc806a2455ee415fb8832da984c17de translatedAt=2026-12-28T14:28:15.476Z pushedAt=2026-12-29T08:12:46.045Z nl=2 -->
 
 ## Automatic Synchronization Overview
 
@@ -21,7 +21,7 @@ Ascend C provides [three-tier gradient SIMD programming APIs](../../../../../../
 - [Pointer-based C programming - synchronization mechanism](../../../../../../en/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/c_programming_overview.md#synchronization-mechanism).
 - [Tensor-based CPP programming - synchronization mechanism](../../../../../../en/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md#synchronization-mechanism).
 
-The Tensors operated by Tensor-based CPP programming can be divided into basic Tensors and extended Tensors. For the specific meanings and differences between the two types of Tensors, see [Tensor memory abstraction](../../../../../../en/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md#tensor-memory-abstraction).
+The Tensors operated by Tensor-based CPP programming can be divided into basic Tensors and extended Tensors. For the specific meanings and differences between the two types of Tensors, see [tensor memory abstraction](../../../../../../en/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md#tensor-memory-abstraction).
 
 The usage constraints and supported synchronization types of the two approaches are described in the subsequent sections: [TPipe-TQue framework paradigm automatic synchronization](#tpipe-tque-auto-sync) and [cce-auto-sync compilation option automatic synchronization](#cce-compiler-auto-sync).
 
@@ -37,18 +37,18 @@ The usage constraints and supported synchronization types of the two approaches 
 <!-- npu="A3,910b" id2 -->
 - The following APIs all belong to PIPE_S. The multi-pipeline synchronization between these APIs and APIs of other pipelines is guaranteed by hardware:
 
-    <!-- npu="A3" id3 -->
-    - Atlas A3 products
-    <!-- end id3 -->
-    <!-- npu="910b" id4 -->
-    - Atlas A2 products
-    <!-- end id4 -->
+  <!-- npu="A3" id3 -->
+  - Atlas A3 products
+  <!-- end id3 -->
+  <!-- npu="910b" id4 -->
+  - Atlas A2 products
+  <!-- end id4 -->
 
     The specific APIs are as follows:
-    - Mask operation APIs: [SetVectorMask](../../memory_vector_compute/mask_operations/SetVectorMask.md), [SetMaskCount](../../memory_vector_compute/mask_operations/SetMaskCount.md), [SetMaskNorm](../../memory_vector_compute/mask_operations/SetMaskNorm.md), [ResetMask](../../memory_vector_compute/mask_operations/ResetMask.md).
-    - Data movement piggyback atomic operation APIs: [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax](../../atomic_operations/SetAtomicMax_ISASI.md), [SetAtomicMin](../../atomic_operations/SetAtomicMin_ISASI.md), [DisableDmaAtomic](../../atomic_operations/DisableDmaAtomic.md), [SetAtomicType](../../atomic_operations/SetAtomicType.md).
-    - [APIs related to calling CTRL registers](../../../basic_api/special_register_access/special_register_access.md).
-    <!-- end id2 -->
+  - Mask operation APIs: [SetVectorMask](../../memory_vector_compute/mask_operations/SetVectorMask.md), [SetMaskCount](../../memory_vector_compute/mask_operations/SetMaskCount.md), [SetMaskNorm](../../memory_vector_compute/mask_operations/SetMaskNorm.md), [ResetMask](../../memory_vector_compute/mask_operations/ResetMask.md).
+  - Data movement piggyback atomic operation APIs: [SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md), [SetAtomicMax](../../atomic_operations/SetAtomicMax_ISASI.md), [SetAtomicMin](../../atomic_operations/SetAtomicMin_ISASI.md), [DisableDmaAtomic](../../atomic_operations/DisableDmaAtomic.md), [SetAtomicType](../../atomic_operations/SetAtomicType.md).
+  - [APIs related to calling CTRL registers](../../../basic_api/special_register_access/special_register_access.md).
+<!-- end id2 -->
 
 ## TPipe-TQue Framework Programming Paradigm Automatic Synchronization<a id="tpipe-tque-auto-sync"></a>
 
@@ -134,12 +134,12 @@ The following counterexamples illustrate typical scenarios where synchronization
 
 The automatic synchronization feature enabled by the cce-auto-sync compilation option takes effect only when the following prerequisites are met:
 
-- Heterogeneous compilation launch (<<<>>> invocation), kernel function (Kernel) launch operator projects, and custom operator development projects have `--cce-auto-sync=on` set by default. If developers manually set `--cce-auto-sync=off`, the BiSheng compiler cannot automatically insert synchronization.
+- Heterogeneous compilation launch (<<<>>> invocation), kernel function launch operator projects, and custom operator development projects have `--cce-auto-sync=on` set by default. If developers manually set `--cce-auto-sync=off`, the BiSheng compiler cannot automatically insert synchronization.
 - APIs belonging to PIPE\_V, PIPE\_MTE2, and PIPE\_MTE3 must operate on basic Tensors (including [LocalTensor](../../data_structures/LocalTensor/LocalTensor.md) and [GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)).
 - APIs belonging to PIPE\_S must be within the following API set:
-    - Tensor scalar read/write: [LocalTensor::GetValue](../../data_structures/LocalTensor/GetValue.md), [LocalTensor::SetValue](../../data_structures/LocalTensor/SetValue.md), [LocalTensor::operator()](../../data_structures/LocalTensor/operator_call.md), [GlobalTensor::GetValue](../../data_structures/GlobalTensor/GetValue.md), [GlobalTensor::operator()](../../data_structures/GlobalTensor/operator_call.md).
-    - Vector reduction auxiliary: [GetReduceRepeatMaxMinSpr](../../memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatMaxMinSpr_ISASI.md), [GetReduceRepeatSumSpr](../../memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatSumSpr_ISASI.md).
-    - Sort and merge: [GetMrgSortResult](../../memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult.md).
+  - Tensor scalar read/write: [LocalTensor::GetValue](../../data_structures/LocalTensor/GetValue.md), [LocalTensor::SetValue](../../data_structures/LocalTensor/SetValue.md), [LocalTensor::operator()](../../data_structures/LocalTensor/operator_call.md), [GlobalTensor::GetValue](../../data_structures/GlobalTensor/GetValue.md), [GlobalTensor::operator()](../../data_structures/GlobalTensor/operator_call.md).
+  - Vector reduction auxiliary: [GetReduceRepeatMaxMinSpr](../../memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatMaxMinSpr_ISASI.md), [GetReduceRepeatSumSpr](../../memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatSumSpr_ISASI.md).
+  - Sort and merge: [GetMrgSortResult](../../memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult.md).
 
     For PIPE\_S APIs not in the above set, the BiSheng compiler cannot automatically insert synchronization:
     <!-- npu="950" id6 -->
@@ -150,19 +150,19 @@ The automatic synchronization feature enabled by the cce-auto-sync compilation o
 
 - Single-pipeline synchronization
 
-    <!-- npu="A3,910b" id7 -->
-    - For [NPU architecture 2201](../../../../../../en/guide/programming_guide/language_extension/simd_builtin_keywords.md), PIPE\_V synchronization insertion is automatically completed by the BiSheng compiler.
-    <!-- end id7 -->
+  <!-- npu="A3,910b" id7 -->
+  - For [NPU architecture 2201](../../../../../../en/guide/programming_guide/language_extension/simd_builtin_keywords.md), PIPE\_V synchronization insertion is automatically completed by the BiSheng compiler.
+  <!-- end id7 -->
 
-    <!-- npu="950" id8 -->
-    - For [NPU architecture 3510](../../../../../../en/guide/programming_guide/language_extension/simd_builtin_keywords.md), the synchronization between PIPE\_V is guaranteed by hardware.
-    <!-- end id8 -->
+  <!-- npu="950" id8 -->
+  - For [NPU architecture 3510](../../../../../../en/guide/programming_guide/language_extension/simd_builtin_keywords.md), the synchronization between PIPE\_V is guaranteed by hardware.
+  <!-- end id8 -->
 
-    - PIPE\_MTE2/PIPE\_MTE3 requires the developer to insert synchronization when the transfer addresses overlap (for a specific example, see [PipeBarrier Constraint Description](../intra_core_sync/PipeBarrier_ISASI.md)).
+  - PIPE\_MTE2/PIPE\_MTE3 requires the developer to insert synchronization when the transfer addresses overlap (for a specific example, see [PipeBarrier Constraint Description](../intra_core_sync/PipeBarrier_ISASI.md)).
 
 - Multi-pipeline synchronization
-    - In the Vector compute unit, the BiSheng compiler supports automatic insertion of multi-pipeline synchronization (bidirectional) between PIPE\_V and PIPE\_S, PIPE\_MTE2 and PIPE\_S, and PIPE\_MTE3 and PIPE\_S.
-    - In the Cube compute unit, the BiSheng compiler does not support automatic insertion of any type of synchronization.
+  - In the Vector compute unit, the BiSheng compiler supports automatic insertion of multi-pipeline synchronization (bidirectional) between PIPE\_V and PIPE\_S, PIPE\_MTE2 and PIPE\_S, and PIPE\_MTE3 and PIPE\_S.
+  - In the Cube compute unit, the BiSheng compiler does not support automatic insertion of any type of synchronization.
 
 <!-- npu="A3,910b" id9 -->
 Taking [NPU architecture 2201](../../../../../../en/guide/programming_guide/language_extension/simd_builtin_keywords.md) as an example, the automatic synchronization support for different pipelines in the AIV under this hardware architecture is shown in [Table 3](#table-aiv-cce-sync).
@@ -259,7 +259,7 @@ AscendC::Add(zLocal, xLocal, yLocal, blockLength);
 
 The BiSheng compiler provides the `--cce-auto-sync-log=<file>` compilation option to output synchronization insertion information to the `<file>` file, helping developers explicitly identify the synchronization instruction information inserted by the BiSheng compiler in the operator file.
 
-> [!CAUTION]Note    
+> [!CAUTION] Caution
 > To obtain the BiSheng compiler automatic synchronization log, you also need to set the [`-g` compilation option](../../../../../../en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#common-compilation-options) to obtain the line numbers of the operator code file.
 
 Depending on the development scenario, the ways to add this compilation option are as follows:

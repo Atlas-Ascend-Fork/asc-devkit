@@ -1,6 +1,6 @@
 # asc\_reduce\_min
 
-<!-- md-trans-meta sourceCommit=56b07178c51cb72b1f00ec589e17bd88b63f2540 translatedAt=2026-10-27T04:07:12.531Z pushedAt=2026-10-27T09:21:55.779Z nl=2 -->
+<!-- md-trans-meta sourceCommit=8704bf33599696bdb27ca34120f85d1eb6530f0d translatedAt=2026-12-09T04:00:08.111Z pushedAt=2026-12-28T11:35:01.185Z nl=2 -->
 
 ## Applicable Products
 
@@ -53,7 +53,7 @@ inline half asc_reduce_min(half val)
 
 **Table 1**  Parameters
 
-| Name | Input/Output | Description |
+| Parameter | Input/Output | Description |
 | --- | --- | --- |
 | val | Input | Source operand. |
 
@@ -67,7 +67,7 @@ None
 
 ## Examples
 
--   SIMT programming scenario:
+- SIMT programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -81,7 +81,7 @@ None
     }
     ```
 
--   SIMD and SIMT mixed programming scenario:
+- SIMD and SIMT mixed programming scenario:
 
     ```cpp
     #include "simt_api/device_warp_functions.h"
@@ -101,4 +101,3 @@ The input and output examples are as follows:
 ```text
 dst: 0
 ```
-

@@ -31,7 +31,7 @@ Sets the feature matrix Input.
 
 ## Prototype
 
-```
+```cpp
 __aicore__ inline void SetInput(const AscendC::GlobalTensor<SrcT>& input)
 ```
 
@@ -53,7 +53,7 @@ None
 
 ## Examples
 
-```
+```cpp
 const Conv3DBackpropFilterTilingData* tilingData;
 // ...Initialize tilingData.
 ConvBackpropApi::Conv3DBackpropFilter <inputType, weightSizeType, gradOutputType, gradWeightType > gradWeight_;
