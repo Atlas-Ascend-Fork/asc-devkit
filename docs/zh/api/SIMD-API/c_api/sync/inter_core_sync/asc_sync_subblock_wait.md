@@ -116,6 +116,10 @@ PIPE_S
 - 每个计数器最多连续累加15次（此时计数器的值为15），必须保证计数器的值不超过15，否则触发异常。
 - `flag_id`取值范围为[0, 15]，超出范围值会被按位宽截断处理为低4位（例如，flagId=16时，截取后为0；flagId=17时，截取后为1）。
 
+<!-- npu="960" id15 -->
+- 9201架构通过软仿兼容`__mix__(1, 2)`类型算子，详细说明请参考[mix(1,2)算子兼容模式迁移指导](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)，若追求算子的极致性能，推荐按照9201原生的1:1核配比进行算子改写。
+<!-- end id15 -->
+
 ## 调用示例
 
 `asc_sync_subblock_wait`需与`asc_sync_subblock_arrive`配对使用，具体调用示例请参考[asc_sync_subblock_arrive调用示例](asc_sync_subblock_arrive.md#调用示例)。
