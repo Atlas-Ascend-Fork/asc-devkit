@@ -18,7 +18,7 @@ The impact of these three strategies on operator performance varies by operator.
 
 The goal of maximizing utilization is to fully leverage the hardware parallelism. Utilization optimization for SIMT operators can be understood at three levels: application level, device level, and physical core level. The application level focuses on whether the kernel launch configuration keeps enough physical cores working in parallel. The device level and physical core level focus on whether the threads and warps within a single physical core remain busy, avoiding parallelism degradation caused by resource constraints (such as registers). In Ascend C SIMT, parallel optimization of physical core resources is mainly achieved through the kernel execution configuration (`gridDim`, `blockDim`, `__launch_bounds__`).
 
-- **Reasonable configuration of the number of thread blocks to balance parallel cores and schedulingoverhead**
+- **Reasonable configuration of the number of thread blocks to balance parallel cores and scheduling overhead**
 
   Thread blocks are ultimately scheduled to physical cores for execution. A physical core can host and execute only one thread block at a time. Too few thread blocks lead to idle physical cores, insufficient parallelism, and excessive workload on a single core. When the number of thread blocks far exceeds the number of physical cores, the excess blocks must wait in queue for preceding blocks to finish, and the fixed overhead of launching and scheduling multiple thread blocks accumulates noticeably. Therefore, the number of thread blocks should be set based on the number of physical cores and the data scale.
 

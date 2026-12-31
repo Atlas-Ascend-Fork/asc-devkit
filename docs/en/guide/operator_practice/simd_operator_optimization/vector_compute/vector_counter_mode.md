@@ -8,7 +8,7 @@
 
 In counter mode, you do not need to compute the iteration count or determine whether a tail block exists. After setting the mask mode to counter mode, you only need to set the mask to \{0, total element count \} and then call the corresponding API. The processing logic is simpler, which reduces the number of instructions and the amount of scalar computation, and more efficiently utilizes the concurrency capability of a single instruction execution, thereby improving performance.
 
-Note: For details about normal mode, vounter mode, and masks, see [How to Use Mask APIs](../../../programming_guide/library_api/basic_api/quick_reference/how_to_use_mask_api.md).
+Note: For details about normal mode, counter mode, and masks, see [How to Use Mask APIs](../../../programming_guide/library_api/basic_api/quick_reference/how_to_use_mask_api.md).
 
 The code in the following negative example and positive example uses the [AddCustom](../../../../../../examples/01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/custom_op) operator as an example, and modifies the call code of the **Add** API to illustrate the advantages of counter mode.
 

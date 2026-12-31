@@ -31,7 +31,7 @@ The general formula for normalizing a feature is as follows:
 
 ![](../../../figures/formulaimage_0000002080754290.png)
 
-Here, i represents the index in the feature, ![](../../../figures/formulaimage_0000002116393957.png) and ![](../../../figures/formulaimage_0000002080755382.png) represent the values of each element in the feature before and after normalization, and μ and σ represent the mean and standard deviation of the feature, which are computated as follows:
+Here, i represents the index in the feature, ![](../../../figures/formulaimage_0000002116393957.png) and ![](../../../figures/formulaimage_0000002080755382.png) represent the values of each element in the feature before and after normalization, and μ and σ represent the mean and standard deviation of the feature, which are computed as follows:
 
 ![](../../../figures/formulaimage_0000002080756222.png)
 

@@ -32,7 +32,7 @@ In addition, when the number of elements actually processed per core is less tha
 
 [Negative example]
 
-**Negative xample 1: Thread block count far exceeds the physical core count for large data volume.**
+**Negative example 1: Thread block count far exceeds the physical core count for large data volume.**
 
 Take the Gather operator for large data volume (the shapes of index and output are \[1024, 2048\]) as an example. In this scenario, 1024 thread blocks are launched through **<<<>>>**, far exceeding the physical core count. The excess thread blocks must queue and wait for a physical core to become idle before they can be scheduled. The sample code is as follows:
 

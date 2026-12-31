@@ -60,10 +60,10 @@ You can obtain the TConv3DBpFilterTiling struct by calling the [GetTiling](GetTi
 | hf32Flag | Reserved parameter. You do not need to be aware of it. |
 | singleCoreDK | Reserved parameter. You do not need to be aware of it. |
 | singleCoreGroup | Reserved parameter. You do not need to be aware of it. |
-| singleCoreCout | Size of the cout data volume computated in the M direction on a single core, in elements. |
-| singleCoreHo | Size of the ho data volume computated in the K direction on a single core, in elements. |
+| singleCoreCout | Size of the cout data volume computed in the M direction on a single core, in elements. |
+| singleCoreHo | Size of the ho data volume computed in the K direction on a single core, in elements. |
 | singleCoreBatch | Size of batch on a single core, in elements. |
-| singleCoreCin | Size of the cin data volume computated in the N direction on a single core, in elements. |
+| singleCoreCin | Size of the cin data volume computed in the N direction on a single core, in elements. |
 | totalL1Size | Size of L1, in elements. |
 | singleCoreM | Size of M on a single core, in elements. |
 | singleCoreN | Size of N on a single core, in elements. |
