@@ -238,23 +238,29 @@ HcclResult CheckIsReduce(const Mc2CcTilingInner* ccTiling, bool* isReduce)
     return HCCL_SUCCESS;
 }
 
+// Mc2CcTilingConfig encodes an omitted engine as DEFAULT.
+static uint8_t GetTilingCommEngine(const Mc2CcTilingInner& tiling)
+{
+    return tiling.commEngine == static_cast<uint8_t>(OpExecuteConfig::DEFAULT) ?
+               static_cast<uint8_t>(OpExecuteConfig::AICPU_TS) :
+               tiling.commEngine;
+}
+
 HcclResult ObtainCommEngine(const void* ccTilingList[], uint32_t tilingNum, uint8_t& commEngine)
 {
     CHK_PTR_NULL(ccTilingList);
     CHK_PRT_RET(
         tilingNum == 0U || tilingNum > MAX_HCOM_NUM,
         HCCL_ERROR("Invalid hcom tiling number %u, valid range is [1, %u].", tilingNum, MAX_HCOM_NUM), HCCL_E_PARA);
-    commEngine = static_cast<uint8_t>(OpExecuteConfig::DEFAULT);
     for (uint32_t i = 0U; i < tilingNum; ++i) {
         const Mc2CcTilingInner* ccTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[i]);
         CHK_PTR_NULL(ccTiling);
-        if (commEngine == static_cast<uint8_t>(OpExecuteConfig::DEFAULT)) {
-            commEngine = ccTiling->commEngine;
-        }
-        if (ccTiling->commEngine != commEngine) {
+        const uint8_t engine = GetTilingCommEngine(*ccTiling);
+        if (i == 0U) {
+            commEngine = engine;
+        } else if (engine != commEngine) {
             HCCL_ERROR(
-                "Invalid commEngine %u, expected the same value as the first tiling, which is %u.",
-                ccTiling->commEngine, commEngine);
+                "Invalid commEngine %u, expected the same value as the first tiling, which is %u.", engine, commEngine);
             return HCCL_E_NOT_SUPPORT;
         }
     }
@@ -548,15 +554,14 @@ HcclResult HcclAllocOpResCtx(
     const auto* initTiling = static_cast<const Mc2InitTilingInner*>(mc2Tiling);
     resCtx.res[Mc2ServerDebugConfig::DEBUG_MODE_RES_INDEX] = initTiling->debugMode;
     const auto* ccTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[0]);
+    const CommEngine commEngine = OpExecuteConfigToCommEngine(GetTilingCommEngine(*ccTiling));
 
     for (uint32_t i = 0U; i < opParamVec.size(); ++i) {
         const auto* opTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[i]);
-        CHK_RET(AllocOpParamMemory(
-            comm, ctxTag, opParamVec[i], OpExecuteConfigToCommEngine(opTiling->commEngine), i, resCtx));
+        CHK_RET(AllocOpParamMemory(comm, ctxTag, opParamVec[i], commEngine, i, resCtx));
         resCtx.algInfo[i].offset = initTiling->offset[i];
         resCtx.opType[i] = opTiling->opType;
     }
-    const CommEngine commEngine = OpExecuteConfigToCommEngine(ccTiling->commEngine);
     resCtx.commEngine = static_cast<uint64_t>(commEngine);
     CHK_RET(AllocWorkspaceMemory(comm, ctxTag, commEngine, resCtx));
     CHK_RET(FillRankInfo(comm, resCtx));
@@ -832,11 +837,12 @@ HcclResult InitOpParamByTiling(
 {
     opParam.opType = static_cast<HcclCMDType>(ccTiling->opType);
     opParam.stream = reinterpret_cast<aclrtStream>(stream);
-    opParam.engine = OpExecuteConfigToCommEngine(ccTiling->commEngine);
+    const uint8_t commEngine = GetTilingCommEngine(*ccTiling);
+    opParam.engine = OpExecuteConfigToCommEngine(commEngine);
 
-    if (ccTiling->commEngine == static_cast<uint8_t>(OpExecuteConfig::AICPU_TS)) {
+    if (commEngine == static_cast<uint8_t>(OpExecuteConfig::AICPU_TS)) {
         opParam.commOpExpansionMode = HcclOpExpansionMode::HCCL_OP_EXPANSION_MODE_AI_CPU;
-    } else if (ccTiling->commEngine == static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED)) {
+    } else if (commEngine == static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED)) {
         opParam.commOpExpansionMode = HcclOpExpansionMode::HCCL_OP_EXPANSION_CCU_SCHED;
     }
 
