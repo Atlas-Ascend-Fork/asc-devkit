@@ -22,36 +22,39 @@ source_headers:
 
 ## 产品支持情况<a name="zh-cn_topic_0000002567699435_section796754519912"></a>
 
-<!-- npu="950" id11 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id11 -->
-<!-- npu="A3" id12 -->
-- Atlas A3系列产品：不支持
-<!-- end id12 -->
-<!-- npu="910b" id13 -->
-- Atlas A2系列产品：不支持
-<!-- end id13 -->
-<!-- npu="310b" id14 -->
-- Atlas 200I/500 A2推理产品：不支持
-<!-- end id14 -->
-<!-- npu="310p" id15 -->
-- Atlas推理系列产品AI Core：不支持
-<!-- end id15 -->
-<!-- npu="310p" id16 -->
-- Atlas推理系列产品Vector Core：不支持
-<!-- end id16 -->
-<!-- npu="910" id17 -->
-- Atlas训练系列产品：不支持
-<!-- end id17 -->
-<!-- npu="x90" id18 -->
-- KirinX90处理器系列产品：不支持
-<!-- end id18 -->
-<!-- npu="9020" id2 -->
-- Kirin9020处理器系列产品：不支持
 <!-- end id2 -->
-<!-- npu="9030" id19 -->
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
+- Atlas推理系列产品AI Core：不支持
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：不支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：不支持
-<!-- end id19 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_continuous_res.md#id1 -->
 
 ## 功能说明<a name="zh-cn_topic_0000002567699435_section106841136114319"></a>
@@ -77,8 +80,8 @@ template <typename T, bool isSetMask = true>
 __aicore__ inline void Copy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
 
-<!-- npu="950" id20 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。`dst`和`src`可独立传入`__ubuf__ T*`或`LocalTensor`，至少一个操作数为指针。
+<!-- npu="960,950" id12 -->
+- 针对Ascend 960DT系列产品、Ascend 950PR&950DT系列产品，`dst`和`src`可独立传入`__ubuf__ T*`或`LocalTensor`，至少一个操作数为指针。
 
 ```cpp
 template <
@@ -88,7 +91,7 @@ __aicore__ inline __inout_pipe__(V) void Copy(Operand0 dst, Operand1 src, const 
 ```
 
 其中`Operand0`、`Operand1`由实参自动推导（最后一个未命名模板参数仅用于类型与可写性检查，用户无需指定）。使用约束请参见[SIMD计算说明中的指针与LocalTensor操作数](../SIMD_compute/overview.md#指针与localtensor操作数)。
-<!-- end id20 -->
+<!-- end id12 -->
 
 ## 参数说明<a name="zh-cn_topic_0000002567699435_section16128134420472"></a>
 
@@ -96,23 +99,27 @@ __aicore__ inline __inout_pipe__(V) void Copy(Operand0 dst, Operand1 src, const 
 
 | 参数名 | 描述 |
 | --- | --- |
-| T | 源操作数或者目的操作数的数据类型。<!-- npu="950" id21 -->硬件指针入参时默认从`Operand0`推导；显式指定时须与源、目的元素类型一致。<!-- end id21 -->支持的数据类型请参考[数据类型](#zh-cn_topic_0000002567699435_section42191353048181)。 |
+| T | 源操作数或者目的操作数的数据类型。<!-- npu="960,950" id13 -->硬件指针入参时默认从`Operand0`推导；显式指定时须与源、目的元素类型一致。<!-- end id13 -->支持的数据类型请参考[数据类型](#zh-cn_topic_0000002567699435_section42191353048181)。 |
 | isSetMask | 参数不生效，保持默认值true即可。 |
 
 **表2**  参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<!-- npu="950" id22 --><br>硬件指针入参时，`dst`为可写的`__ubuf__ T*`，存储位置及对齐要求与LocalTensor相同。<!-- end id22 --> |
-| src | 输入 | 源操作数。<br>类型为LocalTensor，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<br>源操作数的数据类型需要与目的操作数保持一致。<!-- npu="950" id23 --><br>硬件指针入参时，`src`为`__ubuf__ T*`，存储位置及对齐要求与LocalTensor相同。<!-- end id23 --> |
+| dst | 输出 | 目的操作数。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<!-- npu="960,950" id14 --><br>硬件指针入参时，`dst`为可写的`__ubuf__ T*`，存储位置及对齐要求与LocalTensor相同。<!-- end id14 --> |
+| src | 输入 | 源操作数。<br>类型为LocalTensor，支持的TPosition为VECIN/VECCALC/VECOUT。起始地址需要保证32字节对齐。<br>源操作数的数据类型需要与目的操作数保持一致。<!-- npu="960,950" id15 --><br>硬件指针入参时，`src`为`__ubuf__ T*`，存储位置及对齐要求与LocalTensor相同。<!-- end id15 --> |
 | count | 输入 | 参与搬运的元素个数。 |
 
 ## 数据类型<a name="zh-cn_topic_0000002567699435_section42191353048181"></a>
 
 源操作数和目的操作数支持的数据类型保持一致。
-<!-- npu="950" id1 -->
+<!-- npu="960" id16 -->
+Ascend 960DT系列产品，支持的数据类型为：int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
+<!-- end id16 -->
+
+<!-- npu="950" id17 -->
 Ascend 950PR&950DT系列产品，支持的数据类型为：int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
-<!-- end id1 -->
+<!-- end id17 -->
 
 ## 返回值说明
 
@@ -130,10 +137,10 @@ Ascend 950PR&950DT系列产品，支持的数据类型为：int8_t、uint8_t、f
 AscendC::Copy(dstLocal, srcLocal, 512);
 ```
 
-<!-- npu="950" id24 -->
+<!-- npu="950" id18 -->
 ### 指针调用示例
 
-以下示例仅支持Ascend 950PR&950DT系列产品。
+以Ascend 950PR&950DT系列产品为例。
 
 ```cpp
 // dstLocal/srcLocal为按本页要求分配并同步的UB缓冲区，容量至少为64个float。
@@ -146,7 +153,7 @@ AscendC::Copy(dstLocal, srcPtr, uint32_t(64));
 AscendC::PipeBarrier<PIPE_V>();
 AscendC::Copy<float>(dstPtr, srcPtr, uint32_t(64));
 ```
-<!-- end id24 -->
+<!-- end id18 -->
 
 ## 另见
 

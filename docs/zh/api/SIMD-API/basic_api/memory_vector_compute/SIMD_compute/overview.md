@@ -24,10 +24,19 @@ Memory矢量计算提供[连续计算](continuous_compute.md#连续计算)和[�
 
 ![](../../../../figures/multi_level_vector_api.png)
 
-<!-- npu="950" id1 -->
 ## 指针与LocalTensor操作数
 
-在Ascend 950PR&950DT系列产品上，Memory矢量计算接口支持直接使用指向Unified Buffer（UB）的硬件指针（`__ubuf__ T*`），或与[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)混合传参。
+<!-- npu="950,960" id1 -->
+本节内容仅适用于以下产品：
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id3 -->
+
+Memory矢量计算接口支持直接使用指向Unified Buffer（UB）的硬件指针（`__ubuf__ T*`），或与[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)混合传参。
 
 各数据操作数可独立传入`__ubuf__ T*`或`LocalTensor`：当至少一个数据操作数为指针时，自动匹配指针重载；全部传入`LocalTensor`时沿用原`LocalTensor`接口。数值计算、掩码、步长、舍入模式和工作空间等行为与原接口保持一致。使用指针操作数时，头文件包含方式与原接口完全一致（按需包含对应接口头文件或`"kernel_operator.h"`），无需额外包含其他头文件。各接口具体支持的数据类型、计算模式、参数取值及硬件约束请参见对应API参考页面。
 
@@ -86,9 +95,9 @@ __aicore__ inline void Add(Operand0 dst, Operand1 src0, Operand2 src1, const int
 - `TransDataTo5HD`：使用`uint64_t`地址表作为操作数时，由于地址表本身不含元素类型信息，必须显式指定实际数据类型（例如`TransDataTo5HD<half>(dstAddrList, srcAddrList, params)`）。
 - `MrgSort`（`MrgSortSrcList`）：`MrgSortSrcList`允许四个输入源各自独立传入`__ubuf__ T*`或`LocalTensor<T>`，C++17下可由构造实参自动推导各源类型；仅指定`MrgSortSrcList<T>`时，各源默认类型仍为`LocalTensor<T>`。
 
-以下两个核函数示例分别演示在Ascend 950PR&950DT系列产品上使用指针与`LocalTensor`混合调用基础矢量计算接口和归并排序接口。完整Host侧启动、构建和结果校验请参见[可运行样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/element_wise_arithmetic/README.md)。
+以下两个核函数示例分别演示使用指针与`LocalTensor`混合调用基础矢量计算接口和归并排序接口。完整Host侧启动、构建和结果校验请参见[可运行样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/element_wise_arithmetic/README.md)。
 
-示例一：在Ascend 950PR&950DT系列产品上分配三个UB缓冲区，初始化输入数据后，获取物理地址并转换为`__ubuf__ float*`，使用指针与`LocalTensor`混合调用`Add`和`Copy`。
+示例一：分配三个UB缓冲区，初始化输入数据后，获取物理地址并转换为`__ubuf__ float*`，使用指针与`LocalTensor`混合调用`Add`和`Copy`。
 
 ```cpp
 #include "kernel_operator.h"
@@ -117,7 +126,7 @@ extern "C" __global__ __vector__ void VectorPointerExample()
 }
 ```
 
-示例二：在Ascend 950PR&950DT系列产品上为四路待归并的有序队列及输出队列分配UB缓冲区，将目的操作数与第1路源队列转换为`__ubuf__ float*`，与其余三路`LocalTensor<float>`共同构造`MrgSortSrcList`混合源列表，并调用`MrgSort`完成四路归并排序（元素类型由源列表自动推导）。
+示例二：为四路待归并的有序队列及输出队列分配UB缓冲区，将目的操作数与第1路源队列转换为`__ubuf__ float*`，与其余三路`LocalTensor<float>`共同构造`MrgSortSrcList`混合源列表，并调用`MrgSort`完成四路归并排序（元素类型由源列表自动推导）。
 
 ```cpp
 #include "kernel_operator.h"

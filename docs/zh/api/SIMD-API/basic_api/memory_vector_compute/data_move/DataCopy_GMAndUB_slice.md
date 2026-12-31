@@ -25,39 +25,42 @@ source_headers:
 
 ## 产品支持情况<a name="zh-cn_topic_0000002565968945_section796754519912"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id13 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9020" id14 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id14 -->
-<!-- npu="9030" id15 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id15 -->
-<!-- npu="9050" id16 -->
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id16 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_slice_res.md#id1 -->
 
 ## 功能说明<a name="zh-cn_topic_0000002565968945_section106841136114319"></a>
@@ -72,15 +75,15 @@ source_headers:
     - GM -> VECIN
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id8 -->
+    <!-- npu="310p" id13 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id8 -->
+    <!-- end id13 -->
 
-<!-- npu="950" id30 -->
-针对Ascend 950PR&950DT系列产品，GM与UB之间的切片数据搬运支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
+<!-- npu="960,950" id14 -->
+针对<!-- npu="960" id15 -->Ascend 960DT系列产品、<!-- end id15 -->Ascend 950PR&950DT系列产品，GM与UB之间的切片数据搬运支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
 
 通过UB -> GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md)、[SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md)、[SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)）配合使用。
-<!-- end id30 -->
+<!-- end id14 -->
 
 ## 函数原型<a name="zh-cn_topic_0000002565968945_section82039854412"></a>
 
@@ -91,14 +94,14 @@ source_headers:
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
-    <!-- npu="950" id17 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id16 -->
+    - 支持以下硬件指针重载（Ascend 960DT系列产品、Ascend 950PR&950DT系列产品支持）：
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
-    <!-- end id17 -->
+    <!-- end id16 -->
 
 - UB -> Global Memory
 
@@ -107,14 +110,14 @@ source_headers:
     __aicore__ inline void DataCopy(const GlobalTensor<T> &dst, const LocalTensor<T> &src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
-    <!-- npu="950" id18 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id17 -->
+    - 支持以下硬件指针重载（Ascend 960DT系列产品、Ascend 950PR&950DT系列产品支持）：
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
-    <!-- end id18 -->
+    <!-- end id17 -->
 
 > [!NOTE]说明 
 > 各原型支持的数据类型，请参考[数据类型](#zh-cn_topic_0000002565968945_section4219135304818)。
@@ -131,10 +134,10 @@ source_headers:
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为Unified Buffer（UB），目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要1字节对齐。<!-- npu="950" id22 -->硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id22 --> |
-| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要1字节对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。<!-- npu="950" id23 -->硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id23 --> |
-| dstSliceInfo | 输入 | 目的操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。<!-- npu="950" id19 -->使用硬件指针重载时必须显式配置shapeValue。<!-- end id19 --> |
-| srcSliceInfo | 输入 | 源操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。<!-- npu="950" id20 -->使用硬件指针重载时必须显式配置shapeValue。<!-- end id20 --> |
+| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为Unified Buffer（UB），目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要1字节对齐。<!-- npu="960" id18 -->对于Ascend 960DT系列产品，硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id18 --><!-- npu="950" id19 -->对于Ascend 950PR&950DT系列产品，硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id19 --> |
+| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要1字节对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。<!-- npu="960" id20 -->对于Ascend 960DT系列产品，硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id20 --><!-- npu="950" id21 -->对于Ascend 950PR&950DT系列产品，硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id21 --> |
+| dstSliceInfo | 输入 | 目的操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。<!-- npu="960" id22 -->对于Ascend 960DT系列产品，使用硬件指针重载时必须显式配置shapeValue。<!-- end id22 --><!-- npu="950" id23 -->对于Ascend 950PR&950DT系列产品，使用硬件指针重载时必须显式配置shapeValue。<!-- end id23 --> |
+| srcSliceInfo | 输入 | 源操作数切片信息，类型为SliceInfo。通过该参数可以配置切片的起始和终止元素个数、间隔、长度等信息。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>SliceInfo参数说明请参考[表3](#table_slice_3)。<!-- npu="960" id24 -->对于Ascend 960DT系列产品，使用硬件指针重载时必须显式配置shapeValue。<!-- end id24 --><!-- npu="950" id25 -->对于Ascend 950PR&950DT系列产品，使用硬件指针重载时必须显式配置shapeValue。<!-- end id25 --> |
 | dimValue | 输入 | 操作数维度信息，默认值为1。 |
 
 **表3**  SliceInfo结构体参数定义<a name="table_slice_3"></a>
@@ -207,29 +210,35 @@ source_headers:
 
 源操作数和目的操作数支持的数据类型保持一致，Global Memory -> UB和UB -> Global Memory两个数据通路的数据类型支持情况相同，具体如下：
 
-<!-- npu="950" id9 -->
+<!-- npu="960" id26 -->
+
+- Ascend 960DT系列产品：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e6m2_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+
+<!-- end id26 -->
+
+<!-- npu="950" id27 -->
 
 - Ascend 950PR&950DT系列产品：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
 
-<!-- end id9 -->
+<!-- end id27 -->
 
-<!-- npu="A3" id10 -->
+<!-- npu="A3" id28 -->
 
 - Atlas A3系列产品：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
 
-<!-- end id10 -->
+<!-- end id28 -->
 
-<!-- npu="910b" id11 -->
+<!-- npu="910b" id29 -->
 
 - Atlas A2系列产品：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
 
-<!-- end id11 -->
+<!-- end id29 -->
 
-<!-- npu="310p" id12 -->
+<!-- npu="310p" id30 -->
 
 - Atlas推理系列产品AI Core：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
 
-<!-- end id12 -->
+<!-- end id30 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_slice_res.md#id2 -->
 
@@ -258,9 +267,9 @@ $$
 - 切片数据搬运中的SliceInfo结构体数组大小和dimValue需要保持一致，并且不超过8。
 - 切片数据搬运中的srcSliceInfo结构体数组大小和dstSliceInfo的结构体数组大小需要保持一致，两者的结构体中的burstLen需要相等（srcSliceInfo\[i\].burstLen = dstSliceInfo\[i\].burstLen）。
 - 切片数据搬运对参数有一定要求，建议使用者参考调用示例，并在CPU上仿真结果无误后，再到NPU侧执行。
-<!-- npu="950" id21 -->
-- 使用硬件指针重载时，dstSliceInfo和srcSliceInfo的shapeValue必须显式配置。指针重载不会在shapeValue为0时回退读取Tensor的shape。
-<!-- end id21 -->
+<!-- npu="960,950" id31 -->
+- 针对<!-- npu="960" id32 -->Ascend 960DT系列产品、<!-- end id32 -->Ascend 950PR&950DT系列产品，使用硬件指针重载时，dstSliceInfo和srcSliceInfo的shapeValue必须显式配置。指针重载不会在shapeValue为0时回退读取Tensor的shape。
+<!-- end id31 -->
 
 ## 调用示例<a name="zh-cn_topic_0000002565968945_section088124295117"></a>
 

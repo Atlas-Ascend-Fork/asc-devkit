@@ -22,27 +22,30 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id9 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id9 -->
-<!-- npu="A3" id10 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：不支持
-<!-- end id10 -->
-<!-- npu="910b" id11 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：不支持
-<!-- end id11 -->
-<!-- npu="310b" id12 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id12 -->
-<!-- npu="310p" id13 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：不支持
-<!-- end id13 -->
-<!-- npu="310p" id14 -->
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id14 -->
-<!-- npu="910" id15 -->
+<!-- end id7 -->
+<!-- npu="910" id8 -->
 - Atlas训练系列产品：不支持
-<!-- end id15 -->
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA_res.md#id1 -->
 
 ## 功能说明<a name="section474617392321"></a>
@@ -56,9 +59,9 @@ source_headers:
 - Global Memory -> UB
     - GM -> VECIN
 
-<!-- npu="950" id19 -->
-针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
-<!-- end id19 -->
+<!-- npu="960,950" id9 -->
+针对<!-- npu="960" id10 -->Ascend 960DT系列产品、<!-- end id10 -->Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id9 -->
 
 ## 函数原型<a name="section1954364615315"></a>
 
@@ -69,14 +72,14 @@ source_headers:
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const NdDmaParams<T, dim>& params)
     ```
 
-    <!-- npu="950" id16 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="950" id11 -->
+    以下硬件指针重载支持Ascend 950PR&950DT系列产品。
 
     ```cpp
     template <typename T, uint8_t dim, const NdDmaConfig& config = kDefaultNdDmaConfig>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const NdDmaParams<T, dim>& params)
     ```
-    <!-- end id16 -->
+    <!-- end id11 -->
 
 - NDDMA Cache刷新，在使用DataCopy接口进行数据搬运前，需要使用NdDmaDci接口刷新NDDMA Cache缓存保证为最新状态。
 
@@ -98,8 +101,8 @@ source_headers:
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<!-- npu="950" id17 -->硬件指针入参时，dst为__ubuf__ T*。<!-- end id17 --> |
-| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<!-- npu="950" id18 -->硬件指针入参时，src为__gm__ T*。<!-- end id18 --> |
+| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<!-- npu="950" id12 -->硬件指针入参时，dst为__ubuf__ T*。<!-- end id12 --> |
+| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<!-- npu="950" id13 -->硬件指针入参时，src为__gm__ T*。<!-- end id13 --> |
 | params | 输入 | 搬运参数NdDmaParams类型，定义如下，具体参数说明请参考[表4](#table_nddma_4)。<br>template &lt;typename T, uint8_t dim&gt;<br>struct NdDmaParams  {<br>    NdDmaLoopInfo&lt;dim&gt; loopInfo;<br>    T constantValue;  // 若有左右Padding，且不使能NearestValueMode时，该值将作为Padding值填充。<br>};<br>NdDmaLoopInfo类型，定义如下，具体参数说明请参考[表5](#table_nddma_5)。<br>template &lt;uint8_t dim&gt;<br>struct NdDmaLoopInfo  {<br>    uint64_t loopSrcStride[dim] = {0}; // src stride info per loop.<br>    uint32_t loopDstStride[dim] = {0}; // dst stride info per loop.<br>    uint32_t loopSize[dim] = {0}; // Loop size per loop.<br>    uint8_t loopLpSize[dim] = {0}; // Left padding size per loop.<br>    uint8_t loopRpSize[dim] = {0}; // Right padding size per loop.<br>};<br>// 注意：dim的有效范围为[1,5]。 |
 
 **表3**  NdDmaConfig结构体参数定义<a name="table_nddma_3"></a>
@@ -147,9 +150,13 @@ source_headers:
 
 源操作数和目的操作数支持的数据类型保持一致。
 
-<!-- npu="950" id1 -->
+<!-- npu="960" id14 -->
+Ascend 960DT系列产品支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
 Ascend 950PR&950DT系列产品支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
-<!-- end id1 -->
+<!-- end id15 -->
 
 ## 返回值说明<a name="section7607175220218"></a>
 

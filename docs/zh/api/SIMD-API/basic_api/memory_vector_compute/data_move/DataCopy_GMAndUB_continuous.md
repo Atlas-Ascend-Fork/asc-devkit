@@ -29,39 +29,42 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id21 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id21 -->
-<!-- npu="A3" id22 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id22 -->
-<!-- npu="910b" id23 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id23 -->
-<!-- npu="310b" id24 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：支持
-<!-- end id24 -->
-<!-- npu="310p" id25 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
-<!-- end id25 -->
-<!-- npu="310p" id26 -->
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
 - Atlas推理系列产品Vector Core：支持
-<!-- end id26 -->
-<!-- npu="910" id27 -->
+<!-- end id7 -->
+<!-- npu="910" id8 -->
 - Atlas训练系列产品：支持
-<!-- end id27 -->
-<!-- npu="x90" id28 -->
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id28 -->
-<!-- npu="9020" id12 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9030" id29 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id29 -->
-<!-- npu="9050" id14 -->
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id14 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_continuous_res.md#id1 -->
 
 ## 功能说明<a name="section474617392321"></a>
@@ -76,15 +79,15 @@ source_headers:
     - GM -> VECIN
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id1 -->
+    <!-- npu="310p" id13 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id1 -->
+    <!-- end id13 -->
 
-<!-- npu="950" id34 -->
-针对Ascend 950PR&950DT系列产品，GM与UB之间的连续数据搬运支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
+<!-- npu="960,950" id14 -->
+针对<!-- npu="960" id15 -->Ascend 960DT系列产品、<!-- end id15 -->Ascend 950PR&950DT系列产品，GM与UB之间的连续数据搬运支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
 
 通过UB -> GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md)、[SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md)、[SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)）配合使用。
-<!-- end id34 -->
+<!-- end id14 -->
 
 ## 函数原型<a name="section1954364615315"></a>
 
@@ -95,14 +98,14 @@ source_headers:
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const uint32_t count)
     ```
 
-    <!-- npu="950" id30 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id16 -->
+    - 支持以下硬件指针重载（Ascend 960DT系列产品、Ascend 950PR&950DT系列产品支持）：
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const uint32_t count)
     ```
-    <!-- end id30 -->
+    <!-- end id16 -->
 
 - UB -> Global Memory
 
@@ -111,14 +114,14 @@ source_headers:
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
     ```
 
-    <!-- npu="950" id31 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id17 -->
+    - 支持以下硬件指针重载（Ascend 960DT系列产品、Ascend 950PR&950DT系列产品支持）：
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const uint32_t count)
     ```
-    <!-- end id31 -->
+    <!-- end id17 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -132,8 +135,8 @@ source_headers:
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为UB，目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要按照对应数据类型所占字节数对齐。<!-- npu="950" id32 -->硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id32 --> |
-| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要按照对应数据类型所占字节数对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。<!-- npu="950" id33 -->硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id33 --> |
+| dst | 输出 | 目的操作数。<br>&bull;类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)时，存储位置为UB，目的地址需要32字节对齐。<br>&bull;类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)时，存储位置为Global Memory，目的地址需要按照对应数据类型所占字节数对齐。<!-- npu="960" id18 -->对于Ascend 960DT系列产品，硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id18 --><!-- npu="950" id19 -->对于Ascend 950PR&950DT系列产品，硬件指针入参时，__ubuf__ T*指向UB，对齐要求与LocalTensor相同；__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同。<!-- end id19 --> |
+| src | 输入 | 源操作数。<br>&bull;类型为GlobalTensor时，存储位置为Global Memory，源地址需要按照对应数据类型所占字节数对齐。<br>&bull;类型为LocalTensor时，存储位置为UB，源地址需要32字节对齐。<!-- npu="960" id20 -->对于Ascend 960DT系列产品，硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id20 --><!-- npu="950" id21 -->对于Ascend 950PR&950DT系列产品，硬件指针入参时，__gm__ T*指向Global Memory，对齐要求与GlobalTensor相同；__ubuf__ T*指向UB，对齐要求与LocalTensor相同。<!-- end id21 --> |
 | count | 输入 | 参与搬运的元素个数。<br>**注：count * sizeof(T)需要32字节对齐，若未对齐，搬运量会向下取整到32字节对齐。** |
 
 以half数据类型为例，源操作数的shape为1 \* 128。当count = 128时，[图1](#zh-cn_topic_0000002534928976_fig54801848104717)将源操作数中128个元素连续搬运至目的操作数。
@@ -145,49 +148,53 @@ source_headers:
 
 源操作数和目的操作数支持的数据类型保持一致，Global Memory -> UB和UB -> Global Memory两个数据通路对同一产品支持的数据类型相同，具体如下：
 
-<!-- npu="950" id2 -->
+<!-- npu="960" id22 -->
+- Ascend 960DT系列产品，支持的数据类型为：b8、b16、b32、b64。
+<!-- end id22 -->
+
+<!-- npu="950" id23 -->
 - Ascend 950PR&950DT系列产品，支持的数据类型为：b8、b16、b32、b64。
-<!-- end id2 -->
+<!-- end id23 -->
 
-<!-- npu="A3" id3 -->
+<!-- npu="A3" id24 -->
 - Atlas A3系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id3 -->
+<!-- end id24 -->
 
-<!-- npu="910b" id4 -->
+<!-- npu="910b" id25 -->
 - Atlas A2系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id4 -->
+<!-- end id25 -->
 
-<!-- npu="310b" id5 -->
+<!-- npu="310b" id26 -->
 - Atlas 200I/500 A2推理产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id5 -->
+<!-- end id26 -->
 
-<!-- npu="310p" id6 -->
+<!-- npu="310p" id27 -->
 - Atlas推理系列产品AI Core，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id6 -->
+<!-- end id27 -->
 
-<!-- npu="310p" id7 -->
+<!-- npu="310p" id28 -->
 - Atlas推理系列产品Vector Core，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id7 -->
+<!-- end id28 -->
 
-<!-- npu="910" id8 -->
+<!-- npu="910" id29 -->
 - Atlas训练系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id8 -->
+<!-- end id29 -->
 
-<!-- npu="x90" id9 -->
+<!-- npu="x90" id30 -->
 - KirinX90处理器系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id9 -->
+<!-- end id30 -->
 
-<!-- npu="9020" id13 -->
+<!-- npu="9020" id31 -->
 - Kirin9020处理器系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id13 -->
+<!-- end id31 -->
 
-<!-- npu="9030" id10 -->
+<!-- npu="9030" id32 -->
 - Kirin9030处理器系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id10 -->
+<!-- end id32 -->
 
-<!-- npu="9050" id15 -->
+<!-- npu="9050" id33 -->
 - Kirin9050处理器系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id15 -->
+<!-- end id33 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_continuous_res.md#id2 -->
 
@@ -203,13 +210,13 @@ source_headers:
 
     ![](../../../../figures/datacopy_address_overlap_sync_diagram.png)
 
-<!-- npu="910b,A3" id11 -->
+<!-- npu="910b,A3" id34 -->
 - 针对如下产品型号：
     - Atlas A2系列产品
     - Atlas A3系列产品
 
     在跨卡通信算子开发场景，DataCopy类接口支持跨卡数据搬运，仅支持HCCS物理链路，不支持其他通路；开发者开发过程中，需要关注涉及卡间通信的物理通路，可通过`npu-smi info -t topo`命令查询HCCS物理链路。
-<!-- end id11 -->
+<!-- end id34 -->
 
 ## 调用示例<a name="section122101199486"></a>
 

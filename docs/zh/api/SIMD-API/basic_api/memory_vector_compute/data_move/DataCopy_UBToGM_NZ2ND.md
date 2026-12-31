@@ -25,39 +25,42 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id13 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id13 -->
-<!-- npu="A3" id14 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id14 -->
-<!-- npu="910b" id15 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id15 -->
-<!-- npu="310b" id16 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id16 -->
-<!-- npu="310p" id17 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
-<!-- end id17 -->
-<!-- npu="310p" id18 -->
-- Atlas推理系列产品Vector Core：不支持
-<!-- end id18 -->
-<!-- npu="910" id19 -->
-- Atlas训练系列产品：不支持
-<!-- end id19 -->
-<!-- npu="x90" id6 -->
-- Kirinx90处理器系列产品：支持
 <!-- end id6 -->
-<!-- npu="9020" id8 -->
-- Kirin9020处理器系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- Kirinx90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="9050" id10 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND_res.md#id1 -->
 
 ## 功能说明<a name="section12840195813362"></a>
@@ -70,15 +73,15 @@ source_headers:
 
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id1 -->
+    <!-- npu="310p" id13 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id1 -->
+    <!-- end id13 -->
 
-<!-- npu="950" id23 -->
-针对Ascend 950PR&950DT系列产品，该接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
+<!-- npu="960,950" id14 -->
+针对<!-- npu="960" id15 -->Ascend 960DT系列产品、<!-- end id15 -->Ascend 950PR&950DT系列产品，该接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
 
 通过UB -> GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md)、[SetAtomicMax(ISASI)](../../atomic_operations/SetAtomicMax_ISASI.md)、[SetAtomicMin(ISASI)](../../atomic_operations/SetAtomicMin_ISASI.md)）配合使用。
-<!-- end id23 -->
+<!-- end id14 -->
 
 ## 函数原型<a name="section1792117555586"></a>
 
@@ -87,14 +90,14 @@ template <typename T>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const Nz2NdParamsFull& intriParams)
 ```
 
-<!-- npu="950" id20 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id16 -->
+- 支持以下硬件指针重载（Ascend 960DT系列产品、Ascend 950PR&950DT系列产品支持）：
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const Nz2NdParamsFull& intriParams)
 ```
-<!-- end id20 -->
+<!-- end id16 -->
 
 ## 参数说明<a name="section14983445508"></a>
 
@@ -108,8 +111,8 @@ __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const Nz2NdParam
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<!-- npu="950" id21 -->硬件指针入参时，dst为__gm__ T*。<!-- end id21 --> |
-| src | 输入 | 源操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<!-- npu="950" id22 -->硬件指针入参时，src为__ubuf__ T*。<!-- end id22 --> |
+| dst | 输出 | 目的操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)。<!-- npu="960" id17 -->对于Ascend 960DT系列产品，硬件指针入参时，dst为__gm__ T*。<!-- end id17 --><!-- npu="950" id18 -->对于Ascend 950PR&950DT系列产品，硬件指针入参时，dst为__gm__ T*。<!-- end id18 --> |
+| src | 输入 | 源操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)。<!-- npu="960" id19 -->对于Ascend 960DT系列产品，硬件指针入参时，src为__ubuf__ T*。<!-- end id19 --><!-- npu="950" id20 -->对于Ascend 950PR&950DT系列产品，硬件指针入参时，src为__ubuf__ T*。<!-- end id20 --> |
 | intriParams | 输入 | 搬运参数，类型为Nz2NdParamsFull，具体参数请参考[表3](#table_nz2nd_3)。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3**  Nz2NdParamsFull结构体内参数定义<a name="table_nz2nd_3"></a>
@@ -152,24 +155,28 @@ __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const Nz2NdParam
 
 ## 数据类型<a name="section4219135304818"></a>
 
-<!-- npu="950" id2 -->
+<!-- npu="960" id21 -->
+- Ascend 960DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+<!-- end id21 -->
+
+<!-- npu="950" id22 -->
 - Ascend 950PR&950DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
-<!-- end id2 -->
+<!-- end id22 -->
 
-<!-- npu="A3" id3 -->
+<!-- npu="A3" id23 -->
 - Atlas A3系列产品，支持的数据类型为：int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
-<!-- end id3 -->
+<!-- end id23 -->
 
-<!-- npu="910b" id4 -->
+<!-- npu="910b" id24 -->
 - Atlas A2系列产品，支持的数据类型为：int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
-<!-- end id4 -->
+<!-- end id24 -->
 
-<!-- npu="310p" id5 -->
+<!-- npu="310p" id25 -->
 - Atlas推理系列产品AI Core，支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
-<!-- end id5 -->
-<!-- npu="x90,9020,9030,9050" id7 -->
+<!-- end id25 -->
+<!-- npu="x90,9020,9030,9050" id26 -->
 - KirinX90、Kirin9020、Kirin9030、Kirin9050处理器系列产品，支持的数据类型为：b16、b32。
-<!-- end id7 -->
+<!-- end id26 -->
 
 ## 返回值说明<a name="section129001927113216"></a>
 

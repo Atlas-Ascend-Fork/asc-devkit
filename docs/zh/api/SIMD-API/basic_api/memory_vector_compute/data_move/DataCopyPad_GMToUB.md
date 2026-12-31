@@ -27,76 +27,82 @@ source_headers:
 
 ### 不含mode模板参数的函数原型
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持硬件指针重载
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id49 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - Kirinx90处理器系列产品：支持
-<!-- end id49 -->
-<!-- npu="9020" id52 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id52 -->
-<!-- npu="9030" id50 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id50 -->
-<!-- npu="9050" id51 -->
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id51 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB_res.md#id1 -->
 
 ### 含mode模板参数的函数原型
 
-<!-- npu="950" id8 -->
-- Ascend 950PR&950DT系列产品：支持
-<!-- end id8 -->
-<!-- npu="A3" id9 -->
-- Atlas A3系列产品：不支持
-<!-- end id9 -->
-<!-- npu="910b" id10 -->
-- Atlas A2系列产品：不支持
-<!-- end id10 -->
-<!-- npu="310b" id11 -->
-- Atlas 200I/500 A2推理产品：不支持
-<!-- end id11 -->
-<!-- npu="310p" id12 -->
-- Atlas推理系列产品AI Core：不支持
-<!-- end id12 -->
-<!-- npu="310p" id13 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品：支持Tensor重载，不支持硬件指针重载
 <!-- end id13 -->
-<!-- npu="910" id14 -->
-- Atlas训练系列产品：不支持
+<!-- npu="950" id14 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id14 -->
-<!-- npu="x90" id42 -->
+<!-- npu="A3" id15 -->
+- Atlas A3系列产品：不支持
+<!-- end id15 -->
+<!-- npu="910b" id16 -->
+- Atlas A2系列产品：不支持
+<!-- end id16 -->
+<!-- npu="310b" id17 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id17 -->
+<!-- npu="310p" id18 -->
+- Atlas推理系列产品AI Core：不支持
+<!-- end id18 -->
+<!-- npu="310p" id19 -->
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id19 -->
+<!-- npu="910" id20 -->
+- Atlas训练系列产品：不支持
+<!-- end id20 -->
+<!-- npu="x90" id21 -->
 - KirinX90处理器系列产品：支持
-<!-- end id42 -->
-<!-- npu="9020" id43 -->
+<!-- end id21 -->
+<!-- npu="9020" id22 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id43 -->
-<!-- npu="9030" id44 -->
+<!-- end id22 -->
+<!-- npu="9030" id23 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id44 -->
-<!-- npu="9050" id45 -->
+<!-- end id23 -->
+<!-- npu="9050" id24 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id45 -->
+<!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB_res.md#id2 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -107,18 +113,27 @@ source_headers:
 
 当每个搬运的数据块长度（blockLen）非32字节对齐时，每一个数据块都需要填充数据至32字节对齐。
 
-<!-- npu="950" id15 -->
-特别地，针对Ascend 950PR&950DT系列产品，支持Compact模式，该模式支持单个数据块非32字节对齐，将所有数据块合并成一个连续数据块，在该数据块右侧填充数据至32字节对齐。
-<!-- end id15 -->
+<!-- npu="960,950" id25 -->
+Compact模式支持单个数据块非32字节对齐，将所有数据块合并成一个连续数据块，在该数据块右侧填充数据至32字节对齐。支持以下产品：
+
+<!-- npu="960" id26 -->
+- Ascend 960DT系列产品
+<!-- end id26 -->
+
+<!-- npu="950" id27 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id27 -->
+
+<!-- end id25 -->
 
 具体支持的数据通路为（以[逻辑位置TPosition](../../aux_data_structures/TPosition.md)表示）：
 
 - Global Memory -> UB
     - GM -> VECIN
     - GM -> VECOUT
-    <!-- npu="950" id16 -->
-    - GM -> VECCALC（仅Ascend 950PR&950DT系列产品支持）
-    <!-- end id16 -->
+    <!-- npu="960,950" id28 -->
+    - GM -> VECCALC（<!-- npu="960" id29 -->Ascend 960DT系列产品、<!-- end id29 -->Ascend 950PR&950DT系列产品支持）
+    <!-- end id28 -->
 
 填充的数据有两种配置方式：
 
@@ -126,9 +141,9 @@ source_headers:
 - 使用寄存器配置接口[SetPadValue](../data_move_aux_config/SetPadValue_ISASI.md)在接口外部设置需要填充的数据，此时DataCopyPadExtParams的参数isPad需要设置为false。
 
 
-<!-- npu="950" id57 -->
-针对Ascend 950PR&950DT系列产品，该接口含mode参数的函数原型支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
-<!-- end id57 -->
+<!-- npu="960,950" id30 -->
+针对<!-- npu="960" id31 -->Ascend 960DT系列产品、<!-- end id31 -->Ascend 950PR&950DT系列产品，该接口含mode参数的函数原型支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。经PCIe访问Host端内存时，[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)设置的L2 Cache模式将被忽略。
+<!-- end id30 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
@@ -139,36 +154,32 @@ source_headers:
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 
-    <!-- npu="950" id56 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960" id32 -->
+    以下硬件指针重载支持Ascend 960DT系列产品。
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
-    <!-- end id56 -->
+    <!-- end id32 -->
 
-<!-- npu="950" id17 -->
-
-- 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="960,950" id33 -->
+- 支持配置设置数据搬运模式mode（Ascend 960DT系列产品、Ascend 950PR&950DT系列产品支持）
 
     ```cpp
-    // 该函数原型仅支持Ascend 950PR&950DT系列产品
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 
-    <!-- npu="950" id53 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="950" id34 -->
+    以下硬件指针重载支持Ascend 950PR&950DT系列产品。
 
     ```cpp
-    // 该函数原型仅支持Ascend 950PR&950DT系列产品
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
-    <!-- end id53 -->
-
-<!-- end id17 -->
+    <!-- end id34 -->
+<!-- end id33 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -183,18 +194,18 @@ source_headers:
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
-| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，存储位置为UB，目的地址需要32字节对齐。<!-- npu="950" id54 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id54 --> |
-| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950" id55 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id55 --> |
+| dst | 输出 | 目的操作数，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor_intro.md)，存储位置为UB，目的地址需要32字节对齐。<!-- npu="960,950" id35 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id35 --> |
+| src | 输入 | 源操作数，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor_intro.md)，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="960,950" id36 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id36 --> |
 | dataCopyParams | 输入 | 搬运参数。DataCopyExtParams类型，具体参数说明见下文。 |
 | padParams | 输入 | 从Global Memory搬运数据至Local Memory时，可以根据开发者需要，在搬运数据左边或右边填充数据。padParams是用于控制数据填充过程的参数。DataCopyPadExtParams类型，具体参数请参考[表5](#table_gm2ub_pad_5)。 |
 
 下文表格中列出的结构体参数定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。
 
-<!-- npu="950" id30 -->
+<!-- npu="960,950" id37 -->
 
-针对Ascend 950PR&950DT系列产品，DataCopyExtParams结构体参数定义请参考[表3](#table_gm2ub_pad_3)。
+针对下列产品，DataCopyExtParams结构体参数定义请参考[表3](#table_gm2ub_pad_3)。
 
-**表3**  DataCopyExtParams结构体参数定义<a name="table_gm2ub_pad_3"></a>
+**表3**  DataCopyExtParams结构体参数定义（<!-- npu="960" id38 -->Ascend 960DT系列产品、<!-- end id38 -->Ascend 950PR&950DT系列产品）<a name="table_gm2ub_pad_3"></a>
 
 | 参数名 | 描述 |
 | :--- | :--- |
@@ -204,21 +215,21 @@ source_headers:
 | dstStride | 目的操作数相邻数据块之间的间隔（即前一个数据块完成左右填充及32字节对齐后的**结束地址**与后一个数据块**起始地址**的差值），数据类型为int64_t，取值范围：dstStride∈[0, 65535]，单位：dataBlock（32B）。若PaddingMode为Compact模式，该参数无效，默认值为0，取默认值即可。<br>**注：需要注意不要超过UB空间大小**。 |
 | rsv | 预留参数，当前需设置为0。 |
 
-<!-- end id30 -->
+<!-- end id37 -->
 
-<!-- npu="A3,910b,310b" id31 -->
+<!-- npu="A3,910b,310b" id39 -->
 
 针对如下型号，DataCopyExtParams结构体参数定义请参考[表4](#table_gm2ub_pad_4)：
 
-<!-- npu="A3" id33 -->
+<!-- npu="A3" id40 -->
 - Atlas A3系列产品
-<!-- end id33 -->
-<!-- npu="910b" id34 -->
+<!-- end id40 -->
+<!-- npu="910b" id41 -->
 - Atlas A2系列产品
-<!-- end id34 -->
-<!-- npu="310b" id35 -->
+<!-- end id41 -->
+<!-- npu="310b" id42 -->
 - Atlas 200I/500 A2推理产品
-<!-- end id35 -->
+<!-- end id42 -->
 
 **表4**  DataCopyExtParams结构体参数定义<a name="table_gm2ub_pad_4"></a>
 
@@ -230,7 +241,7 @@ source_headers:
 | dstStride | 目的操作数相邻数据块之间的间隔（即前一个数据块完成左右填充及32字节对齐后的**结束地址**与后一个数据块**起始地址**的差值），数据类型为uint32_t，取值范围：dstStride∈[0, $2^{32}−1$]，单位：dataBlock（32B）。若PaddingMode为Compact模式，该参数无效，默认值为0，取默认值即可。<br>**注：需要注意不要超过UB空间大小**。 |
 | rsv | 预留参数，当前需设置为0。 |
 
-<!-- end id31 -->
+<!-- end id39 -->
 
 **表5**  DataCopyPadExtParams&lt;T&gt;结构体参数定义<a name="table_gm2ub_pad_5"></a>
 
@@ -243,7 +254,9 @@ source_headers:
 
 - GM -> VECIN/VECOUT配置示例<a name="li73127579197"></a>
 
-    通过如下示例展示DataCopyPad在GM -> VECIN/VECOUT通路上的不同配置场景。以下示例的数据类型均为uint8_t，每个元素占1字节；图中LP、RP分别表示左右填充区域，B表示字节。示例1演示32字节对齐场景下的数据搬运，示例2演示非32字节对齐时的dummy填充机制<!-- npu="950" id39 -->，示例3（仅Ascend 950PR&950DT系列产品支持）演示负stride实现重复搬运同一数据块的场景<!-- end id39 -->。
+    <!-- npu="960,950" id43 -->
+    通过如下示例展示DataCopyPad在GM -> VECIN/VECOUT通路上的不同配置场景。以下示例的数据类型均为uint8_t，每个元素占1字节；图中LP、RP分别表示左右填充区域，B表示字节。示例1演示32字节对齐场景下的数据搬运，示例2演示非32字节对齐时的dummy填充机制，示例3演示负stride实现重复搬运同一数据块的场景。
+    <!-- end id43 -->
 
     - 参数解释
         - blockLen的单位为字节，leftPadding和rightPadding的单位为元素个数。Normal模式下，每个数据块在补齐dummy前的长度为`blockLen + (leftPadding + rightPadding) * sizeof(T)`字节；该长度不满足32字节对齐时，硬件在数据块右侧补齐dummy。
@@ -270,9 +283,17 @@ source_headers:
 
         ![](../../../../figures/svg/datacopypad_gm2ub_unaligned_ticks.drawio.svg)
 
-    <!-- npu="950" id18 -->
+    <!-- npu="960,950" id45 -->
+    - 示例3：负stride重复搬运场景
 
-    - 示例3：负stride重复搬运场景（仅Ascend 950PR&950DT系列产品支持）
+        该场景支持以下产品：
+        <!-- npu="960" id46 -->
+        - Ascend 960DT系列产品
+        <!-- end id46 -->
+
+        <!-- npu="950" id47 -->
+        - Ascend 950PR&950DT系列产品
+        <!-- end id47 -->
 
         blockLen为48，每个连续传输数据块包含48字节；srcStride为-48，表示源操作数中前一个数据块**结束地址**与后一个数据块**起始地址**的差值为-48字节（一个连续数据块长度为48字节），相当于每次传输的连续数据块都是同一块；dstStride为1，表示目的操作数相邻数据块之间间隔1个dataBlock。
 
@@ -282,12 +303,21 @@ source_headers:
 
         ![](../../../../figures/svg/datacopypad_gm2ub_repeat_ticks.drawio.svg)
 
-    <!-- end id18 -->
+    <!-- end id45 -->
 
-<!-- npu="950" id19 -->
-- 搬运模式的配置示例（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="960,950" id48 -->
+- 搬运模式的配置示例
 
-    下面通过两个示例展示Ascend 950PR&950DT系列产品上Normal和Compact两种搬运模式的区别。两个示例的数据类型均为uint8_t，每个元素占1字节；均配置blockCount为3、blockLen为48、srcStride为8、dstStride为1，以展示Compact模式下srcStride生效、dstStride被忽略。
+    该配置示例适用于以下产品：
+    <!-- npu="960" id49 -->
+    - Ascend 960DT系列产品
+    <!-- end id49 -->
+
+    <!-- npu="950" id50 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id50 -->
+
+    下面通过两个示例展示Normal和Compact两种搬运模式的区别。两个示例的数据类型均为uint8_t，每个元素占1字节；均配置blockCount为3、blockLen为48、srcStride为8、dstStride为1，以展示Compact模式下srcStride生效、dstStride被忽略。
 
     - 示例1：Normal模式
 
@@ -302,57 +332,63 @@ source_headers:
         三个数据块共144字节，在连续数据的末尾补齐16字节的dummy后满足32字节对齐。目的操作数的总长度为160字节。
 
         ![](../../../../figures/svg/datacopypad_gm2ub_modes_dimensions.drawio.svg)
-<!-- end id19 -->
+<!-- end id48 -->
 
 ## 数据类型<a name="section4219135304818"></a>
 
-<!-- npu="950" id20 -->
+<!-- npu="960" id51 -->
+
+- Ascend 960DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+
+<!-- end id51 -->
+
+<!-- npu="950" id52 -->
 
 - Ascend 950PR&950DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
 
-<!-- end id20 -->
+<!-- end id52 -->
 
-<!-- npu="A3" id21 -->
+<!-- npu="A3" id53 -->
 
 - Atlas A3系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
 
-<!-- end id21 -->
+<!-- end id53 -->
 
-<!-- npu="910b" id22 -->
+<!-- npu="910b" id54 -->
 
 - Atlas A2系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
 
-<!-- end id22 -->
+<!-- end id54 -->
 
-<!-- npu="310b" id23 -->
+<!-- npu="310b" id55 -->
 
 - Atlas 200I/500 A2推理产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
 
-<!-- end id23 -->
+<!-- end id55 -->
 
-<!-- npu="x90" id46 -->
+<!-- npu="x90" id56 -->
 
 - KirinX90处理器系列产品，支持的数据类型为：b8、b16、b32。
 
-<!-- end id46 -->
+<!-- end id56 -->
 
-<!-- npu="9020" id41 -->
+<!-- npu="9020" id57 -->
 
 - Kirin9020处理器系列产品，支持的数据类型为：b8、b16、b32。
 
-<!-- end id41 -->
+<!-- end id57 -->
 
-<!-- npu="9030" id47 -->
+<!-- npu="9030" id58 -->
 
 - Kirin9030处理器系列产品，支持的数据类型为：b8、b16、b32。
 
-<!-- end id47 -->
+<!-- end id58 -->
 
-<!-- npu="9050" id48 -->
+<!-- npu="9050" id59 -->
 
 - Kirin9050处理器系列产品，支持的数据类型为：b8、b16、b32。
 
-<!-- end id48 -->
+<!-- end id59 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
@@ -361,32 +397,34 @@ source_headers:
 ## 约束说明<a name="section633mcpsimp"></a>
 
 - 结构体DataCopyPadExtParams的参数取值范围需要考虑不要超过UB空间大小。
-<!-- npu="A3,910b,950" id27 -->
+<!-- npu="960,950,A3,910b" id60 -->
 - 当DataCopyExtParams结构体参数blockCount、blockLen任意一个值为0时，该接口将被视为NOP（空操作）。该说明针对如下型号生效：
-  <!-- npu="A3" id24 -->
-  - Atlas A3系列产品
-  <!-- end id24 -->
-  <!-- npu="910b" id25 -->
-  - Atlas A2系列产品
-  <!-- end id25 -->
-  <!-- npu="950" id26 -->
+  <!-- npu="960" id61 -->
+  - Ascend 960DT系列产品
+  <!-- end id61 -->
+
+  <!-- npu="950" id62 -->
   - Ascend 950PR&950DT系列产品
-  <!-- end id26 -->
-<!-- end id27 -->
-<!-- npu="950" id28 -->
-
-- 针对Ascend 950PR&950DT系列产品，若PaddingMode为Compact模式，则参数dstStride、leftPadding、rightPadding无效。
-
-<!-- end id28 -->
+  <!-- end id62 -->
+  <!-- npu="A3" id63 -->
+  - Atlas A3系列产品
+  <!-- end id63 -->
+  <!-- npu="910b" id64 -->
+  - Atlas A2系列产品
+  <!-- end id64 -->
+<!-- end id60 -->
+<!-- npu="960,950" id65 -->
+- 针对<!-- npu="960" id66 -->Ascend 960DT系列产品、<!-- end id66 -->Ascend 950PR&950DT系列产品，若PaddingMode为Compact模式，则参数dstStride、leftPadding、rightPadding无效。
+<!-- end id65 -->
 
 - 位于Global Memory的源地址必须1字节对齐，位于UB的目的地址必须32字节对齐。
 - leftPadding、rightPadding的单位为元素个数，各自与sizeof(T)相乘后的字节数均不能超过32B。
 - blockLen必须是sizeof\(T\)的整数倍。
 - 结构体DataCopyPadExtParams的参数paddingValue数据类型和源操作数保持一致。当数据类型为b64时，paddingValue只能设置为0。
-<!-- npu="950" id29 -->
-- 针对Ascend 950PR&950DT系列产品，DataCopyExtParams结构体参数的数据类型和取值范围如下：
+<!-- npu="960,950" id67 -->
+- 针对下列产品，DataCopyExtParams结构体参数的数据类型和取值范围如下：
 
-    **表6**  DataCopyExtParams结构体参数的数据类型和取值范围
+    **表6**  DataCopyExtParams结构体参数的数据类型和取值范围（<!-- npu="960" id68 -->Ascend 960DT系列产品、<!-- end id68 -->Ascend 950PR&950DT系列产品）
 
     | 参数名 | 数据类型 | 取值范围 |
     | --- | --- | --- |
@@ -394,19 +432,18 @@ source_headers:
     | blockLen | uint32_t | [0, $2^{21}−1$] |
     | srcStride | int64_t | [-blockLen, $2^{40}−1$] |
     | dstStride | int64_t | [0, 65535] |
-
-<!-- end id29 -->
-<!-- npu="A3,910b,310b" id32 -->
+<!-- end id67 -->
+<!-- npu="A3,910b,310b" id69 -->
 - 针对如下型号，DataCopyExtParams结构体参数的数据类型和取值范围如下：
-  <!-- npu="A3" id36 -->
+  <!-- npu="A3" id70 -->
   - Atlas A3系列产品
-  <!-- end id36 -->
-  <!-- npu="910b" id37 -->
+  <!-- end id70 -->
+  <!-- npu="910b" id71 -->
   - Atlas A2系列产品
-  <!-- end id37 -->
-  <!-- npu="310b" id38 -->
+  <!-- end id71 -->
+  <!-- npu="310b" id72 -->
   - Atlas 200I/500 A2推理产品
-  <!-- end id38 -->
+  <!-- end id72 -->
 
     **表7**  DataCopyExtParams结构体参数的数据类型和取值范围
 
@@ -417,7 +454,7 @@ source_headers:
     | srcStride | uint32_t | [0, $2^{32}−1$] |
     | dstStride | uint32_t | [0, $2^{32}−1$] |
 
-<!-- end id32 -->
+<!-- end id69 -->
 
 ## 调用示例<a name="section177231425115410"></a>
 
@@ -454,8 +491,17 @@ source_headers:
     AscendC::DataCopyPad(srcLocal, srcGlobal, copyParams, padParams);
     ```
 
-<!-- npu="950" id40 -->
-- 场景3：使用Compact模式进行紧凑填充（仅支持Ascend 950PR&950DT系列产品）
+<!-- npu="960,950" id73 -->
+- 场景3：使用Compact模式进行紧凑填充
+
+    当前场景适用于以下产品：
+    <!-- npu="960" id74 -->
+    - Ascend 960DT系列产品
+    <!-- end id74 -->
+
+    <!-- npu="950" id75 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id75 -->
 
     ```cpp
     // srcGlobal为GlobalTensor<uint8_t>，GM源空间至少为160字节。
@@ -469,7 +515,16 @@ source_headers:
     AscendC::DataCopyPad<uint8_t, AscendC::PaddingMode::Compact>(srcLocal, srcGlobal, copyParams, padParams);
     ```
 
-- 场景4：使用SetLoopModePara使能loop mode进行数据搬运（仅支持Ascend 950PR&950DT系列产品）
+- 场景4：使用SetLoopModePara使能loop mode进行数据搬运
+
+    当前场景适用于以下产品：
+    <!-- npu="960" id76 -->
+    - Ascend 960DT系列产品
+    <!-- end id76 -->
+
+    <!-- npu="950" id77 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id77 -->
 
     ```cpp
     // Compact模式：每次内层循环搬运80字节，末尾补齐16字节dummy，总长96字节，满足32字节对齐。
@@ -483,7 +538,16 @@ source_headers:
     AscendC::ResetLoopModePara(AscendC::DataCopyMVType::OUT_TO_UB);
     ```
 
-- 场景5：使用SetLoopModePara使能loop mode进行数据搬运（仅支持Ascend 950PR&950DT系列产品）
+- 场景5：使用SetLoopModePara使能loop mode进行数据搬运
+
+    当前场景适用于以下产品：
+    <!-- npu="960" id78 -->
+    - Ascend 960DT系列产品
+    <!-- end id78 -->
+
+    <!-- npu="950" id79 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id79 -->
 
     ```cpp
     // Normal模式：每个block搬运40字节后补齐24字节dummy，总长64字节，满足32字节对齐。
@@ -497,7 +561,16 @@ source_headers:
     AscendC::ResetLoopModePara(AscendC::DataCopyMVType::OUT_TO_UB);
     ```
 
-- 场景6：五维数据搬运（仅支持Ascend 950PR&950DT系列产品）
+- 场景6：五维数据搬运
+
+    当前场景适用于以下产品：
+    <!-- npu="960" id80 -->
+    - Ascend 960DT系列产品
+    <!-- end id80 -->
+
+    <!-- npu="950" id81 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id81 -->
 
     ```cpp
     // Global Memory[2, 4, 3, 128, 126]int8 -> UB[512, 128]int8
@@ -540,6 +613,6 @@ source_headers:
 
     AscendC::ResetLoopModePara(AscendC::DataCopyMVType::OUT_TO_UB);
     ```
-<!-- end id40 -->
+<!-- end id73 -->
 
 完整样例请参考[DataCopyPad样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/00_data_movement/data_copy_pad_gm2ub_ub2gm)。
