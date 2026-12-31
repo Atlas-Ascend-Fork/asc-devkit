@@ -43,6 +43,8 @@
       {
           asc_init();
 
+          constexpr uint32_t TOTAL_LENGTH = 8 * 2048; // 总元素个数
+          constexpr uint32_t NUM_BLOCKS = 8;             // 核数
           constexpr uint32_t block_length = TOTAL_LENGTH / NUM_BLOCKS;
 
           // Determine the data that each block needs to process
@@ -118,6 +120,9 @@
 
       > [!NOTE]说明
       > - 该样例支持以下型号：
+      >     <!-- npu="960" id7 -->
+      >     - Ascend 960DT系列产品
+      >     <!-- end id7 -->
       >     <!-- npu="950" id3 -->
       >     - Ascend 950PR&950DT系列产品
       >     <!-- end id3 -->
@@ -138,6 +143,7 @@
     {
         ...
         constexpr uint32_t numBlocks = 8;
+        constexpr uint32_t blockLength = TOTAL_LENGTH / numBlocks;
         ...
 
         // Create runtime stream by aclrtCreateStream API
@@ -216,9 +222,9 @@
 | 基础API | 基于Tensor的Memory矢量计算 | [Memory矢量计算Add算子示例（同上述C++ Tensor实现样例）](../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add/README.md) | 匹配Tensor编程习惯，易于上手 |
 | 基础API | 基于Tensor的Reg矢量计算 | [Reg矢量计算Add算子示例](../../../../../../examples/01_simd_cpp_api/00_introduction/04_reg_compute/add/README.md) | 匹配Tensor编程习惯，性能上限更高 |
 
-<!-- npu="950" id6 -->
+<!-- npu="950,960" id6 -->
 > [!NOTE]说明
-> Ascend 950PR&950DT系列产品新一代架构在传统[UB](../../../technical_appendix/concepts_and_terms/glossary.md)缓存体系的基础上，开放了寄存器（Register）可编程能力，单个寄存器大小为256B。基于寄存器的矢量计算称为Reg矢量计算，而基于传统UB的矢量计算称为Memory矢量计算。
+> Ascend 950PR&950DT系列产品<!-- npu="960" id8 -->、Ascend 960DT系列产品<!-- end id8 -->新一代架构在传统[UB](../../../technical_appendix/concepts_and_terms/glossary.md)缓存体系的基础上，开放了寄存器（Register）可编程能力，单个寄存器大小为256B。基于寄存器的矢量计算称为Reg矢量计算，而基于传统UB的矢量计算称为Memory矢量计算。
 <!-- end id6 -->
 
 若要深入理解Ascend C的SIMD与SIMT编程模型，请参阅[Ascend C编程模型概述](../../../programming_guide/programming_model/programming_model_overview.md)。

@@ -16,7 +16,9 @@ CANN基于分层架构设计，实现了上层应用与底层硬件的无缝衔�
 
 <img src="../figures/architecture_ascendc.png" alt="架构图" width="1000px">
 
-- **语言扩展层C API**：纯C接口，提供数组内存分配、基于指针的计算接口，延续业界熟悉的C编程体验，并完整开放芯片能力。<!-- npu="950" id1 -->Ascend 950PR&950DT系列产品新增SIMT、SIMD/SIMT混合编程能力。<!-- end id1 -->
+- **语言扩展层C API**：纯C接口，提供数组内存分配、基于指针的计算接口，延续业界熟悉的C编程体验，并完整开放芯片能力。<!-- npu="950,960" id1 -->
+  Ascend 950PR&950DT系列产品<!-- npu="960" id10 -->、Ascend 960DT系列产品<!-- end id10 -->新增SIMT、SIMD/SIMT混合编程能力。
+  <!-- end id1 -->
 - **基础API**：以单指令为抽象的C++类库，基于无Layout约束的Tensor编程，支持TPipe/TQue框架自动管理内存与同步，也支持通过LocalMemoryAllocator等静态Tensor方式自主管理内存与同步，并逐步通过Layout完善Tensor编程体验。
 - **Tensor API**：带Layout语义的C++底层编程接口，通过Tensor+Layout统一描述数据的存储位置、数据类型、尺寸与排布，采用arch/atom/algorithm三层解耦设计，提供数据搬运、矩阵计算、Reg矢量计算（实验性接口）等完备能力；内存与同步由开发者全自主管控（独立于TPipe/TQue框架）。
 - **高阶API**：对单核常见算法进行抽象与封装，提供开箱即用的公共算法实现。
@@ -27,6 +29,9 @@ CANN基于分层架构设计，实现了上层应用与底层硬件的无缝衔�
 
 > [!NOTE]说明
 > Ascend C支持在如下AI处理器型号上使用：
+> <!-- npu="960" id11 -->
+> - Ascend 960DT系列产品
+> <!-- end id11 -->
 > <!-- npu="950" id2 -->
 > - Ascend 950PR&950DT系列产品
 > <!-- end id2 -->

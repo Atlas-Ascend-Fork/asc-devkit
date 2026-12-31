@@ -106,7 +106,7 @@
     )
 
     # 通过编译选项设置NPU架构
-    set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU ARCH, e.g. dav-3510")
+    set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU ARCH, e.g. dav-3510、dav-9201")
     target_compile_options(demo PRIVATE
        $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES} --enable-simt>
     )
@@ -122,6 +122,9 @@
 
     > [!NOTE]说明
     > - 该样例支持以下型号：
+    >     <!-- npu="960" id2 -->
+    >     - Ascend 960DT系列产品
+    >     <!-- end id2 -->
     >     <!-- npu="950" id1 -->
     >     - Ascend 950PR&950DT系列产品
     >     <!-- end id1 -->
