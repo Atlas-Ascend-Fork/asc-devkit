@@ -18,7 +18,7 @@ find_package(ASC REQUIRED)
 
 project(kernel_samples LANGUAGES ASC CXX)
 
-set(SCENARIO_NUM 0 CACHE STRING "Case type to compile (0-6)")
+set(SCENARIO_NUM 0 CACHE STRING "Case type to compile (0-7)")
 
 add_executable(demo
     add.asc
@@ -34,6 +34,10 @@ else()
     message(FATAL_ERROR "Unsupported CMAKE_ASC_ARCHITECTURES=${CMAKE_ASC_ARCHITECTURES}, only dav-2201, dav-3510 and dav-9201 are supported")
 endif()
 
+if(SCENARIO_NUM STREQUAL "7" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(FATAL_ERROR "SCENARIO_NUM=7 is only supported on dav-9201 (Ascend 960DT products), but got CMAKE_ASC_ARCHITECTURES=${CMAKE_ASC_ARCHITECTURES}")
+endif()
+
 target_compile_definitions(demo PRIVATE
     SCENARIO=${SCENARIO_NUM}
     NPU_ARCH=${NPU_ARCH_ID}
@@ -43,7 +47,8 @@ target_compile_options(demo PRIVATE
     $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES}>
 )
 
-if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510")
+set(ASC_ARCHS_WITH_UB_OPT "dav-3510;dav-9201")
+if(CMAKE_ASC_ARCHITECTURES IN_LIST ASC_ARCHS_WITH_UB_OPT)
     target_compile_options(demo PRIVATE
         $<$<COMPILE_LANGUAGE:ASC>:--cce-disable-vf-stack-reserved-ubuf>
         $<$<COMPILE_LANGUAGE:ASC>:--cce-disable-asc-reserved-ubuf>

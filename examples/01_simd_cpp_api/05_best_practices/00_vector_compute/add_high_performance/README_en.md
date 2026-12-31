@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example uses addition to introduce performance tuning methods based on static Tensor programming. The entire tuning process is divided into seven steps (case 0-6), progressively demonstrating the complete tuning path from scalar operations to vector operations, from single-core to multi-core, and from basic implementation to deep optimization.
+This example uses addition to introduce performance tuning methods based on static Tensor programming. The entire tuning process is divided into eight steps (case 0-7), progressively demonstrating the complete tuning path from scalar operations to vector operations, from single-core to multi-core, and from basic implementation to deep optimization.
 
 **Optimization Path**:
 - Case 0: Single-core scalar version (baseline)
@@ -12,11 +12,13 @@ This example uses addition to introduce performance tuning methods based on stat
 - Case 4: Multi-core even splitting + double buffer optimization
 - Case 5: Multi-core even splitting + double buffer + L2Cache bypass
 - Case 6: Multi-core even splitting + double buffer + L2Cache bypass + Bank Conflict avoidance
+- Case 7: Multi-core even splitting + double buffer + L2Cache bypass + Bank Conflict avoidance + enable Pre-Allocation (only supported on Ascend 960DT products)
 
 ## Supported Products and CANN Versions
 
 | Product | CANN Version |
 |------|-------------|
+| Ascend 960DT products | >= CANN 9.3.0 |
 | Ascend 950PR&950DT products | >= CANN 9.2.0 |
 | Atlas A3 products | >= CANN 9.2.0 |
 | Atlas A2 products | >= CANN 9.2.0 |
@@ -31,7 +33,7 @@ This example uses addition to introduce performance tuning methods based on stat
 │   ├── CMakeLists.txt          // Build project file
 │   ├── data_utils.h            // Data read/write functions
 │   ├── figures                 // Illustrations
-│   ├── add.asc                 // Ascend C example implementation (including 7 optimization cases)
+│   ├── add.asc                 // Ascend C example implementation (including 8 optimization cases)
 │   └── README.md               // Example documentation
 ```
 
@@ -69,7 +71,7 @@ $$
 | aiv_mte3_time(μs) | mte3 type instruction (UB->GM transfer instructions) duration, in μs. |
 | aiv_mte3_ratio | Ratio of mte3 type instruction cycle count to total cycle count. |
 
-The performance data in this chapter was obtained running on Atlas A2 Training Series Products.
+The performance data for Cases 0-6 in this chapter was obtained running on Atlas A2 Training Series Products, and the performance data for Case 7 was obtained running on Ascend 960DT products. The two sets of data correspond to different products and are not recommended for direct cross-product performance comparison.
 
 ### Case 0: Single-Core Scalar Version (Baseline Program)
 
@@ -421,10 +423,14 @@ yGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
 
 // Optimized address layout (Bank Conflict avoidance)
 static constexpr uint32_t xAddrPingBC = 0;
-static constexpr uint32_t yAddrPingBC = BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);  // Offset by 256B; note: sizeof(half)=2B. Use sizeof(float) for float scenarios.
+static constexpr uint32_t yAddrPingBC = BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
 static constexpr uint32_t xAddrPongBC = MAX_DATA_COPY_LEN * sizeof(half) * 2;
 static constexpr uint32_t yAddrPongBC = xAddrPongBC + BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+static constexpr uint32_t zAddrPingBC = yAddrPongBC + BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
+#else
 static constexpr uint32_t zAddrPingBC = MAX_DATA_COPY_LEN * sizeof(half) * 4;
+#endif
 static constexpr uint32_t zAddrPongBC = zAddrPingBC + BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
 ```
 
@@ -485,6 +491,45 @@ Since vec instructions read 256B of data per beat (that is, simultaneously readi
 **Final Performance Summary**:
 - Compared to baseline Case 0: Performance improved **6718.5x** (1239689.1μs → 184.52μs)
 - Compared to single-core vector Case 1: Performance improved **37.4x** (6909.6μs → 184.52μs)
+
+### Case 7: Multi-Core Even Splitting + Double Buffer + L2Cache Bypass + Bank Conflict Avoidance + Pre-Allocation (Only Supported on Ascend 960DT Products)
+
+**Implementation**: Refer to `KernelAdd::ProcessDoubleBufferPreAlloc()` function implementation
+
+Case 7 continues the optimization path of Case 6. The key incremental change is to enable Pre-Allocation for the GM→UB transfer `DataCopy`. In a double buffer scenario, a subsequent MTE2 (GM→UB transfer) must wait for the preceding MTE3 (UB→GM transfer) to complete before writing to the same UB Buffer. With Pre-Allocation enabled, the MTE2 transfer instruction can be issued in advance, and data is written into UB after the block is released, thereby reducing pipeline gaps caused by synchronization barriers.
+
+**Key Code**:
+
+```cpp
+AscendC::DataCopy(xLocal, xGm[startElement], curLen, true);
+AscendC::DataCopy(yLocal, yGm[startElement], curLen, true);
+```
+
+**Example Configuration**:
+
+- Row direction split into 64 parts, evenly distributing data across 64 cores
+- `dataCopyLen = 32640` is the number of data elements per split
+- Single `DataCopy` transfer data volume is 65280 Byte
+- Single `Add` processes two input `Tensor`s, total processed data volume is 130560 Byte
+- Split the data to be processed in half, enabling data transfer and Vector computation to execute in parallel
+
+**Principle Description**:
+
+- **Enable Pre-Allocation**:
+
+  - In the double buffer Ping-Pong scenario, the MTE2 instruction can be issued in advance; data is first buffered and written into UB after the block is released, reducing the pipeline gap caused by MTE2 waiting for MTE3.
+
+**Performance Data**:
+
+| Task Duration(μs) | aiv_time(μs) | aiv_vec_time(μs) | aiv_vec_ratio | aiv_scalar_time(μs) | aiv_scalar_ratio | aiv_mte2_time(μs) | aiv_mte2_ratio | aiv_mte3_time(μs) | aiv_mte3_ratio |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 42.658 | 41.65 | 5.244 | 0.126 | 1.673 | 0.04 | 38.327 | 0.92 | 18.295 | 0.439 |
+
+**Performance Optimization Recommendation**:
+> 💡 **Enable Pre-Allocation**
+>
+> 1. This feature is only supported on Ascend 960DT products
+> 2. Applicable to double buffer scenarios where MTE2 is blocked by preceding instructions and bubbles appear in the pipeline
 
 
 ---
@@ -574,6 +619,34 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
 - The theoretical value covers only pure Vector computation and excludes data transfer, event synchronization, pipeline scheduling, and other overhead. In the measured Case 5, `aiv_vec_time=10.997μs`, Task Duration is `182.04μs`, and `aiv_mte2_ratio` reaches 98.3%. This indicates that the end-to-end bottleneck is bandwidth rather than pure computation.
 - The main benefits of RegBase on the Ascend 950 Series come from reducing redundant Load/Store operations, reusing registers, and increasing the proportion of independent instructions that can execute concurrently. The core computation in this Add example is essentially a single Add instruction, with a short computation chain and limited opportunities for fusion or dual issue, so it cannot fully realize the benefits of RegBase.
 
+### Ascend 960DT Series Performance Comparison
+
+The table below shows performance data comparison for this example running on Ascend 960DT Series Products:
+
+| Case | Optimization Strategy | Cores | dataCopyLen | Task Duration(μs) | aiv_vec_time(μs) | Theoretical Vector Duration (μs) | Read Bandwidth (TB/S) | Read-Write Mixed Bandwidth (TB/S) | End-to-End Duration vs Case 0 |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | Single-core scalar (baseline) | 1 | 4096 | 1238299.181 | NA | 288.711 | 0.037 | NA | 1x |
+| 1 | Single-core vector | 1 | 4096 | 7913.896 | 609.992 | 288.711 | 0.038 | NA | 156.5x |
+| 2 | Multi-core even splitting | 64 | 4096 | 142.673 | 9.964 | 4.511 | 2.143 | NA | 8679.3x |
+| 3 | Increase transfer granularity | 64 | 32768 | 66.161 | 5.495 | 4.511 | 4.785 | NA | 18716.5x |
+| 4 | Double buffer | 64 | 32768 | 55.908 | 5.276 | 4.511 | NA | 7.829 | 22148.9x |
+| 5 | L2 Cache bypass | 64 | 32768 | 43.504 | 5.283 | 4.511 | NA | 10.392 | 28464.0x |
+| 6 | Bank Conflict optimization | 64 | 32640 | 42.683 | 5.269 | 4.511 | NA | 10.466 | 29011.5x |
+| 7 | Case 6 DataCopy overload replacement | 64 | 32640 | 42.658 | 5.244 | 4.511 | 4.511 | 10.506 | 29028.5x |
+
+In this example's double buffer scenario, the six Ping-Pong buffers for `x/y/z` must be placed simultaneously, so the available space per buffer can be approximated as `384KB / 6 = 64KB`, corresponding to `64KB / 2B = 32768` `half` elements. Therefore, on Ascend 960DT Series Products, the single-block `largeDataCopyLen` can be set to `32768` `half` elements based on the capacity limit. In the actual implementation, Cases 3-5 use `dataCopyLen=32768`, corresponding to `32768 * 2B = 65536B = 128 * 512B`; Cases 6 and 7 use `dataCopyLen=32640` to avoid Bank conflicts, corresponding to `32640 * 2B = 65280B` and avoiding overlap in the effective transfer ranges.
+
+On Ascend 960DT Series Products, the processor processes 128 half data per cycle, with a clock frequency of 1.8GHz and 64 AIV cores. Therefore, the theoretical vector duration is:
+
+$$
+T_{\text{theory}} = \frac{8192 \times 8192}{128 \times 1.8 \times 10^9 \times 64} = \frac{67108864}{1.47456 \times 10^{13}} \approx 4.511 \times 10^{-6} \text{ s} = 4.511 \text{ μs}
+$$
+
+The reasons why Ascend 960DT Series Products do not reach the theoretical vector duration peak are as follows:
+
+- The theoretical value covers only pure Vector computation and excludes data transfer, event synchronization, pipeline scheduling, and other overhead. In the measured Case 7, `aiv_vec_time=5.244μs`, Task Duration is `42.658μs`, and `aiv_mte2_ratio` reaches 92%, indicating that the end-to-end bottleneck is not pure computation.
+- The main benefits of RegBase on the Ascend 960 Series come from reducing redundant Load/Store operations, reusing registers, and increasing the proportion of independent instructions that can execute concurrently. The core computation in this Add example is essentially a single Add instruction, with a short computation chain and limited opportunities for fusion or dual issue, so it cannot fully realize the benefits of RegBase.
+
 ### Optimization Summary
 
 | Optimization Method | Core Principle | Applicable Scenario |
@@ -584,6 +657,7 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
 | Double buffer | Transfer and computation pipeline parallelism | When computation and transfer times are similar |
 | L2 Cache bypass | Avoid Cache pollution, reduce overhead | Streaming access (read only once) |
 | Bank Conflict optimization | Optimize memory layout, avoid memory access conflicts | Vector-bound scenarios |
+| Enable Pre-Allocation | MTE2 instructions can be issued in advance, with data temporarily stored in a buffer | Scenarios with pipeline bubbles |
 
 ---
 
@@ -594,7 +668,7 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
   Specify the case to build through `-DSCENARIO_NUM=N` during cmake build:
 
   ```bash
-  cmake -DSCENARIO_NUM=6 -DCMAKE_ASC_ARCHITECTURES=dav-2201 ..   # Build case 6 (can be replaced with 0-6)
+  cmake -DSCENARIO_NUM=6 -DCMAKE_ASC_ARCHITECTURES=dav-2201 ..   # Build case 6 (can be replaced with 0-7, where case 7 is supported only on Ascend 960DT products)
   ```
 
   Case descriptions:
@@ -605,6 +679,7 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
   - `4`: Double buffer optimization
   - `5`: Double buffer + L2Cache bypass
   - `6`: Double buffer + L2Cache bypass + Bank Conflict avoidance
+  - `7`: Double buffer + L2Cache bypass + Bank Conflict avoidance + enable Pre-Allocation (supported only on Ascend 960DT products)
 
 - Configure environment variables  
   Configure environment variables based on the [installation method](../../../../../docs/en/quick_start.md#prepare&install) of the CANN development kit in the current environment.
@@ -641,10 +716,10 @@ The reasons why the Ascend 950 Series does not reach the theoretical vector dura
   | Option | Values | Description |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `cpu`, `sim` | Run mode: NPU execution, CPU debug, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201` (default), `dav-3510` | NPU architecture: dav-2201 corresponds to Atlas A2 products and Atlas A3 products, dav-3510 corresponds to Ascend 950PR&950DT products |
-  | `SCENARIO_NUM` | `0` (default), `1`, `2`, `3`, `4`, `5`, `6` | Performance optimization case number |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201` (default), `dav-3510`, `dav-9201` | NPU architecture: dav-2201 corresponds to Atlas A2 products and Atlas A3 products, dav-3510 corresponds to Ascend 950PR&950DT products, dav-9201 corresponds to Ascend 960DT products |
+  | `SCENARIO_NUM` | `0` (default), `1`, `2`, `3`, `4`, `5`, `6`, `7` | Performance optimization case number |
 
-  > **Note:** When `dav-3510` is selected, this example appends [`--cce-disable-vf-stack-reserved-ubuf`](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) and [`--cce-disable-asc-reserved-ubuf`](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) to the ASC compile options. In pure SIMD programming, the user-available UB on 3510 expands from 248KB to 256KB, which holds the double-buffer layouts of cases 4/5/6. The two options disable the 6KB SIMD VF stack reserve and the 2KB Ascend C reserved UB space respectively. See the linked option descriptions for detailed constraints. If you reuse these compile options, check compatibility based on the API overloads actually called and the real 3510 build result.
+  > **Note:** When `dav-3510` or `dav-9201` is selected, this example appends [`--cce-disable-vf-stack-reserved-ubuf`](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) and [`--cce-disable-asc-reserved-ubuf`](../../../../../docs/en/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) to the ASC compile options. In pure SIMD programming, the user-available UB on 3510 expands from 248KB to 256KB, which holds the double-buffer layouts of cases 4/5/6; 9201 uses the full 384KB UB for the double-buffer layout. The two options disable the 6KB SIMD VF stack reserve and the 2KB Ascend C reserved UB space respectively. See the linked option descriptions for detailed constraints. If you reuse these compile options, check compatibility based on the API overloads actually called and the actual compilation result for the target architecture.
   
   The following execution result indicates that the accuracy comparison succeeded.
   ```bash

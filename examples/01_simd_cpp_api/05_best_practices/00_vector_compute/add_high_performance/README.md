@@ -2,7 +2,7 @@
 
 ## 概述
 
-本样例以加法为例，介绍基于静态Tensor方式编程的性能调优方法。整个调优过程分为七个步骤（case 0-6），逐步展示从标量运算到向量运算、从单核到多核、从基础实现到深度优化的完整调优路径。
+本样例以加法为例，介绍基于静态Tensor方式编程的性能调优方法。整个调优过程分为八个步骤（case 0-7），逐步展示从标量运算到向量运算、从单核到多核、从基础实现到深度优化的完整调优路径。
 
 **优化路径**：
 - Case 0: 单核标量版本（基准）
@@ -12,11 +12,13 @@
 - Case 4: 多核均匀切分 + 双缓冲优化
 - Case 5: 多核均匀切分 + 双缓冲 + L2Cache bypass
 - Case 6: 多核均匀切分 + 双缓冲 + L2Cache bypass + 避免Bank Conflict
+- Case 7: 多核均匀切分 + 双缓冲 + L2Cache bypass + 避免Bank Conflict + 启用Pre-Allocation（仅支持Ascend 960DT系列产品）
 
 ## 本样例支持的产品及CANN软件版本
 
 | 产品 | CANN软件版本 |
 |------|-------------|
+| Ascend 960DT系列产品 | >= CANN 9.3.0 |
 | Ascend 950PR&950DT系列产品 | >= CANN 9.2.0 |
 | Atlas A3系列产品 | >= CANN 9.2.0 |
 | Atlas A2系列产品 | >= CANN 9.2.0 |
@@ -31,7 +33,7 @@
 │   ├── CMakeLists.txt          // 编译工程文件
 │   ├── data_utils.h            // 数据读入写出函数
 │   ├── figures                 // 图示
-│   ├── add.asc                 // Ascend C样例实现（包含7个优化case）
+│   ├── add.asc                 // Ascend C样例实现（包含8个优化case）
 │   └── README.md               // 样例说明文档
 ```
 
@@ -69,7 +71,7 @@ $$
 | aiv_mte3_time(μs) | mte3类型指令（UB->GM搬运类指令）耗时，单位μs。 |
 | aiv_mte3_ratio | mte3类型指令（UB->GM搬运类指令）的cycle数在total cycle数中的占用比。 |
 
-本章节性能数据在Atlas A2训练系列产品上运行得到。
+本章节Case 0～6的性能数据在Atlas A2训练系列产品上运行得到，Case 7的性能数据在Ascend 960DT系列产品上运行得到。两组数据对应的产品不同，不建议直接进行横向性能对比。
 
 ### Case 0: 单核标量版本（基准程序）
 
@@ -421,10 +423,14 @@ yGm.SetL2CacheHint(AscendC::CacheMode::CACHE_MODE_DISABLE);
 
 // 优化后的地址布局（避免Bank Conflict）
 static constexpr uint32_t xAddrPingBC = 0;
-static constexpr uint32_t yAddrPingBC = BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);  // 错开256B；注意：sizeof(half)=2B，float场景需调整为sizeof(float)
+static constexpr uint32_t yAddrPingBC = BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
 static constexpr uint32_t xAddrPongBC = MAX_DATA_COPY_LEN * sizeof(half) * 2;
 static constexpr uint32_t yAddrPongBC = xAddrPongBC + BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+static constexpr uint32_t zAddrPingBC = yAddrPongBC + BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
+#else
 static constexpr uint32_t zAddrPingBC = MAX_DATA_COPY_LEN * sizeof(half) * 4;
+#endif
 static constexpr uint32_t zAddrPongBC = zAddrPingBC + BANK_CONFLICT_DATA_COPY_LEN * sizeof(half);
 ```
 
@@ -486,6 +492,44 @@ static constexpr uint32_t zAddrPongBC = zAddrPingBC + BANK_CONFLICT_DATA_COPY_LE
 - 相比基准Case 0：性能提升 **6718.5倍**（1239689.1μs → 184.52μs）
 - 相比单核向量Case 1：性能提升 **37.4倍**（6909.6μs → 184.52μs）
 
+### Case 7: 多核均匀切分 + 双缓冲 + L2Cache bypass + 避免Bank Conflict + 启用Pre-Allocation（仅支持Ascend 960DT系列产品）
+
+**实现方式**：参考 `KernelAdd::ProcessDoubleBufferPreAlloc()` 函数实现
+
+Case 7 延续 Case 6 的优化路径，核心增量是将 GM→UB 搬运的 `DataCopy` 启用Pre-Allocation。在双缓冲场景下，后续MTE2（GM→UB搬运）需要等待前序MTE3（UB→GM搬运）完成后才能写入同一块UB Buffer；启用Pre-Allocation后，MTE2搬运指令可提前发出，待阻塞解除后再写入UB，从而减少同步屏障带来的流水间隙。
+
+**关键代码**：
+
+```cpp
+AscendC::DataCopy(xLocal, xGm[startElement], curLen, true);
+AscendC::DataCopy(yLocal, yGm[startElement], curLen, true);
+```
+
+**样例配置**：
+
+- 行方向切分64份，将数据均匀切分至64个核运算
+- `dataCopyLen = 32640` 为每次切分的数据量元素个数
+- 单次搬运操作`DataCopy`的数据量为 65280 Byte
+- 单次`Add`处理两个输入`Tensor`，处理的总数据量为 130560 Byte
+- 将待处理的数据一分为二，由此数据的进出搬运和Vector计算实现并行执行
+
+**原理说明**：
+
+- **启用Pre-Allocation**：
+
+  - 在双缓冲Ping-Pong场景下，MTE2指令可以提前发出，数据先暂存在缓冲中，待阻塞解除后再写入UB，从而减少MTE2等待MTE3产生的流水间隙。
+
+**性能数据**：
+
+| Task Duration(μs) | aiv_time(μs) | aiv_vec_time(μs) | aiv_vec_ratio | aiv_scalar_time(μs) | aiv_scalar_ratio | aiv_mte2_time(μs) | aiv_mte2_ratio | aiv_mte3_time(μs) | aiv_mte3_ratio |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 42.658 | 41.65 | 5.244 | 0.126 | 1.673 | 0.04 | 38.327 | 0.92 | 18.295 | 0.439 |
+
+**性能优化建议**：
+> 💡 **启用Pre-Allocation**
+>
+> 1. 该特性仅Ascend 960DT系列产品支持
+> 2. 适用于双缓冲场景下MTE2被前序指令阻塞，流水产生气泡的情况
 
 ---
 
@@ -574,6 +618,34 @@ Ascend 950系列未达到理论vector耗时峰值的原因如下：
 - 该理论值仅统计“纯Vector计算”时间，不包含数据搬运、事件同步、流水线调度等开销；而实测Case 5中 `aiv_vec_time=10.997μs`、Task Duration为 `182.04μs`，`aiv_mte2_ratio`高达98.3%，受限于带宽限制，说明端到端瓶颈不在纯计算本身。
 - Ascend 950系列 RegBase的主要收益来自“减少冗余Load/Store、寄存器复用、提升无依赖并发指令比例”。当前Add样例核心计算基本是单条Add，计算链较短、可融合/可双发空间有限，难以充分释放RegBase的优势。
 
+### Ascend 960DT系列性能对比
+
+下表为本样例在Ascend 960DT系列产品上运行的性能数据对比：
+
+| Case | 优化策略 | 核数 | dataCopyLen | Task Duration(μs) | aiv_vec_time(μs) | 理论vector耗时(μs) | 读带宽(TB/S) | 读写混合带宽(TB/S) | 端到端耗时相对Case 0 |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0 | 单核标量（基准） | 1 | 4096 | 1238299.181 | NA | 288.711 | 0.037 | NA | 1x |
+| 1 | 单核向量 | 1 | 4096 | 7913.896 | 609.992 | 288.711 | 0.038 | NA | 156.5x |
+| 2 | 多核均匀切分 | 64 | 4096 | 142.673 | 9.964 | 4.511 | 2.143 | NA | 8679.3x |
+| 3 | 增大搬运粒度 | 64 | 32768 | 66.161 | 5.495 | 4.511 | 4.785 | NA | 18716.5x |
+| 4 | 双缓冲 | 64 | 32768 | 55.908 | 5.276 | 4.511 | NA | 7.829 | 22148.9x |
+| 5 | L2 Cache bypass | 64 | 32768 | 43.504 | 5.283 | 4.511 | NA | 10.392 | 28464.0x |
+| 6 | Bank Conflict优化 | 64 | 32640 | 42.683 | 5.269 | 4.511 | NA | 10.466 | 29011.5x |
+| 7 | Case 6基础上替换DataCopy重载 | 64 | 32640 | 42.658 | 5.244 | 4.511 | NA | 10.506 | 29028.5x |
+
+本样例在双缓冲场景下需要同时放置 `x/y/z` 的 Ping-Pong 共6块缓冲区，因此单块可用空间可近似表示为 `384KB / 6 = 64KB`，对应 `64KB / 2B = 32768` 个`half`。因此在Ascend 960DT系列上，按容量上限估算，单块 `largeDataCopyLen` 可设置为 `32768` 个`half`数据。在实际实现中，Case 3-5使用 `dataCopyLen=32768`，对应 `32768 * 2B = 65536B = 128 * 512B`；Case 6和Case 7为避免Bank冲突，使用 `dataCopyLen=32640`，对应 `32640 * 2B = 65280B`，避免有效搬运区间重叠。
+
+在Ascend 960DT系列产品上，该处理器每cycle处理128个half数据，主频为1.8GHz，AIV核数为64，因此理论vector耗时为
+
+$$
+T_{\text{theory}} = \frac{8192 \times 8192}{128 \times 1.8 \times 10^9 \times 64} = \frac{67108864}{1.47456 \times 10^{13}} \approx 4.511 \times 10^{-6} \text{ s} = 4.511 \text{ μs}
+$$
+
+Ascend 960DT系列未达到理论vector耗时峰值的原因如下：
+
+- 该理论值仅统计“纯Vector计算”时间，不包含数据搬运、事件同步、流水线调度等开销；而实测Case 7中 `aiv_vec_time=5.244μs`、Task Duration为 `42.658μs`，`aiv_mte2_ratio`高达92%，说明端到端瓶颈不在纯计算本身。
+- Ascend 960系列 RegBase的主要收益来自“减少冗余Load/Store、寄存器复用、提升无依赖并发指令比例”。当前Add样例核心计算基本是单条Add，计算链较短、可融合/可双发空间有限，难以充分释放RegBase的优势。
+
 ### 优化要点总结
 
 | 优化手段 | 核心原理 | 适用场景 |
@@ -584,6 +656,7 @@ Ascend 950系列未达到理论vector耗时峰值的原因如下：
 | 双缓冲 | 搬运与计算流水线并行 | 计算与搬运时间相近 |
 | L2 Cache bypass | 避免Cache污染，减少开销 | 流式访问（只读一次） |
 | Bank Conflict优化 | 优化内存布局，避免访存冲突 | Vector-bound场景 |
+| 启用Pre-Allocation | MTE2指令可以提前发出，数据先暂存在缓冲中 | 流水存在气泡场景 |
 
 ---
 
@@ -594,7 +667,7 @@ Ascend 950系列未达到理论vector耗时峰值的原因如下：
   在 cmake 编译时通过 `-DSCENARIO_NUM=N` 指定要编译的 case：
 
   ```bash
-  cmake -DSCENARIO_NUM=6 -DCMAKE_ASC_ARCHITECTURES=dav-2201 ..   # 编译 case 6（可替换为0-6）
+  cmake -DSCENARIO_NUM=6 -DCMAKE_ASC_ARCHITECTURES=dav-2201 ..   # 编译 case 6（可替换为0-7，其中Case7 仅支持Ascend 960DT系列产品）
   ```
 
   各 case 说明：
@@ -605,6 +678,7 @@ Ascend 950系列未达到理论vector耗时峰值的原因如下：
   - `4`: 双缓冲优化
   - `5`: 双缓冲 + L2Cache bypass
   - `6`: 双缓冲 + L2Cache bypass + 避免Bank Conflict
+  - `7`: 双缓冲 + L2Cache bypass + 避免Bank Conflict + 启用Pre-Allocation（仅支持Ascend 960DT系列产品）
 
 - 配置环境变量  
   请根据当前环境上CANN开发套件包的[安装方式](../../../../../docs/zh/quick_start.md#prepare&install)，配置环境变量。
@@ -641,10 +715,10 @@ Ascend 950系列未达到理论vector耗时峰值的原因如下：
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`cpu`、`sim` | 运行模式：NPU 运行、CPU调试、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品 |
-  | `SCENARIO_NUM` | `0`（默认）、`1`、`2`、`3`、`4`、`5`、`6` | 性能优化case编号 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-2201`（默认）、`dav-3510`、`dav-9201` | NPU 架构：dav-2201 对应 Atlas A2系列产品和 Atlas A3系列产品，dav-3510 对应 Ascend 950PR&950DT系列产品，dav-9201对应 Ascend 960DT系列产品 |
+  | `SCENARIO_NUM` | `0`（默认）、`1`、`2`、`3`、`4`、`5`、`6`、`7` | 性能优化case编号 |
 
-  > **说明：** 选择 `dav-3510` 时，本样例会在 ASC 编译选项中追加 [`--cce-disable-vf-stack-reserved-ubuf`](../../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) 和 [`--cce-disable-asc-reserved-ubuf`](../../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)。在纯 SIMD 编程场景下，3510 的用户可用 UB 由 248KB 扩展为 256KB，用于放置 case 4/5/6 的双缓冲布局。两个选项会分别禁用 6KB SIMD VF 栈预留空间和 2KB Ascend C 预留 UB 空间，具体约束请参考链接中的选项说明。若复用本样例编译选项，请结合实际调用的 API 重载和 3510 真实编译结果确认兼容性。
+  > **说明：** 选择 `dav-3510` 或 `dav-9201` 时，本样例会在 ASC 编译选项中追加 [`--cce-disable-vf-stack-reserved-ubuf`](../../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461) 和 [`--cce-disable-asc-reserved-ubuf`](../../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)。在纯 SIMD 编程场景下，3510 的用户可用 UB 由 248KB 扩展为 256KB，用于放置 case 4/5/6 的双缓冲布局；9201 使用完整的 384KB UB 放置双缓冲布局。两个选项会分别禁用 6KB SIMD VF 栈预留空间和 2KB Ascend C 预留 UB 空间，具体约束请参考链接中的选项说明。若复用本样例编译选项，请结合实际调用的 API 重载和目标架构的真实编译结果确认兼容性。
   
   执行结果如下，说明精度对比成功。
   ```bash
