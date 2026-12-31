@@ -36,12 +36,12 @@ Memory vector computation relies on the UB in local memory to perform operations
         // ...
     }
 
-    // Host-side: specify dynamic shared memory size via third parameter in <<<>>>
+    // Host-side: specify dynamic shared memory size via second parameter in <<<>>>
     int32_t main(int argc, char const *argv[])
     {
         // ...
         uint32_t dyn_ubuf_size = 1024 * sizeof(char);
-        add_custom<<<blocks_per_grid, threads_per_block, dyn_ubuf_size, stream>>>(...);
+        add_custom<<<block_nums, dyn_ubuf_size, stream>>>(...);
         // ...
     }
     ```
