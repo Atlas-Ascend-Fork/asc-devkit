@@ -130,6 +130,11 @@
       "category": "debug",
       "path": "modules/skills/debug/asc-harness-debug-diagnose-runtime-fault"
     },
+    "asc-harness-debug-diagnose-compile-fault": {
+      "layer": "upper",
+      "category": "debug",
+      "path": "modules/skills/debug/asc-harness-debug-diagnose-compile-fault"
+    },
     "asc-harness-optimize-diagnose-performance": {
       "layer": "upper",
       "category": "optimize",

@@ -14,9 +14,9 @@ description: 初始化 Ascend C 算子开发工作区，查看并挂载 asc-devk
 | **开发者（人侧总入口）** | `README.md`（本文件） | 全量能力版图、一行初始化/体检命令与远程 MCP 接入 |
 | **Coding Agent（Agent 总入口）** | [AGENT_GUIDE.md](AGENT_GUIDE.md) | 添加到 Claude Code / Codex / OpenCode / DSH 的指令卡：4 路 Query 意图路由、状态自检与外部能力降级规则 |
 | **外部知识与硬件事实能力** | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) | 查看 `cannbot-knowledge` 提供的 `find-wikis`（C API/算子精品知识卡）与 `find-hardware-facts`（NPU 硬件事实）及一键挂接方式 |
-| **机器契约与两仓准入规范** | [provider.json](provider.json) · [PROVIDER.md](PROVIDER.md) | 机器可读全量能力清单（本地 22 Skill + 外部 2 Skill）与 G1–G8 分层门禁说明 |
+| **机器契约与两仓准入规范** | [provider.json](provider.json) · [PROVIDER.md](PROVIDER.md) | 机器可读全量能力清单（本地 23 Skill + 外部 2 Skill）与 G1–G8 分层门禁说明 |
 
-## 全量能力总览（5 大模块 · 24 个 Skill）
+## 全量能力总览（5 大模块 · 25 个 Skill）
 
 `asc-devkit/.asc_harness` 与 `cannbot-knowledge` 采用两仓正交唯一真源设计（不复制副本、不向 Git 仓提交任何派生索引）：
 
@@ -25,7 +25,7 @@ description: 初始化 Ascend C 算子开发工作区，查看并挂载 asc-devk
 | [`modules/apis/`](modules/apis/README.md) | 本仓直供 | `apis.v1` | `asc-devkit` 只读白名单、C API 本地注释规则、4 级 FTS5 头文件索引 + SIMT 扫描（`asc-harness-query-find-kernel-apis`） | [apis/README.md](modules/apis/README.md) |
 | [`modules/samples/`](modules/samples/README.md) | 本仓直供 | `samples.v1` | 去 CANNBENCH 的独立 C API 算子样例与可检索阅读面（`asc-harness-query-find-samples`） | [samples/README.md](modules/samples/README.md) |
 | [`modules/tools/`](modules/tools/README.md) | 本仓直供 | `tools.v1` | 调试与性能工具访问边界及输出 JSON Schema（`modules/skills/tools/` 下 8 个原子 ToolUse Skill） | [tools/README.md](modules/tools/README.md) |
-| [`modules/skills/`](modules/skills/README.md) | 本仓直供 | `skill-spec.v1` | 本仓 22 个独立 Skill（2 SDK Query + 8 ToolUse + 12 纯薄上层方法论 `design`/`debug`/`optimize`/`test`） | [skills/README.md](modules/skills/README.md) |
+| [`modules/skills/`](modules/skills/README.md) | 本仓直供 | `skill-spec.v1` | 本仓 23 个独立 Skill（2 SDK Query + 8 ToolUse + 13 纯薄上层方法论 `design`/`debug`/`optimize`/`test`） | [skills/README.md](modules/skills/README.md) |
 | `facts`（`hardware_bundle`） | `cannbot-knowledge` | `facts.v1` | 多代 NPU 硬件规格与核内指令吞吐库（47 表 + 24 视图）及原子 Query Skill `asc-harness-query-find-hardware-facts` | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) |
 | `wikis`（`wiki_bundle`） | `cannbot-knowledge` | `wikis.v1` | C API / Ascend C 精品知识卡、16 类算子优化/Tiling/排障专题分册及原子 Query Skill `asc-harness-query-find-wikis` | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) |
 
@@ -61,7 +61,7 @@ if [ -z "${ASC_WORKSPACE:-}" ]; then
 fi
 export ASC_WORKSPACE
 
-# 方式 A · 轻量模式（推荐）：挂载本仓（含 repos/asc-devkit）+ 自动复用/浅克隆 cannbot-knowledge 单仓，预建 3 份缓存，挂齐全部 24 个 Skill
+# 方式 A · 轻量模式（推荐）：挂载本仓（含 repos/asc-devkit）+ 自动复用/浅克隆 cannbot-knowledge 单仓，预建 3 份缓存，挂齐全部 25 个 Skill
 python3 .asc_harness/scripts/init_workspace.py --workspace "$ASC_WORKSPACE" --mode minimal
 
 # 方式 B · 完整多仓模式：额外准备 ops-nn / ops-transformer / ops-math / ops-cv / asc-tools / cannbot-dsl 共 8 个仓的共享 worktree
@@ -69,11 +69,11 @@ python3 .asc_harness/scripts/init_workspace.py --workspace "$ASC_WORKSPACE" --mo
 ```
 
 > 也可直接调用 `provider_bridge.py --bootstrap` 按需控制挂载范围（均自动复用本地检出或仅浅克隆 `cannbot-knowledge` 单仓，且不创建 `.asc_harness/repos/` 源码链接）：
-> - **整套挂载本地 4 模块 + 外部 `facts`/`wikis` 双 Bundle + 全部 24 个 Skill**（不含 `repos/`）：
+> - **整套挂载本地 4 模块 + 外部 `facts`/`wikis` 双 Bundle + 全部 25 个 Skill**（不含 `repos/`）：
 >   ```sh
 >   python3 .asc_harness/scripts/provider_bridge.py --bootstrap --workspace "$ASC_WORKSPACE" --mode standalone
 >   ```
-> - **仅在已有工作区挂载/刷新外部 `cannbot-knowledge` 双 Bundle 与 2 个外部 Query Skill**（不改动本仓资源与其余 22 个 Skill）：
+> - **仅在已有工作区挂载/刷新外部 `cannbot-knowledge` 双 Bundle 与 2 个外部 Query Skill**（不改动本仓资源与其余 23 个 Skill）：
 >   ```sh
 >   python3 .asc_harness/scripts/provider_bridge.py --bootstrap --workspace "$ASC_WORKSPACE" --mode attach
 >   ```
@@ -92,7 +92,7 @@ ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/
 $ASC_WORKSPACE/
 ├── .agents/
 │   └── skills/
-│       └── <技能名> -> ...               # 全部 24 个 Skill（22 本仓 + 2 外部 Query）平铺挂载
+│       └── <技能名> -> ...               # 全部 25 个 Skill（23 本仓 + 2 外部 Query）平铺挂载
 ├── .agent/
 │   └── skills -> ../.agents/skills      # 兼容目录链接
 └── .asc_harness/

@@ -7,7 +7,7 @@
 | [query](query/) | 本仓仅保留 SDK 侧 2 个原子 Query（`find-kernel-apis`、`find-samples`）；硬件事实与精品知识 Query 由 `cannbot-knowledge/{hardware_bundle,wiki_bundle}` 提供 |
 | [tools](tools/) | 8 个原子工具调用与确定性引擎（`audit-capi-sync`、`check-npu`、`compute-roofline`、`disassemble-device-code`、`generate-msopprof-report`、`profile-npu`、`simulate-npu`、`verify-precision`） |
 | [design](design/) | 3 个纯薄设计方法论 Skill（`estimate-performance`、`plan-simt-kernel`、`plan-tiling`） |
-| [debug](debug/) | 2 个纯薄调试方法论 Skill（`diagnose-precision`、`diagnose-runtime-fault`） |
+| [debug](debug/) | 3 个纯薄调试方法论 Skill（`diagnose-precision`、`diagnose-runtime-fault`、`diagnose-compile-fault`） |
 | [optimize](optimize/) | 6 个纯薄优化方法论 Skill（`diagnose-performance`、`overlap-data-transfers`、`specialize-kernel-constants`、`tune-loop-unrolling`、`tune-small-shape-tiling`、`tune-vf-boundaries`） |
 | [test](test/) | 1 个纯薄泛化测试方法论 Skill（`validate-operator`，已去除特定评测平台耦合） |
 
@@ -32,7 +32,7 @@
 | 底层必装 | `query` (知识/事实) | `cannbot-knowledge/{hardware_bundle,wiki_bundle}` | `find-hardware-facts`、`find-wikis` |
 | 底层必装 | `tools` | `asc-devkit` | `audit-capi-sync`、`check-npu`、`compute-roofline`、`disassemble-device-code`、`generate-msopprof-report`、`profile-npu`、`simulate-npu`、`verify-precision` |
 | 上层可选 | `design` | `asc-devkit` | `estimate-performance`、`plan-simt-kernel`、`plan-tiling` |
-| 上层可选 | `debug` | `asc-devkit` | `diagnose-precision`、`diagnose-runtime-fault` |
+| 上层可选 | `debug` | `asc-devkit` | `diagnose-precision`、`diagnose-runtime-fault`、`diagnose-compile-fault` |
 | 上层可选 | `optimize` | `asc-devkit` | `diagnose-performance`、`overlap-data-transfers`、`specialize-kernel-constants`、`tune-loop-unrolling`、`tune-small-shape-tiling`、`tune-vf-boundaries` |
 | 上层可选 | `test` | `asc-devkit` | `validate-operator` |
 

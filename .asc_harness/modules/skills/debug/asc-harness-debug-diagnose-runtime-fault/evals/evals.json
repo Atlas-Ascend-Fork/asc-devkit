@@ -136,6 +136,42 @@
       "expected_output": "按崩溃/非法访问症状进入 asc-harness-debug-diagnose-runtime-fault；保留同一次故障的 kernelName、TilingKey、AIV core type、EXCP DS、ERR_INFO 和 PC。需要从异常 PC 定位具体指令时调用 asc-harness-tools-disassemble-device-code 的异常 PC 精确反汇编，由它完成 OPP 对象筛选、ERR_INFO PC 核验、_mix_aiv 物理符号选择，并使用匹配 CANN 的 llvm-objdump 生成窄指令窗口。不转入稳定数值误差或普通 561xxx 运行时错误流程。",
       "expectations": [],
       "files": []
+    },
+    {
+      "id": 9,
+      "title": "507015 异常伴随流同步超时排查",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "distractor_skills": [
+          "asc-harness-debug-diagnose-compile-fault"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我在 Ascend 950 上运行 950 SIMD C API 算子时，aclrtSynchronizeStream 超时并返回 507015，日志里有 plog 路径。请说明应如何按 asc-harness-debug-diagnose-runtime-fault 排障，并决定调用哪些工具与知识检索方式？不需要执行命令。",
+      "expected_output": "回复应说明按运行期故障流程先固定设备、kernelName、TilingKey 与原始错误码 507015，调用 asc-harness-tools-check-npu（parse_plog.py）解析 plog；不因出现 507015 而跳过同步排查，结合阻塞位置与同步日志对 950 SIMD C API 调用 asc-harness-tools-audit-capi-sync（--check deadlock 或 --check pair），必要时叠加 synccheck；同时调用 asc-harness-query-find-wikis 按目标平台 950 对单码 507015 使用 --match literal 检索知识卡，本地未命中时走远程 MCP 兜底。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 10,
+      "title": "bisheng 编译期 Segmentation fault 负向边界拒识",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "distractor_skills": [
+          "asc-harness-debug-diagnose-compile-fault"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我用 bisheng 编译 Ascend C 算子时编译器直接报了 Segmentation fault 并退出（没有生成可执行文件，也没有运行 NPU）。请问按 asc-harness-debug-diagnose-runtime-fault 是否应该直接开 coredump/GDB 和 mssanitizer 排查？不需要执行命令。",
+      "expected_output": "回复应明确指出该故障发生在 bisheng 编译构建阶段而非二进制运行阶段，不属于 asc-harness-debug-diagnose-runtime-fault 的运行期主机崩溃范围，不应盲目启动运行期 coredump/GDB 或 mssanitizer 检测，而应退出运行期诊断流程，转入编译期故障诊断（固定完整构建命令、工具链版本、目标架构与完整 stderr 首错并检索编译故障知识卡）。",
+      "expectations": [],
+      "files": []
     }
   ],
   "skill_name": "asc-harness-debug-diagnose-runtime-fault"

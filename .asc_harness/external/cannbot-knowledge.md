@@ -25,7 +25,7 @@ python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKS
 
 无需手动克隆，也无需拉取其他 7 个算子仓。若本机已有 `cannbot-knowledge` 检出（或通过 `ASC_CANNBOT_KNOWLEDGE_ROOT` / `--cannbot-knowledge` 指定）会直接复用，否则自动浅克隆到共享 worktree，并预建 3 份本地缓存：
 
-- **整套挂载工作区**（本仓 4 模块 + 外部 `facts`/`wikis` 双 Bundle + 全部 24 个 Skill + `.agent/skills` 兼容链接，不含 `.asc_harness/repos/` 源码链接）：
+- **整套挂载工作区**（本仓 4 模块 + 外部 `facts`/`wikis` 双 Bundle + 全部 25 个 Skill + `.agent/skills` 兼容链接，不含 `.asc_harness/repos/` 源码链接）：
 
 ```sh
 python3 .asc_harness/scripts/provider_bridge.py \
@@ -34,7 +34,7 @@ python3 .asc_harness/scripts/provider_bridge.py \
   --mode standalone
 ```
 
-- **仅在已有工作区增量挂接/刷新外部双 Bundle**（仅挂载 `facts`/`wikis` 与 2 个外部 Query Skill，不改动本仓 4 模块与 22 个 Skill）：
+- **仅在已有工作区增量挂接/刷新外部双 Bundle**（仅挂载 `facts`/`wikis` 与 2 个外部 Query Skill，不改动本仓 4 模块与 23 个 Skill）：
 
 ```sh
 python3 .asc_harness/scripts/provider_bridge.py \

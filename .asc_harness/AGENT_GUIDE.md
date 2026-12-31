@@ -1,6 +1,6 @@
 # Ascend C 算子开发原子能力入口（`.asc_harness` Agent 指南）
 
-将本文件加入你的 Coding Agent（Claude Code / Codex / OpenCode / DSH）上下文后，Agent 即可感知本体系全部 **5 大能力模块 × 24 个原子与方法论 Skill**（含本仓 `asc-devkit/.asc_harness` 直供的 22 个 Skill 与外部 `cannbot-knowledge` 提供的 2 个知识/事实 Query Skill）。
+将本文件加入你的 Coding Agent（Claude Code / Codex / OpenCode / DSH）上下文后，Agent 即可感知本体系全部 **5 大能力模块 × 25 个原子与方法论 Skill**（含本仓 `asc-devkit/.asc_harness` 直供的 23 个 Skill 与外部 `cannbot-knowledge` 提供的 2 个知识/事实 Query Skill）。
 
 - **人侧完整指南**：[README.md](README.md) · **两仓分工与门禁**：[PROVIDER.md](PROVIDER.md)
 - **机器可读能力清单**：[provider.json](provider.json) · **外部知识仓说明**：[external/cannbot-knowledge.md](external/cannbot-knowledge.md)
@@ -26,11 +26,11 @@ python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKS
 ```
 
 返回值会明确给出：
-- 本地 22 个 `asc-devkit` Skill（`ready` / `mounted`）；
+- 本地 23 个 `asc-devkit` Skill（`ready` / `mounted`）；
 - 外部 2 个 `cannbot-knowledge` Query Skill（`mounted` / `checkout_ready` / `not_attached`）；
 - 本地派生缓存目录（默认 `~/.cache/asc_harness/`）状态与一键补齐命令。
 
-## 2. 完整能力意图路由表（全部 4 路底层 Query + 8 ToolUse + 12 上层方法论）
+## 2. 完整能力意图路由表（全部 4 路底层 Query + 8 ToolUse + 13 上层方法论）
 
 ### 底层必装 Query（4 个：2 本仓 + 2 `cannbot-knowledge`）
 
@@ -45,10 +45,10 @@ python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKS
 
 `audit-capi-sync` · `check-npu` · `compute-roofline` · `disassemble-device-code` · `generate-msopprof-report` · `profile-npu` · `simulate-npu` · `verify-precision`（均带 `asc-harness-tools-` 前缀，详见 [modules/skills/README.md](modules/skills/README.md)）。
 
-### 上层薄方法论 Skills（12 个，均在本仓 `modules/skills/{design,debug,optimize,test}/`）
+### 上层薄方法论 Skills（13 个，均在本仓 `modules/skills/{design,debug,optimize,test}/`）
 
 - `design`：`estimate-performance`、`plan-simt-kernel`、`plan-tiling`
-- `debug`：`diagnose-precision`、`diagnose-runtime-fault`
+- `debug`：`diagnose-precision`、`diagnose-runtime-fault`、`diagnose-compile-fault`
 - `optimize`：`diagnose-performance`、`overlap-data-transfers`、`specialize-kernel-constants`、`tune-loop-unrolling`、`tune-small-shape-tiling`、`tune-vf-boundaries`
 - `test`：`validate-operator`
 
@@ -59,7 +59,7 @@ python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKS
 1. **优先走远程只读 MCP（免拉仓）**：若当前 Agent 环境已接入 `cannbot-knowledge` MCP（`https://knowledge.cannbot.hicann.cn/knowledge-base-mcp/mcp`），直接调用其 `search` / `read_card` 工具按目标平台（如 `950`、`a2`、`a3`）检索并引用出处。
 2. **引导一键本地挂接（仅拉 `cannbot-knowledge` 单仓）**：若 MCP 也未配置，明确向用户说明缺少 `cannbot-knowledge` 本地能力，并按工作区状态给出单行补齐命令：
    ```sh
-   # 新建或整套挂载工作区（本仓 4 模块 + 外部 facts/wikis + 全部 24 个 Skill，预建 3 份缓存，不创建 repos/ 链接）：
+   # 新建或整套挂载工作区（本仓 4 模块 + 外部 facts/wikis + 全部 25 个 Skill，预建 3 份缓存，不创建 repos/ 链接）：
    python3 .asc_harness/scripts/provider_bridge.py --bootstrap --workspace "$ASC_WORKSPACE" --mode standalone
 
    # 若工作区已挂载本仓资源，只需增量挂接/刷新外部 facts/wikis 与 2 个外部 Query Skill：

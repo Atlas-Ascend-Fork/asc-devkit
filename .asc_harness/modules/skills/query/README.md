@@ -18,7 +18,7 @@ Ascend C 算子开发体系规定了 **4 个底层必装原子 Query Skill**，�
 # 零网络检查全部 Query Skill 状态
 python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKSPACE"
 
-# 一键整套挂载本仓 + cannbot-knowledge（全部 24 个 Skill，不含 repos/；仅增量挂外部 2 个 Query Skill 可改用 --mode attach）
+# 一键整套挂载本仓 + cannbot-knowledge（全部 25 个 Skill，不含 repos/；仅增量挂外部 2 个 Query Skill 可改用 --mode attach）
 python3 .asc_harness/scripts/provider_bridge.py --bootstrap --workspace "$ASC_WORKSPACE" --mode standalone
 ```
 

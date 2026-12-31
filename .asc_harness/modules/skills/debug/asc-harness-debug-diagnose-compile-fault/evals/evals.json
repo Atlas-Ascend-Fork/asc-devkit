@@ -1,0 +1,76 @@
+{
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Ascend 950 VF 编译栈预算超限诊断",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "distractor_skills": [
+          "asc-harness-debug-diagnose-runtime-fault"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我在 Ascend 950（dav-3510）上用 bisheng 编译 __simd_vf__ 算子时失败，stderr 没有用户源码行号，只报了 LLVM ERROR: stack size exceeds 6144。请问应该如何按 asc-harness-debug-diagnose-compile-fault 系统定位与验证？不需要执行命令。",
+      "expected_output": "回复应说明按编译期故障流程先固定首错、完整构建命令、目标架构、CANN/bisheng 版本、产物与完整 stderr（对齐 build-result.v1 的 status/soc/artifacts/first_error）；识别为无用户源码行号的编译器资源预算超限而非运行期故障，不调用运行期检测工具；在工具链支持时使用 --cce-res-usage 采集资源水位；调用 asc-harness-query-find-wikis 携带目标平台 950 与原始报错片段（优先 --match literal，本地未命中走 MCP 兜底）检索对应知识卡，并按需核对硬件事实；沿原构建配方单变量验证，且明确编译通过后仍需独立做运行与精度回归。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 2,
+      "title": "bisheng 编译期 exit-70 或内部段错误（ICE）排查",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "distractor_skills": [
+          "asc-harness-debug-diagnose-runtime-fault"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "在 Ascend 950 上用 bisheng 编译复杂 __mix__ 核函数时编译器直接触发 exit-70 / Segmentation fault（无明确用户源码行号）。应该从哪个调试 skill 进入并按什么步骤定位？不需要执行命令。",
+      "expected_output": "回复应明确进入 asc-harness-debug-diagnose-compile-fault，不将编译器自身段错误误作运行期主机崩溃，不调用运行期 memcheck/synccheck 或设备反汇编；先固定完整构建命令、CANN/bisheng 版本、目标架构和完整 stderr 首错；以原始报错串或 exit-70 配合目标平台 950 调用 asc-harness-query-find-wikis（--match literal 或结合 symptom/compile-error，未命中走远程 MCP 兜底）检索工具链异常知识卡，必要时核对 Kernel API 与硬件片上资源约束；保留最小复现并沿原构建配方验证。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 3,
+      "title": "带源码行号的编译报错与反复修改无效止损",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A2",
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我的 Ascend C 算子工程编译报了一屏几十条带源码行号的模板重载和头文件错误，而且我照着改了两轮之后首错完全没变。请问应该如何按 asc-harness-debug-diagnose-compile-fault 排查？不需要执行命令。",
+      "expected_output": "回复应说明先从完整构建日志固定第一条错误（后续多为级联错误）及构建命令/版本现场；按带明确用户源码位置的编译错误核对头文件包含路径、命名空间、API 声明与重载签名（调用 asc-harness-query-find-kernel-apis 核实，不套用工具链 ICE 路径）；两轮修改同一首错无新证据时应止损，检查改动是否进入实际编译单元、是否存在旧产物/安装目录遮蔽，并结合 asc-harness-query-find-wikis（含 environment 或 debugging 分类）核对构建/残留知识卡，沿原构建配方确认失败前态可复现后再验证修复。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 4,
+      "title": "运行期 507035 错误负向边界拒识",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "distractor_skills": [
+          "asc-harness-debug-diagnose-runtime-fault"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我的 Ascend C 算子已经编译通过并生成了二进制，但上板执行时 aclrtSynchronizeStream 返回了 507035。请问是否应该用 asc-harness-debug-diagnose-compile-fault 定位？不需要执行命令。",
+      "expected_output": "回复应明确指出编译已完成、507035 发生在二进制运行阶段，不属于 asc-harness-debug-diagnose-compile-fault 的编译期故障范围，应退出编译期流程并转入运行期故障诊断（采集 plog、解析错误码与异常 PC 等）。",
+      "expectations": [],
+      "files": []
+    }
+  ],
+  "skill_name": "asc-harness-debug-diagnose-compile-fault"
+}
