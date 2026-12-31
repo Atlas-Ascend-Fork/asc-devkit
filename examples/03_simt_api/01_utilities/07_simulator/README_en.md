@@ -95,10 +95,9 @@ msopprof simulator --soc-version=<soc_version> ./demo
 
 > Obtain the AI processor model `<soc_version>` through the following method:
 >
-> - Ascend 950PR&950DT products
->   - For the above product models, run the `npu-smi info -t board -i <id> -c <chip_id>` command on the server with the Ascend AI Processor installed to query and obtain the **Chip Name** and **NPU Name** information. The actual configuration value is Chip Name_NPU Name. For example, if **Chip Name** is Ascendxxx and **NPU Name** is 1234, the actual configuration value is Ascendxxx_1234.
+> - For Ascend 950PR&950DT products, run the `npu-smi info -t board -i <id>` command on the server with the Ascend AI Processor installed to query and obtain the **Chip Name** and **NPU Name** information. The actual configuration value is Chip Name_NPU Name. For example, if **Chip Name** is Ascendxxx and **NPU Name** is 1234, the actual configuration value is Ascendxxx_1234.<br>Where `id` is the device ID, obtained from the NPU ID shown by the `npu-smi info -l` command.
 >
-> Where `id` is the device ID, obtained from the NPU ID shown by the `npu-smi info -l` command; `chip_id` is the chip ID, obtained from the Chip ID shown by the `npu-smi info -m` command.
+> - For Ascend 960DT products, run the `npu-smi info -t board -i <id>` command on the server with the Ascend AI Processor installed to query and obtain the **Chip Name** and **NPU Name** information. The actual configuration value is Chip Name_NPU Name. For example, if **Chip Name** is Ascendxxx and **NPU Name** is 1234, the actual configuration value is Ascendxxx_1234.<br>Where `id` is the device ID, obtained from the NPU ID shown by the `npu-smi info -l` command.
 
 After the command completes, a folder named `OPPROF_{timestamp}_XXX` is generated in the current directory. The output structure is as follows:
 

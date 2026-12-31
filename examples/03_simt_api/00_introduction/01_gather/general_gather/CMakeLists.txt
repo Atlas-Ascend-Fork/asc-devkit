@@ -21,9 +21,6 @@ function(add_asc_executable TARGET_NAME SOURCE_FILE)
 
     target_link_libraries(${TARGET_NAME} PRIVATE
         m
-        platform
-        tiling_api
-        dl
     )
 endfunction()
 

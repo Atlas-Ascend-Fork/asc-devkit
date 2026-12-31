@@ -95,10 +95,9 @@ msopprof simulator --soc-version=<soc_version> ./demo
 
 > AI处理器的型号`<soc_version>`请通过如下方式获取：
 >
-> - Ascend 950PR&950DT系列产品
->   - 针对以上产品型号，在安装昇腾AI处理器的服务器执行`npu-smi info -t board -i <id> -c <chip_id>`命令进行查询，获取**Chip Name**和**NPU Name**信息，实际配置值为Chip Name_NPU Name。例如**Chip Name**取值为Ascendxxx，**NPU Name**取值为1234，实际配置值为Ascendxxx_1234。
+> - 针对Ascend 950PR&950DT系列产品，在安装昇腾AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取**Chip Name**和**NPU Name**信息，实际配置值为Chip Name_NPU Name。例如**Chip Name**取值为Ascendxxx，**NPU Name**取值为1234，实际配置值为Ascendxxx_1234。<br>其中，`id`为设备ID，通过`npu-smi info -l`命令查出的NPU ID即为设备ID。
 >
-> 其中，`id`为设备ID，通过`npu-smi info -l`命令查出的NPU ID即为设备ID；`chip_id`为芯片ID，通过`npu-smi info -m`命令查出的Chip ID即为芯片ID。
+> - 针对Ascend 960DT系列产品，在安装昇腾AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取**Chip Name**和**NPU Name**信息，实际配置值为Chip Name_NPU Name。例如**Chip Name**取值为Ascendxxx，**NPU Name**取值为1234，实际配置值为Ascendxxx_1234。<br>其中，`id`为设备ID，通过`npu-smi info -l`命令查出的NPU ID即为设备ID。
 
 命令完成后，会在当前目录下生成以`OPPROF_{timestamp}_XXX`命名的文件夹，产物结构如下：
 
