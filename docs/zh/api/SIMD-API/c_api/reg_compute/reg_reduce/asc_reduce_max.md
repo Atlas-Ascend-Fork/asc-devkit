@@ -122,7 +122,7 @@ __simd_callee__ inline void asc_reduce_max(vector_int16_t& dst,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 未被`mask`选中的元素被视为对应数据类型的最小值，浮点数类型的最小值为`-inf`。如果`src`中的所有元素均未被`mask`选中，则将该最小值写入`dst`的第0个元素，并将其余元素置0。
 - 比较时遵循$max(-0, +0) = +0$。
-- 如果输入数据中存在nan，则将nan写入`dst`的第0个元素，并将第一个nan的索引写入`dst`的第1个元素。
+- 如果输入数据中存在NaN，则将NaN写入`dst`的第0个元素，并将第一个NaN的索引写入`dst`的第1个元素。
 
 <!-- npu="960" id9 -->
 - `asc_reduce_max` 接口在Ascend 960DT系列产品上硬件指令已下线，改用软仿实现；软仿会额外占用 1 个矢量寄存器。若该开销使寄存器用量超出硬件上限，编译器会改用 UB 溢出保证功能，性能下降；溢出量超过 6KB 时编译失败。请预留寄存器余量。
@@ -170,7 +170,7 @@ constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(half);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(half);
 
 __simd_vf__ inline void reduce(
-    __ubuf__ half* dst, __ubuf__ half* src, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ half* dst, __ubuf__ half* src, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset, uint32_t tail_output_count)
 {
     vector_half dst_reg, src_reg;
@@ -202,7 +202,7 @@ __global__ __vector__ void asc_reduce_max_kernel(__gm__ half* dst, __gm__ half* 
     asc_copy_gm2ub_align(src_local, src, PADDED_BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(half));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(half));
     const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

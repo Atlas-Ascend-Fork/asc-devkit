@@ -115,7 +115,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```cpp
 // 本示例仅用于演示asc_icache_preload接口功能，不代表实际算子场景。
 // 本示例展示在`__mix__(1, 2)`修饰的融合算子中，AIC完成矩阵乘法并将float结果写入GM后，两个AIV分别读取部分结果，
-// 将结果乘以常数后写入输出GM的场景。当AIV中ICache miss性能时，在AIV等待AIC期间通过asc_icache_preload接口
+// 将结果乘以常数后写入输出GM的场景。当AIV因ICache频繁未命中而出现取指性能瓶颈时，在AIV等待AIC期间通过asc_icache_preload接口
 // 预取指令，可以减少AIV中ICache miss，进而提升性能。
 #include <cstdint>
 #include <iostream>
@@ -140,7 +140,7 @@ constexpr int64_t PREFETCH_LENGTH = 2;
 constexpr int64_t PC_ADDRESS_MASK = 0xFFFFFFFFFFFF;
 
 __simd_vf__ inline void scale_result(
-    __ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ float* output, __ubuf__ float* input, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < repeat_time; ++i) {
@@ -200,7 +200,7 @@ __global__ __mix__(1, 2) void MatmulScaleKernel(
         asc_copy_gm2ub_align(result_ub, matmul_result + aiv_index * ELEMENTS_PER_AIV, FP32_BYTES_PER_AIV);
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-        constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+        constexpr uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
         constexpr uint32_t blocks = ELEMENTS_PER_AIV / one_repeat_size;
         scale_result(output_ub, result_ub, one_repeat_size, static_cast<uint16_t>(blocks));
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);

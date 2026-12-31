@@ -165,7 +165,7 @@ __global__ __vector__ void asc_sync_notify_kernel(__gm__ float* output, __gm__ f
     // 计算读取搬入结果，必须等待MTE2完成，避免PIPE_V读取未完成的数据。
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    add_vf(z, x, y);
+    asc_vf_call<add_vf>(z, x, y);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output, z, BYTES);

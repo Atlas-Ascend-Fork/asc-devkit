@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "将L1 Buffer中512字节分形矩阵搬入L0B Buffer，包含2D高维切分与3D im2col两种搬运模式，支持int4b_t到float多种数据类型。"
+description: "将L1 Buffer中512字节分形矩阵搬入L0B Buffer，包含2D高维切分与3D img2col两种搬运模式，支持int4b_t到float多种数据类型。"
 tag:
   - roles: [data_movement]
   - operations: [copy, img2col]

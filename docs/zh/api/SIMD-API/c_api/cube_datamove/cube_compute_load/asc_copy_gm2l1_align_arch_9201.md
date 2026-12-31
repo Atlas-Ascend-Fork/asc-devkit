@@ -29,7 +29,7 @@ version_changes: []
 - Atlas A2系列产品：不支持
 <!-- end id4 -->
 <!-- npu="310b" id5 -->
-- Atlas 200I/500 A2 推理产品：不支持
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
 - Atlas 推理系列产品AI Core：不支持

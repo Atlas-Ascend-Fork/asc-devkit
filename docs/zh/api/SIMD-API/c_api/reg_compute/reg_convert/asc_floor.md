@@ -54,7 +54,7 @@ version_changes:
 
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
-将`src`中的浮点数元素按照FLOOR（向负无穷方向舍入）舍入模式舍入到整数值，结果仍保持原浮点数据类型。接口支持通过函数返回值返回结果，也支持通过引用和参数输出结果：前者直接返回舍入结果，后者将舍入结果写入`dst`。舍入规则等价于C标准库`floor`语义：向负无穷方向舍入，即取小于或等于输入值的最大整数，正数向0方向取整（如1.7 -> 1.0），负数向数值减小的方向取整（如-1.3 -> -2.0），整数值保持不变。未被`mask`筛选的元素置零。
+将`src`中的浮点数元素按照FLOOR（向负无穷方向舍入）舍入模式舍入到整数值，结果仍保持原浮点数据类型。接口支持通过函数返回值返回结果，也支持通过引用参数输出结果：前者直接返回舍入结果，后者将舍入结果写入`dst`。舍入规则等价于C标准库`floor`语义：向负无穷方向舍入，即取小于或等于输入值的最大整数，正数向0方向取整（如1.7 -> 1.0），负数向数值减小的方向取整（如-1.3 -> -2.0），整数值保持不变。未被`mask`筛选的元素置零。
 
 关于舍入模式的详细说明，请参见[舍入模式与饱和模式](rounding_mode.md)。
 
@@ -67,7 +67,7 @@ version_changes:
 __simd_callee__ inline vector_<dtype> asc_floor(vector_<dtype> src,
                                                 vector_bool mask)
 
-// 通过引用和参数输出结果（占位符形式）
+// 通过引用参数输出结果（占位符形式）
 __simd_callee__ inline void asc_floor(vector_<dtype>& dst,
                                       vector_<dtype> src,
                                       vector_bool mask)
@@ -84,7 +84,7 @@ __simd_callee__ inline void asc_floor(vector_<dtype>& dst,
 __simd_callee__ inline vector_half asc_floor(vector_half src,
                                              vector_bool mask)
 
-// 通过引用和参数输出结果
+// 通过引用参数输出结果
 __simd_callee__ inline void asc_floor(vector_half& dst,
                                       vector_half src,
                                       vector_bool mask)
@@ -173,7 +173,7 @@ constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(uint16_t);
 
 __simd_vf__ inline void floor_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     const auto full_mask = asc_create_mask_b16(PAT_ALL);
@@ -205,7 +205,7 @@ __global__ __vector__ void asc_floor_kernel(__gm__ uint8_t* output, __gm__ uint8
     asc_copy_gm2ub_align(output_local, input, PADDED_BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint16_t));
     const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

@@ -123,7 +123,7 @@ __simd_callee__ inline void asc_ne_scalar(vector_bool& dst,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - `src`与`value`的数据类型需要保持一致。
 - `mask`掩码位为0时，结果对应比特位置0。
-- 浮点比较输入包含nan时，结果对应比特位写1。
+- 浮点比较输入包含NaN时，结果对应比特位写1。
 
 ## 调用示例
 
@@ -175,7 +175,7 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr float COMPARE_VALUE = 3.0f;
 
 __simd_vf__ inline void compare(
-    __ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ float* dst, __ubuf__ float* src, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_address)
 {
     vector_float dst_reg;
@@ -213,7 +213,7 @@ __global__ __vector__ void asc_ne_scalar_kernel(__gm__ float* dst, __gm__ float*
     asc_copy_gm2ub_align(src_local, src, TOTAL_LENGTH * sizeof(float));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(float));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

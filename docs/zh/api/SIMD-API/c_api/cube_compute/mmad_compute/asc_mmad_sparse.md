@@ -57,7 +57,7 @@ version_changes:
 
 头文件路径为：`"c_api/cube_compute/cube_compute.h"`。
 
-完成矩阵乘加操作，传入的左矩阵A为稀疏矩阵，右矩阵B为稠密矩阵。对于矩阵A，在asc_mmad_sparse计算时完成稠密化；对于矩阵B，在计算执行前的输入数据准备时自行完成稠密化（按照下文中介绍的稠密算法进行稠密化）。稠密矩阵B需要通过[asc_copy_l12l0b_sparse](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md)载入，同时加载索引矩阵，索引矩阵在矩阵B稠密化的过程中生成，再用于矩阵A的稠密化。
+完成矩阵乘加操作，传入的左矩阵A为稀疏矩阵，右矩阵B为稠密矩阵。对于矩阵A，在asc_mmad_sparse计算过程中完成稠密化；对于矩阵B，在计算执行前的输入数据准备时自行完成稠密化（按照下文中介绍的稠密算法进行稠密化）。稠密矩阵B需要通过[asc_copy_l12l0b_sparse](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_sparse.md)载入，同时加载索引矩阵，索引矩阵在矩阵B稠密化的过程中生成，再用于矩阵A的稠密化。
 
 稀疏权重及索引矩阵的排布见[辅助矩阵分形格式详解](../cube_compute_fractal_intro/aux_cube_fractal_format_details.md)；从稀疏数据准备到矩阵乘加的流程见[矩阵计算流程](../overview.md#4选2稀疏矩阵计算流程)中的稀疏场景。
 
@@ -222,7 +222,9 @@ PIPE_M
 ```cpp
 constexpr uint32_t total_length = 128;
 __ca__ int8_t a[total_length];
+for (uint64_t i = 0; i < total_length; ++i) { a[i] = static_cast<int8_t>(i % 4); }
 __cb__ int8_t b[total_length];
+for (uint64_t i = 0; i < total_length; ++i) { b[i] = static_cast<int8_t>((i + 1) % 4); }
 __cc__ int32_t c[total_length];
 uint16_t m = 2;
 uint16_t k = 2;

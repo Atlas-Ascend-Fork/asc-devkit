@@ -129,7 +129,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 
 - 场景A：标量load使用`NORMAL_FIRST_VICTIM`读取GM tiling表。<a id="asc_set_scalar_cache_mode_scenario_a"></a>
 
-  动态tiling存放在GM上：`tiling_gm[0]`为`tile_count`，后续依次为各tile的`length`与`offset`。循环内会重复读取同一tiling区域，适合启用L2复用。
+  动态tiling存放在GM上：`tiling_gm[0]`为`tile_count`，后续布局为`[tile_count, length0, length1, ..., offset0, offset1, ...]`，长度数组和偏移数组分别按tile顺序排列。循环内会重复读取同一tiling区域，适合启用L2复用。
 
     ```cpp
     #include <array>

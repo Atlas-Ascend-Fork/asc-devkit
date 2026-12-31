@@ -151,7 +151,7 @@ constexpr uint32_t REPEAT_COUNT =
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
-__simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* src2, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* src2, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_float src0_reg;
     vector_float src1_reg;
@@ -182,7 +182,7 @@ __global__ __vector__ void asc_fnma_kernel(__gm__ float* dst, __gm__ float* src0
     asc_copy_gm2ub_align(src2_local, src2, TOTAL_LENGTH * sizeof(float));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(float));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<compute>(dst_local, src0_local, src1_local, src2_local, one_repeat_size, repeat_time);

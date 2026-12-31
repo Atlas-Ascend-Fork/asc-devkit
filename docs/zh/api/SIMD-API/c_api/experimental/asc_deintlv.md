@@ -207,7 +207,7 @@ __global__ __vector__ void asc_deintlv_kernel(
     asc_copy_gm2ub_align(src1_local, src1, ELEMENT_COUNT * sizeof(float));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     uint16_t repeat_time = ELEMENT_COUNT / one_repeat_size;
     asc_vf_call<rearrange>(dst0_local, dst1_local, src0_local, src1_local, one_repeat_size, repeat_time);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -227,7 +227,7 @@ int main()
         src0[i] = static_cast<float>(i);
         src1[i] = 1000.0f + i;
     }
-    const uint32_t one_repeat_size = 256 / sizeof(float);
+    const uint16_t one_repeat_size = 256 / sizeof(float);
     for (uint32_t repeat = 0; repeat < ELEMENT_COUNT / one_repeat_size; ++repeat) {
         const uint32_t base = repeat * one_repeat_size;
         for (uint32_t offset = 0; offset < one_repeat_size / 2; ++offset) {

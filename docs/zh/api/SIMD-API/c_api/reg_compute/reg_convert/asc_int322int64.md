@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按掩码将矢量数据寄存器中的int32_t元素转换为int64_t元素，仅引用参数输出形式（EVEN/ODD 两条），按 src_pos 奇偶索引读取。"
+description: "按掩码将矢量数据寄存器中的int32_t元素转换为int64_t元素，同时支持引用参数输出和返回值输出，两种形式均可选择偶数或奇数源索引，按 src_pos 奇偶索引读取。"
 tag:
   - roles: [compute]
   - operations: [conversion]

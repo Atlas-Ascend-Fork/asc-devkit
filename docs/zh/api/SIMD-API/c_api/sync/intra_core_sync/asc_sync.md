@@ -129,7 +129,7 @@ __global__ __vector__ void asc_sync_kernel(__gm__ float* output, __gm__ float* s
     asc_copy_gm2ub_align(x, src0, BYTES);
     asc_copy_gm2ub_align(y, src1, BYTES);
     asc_sync();
-    add_vf(z, x, y);
+    asc_vf_call<add_vf>(z, x, y);
     asc_sync();
     asc_copy_ub2gm_align(output, z, BYTES);
     asc_sync();

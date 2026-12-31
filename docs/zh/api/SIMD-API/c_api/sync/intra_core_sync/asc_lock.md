@@ -216,7 +216,7 @@ __global__ __vector__ void asc_lock_kernel(__gm__ float* output, __gm__ float* s
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     asc_lock(PIPE_V, MUTEX_ID);
-    add_vf(z, x, y);
+    asc_vf_call<add_vf>(z, x, y);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

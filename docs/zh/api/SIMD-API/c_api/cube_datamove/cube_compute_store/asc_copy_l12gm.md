@@ -97,6 +97,7 @@ constexpr uint16_t src_gap = 0;
 //相邻迭代间，目标操作数前一个分形与后一个分形起始地址的间隔为64个字节
 constexpr uint16_t dst_gap = 1;
 __cbuf__ half src[256];
+for (uint32_t i = 0; i < 256; ++i) { src[i] = static_cast<half>(i % 4 + 1); }
 // dst表示目的操作数的起始地址
 asc_copy_l12gm(dst, src, n_burst, len_burst, src_gap, dst_gap);
 ```

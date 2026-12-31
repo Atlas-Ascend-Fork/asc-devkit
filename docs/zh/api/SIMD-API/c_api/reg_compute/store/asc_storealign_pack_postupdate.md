@@ -26,7 +26,7 @@ version_changes:
     kind: overload_added
     scope: "section:函数原型"
     scope_basis: resolved
-    note: "新增 vector_bool 输出重载：CANN 9.1.0 Release Notes 明确列出 asc_storealign_pack_postupdate 新增 vector_bool 输出重载，对应正文掩码寄存器搬出模式。"
+    note: "新增以vector_bool为源操作数的压缩搬出重载：CANN 9.1.0 Release Notes 明确列出 asc_storealign_pack_postupdate 新增以vector_bool为源操作数的压缩搬出重载，对应正文掩码寄存器搬出模式。"
   - since: "9.2.0"
     kind: behavior_fixed
     scope: "page"
@@ -228,7 +228,7 @@ constexpr uint8_t SENTINEL = 0xa5;
 
 // 此掩码寄存器重载不支持尾块掩码：末轮仍写满16字节，尾部填充在预留UB空间内校验。
 __simd_vf__ inline void pack_postupdate_vf(
-    __ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool src_reg;
     asc_loadalign(src_reg, src);
@@ -255,7 +255,7 @@ __global__ __vector__ void asc_storealign_pack_postupdate_kernel(__gm__ uint8_t*
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     // 源掩码寄存器共32字节，隔位压缩后每轮输出16字节。
-    uint32_t one_repeat_size = PACKED_BYTES;
+    uint16_t one_repeat_size = PACKED_BYTES;
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<pack_postupdate_vf>(dst_local, src_local, one_repeat_size, repeat_time);

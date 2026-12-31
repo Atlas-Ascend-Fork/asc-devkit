@@ -80,12 +80,12 @@ description: "汇总基于存储的矢量计算接口，覆盖算术、逻辑、
 | [asc_deq_int162b8](vector_fused/asc_deq_int162b8.md) | 将`int16_t`类型转换为`int8_t`或`uint8_t`类型，并将数据存放在每个DataBlock的上半块或下半块。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_deq_int322half](vector_fused/asc_deq_int322half.md) | 对输入的`int32_t`类型的数据按元素做量化并转换为`half`类型。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_fma](vector_fused/asc_fma.md) | 按元素将`src0`和`src1`相乘并和`dst`相加，将最终结果存放进`dst`中。 | `c_api/vector_compute/compute/vector_fused.h` |
-| [asc_leakyrelu](vector_fused/asc_leakyrelu.md) | 执行矢量Leaky Relu运算。 | `c_api/vector_compute/compute/vector_fused.h` |
+| [asc_leakyrelu](vector_fused/asc_leakyrelu.md) | 执行矢量Leaky ReLU运算。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_mul_add](vector_fused/asc_mul_add.md) | 执行矢量的乘加运算。 | `c_api/vector_compute/compute/vector_fused.h` |
-| [asc_mul_add_relu](vector_fused/asc_mul_add_relu.md) | 按元素将`src0`和`dst`相乘并加上`src1`，再进行Relu计算（结果和0对比取较大值），最终结果存放进`dst`中。 | `c_api/vector_compute/compute/vector_fused.h` |
+| [asc_mul_add_relu](vector_fused/asc_mul_add_relu.md) | 按元素将`src0`和`dst`相乘并加上`src1`，再进行ReLU计算（结果和0对比取较大值），最终结果存放进`dst`中。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_mul_cast_half2int8](vector_fused/asc_mul_cast_half2int8.md) | 按元素求积，并将结果转换为`int8_t`类型。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_mul_cast_half2uint8](vector_fused/asc_mul_cast_half2uint8.md) | 按元素求积，并将结果转换为`uint8_t`类型。 | `c_api/vector_compute/compute/vector_fused.h` |
-| [asc_relu](vector_fused/asc_relu.md) | 按元素做线性整流Relu。 | `c_api/vector_compute/compute/vector_fused.h` |
+| [asc_relu](vector_fused/asc_relu.md) | 按元素做线性整流（ReLU）。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_set_deq_scale](vector_fused/asc_set_deq_scale.md) | 设置DEQSCALAR寄存器的值。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_sub_relu](vector_fused/asc_sub_relu.md) | 逐元素求差后执行ReLU计算，并支持转换结果的数据类型。 | `c_api/vector_compute/compute/vector_fused.h` |
 | [asc_vdeq_int162b8](vector_fused/asc_vdeq_int162b8.md) | 将`int16_t`类型转换为`int8_t`或`uint8_t`类型，并将数据存放在每个DataBlock的上半块或下半块。 | `c_api/vector_compute/compute/vector_fused.h` |
@@ -96,7 +96,7 @@ description: "汇总基于存储的矢量计算接口，覆盖算术、逻辑、
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
-| [asc_eq](vector_compare/asc_eq.md) | 比较`src0`与`src1`在对应索引位置的元素大小。若比较结果为真，则输出结果的对应比特位设为1，否则设为0。 | `c_api/vector_compute/compute/vector_compare.h` |
+| [asc_eq](vector_compare/asc_eq.md) | 按元素判断`src0`与`src1`是否相等。若比较结果为真，则输出结果的对应比特位设为1，否则设为0。 | `c_api/vector_compute/compute/vector_compare.h` |
 | [asc_eq_scalar](vector_compare/asc_eq_scalar.md) | 执行矢量与标量的比较运算，如果值相等则输出1，否则输出0。 | `c_api/vector_compute/compute/vector_compare.h` |
 | [asc_ge](vector_compare/asc_ge.md) | Ge（greater than or equal to），逐元素比较`src0` >= `src1`是否成立，成立则输出结果为1，否则输出结果为0，每个元素的比较结果占一个bit。 | `c_api/vector_compute/compute/vector_compare.h` |
 | [asc_ge_scalar](vector_compare/asc_ge_scalar.md) | 按元素判断`src` >= `value`是否成立，若成立则输出结果为1，否则为0。 | `c_api/vector_compute/compute/vector_compare.h` |

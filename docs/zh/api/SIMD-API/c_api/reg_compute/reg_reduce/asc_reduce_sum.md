@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按掩码对源矢量寄存器中所有参与计算的元素做二叉树归约求和，结果写入目的操作数低位，16 位输入提升到 32 位精度。"
+description: "按掩码对源矢量寄存器中所有参与计算的元素做二叉树归约求和，结果写入目的操作数低位，16位整数输入提升到32位整数精度。"
 tag:
   - roles: [compute]
   - operations: [reduction]
@@ -201,7 +201,7 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 __simd_vf__ inline void reduce(
-    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     const auto full_mask = asc_create_mask_b32(PAT_ALL);
@@ -230,7 +230,7 @@ __global__ __vector__ void asc_reduce_sum_kernel(__gm__ uint32_t* dst, __gm__ ui
     asc_copy_gm2ub_align(src_local, src, TOTAL_LENGTH * sizeof(uint32_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint32_t));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

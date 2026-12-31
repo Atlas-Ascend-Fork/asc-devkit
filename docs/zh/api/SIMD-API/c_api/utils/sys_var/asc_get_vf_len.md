@@ -44,7 +44,7 @@ version_changes: []
 
 头文件路径为：`"c_api/utils/sys_var.h"`。
 
-此接口获取当前芯片的矢量寄存器长度VL（[Vector Length](../../defs/type/data_type_definition.md)），单位为字节。常用于 `asc_get_vf_len() / sizeof(dtype)`的方式间接推导循环次数、处理元素个数等参数（`dtype`表示数据类型）。本接口在AIC与AIV上均可调用，返回值含义一致。
+此接口获取当前芯片的矢量寄存器长度VL（[Vector Length](../../defs/type/data_type_definition.md)），单位为字节。常用于`asc_get_vf_len() / sizeof(dtype)`的方式间接推导循环次数、处理元素个数等参数（`dtype`表示数据类型）。本接口在AIC与AIV上均可调用，返回值含义一致。
 
 ## 函数原型
 

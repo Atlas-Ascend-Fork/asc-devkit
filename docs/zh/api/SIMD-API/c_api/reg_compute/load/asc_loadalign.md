@@ -304,7 +304,7 @@ constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t TOTAL_LENGTH = BUFFER_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadalign_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     const auto full_mask = asc_create_mask_b8(PAT_ALL);
@@ -333,7 +333,7 @@ __global__ __vector__ void asc_loadalign_kernel(__gm__ uint8_t* output, __gm__ u
 
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
+    uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint8_t));
 
     const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;

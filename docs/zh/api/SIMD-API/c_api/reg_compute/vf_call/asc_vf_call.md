@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "在 SIMD C API 场景下于 Kernel 中启动 Vector Function 子任务，用模板参数 func_ptr 指定以 __simd_vf__ 修饰的入口函数并通过可变参数传递实参，入口函数内可调用 Reg 矢量计算接口，仅 Ascend 950PR&950DT、960DT 生效。"
+description: "在 SIMD C API场景下于 Kernel 中启动 Vector Function 子任务，用模板参数 func_ptr 指定以 __simd_vf__ 修饰的入口函数并通过可变参数传递实参，入口函数内可调用 Reg 矢量计算接口，仅 Ascend 950PR&950DT、960DT 生效。"
 tag:
   - roles: [control]
 dependencies:
@@ -111,7 +111,7 @@ constexpr uint32_t PADDED_DATA_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
 __simd_vf__ inline void add_vf(
-    __ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t one_repeat_size,
+    __ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint16_t one_repeat_size,
     uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     const auto full_mask = asc_create_mask_b32(PAT_ALL);
@@ -155,7 +155,7 @@ __global__ __vector__ void asc_add_kernel(__gm__ float* dst, __gm__ float* src0,
     asc_copy_gm2ub_align(src1_local, src1, PADDED_DATA_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(float));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

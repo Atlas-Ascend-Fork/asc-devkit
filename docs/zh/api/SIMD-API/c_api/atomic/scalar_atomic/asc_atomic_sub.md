@@ -68,7 +68,7 @@ version_changes:
 
 头文件路径为：`"c_api/atomic/scalar_atomic.h"`。
 
-对Global Memory中`address`指向的单个元素执行原子减操作：读取该地址中的旧值`old_value`，计算`old_value`与输入标量值`val`的差，将结果`new_value`写回该地址，并返回`old_value`。整个读取、计算和写回过程为原子操作。
+对Global Memory（GM）中`address`指向的单个元素执行原子减操作：读取该地址中的旧值`old_value`，计算`old_value`与输入标量值`val`的差，将结果`new_value`写回该地址，并返回`old_value`。整个读取、计算和写回过程为原子操作。
 
 计算公式如下：
 
@@ -101,7 +101,7 @@ __aicore__ inline int32_t asc_atomic_sub(__gm__ int32_t* address,
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| address | 输入/输出 | Global Memory的地址。 |
+| address | 输入/输出 | GM地址。 |
 | val | 输入 | 标量值，数据类型与`address`指向元素类型一致。 |
 
 ## 返回值说明

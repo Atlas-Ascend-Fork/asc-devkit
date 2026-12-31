@@ -102,7 +102,7 @@ PIPE_MTE1
 ## 调用示例
 
 ```cpp
-//待搬运的连续传输数据块为1个
+// 待搬运的连续传输数据块为1个
 constexpr uint16_t n_burst = 1;
 //待搬运的每个连续传输数据块的长度为32个字节
 constexpr uint16_t len_burst = 1;

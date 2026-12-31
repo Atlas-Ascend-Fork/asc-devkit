@@ -172,7 +172,7 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(float);
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(float);
 __simd_vf__ inline void accumulate_vf(
-    __ubuf__ float* data, uint32_t one_repeat_size, uint16_t full_accumulate_count, uint16_t has_tail,
+    __ubuf__ float* data, uint16_t one_repeat_size, uint16_t full_accumulate_count, uint16_t has_tail,
     uint32_t tail_source_offset, uint32_t tail_count)
 {
     vector_float src0;
@@ -207,7 +207,7 @@ __global__ __vector__ void asc_mem_bar_kernel(__gm__ float* output, __gm__ float
     asc_copy_gm2ub_align(data_local, input, INPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(float));
     const uint32_t repeat_time = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
     const uint32_t full_blocks = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_accumulate_count = static_cast<uint16_t>(full_blocks > 0 ? full_blocks - 1 : 0);

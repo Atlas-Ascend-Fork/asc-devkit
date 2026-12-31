@@ -102,6 +102,10 @@ __simd_callee__ inline vector_float asc_fma(vector_float src0,
 
 返回计算结果，类型为矢量数据寄存器，与`src0`、`src1`、`src2`的数据类型一致。`mask`掩码位为0的元素在返回值中置0。该指令的计算结果可能与`asc_mul`后跟`asc_add`不同，这种精度差异是浮点运算规则本身带来的。
 
+## 流水类型
+
+PIPE_V
+
 ## 约束说明
 
 - `src0`、`src1`和`src2`的数据类型需要保持一致。
@@ -158,7 +162,7 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compute(
     __ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* src2,
-    uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
+    uint16_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
     uint32_t tail_offset)
 {
     vector_float src0_reg;
@@ -199,7 +203,7 @@ __global__ __vector__ void asc_fma_kernel(__gm__ float* dst, __gm__ float* src0,
     asc_copy_gm2ub_align(src2_local, src2, TOTAL_LENGTH * sizeof(float));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(float));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

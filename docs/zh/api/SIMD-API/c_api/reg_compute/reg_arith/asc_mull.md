@@ -162,7 +162,7 @@ constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
 
 __simd_vf__ inline void mull_vf(
     __ubuf__ uint32_t* output_low, __ubuf__ uint32_t* output_high, __ubuf__ uint32_t* input0,
-    __ubuf__ uint32_t* input1, uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail,
+    __ubuf__ uint32_t* input1, uint16_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail,
     uint32_t tail_mask_count, uint32_t tail_offset)
 {
     vector_uint32_t src0;
@@ -203,7 +203,7 @@ __global__ __vector__ void asc_mull_kernel(
     asc_copy_gm2ub_align(input1_local, input1, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
+    uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint32_t));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

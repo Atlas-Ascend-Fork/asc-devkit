@@ -4,7 +4,7 @@ description: "完成同一流水内的同步控制，传入PIPE_ALL时等价于a
 tag:
   - roles: [control]
   - operations: [synchronization]
-  - traits: [inter_core_synchronization]
+  - traits: [intra_core_synchronization]
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
     kind: related
@@ -159,7 +159,7 @@ __global__ __vector__ void asc_sync_pipe_kernel(__gm__ float* output, __gm__ flo
     asc_copy_gm2ub_align(x, src0, BYTES);
     asc_copy_gm2ub_align(y, src1, BYTES);
     asc_sync_pipe(PIPE_ALL);
-    add_vf(z, x, y);
+    asc_vf_call<add_vf>(z, x, y);
     asc_sync_pipe(PIPE_ALL);
     asc_copy_ub2gm_align(output, z, BYTES);
     asc_sync_pipe(PIPE_ALL);

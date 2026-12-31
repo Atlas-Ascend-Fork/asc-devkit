@@ -159,7 +159,7 @@ constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * DATABLOCK_BYTES;
 constexpr uint8_t MUTEX_ID = 0;
 
 __simd_vf__ inline void asc_loadalign_datablock_strided_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_input_offset, uint32_t tail_output_offset, uint32_t input_stride, uint32_t output_stride)
 {
     const auto full_mask = asc_create_mask_b8(PAT_ALL);
@@ -193,7 +193,7 @@ __global__ __vector__ void asc_loadalign_datablock_strided_kernel(__gm__ uint8_t
     asc_copy_gm2ub_align(output_local, output, OUTPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = asc_get_vf_len() / DATABLOCK_BYTES;
+    uint16_t one_repeat_size = asc_get_vf_len() / DATABLOCK_BYTES;
     const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

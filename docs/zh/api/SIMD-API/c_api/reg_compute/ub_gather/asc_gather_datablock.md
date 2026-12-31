@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "Reg 矢量收集接口：给定 UB 基地址与索引矢量寄存器，按 DataBlock（32 字节）粒度把对应数据块收集到目的矢量寄存器，index 仅前 8 个元素有效，同时提供掩码控制与无掩码两种形式，仅在 AIV 生效。"
+description: "Reg 矢量收集接口：给定 UB 基地址与索引矢量寄存器，按 DataBlock（32字节）粒度把对应数据块收集到目的矢量寄存器，index 仅前 8 个元素有效，同时提供掩码控制与无掩码两种形式，仅在 AIV 生效。"
 tag:
   - roles: [data_movement]
   - operations: [gather]
@@ -275,7 +275,7 @@ constexpr uint32_t INDEX_WORDS =
 constexpr uint32_t TOTAL_LENGTH = DATA_BLOCK_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * DATA_BLOCK_SIZE;
 __simd_vf__ inline void gather_datablock_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* data, __ubuf__ uint32_t* index, uint32_t one_repeat_size,
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* data, __ubuf__ uint32_t* index, uint16_t one_repeat_size,
     uint32_t output_stride, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_index_offset,
     uint32_t tail_output_offset, uint32_t tail_blocks, uint32_t tail_bytes)
 {
@@ -307,7 +307,7 @@ __simd_vf__ inline void gather_datablock_vf(
 __global__ __vector__ void asc_gather_datablock_kernel(
     __gm__ uint8_t* output, __gm__ uint8_t* data, __gm__ uint32_t* index)
 {
-    const uint32_t one_repeat_size = asc_get_vf_len() / DATA_BLOCK_SIZE;
+    const uint16_t one_repeat_size = asc_get_vf_len() / DATA_BLOCK_SIZE;
     const uint32_t output_stride = one_repeat_size * DATA_BLOCK_SIZE;
     const uint32_t full_repeats_wide = DATA_BLOCK_COUNT / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

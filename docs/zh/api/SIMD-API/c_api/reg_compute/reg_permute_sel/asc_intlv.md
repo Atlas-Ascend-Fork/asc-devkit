@@ -256,7 +256,7 @@ constexpr uint32_t HALF_COUNT = ELEMENTS_PER_REGISTER / 2;
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(uint8_t);
 
 __simd_vf__ inline void intlv_vf(__ubuf__ uint8_t* output0, __ubuf__ uint8_t* output1, __ubuf__ uint8_t* input0,
-    __ubuf__ uint8_t* input1, uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_offset,
+    __ubuf__ uint8_t* input1, uint16_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_offset,
     uint32_t tail_output0_length, uint32_t tail_output1_length)
 {
     vector_uint8_t src0, src1, dst0, dst1;
@@ -286,7 +286,7 @@ __global__ __vector__ void asc_intlv_kernel(
     __gm__ uint8_t* output0, __gm__ uint8_t* output1, __gm__ uint8_t* input0, __gm__ uint8_t* input1,
     uint32_t total_length)
 {
-    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
     const uint32_t full_repeats_wide = total_length / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
     const uint32_t tail_count = total_length % one_repeat_size;

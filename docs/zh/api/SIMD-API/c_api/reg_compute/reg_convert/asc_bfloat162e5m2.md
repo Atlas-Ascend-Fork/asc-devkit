@@ -54,7 +54,7 @@ version_changes:
 
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
-根据`mask`将`src`中的每个参与计算的`bfloat16_t`类型元素转换为`fp8_e5m2_t`类型，结果写入`dst`。由于源操作数与目的操作数类型位宽比为2:1，写入数据时需要将一个`VL`大小的数据分为两部分，根据参数`dst_pos`选择写入`dst`索引为偶数的位置或奇数的位置。
+根据`mask`将`src`中的每个参与计算的`bfloat16_t`类型元素转换为`fp8_e5m2_t`类型，引用输出重载将结果写入`dst`，返回值重载直接返回结果，二者均使用目的寄存器的奇偶布局。由于源操作数与目的操作数类型位宽比为2:1，写入数据时需要将一个`VL`大小的数据分为两部分，根据参数`dst_pos`选择写入`dst`索引为偶数的位置或奇数的位置。
 
 关于舍入模式和饱和/非饱和模式的详细说明，请参见[舍入模式与饱和模式](rounding_mode.md)。
 
@@ -209,7 +209,7 @@ constexpr uint32_t REPEAT_COUNT =
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
-    uint32_t one_repeat_size, uint16_t repeat_time)
+    uint16_t one_repeat_size, uint16_t repeat_time)
 {
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(bfloat16_t);
     uint32_t remaining_length_store = TOTAL_LENGTH;
@@ -236,7 +236,7 @@ __global__ __vector__ void asc_bfloat162e5m2_kernel(__gm__ uint8_t* output, __gm
     asc_copy_gm2ub_align(output_local, output, PADDED_BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint8_t));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<convert>(output_local, input_local, one_repeat_size, repeat_time);

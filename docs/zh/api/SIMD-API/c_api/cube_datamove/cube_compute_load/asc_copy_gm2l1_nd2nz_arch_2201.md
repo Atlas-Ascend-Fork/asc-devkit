@@ -45,13 +45,13 @@ version_changes: []
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-将数据从Global Memory (GM)搬运到Level 1 cache (L1)，支持在数据搬运时进行ND格式到NZ格式的转换。
+将数据从Global Memory（GM）搬运到Level 1 cache（L1），支持在数据搬运时进行ND格式到NZ格式的转换。
 
 搬入前的数据排布参见[关键分形格式详解](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md)；地址对齐与搬运粒度要求参见[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)，并结合本接口的参数和约束说明使用。
 
 ## 函数原型
 
-- 常规搬运
+常规搬运
 
     ```cpp
     __aicore__ inline void asc_copy_gm2l1_nd2nz(__cbuf__ int8_t* dst, __gm__ int8_t* src, uint16_t nd_num,
@@ -124,7 +124,7 @@ constexpr uint16_t n_value = 4;
 constexpr uint16_t d_value = 24;
 // 相邻nd矩阵的起始偏移
 constexpr uint16_t src_nd_matrix_stride = 144;
-// 一行所含元素
+// 源ND矩阵相邻行起始地址的偏移，单位为元素
 constexpr uint16_t src_d_value = 48;
 // 格式从nd转换为nz后，多行数据起始地址之间的偏移
 constexpr uint16_t dst_nz_c0_stride = 11;

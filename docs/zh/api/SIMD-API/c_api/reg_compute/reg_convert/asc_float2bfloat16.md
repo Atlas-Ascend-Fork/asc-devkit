@@ -14,7 +14,7 @@ dependencies:
     condition: "舍入与饱和模式说明"
   - path: docs/zh/api/SIMD-API/c_api/spr/asc_set_saturation_flag.md
     kind: requires
-    condition: "使用饱和或非饱和模式前需通过asc_set_saturation_flag接口配置（saturation_mode取FLOAT）"
+    condition: "使用饱和或非饱和模式前需通过asc_set_saturation_flag接口配置。采用USE_GLOBAL且需要修改CAST全局饱和状态时，必须执行该配置。（saturation_mode取FLOAT）"
 version: ">=9.0.0"
 version_changes:
   - since: "9.2.0"

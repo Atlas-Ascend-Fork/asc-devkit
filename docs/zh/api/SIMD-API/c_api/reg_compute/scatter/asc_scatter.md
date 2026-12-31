@@ -208,7 +208,7 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 
 __simd_vf__ inline void scatter_vf(
     __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ uint16_t* indices, uint32_t total_length,
-    uint32_t one_repeat_size, uint32_t output_stride, uint16_t row_count, uint16_t full_repeats,
+    uint16_t one_repeat_size, uint32_t output_stride, uint16_t row_count, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count)
 {
     vector_uint16_t src;
@@ -245,7 +245,7 @@ __global__ __vector__ void asc_scatter_kernel(__gm__ uint16_t* output, __gm__ ui
     asc_copy_gm2ub_align(index_local, indices, INPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
     constexpr uint32_t repeat_count = AscendC::Std::ceil_div(ELEMENT_COUNT, one_repeat_size);
     const uint16_t repeat_time = static_cast<uint16_t>(repeat_count);
     const uint16_t row_count = static_cast<uint16_t>(REPEAT_TIMES);

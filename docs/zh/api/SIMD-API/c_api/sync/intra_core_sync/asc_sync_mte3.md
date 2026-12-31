@@ -133,7 +133,7 @@ __global__ __vector__ void asc_sync_mte3_kernel(
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
 
-        add_vf(z, x, y);
+        asc_vf_call<add_vf>(z, x, y);
 
         // PIPE_MTE2到PIPE_MTE3的同步，保证w搬入完成后才搬出。
         asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);

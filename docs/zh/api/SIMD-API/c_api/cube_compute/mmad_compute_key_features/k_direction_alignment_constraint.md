@@ -25,7 +25,7 @@ L0A Buffer为Nz排布，非Zz排布，A矩阵转置非对齐float数据类型场
 <!-- npu="910b,A3" id3 -->
 K方向对齐的核心功能是通过k_direction_align参数控制在使用float数据类型（其他数据类型无需关注此特性）时，L0A Buffer和L0B Buffer矩阵在K方向上的对齐方式。
 
-当设置k_direction_align = true时，L0A Buffer/L0B Buffer中的矩阵会将K方向对齐到 `ceil\(K/16\)\*16`。
+当设置k_direction_align = true时，L0A Buffer/L0B Buffer中的矩阵会将K方向对齐到 `ceil(K/16)*16`。
 
 ![K方向对齐示意图](../../../../figures/mmad_kdirectionalign_c_api.png)
 

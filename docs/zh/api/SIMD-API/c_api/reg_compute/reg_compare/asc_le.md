@@ -131,7 +131,7 @@ __simd_callee__ inline void asc_le(vector_bool& dst,
 - `src0`和`src1`为矢量数据寄存器；无返回值原型中的`dst`为掩码寄存器。
 - `mask`比特位为0时，计算结果对应比特位写0。
 - 浮点比较时，+0.0与-0.0视为相等。
-- 浮点比较输入含nan时，计算结果对应比特位写0。
+- 浮点比较输入含NaN时，计算结果对应比特位写0。
 
 ## 调用示例
 
@@ -194,7 +194,7 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void compare(
-    __ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint32_t one_repeat_size,
+    __ubuf__ float* dst, __ubuf__ float* src0, __ubuf__ float* src1, uint16_t one_repeat_size,
     uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_address)
 {
     vector_float dst_reg;
@@ -237,7 +237,7 @@ __global__ __vector__ void asc_le_kernel(__gm__ float* dst, __gm__ float* src0, 
     asc_copy_gm2ub_align(src1_local, src1, TOTAL_LENGTH * sizeof(float));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(float));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

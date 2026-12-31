@@ -34,6 +34,8 @@ enum class asc_rsw_buffset_size : uint8_t {
 
 ## 枚举值详解
 
+**表1** 远程同步写缓冲区集合大小
+
 |枚举值| 缓冲区集合大小 |
 |---|---|
 |SIZE_16K_BYTES| 缓冲区集合大小为16KB。 |

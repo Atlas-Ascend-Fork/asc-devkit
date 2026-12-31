@@ -183,7 +183,7 @@ constexpr uint32_t TOTAL_CARRY_WORDS = REPEAT_COUNT * CARRY_WORDS;
 
 __simd_vf__ inline void subc_vf(
     __ubuf__ uint32_t* dst, __ubuf__ uint32_t* carry_out, __ubuf__ uint32_t* src0, __ubuf__ uint32_t* src1,
-    uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
+    uint16_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
     uint32_t tail_offset, uint32_t carry_stride, uint32_t tail_carry_offset)
 {
     const auto full_mask = asc_create_mask_b32(PAT_ALL);
@@ -231,7 +231,7 @@ __global__ __vector__ void asc_subc_kernel(
     asc_copy_gm2ub_align(src1_local, src1, PADDED_ELEMENT_COUNT * sizeof(uint32_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint32_t));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

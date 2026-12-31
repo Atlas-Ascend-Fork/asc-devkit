@@ -224,7 +224,7 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 
 __simd_vf__ inline void shiftleft_vf(
-    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ int16_t* shift, uint32_t one_repeat_size,
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ int16_t* shift, uint16_t one_repeat_size,
     uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     vector_uint16_t src;
@@ -259,7 +259,7 @@ __global__ __vector__ void asc_shiftleft_kernel(__gm__ uint16_t* output, __gm__ 
     asc_copy_gm2ub_align(shift_local, shift, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
+    uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint16_t));
     const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

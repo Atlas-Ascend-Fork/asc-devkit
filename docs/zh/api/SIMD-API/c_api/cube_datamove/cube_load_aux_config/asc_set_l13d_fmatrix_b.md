@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "配置 3D img2col 搬运中右矩阵的 Feature Map 属性，包括宽高与四周 padding 大小，支持逐参数或位域结构体两种形式，供 f_matrix_ctrl 为 true 的 asc_copy_l12l0b 取用。"
+description: "配置3D im2col搬运中右矩阵的 Feature Map 属性，包括宽高与四周 padding 大小，支持逐参数或位域结构体两种形式，供 f_matrix_ctrl 为 true 的 asc_copy_l12l0b 取用。"
 tag:
   - roles: [data_movement_configuration]
 dependencies:
@@ -53,7 +53,7 @@ version_changes:
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-本接口用于配置3D img2col搬运模式下右矩阵的Feature Map属性描述参数，该配置供参数`f_matrix_ctrl`取值为`true`的[asc_copy_l12l0b（3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md)接口使用。
+本接口用于配置3D im2col搬运模式下右矩阵的Feature Map属性描述参数，该配置供参数`f_matrix_ctrl`取值为`true`的[asc_copy_l12l0b（3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md)接口使用。
 
 本接口为矩阵搬入相关配置接口，仅在AIC上生效。
 

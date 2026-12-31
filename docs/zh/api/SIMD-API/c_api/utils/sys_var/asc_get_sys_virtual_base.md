@@ -51,7 +51,7 @@ version_changes:
 ## 函数原型
 
 ```c
- __aicore__ inline int64_t asc_get_sys_virtual_base()
+__aicore__ inline int64_t asc_get_sys_virtual_base()
 ```
 
 ## 参数说明

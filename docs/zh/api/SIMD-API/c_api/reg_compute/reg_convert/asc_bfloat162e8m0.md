@@ -205,7 +205,7 @@ constexpr uint32_t REPEAT_COUNT =
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 
 __simd_vf__ inline void convert(__ubuf__ uint8_t* output, __ubuf__ uint8_t* input,
-    uint32_t one_repeat_size, uint16_t repeat_time)
+    uint16_t one_repeat_size, uint16_t repeat_time)
 {
     uint32_t remaining_length = TOTAL_LENGTH / sizeof(bfloat16_t);
     uint32_t remaining_length_store = TOTAL_LENGTH;
@@ -232,7 +232,7 @@ __global__ __vector__ void asc_bfloat162e8m0_kernel(__gm__ uint8_t* output, __gm
     asc_copy_gm2ub_align(output_local, output, PADDED_BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint8_t));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<convert>(output_local, input_local, one_repeat_size, repeat_time);

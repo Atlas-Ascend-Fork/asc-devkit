@@ -6,7 +6,7 @@ tag:
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_data_barrier.md
     kind: constrained_by
-    condition: "调用asc_dci前必须以mem_dsb_t::DSB_ALL执行，等待此前内存访问指令结束"
+    condition: "调用`asc_dci`前必须先调用`asc_sync_data_barrier(mem_dsb_t::DSB_ALL)`，再执行无参的`asc_dci()`，等待此前内存访问指令结束"
 version: ">=9.1.0"
 version_changes: []
 ---

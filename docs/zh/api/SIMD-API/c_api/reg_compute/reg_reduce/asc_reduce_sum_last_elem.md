@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "无需掩码，仅对各 32 字节 DataBlock 的首元素求和，将结果写入目的矢量第 0 个元素，其余元素置零。"
+description: "无需掩码，仅对各 32字节DataBlock的首元素求和，将结果写入目的矢量第0个元素，其余元素置零。"
 tag:
   - roles: [compute]
   - operations: [reduction]

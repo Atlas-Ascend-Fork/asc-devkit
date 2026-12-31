@@ -58,22 +58,27 @@ version_changes:
 __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type,
                                                       uint16_t op)
 
-__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
-                                                      __gm__ float* address, float value);
-__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
-                                                      __gm__ half* address, half value);
-__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
-                                                      __gm__ int16_t* address, int16_t value);
-__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
-                                                      __gm__ int32_t* address, int32_t value);
-__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
-                                                      __gm__ int8_t* address, int8_t value);
-__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op,
-                                                      __gm__ bfloat16_t* address, bfloat16_t value);
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type,
+                                                      uint16_t op,
+                                                      __gm__ <dtype>* address,
+                                                      <dtype> value)
 ```
 
 > [!CAUTION]注意
 > 仅设置原子操作启用位与原子操作类型，无法单独起到标量原子操作的效果。要在指定GM地址上执行标量原子操作，需要调用带type、op、address和value四个参数的函数原型，并根据address和value的数据类型选择对应重载。
+
+### dtype支持数据类型
+
+`dtype`取值为：`int8_t`、`int16_t`、`half`、`bfloat16_t`、`int32_t`、`float`。
+
+### 函数原型典型示例
+
+```c
+__aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type,
+                                                      uint16_t op,
+                                                      __gm__ half* address,
+                                                      half value)
+```
 
 ## 参数说明
 
@@ -85,10 +90,6 @@ __aicore__ inline void asc_set_store_atomic_config_v1(uint16_t type, uint16_t op
 | op | 输入 | 原子操作类型。<br>0：求和操作。 |
 | address | 输入/输出 | 标量原子操作的GM地址。 |
 | value | 输入 | 标量原子加操作的值，类型需与address指向的数据类型一致。 |
-
-## 数据类型
-
-支持float、half、int16_t、int32_t、int8_t和bfloat16_t。
 
 ## 返回值说明
 

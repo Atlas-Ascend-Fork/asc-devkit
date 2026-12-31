@@ -234,7 +234,7 @@ int main()
     aclrtMemcpy(output1.data(), BUFFER_BYTES, output1_device, BUFFER_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
 
     bool passed = true;
-    const uint32_t one_repeat_size = 256 / sizeof(uint8_t);
+    const uint16_t one_repeat_size = 256 / sizeof(uint8_t);
     for (uint32_t repeat = 0; repeat < ELEMENT_COUNT / one_repeat_size; ++repeat) {
         const uint32_t base = repeat * one_repeat_size;
         for (uint32_t offset = 0; offset < one_repeat_size / 2; ++offset) {

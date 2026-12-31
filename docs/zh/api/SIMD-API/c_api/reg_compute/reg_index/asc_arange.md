@@ -219,7 +219,7 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr int32_t START_VALUE = 10;
 
 __simd_vf__ inline void arange_vf(
-    __ubuf__ int32_t* ascending, __ubuf__ int32_t* descending, uint32_t one_repeat_size,
+    __ubuf__ int32_t* ascending, __ubuf__ int32_t* descending, uint16_t one_repeat_size,
     uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     const auto full_mask = asc_create_mask_b32(PAT_ALL);
@@ -251,7 +251,7 @@ __global__ __vector__ void asc_arange_kernel(__gm__ int32_t* ascending, __gm__ i
     asc_init();
     __ubuf__ int32_t ascending_local[PADDED_ELEMENT_COUNT];
     __ubuf__ int32_t descending_local[PADDED_ELEMENT_COUNT];
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(int32_t));
+    uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(int32_t));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

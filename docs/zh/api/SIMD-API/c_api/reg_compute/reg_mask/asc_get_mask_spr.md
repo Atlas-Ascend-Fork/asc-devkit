@@ -122,7 +122,7 @@ constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(half);
 
 __simd_vf__ inline void add_vf(
-    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_half src0_reg, src1_reg, dst_reg;
     // 读取VF外配置的SPR掩码；half数据使用b16模式。
@@ -147,7 +147,7 @@ __global__ __vector__ void asc_get_mask_spr_kernel(__gm__ half* dst, __gm__ half
     asc_copy_gm2ub_align(src1_local, src1, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(half));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(half));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     uint16_t full_repeat_time = repeat_time - 1;
     // 两个完整块全部有效。每个SPR位对应一个half元素。

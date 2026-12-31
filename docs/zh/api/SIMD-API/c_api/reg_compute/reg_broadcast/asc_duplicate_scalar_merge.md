@@ -149,7 +149,7 @@ constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 constexpr float INITIAL_VALUE = -1.0f;
 constexpr float FILL_VALUE = 1.0f;
 
-__simd_vf__ inline void duplicate_scalar_merge(__ubuf__ float* dst, uint32_t one_repeat_size, uint16_t full_repeats,
+__simd_vf__ inline void duplicate_scalar_merge(__ubuf__ float* dst, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count, uint32_t tail_active_count)
 {
     uint32_t active_count = ACTIVE_COUNT;
@@ -175,7 +175,7 @@ __simd_vf__ inline void duplicate_scalar_merge(__ubuf__ float* dst, uint32_t one
 
 __global__ __vector__ void asc_duplicate_scalar_merge_kernel(__gm__ float* dst)
 {
-    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
     const uint32_t tail_count = TOTAL_LENGTH % one_repeat_size;

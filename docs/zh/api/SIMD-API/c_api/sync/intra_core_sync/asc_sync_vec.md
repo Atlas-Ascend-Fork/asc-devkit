@@ -147,7 +147,7 @@ __global__ __vector__ void asc_sync_vec_kernel(__gm__ float* dst0, __gm__ float*
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
 
-    add_vf(z, x, y);
+    asc_vf_call<add_vf>(z, x, y);
 
     // 一次asc_sync_vec同时完成对PIPE_MTE2、PIPE_MTE3与PIPE_S的同步，
     // 保证计算完成后，后续搬入、搬出与标量处理才执行。

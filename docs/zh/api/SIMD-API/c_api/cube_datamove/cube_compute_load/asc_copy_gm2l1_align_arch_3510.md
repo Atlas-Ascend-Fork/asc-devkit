@@ -88,7 +88,7 @@ version_changes:
 
 - Compact模式：将`dst_stride`设置为`burst_len`，并将`left_padding_count`和`right_padding_count`设置为0。多个数据块在L1中紧密排列，在32字节补齐处理上被视为一个整体；若所有数据块的总长度，即`burst_count * burst_len`非32字节对齐，则仅在整体末尾通过上述手动或自动填充方式补齐至32字节对齐。填充数据的数据量为`32 - burst_count * burst_len % 32`，单位为字节。
 - Normal模式：将`dst_stride`设置为不等于`burst_len`且满足32字节对齐的值。相邻目的数据块的首地址间隔由`dst_stride`指定，数据块之间可以预留间隔，无需紧密排列。
-  - 当`left_padding_count`和`right_padding_count`均为0时，通过上述手动或自动填充方式将每个数据块分别补齐至32字节对齐。每个数据块填充数据的数据量为`32 - burst_len % 32`，单位为字节。
+  - 当`left_padding_count`和`right_padding_count`均为0时，通过上述手动或自动填充方式将每个数据块分别补齐至32字节对齐。每个数据块填充数据的数据量为`(32 - burst_len % 32) % 32`，单位为字节。
   - 当`left_padding_count`或`right_padding_count`非0时，即为左右填充模式。`enable_data_select`不生效，必须在搬运前调用`asc_set_gm2l1_pad`配置填充值。若数据块长度与左右Padding的总字节数非32字节对齐，硬件会在右侧继续填充dummy假数据至32字节对齐，dummy假数据的值为`asc_set_gm2l1_pad`配置的值。
 
 例如，搬运3个`burst_len`为48字节的数据块时：
@@ -107,7 +107,7 @@ version_changes:
 
 当只搬运1个数据块，或`burst_len`已经32字节对齐且无左右Padding时，两种模式的搬运结果相同。
 
-循环填充模式既支持多次循环调用Normal填充模式与Compact填充模式，不支持多次循环调用左右填充模式。必须配合[asc_set_gm2l1_loop_size](../cube_load_aux_config/asc_set_gm2l1_loop_size.md)、[asc_set_gm2l1_loop1_stride](../cube_load_aux_config/asc_set_gm2l1_loop1_stride.md)、[asc_set_gm2l1_loop2_stride](../cube_load_aux_config/asc_set_gm2l1_loop2_stride.md)使用，通过上述接口配置loop1/loop2的搬运次数与源/目步长。
+循环填充模式支持循环执行Normal模式或Compact模式，但不能与左右填充模式同时开启。必须配合[asc_set_gm2l1_loop_size](../cube_load_aux_config/asc_set_gm2l1_loop_size.md)、[asc_set_gm2l1_loop1_stride](../cube_load_aux_config/asc_set_gm2l1_loop1_stride.md)、[asc_set_gm2l1_loop2_stride](../cube_load_aux_config/asc_set_gm2l1_loop2_stride.md)使用，通过上述接口配置loop1/loop2的搬运次数与源/目步长。
 
 本接口仅在AIC上执行有效。
 
@@ -164,7 +164,7 @@ __aicore__ inline void asc_copy_gm2l1_align(__cbuf__ int8_t* dst,
 | enable_data_select | 输入 | 填充数据来源选择。<br>&nbsp;&nbsp;&bull; `false`：首元素填充模式，填充数据取每个burst的首元素；<br>&nbsp;&nbsp;&bull; `true`：常量填充模式，填充数据取[asc_set_gm2l1_pad](../cube_load_aux_config/asc_set_gm2l1_pad.md)预先配置的填充值。当`left_padding_count`与`right_padding_count`至少有一个非0时，硬件强制使用预先配置的常量填充值，本参数设置无效。 |
 | l2_cache_mode | 输入 | [asc_load_l2_cache_mode](../../defs/enum/asc_load_l2_cache_mode.md)类型的枚举值，配置数据在L2 Cache中的管理策略。 |
 | src_stride | 输入 | 相邻连续数据块在源端（Global Memory）的步长，单位字节。取值范围：[1, $2^{40}-1$]。 |
-| dst_stride | 输入 | 相邻连续数据块在目的端（L1 Buffer）的步长，单位字节。取值范围：[1, $2^{21}-1$]。当`dst_stride`不等于`burst_len`时（即存在padding），`dst_stride`需32字节对齐，否则触发异常（即使`burst_count`为1）。 |
+| dst_stride | 输入 | 相邻连续数据块在目的端（L1 Buffer）的步长，单位字节。取值范围：[1, $2^{21}-1$]。当`dst_stride`大于实际写入跨度时，块间预留空间和实际写入的padding分别按步长和填充规则计算，`dst_stride`需32字节对齐，否则触发异常（即使`burst_count`为1）。 |
 
 ## 返回值说明
 

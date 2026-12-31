@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "读取标量原子操作的启用位与操作类型配置值，用于校验asc_set_store_atomic_config_v1或已废弃的v2接口的设置是否符合预期；在Ascend 950PR&950DT系列产品上该接口已废弃，原子加可直接改用asc_atomic_add；在Ascend 960DT系列产品上该接口为空操作。"
+description: "读取标量原子操作的启用位与操作类型配置值，用于校验asc_set_store_atomic_config_v1或已废弃的v2接口的设置是否符合预期；在Ascend 950PR&950DT系列产品上该接口已废弃，原子加可直接改用asc_atomic_add；在Ascend 960DT系列产品上该接口不支持。"
 tag:
   - roles: [query]
 dependencies:

@@ -154,7 +154,7 @@ constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / E
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 
-__simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size,
+__simd_vf__ inline void compute(__ubuf__ float* dst, __ubuf__ float* src, uint16_t one_repeat_size,
                                uint32_t repeat_count)
 {
     uint32_t remaining_length = TOTAL_LENGTH;
@@ -181,7 +181,7 @@ __global__ __vector__ void asc_pair_reduce_sum_stride_kernel(__gm__ float* dst, 
     asc_copy_gm2ub_align(src_local, src, PADDED_BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     const uint32_t repeat_count = (TOTAL_LENGTH + one_repeat_size - 1) / one_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<compute>(dst_local, src_local, one_repeat_size, repeat_count);

@@ -288,7 +288,7 @@ constexpr uint32_t INPUT_STORAGE_ELEMENTS = REPEAT_COUNT * 128;
 constexpr uint32_t TOTAL_LENGTH = OUTPUT_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadalign_upsample_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset, uint32_t tail_output_offset)
 {
     vector_uint8_t dst_reg;
@@ -316,7 +316,7 @@ __global__ __vector__ void asc_loadalign_upsample_kernel(__gm__ uint8_t* output,
     asc_copy_gm2ub_align(input_local, input, INPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint8_t));
     const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

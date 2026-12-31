@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "配置 3D img2col 搬运中左矩阵 repeat 模式所需的步长、次数、方向与目的位置参数，支持逐参数或位域结构体两种形式，供 f_matrix_ctrl 为 false 的 asc_copy_l12l0a 取用。"
+description: "配置 3D img2col搬运中左矩阵 repeat 模式所需的步长、次数、方向与目的位置参数，支持逐参数或位域结构体两种形式，供 f_matrix_ctrl 为 false 的 asc_copy_l12l0a 取用。"
 tag:
   - roles: [data_movement_configuration]
 dependencies:

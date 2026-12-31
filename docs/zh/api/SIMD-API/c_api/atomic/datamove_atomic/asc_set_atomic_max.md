@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "为后续目的地址为 Global Memory 的数据搬运开启原子比较取大：与 GM 已有数据比较后把最大值写回。提供 int8、int16、int32、float16、bfloat、float 六种无参原型选择数据类型，需与后续搬运一致；仅对 MTE3、Fixpipe 搬运生效，可用 asc_disable_dma_atomic 关闭。"
+description: "为后续目的地址为 Global Memory 的数据搬运开启原子比较取大：与 GM 已有数据比较后把最大值写回。提供 int8、int16、float16、bfloat、int32、float 六种无参原型选择数据类型，需与后续搬运一致；仅对 MTE3、Fixpipe 搬运生效，可用 asc_disable_dma_atomic 关闭。"
 tag:
   - roles: [data_movement_configuration]
   - operations: [maximum]

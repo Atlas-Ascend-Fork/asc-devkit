@@ -247,7 +247,7 @@ constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t TOTAL_LENGTH = DATA_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadunalign_postupdate_vf(
-    __ubuf__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint8_t* dst, __ubuf__ uint8_t* src, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_count, uint16_t has_output)
 {
     vector_load_unalign load_unalign_reg;
@@ -271,7 +271,7 @@ __simd_vf__ inline void asc_loadunalign_postupdate_vf(
 
 __global__ __vector__ void asc_loadunalign_postupdate_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
 {
-    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
     const uint32_t full_repeats_wide = DATA_ELEMENTS / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
     const uint32_t tail_count = DATA_ELEMENTS % one_repeat_size;

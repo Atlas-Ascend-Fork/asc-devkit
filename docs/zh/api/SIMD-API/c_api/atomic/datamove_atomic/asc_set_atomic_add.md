@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "为后续目的地址为 Global Memory 的数据搬运开启原子累加：与 GM 已有数据求和后写回。由 int8、int16、int32、float16、bfloat、float 六种无参原型选择累加类型，需与后续搬运一致；仅对 MTE3、Fixpipe 搬运生效，标量写 GM 不受影响，可用 asc_disable_dma_atomic 关闭。"
+description: "为后续目的地址为 Global Memory 的数据搬运开启原子累加：与 GM 已有数据求和后写回。由 int8、int16、float16、bfloat、int32、float 六种无参原型选择累加类型，需与后续搬运一致；仅对 MTE3、Fixpipe 搬运生效，标量写 GM 不受影响，可用 asc_disable_dma_atomic 关闭。"
 tag:
   - roles: [data_movement_configuration]
   - operations: [add]
@@ -76,9 +76,9 @@ version_changes:
 ```c
 __aicore__ inline void asc_set_atomic_add_int8()
 __aicore__ inline void asc_set_atomic_add_int16()
-__aicore__ inline void asc_set_atomic_add_int32()
 __aicore__ inline void asc_set_atomic_add_float16()
 __aicore__ inline void asc_set_atomic_add_bfloat()
+__aicore__ inline void asc_set_atomic_add_int32()
 __aicore__ inline void asc_set_atomic_add_float()
 ```
 

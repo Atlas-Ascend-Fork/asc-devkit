@@ -140,7 +140,7 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst,
 | dst | 输出 | 目的操作数，存储位置为BiasTable Buffer。目的地址需64字节对齐。 |
 | src | 输入 | 源操作数，存储位置为L1 Buffer。源地址需32字节对齐。 |
 | conv_control | 输入 | 源操作数为`half`类型时，是否开启随路格式转换。<br>&nbsp;&nbsp;&bull; `0`：不开启转换，每个`half`元素扩展为32 bit（高16 bit为占位数据）后写入BT；<br>&nbsp;&nbsp;&bull; `1`：开启转换，每个`half`元素转换为`float`后写入BT。仅dtype为`half`时可设置，其他dtype需设置为0。 |
-| n_burst | 输入 | 待搬运的连续数据块个数。取值范围 [1, 4095]。 |
+| n_burst | 输入 | 待搬运的连续数据块个数。取值范围为[1, 4095]。 |
 | len_burst | 输入 | 每个连续数据块的长度，单位32字节。取值范围 [1, 65535]。dtype为`float`或`int32_t`时需2对齐（即取值为偶数），否则触发异常。 |
 | source_gap | 输入 | 源端（L1 Buffer）相邻两次搬运之间的间隔，单位32字节，从上一次搬运结束位置到下一次搬运起始位置。取值范围 [0, 65535]。`n_burst=1`时无意义，置0即可。 |
 | dst_gap | 输入 | 目的端（BiasTable Buffer）相邻两次搬运之间的间隔，单位32字节，从上一次搬运结束位置到下一次搬运起始位置。取值范围 [0, 65535]。`n_burst=1`时无意义，置0即可。dtype为`float`或`int32_t`时需2对齐（即取值为偶数），否则触发异常。 |

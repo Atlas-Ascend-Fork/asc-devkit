@@ -140,7 +140,7 @@ __global__ __vector__ void asc_loadalign_mask_downsample_kernel(__gm__ uint32_t*
     asc_copy_gm2ub_align(mask_local, mask_input, TOTAL_MASK_INPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / 8 / sizeof(uint32_t);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / 8 / sizeof(uint32_t);
     constexpr uint32_t repeat_count = AscendC::Std::ceil_div(MASK_OUTPUT_WORD_COUNT, one_repeat_size);
     const uint16_t repeat_time = static_cast<uint16_t>(repeat_count);
     asc_lock(PIPE_V, MUTEX_ID);

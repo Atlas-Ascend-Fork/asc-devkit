@@ -62,7 +62,7 @@ version_changes:
 
 该接口根据`mask`，对源操作数`src0`、`src1`进行按元素求和操作，将结果写入目的操作数`dst`。
 
-Carry flag（进位/借位标志）用于表示加法进位或者减法无借位。该接口可以在`carry`（掩码寄存器）中标记每次加法是否产生进位，若`src0`，`src1`输入按位相加后最高位有进位，在`carry`中对应位置每4bit的最低位写1，否则写0。
+Carry flag（进位/借位标志）用于表示加法进位或者减法无借位。该接口可以在`carry`（掩码寄存器）中标记每次加法是否产生进位，若`src0`和`src1`输入按位相加后最高位有进位，在`carry`中对应位置每4bit的最低位写1，否则写0。
 
 **[无进位输出加法](#无进位输出加法)**：单目的操作数，矢量数据寄存器写入加法和，计算公式如下：
 
@@ -317,7 +317,7 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint8_t MUTEX_ID = 0;
 
 __simd_vf__ inline void add_vf(
-    __ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint32_t one_repeat_size,
+    __ubuf__ int32_t* dst, __ubuf__ int32_t* src0, __ubuf__ int32_t* src1, uint16_t one_repeat_size,
     uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     vector_int32_t dst_reg;
@@ -357,7 +357,7 @@ __global__ __vector__ void asc_add_kernel(__gm__ int32_t* dst, __gm__ int32_t* s
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     // asc_get_vf_len返回字节数，除以元素字节数得到每轮可处理的元素数（本示例为64）。
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(int32_t));
+    uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(int32_t));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

@@ -92,6 +92,10 @@ __aicore__ inline void asc_store_dev(__gm__ uint32_t* addr,
 
 无
 
+## 流水类型
+
+PIPE_S
+
 ## 约束说明
 
 - `addr`起始地址须按写入`dtype`字节数对齐。

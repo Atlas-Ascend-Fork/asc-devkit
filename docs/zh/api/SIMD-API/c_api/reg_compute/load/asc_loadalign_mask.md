@@ -117,7 +117,7 @@ constexpr uint32_t STORAGE_WORD_COUNT = REPEAT_COUNT * WORDS_PER_MASK;
 constexpr uint32_t TOTAL_MASK_BYTES = STORAGE_WORD_COUNT * sizeof(uint32_t);
 
 __simd_vf__ inline void asc_loadalign_mask_vf(
-    __ubuf__ uint32_t* output, __ubuf__ uint32_t* mask_input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint32_t* output, __ubuf__ uint32_t* mask_input, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     for (uint16_t i = 0; i < repeat_time; ++i) {
         // 按每个掩码32字节的步长写回。
@@ -136,7 +136,7 @@ __global__ __vector__ void asc_loadalign_mask_kernel(__gm__ uint32_t* output, __
     asc_copy_gm2ub_align(mask_local, mask_input, TOTAL_MASK_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / 8 / sizeof(uint32_t);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / 8 / sizeof(uint32_t);
     constexpr uint32_t repeat_count = AscendC::Std::ceil_div(MASK_WORD_COUNT, one_repeat_size);
     const uint16_t repeat_time = static_cast<uint16_t>(repeat_count);
     asc_lock(PIPE_V, MUTEX_ID);

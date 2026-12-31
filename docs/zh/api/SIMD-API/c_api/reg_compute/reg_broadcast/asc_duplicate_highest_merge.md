@@ -149,7 +149,7 @@ constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(float);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 constexpr float INITIAL_VALUE = -1.0f;
 
-__simd_vf__ inline void duplicate_highest_merge(__ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size,
+__simd_vf__ inline void duplicate_highest_merge(__ubuf__ float* dst, __ubuf__ float* src, uint16_t one_repeat_size,
     uint16_t full_repeats, uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count, uint32_t tail_active_count)
 {
     uint32_t active_count = ACTIVE_COUNT;
@@ -178,7 +178,7 @@ __simd_vf__ inline void duplicate_highest_merge(__ubuf__ float* dst, __ubuf__ fl
 
 __global__ __vector__ void asc_duplicate_highest_merge_kernel(__gm__ float* dst, __gm__ float* src)
 {
-    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
     const uint32_t tail_count = TOTAL_LENGTH % one_repeat_size;

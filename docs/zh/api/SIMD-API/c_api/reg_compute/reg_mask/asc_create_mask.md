@@ -129,7 +129,7 @@ constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(half);
 
 __simd_vf__ inline void add_vf(
-    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t one_repeat_size,
+    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint16_t one_repeat_size,
     uint16_t full_repeat_time, uint32_t tail_offset, uint16_t has_tail, uint32_t tail_count)
 {
     vector_half src0_reg, src1_reg, dst_reg;
@@ -164,7 +164,7 @@ __global__ __vector__ void asc_create_mask_kernel(__gm__ half* dst, __gm__ half*
     asc_copy_gm2ub_align(src1_local, src1, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(half);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / sizeof(half);
     constexpr uint32_t full_repeat_count = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeat_time = static_cast<uint16_t>(full_repeat_count);
     const uint32_t tail_offset = full_repeat_count * one_repeat_size;

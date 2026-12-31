@@ -188,7 +188,7 @@ constexpr uint32_t START_OFFSET = 8;
 constexpr uint32_t PADDED_OUTPUT_BYTES = START_OFFSET + PADDED_ELEMENT_COUNT;
 
 __simd_vf__ inline void storeunalign_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint16_t one_repeat_size, uint16_t full_repeats,
     uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count, uint16_t has_output, uint32_t total_length)
 {
     vector_store_unalign unalign_reg;
@@ -211,7 +211,7 @@ __simd_vf__ inline void storeunalign_vf(
 
 __global__ __vector__ void storeunalign_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
 {
-    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
     const uint32_t tail_count = TOTAL_LENGTH % one_repeat_size;

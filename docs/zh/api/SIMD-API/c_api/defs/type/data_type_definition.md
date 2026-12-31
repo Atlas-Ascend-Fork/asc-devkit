@@ -200,7 +200,7 @@ __simd_vf__ inline void neg_vf(
     ```cpp
     __simd_vf__ inline void add_vf(
         __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr, __ubuf__ int8_t* src1_addr,
-        uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail,
+        uint16_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail,
         uint32_t tail_count, uint32_t tail_offset)
     {
         vector_int8_t src0_reg;
@@ -228,7 +228,7 @@ __simd_vf__ inline void neg_vf(
     __aicore__ inline void call_add(
         __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr, __ubuf__ int8_t* src1_addr, uint32_t count)
     {
-        const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(int8_t);
+        const uint16_t one_repeat_size = asc_get_vf_len() / sizeof(int8_t);
         const uint32_t full_repeats_wide = count / one_repeat_size;
         const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
         const uint32_t tail_count = count % one_repeat_size;

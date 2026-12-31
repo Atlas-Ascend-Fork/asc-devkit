@@ -47,7 +47,7 @@ version_changes: []
 
 头文件路径为：`"c_api/reg_compute/compute/reg_reduce.h"`。
 
-根据`mask`对源操作数`src`的每个`DataBlock`（32B）求块内和值。块内和值写入`dst`对应块的第0个元素，其余元素置0。
+根据`mask`对源操作数`src`的每个`DataBlock`（32B）求块内和。块内求和结果写入`dst`对应块的第0个元素，其余元素置0。
 
 参考伪代码（`mask[i]`表示当前寄存器第`i`个源元素是否参与计算。`sum`仅表示求和，不指定累加顺序，也不模拟饱和、截断或舍入）：
 
@@ -122,6 +122,10 @@ __simd_callee__ inline void asc_datablock_reduce_sum_stride(vector_half& dst,
 - `half`的浮点饱和模式通过[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)的`FLOAT`模式配置。开启后，中间加法结果为NaN时转换为`+0`，为`+inf`或`-inf`时分别转换为`+65504`或`-65504`，再参与后续累加。关闭时不做上述转换。`float`不受此配置影响。
 - `int32_t`和`uint32_t`的块内累加遵循[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)中`INT`模式的饱和与截断规则。
 - `int16_t`和`uint16_t`输入分别扩宽为`int32_t`和`uint32_t`进行计算。块内和值不会超出对应32位类型的表示范围，饱和与截断模式的结果相同。
+
+## 流水类型
+
+本接口适用于PIPE_V。
 
 ## 调用示例
 

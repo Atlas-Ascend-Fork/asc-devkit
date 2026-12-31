@@ -22,7 +22,7 @@ description: "介绍数据搬运随路原子操作与标量原子读改写的作
 
 标量原子操作与数据搬运随路原子操作相比，两者的差异如下：
 
-- 数据搬运随路原子操作的对象是搬运的Tensor，需要先调用数据搬运随路原子操作接口开启原子操作，开启后对后续通过MTE单元搬运到GM的整个Tensor生效，会影响后续搬运指令的行为。
+- 数据搬运随路原子操作的对象是搬运的Tensor，需要先调用数据搬运随路原子操作接口开启原子操作，开启后对后续经支持的搬运通路写入GM的数据生效，具体通路以产品和接口约束为准，会影响后续搬运指令的行为。
 - 标量原子操作的对象是传入的GM地址上的单个元素，无需开启配置，仅对本次调用传入的GM地址上的单个元素生效，不会影响后续搬运指令。
 
 如下图2左侧子图所示，不使用`asc_atomic_add`接口时，多个AI Core同时对同一GM地址执行累加操作会相互覆盖，操作不具备原子性，最终结果不可预期。如右侧子图所示，使用`asc_atomic_add`接口后，各AI Core的累加操作串行化执行，确保每次累加操作的原子性，最终结果符合预期。
@@ -65,7 +65,7 @@ description: "介绍数据搬运随路原子操作与标量原子读改写的作
 | [asc_atomic_xor](scalar_atomic/asc_atomic_xor.md) | 原子异或：将`address`指向的GM地址上的旧值与输入标量值`val`按位异或，并将结果写回该地址。 | $new\_value = old\_value \oplus val$ | `c_api/atomic/scalar_atomic.h` |
 | [asc_atomic_exch](scalar_atomic/asc_atomic_exch.md) | 原子交换：将输入标量值`val`写入`address`指向的GM地址以替换旧值。 | $new\_value = val$ | `c_api/atomic/scalar_atomic.h` |
 | [asc_atomic_cas](scalar_atomic/asc_atomic_cas.md) | 原子比较交换：`address`指向的GM地址上的旧值与`compare`相等时，将`val`写入该地址；不相等时保持该地址的值不变。 | $new\_value = (old\_value == compare) ? val : old\_value$ | `c_api/atomic/scalar_atomic.h` |
-| [asc_set_store_atomic_config_v1](scalar_atomic/asc_set_store_atomic_config_v1.md) | 设置标量原子操作配置：操作类型（仅支持求和操作）和数据类型。 | - | `c_api/atomic/scalar_atomic.h` |
+| [asc_set_store_atomic_config_v1](scalar_atomic/asc_set_store_atomic_config_v1.md) | 设置标量原子操作配置：操作类型（仅支持求和操作）和数据类型。两参数重载只设置配置，带`address`和`value`的重载还会对指定GM地址执行一次原子加。 | - | `c_api/atomic/scalar_atomic.h` |
 | [asc_get_store_atomic_config](scalar_atomic/asc_get_store_atomic_config.md) | 获取`asc_set_store_atomic_config_v1`设置的标量原子操作配置。 | - | `c_api/atomic/scalar_atomic.h` |
 
 **表3** 标量原子操作接口支持的数据类型
@@ -83,5 +83,5 @@ description: "介绍数据搬运随路原子操作与标量原子读改写的作
 | [asc_atomic_xor](scalar_atomic/asc_atomic_xor.md) | `int32_t`、`uint32_t`、`int64_t`、`uint64_t` |
 | [asc_atomic_exch](scalar_atomic/asc_atomic_exch.md) | `int32_t`、`uint32_t`、`float`、`int64_t`、`uint64_t` |
 | [asc_atomic_cas](scalar_atomic/asc_atomic_cas.md) | `int32_t`、`uint32_t`、`float`、`int64_t`、`uint64_t` |
-| [asc_set_store_atomic_config_v1](scalar_atomic/asc_set_store_atomic_config_v1.md) | `float`、`half`、`int16_t`、`int32_t`、`int8_t`、`bfloat16_t` |
+| [asc_set_store_atomic_config_v1](scalar_atomic/asc_set_store_atomic_config_v1.md) | `int8_t`、`int16_t`、`half`、`bfloat16_t`、`int32_t`、`float` |
 | [asc_get_store_atomic_config](scalar_atomic/asc_get_store_atomic_config.md) | - |

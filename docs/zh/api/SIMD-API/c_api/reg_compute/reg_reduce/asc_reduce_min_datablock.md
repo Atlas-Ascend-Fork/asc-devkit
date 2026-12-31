@@ -182,7 +182,7 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint8_t MUTEX_ID = 0;
 
 __simd_vf__ inline void reduce(
-    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t total_length, uint32_t one_repeat_size,
+    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t total_length, uint16_t one_repeat_size,
     uint32_t dst_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
     uint32_t tail_src_offset, uint32_t tail_dst_offset)
 {
@@ -219,7 +219,7 @@ __global__ __vector__ void asc_reduce_min_datablock_kernel(__gm__ uint32_t* dst,
     asc_copy_gm2ub_align(src_local, src, PADDED_ELEMENT_COUNT * sizeof(uint32_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t);
     constexpr uint32_t repeat_count = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
     constexpr uint32_t dst_repeat_size = asc_get_vf_len() / 32; // 每个32字节DataBlock产生一个结果。
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);

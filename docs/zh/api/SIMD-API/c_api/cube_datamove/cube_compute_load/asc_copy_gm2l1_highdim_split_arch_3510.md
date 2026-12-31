@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "在AIC上将Global Memory数据按数据块个数、块长与源目间隔高维切分搬运到L1 Buffer，并可按通道padding模式对32字节粒度数据插入或移除padding，搬运时格式与内容保持不变。"
+description: "在AIC上将Global Memory数据按数据块个数、块长与源目间隔高维切分搬运到L1 Buffer，并可按通道padding模式对32字节粒度数据插入或移除padding时不做数据类型转换，无padding模式下内容按字节原样搬运。"
 tag:
   - roles: [data_movement]
   - operations: [copy]
@@ -49,7 +49,7 @@ version_changes: []
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-将数据从Global Memory搬运到L1 Buffer，数据搬运时格式和内容保持不变。高维切分是指能够通过配置数据块个数、单个数据块长度、地址偏移等搬运参数实现非连续搬运。并且此接口支持在搬运过程中按通道padding模式对32字节粒度的数据插入或移除padding。其中padding值需要通过[asc_set_gm2l1_padding](../cube_load_aux_config/asc_set_gm2l1_padding.md)设置。
+将数据从Global Memory搬运到L1 Buffer，无padding模式下数据按字节原样搬运。其他模式可能改变目的端的字节布局和写入量。高维切分是指能够通过配置数据块个数、单个数据块长度、地址偏移等搬运参数实现非连续搬运。并且此接口支持在搬运过程中按通道padding模式对32字节粒度的数据插入或移除padding。其中padding值需要通过[asc_set_gm2l1_padding](../cube_load_aux_config/asc_set_gm2l1_padding.md)设置。
 
 本接口仅在AIC上执行有效。
 
@@ -85,11 +85,11 @@ __aicore__ inline void asc_copy_gm2l1(__cbuf__ void* dst,
 | src_stride | 输入 | 源操作数相邻数据块之间的间隔（即前一个数据块起始地址与后一个数据块起始地址的差值），取值范围：[0, $2^{36}-1$]，单位32字节。<br>&nbsp;&nbsp;&bull; n_burst = 1时，`src_stride`无意义，设置为0即可。 |
 | dst_stride | 输入 | 目的操作数相邻数据块之间的间隔（即前一个数据块起始地址与后一个数据块起始地址的差值），取值范围：[0, $2^{17}-1$]，单位32字节。<br>&nbsp;&nbsp;&bull; n_burst = 1时，`dst_stride`无意义，设置为0即可。 |
 
-- 对于`pad_func_mode`设置为填充数据模式的场景：
+- 对于`pad_mode`设置为填充数据模式的场景：
   - 填充模式下搬运的每个数据块长度`len_burst`必须设置为`1`，各个填充模式下填充后每个数据块长度均为32字节。
   - 填充模式搬运一个数据块仅从源操作数GM里读取1/2/4/8/16个字节的数据，依次对应5种填充模式。
   - 每一次数据块搬运都是从源操作数GM中连续读取，`src_stride`设置为`0`即可。
-- 对于`pad_func_mode`设置为删除数据模式的场景：
+- 对于`pad_mode`设置为删除数据模式的场景：
   - 源操作数中一次数据块搬运，读取的数据为`len_burst * 32`个字节，目的操作数中的实际写入数据为`len_burst * 4/8/16`个字节，依次对应3种删除模式。
   - 每一次数据块搬运都连续地往目的操作数L1 Buffer中写入，`dst_stride`设置为`0`即可。
 
@@ -177,7 +177,7 @@ __global__ __cube__ void AscCopyGm2l1HighdimBiasKernel(
         b_l1, reinterpret_cast<__gm__ half*>(b), K * sizeof(half), asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM, N, K, 0,
         false);
 
-    // Bias的1 x 128数据被切分为两个256字节块，由GM搬运至L1 Buffer, 也可以1次连续搬运512字节块。
+    // Bias的1 x 128数据被切分为两个256字节块，由GM搬运至L1 Buffer，也可以1次连续搬运512字节块。
     asc_copy_gm2l1(
         reinterpret_cast<__cbuf__ void*>(bias_l1), reinterpret_cast<__gm__ void*>(bias), BIAS_BLOCKS, BIAS_BLOCK_LEN,
         asc_channel_pad_mode::NONE, BIAS_BLOCK_LEN, BIAS_BLOCK_LEN);

@@ -64,6 +64,8 @@ version_changes: []
 
 以目标计算`C = A × B`为例，其中A的形状为`M×K`，B的形状为`K×N`。当GM中的输入采用ND格式，并通过`asc_copy_gm2l1_nd2nz`转换为L1 Buffer中的Nz格式时，A侧接口选择如下：
 
+**表1** A侧输入布局与搬运接口选择
+
 | GM中存储的数据 | GM输入形状 | L1到L0A搬运接口 | 目标计算 |
 | --- | --- | --- | --- |
 | A | `M×K` | `asc_copy_l12l0a` | `C = A × B` |
@@ -149,7 +151,7 @@ __aicore__ inline void asc_copy_l12l0a_transpose(__ca__ half* dst,
 
 ## 参数说明
 
-**表1** 参数说明
+**表2** 参数说明
 
 | 参数名 | 输入/输出 | 含义 |
 |---|---|---|
@@ -164,7 +166,7 @@ __aicore__ inline void asc_copy_l12l0a_transpose(__ca__ half* dst,
 
 以非转置场景为例，参数设置值和解释说明见[图1](#l12l0a_2d_params)：
 
-- $m\_start\_position=2$，表示源矩阵行方向的起始位置为第32个元素，即$2 \times 16=32$个元素。
+- $m\_start\_position=2$，表示源矩阵行方向的起始偏移为32个元素，即$2 \times 16=32$个元素。
 - $k\_start\_position=2$，表示源矩阵列方向的起始偏移为$2 \times 32=64$字节。
 - $m\_step=2$，表示源矩阵行方向搬运长度为$2 \times 16=32$个元素。
 - $k\_step=3$，表示源矩阵列方向搬运长度为$3 \times 32=96$字节。

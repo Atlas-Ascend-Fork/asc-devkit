@@ -245,7 +245,7 @@ constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
 __simd_vf__ inline void pack(
-    __ubuf__ uint8_t* high, __ubuf__ uint16_t* src, uint32_t total_length, uint32_t one_repeat_size,
+    __ubuf__ uint8_t* high, __ubuf__ uint16_t* src, uint32_t total_length, uint16_t one_repeat_size,
     uint32_t dst_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_src_mask_count,
     uint32_t tail_src_offset, uint32_t tail_dst_offset, uint32_t tail_output_count)
 {
@@ -301,7 +301,7 @@ __global__ __vector__ void AscPackToHighKernel(__gm__ uint8_t* high, __gm__ uint
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     constexpr uint32_t dst_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
+    constexpr uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
     constexpr uint32_t repeat_count = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
     const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;

@@ -98,6 +98,7 @@
         "rounding_mode": "Exposes or applies a documented rounding behavior during a computation or conversion.",
         "saturation_mode": "Exposes or applies a documented saturation or non-saturation behavior during a computation or conversion.",
         "sparse_input": "Accepts a documented sparse matrix or sparse data input as part of its primary action.",
+        "intra_core_synchronization": "The API's documented behavior provides synchronization within an AI Core, including ordering or visibility coordination between execution pipelines.",
         "inter_core_synchronization": "The API's documented behavior provides synchronization across AI Cores or between AIC and AIV execution units, including block/subblock-level coordination within a core.",
         "aligned_transfer": "搬运或访存要求地址或数据块按固定粒度（通常 32 字节）对齐的稳定特征；与既有 unaligned_transfer 构成对齐维度的两端，用于区分对齐搬运接口与支持非对齐的搬运接口。",
         "datablock_granularity": "以 DataBlock（32 字节）为搬运、广播或重排粒度的稳定特征，用于区分按元素粒度操作与按 DataBlock 粒度操作的接口。"

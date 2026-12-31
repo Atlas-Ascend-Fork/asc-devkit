@@ -57,7 +57,7 @@ version_changes: []
 
 该接口根据mask，对源操作数src0、src1及输入进位carry_src进行按元素求和操作，将结果写入目的操作数dst，同时将每个元素的进位结果写入carry（存放进位标志的掩码寄存器）。
 
-Carry flag（进位/借位标志）用于表示加法进位或者减法无借位。若src0，src1，carry_src输入按位相加后最高位有进位，在carry中对应位置每4bit的最低位写1，否则写0。
+Carry flag（进位/借位标志）用于表示加法进位或者减法无借位。若src0、src1、carry_src输入按位相加后最高位有进位，在carry中对应位置每4bit的最低位写1，否则写0。
 
 硬件计算时按照32位无符号数处理，矢量数据寄存器写入加法和的低32位，目的掩码寄存器写入每个元素加法产生的进位输出，计算公式如下：
 
@@ -182,7 +182,7 @@ constexpr uint32_t TOTAL_CARRY_WORDS = REPEAT_COUNT * CARRY_WORDS;
 
 __simd_vf__ inline void addc_vf(
     __ubuf__ uint32_t* dst, __ubuf__ uint32_t* carry_out, __ubuf__ uint32_t* src0, __ubuf__ uint32_t* src1,
-    uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
+    uint16_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
     uint32_t tail_offset, uint32_t carry_stride, uint32_t tail_carry_offset)
 {
     const auto full_mask = asc_create_mask_b32(PAT_ALL);
@@ -230,7 +230,7 @@ __global__ __vector__ void asc_addc_kernel(
     asc_copy_gm2ub_align(src1_local, src1, PADDED_ELEMENT_COUNT * sizeof(uint32_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint32_t));
     const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
     const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
     const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);

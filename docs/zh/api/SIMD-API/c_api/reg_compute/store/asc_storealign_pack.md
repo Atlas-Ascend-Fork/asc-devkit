@@ -24,7 +24,7 @@ version_changes:
     kind: overload_added
     scope: "section:函数原型"
     scope_basis: resolved
-    note: "新增 vector_bool 输出重载：CANN 9.1.0 Release Notes 明确列出 asc_storealign_pack 新增 vector_bool 输出重载，对应正文掩码寄存器压缩搬出的三种模式（偏移单位由元素改为字节）。"
+    note: "新增以vector_bool为源操作数的压缩搬出重载：CANN 9.1.0 Release Notes 明确列出 asc_storealign_pack 新增以vector_bool为源操作数的压缩搬出重载，对应正文掩码寄存器压缩搬出的三种模式（偏移单位由元素改为字节）。"
   - since: "9.3.0"
     kind: arch_support_extended
     scope: "page"
@@ -87,7 +87,7 @@ version_changes:
 
 ![](../../../../figures/reg_store_pack.png)
 
-从矢量数据寄存器压缩搬出到UB的接口，根据`mask`将`src`中有效元素的低半部分bit数据连续存储于`dst`中，支持数据类型为`b16`、`b32`、`b64`。
+从矢量数据寄存器压缩搬出到UB的接口，根据`mask`按源元素位置将低半位写入压缩布局中对应的目的位置，未选中的位置保持原值，支持数据类型为`b16`、`b32`、`b64`。
 
 本接口为Reg矢量搬运接口，仅在AIV上生效。
 
@@ -353,7 +353,7 @@ constexpr uint8_t MUTEX_ID = 0;
 
 // 此掩码寄存器重载不支持尾块掩码：末轮仍写满16字节，尾部填充在预留UB空间内校验。
 __simd_vf__ inline void pack_vf(
-    __ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* dst, __ubuf__ uint32_t* src, uint16_t one_repeat_size, uint16_t repeat_time)
 {
     vector_bool src_reg;
     asc_loadalign(src_reg, src);
@@ -377,7 +377,7 @@ __global__ __vector__ void asc_storealign_pack_kernel(__gm__ uint8_t* dst, __gm_
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     // 源掩码寄存器共32字节，隔位压缩后每轮输出16字节。
-    uint32_t one_repeat_size = PACKED_BYTES;
+    uint16_t one_repeat_size = PACKED_BYTES;
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<pack_vf>(dst_local, src_local, one_repeat_size, repeat_time);

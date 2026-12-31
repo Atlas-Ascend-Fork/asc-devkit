@@ -4,7 +4,7 @@ description: "与asc_lock配对，在指定流水前序指令完成后按mutex_i
 tag:
   - roles: [control]
   - operations: [synchronization]
-  - traits: [inter_core_synchronization]
+  - traits: [intra_core_synchronization]
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md
     kind: requires

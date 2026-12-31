@@ -166,7 +166,7 @@ int main()
     std::vector<uint8_t> golden(OUTPUT_ELEMENTS, 0);
     for (uint16_t i = 0; i < INPUT_ELEMENTS; ++i)
         input[i] = static_cast<uint8_t>(i % 251 + 1);
-    const uint32_t one_repeat_size = 256 / sizeof(uint8_t);
+    const uint16_t one_repeat_size = 256 / sizeof(uint8_t);
     for (uint32_t repeat = 0; repeat < OUTPUT_ELEMENTS / (2 * one_repeat_size); ++repeat) {
         const uint32_t base = repeat * 2 * one_repeat_size;
         for (uint32_t offset = 0; offset < one_repeat_size; ++offset) {

@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "配置 3D img2col 搬运中左矩阵的 Feature Map 属性，包括宽高与四周 padding 大小，支持逐参数或位域结构体两种形式，供 f_matrix_ctrl 为 false 的 asc_copy_l12l0a 取用。"
+description: "配置 3D img2col搬运中左矩阵的 Feature Map 属性，包括宽高与四周 padding 大小，支持逐参数或位域结构体两种形式，供 f_matrix_ctrl 为 false 的 asc_copy_l12l0a 取用。"
 tag:
   - roles: [data_movement_configuration]
 dependencies:

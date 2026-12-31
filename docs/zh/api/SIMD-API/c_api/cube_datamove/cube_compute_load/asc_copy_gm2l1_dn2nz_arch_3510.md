@@ -8,7 +8,7 @@ tag:
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md
     kind: requires
-    condition: "搬入前源数据需按分形格式排布"
+    condition: "搬入前源数据需按DN格式排布，Nz为搬运后的目标格式。"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md
     kind: constrained_by
     condition: "地址对齐与搬运粒度要求"

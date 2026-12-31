@@ -198,7 +198,7 @@ __global__ __vector__ void noncontinuous_kernel(__gm__ uint8_t* output, __gm__ u
     asc_copy_gm2ub_align(output_local, output, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
+    constexpr uint16_t one_repeat_size = static_cast<uint16_t>(asc_get_vf_len() / sizeof(uint8_t));
     uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(DATA_BYTES, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<noncontinuous_vf>(output_local, input_local, repeat_time);
