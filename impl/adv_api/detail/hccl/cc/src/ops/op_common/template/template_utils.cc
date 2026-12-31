@@ -545,58 +545,52 @@ double CalcParallelDataSplitRatio(
 
 #ifndef AICPU_COMPILE
 namespace {
-constexpr u32 PARALLEL_PORT_ANCHOR_RANK = 0U;
-
-// 取编号为 anchorRank 的 rank 在 netLayer 上编号最小的对端，以及两者之间的链路。
-// 拓扑图接口返回的内存在下一次查询后可能失效，所以立即拷贝出来
-HcclResult GetAnchorFirstPeerLinks(
-    HcclComm comm, u32 anchorRank, u32 userRankSize, u32 netLayer, std::vector<CommLink>& links, u32& peerRank)
+// 按对端 rank 聚合各 kernel 的建链结果。CCU 下同一对端的多条链路可能分布在不同 kernel（不同 die）上。
+void GatherCcuChannelDescByRemoteRank(
+    const std::vector<CcuKernelInfo>& kernelInfos, std::map<u32, std::vector<HcclChannelDesc>>& rankIdToChannelDesc)
 {
-    peerRank = INVALID_UINT;
-    for (u32 rank = 0U; rank < userRankSize; rank++) {
-        if (rank == anchorRank) {
-            continue;
+    for (const auto& kernelInfo : kernelInfos) {
+        for (const auto& channelDesc : kernelInfo.channels) {
+            rankIdToChannelDesc[channelDesc.remoteRank].push_back(channelDesc);
         }
-        CommLink* rawLinks = nullptr;
-        u32 rawLinkNum = 0U;
-        const HcclResult ret = HcclRankGraphGetLinks(comm, netLayer, anchorRank, rank, &rawLinks, &rawLinkNum);
-        if (ret != HcclResult::HCCL_SUCCESS) {
-            HCCL_ERROR(
-                "[GetAnchorFirstPeerLinks] failed to get links, anchorRank[%u], peerRank[%u], netLayer[%u], "
-                "ret[%d].",
-                anchorRank, rank, netLayer, static_cast<int>(ret));
-            return ret;
-        }
-        if (rawLinkNum == 0U || rawLinks == nullptr) {
-            continue;
-        }
-        links.assign(rawLinks, rawLinks + rawLinkNum);
-        peerRank = rank;
-        break;
     }
-    return HcclResult::HCCL_SUCCESS;
 }
 
-// 累加链路组内各链路在 rank 一侧端点的带宽系数，作为端口组大小。任一链路查询失败或结果为 0，都视为采集失败。
-bool SumLinkGroupBwCoeff(
-    HcclComm comm, u32 rank, u32 remoteRank, const std::vector<CommLink>& linkGroup, uint64_t& portGroupSize)
+// 并行模板的各远端 rank 使用同构链路组，只取首个非空组，避免按 rank 重复累加。
+const std::vector<HcclChannelDesc>* GetFirstNonEmptyChannelDescGroup(
+    const std::map<u32, std::vector<HcclChannelDesc>>& rankIdToChannelDesc)
+{
+    for (const auto& entry : rankIdToChannelDesc) {
+        if (!entry.second.empty()) {
+            return &entry.second;
+        }
+    }
+    return nullptr;
+}
+
+// 累加链路组内各链路在本 rank 一侧端点的带宽系数，作为该对端的端口组大小。
+// 任一链路查询失败或结果为 0，都视为采集失败。
+bool SumCcuChannelGroupBwCoeff(
+    HcclComm comm, u32 userRank, u32 remoteRank, const std::vector<HcclChannelDesc>& channelGroup,
+    uint64_t& portGroupSize)
 {
     portGroupSize = 0;
-    for (const auto& link : linkGroup) {
+    for (const auto& channelDesc : channelGroup) {
         EndpointAttrBwCoeff bwCoeff = 0;
         HcclResult ret = HcclRankGraphGetEndpointInfo(
-            comm, rank, &link.srcEndpointDesc, ENDPOINT_ATTR_BW_COEFF, sizeof(EndpointAttrBwCoeff),
+            comm, userRank, &channelDesc.localEndpoint, ENDPOINT_ATTR_BW_COEFF, sizeof(EndpointAttrBwCoeff),
             static_cast<void*>(&bwCoeff));
         if (ret != HcclResult::HCCL_SUCCESS) {
             HCCL_ERROR(
-                "[CollectParallelPortInfoFromRankGraph] failed to get bwCoeff for rank[%u], remoteRank[%u], "
+                "[CollectParallelPortInfoFromCcuKernels] failed to get bwCoeff for userRank[%u], remoteRank[%u], "
                 "ret[%d].",
-                rank, remoteRank, static_cast<int>(ret));
+                userRank, remoteRank, static_cast<int>(ret));
             return false;
         }
         if (bwCoeff == 0) {
             HCCL_ERROR(
-                "[CollectParallelPortInfoFromRankGraph] bwCoeff is 0 for rank[%u], remoteRank[%u].", rank, remoteRank);
+                "[CollectParallelPortInfoFromCcuKernels] bwCoeff is 0 for userRank[%u], remoteRank[%u].", userRank,
+                remoteRank);
             return false;
         }
         portGroupSize += bwCoeff;
@@ -604,78 +598,114 @@ bool SumLinkGroupBwCoeff(
     return portGroupSize > 0;
 }
 
-// anchorRank 与首个对端之间恰好有两条链路、且两条链路在 anchorRank 一侧分属不同 die 时，判定为 POD 机型。
-// 返回值表示属性查询是否成功；POD 判定结果通过 isPod 返回，查询失败不会被误判为非 POD。
-bool GetInterLinkGroupPodState(
-    HcclComm comm, u32 anchorRank, u32 remoteRank, const std::vector<CommLink>& linkGroup, bool& isPod)
+// 取本 rank 在一层上所有对端的端口组大小中的最小值。
+// 同一组内每个 rank 看到的对端集合相同，取最小值后结果与 rank 编号无关；
+// 取首个对端的值时，编号不同的 rank 可能取到链路数不同的对端。
+bool GetMinPeerPortGroupSize(
+    HcclComm comm, u32 userRank, const std::map<u32, std::vector<HcclChannelDesc>>& rankIdToChannelDesc,
+    uint64_t& portGroupSize)
 {
-    constexpr size_t podLinkNum = 2;
+    bool hasPeer = false;
+    for (const auto& entry : rankIdToChannelDesc) {
+        if (entry.second.empty()) {
+            continue;
+        }
+        uint64_t peerPortGroupSize = 0;
+        if (!SumCcuChannelGroupBwCoeff(comm, userRank, entry.first, entry.second, peerPortGroupSize)) {
+            return false;
+        }
+        if (!hasPeer || peerPortGroupSize < portGroupSize) {
+            portGroupSize = peerPortGroupSize;
+            hasPeer = true;
+        }
+    }
+    return hasPeer;
+}
+
+// 一个对端的链路组恰好包含两条链路、且两条链路在本 rank 一侧属于不同 die 时，这个对端是 POD 机型的链路形态。
+// 返回值表示属性查询是否成功；判定结果通过 isPod 返回，查询失败不会被误判为非 POD。
+bool IsPodChannelGroup(
+    HcclComm comm, u32 userRank, u32 remoteRank, const std::vector<HcclChannelDesc>& channelGroup, bool& isPod)
+{
+    constexpr size_t podChannelNum = 2;
     isPod = false;
-    if (linkGroup.size() != podLinkNum) {
+    if (channelGroup.size() != podChannelNum) {
         return true;
     }
-    u32 dieIds[podLinkNum] = {INVALID_VALUE_RANKID, INVALID_VALUE_RANKID};
-    for (size_t idx = 0; idx < podLinkNum; idx++) {
+    u32 dieIds[podChannelNum] = {INVALID_VALUE_RANKID, INVALID_VALUE_RANKID};
+    for (size_t idx = 0; idx < podChannelNum; idx++) {
         EndpointAttrDieId dieId = 0;
         HcclResult ret = HcclRankGraphGetEndpointInfo(
-            comm, anchorRank, &linkGroup[idx].srcEndpointDesc, ENDPOINT_ATTR_DIE_ID, sizeof(EndpointAttrDieId),
+            comm, userRank, &channelGroup[idx].localEndpoint, ENDPOINT_ATTR_DIE_ID, sizeof(EndpointAttrDieId),
             static_cast<void*>(&dieId));
         if (ret != HcclResult::HCCL_SUCCESS) {
             HCCL_ERROR(
-                "[CollectParallelPortInfoFromRankGraph] failed to get dieId for rank[%u], remoteRank[%u], "
+                "[CollectParallelPortInfoFromCcuKernels] failed to get dieId for userRank[%u], remoteRank[%u], "
                 "ret[%d].",
-                anchorRank, remoteRank, static_cast<int>(ret));
+                userRank, remoteRank, static_cast<int>(ret));
             return false;
         }
         dieIds[idx] = dieId;
     }
     if (dieIds[0] == INVALID_VALUE_RANKID || dieIds[1] == INVALID_VALUE_RANKID) {
         HCCL_ERROR(
-            "[CollectParallelPortInfoFromRankGraph] invalid dieId for rank[%u], dieIds[%u, %u].", anchorRank, dieIds[0],
-            dieIds[1]);
+            "[CollectParallelPortInfoFromCcuKernels] invalid dieId for userRank[%u], dieIds[%u, %u].", userRank,
+            dieIds[0], dieIds[1]);
         return false;
     }
     isPod = dieIds[0] != dieIds[1];
     return true;
 }
+
+// 机间所有对端都是 POD 机型的链路形态时，判定为 POD 机型。
+// 只看首个对端时，编号不同的 rank 可能取到链路形态不同的对端，判定结果会不一致。
+// 返回值表示属性查询是否成功；判定结果通过 isPod 返回。
+bool GetCcuInterPodState(
+    HcclComm comm, u32 userRank, const std::map<u32, std::vector<HcclChannelDesc>>& rankIdToChannelDesc, bool& isPod)
+{
+    isPod = true;
+    for (const auto& entry : rankIdToChannelDesc) {
+        if (entry.second.empty()) {
+            continue;
+        }
+        bool peerIsPod = false;
+        if (!IsPodChannelGroup(comm, userRank, entry.first, entry.second, peerIsPod)) {
+            return false;
+        }
+        isPod = isPod && peerIsPod;
+    }
+    return true;
+}
 } // namespace
 
-HcclResult CollectParallelPortInfoFromRankGraph(
-    HcclComm comm, u32 userRank, u32 userRankSize, u32 intraNetLayer, u32 interNetLayer,
-    ParallelChannelPortInfo& portInfo)
+HcclResult CollectParallelPortInfoFromCcuKernels(
+    HcclComm comm, u32 userRank, const std::vector<CcuKernelInfo>& intraKernelInfos,
+    const std::vector<CcuKernelInfo>& interKernelInfos, ParallelChannelPortInfo& portInfo)
 {
     portInfo = ParallelChannelPortInfo();
-    // 所有 rank 都查询同一个 rank 的链路，所以算出的切分比例在通信域内必然相同
-    const u32 anchorRank = PARALLEL_PORT_ANCHOR_RANK;
-    std::vector<CommLink> intraLinks;
-    std::vector<CommLink> interLinks;
-    u32 intraPeerRank = 0U;
-    u32 interPeerRank = 0U;
-    HcclResult ret = GetAnchorFirstPeerLinks(comm, anchorRank, userRankSize, intraNetLayer, intraLinks, intraPeerRank);
-    if (ret == HcclResult::HCCL_SUCCESS) {
-        ret = GetAnchorFirstPeerLinks(comm, anchorRank, userRankSize, interNetLayer, interLinks, interPeerRank);
-    }
-    if (ret != HcclResult::HCCL_SUCCESS) {
-        return ret;
-    }
-    if (intraLinks.empty() || interLinks.empty()) {
+    std::map<u32, std::vector<HcclChannelDesc>> intraChannelDesc;
+    std::map<u32, std::vector<HcclChannelDesc>> interChannelDesc;
+    GatherCcuChannelDescByRemoteRank(intraKernelInfos, intraChannelDesc);
+    GatherCcuChannelDescByRemoteRank(interKernelInfos, interChannelDesc);
+
+    const std::vector<HcclChannelDesc>* interGroup = GetFirstNonEmptyChannelDescGroup(interChannelDesc);
+    if (interGroup == nullptr) {
         HCCL_ERROR(
-            "[CollectParallelPortInfoFromRankGraph] anchorRank[%u] has no link, intraNetLayer[%u], "
-            "interNetLayer[%u], userRank[%u].",
-            anchorRank, intraNetLayer, interNetLayer, userRank);
+            "[CollectParallelPortInfoFromCcuKernels] userRank[%u] no non-empty channel group, intraKernelNum[%zu], "
+            "interKernelNum[%zu].",
+            userRank, intraKernelInfos.size(), interKernelInfos.size());
         return HcclResult::HCCL_E_INTERNAL;
     }
-    if (!SumLinkGroupBwCoeff(comm, anchorRank, intraPeerRank, intraLinks, portInfo.intraPortGroupSize) ||
-        !SumLinkGroupBwCoeff(comm, anchorRank, interPeerRank, interLinks, portInfo.interPortGroupSize) ||
-        !GetInterLinkGroupPodState(comm, anchorRank, interPeerRank, interLinks, portInfo.isInterPod)) {
+    if (!GetMinPeerPortGroupSize(comm, userRank, intraChannelDesc, portInfo.intraPortGroupSize) ||
+        !GetMinPeerPortGroupSize(comm, userRank, interChannelDesc, portInfo.interPortGroupSize) ||
+        !GetCcuInterPodState(comm, userRank, interChannelDesc, portInfo.isInterPod)) {
         return HcclResult::HCCL_E_INTERNAL;
     }
     portInfo.isValid = true;
     HCCL_INFO(
-        "[CollectParallelPortInfoFromRankGraph] userRank[%u], anchorRank[%u], intraPeerRank[%u], interPeerRank[%u], "
-        "intraPortGroupSize[%llu], interPortGroupSize[%llu], isInterPod[%d].",
-        userRank, anchorRank, intraPeerRank, interPeerRank,
-        static_cast<unsigned long long>(portInfo.intraPortGroupSize),
+        "[CollectParallelPortInfoFromCcuKernels] userRank[%u], intraPortGroupSize[%llu], interPortGroupSize[%llu], "
+        "isInterPod[%d].",
+        userRank, static_cast<unsigned long long>(portInfo.intraPortGroupSize),
         static_cast<unsigned long long>(portInfo.interPortGroupSize), portInfo.isInterPod);
     return HcclResult::HCCL_SUCCESS;
 }

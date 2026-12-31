@@ -112,18 +112,17 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
     if (param.engine == CommEngine::COMM_ENGINE_CCU && isKfcParallelAllGather) {
         // 自适应切分：KFC 路径的数据在 AIV prepare 中切分，host 在资源阶段算出“先 Mesh 后 NHR”数据片的比例，
         // 以千分比经资源上下文下发。
-        // 配置值（通信域配置或环境变量）表示“先 NHR 后 Mesh”数据片的比例，取反后就是 meshFirstRatio。
+        // 配置值（环境变量）表示“先 NHR 后 Mesh”数据片的比例，取反后就是 meshFirstRatio。
         // 显式配置时直接使用配置值；没有配置时才使用内置公式。
         double meshFirstRatio = 1.0 - param.opConfig.multipleDimensionSplitRatio;
         if (param.opConfig.multipleDimensionSplitRatioSource == MultipleDimensionSplitRatioSource::BUILTIN_FORMULA) {
-            // 端口信息只在公式生效时需要，所有 rank 查询的都是同一个 rank 的链路，算出的比例在通信域内一致。
+            // 端口信息只在公式生效时需要，从本 rank 的建链结果中采集。
             // 采集失败的 rank 如果自行回退就会与其他 rank 不一致，所以采集失败时直接报错，不回退。
             ParallelChannelPortInfo parallelPortInfo;
             if (SupportsParallelAdaptiveSplit(topoInfo, algHierarchyInfo) &&
                 topoInfo->level0Topo != Level0Shape::MESH_1D_CLOS) {
-                CHK_RET(CollectParallelPortInfoFromRankGraph(
-                    comm, myRank_, topoInfo->userRankSize, topoInfo->physicalLevels[0].ref.netLayer,
-                    topoInfo->physicalLevels[1].ref.netLayer, parallelPortInfo));
+                CHK_RET(CollectParallelPortInfoFromCcuKernels(
+                    comm, myRank_, intraTempRequest.ccuKernelInfos, interTempRequest.ccuKernelInfos, parallelPortInfo));
             }
             meshFirstRatio = CalcParallelDataSplitRatio(
                 intraHierarchyInfo[0].size(), interHierarchyInfo[0].size(), parallelPortInfo, topoInfo,

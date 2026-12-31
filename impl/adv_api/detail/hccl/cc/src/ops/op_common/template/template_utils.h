@@ -516,15 +516,15 @@ double CalcParallelDataSplitRatio(
     ParallelDataSplitType splitType, double fallbackRatio);
 
 #ifndef AICPU_COMPILE
-// 从通信域的拓扑图中采集并行切分公式需要的端口信息。
-// 所有 rank 查询的都是同一个 rank（编号为 0 的 rank）在两层上各自首个对端的链路，不使用本 rank 的链路，
-// 所以即使各 rank 的链路属性不同，算出的切分比例在通信域内也必然相同。
-// 只在切分公式生效时调用：采集失败返回错误，不回退。各 rank 独立回退会使切分比例不一致，
+// CCU 模式的资源上下文中没有 ChannelInfo，在 CalcRes 阶段从机内、机间模板的建链结果中采集端口信息。
+// 使用的是本 rank 的建链结果，每层取所有对端中端口组大小的最小值，机间所有对端都是 POD 链路形态时才判定为
+// POD 机型，两者都与 rank 编号无关。
+// 切分比例还要求各 rank 的链路属性一致，这一点依赖组网对称。
+// 只在切分公式生效时调用：采集失败返回错误，不回退。原因是各 rank 独立回退会使切分比例不一致，
 // 两阶段转发时的分片边界对不上，通信结果会缺数据。
-// intraNetLayer、interNetLayer 分别是机内、机间两层在拓扑图中的网络层次编号。
-HcclResult CollectParallelPortInfoFromRankGraph(
-    HcclComm comm, u32 userRank, u32 userRankSize, u32 intraNetLayer, u32 interNetLayer,
-    ParallelChannelPortInfo& portInfo);
+HcclResult CollectParallelPortInfoFromCcuKernels(
+    HcclComm comm, u32 userRank, const std::vector<CcuKernelInfo>& intraKernelInfos,
+    const std::vector<CcuKernelInfo>& interKernelInfos, ParallelChannelPortInfo& portInfo);
 #endif
 
 const char* ParallelDataSplitTypeToStr(ParallelDataSplitType splitType);

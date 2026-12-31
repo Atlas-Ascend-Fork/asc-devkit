@@ -22,17 +22,15 @@
 #include <cstdlib>
 #include <exception>
 #include <functional>
-#include <map>
 #include <memory>
 #include <numeric>
 #include <string>
 #include <thread>
 #include <utility>
 
-// 链路属性桩：带宽系数默认对所有 rank 相同，也可以按 rank 指定；failRank 指定的 rank 查询链路属性时返回失败
+// 链路属性桩：带宽系数对所有 rank 相同；failRank 指定的 rank 查询链路属性时返回失败
 namespace mc2_ops_hccl {
 extern uint32_t g_stubEndpointBwCoeff;
-extern std::map<uint32_t, uint32_t> g_stubEndpointBwCoeffByRank;
 extern int32_t g_stubEndpointInfoFailRank;
 } // namespace mc2_ops_hccl
 
@@ -325,83 +323,126 @@ TEST_F(ParallelAllGatherMigrationTest, InconsistentAdaptiveSplitCorruptsResult)
     EXPECT_GT(mismatchedRanks, 0U);
 }
 
-// 端口信息采集：所有 rank 查询的都是编号 0 的 rank 的链路，不使用本 rank 的链路
+// 端口信息采集：使用本 rank 的建链结果，每层取所有对端中端口组大小的最小值
 class ParallelAllGatherPortInfoTest : public ::testing::Test {
 protected:
-    void SetUp() override
-    {
-        // 2 台 server、每台 8 卡，属于同一个 pod。编号 0 的 rank 在机内、机间两层上的首个对端都是 rank 1，
-        // 两层上各有 1 条链路
-        SuperPodMeta pod{ServerMeta(8U), ServerMeta(8U)};
-        std::iota(pod[0].begin(), pod[0].end(), 0U);
-        std::iota(pod[1].begin(), pod[1].end(), 8U);
-        TopoMeta topo{pod};
-        HcclSim::SimWorld::Global()->Init(topo, DevType::DEV_TYPE_950);
-        ASSERT_EQ(aclrtSetDevice(0), ACL_SUCCESS);
-        ASSERT_EQ(HcclSim::Sim_HcclCommInitClusterInfo(topo, 0U, &comm_), HCCL_SUCCESS);
-        mc2_ops_hccl::g_stubEndpointBwCoeff = 1U;
-    }
+    void SetUp() override { mc2_ops_hccl::g_stubEndpointBwCoeff = 1U; }
 
-    void TearDown() override
+    void TearDown() override { mc2_ops_hccl::g_stubEndpointInfoFailRank = -1; }
+
+    // 一个 kernel，按 linkCounts 列出的对端和链路数建立链路
+    static std::vector<mc2_ops_hccl::CcuKernelInfo> MakeKernelInfos(
+        const std::vector<std::pair<uint32_t, uint32_t>>& linkCounts)
     {
-        mc2_ops_hccl::g_stubEndpointBwCoeffByRank.clear();
-        mc2_ops_hccl::g_stubEndpointInfoFailRank = -1;
-        if (comm_ != nullptr) {
-            EXPECT_EQ(HcclCommDestroy(comm_), HCCL_SUCCESS);
+        std::vector<mc2_ops_hccl::CcuKernelInfo> kernelInfos(1U);
+        for (const auto& item : linkCounts) {
+            for (uint32_t link = 0U; link < item.second; ++link) {
+                HcclChannelDesc desc{};
+                desc.remoteRank = item.first;
+                kernelInfos[0].channels.push_back(desc);
+            }
         }
-        HcclSim::SimWorld::Global()->Deinit();
+        return kernelInfos;
     }
 
-    // 以 userRank 的身份采集端口信息。0、1 分别是机内、机间两层在拓扑图中的层次编号
-    HcclResult Collect(uint32_t userRank, mc2_ops_hccl::ParallelChannelPortInfo& portInfo) const
+    // 从 firstPeer 开始的 peerNum 个对端，每个对端建立 linkNum 条链路
+    static std::vector<std::pair<uint32_t, uint32_t>> MakeUniformPeers(
+        uint32_t firstPeer, uint32_t peerNum, uint32_t linkNum)
     {
-        return mc2_ops_hccl::CollectParallelPortInfoFromRankGraph(comm_, userRank, 16U, 0U, 1U, portInfo);
+        std::vector<std::pair<uint32_t, uint32_t>> linkCounts;
+        for (uint32_t peer = 0U; peer < peerNum; ++peer) {
+            linkCounts.emplace_back(firstPeer + peer, linkNum);
+        }
+        return linkCounts;
     }
 
-    HcclComm comm_ = nullptr;
+    // 把某个对端的两条链路分别标记为落在 die 0 和 die 1。桩按 devPhyId 是否不小于 4 判定 die
+    static void MarkPeerAsPod(std::vector<mc2_ops_hccl::CcuKernelInfo>& kernelInfos, uint32_t remoteRank)
+    {
+        uint32_t linkIndex = 0U;
+        for (auto& channel : kernelInfos[0].channels) {
+            if (channel.remoteRank == remoteRank) {
+                channel.localEndpoint.loc.device.devPhyId = (linkIndex % 2U) * 4U;
+                ++linkIndex;
+            }
+        }
+    }
+
+    // 桩对每条链路返回的带宽系数都是 1，所以端口组大小等于链路数。桩不读取通信域句柄
+    static HcclResult Collect(
+        const std::vector<mc2_ops_hccl::CcuKernelInfo>& intraKernelInfos,
+        const std::vector<mc2_ops_hccl::CcuKernelInfo>& interKernelInfos,
+        mc2_ops_hccl::ParallelChannelPortInfo& portInfo)
+    {
+        return mc2_ops_hccl::CollectParallelPortInfoFromCcuKernels(
+            nullptr, 0U, intraKernelInfos, interKernelInfos, portInfo);
+    }
 };
 
-// 各 rank 的链路属性查询都成功，但带宽系数不同：编号 0 到 7 的 rank 每条链路的系数是 3，其余 rank 是 5。
-// 所有 rank 都按编号 0 的 rank 的链路计算，得到的端口信息相同
-TEST_F(ParallelAllGatherPortInfoTest, AllRanksUseAnchorRankLinks)
+// 8 卡、2 框组网：机内有 7 个对端，每个对端的端口系数之和是 7；机间有 8 个对端，每个对端是 48。
+// 桩对每条链路返回的带宽系数都是 1，所以每个对端的链路数就等于它的端口系数之和
+TEST_F(ParallelAllGatherPortInfoTest, CollectsPortGroupOfEveryPeer)
 {
-    for (uint32_t rank = 0U; rank < 16U; ++rank) {
-        mc2_ops_hccl::g_stubEndpointBwCoeffByRank[rank] = rank < 8U ? 3U : 5U;
-    }
-    for (uint32_t userRank = 0U; userRank < 16U; ++userRank) {
+    const auto intraKernelInfos = MakeKernelInfos(MakeUniformPeers(1U, 7U, 7U));
+    const auto interKernelInfos = MakeKernelInfos(MakeUniformPeers(8U, 8U, 48U));
+    mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+    ASSERT_EQ(Collect(intraKernelInfos, interKernelInfos, portInfo), HCCL_SUCCESS);
+    ASSERT_TRUE(portInfo.isValid);
+    EXPECT_EQ(portInfo.intraPortGroupSize, 7U);
+    EXPECT_EQ(portInfo.interPortGroupSize, 48U);
+    EXPECT_FALSE(portInfo.isInterPod);
+}
+
+// 各对端的链路数不同时取最小值。同一组内每个 rank 看到的对端集合相同，取最小值后各个 rank 的结果一致；
+// 取首个对端的值则会因 rank 编号不同而不同
+TEST_F(ParallelAllGatherPortInfoTest, TakesSmallestPeerPortGroup)
+{
+    const auto smallFirst = MakeKernelInfos({{1U, 5U}, {2U, 7U}});
+    const auto smallLast = MakeKernelInfos({{1U, 7U}, {2U, 5U}});
+    mc2_ops_hccl::ParallelChannelPortInfo first{};
+    mc2_ops_hccl::ParallelChannelPortInfo last{};
+    ASSERT_EQ(Collect(smallFirst, MakeKernelInfos({{8U, 48U}}), first), HCCL_SUCCESS);
+    ASSERT_EQ(Collect(smallLast, MakeKernelInfos({{8U, 48U}}), last), HCCL_SUCCESS);
+    EXPECT_EQ(first.intraPortGroupSize, 5U);
+    EXPECT_EQ(last.intraPortGroupSize, 5U);
+}
+
+// 机间每个对端恰好有两条链路、且两条链路在本 rank 一侧属于不同 die 时，判定为 POD 机型
+TEST_F(ParallelAllGatherPortInfoTest, DetectsPodInterLinks)
+{
+    auto interKernelInfos = MakeKernelInfos(MakeUniformPeers(8U, 2U, 2U));
+    MarkPeerAsPod(interKernelInfos, 8U);
+    MarkPeerAsPod(interKernelInfos, 9U);
+    mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+    ASSERT_EQ(Collect(MakeKernelInfos(MakeUniformPeers(1U, 7U, 7U)), interKernelInfos, portInfo), HCCL_SUCCESS);
+    EXPECT_TRUE(portInfo.isInterPod);
+}
+
+// 只有机间所有对端都是 POD 链路形态时才判定为 POD 机型。
+// POD 形态的对端无论编号大小，判定结果都相同
+TEST_F(ParallelAllGatherPortInfoTest, PodDetectionDoesNotDependOnPeerOrder)
+{
+    for (const uint32_t podPeer : {8U, 9U}) {
+        const uint32_t otherPeer = (podPeer == 8U) ? 9U : 8U;
+        auto interKernelInfos = MakeKernelInfos({{podPeer, 2U}, {otherPeer, 1U}});
+        MarkPeerAsPod(interKernelInfos, podPeer);
         mc2_ops_hccl::ParallelChannelPortInfo portInfo;
-        ASSERT_EQ(Collect(userRank, portInfo), HCCL_SUCCESS) << "userRank=" << userRank;
-        ASSERT_TRUE(portInfo.isValid) << "userRank=" << userRank;
-        EXPECT_EQ(portInfo.intraPortGroupSize, 3U) << "userRank=" << userRank;
-        EXPECT_EQ(portInfo.interPortGroupSize, 3U) << "userRank=" << userRank;
-        EXPECT_FALSE(portInfo.isInterPod) << "userRank=" << userRank;
+        ASSERT_EQ(Collect(MakeKernelInfos(MakeUniformPeers(1U, 7U, 7U)), interKernelInfos, portInfo), HCCL_SUCCESS)
+            << "podPeer=" << podPeer;
+        EXPECT_FALSE(portInfo.isInterPod) << "podPeer=" << podPeer;
     }
 }
 
-// 编号 0 的 rank 的链路属性查询失败时，所有 rank 的采集都失败，不会出现有的 rank 报错、有的 rank 使用公式
-TEST_F(ParallelAllGatherPortInfoTest, AnchorRankQueryFailureFailsOnEveryRank)
+// 本 rank 的链路属性查询失败时采集失败，不回退
+TEST_F(ParallelAllGatherPortInfoTest, FailsWhenEndpointQueryFails)
 {
     mc2_ops_hccl::g_stubEndpointInfoFailRank = 0;
-    for (uint32_t userRank = 0U; userRank < 16U; ++userRank) {
-        mc2_ops_hccl::ParallelChannelPortInfo portInfo;
-        EXPECT_EQ(Collect(userRank, portInfo), HCCL_E_INTERNAL) << "userRank=" << userRank;
-        EXPECT_FALSE(portInfo.isValid) << "userRank=" << userRank;
-    }
+    mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+    EXPECT_EQ(Collect(MakeKernelInfos({{1U, 7U}}), MakeKernelInfos({{8U, 48U}}), portInfo), HCCL_E_INTERNAL);
+    EXPECT_FALSE(portInfo.isValid);
 }
 
-// 采集只查询编号 0 的 rank 的链路，其他 rank 的链路属性查询失败不影响采集结果
-TEST_F(ParallelAllGatherPortInfoTest, OtherRankQueryFailureDoesNotAffectCollection)
-{
-    mc2_ops_hccl::g_stubEndpointInfoFailRank = 5;
-    for (uint32_t userRank = 0U; userRank < 16U; ++userRank) {
-        mc2_ops_hccl::ParallelChannelPortInfo portInfo;
-        ASSERT_EQ(Collect(userRank, portInfo), HCCL_SUCCESS) << "userRank=" << userRank;
-        EXPECT_EQ(portInfo.intraPortGroupSize, 1U) << "userRank=" << userRank;
-        EXPECT_EQ(portInfo.interPortGroupSize, 1U) << "userRank=" << userRank;
-    }
-}
-
-// 编号 0 的 rank 的链路中只要有一条链路的带宽系数为 0，端口信息就不可信，按采集失败处理
+// 链路中只要有一条链路的带宽系数为 0，端口信息就不可信，按采集失败处理
 TEST_F(ParallelAllGatherPortInfoTest, RejectsZeroBandwidthLink)
 {
     struct ZeroBandwidthGuard {
@@ -409,15 +450,14 @@ TEST_F(ParallelAllGatherPortInfoTest, RejectsZeroBandwidthLink)
     } zeroBandwidthGuard;
     mc2_ops_hccl::g_stubEndpointBwCoeff = 0U;
     mc2_ops_hccl::ParallelChannelPortInfo portInfo;
-    EXPECT_EQ(Collect(0U, portInfo), HCCL_E_INTERNAL);
+    EXPECT_EQ(Collect(MakeKernelInfos({{1U, 7U}}), MakeKernelInfos({{8U, 48U}}), portInfo), HCCL_E_INTERNAL);
 }
 
-// 指定层次上编号 0 的 rank 与其他 rank 之间都没有链路时，采集失败
-TEST_F(ParallelAllGatherPortInfoTest, FailsWhenAnchorRankHasNoLinkOnLayer)
+// 没有机间链路时采集失败
+TEST_F(ParallelAllGatherPortInfoTest, FailsWithoutInterChannels)
 {
-    // 拓扑模型只在 0 到 3 层生成链路
     mc2_ops_hccl::ParallelChannelPortInfo portInfo;
-    EXPECT_EQ(mc2_ops_hccl::CollectParallelPortInfoFromRankGraph(comm_, 0U, 16U, 0U, 7U, portInfo), HCCL_E_INTERNAL);
+    EXPECT_EQ(Collect(MakeKernelInfos({{1U, 7U}}), {}, portInfo), HCCL_E_INTERNAL);
 }
 
 // 环境变量 HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO 指定并行算法的数据切分比例
